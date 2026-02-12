@@ -1,0 +1,322 @@
+"use server";
+
+import { captureError } from "@/lib/sentry";
+
+/**
+ * =============================================================================
+ * MFA SERVER ACTIONS
+ * =============================================================================
+ *
+ * TOTP-based Multi-Factor Authentication using Supabase's native auth.mfa API.
+ *
+ * Flow:
+ * 1. Enrollment: enroll → display QR → verify code → factor activated
+ * 2. Login Challenge: signIn → check AAL → challenge → verify code → session upgraded
+ * 3. Management: list factors, unenroll
+ *
+ * @see https://supabase.com/docs/guides/auth/auth-mfa
+ * =============================================================================
+ */
+
+import { createServerClient } from "@/lib/supabase/server";
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+interface MfaEnrollResult {
+  success: boolean;
+  factorId?: string;
+  qrCode?: string;
+  secret?: string;
+  uri?: string;
+  error?: string;
+}
+
+interface MfaVerifyResult {
+  success: boolean;
+  error?: string;
+}
+
+interface MfaStatusResult {
+  currentLevel: "aal1" | "aal2";
+  nextLevel: "aal1" | "aal2";
+  currentAuthenticationMethods: Array<{
+    method: string;
+    timestamp: number;
+  }>;
+  hasTotpFactor: boolean;
+  factorId?: string;
+}
+
+interface MfaFactor {
+  id: string;
+  friendlyName: string | null;
+  factorType: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// =============================================================================
+// ENROLL MFA
+// =============================================================================
+
+/**
+ * Start TOTP MFA enrollment.
+ *
+ * Returns a QR code SVG and secret for the user to scan with their
+ * authenticator app (Google Authenticator, Authy, 1Password, etc.).
+ */
+export async function enrollMfa(
+  friendlyName?: string,
+): Promise<MfaEnrollResult> {
+  try {
+    const supabase = await createServerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { success: false, error: "Not authenticated" };
+    }
+
+    const { data, error } = await supabase.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: friendlyName || "Authenticator App",
+    });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return {
+      success: true,
+      factorId: data.id,
+      qrCode: data.totp.qr_code,
+      secret: data.totp.secret,
+      uri: data.totp.uri,
+    };
+  } catch (error) {
+    captureError(error, "mfaEnrollment");
+    console.error("MFA enrollment error:", error);
+    return { success: false, error: "Failed to start MFA enrollment" };
+  }
+}
+
+// =============================================================================
+// VERIFY MFA ENROLLMENT
+// =============================================================================
+
+/**
+ * Complete MFA enrollment by verifying the first TOTP code.
+ *
+ * The user must enter a code from their authenticator app to prove
+ * they've successfully scanned the QR code.
+ */
+export async function verifyMfaEnrollment(
+  factorId: string,
+  code: string,
+): Promise<MfaVerifyResult> {
+  try {
+    const supabase = await createServerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { success: false, error: "Not authenticated" };
+    }
+
+    // Challenge then verify
+    const { data: challengeData, error: challengeError } =
+      await supabase.auth.mfa.challenge({ factorId });
+
+    if (challengeError) {
+      return { success: false, error: challengeError.message };
+    }
+
+    const { error: verifyError } = await supabase.auth.mfa.verify({
+      factorId,
+      challengeId: challengeData.id,
+      code,
+    });
+
+    if (verifyError) {
+      return { success: false, error: verifyError.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    captureError(error, "mfaVerification");
+    console.error("MFA verification error:", error);
+    return { success: false, error: "Failed to verify MFA code" };
+  }
+}
+
+// =============================================================================
+// CHALLENGE & VERIFY MFA (LOGIN FLOW)
+// =============================================================================
+
+/**
+ * Challenge and verify MFA during login.
+ *
+ * Combines challenge() + verify() in a single call for convenience.
+ * Used on the MFA challenge screen after password login.
+ */
+export async function challengeAndVerifyMfa(
+  factorId: string,
+  code: string,
+): Promise<MfaVerifyResult> {
+  try {
+    const supabase = await createServerClient();
+
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId,
+      code,
+    });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    captureError(error, "mfaChallenge/verify");
+    console.error("MFA challenge/verify error:", error);
+    return { success: false, error: "Failed to verify MFA code" };
+  }
+}
+
+// =============================================================================
+// GET MFA STATUS
+// =============================================================================
+
+/**
+ * Check the current MFA status for the authenticated user.
+ *
+ * Returns:
+ * - currentLevel: Current AAL ('aal1' = password only, 'aal2' = MFA verified)
+ * - nextLevel: Required AAL ('aal2' if MFA is enrolled)
+ * - hasTotpFactor: Whether a TOTP factor is enrolled
+ * - factorId: The enrolled TOTP factor ID (if any)
+ */
+export async function getMfaStatus(): Promise<MfaStatusResult | null> {
+  try {
+    const supabase = await createServerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return null;
+
+    const { data, error } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+    if (error) {
+      captureError(error, "mfaStatus");
+      console.error("MFA status error:", error);
+      return null;
+    }
+
+    // Get enrolled TOTP factors
+    const { data: factorsData } = await supabase.auth.mfa.listFactors();
+    const totpFactors =
+      factorsData?.totp?.filter((f) => f.status === "verified") ?? [];
+
+    return {
+      currentLevel: data.currentLevel as "aal1" | "aal2",
+      nextLevel: data.nextLevel as "aal1" | "aal2",
+      currentAuthenticationMethods: data.currentAuthenticationMethods.map(
+        (m) => ({
+          method: typeof m === "string" ? m : m.method,
+          timestamp: typeof m === "string" ? 0 : m.timestamp,
+        }),
+      ),
+      hasTotpFactor: totpFactors.length > 0,
+      factorId: totpFactors[0]?.id,
+    };
+  } catch (error) {
+    captureError(error, "mfaStatus");
+    console.error("MFA status error:", error);
+    return null;
+  }
+}
+
+// =============================================================================
+// LIST MFA FACTORS
+// =============================================================================
+
+/**
+ * List all enrolled MFA factors for the authenticated user.
+ */
+export async function listMfaFactors(): Promise<MfaFactor[]> {
+  try {
+    const supabase = await createServerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return [];
+
+    const { data, error } = await supabase.auth.mfa.listFactors();
+
+    if (error) {
+      captureError(error, "mfaList");
+      console.error("MFA list error:", error);
+      return [];
+    }
+
+    return (data.totp ?? []).map((f) => ({
+      id: f.id,
+      friendlyName: f.friendly_name ?? null,
+      factorType: f.factor_type,
+      status: f.status,
+      createdAt: f.created_at,
+      updatedAt: f.updated_at,
+    }));
+  } catch (error) {
+    captureError(error, "mfaList");
+    console.error("MFA list error:", error);
+    return [];
+  }
+}
+
+// =============================================================================
+// UNENROLL MFA
+// =============================================================================
+
+/**
+ * Remove an enrolled MFA factor.
+ *
+ * Requires the user to be at AAL2 (MFA-verified session) to unenroll.
+ */
+export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
+  try {
+    const supabase = await createServerClient();
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return { success: false, error: "Not authenticated" };
+    }
+
+    const { error } = await supabase.auth.mfa.unenroll({ factorId });
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    captureError(error, "mfaUnenroll");
+    console.error("MFA unenroll error:", error);
+    return { success: false, error: "Failed to disable MFA" };
+  }
+}

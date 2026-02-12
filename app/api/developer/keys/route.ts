@@ -1,0 +1,145 @@
+/**
+ * =============================================================================
+ * DEVELOPER KEYS API
+ * =============================================================================
+ *
+ * Manage user API keys for developer access.
+ *
+ * GET  - List user's API keys
+ * POST - Create a new API key
+ * =============================================================================
+ */
+
+import { NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { apiKeys } from "@/lib/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { generateApiKey } from "@/lib/api-keys";
+import { logActivity } from "@/lib/activity";
+
+// GET /api/developer/keys - List user's API keys
+export async function GET() {
+  try {
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const keys = await db
+      .select({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        keyPrefix: apiKeys.keyPrefix,
+        scopes: apiKeys.scopes,
+        lastUsedAt: apiKeys.lastUsedAt,
+        usageCount: apiKeys.usageCount,
+        isActive: apiKeys.isActive,
+        expiresAt: apiKeys.expiresAt,
+        createdAt: apiKeys.createdAt,
+      })
+      .from(apiKeys)
+      .where(eq(apiKeys.userId, user.id))
+      .orderBy(desc(apiKeys.createdAt));
+
+    // Mask keys: show only prefix
+    const formatted = keys.map((k) => ({
+      ...k,
+      keyHint: `${k.keyPrefix}...`,
+    }));
+
+    return NextResponse.json(formatted);
+  } catch (error) {
+    console.error("API keys GET error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch API keys" },
+      { status: 500 },
+    );
+  }
+}
+
+// POST /api/developer/keys - Create new API key
+export async function POST(request: Request) {
+  try {
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { name, scopes, expiresInDays } = await request.json();
+
+    if (!name) {
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    }
+
+    // Limit: max 10 keys per user
+    const existingCount = await db
+      .select({ id: apiKeys.id })
+      .from(apiKeys)
+      .where(eq(apiKeys.userId, user.id));
+
+    if (existingCount.length >= 10) {
+      return NextResponse.json(
+        { error: "Maximum 10 API keys allowed" },
+        { status: 400 },
+      );
+    }
+
+    // Generate key
+    const { key, keyPrefix, keyHash } = generateApiKey();
+
+    // Calculate expiration
+    let expiresAt: Date | undefined;
+    if (expiresInDays && typeof expiresInDays === "number") {
+      expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + expiresInDays);
+    }
+
+    const [created] = await db
+      .insert(apiKeys)
+      .values({
+        userId: user.id,
+        name,
+        keyPrefix,
+        keyHash,
+        scopes: scopes || "read",
+        expiresAt,
+      })
+      .returning();
+
+    // Log activity
+    await logActivity({
+      userId: user.id,
+      action: "api_key_created",
+      description: `Created API key: ${name}`,
+    });
+
+    // Return the full key ONLY on creation (never shown again)
+    return NextResponse.json(
+      {
+        id: created.id,
+        name: created.name,
+        key, // Full key - user must save this!
+        keyPrefix: created.keyPrefix,
+        scopes: created.scopes,
+        expiresAt: created.expiresAt,
+        createdAt: created.createdAt,
+      },
+      { status: 201 },
+    );
+  } catch (error) {
+    console.error("API keys POST error:", error);
+    return NextResponse.json(
+      { error: "Failed to create API key" },
+      { status: 500 },
+    );
+  }
+}

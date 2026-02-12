@@ -1,0 +1,86 @@
+---
+title: Getting Started
+description: Set up your AgentNative development environment in under 15 minutes.
+---
+
+# Getting Started
+
+Get your AgentNative project running locally in under 15 minutes.
+
+## Prerequisites
+
+- **Node.js** 20+ (LTS recommended)
+- **npm** 10+ (ships with Node.js)
+- **Git** for version control
+- A [Supabase](https://supabase.com) account (free tier works)
+
+## 1. Clone & Install
+
+```bash
+git clone https://github.com/scalewithalap/agentnative.git
+cd agentnative
+npm install
+```
+
+## 2. Environment Setup
+
+Copy the example environment file:
+
+```bash
+cp .env.example .env.local
+```
+
+> **⚠️ Never commit `.env.local`** — it's already in `.gitignore`.
+
+### Required Variables
+
+| Variable                               | Example                   | Description             |
+| :------------------------------------- | :------------------------ | :---------------------- |
+| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000`   | Your app URL            |
+| `NEXT_PUBLIC_SUPABASE_URL`             | `https://xxx.supabase.co` | Supabase project URL    |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...`      | Supabase public key     |
+| `SUPABASE_SECRET_KEY`                  | `sb_secret_...`           | Supabase secret key     |
+| `DATABASE_URL`                         | `postgresql://...`        | Transaction pooler mode |
+
+> **💡 Key Format:** New Supabase projects use `sb_publishable_` and `sb_secret_` keys. AgentNative auto-falls back to legacy `anon` and `service_role` keys.
+
+## 3. Database Setup
+
+Push the Drizzle schema to your Supabase database:
+
+```bash
+npm run db:push
+```
+
+This creates all 25+ tables defined in `lib/db/schema.ts`.
+
+> The `knowledge_base` table requires the `pgvector` extension. Verify it's enabled under **Database → Extensions** in Supabase.
+
+## 4. Start Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) — you should see the marketing landing page.
+
+## 5. Create Your First Account
+
+1. Click **Sign Up** and create an account.
+2. Verify the user appears in **Supabase → Authentication → Users**.
+3. Navigate to `/dashboard` — you're in.
+
+## 6. Health Check
+
+```bash
+curl http://localhost:3000/api/health
+```
+
+Returns `{ "status": "healthy" }` with all service checks when everything is wired correctly.
+
+## Next Steps
+
+- [Architecture](/docs/architecture) — Understand how the stack is structured
+- [Features](/docs/features) — Explore auth, AI, organizations, and more
+- [Payments](/docs/payments) — Configure your payment provider
+- [Deployment](/docs/deployment) — Ship to production

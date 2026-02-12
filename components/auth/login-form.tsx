@@ -1,0 +1,467 @@
+"use client";
+
+/**
+ * =============================================================================
+ * LOGIN FORM - SPLIT SCREEN
+ * =============================================================================
+ *
+ * A modern split-screen login form with:
+ * - Left panel: Login form with OAuth, Magic Link, and Passkey options
+ * - Right panel: Branding, headline, and testimonial
+ * - MFA challenge screen when TOTP factor is enrolled
+ *
+ * @see "components/auth/social-buttons.tsx" for OAuth provider configuration.
+ */
+
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { Loader2, Eye, EyeOff, Sparkles, Fingerprint } from "lucide-react";
+import { toast } from "sonner";
+import { m } from "motion/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { startAuthentication } from "@simplewebauthn/browser";
+import { getMfaStatus } from "@/app/actions/mfa";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import { SocialButtons } from "@/components/auth/social-buttons";
+import { AuthBranding } from "@/components/auth/auth-branding";
+import { MfaChallenge } from "@/components/auth/mfa-challenge";
+
+import { useTranslations } from "next-intl";
+
+// =============================================================================
+// COMPONENT
+// =============================================================================
+
+export function LoginForm() {
+  const t = useTranslations("Auth");
+  const router = useRouter();
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [isMagicLinkLoading, setIsMagicLinkLoading] = React.useState(false);
+  const [isMagicLinkSent, setIsMagicLinkSent] = React.useState(false);
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [isPasskeyLoading, setIsPasskeyLoading] = React.useState(false);
+
+  // MFA challenge state
+  const [showMfaChallenge, setShowMfaChallenge] = React.useState(false);
+  const [mfaFactorId, setMfaFactorId] = React.useState<string | null>(null);
+
+  const formSchema = z.object({
+    email: z.string().email({
+      message: t("validEmail"),
+    }),
+    password: z.string().min(8, {
+      message: t("passwordLength"),
+    }),
+    remember: z.boolean().default(false).optional(),
+  });
+
+  type FormData = z.infer<typeof formSchema>;
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+      remember: false,
+    },
+  });
+
+  async function onSubmit(values: FormData) {
+    setIsLoading(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email: values.email,
+        password: values.password,
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      // Check if MFA is required
+      const mfaStatus = await getMfaStatus();
+      if (
+        mfaStatus?.hasTotpFactor &&
+        mfaStatus.currentLevel === "aal1" &&
+        mfaStatus.nextLevel === "aal2"
+      ) {
+        setMfaFactorId(mfaStatus.factorId ?? null);
+        setShowMfaChallenge(true);
+        return;
+      }
+
+      toast.success(t("welcomeBack"));
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      toast.error(t("error"));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  async function handleMagicLinkLogin() {
+    const email = form.getValues("email");
+    const result = z.string().email().safeParse(email);
+
+    if (!result.success) {
+      form.setError("email", {
+        type: "manual",
+        message: t("magicLinkError"),
+      });
+      return;
+    }
+
+    setIsMagicLinkLoading(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      toast.success(t("checkEmailMagic"));
+      setIsMagicLinkSent(true);
+    } catch {
+      toast.error(t("error"));
+    } finally {
+      setIsMagicLinkLoading(false);
+    }
+  }
+
+  async function handlePasskeyLogin() {
+    setIsPasskeyLoading(true);
+    try {
+      // Phase 1: Get authentication options
+      const optionsRes = await fetch("/api/auth/passkey/authenticate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phase: "options" }),
+      });
+
+      if (!optionsRes.ok) {
+        const err = await optionsRes.json();
+        throw new Error(err.error || t("passkeyOptionsFailed"));
+      }
+
+      const options = await optionsRes.json();
+
+      // Phase 2: Start WebAuthn ceremony
+      const credential = await startAuthentication({ optionsJSON: options });
+
+      // Phase 3: Verify on server
+      const verifyRes = await fetch("/api/auth/passkey/authenticate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phase: "verify", response: credential }),
+      });
+
+      if (!verifyRes.ok) {
+        const err = await verifyRes.json();
+        throw new Error(err.error || t("passkeyVerifyFailed"));
+      }
+
+      const { tokenHash, email, type } = await verifyRes.json();
+
+      // Phase 4: Exchange token for Supabase session
+      const supabase = createClient();
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type,
+      });
+
+      if (error) {
+        // Fallback: try with email
+        const { error: retryError } = await supabase.auth.verifyOtp({
+          email,
+          token: tokenHash,
+          type: "magiclink",
+        });
+        if (retryError) {
+          throw new Error(retryError.message);
+        }
+      }
+
+      toast.success(t("welcomeBack"));
+      router.push("/dashboard");
+      router.refresh();
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : t("passkeyFailed");
+      if (
+        !message.includes("cancelled") &&
+        !message.includes("canceled") &&
+        !message.includes("abort")
+      ) {
+        toast.error(message);
+      }
+    } finally {
+      setIsPasskeyLoading(false);
+    }
+  }
+
+  // ─── MFA Challenge Screen ──────────────────────────────────────────────
+  if (showMfaChallenge && mfaFactorId) {
+    return (
+      <div className="flex min-h-screen w-full">
+        <m.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="flex w-full lg:w-1/2 flex-col items-center justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+        >
+          <div className="w-full max-w-md mx-auto">
+            <MfaChallenge
+              factorId={mfaFactorId}
+              onVerified={() => {
+                toast.success(t("welcomeBack"));
+                router.push("/dashboard");
+                router.refresh();
+              }}
+              onCancel={() => {
+                setShowMfaChallenge(false);
+                setMfaFactorId(null);
+                // Sign out to clear the aal1 session
+                const supabase = createClient();
+                supabase.auth.signOut();
+              }}
+            />
+          </div>
+        </m.div>
+        <AuthBranding
+          title={t("shipNextSaaS")}
+          highlight={t("minutesWithAI")}
+          description={t("joinHighGrowth")}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen w-full">
+      {/* Left Panel - Form */}
+      <m.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        className="flex w-full lg:w-1/2 flex-col justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+      >
+        <div className="w-full max-w-lg mx-auto">
+          {/* Header */}
+          <div className="flex items-start justify-between mb-8">
+            <div>
+              <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+                {t("welcomeBack")}
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {t("enterCredentials")}
+              </p>
+            </div>
+          </div>
+
+          {/* Social Auth */}
+          <SocialButtons
+            isLoading={isLoading || isMagicLinkLoading || isPasskeyLoading}
+            action="login"
+          />
+
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-background px-4 text-muted-foreground">
+                {t("orContinueWith")}
+              </span>
+            </div>
+          </div>
+
+          {/* Form */}
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <FloatingLabelInput
+                        id="email"
+                        type="email"
+                        label={t("emailLabel")}
+                        className="h-12 bg-background border-input rounded-lg"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="relative">
+                      <FormControl>
+                        <FloatingLabelInput
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          label={t("passwordLabel")}
+                          className="h-12 bg-background border-input rounded-lg pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 w-10 px-3 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex items-center justify-between">
+                <FormField
+                  control={form.control}
+                  name="remember"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                          className={cn(
+                            "data-[state=checked]:bg-primary data-[state=checked]:border-primary border-muted-foreground",
+                            field.value
+                              ? "bg-primary border-primary"
+                              : "bg-transparent",
+                          )}
+                        />
+                      </FormControl>
+                      <FormLabel className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                        {t("rememberMe")}
+                      </FormLabel>
+                    </FormItem>
+                  )}
+                />
+                <Link
+                  href="/forgot-password"
+                  className="text-sm font-medium text-primary hover:underline hover:text-primary/80"
+                >
+                  {t("forgotPassword")}
+                </Link>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-12 text-base font-semibold hover:text-bold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
+              >
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t("signInEmail")}
+              </Button>
+
+              {/* Magic Link */}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-12 border-input text-primary-foreground bg-muted-foreground hover:bg-primary-foreground text-[17px] hover:text-muted-foreground rounded-lg font-semibold transition-all duration-300"
+                disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
+                onClick={handleMagicLinkLogin}
+              >
+                {isMagicLinkLoading ? (
+                  <Loader2 className="mr-1 h-5 w-5 animate-spin" />
+                ) : (
+                  <Sparkles className="mr-1 h-5 w-5" />
+                )}
+                {t("signInMagic")}
+              </Button>
+
+              {/* Passkey */}
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-12 border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10 rounded-lg font-semibold transition-all duration-300 mb-3"
+                disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
+                onClick={handlePasskeyLogin}
+              >
+                {isPasskeyLoading ? (
+                  <Loader2 className="mr-1 h-5 w-5 animate-spin" />
+                ) : (
+                  <Fingerprint className="mr-1 h-5 w-5" />
+                )}
+                {t("signInPasskey")}
+              </Button>
+
+              {isMagicLinkSent && (
+                <m.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-center text-sm font-medium text-green-600 dark:text-green-400 mt-2"
+                >
+                  {t("checkEmailMagic")}
+                </m.p>
+              )}
+            </form>
+          </Form>
+
+          <div className="mt-8 text-center text-sm">
+            <span className="text-muted-foreground">{t("noAccount")} </span>
+            <Link
+              href="/signup"
+              className="font-medium text-primary hover:underline underline-offset-4"
+            >
+              {t("signupButton")}
+            </Link>
+          </div>
+        </div>
+      </m.div>
+
+      {/* Right Panel - Branding */}
+      <AuthBranding
+        title={t("shipNextSaaS")}
+        highlight={t("minutesWithAI")}
+        description={t("joinHighGrowth")}
+      />
+    </div>
+  );
+}

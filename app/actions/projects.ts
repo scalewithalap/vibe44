@@ -1,0 +1,274 @@
+"use server";
+
+/**
+ * =============================================================================
+ * PROJECT SERVER ACTIONS
+ * =============================================================================
+ *
+ * Server actions for project CRUD operations.
+ * =============================================================================
+ */
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { projects, activityLogs } from "@/lib/db/schema";
+import { eq, and, desc } from "drizzle-orm";
+import {
+  projectSchemas,
+  type CreateProjectInput,
+  type UpdateProjectInput,
+  type DeleteProjectInput,
+} from "@/lib/validations";
+
+// -----------------------------------------------------------------------------
+// CREATE PROJECT
+// -----------------------------------------------------------------------------
+
+/**
+ * Creates a new project for the authenticated user.
+ */
+export async function createProject(input: CreateProjectInput) {
+  // Validate input
+  const parsed = projectSchemas.create.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Invalid input",
+      details: parsed.error.flatten(),
+    };
+  }
+
+  const { title, description, status } = parsed.data;
+
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    // Create project
+    const [project] = await db
+      .insert(projects)
+      .values({
+        userId: user.id,
+        title,
+        description: description || null,
+        status,
+      })
+      .returning();
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "project_created",
+      description: `Created project "${title}"`,
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/projects");
+
+    return { success: true, project };
+  } catch (error) {
+    console.error("[createProject] Error:", error);
+    return { success: false, error: "Failed to create project" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// UPDATE PROJECT
+// -----------------------------------------------------------------------------
+
+/**
+ * Updates an existing project.
+ */
+export async function updateProject(input: UpdateProjectInput) {
+  // Validate input
+  const parsed = projectSchemas.update.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Invalid input",
+      details: parsed.error.flatten(),
+    };
+  }
+
+  const { id, ...updates } = parsed.data;
+
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    // Verify ownership
+    const [existing] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+
+    if (!existing) {
+      return { success: false, error: "Project not found" };
+    }
+
+    // Update project
+    const [project] = await db
+      .update(projects)
+      .set({
+        ...updates,
+        updatedAt: new Date(),
+      })
+      .where(eq(projects.id, id))
+      .returning();
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "project_updated",
+      description: `Updated project "${project.title}"`,
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/projects");
+    revalidatePath(`/dashboard/projects/${id}`);
+
+    return { success: true, project };
+  } catch (error) {
+    console.error("[updateProject] Error:", error);
+    return { success: false, error: "Failed to update project" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// DELETE PROJECT
+// -----------------------------------------------------------------------------
+
+/**
+ * Deletes a project.
+ */
+export async function deleteProject(input: DeleteProjectInput) {
+  // Validate input
+  const parsed = projectSchemas.delete.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: "Invalid input" };
+  }
+
+  const { id } = parsed.data;
+
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    // Verify ownership
+    const [existing] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+
+    if (!existing) {
+      return { success: false, error: "Project not found" };
+    }
+
+    // Delete project
+    await db.delete(projects).where(eq(projects.id, id));
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "project_deleted",
+      description: `Deleted project "${existing.title}"`,
+    });
+
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/projects");
+
+    return { success: true };
+  } catch (error) {
+    console.error("[deleteProject] Error:", error);
+    return { success: false, error: "Failed to delete project" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET PROJECTS
+// -----------------------------------------------------------------------------
+
+/**
+ * Gets all projects for the authenticated user.
+ */
+export async function getProjects() {
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized", projects: [] };
+  }
+
+  try {
+    const userProjects = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.userId, user.id))
+      .orderBy(desc(projects.createdAt));
+
+    return { success: true, projects: userProjects };
+  } catch (error) {
+    console.error("[getProjects] Error:", error);
+    return { success: false, error: "Failed to fetch projects", projects: [] };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET SINGLE PROJECT
+// -----------------------------------------------------------------------------
+
+/**
+ * Gets a single project by ID.
+ */
+export async function getProject(id: string) {
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized", project: null };
+  }
+
+  try {
+    const [project] = await db
+      .select()
+      .from(projects)
+      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+
+    if (!project) {
+      return { success: false, error: "Project not found", project: null };
+    }
+
+    return { success: true, project };
+  } catch (error) {
+    console.error("[getProject] Error:", error);
+    return { success: false, error: "Failed to fetch project", project: null };
+  }
+}

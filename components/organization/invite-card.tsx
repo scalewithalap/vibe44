@@ -1,0 +1,106 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Check, X, Shield } from "lucide-react";
+
+interface InviteCardProps {
+  token: string;
+  invite: {
+    orgName: string;
+    role: string;
+  };
+  currentUser: {
+    id: string;
+    email: string;
+  } | null;
+}
+
+/**
+ * @component InviteCard
+ * @description Displays an invitation to join an organization. Provides actions to accept or decline, and prompts for login if needed.
+ *
+ * Design:
+ * - Wrapped in a standalone glass card for high visual impact on the invite landing page.
+ *
+ * @prop {string} token - Invitation token
+ * @prop {object} invite - Invitation details (org name, role)
+ * @prop {object|null} currentUser - Current user session if any
+ */
+export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
+  return (
+    <Card className="w-full max-w-md border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
+      <CardHeader className="pb-3 text-center">
+        <CardTitle className="text-xl font-bold font-heading">
+          Team Invitation
+        </CardTitle>
+        <CardDescription>
+          You have been invited to join{" "}
+          <span className="font-semibold text-foreground">
+            {invite.orgName}
+          </span>
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-6">
+        <div className="flex flex-col items-center justify-center p-6 rounded-xl border border-white/10 bg-white/5 space-y-4">
+          <Avatar className="h-16 w-16 border-2 border-white/10">
+            <AvatarFallback className="text-xl bg-indigo-500/10 text-indigo-500 font-bold">
+              {invite.orgName.substring(0, 2).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <div className="text-center space-y-1">
+            <p className="font-medium text-lg">{invite.orgName}</p>
+            <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
+              <Shield className="h-3 w-3" />
+              Joining as{" "}
+              <span className="text-foreground capitalize">{invite.role}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3">
+          {!currentUser ? (
+            <div className="text-center text-sm text-muted-foreground mb-2">
+              Please log in or sign up to accept this invitation.
+              <div className="flex gap-2 mt-4">
+                <Button className="flex-1" asChild>
+                  <a href={`/login?next=/invite/${token}`}>Log In</a>
+                </Button>
+                <Button variant="outline" className="flex-1" asChild>
+                  <a href={`/signup?next=/invite/${token}`}>Sign Up</a>
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-3">
+              <Button
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                onClick={() => {
+                  // Handle accept
+                  alert("Accept logic to be implemented");
+                }}
+              >
+                <Check className="h-4 w-4 mr-2" />
+                Accept
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+              >
+                <X className="h-4 w-4 mr-2" />
+                Decline
+              </Button>
+            </div>
+          )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

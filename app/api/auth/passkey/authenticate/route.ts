@@ -1,0 +1,207 @@
+/**
+ * =============================================================================
+ * PASSKEY AUTHENTICATION API ROUTE
+ * =============================================================================
+ *
+ * Two-phase WebAuthn authentication for passwordless login:
+ * 1. phase: 'options' → Generate and return authentication options
+ * 2. phase: 'verify'  → Verify the authentication response and create session
+ *
+ * Does NOT require an authenticated user (this IS the login mechanism).
+ *
+ * @see https://simplewebauthn.dev/docs/packages/server
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import {
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} from "@simplewebauthn/server";
+import type {
+  AuthenticationResponseJSON,
+  AuthenticatorTransportFuture,
+} from "@simplewebauthn/server";
+import { eq, and, gt } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { passkeys, webauthnChallenges, profiles } from "@/lib/db/schema";
+import { createServiceRoleClient } from "@/lib/supabase/server";
+
+// =============================================================================
+// CONFIG
+// =============================================================================
+
+function getRpConfig() {
+  const url = new URL(
+    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+  );
+  return {
+    rpID: url.hostname,
+    origin: url.origin,
+  };
+}
+
+// =============================================================================
+// POST HANDLER
+// =============================================================================
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { phase } = body;
+
+    if (phase === "options") {
+      return handleOptions();
+    } else if (phase === "verify") {
+      return handleVerify(body.response);
+    }
+
+    return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
+  } catch (error) {
+    console.error("Passkey authentication error:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
+  }
+}
+
+// =============================================================================
+// PHASE 1: Generate Authentication Options
+// =============================================================================
+
+async function handleOptions() {
+  const { rpID } = getRpConfig();
+
+  // For discoverable credentials (passkeys), we don't need to specify
+  // allowCredentials — the browser will show all available passkeys
+  const options = await generateAuthenticationOptions({
+    rpID,
+    userVerification: "preferred",
+    // Empty allowCredentials = discoverable credential flow
+  });
+
+  // Store challenge with 5-min TTL (no userId for auth)
+  await db.insert(webauthnChallenges).values({
+    challenge: options.challenge,
+    userId: null,
+    type: "authentication",
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  });
+
+  return NextResponse.json(options);
+}
+
+// =============================================================================
+// PHASE 2: Verify Authentication Response
+// =============================================================================
+
+async function handleVerify(response: AuthenticationResponseJSON) {
+  const { rpID, origin } = getRpConfig();
+
+  // Find the passkey by credential ID
+  const [storedPasskey] = await db
+    .select()
+    .from(passkeys)
+    .where(eq(passkeys.credentialId, response.id))
+    .limit(1);
+
+  if (!storedPasskey) {
+    return NextResponse.json({ error: "Passkey not found" }, { status: 400 });
+  }
+
+  // Retrieve and consume a valid challenge
+  const [storedChallenge] = await db
+    .select()
+    .from(webauthnChallenges)
+    .where(
+      and(
+        eq(webauthnChallenges.type, "authentication"),
+        gt(webauthnChallenges.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+
+  if (!storedChallenge) {
+    return NextResponse.json(
+      { error: "Challenge expired or not found" },
+      { status: 400 },
+    );
+  }
+
+  // Delete consumed challenge
+  await db
+    .delete(webauthnChallenges)
+    .where(eq(webauthnChallenges.id, storedChallenge.id));
+
+  // Decode the stored public key from base64url
+  const publicKey = Buffer.from(storedPasskey.publicKey, "base64url");
+
+  const verification = await verifyAuthenticationResponse({
+    response,
+    expectedChallenge: storedChallenge.challenge,
+    expectedOrigin: origin,
+    expectedRPID: rpID,
+    credential: {
+      id: storedPasskey.credentialId,
+      publicKey: new Uint8Array(publicKey),
+      counter: storedPasskey.counter,
+      transports:
+        (storedPasskey.transports as AuthenticatorTransportFuture[]) ?? [],
+    },
+  });
+
+  if (!verification.verified) {
+    return NextResponse.json(
+      { error: "Authentication verification failed" },
+      { status: 400 },
+    );
+  }
+
+  // Update counter for replay protection
+  await db
+    .update(passkeys)
+    .set({
+      counter: verification.authenticationInfo.newCounter,
+      lastUsedAt: new Date(),
+    })
+    .where(eq(passkeys.id, storedPasskey.id));
+
+  // Get user email for session creation
+  const [userProfile] = await db
+    .select({ email: profiles.email })
+    .from(profiles)
+    .where(eq(profiles.id, storedPasskey.userId))
+    .limit(1);
+
+  if (!userProfile) {
+    return NextResponse.json({ error: "User not found" }, { status: 400 });
+  }
+
+  // Create a Supabase session via admin magic link
+  const supabaseAdmin = await createServiceRoleClient();
+  const { data: linkData, error: linkError } =
+    await supabaseAdmin.auth.admin.generateLink({
+      type: "magiclink",
+      email: userProfile.email,
+    });
+
+  if (linkError || !linkData) {
+    console.error("Session creation error:", linkError);
+    return NextResponse.json(
+      { error: "Failed to create session" },
+      { status: 500 },
+    );
+  }
+
+  // Extract the token hash from the generated link
+  const linkUrl = new URL(linkData.properties.action_link);
+  const tokenHash = linkUrl.searchParams.get("token_hash") ?? linkUrl.hash;
+
+  return NextResponse.json({
+    verified: true,
+    tokenHash,
+    email: userProfile.email,
+    type: "magiclink",
+  });
+}

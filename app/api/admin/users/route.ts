@@ -1,0 +1,68 @@
+/**
+ * =============================================================================
+ * ADMIN USERS API
+ * =============================================================================
+ *
+ * API route for admins to list all users for management.
+ *
+ * GET /api/admin/users
+ * Query params: search, limit, offset
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAdmin } from "@/lib/admin";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { ilike, or, desc } from "drizzle-orm";
+
+export async function GET(request: NextRequest) {
+  try {
+    // Verify admin access
+    const admin = await verifyAdmin();
+    if (!admin) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Parse query params
+    const { searchParams } = new URL(request.url);
+    const search = searchParams.get("search") || "";
+    const limit = parseInt(searchParams.get("limit") || "50", 10);
+    const offset = parseInt(searchParams.get("offset") || "0", 10);
+
+    // Build query
+    let query = db
+      .select({
+        id: profiles.id,
+        email: profiles.email,
+        full_name: profiles.fullName,
+        avatar_url: profiles.avatarUrl,
+        role: profiles.role,
+        created_at: profiles.createdAt,
+      })
+      .from(profiles)
+      .orderBy(desc(profiles.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    // Add search filter if provided
+    if (search) {
+      query = query.where(
+        or(
+          ilike(profiles.email, `%${search}%`),
+          ilike(profiles.fullName, `%${search}%`),
+        ),
+      ) as typeof query;
+    }
+
+    const users = await query;
+
+    return NextResponse.json(users);
+  } catch (error) {
+    console.error("[Admin Users] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch users" },
+      { status: 500 },
+    );
+  }
+}

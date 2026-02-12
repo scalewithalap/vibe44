@@ -1,0 +1,756 @@
+/**
+ * =============================================================================
+ * POLAR PAYMENT PROVIDER
+ * =============================================================================
+ *
+ * Complete implementation of the PaymentProvider interface for Polar.
+ * Polar is a modern payment platform for open-source and SaaS creators.
+ * This provider is fully self-contained - deleting this file will not affect
+ * other payment providers.
+ *
+ * REQUIRED ENVIRONMENT VARIABLES:
+ * - POLAR_ACCESS_TOKEN: Your Polar API access token
+ * - POLAR_WEBHOOK_SECRET: Webhook signing secret
+ * - POLAR_ORGANIZATION_ID: Your Polar organization ID (optional)
+ *
+ * SETUP:
+ * 1. Create a Polar account at https://polar.sh
+ * 2. Create an organization and get your organization ID
+ * 3. Generate an API access token from settings
+ * 4. Create products with pricing
+ * 5. Set up a webhook endpoint pointing to /api/webhooks/polar
+ *
+ * @see https://docs.polar.sh
+ * @see https://github.com/polarsource/polar-js
+ * =============================================================================
+ */
+
+import { Polar } from "@polar-sh/sdk";
+import {
+  validateEvent,
+  WebhookVerificationError,
+} from "@polar-sh/sdk/webhooks";
+import type {
+  PaymentProvider,
+  CheckoutParams,
+  CheckoutResult,
+  PortalResult,
+  WebhookResult,
+  Subscription,
+  SubscriptionStatus,
+  WebhookEventType,
+  SeatUpdate,
+} from "../types";
+import {
+  syncSubscriptionToDb,
+  getCustomerIdByUserId,
+  saveCustomerId,
+  getUserIdByCustomerId,
+  isWebhookEventProcessed,
+  logWebhookEventStart,
+  logWebhookEventComplete,
+  savePurchase,
+  convertAffiliateReferral,
+} from "../db-sync";
+
+// =============================================================================
+// POLAR CLIENT
+// =============================================================================
+
+/**
+ * Lazily initialized Polar client.
+ */
+let polarClient: Polar | null = null;
+
+function getPolarClient(): Polar {
+  if (!polarClient) {
+    const accessToken = process.env.POLAR_ACCESS_TOKEN;
+    if (!accessToken) {
+      throw new Error(
+        "[PolarProvider] POLAR_ACCESS_TOKEN environment variable is not set",
+      );
+    }
+    polarClient = new Polar({
+      accessToken,
+    });
+  }
+  return polarClient;
+}
+
+// =============================================================================
+// POLAR PROVIDER CLASS
+// =============================================================================
+
+/**
+ * Polar implementation of the PaymentProvider interface.
+ *
+ * Features:
+ * - Checkout for subscription signups
+ * - Customer Portal for self-service management
+ * - Webhook handling with signature verification
+ * - Subscription lifecycle management
+ *
+ * @example
+ * ```ts
+ * const provider = new PolarProvider();
+ * const result = await provider.createCheckoutSession({
+ *   priceId: 'product_price_xxx',
+ *   userId: 'user_123',
+ *   email: 'user@example.com',
+ *   successUrl: '/dashboard?checkout=success',
+ *   cancelUrl: '/pricing'
+ * });
+ * ```
+ */
+export class PolarProvider implements PaymentProvider {
+  readonly name = "Polar";
+
+  // ---------------------------------------------------------------------------
+  // CHECKOUT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Creates a Polar Checkout session.
+   *
+   * @param params - Checkout configuration
+   * @returns Checkout result with redirect URL
+   */
+  async createCheckoutSession(params: CheckoutParams): Promise<CheckoutResult> {
+    try {
+      const polar = getPolarClient();
+
+      // Build metadata with userId and optional referralId
+      const metadata: Record<string, string> = {
+        userId: params.userId,
+      };
+      if (params.referralId) {
+        metadata.referralId = params.referralId;
+      }
+      if (params.mode) {
+        metadata.mode = params.mode;
+      }
+
+      // Build checkout request - priceId in Polar is the product ID
+      // Polar doesn't distinguish mode at API level — products are inherently
+      // one-time or recurring based on configuration in the dashboard.
+      const checkout = await polar.checkouts.create({
+        products: [params.priceId],
+        successUrl: params.successUrl,
+        customerEmail: params.email,
+        metadata,
+        allowDiscountCodes: !!params.couponCode,
+      });
+
+      return {
+        success: true,
+        checkoutUrl: checkout.url,
+        sessionId: checkout.id,
+      };
+    } catch (error) {
+      console.error("[PolarProvider] createCheckoutSession error:", error);
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to create checkout",
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // BILLING PORTAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Creates a Polar Customer Portal session.
+   *
+   * @param customerId - Polar customer ID
+   * @param returnUrl - URL to return to after portal session
+   * @returns Portal result with redirect URL
+   */
+  async createBillingPortalSession(
+    customerId: string,
+    returnUrl: string,
+  ): Promise<PortalResult> {
+    try {
+      const polar = getPolarClient();
+
+      // Create customer portal session
+      const session = await polar.customerSessions.create({
+        customerId,
+      });
+
+      // Polar returns a customer portal URL
+      // Append return URL as query param if needed
+      const portalUrl = new URL(session.customerPortalUrl);
+      portalUrl.searchParams.set("return_url", returnUrl);
+
+      return {
+        success: true,
+        portalUrl: portalUrl.toString(),
+      };
+    } catch (error) {
+      console.error("[PolarProvider] createBillingPortalSession error:", error);
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to create portal",
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // WEBHOOK HANDLING
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Handles incoming Polar webhooks.
+   * Verifies signature and processes subscription lifecycle events.
+   *
+   * @param payload - Raw request body
+   * @param headers - Request headers object or signature string
+   * @returns Webhook processing result
+   */
+  async handleWebhook(
+    payload: string | Buffer,
+    headers: string | Record<string, string>,
+  ): Promise<WebhookResult> {
+    const startTime = Date.now();
+    let logId: string | undefined;
+
+    try {
+      const webhookSecret = process.env.POLAR_WEBHOOK_SECRET;
+
+      if (!webhookSecret) {
+        throw new Error("POLAR_WEBHOOK_SECRET is not configured");
+      }
+
+      // Convert Buffer to string if needed
+      const payloadString =
+        typeof payload === "string" ? payload : payload.toString("utf-8");
+
+      // Build headers object for validation
+      const headersObj =
+        typeof headers === "string"
+          ? { "webhook-signature": headers }
+          : headers;
+
+      // Verify webhook signature using Polar SDK
+      let event;
+      try {
+        event = validateEvent(payloadString, headersObj, webhookSecret);
+      } catch (verifyError) {
+        if (verifyError instanceof WebhookVerificationError) {
+          return {
+            success: false,
+            error: "Invalid webhook signature",
+          };
+        }
+        throw verifyError;
+      }
+
+      // Process event based on type
+      const eventType = event.type;
+      const eventData = event.data as Record<string, unknown>;
+
+      // Generate unique event ID from type + subscription/checkout ID
+      const entityId = (eventData.id as string) || "";
+      const eventId = `${eventType}_${entityId}`;
+
+      // IDEMPOTENCY CHECK: Prevent duplicate processing
+      const alreadyProcessed = await isWebhookEventProcessed("polar", eventId);
+      if (alreadyProcessed) {
+        console.log(`[PolarProvider] Skipping duplicate event: ${eventId}`);
+        return {
+          success: true,
+          eventType: this.mapPolarEventType(eventType),
+        };
+      }
+
+      // Log event start for tracking
+      logId = await logWebhookEventStart({
+        provider: "polar",
+        eventId,
+        eventType,
+        payload: payloadString,
+      });
+
+      let result: WebhookResult;
+      switch (eventType) {
+        case "checkout.created":
+          result = await this.handleCheckoutCreated(eventData);
+          break;
+
+        case "subscription.created":
+          result = await this.handleSubscriptionCreated(eventData);
+          break;
+
+        case "subscription.updated":
+          result = await this.handleSubscriptionUpdated(eventData);
+          break;
+
+        case "subscription.canceled":
+          result = await this.handleSubscriptionCanceled(eventData);
+          break;
+
+        case "subscription.active":
+          result = await this.handleSubscriptionUpdated(eventData);
+          break;
+
+        default:
+          result = {
+            success: true,
+            eventType: this.mapPolarEventType(eventType),
+          };
+      }
+
+      // Log successful completion
+      await logWebhookEventComplete(
+        logId,
+        true,
+        undefined,
+        Date.now() - startTime,
+      );
+      return result;
+    } catch (error) {
+      console.error("[PolarProvider] handleWebhook error:", error);
+
+      // Log failure if we started tracking
+      if (logId) {
+        await logWebhookEventComplete(
+          logId,
+          false,
+          error instanceof Error ? error.message : "Unknown error",
+          Date.now() - startTime,
+        );
+      }
+
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Webhook processing failed",
+      };
+    }
+  }
+
+  /**
+   * Handles checkout.created event.
+   * Creates an invoice record and grants tier access for one-time purchases.
+   */
+  private async handleCheckoutCreated(
+    data: Record<string, unknown>,
+  ): Promise<WebhookResult> {
+    const customerId = data.customerId as string | undefined;
+    const metadata = data.metadata as Record<string, string> | undefined;
+    const userId = metadata?.userId;
+    const referralId = metadata?.referralId;
+    const amount = data.amount as number | undefined;
+    const currency = data.currency as string | undefined;
+    const productName = data.productName as string | undefined;
+    const productId = data.productId as string | undefined;
+
+    // Determine if this is a one-time (non-subscription) purchase
+    const isOneTime = metadata?.mode === "payment" || !data.subscriptionId;
+
+    // If we have a userId and it's a one-time purchase, grant tier access
+    if (userId && customerId) {
+      try {
+        // Save customer ID mapping
+        await saveCustomerId(userId, customerId);
+
+        // Determine tier from product name
+        let tierToGrant = "starter";
+        const productNameLower = (productName || "").toLowerCase();
+
+        if (
+          productNameLower.includes("pro") ||
+          productNameLower.includes("premium") ||
+          productNameLower.includes("lifetime")
+        ) {
+          tierToGrant = "pro";
+        } else if (
+          productNameLower.includes("agency") ||
+          productNameLower.includes("enterprise")
+        ) {
+          tierToGrant = "agency";
+        }
+
+        // Update user profile with tier
+        const { db } = await import("@/lib/db");
+        const { profiles } = await import("@/lib/db/schema");
+        const { eq } = await import("drizzle-orm");
+
+        await db
+          .update(profiles)
+          .set({
+            subscriptionTier: tierToGrant,
+            customerId: customerId,
+            subscriptionStatus: "active",
+            updatedAt: new Date(),
+          })
+          .where(eq(profiles.id, userId));
+
+        console.log(
+          `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+            `for checkout (product: ${productId})`,
+        );
+
+        // Save purchase record for one-time payments
+        if (isOneTime && amount && amount > 0) {
+          await savePurchase({
+            userId,
+            provider: "polar",
+            providerPaymentId: (data.id as string) || "",
+            providerCustomerId: customerId,
+            tierGranted: tierToGrant,
+            amount,
+            currency: currency || "usd",
+            productName: productName || "One-time purchase",
+            referralId,
+          });
+        }
+
+        // Convert affiliate referral if present
+        if (referralId && amount && amount > 0) {
+          await convertAffiliateReferral(referralId, amount);
+        }
+      } catch (error) {
+        console.error("[PolarProvider] Failed to grant tier access:", error);
+        // Non-critical - continue to invoice creation
+      }
+    }
+
+    // Create invoice record if we have amount and user
+    if (userId && amount && amount > 0) {
+      try {
+        const { createInvoice } = await import("@/lib/invoices");
+
+        await createInvoice({
+          userId,
+          amount,
+          currency: currency || "usd",
+          description: productName || "Subscription payment",
+          providerCustomerId: customerId,
+        });
+      } catch (error) {
+        console.error("[PolarProvider] Failed to create invoice:", error);
+      }
+    }
+
+    return {
+      success: true,
+      eventType: isOneTime ? "purchase.completed" : "checkout.completed",
+      customerId,
+      userId,
+      referralId,
+      paymentAmount: amount,
+    };
+  }
+
+  /**
+   * Handles subscription.created event.
+   */
+  private async handleSubscriptionCreated(
+    data: Record<string, unknown>,
+  ): Promise<WebhookResult> {
+    const subscriptionId = data.id as string;
+    const customerId = data.customerId as string;
+    const status = data.status as string;
+    const productId = data.productId as string;
+    const priceId = (data.priceId as string) || productId;
+    const currentPeriodStart = data.currentPeriodStart as string | undefined;
+    const currentPeriodEnd = data.currentPeriodEnd as string | undefined;
+    const cancelAtPeriodEnd = data.cancelAtPeriodEnd as boolean | undefined;
+    const metadata = data.metadata as Record<string, string> | undefined;
+
+    const userId =
+      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "polar",
+        subscriptionId,
+        customerId,
+        status: this.mapPolarStatus(status),
+        priceId,
+        currentPeriodStart: currentPeriodStart
+          ? new Date(currentPeriodStart)
+          : undefined,
+        currentPeriodEnd: currentPeriodEnd
+          ? new Date(currentPeriodEnd)
+          : undefined,
+        cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
+      });
+    }
+
+    return {
+      success: true,
+      eventType: "subscription.created",
+      customerId,
+      userId: userId ?? undefined,
+    };
+  }
+
+  /**
+   * Handles subscription.updated event.
+   */
+  private async handleSubscriptionUpdated(
+    data: Record<string, unknown>,
+  ): Promise<WebhookResult> {
+    const subscriptionId = data.id as string;
+    const customerId = data.customerId as string;
+    const status = data.status as string;
+    const productId = data.productId as string;
+    const priceId = (data.priceId as string) || productId;
+    const currentPeriodStart = data.currentPeriodStart as string | undefined;
+    const currentPeriodEnd = data.currentPeriodEnd as string | undefined;
+    const cancelAtPeriodEnd = data.cancelAtPeriodEnd as boolean | undefined;
+    const metadata = data.metadata as Record<string, string> | undefined;
+
+    const userId =
+      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "polar",
+        subscriptionId,
+        customerId,
+        status: this.mapPolarStatus(status),
+        priceId,
+        currentPeriodStart: currentPeriodStart
+          ? new Date(currentPeriodStart)
+          : undefined,
+        currentPeriodEnd: currentPeriodEnd
+          ? new Date(currentPeriodEnd)
+          : undefined,
+        cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
+      });
+    }
+
+    return {
+      success: true,
+      eventType: "subscription.updated",
+      customerId,
+      userId: userId ?? undefined,
+    };
+  }
+
+  /**
+   * Handles subscription.canceled event.
+   */
+  private async handleSubscriptionCanceled(
+    data: Record<string, unknown>,
+  ): Promise<WebhookResult> {
+    const subscriptionId = data.id as string;
+    const customerId = data.customerId as string;
+    const priceId = (data.priceId as string) || (data.productId as string);
+    const currentPeriodEnd = data.currentPeriodEnd as string | undefined;
+    const metadata = data.metadata as Record<string, string> | undefined;
+
+    const userId =
+      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "polar",
+        subscriptionId,
+        customerId,
+        status: "canceled",
+        priceId,
+        currentPeriodEnd: currentPeriodEnd
+          ? new Date(currentPeriodEnd)
+          : undefined,
+      });
+    }
+
+    return {
+      success: true,
+      eventType: "subscription.deleted",
+      customerId,
+      userId: userId ?? undefined,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // SUBSCRIPTION MANAGEMENT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Retrieves a subscription by ID.
+   *
+   * @param subscriptionId - Polar subscription ID
+   * @returns Subscription data or null
+   */
+  async getSubscription(subscriptionId: string): Promise<Subscription | null> {
+    try {
+      const polar = getPolarClient();
+      const subscription = await polar.subscriptions.get({
+        id: subscriptionId,
+      });
+
+      const userId = await getUserIdByCustomerId(subscription.customerId);
+
+      // Get price ID from prices array or fall back to product ID
+      const priceId = subscription.prices[0]?.id ?? subscription.productId;
+
+      return {
+        id: subscription.id,
+        customerId: subscription.customerId,
+        userId: userId ?? "",
+        status: this.mapPolarStatus(subscription.status),
+        priceId,
+        currentPeriodStart: subscription.currentPeriodStart,
+        currentPeriodEnd: subscription.currentPeriodEnd ?? new Date(),
+        cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+      };
+    } catch (error) {
+      console.error("[PolarProvider] getSubscription error:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Cancels a subscription.
+   *
+   * NOTE: Polar's API uses `revoke()` which immediately terminates the subscription.
+   * There is no native "cancel at period end" option in Polar's current API.
+   * If `immediate=false`, we log a warning but still revoke (API limitation).
+   *
+   * @param subscriptionId - Polar subscription ID
+   * @param immediate - If false, logs warning (Polar always cancels immediately)
+   */
+  async cancelSubscription(
+    subscriptionId: string,
+    immediate = true,
+  ): Promise<void> {
+    try {
+      const polar = getPolarClient();
+
+      // Polar's revoke method always cancels immediately
+      // Log warning if user expected cancel-at-period-end
+      if (!immediate) {
+        console.warn(
+          `[PolarProvider] Polar API does not support cancel-at-period-end. ` +
+            `Subscription ${subscriptionId} will be revoked immediately.`,
+        );
+      }
+
+      await polar.subscriptions.revoke({ id: subscriptionId });
+    } catch (error) {
+      console.error("[PolarProvider] cancelSubscription error:", error);
+      throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // CUSTOMER MANAGEMENT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Gets or creates a Polar customer for a user.
+   *
+   * @param userId - Internal user ID
+   * @param email - User's email address
+   * @returns Polar customer ID
+   */
+  async getOrCreateCustomer(userId: string, email: string): Promise<string> {
+    // Check if we already have a customer ID
+    const existingCustomerId = await getCustomerIdByUserId(userId);
+    if (existingCustomerId) {
+      return existingCustomerId;
+    }
+
+    try {
+      const polar = getPolarClient();
+
+      // Check if customer exists by email
+      const customers = await polar.customers.list({
+        email,
+        limit: 1,
+      });
+
+      // Get first customer from paginated result
+      // page is CustomersListResponse with result.items
+      for await (const page of customers) {
+        const items = page.result?.items;
+        if (items && items.length > 0) {
+          const customer = items[0];
+          await saveCustomerId(userId, customer.id);
+          return customer.id;
+        }
+        break; // Only check first page
+      }
+
+      // Create new customer if not found
+      const newCustomer = await polar.customers.create({
+        email,
+        externalId: userId,
+        metadata: {
+          userId,
+        },
+      });
+
+      await saveCustomerId(userId, newCustomer.id);
+      return newCustomer.id;
+    } catch (error) {
+      console.error("[PolarProvider] getOrCreateCustomer error:", error);
+      throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // HELPER METHODS
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Maps Polar subscription status to our status enum.
+   */
+  private mapPolarStatus(status: string): SubscriptionStatus {
+    const statusMap: Record<string, SubscriptionStatus> = {
+      active: "active",
+      canceled: "canceled",
+      incomplete: "incomplete",
+      incomplete_expired: "incomplete",
+      past_due: "past_due",
+      trialing: "trialing",
+      unpaid: "unpaid",
+      paused: "paused",
+    };
+    return statusMap[status.toLowerCase()] ?? "incomplete";
+  }
+
+  /**
+   * Maps Polar event types to our webhook event types.
+   */
+  private mapPolarEventType(type: string): WebhookEventType | undefined {
+    const eventMap: Record<string, WebhookEventType> = {
+      "checkout.created": "checkout.completed",
+      "subscription.created": "subscription.created",
+      "subscription.updated": "subscription.updated",
+      "subscription.canceled": "subscription.deleted",
+      "subscription.active": "subscription.updated",
+    };
+    return eventMap[type];
+  }
+
+  // ---------------------------------------------------------------------------
+  // SEAT-BASED BILLING
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Updates seat count for an organization's subscription.
+   *
+   * NOTE: Polar does not natively support per-seat billing.
+   * This is a stub that logs a warning. For seat-based billing with Polar,
+   * implement custom logic (e.g., separate products per seat tier).
+   */
+  async updateSeatCount(update: SeatUpdate): Promise<void> {
+    void update;
+    console.warn(
+      "[PolarProvider] updateSeatCount is not natively supported by Polar. " +
+        "Implement custom seat management logic if needed.",
+    );
+  }
+}

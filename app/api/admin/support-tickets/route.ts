@@ -1,0 +1,99 @@
+/**
+ * =============================================================================
+ * ADMIN SUPPORT TICKETS API
+ * =============================================================================
+ *
+ * API route for admins to list all support tickets.
+ *
+ * GET /api/admin/support-tickets
+ * Query params: status, priority, limit, offset
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { verifyAdmin } from "@/lib/admin";
+import { db } from "@/lib/db";
+import { supportTickets, profiles } from "@/lib/db/schema";
+import { eq, desc, and } from "drizzle-orm";
+
+export async function GET(request: NextRequest) {
+  try {
+    // Verify admin access
+    const admin = await verifyAdmin();
+    if (!admin) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    // Parse query params
+    const { searchParams } = new URL(request.url);
+    const status = searchParams.get("status");
+    const priority = searchParams.get("priority");
+    const limit = parseInt(searchParams.get("limit") || "50", 10);
+    const offset = parseInt(searchParams.get("offset") || "0", 10);
+
+    // Build base query with JOIN to avoid N+1
+    const baseQuery = db
+      .select({
+        id: supportTickets.id,
+        subject: supportTickets.subject,
+        description: supportTickets.description,
+        status: supportTickets.status,
+        priority: supportTickets.priority,
+        category: supportTickets.category,
+        user_id: supportTickets.userId,
+        assigned_to: supportTickets.assignedTo,
+        created_at: supportTickets.createdAt,
+        updated_at: supportTickets.updatedAt,
+        // User profile via JOIN (avoids N+1)
+        user_full_name: profiles.fullName,
+        user_email: profiles.email,
+      })
+      .from(supportTickets)
+      .leftJoin(profiles, eq(supportTickets.userId, profiles.id))
+      .orderBy(desc(supportTickets.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    // Apply filters dynamically
+    let tickets;
+    if (status && priority) {
+      tickets = await baseQuery.where(
+        and(
+          eq(supportTickets.status, status),
+          eq(supportTickets.priority, priority),
+        ),
+      );
+    } else if (status) {
+      tickets = await baseQuery.where(eq(supportTickets.status, status));
+    } else if (priority) {
+      tickets = await baseQuery.where(eq(supportTickets.priority, priority));
+    } else {
+      tickets = await baseQuery;
+    }
+
+    // Transform to expected shape
+    const enrichedTickets = tickets.map((ticket) => ({
+      id: ticket.id,
+      subject: ticket.subject,
+      description: ticket.description,
+      status: ticket.status,
+      priority: ticket.priority,
+      category: ticket.category,
+      user_id: ticket.user_id,
+      assigned_to: ticket.assigned_to,
+      created_at: ticket.created_at,
+      updated_at: ticket.updated_at,
+      profiles: ticket.user_email
+        ? { full_name: ticket.user_full_name, email: ticket.user_email }
+        : null,
+    }));
+
+    return NextResponse.json(enrichedTickets);
+  } catch (error) {
+    console.error("[Admin Support Tickets] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch support tickets" },
+      { status: 500 },
+    );
+  }
+}

@@ -1,0 +1,109 @@
+/**
+ * =============================================================================
+ * oRPC SERVER BUILDER + MIDDLEWARE
+ * =============================================================================
+ *
+ * Creates the base oRPC server instance (`os`) and reusable middleware.
+ *
+ * Middleware chain:
+ *   publicProcedure  → no auth required
+ *   protectedProcedure → Supabase JWT validated, user injected
+ *   adminProcedure   → protectedProcedure + role === "super-admin"
+ * =============================================================================
+ */
+
+import { os, ORPCError } from "@orpc/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+
+// -----------------------------------------------------------------------------
+// CONTEXT TYPES
+// -----------------------------------------------------------------------------
+
+export interface BaseContext {
+  /** Raw request (for auth extraction) */
+  request?: Request;
+}
+
+export interface AuthenticatedUser {
+  id: string;
+  email: string;
+  role: string;
+  subscriptionTier: string;
+}
+
+// -----------------------------------------------------------------------------
+// BASE BUILDER
+// -----------------------------------------------------------------------------
+
+/** oRPC base server builder */
+const base = os.$context<BaseContext>();
+
+// -----------------------------------------------------------------------------
+// PUBLIC PROCEDURE (no auth)
+// -----------------------------------------------------------------------------
+
+export const publicProcedure = base;
+
+// -----------------------------------------------------------------------------
+// AUTH MIDDLEWARE
+// -----------------------------------------------------------------------------
+
+const authMiddleware = base.middleware(async ({ next }) => {
+  const supabase = await createServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new ORPCError("UNAUTHORIZED", {
+      message: "Authentication required",
+    });
+  }
+
+  // Fetch profile for role + tier
+  const [profile] = await db
+    .select({
+      role: profiles.role,
+      subscriptionTier: profiles.subscriptionTier,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, user.id))
+    .limit(1);
+
+  return next({
+    context: {
+      user: {
+        id: user.id,
+        email: user.email ?? "",
+        role: profile?.role ?? "user",
+        subscriptionTier: profile?.subscriptionTier ?? "free",
+      },
+    },
+  });
+});
+
+/** Procedure requiring authenticated user */
+export const protectedProcedure = base.use(authMiddleware);
+
+// -----------------------------------------------------------------------------
+// ADMIN MIDDLEWARE
+// -----------------------------------------------------------------------------
+
+const adminMiddleware = base.middleware(async ({ context, next }) => {
+  // Auth middleware already ran → context.user is guaranteed
+  const ctx = context as { user: AuthenticatedUser };
+
+  if (ctx.user.role !== "super-admin") {
+    throw new ORPCError("FORBIDDEN", {
+      message: "Admin access required",
+    });
+  }
+
+  return next({ context });
+});
+
+/** Procedure requiring admin role */
+export const adminProcedure = base.use(authMiddleware).use(adminMiddleware);

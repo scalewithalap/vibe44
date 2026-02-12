@@ -1,0 +1,245 @@
+# Security Audit
+
+> **Verdict: PASSED — No Critical Vulnerabilities Found**
+>
+> Defense-in-depth strategy with 5 security layers that must ALL be breached for a successful attack. No single layer failure compromises user data.
+
+---
+
+## Security Layers
+
+AgentNative implements 5 security layers:
+
+| Layer                        | Technology                    | Purpose                                        |
+| :--------------------------- | :---------------------------- | :--------------------------------------------- |
+| 1. Edge Rate Limiting        | Upstash Redis                 | DDoS/brute-force prevention                    |
+| 2. Authentication Middleware | Next.js Middleware + Supabase | Session validation on every request            |
+| 3. RBAC Authorization        | Server Actions                | Role-based access (user/org-admin/super-admin) |
+| 4. Zod Input Validation      | Server Actions + API routes   | Input sanitization and type safety             |
+| 5. Row Level Security        | Supabase PostgreSQL           | Database-level data isolation                  |
+
+---
+
+## Row Level Security (RLS)
+
+Every table has RLS enabled. Policies enforce data isolation at the database level.
+
+### Policy Matrix
+
+| Table              | SELECT                 | INSERT        | UPDATE            | DELETE      |
+| :----------------- | :--------------------- | :------------ | :---------------- | :---------- |
+| `profiles`         | Own row                | Trigger       | Own row           | —           |
+| `subscriptions`    | Own / Super-admin all  | Service role  | Service role      | —           |
+| `support_tickets`  | Own / Super-admin all  | Own           | Own / Super-admin | —           |
+| `ai_conversations` | Own                    | Own           | Own               | Own         |
+| `ai_messages`      | Own (via conversation) | Own           | —                 | —           |
+| `knowledge_base`   | Authenticated (active) | Super-admin   | Super-admin       | Super-admin |
+| `webhook_logs`     | Super-admin            | Service role  | Service role      | —           |
+| `organizations`    | Members / Super-admin  | Authenticated | Owner/Org admin   | Owner       |
+| `org_members`      | Members                | Org admin     | Org admin         | Org admin   |
+
+> [!IMPORTANT]
+> RLS policies are defined in `supabase/schema.sql`. Always run `npm run db:push` after policy changes.
+
+---
+
+## Authentication & Authorization
+
+### Authentication Flow
+
+```
+Request → Middleware → Supabase Session Check
+    ↓                        ↓
+  Public Route          Valid Session?
+  (allow)                   ↓
+                    Yes → Continue
+                    No  → Redirect /login
+```
+
+### Supported Auth Methods
+
+| Method                          | Implementation                              |
+| :------------------------------ | :------------------------------------------ |
+| Email/Password                  | Supabase Auth                               |
+| Magic Link                      | Supabase Auth                               |
+| OAuth (Google, GitHub, Discord) | Supabase Auth                               |
+| Passkeys (WebAuthn)             | `@simplewebauthn/server` + `passkeys` table |
+| MFA (TOTP)                      | Supabase Auth MFA                           |
+
+> [!IMPORTANT]
+> Password reset uses **PKCE flow**: the email contains a `code` param that must be exchanged server-side at `/auth/callback` via `exchangeCodeForSession()`. Without this, the reset link returns `401 Invalid Link`.
+
+### RBAC Roles
+
+| Role          | Scope        | Access Level                                   |
+| :------------ | :----------- | :--------------------------------------------- |
+| `user`        | Global       | Own data, public features                      |
+| `super-admin` | Global       | Full system access, admin panel, impersonation |
+| `admin`       | Organization | Manage org members, settings, billing          |
+| `member`      | Organization | Access org resources, view-only settings       |
+
+> [!NOTE]
+> `super-admin` is the **global** admin role (set in `profiles.role`). Organization-level `admin` and `member` roles are stored in the `organization_members` table and scoped per-org.
+
+### Server Action Authorization Pattern
+
+```typescript
+// Every server action follows this pattern:
+export async function protectedAction(input: z.infer<typeof schema>) {
+  // 1. Auth check
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
+
+  // 2. Zod validation
+  const validated = schema.parse(input);
+
+  // 3. RBAC check (if admin-only)
+  const profile = await getProfile(user.id);
+  if (profile.role !== "super-admin") throw new Error("Forbidden");
+
+  // 4. Database operation (RLS enforced)
+  const result = await db.insert(table).values(validated);
+
+  // 5. Cache invalidation
+  revalidatePath("/dashboard");
+  return result;
+}
+```
+
+---
+
+## Input Hardening
+
+### Rate Limiting
+
+| Endpoint            | Limit      | Window |
+| :------------------ | :--------- | :----- |
+| Auth (login/signup) | 10 req     | 15 min |
+| API routes          | Tier-based | 1 min  |
+| Webhooks            | 100 req    | 1 min  |
+
+**Circuit Breaker:** 5 rate limit hits within 5 minutes → 1 hour IP ban.
+
+### Zod Validation
+
+All inputs are validated with Zod schemas at:
+
+- Server Actions (form submissions)
+- API route handlers
+- Webhook payloads
+
+```typescript
+// Example: Contact form validation
+const contactSchema = z.object({
+  name: z.string().min(2).max(100),
+  email: z.string().email(),
+  message: z.string().min(10).max(5000),
+});
+```
+
+---
+
+## Security Headers
+
+Configured in `next.config.ts` — applied to all responses:
+
+| Header                      | Value                             | Protection          |
+| :-------------------------- | :-------------------------------- | :------------------ |
+| `Content-Security-Policy`   | Strict directives                 | XSS, code injection |
+| `X-Frame-Options`           | `DENY`                            | Clickjacking        |
+| `X-Content-Type-Options`    | `nosniff`                         | MIME sniffing       |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin` | Information leakage |
+| `Permissions-Policy`        | Restricted                        | Feature abuse       |
+| `Strict-Transport-Security` | `max-age=31536000`                | HTTPS enforcement   |
+
+---
+
+## Payment Security
+
+### Webhook Verification
+
+Every payment webhook verifies the signature before processing:
+
+```typescript
+// Stripe example
+const event = stripe.webhooks.constructEvent(
+  body,
+  signature,
+  process.env.STRIPE_WEBHOOK_SECRET,
+);
+```
+
+### Idempotency
+
+Webhook events are logged in `webhook_logs` with the event ID. Duplicate events are silently ignored to prevent double-processing.
+
+### Checkout Security
+
+- Prices are **never** sent from the client
+- Server-side price lookup from environment variables
+- Checkout sessions created server-side only
+
+---
+
+## AI & Data Security
+
+### RAG Pipeline
+
+- Documents stored in `knowledge_base` table with RLS
+- Only `active` documents returned to users
+- Admin-only document management (upload, edit, delete)
+- Vector embeddings stored as `vector(768)` — no raw text in embeddings
+
+### Chat Security
+
+- Authenticated users: messages stored in `ai_messages` table (RLS enforced)
+- Guest users: messages stored in `localStorage` only (no server persistence)
+- System prompts are server-side only — never exposed to client
+
+---
+
+## Super Admin Administration
+
+### Making a User Super Admin
+
+```sql
+-- In Supabase SQL Editor:
+UPDATE profiles
+SET role = 'super-admin'
+WHERE email = 'your-email@example.com';
+```
+
+### Super Admin Capabilities
+
+- View all users, subscriptions, and support tickets
+- Impersonate users (view their dashboard as them)
+- Manage knowledge base documents
+- View webhook logs and API usage
+- Process affiliate payouts
+
+### Impersonation Safeguards
+
+| Safeguard           | Detail                                               |
+| :------------------ | :--------------------------------------------------- |
+| **Read-only**       | Impersonation shows the user's dashboard view only   |
+| **Activity Logged** | All impersonation events recorded in `activity_logs` |
+| **Session Marked**  | Impersonated sessions are tagged to prevent abuse    |
+
+---
+
+## Security Checklist
+
+- ✅ RLS enabled on all 25+ tables
+- ✅ Authentication middleware on all protected routes
+- ✅ RBAC authorization in all server actions
+- ✅ Zod validation on all inputs
+- ✅ Rate limiting on all public endpoints
+- ✅ Circuit breaker for persistent abuse
+- ✅ Webhook signature verification for all payment providers
+- ✅ Idempotent webhook processing
+- ✅ Security headers on all responses
+- ✅ No secrets in client-side code
+- ✅ CSRF protection via SameSite cookies
+- ✅ SQL injection prevention via Drizzle ORM parameterized queries

@@ -1,0 +1,156 @@
+---
+description: How to add a new feature to the application
+---
+
+# Add Feature Workflow
+
+> 📖 **Reference Docs:** [TECHNICAL_ARCHITECTURE.md](../../docs/TECHNICAL_ARCHITECTURE.md) · [BACKEND_SETUP.md](../../docs/BACKEND_SETUP.md) · [FRONTEND_ARCHITECTURE.md](../../docs/FRONTEND_ARCHITECTURE.md)
+
+## 1. Plan the Feature
+
+- Identify affected directories:
+  - `app/(protected)/` for new pages
+  - `app/actions/` for server actions
+  - `components/` for UI components
+  - `lib/` for business logic
+- Check `.agent/skills/agentnative-backend/SKILL.md` for backend patterns
+- Check `.agent/skills/agentnative-frontend/SKILL.md` for design system
+
+## 2. Database Changes (if needed)
+
+// turbo
+
+1. Update schema:
+
+```bash
+# Edit lib/db/schema.ts
+```
+
+// turbo 2. Push changes:
+
+```bash
+npm run db:push
+```
+
+3. Update Supabase RLS policies in `supabase/schema.sql`
+4. **CRITICAL:** RLS must be enabled on every user-facing table. See `docs/SECURITY_AUDIT.md`.
+
+## 3. Create Server Actions
+
+Location: `app/actions/[feature-name].ts`
+
+Template (4-step pattern: auth → validate → execute → revalidate):
+
+```typescript
+"use server";
+
+import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+
+const inputSchema = z.object({
+  // Define input validation
+});
+
+export async function featureAction(input: z.infer<typeof inputSchema>) {
+  // 1. Auth check
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  // 2. Zod validation
+  const parsed = inputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.flatten() };
+  }
+
+  // 3. Drizzle database operation
+  // ... your logic here
+
+  // 4. Cache invalidation
+  revalidatePath("/dashboard");
+
+  return { success: true };
+}
+```
+
+## 4. Create UI Components
+
+Location: `components/[feature-name]/`
+
+- Follow design system in `.agent/skills/agentnative-frontend/SKILL.md`
+- Use glassmorphism patterns (`bg-white/5 backdrop-blur-2xl border border-white/10`)
+- Use `m` from `motion/react` (NOT `framer-motion`)
+- Add JSDoc documentation to all exports
+
+## 5. Create Pages
+
+Location: `app/(protected)/dashboard/[feature-name]/page.tsx`
+
+- Import server actions
+- Use Suspense boundaries for loading states
+- Add `error.tsx` boundary for error handling
+- Add `loading.tsx` for loading skeleton
+
+## 6. Add Analytics Tracking
+
+Import from `lib/analytics` and track key user actions:
+
+```typescript
+import { trackFeature, trackEvent } from "@/lib/analytics";
+
+// Track feature usage
+trackFeature({ feature_name: "your-feature", action: "created" });
+
+// Track custom events
+trackEvent("custom_action", { context: "your-feature" });
+```
+
+> 💡 **Pre-built events:** `trackSignup`, `trackCheckout`, `trackPurchase`, `trackCTA`, `trackFeature`, `trackError` — see `lib/analytics/index.ts` for full list.
+
+## 7. Update Navigation
+
+Edit `components/dashboard/sidebar.tsx` to add navigation item
+
+## 8. Testing
+
+// turbo
+Run type check:
+
+```bash
+npx tsc --noEmit
+```
+
+// turbo
+Run linter:
+
+```bash
+npm run lint
+```
+
+## 9. Documentation
+
+- Add JSDoc to all new exports
+- Update relevant docs in `docs/` if needed
+- Update `CHANGELOG.md` with new feature
+
+## Checklist
+
+- [ ] Feature planned with affected directories identified
+- [ ] Database schema updated (if applicable)
+- [ ] RLS policies added (if applicable)
+- [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
+- [ ] UI components follow Glassmorphism 2.0 design system
+- [ ] Pages have `error.tsx` and `loading.tsx` boundaries
+- [ ] Analytics tracking added for key user actions
+- [ ] Navigation updated
+- [ ] TypeScript compiles (`npx tsc --noEmit`)
+- [ ] Lint passes (`npm run lint`)
+- [ ] JSDoc documentation added

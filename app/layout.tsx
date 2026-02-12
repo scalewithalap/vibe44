@@ -1,0 +1,142 @@
+import type { Metadata } from "next";
+import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
+import { ThemeProvider } from "next-themes";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { Toaster } from "sonner";
+import { AnalyticsProvider } from "@/components/analytics/provider";
+import { MotionProvider } from "@/components/providers/motion-provider";
+import { ChatWidget } from "@/components/support/chat-widget";
+import { config } from "@/lib/config";
+import "./globals.css";
+
+// =============================================================================
+// FONTS
+// =============================================================================
+
+const hostGrotesk = Host_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const fragmentMono = Fragment_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-mono",
+  display: "swap",
+});
+
+// =============================================================================
+// METADATA
+// =============================================================================
+
+/**
+ * Root metadata config using the central config object.
+ * Override in individual pages using generateMetadata or metadata export.
+ */
+export const metadata: Metadata = {
+  title: {
+    default: config.app.name,
+    template: `%s | ${config.app.name}`,
+  },
+  description: config.app.description,
+  keywords: config.app.seo.keywords,
+  authors: [{ name: config.app.author.name }],
+  creator: config.app.author.name,
+  metadataBase: new URL(config.app.url),
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: config.app.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+// =============================================================================
+// ROOT LAYOUT
+// =============================================================================
+
+/**
+ * Force dynamic rendering for all routes.
+ *
+ * WHY: We use `localePrefix: 'never'` with cookie-based locale detection.
+ * This means page content depends on the NEXT_LOCALE cookie, which is only
+ * available at request time — not at build time. Static generation is
+ * incompatible with this strategy because a single pre-rendered HTML file
+ * cannot serve multiple languages on the same URL.
+ *
+ * TRADE-OFF: All pages are SSR'd on every request. This is correct behavior
+ * for cookie-based i18n but means we rely on CDN caching (Vercel Edge) for
+ * performance rather than static HTML files.
+ */
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
+  return (
+    <html
+      lang={locale}
+      suppressHydrationWarning
+      className={`${hostGrotesk.variable} ${dmSans.variable} ${fragmentMono.variable}`}
+    >
+      <head>
+        <AnalyticsProvider />
+      </head>
+      <body className="font-body antialiased" suppressHydrationWarning>
+        {/*
+          ========================================================================
+          THEME & PROVIDERS
+          ========================================================================
+          - ThemeProvider: Manages light/dark mode (next-themes)
+          - Toaster: Global notification toast system (sonner)
+          - AnalyticsProvider: Client-side analytics wrapper
+        */}
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          forcedTheme="light"
+          disableTransitionOnChange
+          storageKey="theme"
+        >
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            <MotionProvider>{children}</MotionProvider>
+          </NextIntlClientProvider>
+
+          {/* Toast notifications */}
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              duration: 4000,
+              classNames: {
+                toast: "group border-border bg-background text-foreground",
+                description: "text-muted-foreground",
+                actionButton: "bg-primary text-primary-foreground",
+                cancelButton: "bg-muted text-muted-foreground",
+              },
+            }}
+          />
+          <ChatWidget />
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

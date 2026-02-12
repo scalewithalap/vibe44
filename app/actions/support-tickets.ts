@@ -1,0 +1,737 @@
+"use server";
+
+/**
+ * =============================================================================
+ * SUPPORT TICKET SERVER ACTIONS
+ * =============================================================================
+ *
+ * Server actions for support ticket management.
+ * Includes ticket CRUD, replies, and AI conversation escalation.
+ *
+ * USAGE:
+ * ```ts
+ * import { createTicket, replyToTicket, escalateAiConversation } from "@/app/actions/support-tickets";
+ *
+ * // Create a ticket
+ * const result = await createTicket({ subject: "Help needed", description: "..." });
+ *
+ * // Escalate AI conversation to ticket
+ * const result = await escalateAiConversation({ conversationId: "..." });
+ * ```
+ * =============================================================================
+ */
+
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import {
+  supportTickets,
+  ticketReplies,
+  aiConversations,
+  aiMessages,
+  profiles,
+  activityLogs,
+} from "@/lib/db/schema";
+import { eq, desc, and } from "drizzle-orm";
+import { ticketSchemas } from "@/lib/validations";
+import type {
+  CreateTicketInput,
+  UpdateTicketInput,
+  ReplyTicketInput,
+  EscalateTicketInput,
+} from "@/lib/validations";
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+type ActionResult<T = void> =
+  | { success: true; data: T }
+  | { success: false; error: string };
+
+// =============================================================================
+// CREATE TICKET
+// =============================================================================
+
+/**
+ * Create a new support ticket.
+ */
+export async function createTicket(
+  input: CreateTicketInput,
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    // Validate input
+    const parsed = ticketSchemas.create.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Invalid input",
+      };
+    }
+
+    // Get authenticated user
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    const { subject, description, priority, category, aiConversationId } =
+      parsed.data;
+
+    // Create ticket
+    const [ticket] = await db
+      .insert(supportTickets)
+      .values({
+        userId: user.id,
+        subject,
+        description,
+        priority,
+        category,
+        aiConversationId: aiConversationId || null,
+      })
+      .returning({ id: supportTickets.id });
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "ticket_created",
+      description: `Created support ticket: ${subject}`,
+    });
+
+    return { success: true, data: { id: ticket.id } };
+  } catch {
+    return { success: false, error: "Failed to create ticket" };
+  }
+}
+
+// =============================================================================
+// GET TICKETS
+// =============================================================================
+
+/**
+ * Get tickets for current user (or all tickets for admins).
+ */
+export async function getTickets(): Promise<
+  ActionResult<
+    Array<{
+      id: string;
+      subject: string;
+      status: string | null;
+      priority: string | null;
+      category: string | null;
+      createdAt: Date | null;
+      user?: { email: string; fullName: string | null };
+    }>
+  >
+> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Check if admin
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+
+    // Build base query
+    const baseQuery = db
+      .select({
+        id: supportTickets.id,
+        subject: supportTickets.subject,
+        status: supportTickets.status,
+        priority: supportTickets.priority,
+        category: supportTickets.category,
+        createdAt: supportTickets.createdAt,
+        userEmail: profiles.email,
+        userFullName: profiles.fullName,
+      })
+      .from(supportTickets)
+      .leftJoin(profiles, eq(supportTickets.userId, profiles.id));
+
+    // Apply where clause only for non-admins
+    const tickets = isAdmin
+      ? await baseQuery.orderBy(desc(supportTickets.createdAt)).limit(100)
+      : await baseQuery
+          .where(eq(supportTickets.userId, user.id))
+          .orderBy(desc(supportTickets.createdAt))
+          .limit(100);
+
+    return {
+      success: true,
+      data: tickets.map((t) => ({
+        id: t.id,
+        subject: t.subject,
+        status: t.status,
+        priority: t.priority,
+        category: t.category,
+        createdAt: t.createdAt,
+        ...(isAdmin && {
+          user: { email: t.userEmail || "", fullName: t.userFullName },
+        }),
+      })),
+    };
+  } catch {
+    return { success: false, error: "Failed to fetch tickets" };
+  }
+}
+
+// =============================================================================
+// GET TICKET BY ID
+// =============================================================================
+
+/**
+ * Get a single ticket with replies.
+ */
+export async function getTicketById(ticketId: string): Promise<
+  ActionResult<{
+    ticket: {
+      id: string;
+      subject: string;
+      description: string;
+      status: string | null;
+      priority: string | null;
+      category: string | null;
+      createdAt: Date | null;
+      user: { email: string; fullName: string | null };
+    };
+    replies: Array<{
+      id: string;
+      content: string;
+      isInternal: boolean | null;
+      createdAt: Date | null;
+      user: { email: string; fullName: string | null };
+    }>;
+  }>
+> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Check if admin
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+
+    // Get ticket
+    const [ticket] = await db
+      .select({
+        id: supportTickets.id,
+        subject: supportTickets.subject,
+        description: supportTickets.description,
+        status: supportTickets.status,
+        priority: supportTickets.priority,
+        category: supportTickets.category,
+        createdAt: supportTickets.createdAt,
+        userId: supportTickets.userId,
+        userEmail: profiles.email,
+        userFullName: profiles.fullName,
+      })
+      .from(supportTickets)
+      .leftJoin(profiles, eq(supportTickets.userId, profiles.id))
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: "Ticket not found" };
+    }
+
+    // Check access
+    if (!isAdmin && ticket.userId !== user.id) {
+      return { success: false, error: "Access denied" };
+    }
+
+    // Get replies (filter internal for non-admins)
+    const repliesQuery = db
+      .select({
+        id: ticketReplies.id,
+        content: ticketReplies.content,
+        isInternal: ticketReplies.isInternal,
+        createdAt: ticketReplies.createdAt,
+        userEmail: profiles.email,
+        userFullName: profiles.fullName,
+      })
+      .from(ticketReplies)
+      .leftJoin(profiles, eq(ticketReplies.userId, profiles.id))
+      .where(
+        isAdmin
+          ? eq(ticketReplies.ticketId, ticketId)
+          : and(
+              eq(ticketReplies.ticketId, ticketId),
+              eq(ticketReplies.isInternal, false),
+            ),
+      )
+      .orderBy(ticketReplies.createdAt);
+
+    const replies = await repliesQuery;
+
+    return {
+      success: true,
+      data: {
+        ticket: {
+          id: ticket.id,
+          subject: ticket.subject,
+          description: ticket.description,
+          status: ticket.status,
+          priority: ticket.priority,
+          category: ticket.category,
+          createdAt: ticket.createdAt,
+          user: {
+            email: ticket.userEmail || "",
+            fullName: ticket.userFullName,
+          },
+        },
+        replies: replies.map((r) => ({
+          id: r.id,
+          content: r.content,
+          isInternal: r.isInternal,
+          createdAt: r.createdAt,
+          user: { email: r.userEmail || "", fullName: r.userFullName },
+        })),
+      },
+    };
+  } catch {
+    return { success: false, error: "Failed to fetch ticket" };
+  }
+}
+
+// =============================================================================
+// UPDATE TICKET (ADMIN)
+// =============================================================================
+
+/**
+ * Update ticket status, priority, or assignment (admin only).
+ */
+export async function updateTicket(
+  input: UpdateTicketInput,
+): Promise<ActionResult<void>> {
+  try {
+    const parsed = ticketSchemas.update.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Invalid input",
+      };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Verify admin
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    if (profile?.role !== "super-admin") {
+      return { success: false, error: "Admin access required" };
+    }
+
+    const { id, status, priority, assignedTo } = parsed.data;
+
+    // Build update object
+    const updates: Record<string, unknown> = {};
+    if (status !== undefined) updates.status = status;
+    if (priority !== undefined) updates.priority = priority;
+    if (assignedTo !== undefined) updates.assignedTo = assignedTo;
+    if (status === "resolved") updates.resolvedAt = new Date();
+
+    if (Object.keys(updates).length === 0) {
+      return { success: false, error: "No updates provided" };
+    }
+
+    await db
+      .update(supportTickets)
+      .set(updates)
+      .where(eq(supportTickets.id, id));
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "ticket_updated",
+      description: `Updated ticket ${id}`,
+      metadata: JSON.stringify(updates),
+    });
+
+    return { success: true, data: undefined };
+  } catch {
+    return { success: false, error: "Failed to update ticket" };
+  }
+}
+
+// =============================================================================
+// REPLY TO TICKET
+// =============================================================================
+
+/**
+ * Add a reply to a ticket.
+ */
+export async function replyToTicket(
+  input: ReplyTicketInput,
+): Promise<ActionResult<{ id: string }>> {
+  try {
+    const parsed = ticketSchemas.reply.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Invalid input",
+      };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    const { ticketId, content, isInternal } = parsed.data;
+
+    // Check if admin for internal notes
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+
+    // Only admins can post internal notes
+    if (isInternal && !isAdmin) {
+      return { success: false, error: "Only admins can post internal notes" };
+    }
+
+    // Verify access to ticket
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: "Ticket not found" };
+    }
+
+    if (!isAdmin && ticket.userId !== user.id) {
+      return { success: false, error: "Access denied" };
+    }
+
+    // Create reply
+    const [reply] = await db
+      .insert(ticketReplies)
+      .values({
+        ticketId,
+        userId: user.id,
+        content,
+        isInternal: isInternal || false,
+      })
+      .returning({ id: ticketReplies.id });
+
+    return { success: true, data: { id: reply.id } };
+  } catch {
+    return { success: false, error: "Failed to add reply" };
+  }
+}
+
+// =============================================================================
+// ESCALATE AI CONVERSATION
+// =============================================================================
+
+/**
+ * Escalate an AI conversation to a support ticket.
+ */
+export async function escalateAiConversation(
+  input: EscalateTicketInput,
+): Promise<ActionResult<{ ticketId: string }>> {
+  try {
+    const parsed = ticketSchemas.escalate.safeParse(input);
+    if (!parsed.success) {
+      return {
+        success: false,
+        error: parsed.error.issues[0]?.message || "Invalid input",
+      };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    const { conversationId, subject, additionalContext } = parsed.data;
+
+    // Get AI conversation (select only needed fields)
+    const [conversation] = await db
+      .select({
+        id: aiConversations.id,
+        userId: aiConversations.userId,
+        title: aiConversations.title,
+      })
+      .from(aiConversations)
+      .where(eq(aiConversations.id, conversationId))
+      .limit(1);
+
+    if (!conversation) {
+      return { success: false, error: "Conversation not found" };
+    }
+
+    if (conversation.userId !== user.id) {
+      return { success: false, error: "Access denied" };
+    }
+
+    // Get recent messages for context
+    const messages = await db
+      .select({ role: aiMessages.role, content: aiMessages.content })
+      .from(aiMessages)
+      .where(eq(aiMessages.conversationId, conversationId))
+      .orderBy(desc(aiMessages.createdAt))
+      .limit(10);
+
+    // Build description from conversation
+    const conversationContext = messages
+      .reverse()
+      .map((m) => `${m.role === "user" ? "User" : "AI"}: ${m.content}`)
+      .join("\n\n");
+
+    const description = [
+      additionalContext && `**Additional Context:**\n${additionalContext}`,
+      `**AI Conversation History:**\n${conversationContext}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n---\n\n");
+
+    // Create ticket
+    const [ticket] = await db
+      .insert(supportTickets)
+      .values({
+        userId: user.id,
+        subject: subject || conversation.title || "Escalated from AI Chat",
+        description,
+        priority: "normal",
+        category: "general",
+        aiConversationId: conversationId,
+      })
+      .returning({ id: supportTickets.id });
+
+    // Update conversation status
+    await db
+      .update(aiConversations)
+      .set({ status: "escalated" })
+      .where(eq(aiConversations.id, conversationId));
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "ticket_escalated",
+      description: `Escalated AI conversation to ticket`,
+    });
+
+    return { success: true, data: { ticketId: ticket.id } };
+  } catch {
+    return { success: false, error: "Failed to escalate conversation" };
+  }
+}
+
+// =============================================================================
+// DELETE AI CONVERSATION
+// =============================================================================
+
+/**
+ * Delete an AI conversation and all its messages.
+ * Only the owner of the conversation can delete it.
+ */
+export async function deleteAiConversation(
+  conversationId: string,
+): Promise<ActionResult<void>> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Verify ownership of the conversation
+    const [conversation] = await db
+      .select({ userId: aiConversations.userId })
+      .from(aiConversations)
+      .where(eq(aiConversations.id, conversationId))
+      .limit(1);
+
+    if (!conversation) {
+      return { success: false, error: "Conversation not found" };
+    }
+
+    if (conversation.userId !== user.id) {
+      return { success: false, error: "Access denied" };
+    }
+
+    // Delete all messages first (foreign key constraint)
+    await db
+      .delete(aiMessages)
+      .where(eq(aiMessages.conversationId, conversationId));
+
+    // Delete the conversation
+    await db
+      .delete(aiConversations)
+      .where(eq(aiConversations.id, conversationId));
+
+    return { success: true, data: undefined };
+  } catch {
+    return { success: false, error: "Failed to delete conversation" };
+  }
+}
+
+// =============================================================================
+// GET OR CREATE WIDGET CONVERSATION
+// =============================================================================
+
+/**
+ * Get the user's active widget conversation or create a new one.
+ * Used by the ChatWidget component to maintain a single active chat session.
+ */
+export async function getOrCreateWidgetConversation(): Promise<
+  ActionResult<{
+    ticketId: string;
+    replies: Array<{
+      id: string;
+      content: string;
+      isStaff: boolean;
+      createdAt: Date | null;
+      userFullName: string | null;
+    }>;
+  }>
+> {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: "Authentication required" };
+    }
+
+    // Try to find an existing open chat ticket
+    const [existingTicket] = await db
+      .select({ id: supportTickets.id })
+      .from(supportTickets)
+      .where(
+        and(
+          eq(supportTickets.userId, user.id),
+          eq(supportTickets.status, "open"),
+          eq(supportTickets.category, "general"),
+        ),
+      )
+      .orderBy(desc(supportTickets.createdAt))
+      .limit(1);
+
+    let ticketId: string;
+
+    if (existingTicket) {
+      ticketId = existingTicket.id;
+    } else {
+      // Create a new chat ticket
+      const [newTicket] = await db
+        .insert(supportTickets)
+        .values({
+          userId: user.id,
+          subject: "Support Chat",
+          description: "Chat conversation started from widget",
+          priority: "normal",
+          category: "general",
+        })
+        .returning({ id: supportTickets.id });
+
+      ticketId = newTicket.id;
+
+      // Log activity
+      await db.insert(activityLogs).values({
+        userId: user.id,
+        action: "widget_chat_started",
+        description: "Started a new support chat from widget",
+      });
+    }
+
+    // Fetch replies for this ticket
+    const replies = await db
+      .select({
+        id: ticketReplies.id,
+        content: ticketReplies.content,
+        isInternal: ticketReplies.isInternal,
+        createdAt: ticketReplies.createdAt,
+        userId: ticketReplies.userId,
+        userFullName: profiles.fullName,
+        userRole: profiles.role,
+      })
+      .from(ticketReplies)
+      .leftJoin(profiles, eq(ticketReplies.userId, profiles.id))
+      .where(
+        and(
+          eq(ticketReplies.ticketId, ticketId),
+          eq(ticketReplies.isInternal, false),
+        ),
+      )
+      .orderBy(ticketReplies.createdAt);
+
+    return {
+      success: true,
+      data: {
+        ticketId,
+        replies: replies.map((r) => ({
+          id: r.id,
+          content: r.content,
+          isStaff: r.userRole === "super-admin",
+          createdAt: r.createdAt,
+          userFullName: r.userFullName,
+        })),
+      },
+    };
+  } catch {
+    return { success: false, error: "Failed to load conversation" };
+  }
+}

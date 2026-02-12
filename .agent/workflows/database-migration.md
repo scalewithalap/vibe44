@@ -1,0 +1,91 @@
+---
+description: How to add or modify database tables and run migrations
+---
+
+# Database Migration Workflow
+
+## 1. Update Schema
+
+Edit `lib/db/schema.ts`:
+
+```typescript
+export const newTable = pgTable("new_table", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => profiles.id, { onDelete: "cascade" }),
+  // Add columns following snake_case convention
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+```
+
+## 2. Push to Database
+
+// turbo
+
+```bash
+npm run db:push
+```
+
+## 3. Add RLS Policies
+
+Edit `supabase/schema.sql` and add policies:
+
+```sql
+-- Enable RLS
+ALTER TABLE new_table ENABLE ROW LEVEL SECURITY;
+
+-- SELECT policy
+CREATE POLICY "Users can view own records"
+ON new_table FOR SELECT
+TO authenticated
+USING ((select auth.uid()) = user_id);
+
+-- INSERT policy
+CREATE POLICY "Users can insert own records"
+ON new_table FOR INSERT
+TO authenticated
+WITH CHECK ((select auth.uid()) = user_id);
+```
+
+## 4. Apply RLS via Supabase Dashboard
+
+1. Go to SQL Editor in Supabase Dashboard
+2. Paste the RLS policies
+3. Execute
+
+## 5. Add Database Indexes (if needed)
+
+For frequently queried columns:
+
+```typescript
+// In schema.ts
+export const newTableUserIdIdx = index("new_table_user_id_idx").on(
+  newTable.userId,
+);
+```
+
+## 6. Generate Types
+
+// turbo
+
+```bash
+npx supabase gen types typescript --project-id YOUR_PROJECT_ID > lib/db/database.types.ts
+```
+
+## 7. Create Server Actions
+
+Create `app/actions/new-feature.ts` with CRUD operations.
+
+## Checklist
+
+- [ ] Schema updated in `lib/db/schema.ts`
+- [ ] Database pushed with `npm run db:push`
+- [ ] RLS policies added in `supabase/schema.sql`
+- [ ] RLS applied in Supabase Dashboard
+- [ ] Indexes added for frequently queried columns
+- [ ] Server actions created with 4-step pattern
+- [ ] TypeScript compiles (`npx tsc --noEmit`)
+
+> 📖 **Reference Docs:** [TECHNICAL_ARCHITECTURE.md](../../docs/TECHNICAL_ARCHITECTURE.md) (schema overview) · [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) (RLS policy patterns)

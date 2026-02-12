@@ -1,0 +1,224 @@
+/**
+ * =============================================================================
+ * SINGLE CONVERSATION API ROUTE
+ * =============================================================================
+ *
+ * GET /api/support/conversations/[id] - Get conversation with messages
+ * PATCH /api/support/conversations/[id] - Update conversation
+ * DELETE /api/support/conversations/[id] - Delete conversation
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { createServerClient } from "@/lib/supabase/server";
+
+// -----------------------------------------------------------------------------
+// REQUEST VALIDATION
+// -----------------------------------------------------------------------------
+
+const UpdateConversationSchema = z.object({
+  title: z.string().max(255).optional(),
+  status: z.enum(["active", "resolved", "escalated"]).optional(),
+});
+
+// -----------------------------------------------------------------------------
+// HANDLERS
+// -----------------------------------------------------------------------------
+
+interface RouteParams {
+  params: Promise<{ id: string }>;
+}
+
+/**
+ * GET - Get conversation with all messages
+ */
+export async function GET(request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = await params;
+
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
+    const { data: conversation, error } = await supabase
+      .from("support_conversations")
+      .select(
+        `
+        id,
+        title,
+        status,
+        metadata,
+        created_at,
+        updated_at,
+        support_messages (
+          id,
+          role,
+          content,
+          voice_url,
+          tokens_used,
+          created_at
+        )
+      `,
+      )
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .single();
+
+    if (error) {
+      if (error.code === "PGRST116") {
+        return NextResponse.json(
+          { error: "Conversation not found" },
+          { status: 404 },
+        );
+      }
+      console.error("[Conversation] Error:", error);
+      return NextResponse.json(
+        { error: "Failed to fetch conversation" },
+        { status: 500 },
+      );
+    }
+
+    // Sort messages by created_at
+    const messages = (conversation.support_messages || []).sort(
+      (a, b) =>
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+    );
+
+    return NextResponse.json({
+      conversation: {
+        id: conversation.id,
+        title: conversation.title,
+        status: conversation.status,
+        metadata: conversation.metadata,
+        createdAt: conversation.created_at,
+        updatedAt: conversation.updated_at,
+        messages: messages.map((msg) => ({
+          id: msg.id,
+          role: msg.role,
+          content: msg.content,
+          voiceUrl: msg.voice_url,
+          tokensUsed: msg.tokens_used,
+          createdAt: msg.created_at,
+        })),
+      },
+    });
+  } catch (error) {
+    console.error("[Conversation] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch conversation" },
+      { status: 500 },
+    );
+  }
+}
+
+/**
+ * PATCH - Update conversation
+ */
+export async function PATCH(request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    const parsed = UpdateConversationSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
+    const { data: conversation, error } = await supabase
+      .from("support_conversations")
+      .update(parsed.data)
+      .eq("id", id)
+      .eq("user_id", user.id)
+      .select("id, title, status, updated_at")
+      .single();
+
+    if (error) {
+      if (error.code === "PGRST116") {
+        return NextResponse.json(
+          { error: "Conversation not found" },
+          { status: 404 },
+        );
+      }
+      console.error("[Conversation] Error:", error);
+      return NextResponse.json(
+        { error: "Failed to update conversation" },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({ conversation });
+  } catch (error) {
+    console.error("[Conversation] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to update conversation" },
+      { status: 500 },
+    );
+  }
+}
+
+/**
+ * DELETE - Delete conversation
+ */
+export async function DELETE(request: NextRequest, { params }: RouteParams) {
+  try {
+    const { id } = await params;
+
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
+    const { error } = await supabase
+      .from("support_conversations")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      console.error("[Conversation] Error:", error);
+      return NextResponse.json(
+        { error: "Failed to delete conversation" },
+        { status: 500 },
+      );
+    }
+
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    console.error("[Conversation] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete conversation" },
+      { status: 500 },
+    );
+  }
+}

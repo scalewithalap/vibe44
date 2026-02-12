@@ -1,0 +1,359 @@
+/**
+ * =============================================================================
+ * ROOT MIDDLEWARE
+ * =============================================================================
+ *
+ * Next.js middleware that runs on every matched request.
+ * Handles:
+ * 1. Auth session refresh (keeps tokens fresh)
+ * 2. Protected route enforcement (redirects unauthenticated users)
+ * 3. Admin route gating (redirects non-admins)
+ *
+ * PROTECTED ROUTES:
+ * - /dashboard/* - Main user dashboard
+ * - /settings/* - User settings
+ * - /billing/* - Subscription management
+ * - /api/protected/* - Protected API routes
+ *
+ * ADMIN ROUTES:
+ * - /admin/* - Admin panel
+ * - /api/admin/* - Admin API routes
+ *
+ * PUBLIC ROUTES:
+ * - Everything else (marketing, blog, auth pages, etc.)
+ *
+ * @see https://supabase.com/docs/guides/auth/server-side/nextjs
+ * =============================================================================
+ */
+
+import { type NextRequest, NextResponse } from "next/server";
+import { updateSession } from "@/lib/auth/middleware";
+import { createClient } from "@supabase/supabase-js";
+import {
+  isRateLimitingEnabled,
+  isIPBanned,
+  edgeRateLimit,
+  recordViolation,
+  createRateLimitResponse,
+  createBannedResponse,
+} from "@/lib/ratelimit";
+
+// =============================================================================
+// LOCALE NEGOTIATION (i18n)
+// =============================================================================
+
+/**
+ * Lightweight Accept-Language parser for edge middleware.
+ * Parses the header, ranks by quality factor, and returns
+ * the first supported locale match (or undefined).
+ *
+ * Example: "fr-FR,fr;q=0.9,en-US;q=0.8" → "fr" (if supported)
+ */
+function negotiateLocale(
+  acceptLanguage: string,
+  supportedLocales: string[],
+): string | undefined {
+  if (!acceptLanguage) return undefined;
+
+  const parsed = acceptLanguage
+    .split(",")
+    .map((part) => {
+      const [lang, ...params] = part.trim().split(";");
+      const qParam = params.find((p) => p.trim().startsWith("q="));
+      const quality = qParam ? parseFloat(qParam.trim().slice(2)) : 1.0;
+      return { lang: lang.trim().toLowerCase(), quality };
+    })
+    .sort((a, b) => b.quality - a.quality);
+
+  for (const { lang } of parsed) {
+    // Exact match (e.g., "en" matches "en")
+    if (supportedLocales.includes(lang)) return lang;
+    // Prefix match (e.g., "en-US" matches "en")
+    const prefix = lang.split("-")[0];
+    if (supportedLocales.includes(prefix)) return prefix;
+  }
+
+  return undefined;
+}
+
+// =============================================================================
+// ROUTE CONFIGURATION
+// =============================================================================
+
+/**
+ * Routes that require authentication.
+ * Users will be redirected to /login if not authenticated.
+ */
+const PROTECTED_ROUTES = [
+  "/dashboard",
+  "/dashboard/settings",
+  "/billing",
+  "/onboarding",
+  "/admin",
+  "/api/protected",
+  "/api/user",
+  "/api/billing",
+  "/api/developer",
+  "/api/invoices",
+];
+
+/**
+ * Routes that require admin role (super-admin).
+ * Non-admin users will be redirected to /dashboard.
+ */
+const ADMIN_ROUTES = ["/admin", "/api/admin"];
+
+/**
+ * Auth-related routes.
+ * Authenticated users will be redirected away from these.
+ * NOTE: /reset-password is NOT included because users must be authenticated
+ * (via the recovery link) to reset their password.
+ */
+const AUTH_ROUTES = ["/login", "/signup", "/forgot-password"];
+
+/**
+ * Where to redirect unauthenticated users.
+ */
+const LOGIN_REDIRECT = "/login";
+
+/**
+ * Where to redirect authenticated users from auth pages.
+ */
+const AUTHENTICATED_REDIRECT = "/dashboard";
+
+/**
+ * Where to redirect non-admins from admin pages.
+ */
+const ADMIN_FORBIDDEN_REDIRECT = "/dashboard";
+
+// =============================================================================
+// MIDDLEWARE
+// =============================================================================
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // ---------------------------------------------------------------------------
+  // 0. Extract Client IP (for rate limiting)
+  // ---------------------------------------------------------------------------
+  const forwarded = request.headers.get("x-forwarded-for");
+  const clientIP = forwarded
+    ? forwarded.split(",")[0].trim()
+    : (request.headers.get("cf-connecting-ip") ?? "127.0.0.1");
+
+  // ---------------------------------------------------------------------------
+  // 1. IP Ban Check (Circuit Breaker) - BEFORE everything else
+  // ---------------------------------------------------------------------------
+  // Check if IP has been banned due to repeated rate limit violations
+  if (isRateLimitingEnabled()) {
+    const banned = await isIPBanned(clientIP);
+    if (banned) {
+      return createBannedResponse();
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 2. Edge Rate Limiting - BEFORE Auth
+  // ---------------------------------------------------------------------------
+  // This runs BEFORE authentication to prevent resource exhaustion attacks
+  // from hammering the authentication database.
+  const RATE_LIMIT_EXEMPT = ["/api/health", "/api/cron", "/_next", "/favicon"];
+  const isExempt = RATE_LIMIT_EXEMPT.some((route) =>
+    pathname.startsWith(route),
+  );
+
+  if (isRateLimitingEnabled() && !isExempt) {
+    const rateLimitResult = await edgeRateLimit(clientIP);
+
+    if (!rateLimitResult.success) {
+      // Record violation for circuit breaker
+      await recordViolation(clientIP);
+      return createRateLimitResponse(rateLimitResult);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. Refresh the session (keeps auth tokens fresh)
+  // ---------------------------------------------------------------------------
+  const { supabaseResponse, user } = await updateSession(request);
+
+  // ---------------------------------------------------------------------------
+  // 4. Check protected routes
+  // ---------------------------------------------------------------------------
+  const isProtectedRoute = PROTECTED_ROUTES.some((route) =>
+    pathname.startsWith(route),
+  );
+
+  if (isProtectedRoute && !user) {
+    // User is not authenticated but trying to access protected route
+    const loginUrl = new URL(LOGIN_REDIRECT, request.url);
+
+    // Save the attempted URL for redirect after login
+    loginUrl.searchParams.set("redirect", pathname);
+
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. Check admin routes
+  // ---------------------------------------------------------------------------
+  const isAdminRoute = ADMIN_ROUTES.some((route) => pathname.startsWith(route));
+
+  // Use direct Supabase client for edge-compatible query
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+  const supabase = createClient(supabaseUrl, supabaseKey);
+
+  // Fetch profile for role and org context (single query for efficiency)
+  let profile: { role: string | null; active_org_id: string | null } | null =
+    null;
+
+  if (user) {
+    const { data } = await supabase
+      .from("profiles")
+      .select("role, active_org_id")
+      .eq("id", user.id)
+      .single();
+    profile = data;
+  }
+
+  if (isAdminRoute && user) {
+    const role = profile?.role || "user";
+    const isAdminUser = role === "super-admin";
+
+    if (!isAdminUser) {
+      // User is not an admin, redirect to dashboard
+      // For API routes, return 403 instead of redirect
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json(
+          { error: "Forbidden: Admin access required" },
+          { status: 403 },
+        );
+      }
+
+      const redirectUrl = new URL(ADMIN_FORBIDDEN_REDIRECT, request.url);
+      return NextResponse.redirect(redirectUrl);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. Redirect authenticated users away from auth pages
+  // ---------------------------------------------------------------------------
+  const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
+
+  if (isAuthRoute && user) {
+    // User is authenticated but on an auth page
+    const redirectUrl = new URL(AUTHENTICATED_REDIRECT, request.url);
+    return NextResponse.redirect(redirectUrl);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. Add pathname, org context, and impersonation headers for layout use
+  // ---------------------------------------------------------------------------
+  supabaseResponse.headers.set("x-pathname", pathname);
+
+  // Add organization context for authenticated users
+  if (user && profile?.active_org_id) {
+    supabaseResponse.headers.set("x-org-id", profile.active_org_id);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7b. Impersonation context propagation
+  // ---------------------------------------------------------------------------
+  // Read impersonation cookie and set headers for server components/actions.
+  // Auto-clear expired cookies (>1 hour).
+  const impersonationCookie = request.cookies.get(
+    "impersonation-context",
+  )?.value;
+  if (impersonationCookie && user && profile?.role === "super-admin") {
+    try {
+      const impersonation = JSON.parse(impersonationCookie) as {
+        targetUserId?: string;
+        targetEmail?: string;
+        adminUserId?: string;
+        startedAt?: string;
+      };
+
+      const elapsed = impersonation.startedAt
+        ? Date.now() - new Date(impersonation.startedAt).getTime()
+        : Infinity;
+
+      if (elapsed > 3600000) {
+        // Expired — clear the cookie
+        supabaseResponse.headers.append(
+          "Set-Cookie",
+          "impersonation-context=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
+        );
+      } else if (impersonation.targetUserId && impersonation.targetEmail) {
+        // Valid — set downstream headers
+        supabaseResponse.headers.set(
+          "x-impersonating-user-id",
+          impersonation.targetUserId,
+        );
+        supabaseResponse.headers.set(
+          "x-impersonating-email",
+          impersonation.targetEmail,
+        );
+      }
+    } catch {
+      // Malformed cookie — clear it
+      supabaseResponse.headers.append(
+        "Set-Cookie",
+        "impersonation-context=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Locale Detection (i18n) — cookie-based, no URL prefix
+  // ---------------------------------------------------------------------------
+  // On first visit, detect locale from Accept-Language header and set cookie.
+  // On subsequent visits, the cookie persists the user's choice.
+  const SUPPORTED_LOCALES = ["en", "es", "fr"];
+  const DEFAULT_LOCALE = "en";
+
+  const localeCookie = request.cookies.get("NEXT_LOCALE")?.value;
+  if (!localeCookie || !SUPPORTED_LOCALES.includes(localeCookie)) {
+    const acceptLang = request.headers.get("accept-language") || "";
+    const detectedLocale =
+      negotiateLocale(acceptLang, SUPPORTED_LOCALES) ?? DEFAULT_LOCALE;
+    supabaseResponse.headers.append(
+      "Set-Cookie",
+      `NEXT_LOCALE=${detectedLocale}; Path=/; Max-Age=31536000; SameSite=Lax`,
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 9. Continue with the request (session cookies updated)
+  // ---------------------------------------------------------------------------
+  return supabaseResponse;
+}
+
+// =============================================================================
+// MATCHER CONFIGURATION
+// =============================================================================
+
+/**
+ * Configure which routes the middleware runs on.
+ *
+ * EXCLUDES:
+ * - _next/static (static files)
+ * - _next/image (image optimization)
+ * - favicon.ico, sitemap.xml, robots.txt
+ * - Public assets in /public folder
+ */
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     * - Public folder assets
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};

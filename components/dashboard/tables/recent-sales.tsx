@@ -1,0 +1,240 @@
+"use client";
+
+// =============================================================================
+// IMPORTS
+// =============================================================================
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { m } from "motion/react";
+import { cn } from "@/lib/utils";
+import { DashboardSaleData, MOCK_SALES, USE_MOCK_DATA } from "@/lib/mock-data";
+import {
+  TrendingUp,
+  TrendingDown,
+  CheckCircle2,
+  Clock,
+  PackageOpen,
+  AlertCircle,
+  Package,
+} from "lucide-react";
+import { CHART_COLORS } from "@/lib/chart-colors";
+
+/**
+ * @component RecentSales
+ * @description A dense list/table of recent transactions. Redesigned with "Crystal Prismatic" aesthetic.
+ *
+ * Features:
+ * - **Stock Status Indicators**: Visual cues for inventory levels.
+ * - **Trend Analysis**: Percent changes with up/down arrows.
+ * - **Glassmorphism**: Distinctive row styling on hover.
+ *
+ * @prop {DashboardSaleData[]} sales - Sales data to display
+ */
+export function RecentSales({
+  sales: salesProp,
+}: {
+  sales?: DashboardSaleData[];
+}) {
+  const chartColor = CHART_COLORS.primary; // violet-500
+  const sales = salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : []);
+
+  const getStockStatus = (status: string) => {
+    switch (status) {
+      case "in_stock":
+        return {
+          icon: CheckCircle2,
+          color: "text-emerald-500",
+          bg: "bg-emerald-100/50",
+          label: "In Stock",
+        };
+      case "low_stock":
+        return {
+          icon: Clock,
+          color: "text-amber-500",
+          bg: "bg-amber-100/50",
+          label: "Low Stock",
+        };
+      case "out_of_stock":
+        return {
+          icon: AlertCircle,
+          color: "text-rose-500",
+          bg: "bg-rose-100/50",
+          label: "Out of Stock",
+        };
+      default:
+        return {
+          icon: Package,
+          color: "text-slate-500",
+          bg: "bg-slate-100",
+          label: "Unknown",
+        };
+    }
+  };
+
+  return (
+    <m.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
+      className="col-span-3 rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-violet-100/50 backdrop-blur-2xl shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
+      style={{
+        boxShadow: `0 8px 32px -8px ${chartColor}20`,
+      }}
+    >
+      {/* Iridescent Shine Effect */}
+      <div
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
+        style={{
+          background: `linear-gradient(105deg, transparent 40%, ${chartColor}10 45%, white 50%, ${chartColor}10 55%, transparent 60%)`,
+          backgroundSize: "200% 100%",
+          animation: "shimmer 2s infinite linear",
+        }}
+      />
+
+      <div className="relative z-10">
+        <div className="p-6 border-b border-black/5 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="p-3 rounded-2xl bg-violet-100/50 text-violet-600">
+              <PackageOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+                Best Selling Products
+              </h3>
+              <p className="text-sm text-slate-400 mt-1">
+                You made{" "}
+                <span className="text-slate-900 font-bold">
+                  {sales.length} sales
+                </span>{" "}
+                this month.
+              </p>
+            </div>
+          </div>
+          <div className="px-3 py-1 rounded-full bg-white/50 border border-white/60 text-xs font-medium text-violet-600 cursor-pointer hover:bg-violet-50 transition-colors backdrop-blur-sm">
+            View All
+          </div>
+        </div>
+        <div className="p-0">
+          <div className="flex flex-col">
+            {sales.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 text-center">
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
+                  <PackageOpen className="h-8 w-8 text-slate-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900">
+                  No recent sales
+                </h3>
+                <p className="max-w-xs text-sm text-slate-500">
+                  You haven't made any sales yet. Transactions will appear here
+                  once they occur.
+                </p>
+              </div>
+            ) : (
+              <>
+                {/* Header Row */}
+                <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 text-xs font-semibold text-slate-400 border-b border-black/5 uppercase tracking-wider">
+                  <div className="w-[30%]">Product</div>
+                  <div className="w-[15%]">Category</div>
+                  <div className="w-[15%]">Stock</div>
+                  <div className="w-[15%]">Trend</div>
+                  <div className="w-[15%] text-right">Price</div>
+                  <div className="w-[10%] text-right">Date</div>
+                </div>
+
+                {sales.slice(0, 8).map((sale, i) => {
+                  const stock = getStockStatus(sale.stock ?? "in_stock");
+                  const isTrendingUp = (sale.trend ?? 0) > 0;
+
+                  return (
+                    <div
+                      key={i}
+                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 transition-colors border-b last:border-0 border-black/5 group/row gap-4 lg:gap-0"
+                    >
+                      {/* Product Info */}
+                      <div className="flex items-center gap-4 w-full lg:w-[30%]">
+                        <Avatar className="h-10 w-10 border-2 border-white shadow-sm transition-transform duration-300 group-hover/row:scale-110">
+                          <AvatarImage
+                            src={`https://avatar.vercel.sh/${sale.product}`}
+                            alt="Avatar"
+                          />
+                          <AvatarFallback className="bg-violet-100 text-violet-700 font-bold">
+                            {sale.product[0]}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="grid gap-1 overflow-hidden">
+                          <p className="text-sm font-bold text-slate-800 leading-none truncate group-hover/row:text-violet-600 transition-colors">
+                            {sale.product}
+                          </p>
+                          <p className="text-xs text-slate-500 truncate">
+                            {sale.email}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Category */}
+                      <div className="hidden lg:flex items-center w-[15%]">
+                        <Badge
+                          variant="secondary"
+                          className="bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 backdrop-blur-sm font-medium border-slate-200"
+                        >
+                          {sale.category ?? "General"}
+                        </Badge>
+                      </div>
+
+                      {/* Stock Status */}
+                      <div className="flex items-center gap-2 lg:w-[15%]">
+                        <div
+                          className={cn(
+                            "flex items-center justify-center p-1 rounded-full",
+                            stock.bg,
+                          )}
+                        >
+                          <stock.icon
+                            className={cn("w-3.5 h-3.5", stock.color)}
+                          />
+                        </div>
+                        <span className="text-xs font-medium text-slate-600 lg:hidden">
+                          {stock.label}
+                        </span>
+                      </div>
+
+                      {/* Trend */}
+                      <div className="flex items-center gap-2 w-full lg:w-[15%]">
+                        <div
+                          className={cn(
+                            "flex items-center gap-1 text-xs font-bold",
+                            isTrendingUp ? "text-emerald-600" : "text-rose-600",
+                          )}
+                        >
+                          {isTrendingUp ? (
+                            <TrendingUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <TrendingDown className="w-3.5 h-3.5" />
+                          )}
+                          {Math.abs(sale.trend ?? 0)}%
+                        </div>
+                      </div>
+
+                      {/* Price/Amount */}
+                      <div className="flex items-center justify-end lg:w-[15%]">
+                        <span className="text-sm font-bold text-slate-700 font-mono">
+                          {sale.amount}
+                        </span>
+                      </div>
+
+                      {/* Date */}
+                      <div className="flex items-center justify-end lg:w-[10%] text-xs font-medium text-slate-400">
+                        {sale.date}
+                      </div>
+                    </div>
+                  );
+                })}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </m.div>
+  );
+}

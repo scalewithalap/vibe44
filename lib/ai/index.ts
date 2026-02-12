@@ -1,0 +1,31 @@
+/**
+ * =============================================================================
+ * AI MODULE INDEX
+ * =============================================================================
+ *
+ * Central export for all AI-related utilities.
+ * Uses named exports for optimal tree-shaking.
+ * =============================================================================
+ */
+
+// Gemini AI Chat
+export { chat, chatStream } from "./gemini";
+export type { ChatMessage, ChatResponse } from "./gemini";
+
+// ElevenLabs AI TTS & STT
+export {
+  generateVoice,
+  generateVoiceBase64,
+  generateVoiceStream,
+  transcribeAudio,
+  AVAILABLE_VOICES,
+} from "./elevenlabs";
+export type { VoiceOptions, VoiceId } from "./elevenlabs";
+
+// User Context
+export {
+  getUserContext,
+  formatContextForAI,
+  getFormattedUserContext,
+} from "./context";
+export type { UserContext } from "./context";

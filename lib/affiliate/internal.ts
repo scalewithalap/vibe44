@@ -1,0 +1,152 @@
+/**
+ * =============================================================================
+ * AFFILIATE INTERNAL FUNCTIONS
+ * =============================================================================
+ *
+ * Internal affiliate tracking and conversion logic.
+ * NOT a "use server" module — these functions are called from
+ * API routes and webhook handlers, never directly from the client.
+ *
+ * @see app/api/affiliate/track/route.ts
+ * @see lib/payments/db-sync.ts
+ * =============================================================================
+ */
+
+import { db } from "@/lib/db";
+import { affiliates, referrals } from "@/lib/db/schema";
+import { eq, and, sql } from "drizzle-orm";
+
+// -----------------------------------------------------------------------------
+// TYPES
+// -----------------------------------------------------------------------------
+
+interface ActionResult<T = void> {
+  success: boolean;
+  error?: string;
+  data?: T;
+}
+
+// -----------------------------------------------------------------------------
+// TRACK REFERRAL CLICK
+// -----------------------------------------------------------------------------
+
+/**
+ * Track a referral click.
+ * Called from the affiliate tracking API route.
+ */
+export async function trackReferralClick(
+  code: string,
+  ipAddress?: string,
+  userAgent?: string,
+  landingPage?: string,
+): Promise<ActionResult<{ referralId: string }>> {
+  try {
+    // Find affiliate by code
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(and(eq(affiliates.code, code), eq(affiliates.status, "approved")));
+
+    if (!affiliate) {
+      return { success: false, error: "Invalid affiliate code" };
+    }
+
+    // Create referral record
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30); // 30-day cookie
+
+    const [referral] = await db
+      .insert(referrals)
+      .values({
+        affiliateId: affiliate.id,
+        ipAddress,
+        userAgent,
+        landingPage,
+        status: "clicked",
+        expiresAt,
+      })
+      .returning();
+
+    // Update affiliate stats
+    await db
+      .update(affiliates)
+      .set({
+        totalClicks: sql`${affiliates.totalClicks} + 1`,
+        updatedAt: new Date(),
+      })
+      .where(eq(affiliates.id, affiliate.id));
+
+    return { success: true, data: { referralId: referral.id } };
+  } catch (error) {
+    console.error("[trackReferralClick] Error:", error);
+    return { success: false, error: "Failed to track click" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// CONVERT REFERRAL
+// -----------------------------------------------------------------------------
+
+/**
+ * Mark a referral as converted and credit commission.
+ * Called from payment webhook handlers via db-sync.
+ */
+export async function convertReferral(
+  referralId: string,
+  paymentAmount: number,
+): Promise<ActionResult> {
+  try {
+    const [referral] = await db
+      .select()
+      .from(referrals)
+      .where(eq(referrals.id, referralId));
+
+    if (!referral) {
+      return { success: false, error: "Referral not found" };
+    }
+
+    if (referral.status === "converted") {
+      return { success: false, error: "Already converted" };
+    }
+
+    // Get affiliate for commission rate
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.id, referral.affiliateId));
+
+    if (!affiliate) {
+      return { success: false, error: "Affiliate not found" };
+    }
+
+    // Calculate commission
+    const commissionRate = affiliate.commissionRate ?? 20;
+    const commissionAmount = Math.floor((paymentAmount * commissionRate) / 100);
+
+    // Update referral
+    await db
+      .update(referrals)
+      .set({
+        status: "converted",
+        commissionAmount,
+        convertedAt: new Date(),
+      })
+      .where(eq(referrals.id, referralId));
+
+    // Update affiliate stats
+    await db
+      .update(affiliates)
+      .set({
+        totalConversions: sql`${affiliates.totalConversions} + 1`,
+        totalEarnings: sql`${affiliates.totalEarnings} + ${commissionAmount}`,
+        pendingEarnings: sql`${affiliates.pendingEarnings} + ${commissionAmount}`,
+        updatedAt: new Date(),
+      })
+      .where(eq(affiliates.id, affiliate.id));
+
+    return { success: true };
+  } catch (error) {
+    console.error("[convertReferral] Error:", error);
+    return { success: false, error: "Failed to convert referral" };
+  }
+}

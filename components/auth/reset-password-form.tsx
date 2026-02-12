@@ -1,0 +1,315 @@
+"use client";
+
+/**
+ * =============================================================================
+ * RESET PASSWORD FORM - SPLIT SCREEN
+ * =============================================================================
+ *
+ * A modern split-screen reset password form with:
+ * - Left panel: New password form
+ * - Right panel: Branding, headline, and testimonial
+ */
+
+import * as React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import {
+  Loader2,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  XCircle,
+  ArrowLeft,
+} from "lucide-react";
+import { toast } from "sonner";
+import { m } from "motion/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+} from "@/components/ui/form";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import { PasswordStrengthMeter } from "@/components/auth/password-strength-meter";
+import { AuthBranding } from "@/components/auth/auth-branding";
+
+import { useTranslations } from "next-intl";
+
+// =============================================================================
+// COMPONENT
+// =============================================================================
+
+export function ResetPasswordForm() {
+  const t = useTranslations("Auth");
+  const router = useRouter();
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [success, setSuccess] = React.useState(false);
+  const [isVerifying, setIsVerifying] = React.useState(true);
+  const [showPassword, setShowPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+
+  const formSchema = z
+    .object({
+      password: z.string().min(8, {
+        message: t("passwordLength"),
+      }),
+      confirmPassword: z.string().min(8, {
+        message: t("passwordLength"),
+      }),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: t("passwordsNoMatch"),
+      path: ["confirmPassword"],
+    });
+
+  type FormData = z.infer<typeof formSchema>;
+
+  const form = useForm<FormData>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      password: "",
+      confirmPassword: "",
+    },
+  });
+
+  // Verify the user session exists (set by /auth/callback)
+  React.useEffect(() => {
+    const checkSession = async () => {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        setError("AuthSessionMissingError");
+      }
+      setIsVerifying(false);
+    };
+
+    checkSession();
+  }, []);
+
+  async function onSubmit(values: FormData) {
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({
+        password: values.password,
+      });
+
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+
+      setSuccess(true);
+      toast.success(t("passwordUpdated"));
+
+      setTimeout(() => {
+        router.push("/login");
+      }, 3000);
+    } catch {
+      toast.error(t("error"));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // ─── ERROR STATE: INVALID LINK OR SESSION EXPIRED ──────────────────────
+  if (!isVerifying && error === "AuthSessionMissingError") {
+    return (
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background px-4">
+        <m.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md text-center space-y-6"
+        >
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-destructive/10">
+            <XCircle className="h-10 w-10 text-destructive" />
+          </div>
+          <h1 className="font-heading text-2xl font-bold">
+            {t("invalidLink")}
+          </h1>
+          <p className="text-muted-foreground">{t("sessionExpired")}</p>
+          <Button asChild size="lg" className="w-full">
+            <Link href="/forgot-password">{t("requestNewLink")}</Link>
+          </Button>
+          <Button asChild variant="ghost" className="w-full">
+            <Link href="/login">{t("backToLogin")}</Link>
+          </Button>
+        </m.div>
+      </div>
+    );
+  }
+
+  // ─── VERIFYING STATE ───────────────────────────────────────────────────
+  if (isVerifying) {
+    return (
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background">
+        <Loader2 className="h-10 w-10 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">{t("verifying")}</p>
+      </div>
+    );
+  }
+
+  // ─── SUCCESS STATE ─────────────────────────────────────────────────────
+  if (success) {
+    return (
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background px-4">
+        <m.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-md text-center space-y-6"
+        >
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
+            <CheckCircle2 className="h-10 w-10 text-green-600 dark:text-green-400" />
+          </div>
+          <h1 className="font-heading text-2xl font-bold">
+            {t("passwordUpdated")}
+          </h1>
+          <p className="text-muted-foreground">{t("passwordUpdatedDesc")}</p>
+          <Button asChild size="lg" className="w-full">
+            <Link href="/login">{t("goToLogin")}</Link>
+          </Button>
+        </m.div>
+      </div>
+    );
+  }
+
+  // ─── DEFAULT STATE: FORM ───────────────────────────────────────────────
+  return (
+    <div className="flex min-h-screen w-full">
+      {/* Left Panel - Branding */}
+      <AuthBranding
+        title={t("secureWorkspace")}
+        highlight={t("workspace")}
+        description={t("secureDesc")}
+      />
+
+      {/* Right Panel - Form */}
+      <m.div
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        className="flex w-full lg:w-1/2 flex-col justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+      >
+        <div className="w-full max-w-md mx-auto">
+          <Link
+            href="/login"
+            className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {t("backToLogin")}
+          </Link>
+
+          <div className="mb-8">
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+              {t("setNewPassword")}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("chooseStrongPassword")}
+            </p>
+          </div>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="relative">
+                      <FormControl>
+                        <FloatingLabelInput
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          label={t("newPassword")}
+                          className="h-12 border-input rounded-lg pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 w-10 px-3 hover:bg-transparent"
+                        onClick={() => setShowPassword(!showPassword)}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    {field.value?.length > 0 && (
+                      <div className="mt-2 text-xs">
+                        <PasswordStrengthMeter password={field.value} />
+                      </div>
+                    )}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <div className="relative">
+                      <FormControl>
+                        <FloatingLabelInput
+                          id="confirmPassword"
+                          type={showConfirmPassword ? "text" : "password"}
+                          label={t("confirmPassword")}
+                          className="h-12 border-input rounded-lg pr-10"
+                          {...field}
+                        />
+                      </FormControl>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-0 top-0 h-12 w-10 px-3 hover:bg-transparent"
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
+                      >
+                        {showConfirmPassword ? (
+                          <EyeOff className="h-4 w-4 text-muted-foreground" />
+                        ) : (
+                          <Eye className="h-4 w-4 text-muted-foreground" />
+                        )}
+                      </Button>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button
+                type="submit"
+                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                disabled={isLoading}
+              >
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t("updatePassword")}
+              </Button>
+            </form>
+          </Form>
+        </div>
+      </m.div>
+    </div>
+  );
+}

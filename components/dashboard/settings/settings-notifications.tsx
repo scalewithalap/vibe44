@@ -1,0 +1,185 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { Loader2, Bell } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { GlowCard } from "@/components/ui/glow-card";
+
+interface NotificationPreferences {
+  marketingEmails: boolean;
+  securityEmails: boolean;
+  productUpdates: boolean;
+  weeklyDigest: boolean;
+}
+
+/**
+ * @component SettingsNotifications
+ * @description Manages user email preference subscriptions.
+ *
+ * Features:
+ * - **Real-time Updates**: Toggles update backend immediately via PATCH.
+ * - **Optimistic UI**: Updates local state before server confirmation.
+ * - **Visuals**: "Crystal Prismatic" card style with Amber/Orange theme.
+ */
+export function SettingsNotifications() {
+  // --- STATE ---
+  const [loading, setLoading] = useState(true);
+  const [notifications, setNotifications] = useState<NotificationPreferences>({
+    marketingEmails: false,
+    securityEmails: true,
+    productUpdates: true,
+    weeklyDigest: false,
+  });
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const res = await fetch("/api/user/notifications");
+        if (res.ok) {
+          const data = await res.json();
+          setNotifications(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch notifications:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchNotifications();
+  }, []);
+
+  const handleNotificationChange = async (
+    key: keyof NotificationPreferences,
+    value: boolean,
+  ) => {
+    setNotifications((prev) => ({ ...prev, [key]: value }));
+
+    try {
+      await fetch("/api/user/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [key]: value }),
+      });
+    } catch {
+      setNotifications((prev) => ({ ...prev, [key]: !value }));
+      toast.error("Failed to update preferences");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-40 items-center justify-center">
+        <Loader2 className="size-6 animate-spin text-white/20" />
+      </div>
+    );
+  }
+
+  return (
+    <GlowCard color="amber">
+      {/* Content removed: Iridescent Shine Effect and Mesh Gradient (handled by GlowCard) */}
+
+      <div className="flex items-center gap-4 mb-6 relative z-10">
+        <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+          <Bell className="size-6 text-amber-600" strokeWidth={2.5} />
+        </div>
+        <div>
+          <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
+            Email Preferences
+          </h3>
+          <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
+            Notifications & Alerts
+          </p>
+        </div>
+      </div>
+
+      <CardContent className="space-y-6 p-0 relative z-10">
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+          <Label
+            htmlFor="security"
+            className="flex flex-col cursor-pointer items-start"
+          >
+            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+              Security Emails
+            </span>
+            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+              Important alerts about your account security.
+            </span>
+          </Label>
+          <Switch
+            id="security"
+            checked={notifications.securityEmails}
+            onCheckedChange={(c) =>
+              handleNotificationChange("securityEmails", c)
+            }
+            disabled
+          />
+        </div>
+        <Separator className="bg-slate-200/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+          <Label
+            htmlFor="marketing"
+            className="flex flex-col cursor-pointer items-start"
+          >
+            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+              Marketing Emails
+            </span>
+            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+              Receive emails about new products, features, and offers.
+            </span>
+          </Label>
+          <Switch
+            id="marketing"
+            checked={notifications.marketingEmails}
+            onCheckedChange={(c) =>
+              handleNotificationChange("marketingEmails", c)
+            }
+          />
+        </div>
+        <Separator className="bg-slate-200/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+          <Label
+            htmlFor="updates"
+            className="flex flex-col cursor-pointer items-start"
+          >
+            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+              Product Updates
+            </span>
+            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+              Stay up to date with the latest features and improvements.
+            </span>
+          </Label>
+          <Switch
+            id="updates"
+            checked={notifications.productUpdates}
+            onCheckedChange={(c) =>
+              handleNotificationChange("productUpdates", c)
+            }
+          />
+        </div>
+        <Separator className="bg-slate-200/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+          <Label
+            htmlFor="digest"
+            className="flex flex-col cursor-pointer items-start"
+          >
+            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+              Weekly Digest
+            </span>
+            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+              Get a weekly summary of your activity.
+            </span>
+          </Label>
+          <Switch
+            id="digest"
+            checked={notifications.weeklyDigest}
+            onCheckedChange={(c) => handleNotificationChange("weeklyDigest", c)}
+          />
+        </div>
+      </CardContent>
+    </GlowCard>
+  );
+}

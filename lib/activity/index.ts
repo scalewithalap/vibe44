@@ -1,0 +1,66 @@
+/**
+ * Activity Logging Service
+ *
+ * Utility for logging user activities/audit events.
+ */
+
+import { db } from "@/lib/db";
+import { activityLogs } from "@/lib/db/schema";
+import { desc, eq } from "drizzle-orm";
+
+export type ActivityAction =
+  | "login"
+  | "logout"
+  | "signup"
+  | "password_change"
+  | "password_reset_request"
+  | "profile_update"
+  | "avatar_upload"
+  | "subscription_created"
+  | "subscription_updated"
+  | "subscription_cancelled"
+  | "invoice_generated"
+  | "api_key_created"
+  | "api_key_deleted"
+  | "account_deleted"
+  | "onboarding_completed";
+
+interface LogActivityParams {
+  userId: string;
+  action: ActivityAction;
+  description?: string;
+  metadata?: Record<string, unknown>;
+  ipAddress?: string;
+  userAgent?: string;
+}
+
+/**
+ * Log a user activity.
+ */
+export async function logActivity(params: LogActivityParams) {
+  try {
+    await db.insert(activityLogs).values({
+      userId: params.userId,
+      action: params.action,
+      description: params.description,
+      metadata: params.metadata ? JSON.stringify(params.metadata) : null,
+      ipAddress: params.ipAddress,
+      userAgent: params.userAgent,
+    });
+  } catch (error) {
+    // Don't throw - logging should not break main flow
+    console.error("[ActivityLog] Failed to log activity:", error);
+  }
+}
+
+/**
+ * Get user's activity logs.
+ */
+export async function getUserActivityLogs(userId: string, limit = 50) {
+  return db
+    .select()
+    .from(activityLogs)
+    .where(eq(activityLogs.userId, userId))
+    .orderBy(desc(activityLogs.createdAt))
+    .limit(limit);
+}

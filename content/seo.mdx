@@ -1,0 +1,310 @@
+# SEO Guide
+
+> **Philosophy:** SEO is built into the framework. Every page automatically gets proper meta tags, semantic HTML, and performance optimization. This guide covers what's pre-configured and how to customize it.
+
+---
+
+## Meta Tags
+
+### Automatic Metadata
+
+Every page exports a `metadata` object that Next.js uses to generate `<head>` tags:
+
+```typescript
+// app/(marketing)/pricing/page.tsx
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: "Simple, transparent pricing for every stage of your business.",
+};
+```
+
+### Root Layout Metadata
+
+The root layout (`app/layout.tsx`) sets global defaults:
+
+```typescript
+export const metadata: Metadata = {
+  title: {
+    default: config.app.name,
+    template: `%s | ${config.app.name}`,
+  },
+  description: config.app.description,
+  metadataBase: new URL(config.app.url),
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: config.app.url,
+    siteName: config.app.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+  },
+};
+```
+
+**How templating works:**
+
+- Root: `AgentNative` (uses `default`)
+- Subpage: `Pricing | AgentNative` (uses `template`)
+
+### Per-Page Override
+
+Override any field on individual pages:
+
+```typescript
+export const metadata: Metadata = {
+  title: "Custom Title", // → "Custom Title | AgentNative"
+  description: "Custom desc.",
+  openGraph: {
+    images: ["/og/pricing.png"], // Page-specific OG image
+  },
+};
+```
+
+---
+
+## Open Graph Images
+
+### Static OG Images
+
+Place OG images in the `public/` directory:
+
+```
+public/
+├── og-image.png         # Default OG image (1200×630)
+├── og/
+│   ├── pricing.png      # Pricing page OG
+│   ├── blog.png         # Blog listing OG
+│   └── features.png     # Features page OG
+```
+
+### Dynamic OG Images (Optional)
+
+Next.js supports generating OG images on-the-fly:
+
+```typescript
+// app/(marketing)/blog/[slug]/opengraph-image.tsx
+import { ImageResponse } from "next/og";
+
+export default async function OgImage({
+  params,
+}: {
+  params: { slug: string };
+}) {
+  const post = await getPostBySlug(params.slug);
+
+  return new ImageResponse(
+    (
+      <div style={{
+        display: "flex",
+        fontSize: 48,
+        background: "linear-gradient(135deg, #0a0a1a, #1a1a2e)",
+        color: "white",
+        width: "100%",
+        height: "100%",
+        padding: 60,
+        alignItems: "center",
+        justifyContent: "center",
+      }}>
+        {post.title}
+      </div>
+    ),
+    { width: 1200, height: 630 }
+  );
+}
+```
+
+---
+
+## Sitemap
+
+### Automatic Sitemap Generation
+
+Create a `sitemap.ts` file to auto-generate your sitemap:
+
+```typescript
+// app/sitemap.ts
+import type { MetadataRoute } from "next";
+import { config } from "@/lib/config";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = config.app.url;
+
+  // Static pages
+  const staticPages = [
+    "",
+    "/pricing",
+    "/blog",
+    "/contact",
+    "/terms",
+    "/privacy",
+    "/cookies",
+  ].map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly" as const,
+    priority: path === "" ? 1.0 : 0.8,
+  }));
+
+  // Dynamic blog posts
+  const posts = await getAllPosts();
+  const blogPages = posts.map((post) => ({
+    url: `${baseUrl}/blog/${post.slug}`,
+    lastModified: post.updatedAt || post.createdAt,
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticPages, ...blogPages];
+}
+```
+
+Access at: `https://yourdomain.com/sitemap.xml`
+
+### Robots.txt
+
+```typescript
+// app/robots.ts
+import type { MetadataRoute } from "next";
+import { config } from "@/lib/config";
+
+export default function robots(): MetadataRoute.Robots {
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/dashboard/", "/billing/", "/settings/", "/super-admin/"],
+    },
+    sitemap: `${config.app.url}/sitemap.xml`,
+  };
+}
+```
+
+---
+
+## Semantic HTML
+
+### Heading Hierarchy
+
+Every page follows a strict heading hierarchy:
+
+```html
+<h1>Page Title</h1>
+<!-- One per page -->
+<h2>Section</h2>
+<!-- Major sections -->
+<h3>Subsection</h3>
+<!-- Within sections -->
+```
+
+> [!WARNING]
+> Never skip heading levels (e.g., `h1` → `h3`). Screen readers and search engines rely on proper hierarchy.
+
+### Semantic Elements
+
+AgentNative uses HTML5 semantic elements:
+
+| Element     | Usage                              |
+| :---------- | :--------------------------------- |
+| `<header>`  | Site header with navigation        |
+| `<nav>`     | Navigation menus                   |
+| `<main>`    | Primary page content               |
+| `<section>` | Thematic content groups            |
+| `<article>` | Blog posts, self-contained content |
+| `<aside>`   | Sidebar, complementary content     |
+| `<footer>`  | Site footer                        |
+
+---
+
+## Performance (Core Web Vitals)
+
+SEO and performance are deeply connected. Google uses Core Web Vitals as ranking signals.
+
+### Targets
+
+| Metric  | Target  | What It Measures                           |
+| :------ | :------ | :----------------------------------------- |
+| LCP     | < 2.5s  | Largest Contentful Paint — loading speed   |
+| FID/INP | < 100ms | Interaction to Next Paint — responsiveness |
+| CLS     | < 0.1   | Cumulative Layout Shift — visual stability |
+
+### How AgentNative Achieves This
+
+| Strategy               | Implementation                                        |
+| :--------------------- | :---------------------------------------------------- |
+| **Server Components**  | Pages are RSC by default — zero JS for static content |
+| **Font Optimization**  | `next/font/google` with `display: "swap"`             |
+| **Image Optimization** | `next/image` with lazy loading and format conversion  |
+| **Dynamic Imports**    | Heavy components loaded on demand                     |
+| **LazyMotion**         | Only `domAnimation` subset (not full `domMax`)        |
+| **Edge Delivery**      | Static pages served from CDN edge                     |
+
+---
+
+## Structured Data (JSON-LD)
+
+Add structured data for rich search results:
+
+```typescript
+// app/(marketing)/page.tsx
+export default function HomePage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: config.app.name,
+    description: config.app.description,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "USD",
+      lowPrice: "0",
+      highPrice: "99",
+    },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      {/* Page content */}
+    </>
+  );
+}
+```
+
+### Blog Post Structured Data
+
+```typescript
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: post.title,
+  description: post.excerpt,
+  datePublished: post.createdAt,
+  dateModified: post.updatedAt,
+  author: {
+    "@type": "Person",
+    name: post.author,
+  },
+};
+```
+
+---
+
+## Checklist
+
+- ✅ Every page has a unique `title` and `description`
+- ✅ Root layout sets metadata template (`%s | AppName`)
+- ✅ Open Graph images for social sharing
+- ✅ Proper heading hierarchy (single `h1` per page)
+- ✅ Semantic HTML5 elements
+- ✅ Core Web Vitals optimized (RSC, font swap, lazy loading)
+- ✅ `robots.txt` blocks private routes
+- ⬜ Sitemap generation (add `app/sitemap.ts`)
+- ⬜ JSON-LD structured data (add per page as needed)
+- ⬜ Canonical URLs for duplicate content prevention

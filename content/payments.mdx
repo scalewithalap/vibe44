@@ -1,0 +1,168 @@
+---
+title: Payments
+description: Universal Payment Adapter — configure Stripe, Polar, Lemon Squeezy, Dodo, or Creem with a single env var.
+---
+
+# Payments
+
+AgentNative uses the **Universal Payment Adapter** pattern. You choose ONE provider — the adapter handles the abstraction. All providers support subscriptions, one-time payments, and webhooks.
+
+## Provider Comparison
+
+| Feature                | Stripe              | Polar              | Lemon Squeezy         | Dodo           | Creem       |
+| :--------------------- | :------------------ | :----------------- | :-------------------- | :------------- | :---------- |
+| **Best For**           | Full control, scale | Open-source, indie | Digital products, MoR | Simple, global | Global MoR  |
+| **Merchant of Record** | No                  | No                 | Yes                   | Yes            | Yes         |
+| **Setup Effort**       | Medium              | Low                | Low                   | Low            | Low         |
+| **Fees**               | 2.9% + 30¢          | 5%                 | 5% + processing       | Competitive    | Competitive |
+
+Set `PAYMENT_PROVIDER` to: `stripe` | `polar` | `lemon-squeezy` | `dodo` | `creem`
+
+## How It Works
+
+The application **never imports a provider directly**. All payment logic flows through a factory function:
+
+```typescript
+import { getPaymentProvider } from '@/lib/payments';
+
+const provider = await getPaymentProvider();
+const result = await provider.createCheckoutSession({ ... });
+```
+
+### The PaymentProvider Interface
+
+All providers implement this shared interface:
+
+```typescript
+interface PaymentProvider {
+  readonly name: string;
+  createCheckoutSession(params: CheckoutParams): Promise<CheckoutResult>;
+  createBillingPortalSession(
+    customerId: string,
+    returnUrl: string,
+  ): Promise<PortalResult>;
+  handleWebhook(
+    payload: string | Buffer,
+    signature: string,
+  ): Promise<WebhookResult>;
+  getSubscription(subscriptionId: string): Promise<Subscription | null>;
+  cancelSubscription(
+    subscriptionId: string,
+    immediate?: boolean,
+  ): Promise<void>;
+  getOrCreateCustomer(userId: string, email: string): Promise<string>;
+}
+```
+
+## Subscription Tiers
+
+| Tier    | Monthly | Credits/Month | API Requests/Min |
+| :------ | :------ | :------------ | :--------------- |
+| Free    | $0      | 100           | 60               |
+| Starter | $29     | 1,000         | 500              |
+| Pro     | $49     | 10,000        | 2,000            |
+
+## Provider Setup
+
+### Stripe
+
+| Variable                             | Where to Find                               |
+| :----------------------------------- | :------------------------------------------ |
+| `STRIPE_SECRET_KEY`                  | Dashboard → Developers → API Keys           |
+| `STRIPE_WEBHOOK_SECRET`              | Dashboard → Developers → Webhooks → Signing |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Dashboard → Developers → API Keys           |
+| `STRIPE_STARTER_MONTHLY_PRICE_ID`    | Dashboard → Products → Price ID             |
+| `STRIPE_PRO_MONTHLY_PRICE_ID`        | Dashboard → Products → Price ID             |
+
+**Webhook URL:** `https://yourdomain.com/api/webhooks/stripe`
+
+**Events:** `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`
+
+**Local testing:**
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
+
+### Polar
+
+| Variable                | Where to Find                     |
+| :---------------------- | :-------------------------------- |
+| `POLAR_ACCESS_TOKEN`    | Dashboard → Settings → API        |
+| `POLAR_WEBHOOK_SECRET`  | Dashboard → Webhooks              |
+| `POLAR_ORGANIZATION_ID` | Dashboard → Organization Settings |
+
+**Webhook URL:** `https://yourdomain.com/api/webhooks/polar`
+
+### Lemon Squeezy
+
+| Variable                       | Where to Find                   |
+| :----------------------------- | :------------------------------ |
+| `LEMON_SQUEEZY_API_KEY`        | Dashboard → Settings → API      |
+| `LEMON_SQUEEZY_WEBHOOK_SECRET` | Dashboard → Settings → Webhooks |
+| `LEMON_SQUEEZY_STORE_ID`       | Dashboard → Stores              |
+
+**Webhook URL:** `https://yourdomain.com/api/webhooks/lemon-squeezy`
+
+### Dodo Payments
+
+| Variable                    | Where to Find               |
+| :-------------------------- | :-------------------------- |
+| `DODO_PAYMENTS_API_KEY`     | Dashboard → Developer → API |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | Dashboard → Developer → API |
+| `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` or `live_mode`  |
+
+**Webhook URL:** `https://yourdomain.com/api/webhooks/dodo`
+
+### Creem
+
+| Variable               | Where to Find                    |
+| :--------------------- | :------------------------------- |
+| `CREEM_API_KEY`        | Dashboard → Developer → API Keys |
+| `CREEM_WEBHOOK_SECRET` | Dashboard → Developer → Webhooks |
+| `CREEM_TEST_MODE`      | `true` for test mode             |
+
+**Webhook URL:** `https://yourdomain.com/api/webhooks/creem`
+
+## Webhook Security
+
+All webhooks verify signatures before processing. The flow:
+
+```
+Payment Provider → Webhook Route → Signature Valid?
+                                    ├─ No  → 400 Error
+                                    └─ Yes → Already Processed?
+                                              ├─ Yes → 200 OK (skip)
+                                              └─ No  → Process → Sync DB → Log
+```
+
+> **⚠️ Webhook secrets verify request authenticity. Never skip signature verification.**
+
+## One-Time Payments
+
+All providers support one-time purchases (not just subscriptions):
+
+| Provider      | Webhook Event                                | Handler                       |
+| :------------ | :------------------------------------------- | :---------------------------- |
+| Stripe        | `checkout.session.completed` (mode: payment) | `grantOneTimePaymentAccess()` |
+| Polar         | `checkout.created`                           | `handleCheckoutCreated()`     |
+| Lemon Squeezy | `order_created`                              | `handleOrderCreated()`        |
+| Dodo          | `payment.completed`                          | `handlePaymentCompleted()`    |
+
+## Credit System
+
+Credits are deducted atomically using PostgreSQL row-level locking:
+
+```
+User Action → Check Credits → Deduct (Atomic via FOR UPDATE) → Perform Action → Log Usage
+```
+
+Credits reset monthly via the `reset-monthly-usage` Trigger.dev cron job.
+
+## Seat-Based Billing
+
+Organizations support per-seat pricing via `organizations.seat_count`:
+
+- `seat_count` overrides `maxMembers` from tier config
+- Invite system verifies available seats before allowing joins
+- Stripe supports native proration on seat changes

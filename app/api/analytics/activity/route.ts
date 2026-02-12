@@ -1,0 +1,65 @@
+/**
+ * =============================================================================
+ * ANALYTICS: ACTIVITY CHART API
+ * =============================================================================
+ *
+ * Returns daily activity counts for the activity bar chart.
+ * Aggregates from activity_logs table grouped by day of week.
+ *
+ * @returns {ActivityData[]} Array of daily activity counts
+ */
+
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { activityLogs } from "@/lib/db/schema";
+import { and, eq, gte, sql } from "drizzle-orm";
+
+export async function GET() {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Get activity for last 7 days
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    const dailyActivity = await db
+      .select({
+        dayOfWeek: sql<number>`EXTRACT(DOW FROM ${activityLogs.createdAt})`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(activityLogs)
+      .where(
+        and(
+          eq(activityLogs.userId, user.id),
+          gte(activityLogs.createdAt, sevenDaysAgo),
+        ),
+      )
+      .groupBy(sql`EXTRACT(DOW FROM ${activityLogs.createdAt})`);
+
+    // Map to day names and fill in zeros
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const activityMap = new Map(
+      dailyActivity.map((d) => [d.dayOfWeek, d.count]),
+    );
+
+    const chartData = dayNames.map((name, index) => ({
+      name,
+      total: activityMap.get(index) || 0,
+    }));
+
+    return NextResponse.json({ data: chartData });
+  } catch (error) {
+    console.error("[Analytics Activity] Error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch activity" },
+      { status: 500 },
+    );
+  }
+}

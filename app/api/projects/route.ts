@@ -1,0 +1,91 @@
+import { NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { projects } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+
+const projectSchema = z.object({
+  title: z.string().min(1).max(100),
+  description: z.string().max(500).optional(),
+  status: z.enum(["active", "in_progress", "completed", "archived"]).optional(),
+});
+
+/**
+ * =============================================================================
+ * PROJECTS API
+ * =============================================================================
+ *
+ * Manage user projects.
+ *
+ * GET  - List user's projects
+ * POST - Create a new project
+ * =============================================================================
+ */
+export async function GET() {
+  try {
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userProjects = await db
+      .select()
+      .from(projects)
+      .where(eq(projects.userId, user.id))
+      .orderBy(projects.createdAt);
+
+    return NextResponse.json(userProjects);
+  } catch (error) {
+    console.error("Projects GET error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch projects" },
+      { status: 500 },
+    );
+  }
+}
+
+// POST /api/projects - Create a new project
+export async function POST(request: Request) {
+  try {
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { title, description, status } = projectSchema.parse(body);
+
+    const [newProject] = await db
+      .insert(projects)
+      .values({
+        userId: user.id,
+        title,
+        description,
+        status: status || "active",
+      })
+      .returning();
+
+    return NextResponse.json(newProject, { status: 201 });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: "Invalid project data", details: error.issues },
+        { status: 400 },
+      );
+    }
+    console.error("Projects POST error:", error);
+    return NextResponse.json(
+      { error: "Failed to create project" },
+      { status: 500 },
+    );
+  }
+}

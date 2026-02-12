@@ -1,0 +1,149 @@
+---
+title: Deployment
+description: Deploy AgentNative to production on Vercel or Railway.
+---
+
+# Deployment
+
+AgentNative supports deployment to **Vercel** (recommended) and **Railway**.
+
+## Pre-Launch Checklist
+
+Before deploying to production, ensure:
+
+- [ ] All environment variables set (see [Getting Started](/docs/getting-started))
+- [ ] Database schema pushed (`npm run db:push`)
+- [ ] Payment provider configured with production keys
+- [ ] Webhook URLs updated to your production domain
+- [ ] Email provider configured with verified sender domain
+- [ ] Analytics provider configured (see [Backend Setup](/docs/backend-setup#step-6-analytics-universal-adapter))
+- [ ] ElevenLabs keys set (if `config.features.voice` is enabled)
+- [ ] `NEXT_PUBLIC_APP_URL` set to your production URL
+- [ ] Mock data disabled (`USE_MOCK_DATA = false` in `lib/mock-data.ts`)
+- [ ] Security audit reviewed (see [Security](/docs/security))
+
+## Vercel (Recommended)
+
+### 1. Connect Repository
+
+1. Go to [vercel.com](https://vercel.com) and import your Git repository.
+2. Vercel auto-detects the Next.js framework.
+3. Set the **Framework Preset** to `Next.js`.
+
+### 2. Environment Variables
+
+Add all variables from `.env.local` to Vercel's project settings:
+
+- **Settings → Environment Variables**
+- Copy each key-value pair from your `.env.local`
+- Set for **Production**, **Preview**, and **Development** as needed
+
+> **💡 Tip:** Use Vercel's environment variable groups to organize by service (Supabase, Payments, AI, etc.).
+
+### 3. Deploy
+
+```bash
+git push origin main
+```
+
+Vercel auto-deploys on every push to `main`. Preview deployments are created for pull requests.
+
+### 4. Configure Webhooks
+
+Update all webhook URLs to use your Vercel production domain:
+
+| Provider      | Webhook URL                                         |
+| :------------ | :-------------------------------------------------- |
+| Stripe        | `https://yourdomain.com/api/webhooks/stripe`        |
+| Polar         | `https://yourdomain.com/api/webhooks/polar`         |
+| Lemon Squeezy | `https://yourdomain.com/api/webhooks/lemon-squeezy` |
+| Dodo          | `https://yourdomain.com/api/webhooks/dodo`          |
+| Creem         | `https://yourdomain.com/api/webhooks/creem`         |
+
+### 5. Custom Domain
+
+1. **Settings → Domains** in Vercel dashboard.
+2. Add your domain and configure DNS records.
+3. Update `NEXT_PUBLIC_APP_URL` to match.
+4. Update `Site URL` in **Supabase → Authentication → URL Configuration**.
+
+## Railway
+
+### 1. Create Project
+
+1. Go to [railway.app](https://railway.app) and create a new project.
+2. Connect your Git repository.
+3. Railway auto-detects the build command.
+
+### 2. Environment Variables
+
+Add all variables from `.env.local` to Railway's service variables.
+
+### 3. Configure Build
+
+| Setting           | Value           |
+| :---------------- | :-------------- |
+| **Build Command** | `npm run build` |
+| **Start Command** | `npm start`     |
+| **Port**          | `3000`          |
+
+### 4. Deploy
+
+Railway auto-deploys on push. Configure your custom domain under **Settings → Networking → Custom Domain**.
+
+## Post-Deployment Verification
+
+### Health Check
+
+```bash
+curl https://yourdomain.com/api/health
+```
+
+Should return `{ "status": "healthy" }`.
+
+### Webhook Verification
+
+1. Complete a test purchase in production.
+2. Check **Super Admin → Webhook Logs** for successful delivery.
+3. Verify subscription synced in the database.
+
+### E2E Tests
+
+```bash
+NEXT_PUBLIC_APP_URL=https://yourdomain.com npm run test:e2e
+```
+
+## Removing Mock Data
+
+AgentNative ships with mock data so the dashboard looks populated out of the box.
+
+### Quick Disable
+
+```typescript
+// lib/mock-data.ts
+export const USE_MOCK_DATA = false;
+```
+
+### Full Removal
+
+Remove mock data fallback patterns from dashboard components:
+
+```typescript
+// Find this pattern:
+if (USE_MOCK_DATA && data.length === 0) {
+  return MOCK_DATA;
+}
+
+// Replace with:
+return data || [];
+```
+
+Then delete `lib/mock-data.ts` and verify `npm run build` passes.
+
+## Production Security
+
+- **Security headers** are pre-configured in `next.config.ts` (CSP, X-Frame-Options, etc.)
+- **Rate limiting** auto-scales by subscription tier
+- **Sentry tunnel** at `/monitoring` bypasses ad blockers for error tracking
+- **RLS policies** enforce data isolation at the database level
+- **Impersonation** is read-only with full activity logging in `activity_logs`

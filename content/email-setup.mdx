@@ -1,0 +1,179 @@
+# Email Setup (Supabase SMTP)
+
+> **Why Custom SMTP?** Supabase's default email sending has rate limits (4 emails/hour on free tier). Custom SMTP providers give you unlimited sending, better deliverability, branding control, and analytics.
+
+---
+
+## Recommended Providers
+
+| Feature            | Postmark                  | Resend               |
+| :----------------- | :------------------------ | :------------------- |
+| **Best For**       | Transactional reliability | Modern DX, free tier |
+| **Free Tier**      | 100 emails/month          | 3,000 emails/month   |
+| **Deliverability** | Industry-leading          | Excellent            |
+| **DX**             | Classic dashboard         | Modern API-first     |
+| **React Email**    | ✅ Supported              | ✅ Native            |
+
+---
+
+## Postmark Setup
+
+### 1. Get SMTP Credentials
+
+1. Sign up at [postmarkapp.com](https://postmarkapp.com)
+2. Create a **Server** (e.g., "My SaaS — Transactional")
+3. Go to **Server → API Tokens**
+4. Copy the **Server API Token**
+
+### 2. Configure in Supabase
+
+1. Go to **Supabase Dashboard → Project Settings → Auth**
+2. Scroll to **SMTP Settings**
+3. Enable **Custom SMTP**
+4. Fill in:
+
+| Field        | Value                    |
+| :----------- | :----------------------- |
+| Host         | `smtp.postmarkapp.com`   |
+| Port         | `587`                    |
+| Username     | Your Server API Token    |
+| Password     | Your Server API Token    |
+| Sender email | `noreply@yourdomain.com` |
+
+### 3. Set Environment Variables
+
+```bash
+EMAIL_PROVIDER=postmark
+POSTMARK_API_KEY=your-server-api-token
+EMAIL_FROM=noreply@yourdomain.com
+EMAIL_FROM_NAME="Your App Name"
+EMAIL_REPLY_TO=support@yourdomain.com
+```
+
+---
+
+## Resend Setup
+
+### 1. Get SMTP Credentials
+
+1. Sign up at [resend.com](https://resend.com)
+2. Go to **Dashboard → API Keys**
+3. Create an API key (starts with `re_...`)
+4. Go to **Dashboard → SMTP**
+
+### 2. Configure in Supabase
+
+| Field        | Value                    |
+| :----------- | :----------------------- |
+| Host         | `smtp.resend.com`        |
+| Port         | `465`                    |
+| Username     | `resend`                 |
+| Password     | Your API Key (`re_...`)  |
+| Sender email | `noreply@yourdomain.com` |
+
+### 3. Set Environment Variables
+
+```bash
+EMAIL_PROVIDER=resend
+RESEND_API_KEY=re_your-api-key
+EMAIL_FROM=noreply@yourdomain.com
+EMAIL_FROM_NAME="Your App Name"
+EMAIL_REPLY_TO=support@yourdomain.com
+```
+
+---
+
+## Domain Verification
+
+Both providers require domain verification for production sending:
+
+1. Add your domain in the provider's dashboard
+2. Add the DNS records (DKIM, SPF, DMARC) to your domain registrar
+3. Wait for verification (usually < 1 hour)
+
+> [!IMPORTANT]
+> Without domain verification, emails will come from a shared domain and may land in spam.
+
+---
+
+## Creating Branded Email Templates
+
+AgentNative uses **React Email** for templates (`lib/email/templates/`).
+
+### Template Rules
+
+1. **Inline CSS Only** — External stylesheets are stripped by email clients
+2. **Table-Based Layout** — Flexbox/Grid is not supported in Outlook
+3. **System Fonts** — Web fonts have limited email client support
+4. **Absolute URLs** — All links must be fully qualified (`https://...`)
+
+### Glassmorphism Email Template
+
+```html
+<table
+  width="100%"
+  cellpadding="0"
+  cellspacing="0"
+  style="background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;"
+>
+  <tr>
+    <td align="center" style="padding: 40px 20px;">
+      <table
+        width="600"
+        cellpadding="0"
+        cellspacing="0"
+        style="background: rgba(255,255,255,0.05);
+               border: 1px solid rgba(255,255,255,0.1);
+               border-radius: 16px;"
+      >
+        <tr>
+          <td style="padding: 40px; color: #e1e1e1;">
+            <h1 style="color: #ffffff; font-size: 24px; margin: 0 0 16px;">
+              Welcome to Your App
+            </h1>
+            <p style="font-size: 16px; line-height: 1.6; margin: 0 0 24px;">
+              Your account has been created successfully.
+            </p>
+            <a
+              href="https://yourdomain.com/dashboard"
+              style="display: inline-block; padding: 12px 24px;
+                      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+                      color: #ffffff; text-decoration: none;
+                      border-radius: 8px; font-weight: 600;"
+            >
+              Go to Dashboard
+            </a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+```
+
+### Available Templates
+
+| Template               | File                         | Trigger                     |
+| :--------------------- | :--------------------------- | :-------------------------- |
+| Welcome                | `welcome.tsx`                | User registration           |
+| Password Reset         | `password-reset.tsx`         | Password reset request      |
+| Subscription Confirmed | `subscription-confirmed.tsx` | Plan activation             |
+| Payment Receipt        | `payment-receipt.tsx`        | Successful payment          |
+| Trial Expiring         | `trial-expiring.tsx`         | 3 days before trial end     |
+| Contact Notification   | `contact-notification.tsx`   | New contact form submission |
+
+### i18n Support
+
+All templates support internationalization:
+
+```typescript
+import { getEmailContent } from "@/locales/emails";
+
+// Load localized content
+const content = getEmailContent("es"); // Spanish
+const subject = content.welcome.subject;
+const body = content.welcome.body;
+```
+
+Translation files are in `locales/emails/{locale}.json`.

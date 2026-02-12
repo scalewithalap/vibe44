@@ -1,0 +1,164 @@
+---
+description: How to debug and troubleshoot common issues
+---
+
+# Debugging Workflow
+
+## 1. Identify the Error Type
+
+### Build Errors (TypeScript)
+
+// turbo
+
+```bash
+npx tsc --noEmit
+```
+
+### Runtime Errors
+
+Check browser console and terminal for stack traces.
+
+### Database Errors
+
+Check Supabase Dashboard → Logs → Postgres
+
+## 2. Common Issues & Solutions
+
+### "Module not found"
+
+1. Check import path is correct
+2. Verify file exists at specified location
+3. Check for case sensitivity issues
+
+### "Type 'X' is not assignable to type 'Y'"
+
+1. Check the type definitions in `lib/db/schema.ts`
+2. Verify Zod schemas match TypeScript types
+3. Use `as const` for literal types
+
+### "RLS policy violation"
+
+1. Check `supabase/schema.sql` for policies
+2. Verify `auth.uid()` matches expected user
+3. Test in Supabase SQL Editor with:
+
+```sql
+SELECT auth.uid();
+SELECT * FROM table_name WHERE user_id = auth.uid();
+```
+
+### "Webhook signature verification failed"
+
+1. Check webhook secret in `.env.local`
+2. Verify payload is raw (not parsed)
+3. Check signature header name matches provider
+
+### "Rate limit exceeded"
+
+1. Check Upstash Redis configuration
+2. Verify rate limit settings in `lib/rate-limit.ts`
+3. Check for IP ban in circuit breaker
+
+## 3. Debugging Tools
+
+### Server-Side Logging
+
+```typescript
+console.log("[FunctionName] Debug:", { variable });
+```
+
+### Client-Side Debugging
+
+```typescript
+// In React component
+useEffect(() => {
+  console.log("[ComponentName] State:", state);
+}, [state]);
+```
+
+### Database Queries
+
+```typescript
+// Log Drizzle queries
+const result = await db.select().from(table);
+console.log("[Query] Result:", result);
+```
+
+## 4. Check Logs
+
+### Development
+
+- Terminal running `npm run dev`
+- Browser DevTools Console
+
+### Production (Vercel)
+
+- Vercel Dashboard → Deployments → Functions → Logs
+
+### Production (Railway)
+
+- Railway Dashboard → Project → Logs
+
+### Supabase
+
+- Dashboard → Logs → API / Postgres / Auth
+
+## 5. Environment Variable Issues
+
+// turbo
+Check env vars are loaded:
+
+```bash
+npx dotenv-cli -e .env.local -- node -e "console.log(process.env.VARIABLE_NAME)"
+```
+
+## 6. Reset Development State
+
+### Clear Next.js Cache
+
+// turbo
+
+```bash
+rm -rf .next
+npm run dev
+```
+
+### Reset Node Modules
+
+// turbo
+
+```bash
+rm -rf node_modules
+npm install
+```
+
+### Reset Database (Development Only)
+
+// turbo
+
+```bash
+npm run db:push --force
+```
+
+## Analytics Debugging
+
+If DataFast events aren't appearing in the dashboard:
+
+1. Check `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` is set correctly in `.env.local`
+2. Check browser console — in development, events are logged to console
+3. Verify `window.datafast` is available (check if script loaded)
+4. DataFast ignores `localhost` by default — use your production domain for testing
+
+```typescript
+// In development, analytics events log to console:
+// [Analytics] Event: signup { email: "...", method: "google" }
+```
+
+## Escalation Path
+
+1. Check this workflow
+2. Check `docs/TROUBLESHOOTING_GUIDE.md` for categorized solutions
+3. Search codebase for similar patterns
+4. Check `.agent/skills/` for architectural guidance
+5. Check `docs/` for setup instructions
+6. Review Supabase/Vercel/Provider documentation

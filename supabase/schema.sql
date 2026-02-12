@@ -1,0 +1,1623 @@
+-- =============================================================================
+-- CONSOLIDATED DATABASE SCHEMA
+-- =============================================================================
+-- AgentNative - Full Schema
+-- Generated: 2026-01-27
+-- 
+-- This file contains the complete database schema for fresh deployments.
+-- For incremental updates, use individual migration files in /supabase/migrations
+-- =============================================================================
+
+-- =============================================================================
+-- PROFILES TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  full_name TEXT,
+  avatar_url TEXT,
+  tagline TEXT,
+  
+  -- Subscription
+  subscription_tier TEXT DEFAULT 'free',
+  subscription_id TEXT,
+  customer_id TEXT,
+  subscription_status TEXT,
+  
+  -- Role (user or admin)
+  role TEXT DEFAULT 'user',
+  
+  -- Onboarding
+  onboarding_completed BOOLEAN DEFAULT false,
+  onboarding_step INTEGER DEFAULT 0,
+  experience_level TEXT,
+  goals JSONB,
+  product_usage TEXT,
+  
+  -- Multi-tenant organization context
+  active_org_id UUID,
+  
+  -- Usage-based billing
+  credits_used INTEGER DEFAULT 0,
+  last_credits_reset_at TIMESTAMPTZ,
+  
+  -- Timestamps
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own profile"
+ON profiles FOR SELECT
+USING ((select auth.uid()) = id);
+
+CREATE POLICY "Users can update own profile"
+ON profiles FOR UPDATE
+USING ((select auth.uid()) = id);
+
+CREATE POLICY "Users can insert own profile"
+ON profiles FOR INSERT
+WITH CHECK ((select auth.uid()) = id);
+
+CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
+
+-- Trigger to create profile on signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (id, email, full_name, avatar_url)
+  VALUES (
+    NEW.id,
+    NEW.email,
+    NEW.raw_user_meta_data->>'full_name',
+    NEW.raw_user_meta_data->>'avatar_url'
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- =============================================================================
+-- SUBSCRIPTIONS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  provider_subscription_id TEXT NOT NULL,
+  provider_customer_id TEXT NOT NULL,
+  status TEXT NOT NULL,
+  price_id TEXT NOT NULL,
+  current_period_start TIMESTAMPTZ,
+  current_period_end TIMESTAMPTZ,
+  cancel_at_period_end BOOLEAN DEFAULT false,
+  trial_start TIMESTAMPTZ,
+  trial_end TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own subscriptions"
+ON subscriptions FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+
+-- =============================================================================
+-- INVOICES TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS invoices (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  invoice_number TEXT NOT NULL UNIQUE,
+  amount INTEGER NOT NULL,
+  currency TEXT DEFAULT 'usd',
+  status TEXT DEFAULT 'paid',
+  provider_invoice_id TEXT,
+  provider_customer_id TEXT,
+  description TEXT,
+  line_items TEXT,
+  billing_name TEXT,
+  billing_email TEXT,
+  billing_address TEXT,
+  invoice_date TIMESTAMPTZ DEFAULT now(),
+  due_date TIMESTAMPTZ,
+  paid_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE invoices ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own invoices"
+ON invoices FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert own invoices"
+ON invoices FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_invoices_user_id ON invoices(user_id);
+CREATE INDEX IF NOT EXISTS idx_invoices_status ON invoices(status);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_invoices_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER invoices_updated_at
+  BEFORE UPDATE ON invoices
+  FOR EACH ROW EXECUTE FUNCTION public.update_invoices_updated_at();
+
+-- =============================================================================
+-- NOTIFICATION PREFERENCES TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL UNIQUE REFERENCES profiles(id) ON DELETE CASCADE,
+  marketing_emails BOOLEAN DEFAULT false,
+  security_emails BOOLEAN DEFAULT true,
+  product_updates BOOLEAN DEFAULT true,
+  weekly_digest BOOLEAN DEFAULT false,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own notification preferences"
+ON notification_preferences FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update own notification preferences"
+ON notification_preferences FOR UPDATE
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert own notification preferences"
+ON notification_preferences FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_notification_preferences_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER notification_preferences_updated_at
+  BEFORE UPDATE ON notification_preferences
+  FOR EACH ROW EXECUTE FUNCTION public.update_notification_preferences_updated_at();
+
+-- =============================================================================
+-- ACTIVITY LOGS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  action TEXT NOT NULL,
+  description TEXT,
+  metadata TEXT,
+  ip_address TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE activity_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own activity logs"
+ON activity_logs FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert own activity logs"
+ON activity_logs FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_activity_logs_user_id ON activity_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created_at DESC);
+
+-- =============================================================================
+-- API KEYS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS api_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  key_prefix TEXT NOT NULL,
+  key_hash TEXT NOT NULL,
+  scopes TEXT DEFAULT 'read',
+  rate_limit INTEGER DEFAULT 1000,
+  last_used_at TIMESTAMPTZ,
+  usage_count INTEGER DEFAULT 0,
+  is_active BOOLEAN DEFAULT true,
+  expires_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own API keys"
+ON api_keys FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert own API keys"
+ON api_keys FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update own API keys"
+ON api_keys FOR UPDATE
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete own API keys"
+ON api_keys FOR DELETE
+USING ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_api_keys_user_id ON api_keys(user_id);
+CREATE INDEX IF NOT EXISTS idx_api_keys_key_prefix ON api_keys(key_prefix);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_api_keys_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER api_keys_updated_at
+  BEFORE UPDATE ON api_keys
+  FOR EACH ROW EXECUTE FUNCTION public.update_api_keys_updated_at();
+
+-- =============================================================================
+-- PROJECTS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS projects (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT,
+  status TEXT DEFAULT 'active',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own projects"
+ON projects FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can create own projects"
+ON projects FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update own projects"
+ON projects FOR UPDATE
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete own projects"
+ON projects FOR DELETE
+USING ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_projects_user_id ON projects(user_id);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_projects_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER projects_updated_at
+  BEFORE UPDATE ON projects
+  FOR EACH ROW EXECUTE FUNCTION public.update_projects_updated_at();
+
+-- =============================================================================
+-- WAITLIST SUBSCRIBERS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS waitlist_subscribers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  source TEXT DEFAULT 'landing',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE waitlist_subscribers ENABLE ROW LEVEL SECURITY;
+
+-- SECURITY: Admin-only SELECT access to prevent PII exposure
+-- Use get_waitlist_count() RPC function for public count displays
+CREATE POLICY "Admin can view waitlist subscribers"
+ON waitlist_subscribers FOR SELECT
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+);
+
+-- Anyone can subscribe (with email validation)
+CREATE POLICY "Anyone can subscribe to waitlist"
+ON waitlist_subscribers FOR INSERT
+WITH CHECK (
+  email IS NOT NULL AND 
+  email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+);
+
+-- Public RPC function for safe count access (no PII exposure)
+CREATE OR REPLACE FUNCTION public.get_waitlist_count()
+RETURNS INTEGER
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT COUNT(*)::INTEGER FROM waitlist_subscribers;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_waitlist_count() TO anon, authenticated;
+
+-- =============================================================================
+-- CONTACT SUBMISSIONS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS contact_submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  admin_notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE contact_submissions ENABLE ROW LEVEL SECURITY;
+
+-- Anyone can submit a contact form (public INSERT)
+CREATE POLICY "Anyone can insert contact submissions"
+  ON contact_submissions FOR INSERT
+  WITH CHECK (true);
+
+-- Admin and service_role can read submissions
+CREATE POLICY "Admin can read contact submissions"
+  ON contact_submissions FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+    OR (SELECT auth.role()) = 'service_role'
+  );
+
+-- Admin and service_role can update submissions
+CREATE POLICY "Admin can update contact submissions"
+  ON contact_submissions FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+    OR (SELECT auth.role()) = 'service_role'
+  );
+
+-- Admin and service_role can delete submissions
+CREATE POLICY "Admin can delete contact submissions"
+  ON contact_submissions FOR DELETE
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+    OR (SELECT auth.role()) = 'service_role'
+  );
+
+CREATE INDEX IF NOT EXISTS idx_contact_submissions_created_at
+  ON contact_submissions (created_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_contact_submissions_status
+  ON contact_submissions (status);
+
+-- =============================================================================
+-- AI CONVERSATIONS TABLE
+-- =============================================================================
+-- Tracks all user conversations with the AI support agent.
+-- Admin can view these to monitor quality and assist users.
+
+CREATE TABLE IF NOT EXISTS ai_conversations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  title TEXT,
+  status TEXT DEFAULT 'active' CHECK (status IN ('active', 'resolved', 'escalated')),
+  summary TEXT,
+  message_count INTEGER DEFAULT 0,
+  last_message_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE ai_conversations ENABLE ROW LEVEL SECURITY;
+
+-- Consolidated SELECT policy (users see own OR admins see all)
+CREATE POLICY "ai_conversations_select_policy"
+  ON ai_conversations FOR SELECT
+  USING (
+    (select auth.uid()) = user_id
+    OR EXISTS (
+      SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+    )
+  );
+
+-- INSERT policy
+CREATE POLICY "ai_conversations_insert_policy"
+  ON ai_conversations FOR INSERT
+  WITH CHECK ((select auth.uid()) = user_id);
+
+-- Consolidated UPDATE policy (users own OR admins all)
+CREATE POLICY "ai_conversations_update_policy"
+  ON ai_conversations FOR UPDATE
+  USING (
+    (select auth.uid()) = user_id
+    OR EXISTS (
+      SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+    )
+  );
+
+CREATE INDEX IF NOT EXISTS idx_ai_conversations_user_id ON ai_conversations(user_id);
+CREATE INDEX IF NOT EXISTS idx_ai_conversations_status ON ai_conversations(status);
+CREATE INDEX IF NOT EXISTS idx_ai_conversations_last_message ON ai_conversations(last_message_at DESC);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_ai_conversations_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER ai_conversations_updated_at
+  BEFORE UPDATE ON ai_conversations
+  FOR EACH ROW EXECUTE FUNCTION public.update_ai_conversations_updated_at();
+
+-- =============================================================================
+-- AI MESSAGES TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS ai_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id UUID NOT NULL REFERENCES ai_conversations(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+  content TEXT NOT NULL,
+  metadata TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE ai_messages ENABLE ROW LEVEL SECURITY;
+
+-- Consolidated SELECT policy (users in own conversations OR admins)
+CREATE POLICY "ai_messages_select_policy"
+  ON ai_messages FOR SELECT
+  USING (
+    conversation_id IN (
+      SELECT id FROM ai_conversations WHERE user_id = (select auth.uid())
+    )
+    OR EXISTS (
+      SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+    )
+  );
+
+-- INSERT policy
+CREATE POLICY "ai_messages_insert_policy"
+  ON ai_messages FOR INSERT
+  WITH CHECK (
+    conversation_id IN (
+      SELECT id FROM ai_conversations WHERE user_id = (select auth.uid())
+    )
+  );
+
+CREATE INDEX IF NOT EXISTS idx_ai_messages_conversation_id ON ai_messages(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_ai_messages_created_at ON ai_messages(created_at);
+
+-- Enable Realtime for admin panel live updates
+ALTER PUBLICATION supabase_realtime ADD TABLE ai_conversations;
+ALTER PUBLICATION supabase_realtime ADD TABLE ai_messages;
+
+-- Set REPLICA IDENTITY FULL for Realtime DELETE events to include old row data
+ALTER TABLE ai_conversations REPLICA IDENTITY FULL;
+ALTER TABLE ai_messages REPLICA IDENTITY FULL;
+
+-- =============================================================================
+-- BLOG POSTS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS posts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  excerpt TEXT,
+  content TEXT NOT NULL,
+  cover_image TEXT,
+  author_id UUID REFERENCES profiles(id),
+  published BOOLEAN DEFAULT false,
+  published_at TIMESTAMPTZ,
+  meta_title TEXT,
+  meta_description TEXT,
+  view_count INTEGER DEFAULT 0,
+  locale TEXT DEFAULT 'en',
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
+
+-- Consolidated SELECT policy (public read for published, author read for drafts)
+CREATE POLICY "Public and author read access"
+ON posts FOR SELECT
+USING (
+  published = true OR (select auth.uid()) = author_id
+);
+
+CREATE POLICY "Authors can insert own posts"
+ON posts FOR INSERT
+WITH CHECK ((select auth.uid()) = author_id);
+
+CREATE POLICY "Authors can update own posts"
+ON posts FOR UPDATE
+USING ((select auth.uid()) = author_id);
+
+CREATE POLICY "Authors can delete own posts"
+ON posts FOR DELETE
+USING ((select auth.uid()) = author_id);
+
+CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);
+CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published);
+CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
+
+-- =============================================================================
+-- GENERATED LEGAL DOCS TABLE
+-- =============================================================================
+-- Stores AI-generated legal documents (Privacy Policy, Terms of Service, etc.)
+
+CREATE TABLE IF NOT EXISTS generated_legal_docs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  type TEXT NOT NULL CHECK (type IN ('privacy', 'terms', 'cookie', 'refund')),
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  version INTEGER DEFAULT 1,
+  is_published BOOLEAN DEFAULT false,
+  metadata JSONB,
+  locale TEXT DEFAULT 'en',
+  generated_at TIMESTAMPTZ DEFAULT now(),
+  published_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE generated_legal_docs ENABLE ROW LEVEL SECURITY;
+
+-- Consolidated SELECT policy (public read for published, admins read all)
+-- Uses (select auth.uid()) for optimal RLS performance
+CREATE POLICY "generated_legal_docs_select_policy"
+ON generated_legal_docs FOR SELECT
+USING (
+  is_published = true
+  OR EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+);
+
+-- Admin-only INSERT
+CREATE POLICY "generated_legal_docs_insert_policy"
+ON generated_legal_docs FOR INSERT
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+);
+
+-- Admin-only UPDATE
+CREATE POLICY "generated_legal_docs_update_policy"
+ON generated_legal_docs FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+);
+
+-- Admin-only DELETE
+CREATE POLICY "generated_legal_docs_delete_policy"
+ON generated_legal_docs FOR DELETE
+USING (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+);
+
+CREATE INDEX IF NOT EXISTS idx_generated_legal_docs_type ON generated_legal_docs(type);
+CREATE INDEX IF NOT EXISTS idx_generated_legal_docs_is_published ON generated_legal_docs(is_published);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_generated_legal_docs_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER generated_legal_docs_updated_at
+  BEFORE UPDATE ON generated_legal_docs
+  FOR EACH ROW EXECUTE FUNCTION public.update_generated_legal_docs_updated_at();
+
+-- =============================================================================
+-- SUPPORT TICKETS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  ai_conversation_id UUID REFERENCES ai_conversations(id) ON DELETE SET NULL,
+  
+  subject TEXT NOT NULL,
+  description TEXT NOT NULL,
+  priority TEXT DEFAULT 'normal' CHECK (priority IN ('low', 'normal', 'high', 'urgent')),
+  status TEXT DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'waiting', 'resolved', 'closed')),
+  category TEXT DEFAULT 'general' CHECK (category IN ('general', 'billing', 'technical', 'feature_request', 'bug')),
+  
+  assigned_to UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  
+  resolved_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE support_tickets ENABLE ROW LEVEL SECURITY;
+
+-- Users can view their own tickets, admins can view all
+CREATE POLICY "support_tickets_select_user"
+ON support_tickets FOR SELECT
+USING (
+  (select auth.uid()) = user_id
+  OR EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+);
+
+-- Users can create their own tickets
+CREATE POLICY "support_tickets_insert_user"
+ON support_tickets FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+-- Admins can update any ticket, users can only update their own open tickets
+CREATE POLICY "support_tickets_update_policy"
+ON support_tickets FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+  OR ((select auth.uid()) = user_id AND status = 'open')
+);
+
+CREATE INDEX IF NOT EXISTS idx_support_tickets_user_id ON support_tickets(user_id);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_assigned_to ON support_tickets(assigned_to);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_ai_conversation_id ON support_tickets(ai_conversation_id);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_priority ON support_tickets(priority);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_created_at ON support_tickets(created_at DESC);
+
+-- Trigger for updated_at
+CREATE OR REPLACE FUNCTION public.update_support_tickets_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+CREATE TRIGGER support_tickets_updated_at
+  BEFORE UPDATE ON support_tickets
+  FOR EACH ROW EXECUTE FUNCTION public.update_support_tickets_updated_at();
+
+-- =============================================================================
+-- TICKET REPLIES TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS ticket_replies (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  ticket_id UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  
+  content TEXT NOT NULL,
+  is_internal BOOLEAN DEFAULT false,
+  
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE ticket_replies ENABLE ROW LEVEL SECURITY;
+
+-- Users can view replies on their tickets, admins can view all
+-- Internal replies only visible to admins
+CREATE POLICY "ticket_replies_select_policy"
+ON ticket_replies FOR SELECT
+USING (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+  OR (
+    is_internal = false AND EXISTS (
+      SELECT 1 FROM support_tickets st 
+      WHERE st.id = ticket_id AND st.user_id = (select auth.uid())
+    )
+  )
+);
+
+-- Users can add replies to their own tickets, admins can add to any
+CREATE POLICY "ticket_replies_insert_policy"
+ON ticket_replies FOR INSERT
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin'
+  )
+  OR (
+    is_internal = false AND EXISTS (
+      SELECT 1 FROM support_tickets st 
+      WHERE st.id = ticket_id AND st.user_id = (select auth.uid())
+    )
+  )
+);
+
+CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket_id ON ticket_replies(ticket_id);
+CREATE INDEX IF NOT EXISTS idx_ticket_replies_user_id ON ticket_replies(user_id);
+
+-- =============================================================================
+-- STORAGE BUCKETS
+-- =============================================================================
+
+-- Avatars bucket
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('avatars', 'avatars', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Avatar images are publicly viewable"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'avatars');
+
+CREATE POLICY "Users can upload their own avatar"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+
+CREATE POLICY "Users can update their own avatar"
+ON storage.objects FOR UPDATE
+USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+
+CREATE POLICY "Users can delete their own avatar"
+ON storage.objects FOR DELETE
+USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- Post images bucket
+INSERT INTO storage.buckets (id, name, public) 
+VALUES ('post-images', 'post-images', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Post images are publicly viewable"
+ON storage.objects FOR SELECT
+USING (bucket_id = 'post-images');
+
+CREATE POLICY "Authenticated users can upload post images"
+ON storage.objects FOR INSERT
+WITH CHECK (bucket_id = 'post-images' AND (select auth.uid()) IS NOT NULL);
+
+CREATE POLICY "Users can update own post images"
+ON storage.objects FOR UPDATE
+USING (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+
+CREATE POLICY "Users can delete own post images"
+ON storage.objects FOR DELETE
+USING (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- =============================================================================
+-- GENERIC UPDATED_AT FUNCTION
+-- =============================================================================
+
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = '';
+
+-- =============================================================================
+-- AFFILIATE SYSTEM TABLES
+-- =============================================================================
+-- Supports referral marketing with click tracking, conversions, and payouts.
+
+-- Affiliates table
+CREATE TABLE IF NOT EXISTS affiliates (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL UNIQUE REFERENCES profiles(id) ON DELETE CASCADE,
+  code TEXT NOT NULL UNIQUE,
+  status TEXT DEFAULT 'pending',
+  commission_rate INTEGER DEFAULT 20,
+  total_clicks INTEGER DEFAULT 0,
+  total_conversions INTEGER DEFAULT 0,
+  total_earnings INTEGER DEFAULT 0,
+  pending_earnings INTEGER DEFAULT 0,
+  application_note TEXT,
+  rejection_reason TEXT,
+  approved_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Referrals table (tracks clicks and conversions)
+CREATE TABLE IF NOT EXISTS referrals (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  affiliate_id UUID NOT NULL REFERENCES affiliates(id) ON DELETE CASCADE,
+  referred_user_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  ip_address TEXT,
+  user_agent TEXT,
+  landing_page TEXT,
+  status TEXT DEFAULT 'clicked',
+  commission_amount INTEGER,
+  clicked_at TIMESTAMPTZ DEFAULT now(),
+  signed_up_at TIMESTAMPTZ,
+  converted_at TIMESTAMPTZ,
+  expires_at TIMESTAMPTZ
+);
+
+-- Affiliate payouts table
+CREATE TABLE IF NOT EXISTS affiliate_payouts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  affiliate_id UUID NOT NULL REFERENCES affiliates(id) ON DELETE CASCADE,
+  amount INTEGER NOT NULL,
+  status TEXT DEFAULT 'pending',
+  payment_method TEXT,
+  payment_details TEXT,
+  processed_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  transaction_id TEXT,
+  notes TEXT,
+  requested_at TIMESTAMPTZ DEFAULT now(),
+  processed_at TIMESTAMPTZ,
+  completed_at TIMESTAMPTZ
+);
+
+-- Enable RLS
+ALTER TABLE affiliates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE referrals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE affiliate_payouts ENABLE ROW LEVEL SECURITY;
+
+-- Affiliates RLS (combined policies for performance)
+CREATE POLICY "affiliates_select_policy"
+  ON affiliates FOR SELECT
+  USING (
+    user_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "affiliates_insert_policy"
+  ON affiliates FOR INSERT
+  WITH CHECK (user_id = (SELECT auth.uid()));
+
+CREATE POLICY "affiliates_update_policy"
+  ON affiliates FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Referrals RLS
+CREATE POLICY "referrals_select_policy"
+  ON referrals FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM affiliates WHERE id = referrals.affiliate_id AND user_id = (SELECT auth.uid()))
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "referrals_insert_policy"
+  ON referrals FOR INSERT
+  WITH CHECK (
+    (SELECT auth.role()) = 'service_role'
+    OR (SELECT auth.role()) = 'authenticated'
+  );
+
+CREATE POLICY "referrals_update_policy"
+  ON referrals FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Affiliate payouts RLS
+CREATE POLICY "affiliate_payouts_select_policy"
+  ON affiliate_payouts FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM affiliates WHERE id = affiliate_payouts.affiliate_id AND user_id = (SELECT auth.uid()))
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "affiliate_payouts_insert_policy"
+  ON affiliate_payouts FOR INSERT
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM affiliates WHERE id = affiliate_payouts.affiliate_id AND user_id = (SELECT auth.uid()))
+  );
+
+CREATE POLICY "affiliate_payouts_update_policy"
+  ON affiliate_payouts FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Indexes
+CREATE INDEX IF NOT EXISTS idx_affiliates_user_id ON affiliates(user_id);
+CREATE INDEX IF NOT EXISTS idx_affiliates_code ON affiliates(code);
+CREATE INDEX IF NOT EXISTS idx_affiliates_status ON affiliates(status);
+CREATE INDEX IF NOT EXISTS idx_referrals_affiliate_id ON referrals(affiliate_id);
+CREATE INDEX IF NOT EXISTS idx_referrals_referred_user_id ON referrals(referred_user_id);
+CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status);
+CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_affiliate_id ON affiliate_payouts(affiliate_id);
+CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_status ON affiliate_payouts(status);
+CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_processed_by ON affiliate_payouts(processed_by);
+
+-- =============================================================================
+-- PURCHASES TABLE (ONE-TIME PAYMENTS)
+-- =============================================================================
+-- Tracks one-time payments (lifetime deals, credits, add-ons).
+
+CREATE TABLE IF NOT EXISTS purchases (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  provider_payment_id TEXT NOT NULL,
+  provider_customer_id TEXT NOT NULL,
+  tier_granted TEXT NOT NULL,
+  amount INTEGER NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'usd',
+  product_name TEXT,
+  status TEXT NOT NULL DEFAULT 'completed',
+  referral_id UUID REFERENCES referrals(id) ON DELETE SET NULL,
+  purchased_at TIMESTAMPTZ DEFAULT now(),
+  refunded_at TIMESTAMPTZ
+);
+
+ALTER TABLE purchases ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own purchases"
+  ON purchases FOR SELECT
+  USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Service role can insert purchases"
+  ON purchases FOR INSERT
+  WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+CREATE INDEX IF NOT EXISTS purchases_user_id_idx ON purchases(user_id);
+CREATE INDEX IF NOT EXISTS purchases_provider_payment_id_idx ON purchases(provider_payment_id);
+CREATE INDEX IF NOT EXISTS purchases_referral_id_idx ON purchases(referral_id);
+CREATE INDEX IF NOT EXISTS purchases_status_idx ON purchases(status);
+
+-- =============================================================================
+-- ORGANIZATION SYSTEM TABLES
+-- =============================================================================
+-- Multi-tenant team management with RBAC.
+
+-- Add active_org_id to profiles
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS active_org_id UUID;
+
+-- Organizations table
+CREATE TABLE IF NOT EXISTS organizations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL,
+  slug TEXT NOT NULL UNIQUE,
+  logo_url TEXT,
+  owner_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  subscription_tier TEXT DEFAULT 'free',
+  max_members INTEGER DEFAULT 1,
+  seat_count INTEGER DEFAULT 1,
+  seat_price_id TEXT,
+  settings JSONB,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Org members table (junction)
+CREATE TABLE IF NOT EXISTS org_members (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'member',
+  joined_at TIMESTAMPTZ DEFAULT now(),
+  invited_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  UNIQUE(org_id, user_id)
+);
+
+-- Org invitations table
+CREATE TABLE IF NOT EXISTS org_invitations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  org_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  token TEXT NOT NULL UNIQUE,
+  invited_by UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  expires_at TIMESTAMPTZ NOT NULL,
+  accepted_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Add FK for profiles.active_org_id
+ALTER TABLE profiles 
+ADD CONSTRAINT fk_profiles_active_org 
+FOREIGN KEY (active_org_id) 
+REFERENCES organizations(id) 
+ON DELETE SET NULL;
+
+-- Enable RLS
+ALTER TABLE organizations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE org_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE org_invitations ENABLE ROW LEVEL SECURITY;
+
+-- Organizations RLS
+CREATE POLICY "organizations_select_policy"
+  ON organizations FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = organizations.id AND org_members.user_id = (SELECT auth.uid()))
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "organizations_insert_policy"
+  ON organizations FOR INSERT
+  WITH CHECK (owner_id = (SELECT auth.uid()));
+
+CREATE POLICY "organizations_update_policy"
+  ON organizations FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = organizations.id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "organizations_delete_policy"
+  ON organizations FOR DELETE
+  USING (
+    owner_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Org members RLS
+CREATE POLICY "org_members_select_policy"
+  ON org_members FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM org_members AS om WHERE om.org_id = org_members.org_id AND om.user_id = (SELECT auth.uid()))
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "org_members_insert_policy"
+  ON org_members FOR INSERT
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM org_members AS om WHERE om.org_id = org_members.org_id AND om.user_id = (SELECT auth.uid()) AND om.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+    OR (SELECT auth.role()) = 'service_role'
+  );
+
+CREATE POLICY "org_members_update_policy"
+  ON org_members FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM org_members AS om WHERE om.org_id = org_members.org_id AND om.user_id = (SELECT auth.uid()) AND om.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "org_members_delete_policy"
+  ON org_members FOR DELETE
+  USING (
+    user_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM org_members AS om WHERE om.org_id = org_members.org_id AND om.user_id = (SELECT auth.uid()) AND om.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Org invitations RLS
+CREATE POLICY "org_invitations_select_policy"
+  ON org_invitations FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = org_invitations.org_id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "org_invitations_insert_policy"
+  ON org_invitations FOR INSERT
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = org_invitations.org_id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+CREATE POLICY "org_invitations_update_policy"
+  ON org_invitations FOR UPDATE
+  USING (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = org_invitations.org_id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+    OR (SELECT auth.role()) = 'service_role'
+  );
+
+CREATE POLICY "org_invitations_delete_policy"
+  ON org_invitations FOR DELETE
+  USING (
+    EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = org_invitations.org_id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Organization indexes
+CREATE INDEX IF NOT EXISTS idx_organizations_owner_id ON organizations(owner_id);
+CREATE INDEX IF NOT EXISTS idx_organizations_slug ON organizations(slug);
+CREATE INDEX IF NOT EXISTS idx_org_members_org_id ON org_members(org_id);
+CREATE INDEX IF NOT EXISTS idx_org_members_user_id ON org_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_org_members_role ON org_members(role);
+CREATE INDEX IF NOT EXISTS idx_org_members_invited_by ON org_members(invited_by);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_org_id ON org_invitations(org_id);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_token ON org_invitations(token);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_email ON org_invitations(email);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_status ON org_invitations(status);
+CREATE INDEX IF NOT EXISTS idx_org_invitations_invited_by ON org_invitations(invited_by);
+CREATE INDEX IF NOT EXISTS idx_profiles_active_org_id ON profiles(active_org_id);
+
+-- =============================================================================
+-- API USAGE LOGS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS api_usage_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  api_key_id UUID REFERENCES api_keys(id) ON DELETE SET NULL,
+  
+  -- Request details
+  endpoint TEXT NOT NULL,
+  method TEXT NOT NULL,
+  status_code INTEGER,
+  response_time_ms INTEGER,
+  
+  -- Size metrics
+  request_size INTEGER,
+  response_size INTEGER,
+  
+  -- Context
+  ip_address TEXT,
+  user_agent TEXT,
+  error_message TEXT,
+  
+  -- Timestamp
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE api_usage_logs ENABLE ROW LEVEL SECURITY;
+
+-- Users can view their own logs, admins can view all
+CREATE POLICY "api_usage_logs_select_policy"
+  ON api_usage_logs FOR SELECT
+  USING (
+    user_id = (SELECT auth.uid())
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Service role can insert
+CREATE POLICY "api_usage_logs_service_insert"
+  ON api_usage_logs FOR INSERT
+  WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+-- Indexes for analytics queries
+CREATE INDEX IF NOT EXISTS idx_api_usage_logs_user_id ON api_usage_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_api_usage_logs_api_key_id ON api_usage_logs(api_key_id);
+CREATE INDEX IF NOT EXISTS idx_api_usage_logs_endpoint ON api_usage_logs(endpoint);
+CREATE INDEX IF NOT EXISTS idx_api_usage_logs_created_at ON api_usage_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_api_usage_logs_status_code ON api_usage_logs(status_code);
+
+-- =============================================================================
+-- WEBHOOK LOGS TABLE
+-- =============================================================================
+
+CREATE TABLE IF NOT EXISTS webhook_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  
+  -- Provider info
+  provider TEXT NOT NULL,
+  event_type TEXT NOT NULL,
+  event_id TEXT,
+  
+  -- Payload (stored for retry)
+  payload TEXT,
+  headers TEXT,
+  
+  -- Status tracking
+  status TEXT NOT NULL DEFAULT 'pending',
+  http_status INTEGER,
+  error_message TEXT,
+  
+  -- Retry tracking
+  attempts INTEGER DEFAULT 1,
+  max_attempts INTEGER DEFAULT 3,
+  last_attempt_at TIMESTAMPTZ DEFAULT now(),
+  next_retry_at TIMESTAMPTZ,
+  
+  -- Processing metadata
+  processing_time_ms INTEGER,
+  metadata JSONB,
+  
+  -- Timestamp
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE webhook_logs ENABLE ROW LEVEL SECURITY;
+
+-- Only admins can view webhook logs
+CREATE POLICY "webhook_logs_admin_select"
+  ON webhook_logs FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Admins and service role can update (for retry)
+CREATE POLICY "webhook_logs_update_policy"
+  ON webhook_logs FOR UPDATE
+  USING (
+    (SELECT auth.role()) = 'service_role'
+    OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+  );
+
+-- Service role can insert
+CREATE POLICY "webhook_logs_service_insert"
+  ON webhook_logs FOR INSERT
+  WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+-- Indexes for monitoring and retry queries
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_provider ON webhook_logs(provider);
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_status ON webhook_logs(status);
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_event_type ON webhook_logs(event_type);
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_created_at ON webhook_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_webhook_logs_next_retry_at ON webhook_logs(next_retry_at);
+
+-- =============================================================================
+-- ATOMIC CREDIT DEDUCTION FUNCTION
+-- =============================================================================
+-- RPC function for atomic credit deduction with row-level locking.
+-- Uses pessimistic locking (FOR UPDATE) to prevent race conditions.
+-- 
+-- USAGE (from TypeScript):
+--   const { data, error } = await supabase.rpc('deduct_credits', {
+--     p_user_id: userId,
+--     p_amount: 1,
+--     p_action: 'api_call'
+--   });
+
+CREATE OR REPLACE FUNCTION public.deduct_credits(
+  p_user_id UUID,
+  p_amount INTEGER DEFAULT 1,
+  p_action TEXT DEFAULT 'api_call'
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_current_tier TEXT;
+  v_credits_used INTEGER;
+  v_credits_limit INTEGER;
+  v_remaining INTEGER;
+  v_new_credits_used INTEGER;
+BEGIN
+  -- Acquire exclusive lock on the user's profile row
+  SELECT 
+    COALESCE(subscription_tier, 'free'),
+    COALESCE(credits_used, 0)
+  INTO v_current_tier, v_credits_used
+  FROM profiles
+  WHERE id = p_user_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'USER_NOT_FOUND',
+      'message', 'User profile not found'
+    );
+  END IF;
+
+  -- Calculate credit limit based on tier
+  v_credits_limit := CASE v_current_tier
+    WHEN 'free' THEN 100
+    WHEN 'starter' THEN 1000
+    WHEN 'pro' THEN 10000
+    ELSE 100
+  END;
+
+  v_remaining := v_credits_limit - v_credits_used;
+
+  IF v_remaining < p_amount THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'INSUFFICIENT_CREDITS',
+      'message', format('Insufficient credits. Required: %s, Available: %s', p_amount, v_remaining),
+      'required', p_amount,
+      'available', v_remaining,
+      'tier', v_current_tier
+    );
+  END IF;
+
+  -- Atomically deduct credits
+  v_new_credits_used := v_credits_used + p_amount;
+  
+  UPDATE profiles
+  SET 
+    credits_used = v_new_credits_used,
+    updated_at = NOW()
+  WHERE id = p_user_id;
+
+  -- Insert activity log (optional - silently fails if table missing)
+  BEGIN
+    INSERT INTO activity_logs (user_id, action, metadata, created_at)
+    VALUES (
+      p_user_id,
+      'credit_deduction',
+      jsonb_build_object(
+        'amount', p_amount,
+        'action', p_action,
+        'tier', v_current_tier,
+        'credits_before', v_credits_used,
+        'credits_after', v_new_credits_used
+      ),
+      NOW()
+    );
+  EXCEPTION WHEN undefined_table THEN
+    NULL;
+  END;
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'credits_used', v_new_credits_used,
+    'credits_remaining', v_credits_limit - v_new_credits_used,
+    'credits_limit', v_credits_limit,
+    'tier', v_current_tier,
+    'amount_deducted', p_amount
+  );
+END;
+$$;
+
+GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO authenticated;
+
+COMMENT ON FUNCTION public.deduct_credits IS 
+'Atomically deducts credits from a user account using row-level locking. 
+Prevents race conditions that could allow spending more credits than available.';
+
+
+-- =============================================================================
+-- KNOWLEDGE BASE TABLE (RAG)
+-- =============================================================================
+-- Added 2026-02-05: Vector storage for Retrieval-Augmented Generation.
+-- Stores documents with embeddings for semantic search.
+
+-- Enable pgvector extension for semantic search
+CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA extensions;
+
+-- Knowledge base table for storing documents with embeddings
+CREATE TABLE IF NOT EXISTS public.knowledge_base (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  embedding extensions.vector(768), -- Gemini embedding dimension
+  category TEXT DEFAULT 'general',
+  metadata JSONB DEFAULT '{}',
+  is_active BOOLEAN DEFAULT true,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
+);
+
+-- Index for vector similarity search
+CREATE INDEX IF NOT EXISTS knowledge_base_embedding_idx 
+ON public.knowledge_base 
+USING ivfflat (embedding extensions.vector_cosine_ops)
+WITH (lists = 100);
+
+-- Index for category filtering
+CREATE INDEX IF NOT EXISTS knowledge_base_category_idx 
+ON public.knowledge_base(category) 
+WHERE is_active = true;
+
+-- Full text search index
+CREATE INDEX IF NOT EXISTS knowledge_base_content_search_idx 
+ON public.knowledge_base 
+USING GIN (to_tsvector('english', content));
+
+ALTER TABLE public.knowledge_base ENABLE ROW LEVEL SECURITY;
+
+-- Admin-only INSERT
+CREATE POLICY "Admins can insert knowledge"
+ON public.knowledge_base
+FOR INSERT
+WITH CHECK (
+  EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE profiles.id = (SELECT auth.uid())
+    AND profiles.role = 'super-admin'
+  )
+);
+
+-- Admin-only UPDATE
+CREATE POLICY "Admins can update knowledge"
+ON public.knowledge_base
+FOR UPDATE
+USING (
+  EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE profiles.id = (SELECT auth.uid())
+    AND profiles.role = 'super-admin'
+  )
+);
+
+-- Admin-only DELETE
+CREATE POLICY "Admins can delete knowledge"
+ON public.knowledge_base
+FOR DELETE
+USING (
+  EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE profiles.id = (SELECT auth.uid())
+    AND profiles.role = 'super-admin'
+  )
+);
+
+-- All authenticated users can read active documents
+CREATE POLICY "Authenticated users can read active knowledge"
+ON public.knowledge_base
+FOR SELECT
+USING (is_active = true);
+
+-- Semantic search function
+CREATE OR REPLACE FUNCTION public.search_knowledge_base(
+  query_embedding extensions.vector(768),
+  match_threshold FLOAT DEFAULT 0.7,
+  match_count INT DEFAULT 5
+)
+RETURNS TABLE (
+  id UUID,
+  title TEXT,
+  content TEXT,
+  category TEXT,
+  similarity FLOAT
+)
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  RETURN QUERY
+  SELECT
+    kb.id,
+    kb.title,
+    kb.content,
+    kb.category,
+    1 - (kb.embedding <=> query_embedding) AS similarity
+  FROM public.knowledge_base kb
+  WHERE kb.is_active = true
+    AND kb.embedding IS NOT NULL
+    AND 1 - (kb.embedding <=> query_embedding) > match_threshold
+  ORDER BY kb.embedding <=> query_embedding
+  LIMIT match_count;
+END;
+$$;
+
+-- Grant execute to authenticated users
+GRANT EXECUTE ON FUNCTION public.search_knowledge_base TO authenticated;
+
+-- Updated_at trigger
+CREATE OR REPLACE FUNCTION public.handle_knowledge_base_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER knowledge_base_updated_at
+  BEFORE UPDATE ON public.knowledge_base
+  FOR EACH ROW
+  EXECUTE FUNCTION public.handle_knowledge_base_updated_at();
+
+-- Enable Realtime for live updates
+ALTER PUBLICATION supabase_realtime ADD TABLE public.knowledge_base;
+
+-- =============================================================================
+-- PASSKEYS TABLE (WebAuthn)
+-- =============================================================================
+-- Stores registered passkeys for passwordless login via WebAuthn standard.
+-- Uses @simplewebauthn/server for ceremony handling.
+
+CREATE TABLE IF NOT EXISTS passkeys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+
+  -- WebAuthn credential data
+  credential_id TEXT NOT NULL UNIQUE,
+  public_key TEXT NOT NULL,
+  counter INTEGER NOT NULL DEFAULT 0,
+
+  -- Device metadata
+  device_type TEXT NOT NULL, -- 'singleDevice' | 'multiDevice'
+  backed_up BOOLEAN NOT NULL DEFAULT false,
+  transports JSONB, -- Array of AuthenticatorTransport strings
+
+  -- User-facing
+  friendly_name TEXT,
+
+  -- Timestamps
+  last_used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE passkeys ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view own passkeys"
+ON passkeys FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert own passkeys"
+ON passkeys FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update own passkeys"
+ON passkeys FOR UPDATE
+USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can delete own passkeys"
+ON passkeys FOR DELETE
+USING ((select auth.uid()) = user_id);
+
+CREATE INDEX IF NOT EXISTS idx_passkeys_user_id ON passkeys(user_id);
+CREATE INDEX IF NOT EXISTS idx_passkeys_credential_id ON passkeys(credential_id);
+
+-- =============================================================================
+-- WEBAUTHN CHALLENGES TABLE (Ephemeral)
+-- =============================================================================
+-- Stores temporary challenges for WebAuthn registration/authentication ceremonies.
+-- Challenges have a 5-minute TTL and should be cleaned up periodically.
+
+CREATE TABLE IF NOT EXISTS webauthn_challenges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  -- Challenge data
+  challenge TEXT NOT NULL,
+  user_id UUID, -- NULL for authentication, set for registration
+  type TEXT NOT NULL, -- 'registration' | 'authentication'
+
+  -- Expiry
+  expires_at TIMESTAMPTZ NOT NULL,
+
+  -- Timestamp
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE webauthn_challenges ENABLE ROW LEVEL SECURITY;
+
+-- Service role only - no RLS policies for regular users
+-- Challenges are managed entirely server-side via service role client
+
+CREATE INDEX IF NOT EXISTS idx_webauthn_challenges_expires_at ON webauthn_challenges(expires_at);
+
+-- Cleanup function for expired challenges (can be called via cron or pg_cron)
+CREATE OR REPLACE FUNCTION public.cleanup_expired_webauthn_challenges()
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  DELETE FROM webauthn_challenges WHERE expires_at < now();
+$$;

@@ -1,0 +1,170 @@
+"use client";
+
+import * as React from "react";
+import { Rocket } from "lucide-react";
+// import { ThemeToggle } from "@/components/theme-toggle"; // Disabled: See docs for re-enablement
+
+import { NavMain } from "@/components/dashboard/layout/nav-main";
+import { NavAdmin } from "@/components/super-admin/layout/nav-admin";
+import { NavUser } from "@/components/dashboard/layout/nav-user";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
+
+/**
+ * @component AppSidebar
+ * @description The main sidebar navigation for the dashboard. Supports collapsible state, admin sections, and user profile footer.
+ *
+ * Features:
+ * - **Glassmorphism**: Transparent background with blur effects.
+ * - **Collapsible**: Responsive 'icon' mode.
+ * - **Pro Access**: Upsell card shown in expanded state.
+ */
+export function AppSidebar({
+  userProp,
+  isAdmin,
+  ...props
+}: React.ComponentProps<typeof Sidebar> & {
+  userProp: { name: string; email: string; avatar: string };
+  isAdmin?: boolean;
+}) {
+  const t = useTranslations("Sidebar");
+  const router = useRouter();
+  const pathname = usePathname();
+  const isOnAdminRoute = pathname?.startsWith("/admin");
+
+  return (
+    <Sidebar
+      collapsible="icon"
+      className="border-r-0 [&>div[data-sidebar=sidebar]]:bg-transparent! [&>div[data-sidebar=sidebar]]:bg-linear-to-b [&>div[data-sidebar=sidebar]]:from-white/80 [&>div[data-sidebar=sidebar]]:via-violet-100/20 [&>div[data-sidebar=sidebar]]:to-transparent [&>div[data-sidebar=sidebar]]:backdrop-blur-xl [&>div[data-sidebar=sidebar]]:shadow-none [&>div[data-sidebar=sidebar]]:border-r [&>div[data-sidebar=sidebar]]:border-white/50 dark:[&>div[data-sidebar=sidebar]]:bg-[#111827]! dark:[&>div[data-sidebar=sidebar]]:bg-none dark:[&>div[data-sidebar=sidebar]]:border-[#1f2937]"
+      {...props}
+    >
+      <SidebarHeader className="pt-6 pb-2 px-4 group-data-[collapsible=icon]:px-1">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <div className="flex items-center justify-between group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-4 transition-all w-full">
+              <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:justify-center transition-all">
+                {/* Logo Container - Adjusted sizing */}
+                <div className="flex items-center justify-center">
+                  <Image
+                    src="/logo.png"
+                    alt="AgentNative"
+                    width={200}
+                    height={200}
+                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300"
+                  />
+                </div>
+              </div>
+
+              {/* Sidebar Trigger */}
+              <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-4">
+                {/* ThemeToggle removed - see docs for re-enablement */}
+                <SidebarTrigger className="text-muted-foreground hover:text-foreground/80 transition-colors group-data-[collapsible=icon]:mx-auto" />
+              </div>
+            </div>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent className="px-3 py-2 gap-4 group-data-[collapsible=icon]:px-2">
+        {/* Show admin nav when on admin routes, otherwise show main nav */}
+        {isAdmin && isOnAdminRoute ? (
+          <>
+            <SidebarMenu>
+              <SidebarMenuItem className="group-data-[collapsible=icon]:hidden">
+                <SidebarMenuButton
+                  tooltip={t("backToDashboard")}
+                  variant="glass"
+                  size="lg"
+                  asChild
+                >
+                  <Link href="/dashboard">
+                    <span className="font-medium">
+                      ← {t("backToDashboard")}
+                    </span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+            <NavAdmin />
+          </>
+        ) : (
+          <>
+            <NavMain />
+            {isAdmin && (
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    tooltip={t("adminPanel")}
+                    variant="glass"
+                    size="lg"
+                    asChild
+                  >
+                    <Link href="/admin" className="ml-2 -mt-4">
+                      <div className="flex aspect-square size-6 items-center justify-center rounded-lg bg-sidebar-primary/10 text-sidebar-primary">
+                        <Rocket className="size-4 fill-current" />
+                      </div>
+                      <span className="font-medium">{t("adminPanel")}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            )}
+          </>
+        )}
+      </SidebarContent>
+
+      <SidebarFooter className="pb-6 px-3 group-data-[collapsible=icon]:pb-2 group-data-[collapsible=icon]:px-2">
+        {!isOnAdminRoute && (
+          <div className="p-2 group-data-[collapsible=icon]:hidden">
+            <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 shadow-xl backdrop-blur-md">
+              <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-violet-500/10 pointer-events-none" />
+
+              <div className="relative z-10 flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-linear-to-br from-primary to-violet-600 rounded-lg shadow-md">
+                    <Rocket className="w-4 h-4 text-white fill-white" />
+                  </div>
+                  <h4 className="font-bold text-foreground text-sm tracking-tight">
+                    {t("proAccess")}
+                  </h4>
+                </div>
+
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {t("unlockFeatures")}
+                </p>
+
+                <Button
+                  size="sm"
+                  className="w-full bg-foreground text-background hover:bg-foreground/90 border-none shadow-lg mt-1 font-semibold tracking-wide transition-transform active:scale-95"
+                  onClick={() => router.push("/pricing")}
+                >
+                  {t("upgrade")}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+        <SidebarSeparator className="my-2 bg-black/5 dark:bg-white/10" />
+        <NavUser user={userProp} />
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}

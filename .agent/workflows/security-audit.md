@@ -1,0 +1,188 @@
+---
+description: Security audit checklist for code review
+---
+
+# Security Audit Workflow
+
+## 1. Authentication Checks
+
+### Server Actions
+
+Every server action must verify authentication:
+
+```typescript
+const supabase = await createClient();
+const {
+  data: { user },
+  error,
+} = await supabase.auth.getUser();
+
+if (error || !user) {
+  return { success: false, error: "Unauthorized" };
+}
+```
+
+### API Routes
+
+```typescript
+const supabase = await createClient();
+const {
+  data: { user },
+  error,
+} = await supabase.auth.getUser();
+
+if (error || !user) {
+  return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+}
+```
+
+## 2. Authorization Checks
+
+Verify user owns the resource:
+
+```typescript
+const [record] = await db
+  .select()
+  .from(table)
+  .where(
+    and(
+      eq(table.id, resourceId),
+      eq(table.userId, user.id), // Critical ownership check
+    ),
+  );
+
+if (!record) {
+  return { success: false, error: "Not found" };
+}
+```
+
+## 3. Input Validation
+
+All user input must be validated with Zod:
+
+```typescript
+const schema = z.object({
+  email: z.string().email(),
+  amount: z.number().positive().max(10000),
+  content: z.string().min(1).max(5000),
+});
+
+const parsed = schema.safeParse(input);
+if (!parsed.success) {
+  return { success: false, error: parsed.error.flatten() };
+}
+```
+
+## 4. SQL Injection Prevention
+
+Use Drizzle ORM (parameterized queries):
+
+```typescript
+// ✅ Safe - Drizzle handles parameterization
+await db.select().from(users).where(eq(users.email, userInput));
+
+// ❌ Dangerous - Never do this
+await db.execute(`SELECT * FROM users WHERE email = '${userInput}'`);
+```
+
+## 5. XSS Prevention
+
+React automatically escapes output. Be careful with:
+
+```typescript
+// ❌ Dangerous
+<div dangerouslySetInnerHTML={{ __html: userContent }} />
+
+// ✅ Safe - use sanitization library if HTML needed
+import DOMPurify from "dompurify";
+<div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userContent) }} />
+```
+
+## 6. RLS Policy Audit
+
+Check all tables in `supabase/schema.sql`:
+
+- [ ] RLS enabled on every user-facing table
+- [ ] SELECT policy uses `auth.uid()` check
+- [ ] INSERT policy uses `WITH CHECK`
+- [ ] UPDATE/DELETE policies verify ownership
+- [ ] No policies bypass auth for authenticated role
+
+## 7. Webhook Security
+
+```typescript
+// Verify webhook signature before processing
+const isValid = verifySignature(payload, signature, secret);
+if (!isValid) {
+  return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+}
+```
+
+## 8. Rate Limiting
+
+Public endpoints need rate limiting:
+
+```typescript
+import { rateLimit, applyCircuitBreaker } from "@/lib/rate-limit";
+
+const ip = request.headers.get("x-forwarded-for") || "unknown";
+
+if (await applyCircuitBreaker(ip)) {
+  return NextResponse.json({ error: "Blocked" }, { status: 429 });
+}
+
+const { success } = await rateLimit(ip);
+if (!success) {
+  return NextResponse.json({ error: "Rate limited" }, { status: 429 });
+}
+```
+
+## 9. Environment Variables
+
+- [ ] No secrets in client-side code (only `NEXT_PUBLIC_*`)
+- [ ] Sensitive keys in `.env.local` only
+- [ ] Production secrets in deployment platform
+
+## 10. Security Headers
+
+Verify in `next.config.ts`:
+
+```typescript
+headers: [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Content-Security-Policy", value: "..." },
+];
+```
+
+## 10. Analytics Data Privacy
+
+Verify analytics events don't leak sensitive data:
+
+```typescript
+// ❌ NEVER track PII or sensitive data
+trackEvent("user_action", { password: "...", token: "..." });
+
+// ✅ Track only identifiers and non-sensitive context
+trackEvent("user_action", { feature: "billing", action: "upgrade" });
+```
+
+- [ ] No PII (email, phone, address) in `trackEvent()` params
+- [ ] No auth tokens or API keys in event data
+- [ ] `EventParams` type enforces `string | number | boolean` only
+
+## Audit Checklist
+
+- [ ] All server actions check authentication
+- [ ] All mutations verify resource ownership
+- [ ] All inputs validated with Zod
+- [ ] No raw SQL queries (Drizzle parameterizes automatically)
+- [ ] RLS policies on all user-facing tables
+- [ ] Webhook signatures verified
+- [ ] Rate limiting on public endpoints
+- [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
+- [ ] Security headers configured in `next.config.ts`
+- [ ] Analytics events don't contain PII or secrets
+
+> 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)

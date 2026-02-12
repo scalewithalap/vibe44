@@ -1,0 +1,138 @@
+/**
+ * =============================================================================
+ * QSTASH WEBHOOK HANDLER
+ * =============================================================================
+ *
+ * Main entry point for QStash-triggered background tasks.
+ * Routes incoming messages to appropriate handlers based on payload type.
+ *
+ * ENDPOINTS:
+ * - POST /api/qstash - Main webhook receiver
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { parseVerifiedBody, isReceiverConfigured } from "@/lib/qstash/receiver";
+import { handleTrialExpiring } from "@/lib/qstash/handlers/trial-expiring";
+import { handleCleanupSessions } from "@/lib/qstash/handlers/cleanup-sessions";
+import { handleSubscriptionReminder } from "@/lib/qstash/handlers/subscription-reminder";
+import { handleResetUsage } from "@/lib/qstash/handlers/reset-usage";
+import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
+
+// =============================================================================
+// TYPES
+// =============================================================================
+
+export interface TaskPayload {
+  type: string;
+  [key: string]: unknown;
+}
+
+// =============================================================================
+// HANDLER REGISTRY
+// =============================================================================
+
+type TaskHandler = (
+  payload: TaskPayload,
+) => Promise<{ success: boolean; message?: string }>;
+
+const handlers: Record<string, TaskHandler> = {
+  "trial-expiring": handleTrialExpiring,
+  "cleanup-sessions": handleCleanupSessions,
+  "subscription-reminder": handleSubscriptionReminder,
+  "reset-usage": handleResetUsage,
+  "email-digest": handleEmailDigest,
+};
+
+// =============================================================================
+// ROUTE HANDLER
+// =============================================================================
+
+/**
+ * POST /api/qstash
+ *
+ * Receives QStash webhook calls and routes to appropriate handlers.
+ * Signature verification is performed automatically.
+ */
+export async function POST(request: NextRequest) {
+  // Check if QStash is configured
+  if (!isReceiverConfigured()) {
+    console.warn("[QStash] Receiver not configured - skipping verification");
+    // In development, allow unverified requests for testing
+    if (process.env.NODE_ENV === "development") {
+      try {
+        const body = (await request.json()) as TaskPayload;
+        return processTask(body);
+      } catch {
+        return NextResponse.json(
+          { error: "Invalid JSON payload" },
+          { status: 400 },
+        );
+      }
+    }
+    return NextResponse.json(
+      { error: "QStash receiver not configured" },
+      { status: 500 },
+    );
+  }
+
+  // Verify signature and parse body
+  const result = await parseVerifiedBody<TaskPayload>(request);
+
+  if (!result) {
+    return NextResponse.json(
+      { error: "Unauthorized - Invalid signature" },
+      { status: 401 },
+    );
+  }
+
+  return processTask(result.body);
+}
+
+// =============================================================================
+// TASK PROCESSING
+// =============================================================================
+
+async function processTask(payload: TaskPayload): Promise<NextResponse> {
+  const { type } = payload;
+
+  if (!type) {
+    return NextResponse.json(
+      { error: "Missing task type in payload" },
+      { status: 400 },
+    );
+  }
+
+  const handler = handlers[type];
+
+  if (!handler) {
+    console.warn(`[QStash] Unknown task type: ${type}`);
+    return NextResponse.json(
+      { error: `Unknown task type: ${type}` },
+      { status: 400 },
+    );
+  }
+
+  try {
+    console.log(`[QStash] Processing task: ${type}`);
+    const result = await handler(payload);
+    console.log(`[QStash] Task ${type} completed:`, result);
+
+    return NextResponse.json({
+      success: result.success,
+      message: result.message,
+      type,
+    });
+  } catch (error) {
+    console.error(`[QStash] Task ${type} failed:`, error);
+
+    return NextResponse.json(
+      {
+        error: "Task execution failed",
+        type,
+        message: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 },
+    );
+  }
+}

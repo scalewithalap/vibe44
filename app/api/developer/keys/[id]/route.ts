@@ -1,0 +1,111 @@
+/**
+ * =============================================================================
+ * DEVELOPER KEY DETAIL API
+ * =============================================================================
+ *
+ * Manage a specific API key.
+ *
+ * DELETE - Revoke an API key
+ * PATCH  - Update an API key (name, status, scopes)
+ * =============================================================================
+ */
+
+import { NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { apiKeys } from "@/lib/db/schema";
+import { eq, and } from "drizzle-orm";
+import { logActivity } from "@/lib/activity";
+
+// DELETE /api/developer/keys/[id] - Delete (revoke) API key
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params;
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // Ensure user owns this key
+    const [deleted] = await db
+      .delete(apiKeys)
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)))
+      .returning();
+
+    if (!deleted) {
+      return NextResponse.json({ error: "API key not found" }, { status: 404 });
+    }
+
+    // Log activity
+    await logActivity({
+      userId: user.id,
+      action: "api_key_deleted",
+      description: `Deleted API key: ${deleted.name}`,
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("API key DELETE error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete API key" },
+      { status: 500 },
+    );
+  }
+}
+
+// PATCH /api/developer/keys/[id] - Update API key (name, active status)
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await params;
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const updates: { name?: string; isActive?: boolean; scopes?: string } = {};
+
+    if (typeof body.name === "string") updates.name = body.name;
+    if (typeof body.isActive === "boolean") updates.isActive = body.isActive;
+    if (typeof body.scopes === "string") updates.scopes = body.scopes;
+
+    const [updated] = await db
+      .update(apiKeys)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)))
+      .returning();
+
+    if (!updated) {
+      return NextResponse.json({ error: "API key not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      id: updated.id,
+      name: updated.name,
+      keyPrefix: updated.keyPrefix,
+      scopes: updated.scopes,
+      isActive: updated.isActive,
+      expiresAt: updated.expiresAt,
+    });
+  } catch (error) {
+    console.error("API key PATCH error:", error);
+    return NextResponse.json(
+      { error: "Failed to update API key" },
+      { status: 500 },
+    );
+  }
+}

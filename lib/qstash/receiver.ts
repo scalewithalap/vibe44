@@ -1,0 +1,145 @@
+/**
+ * =============================================================================
+ * QSTASH RECEIVER
+ * =============================================================================
+ *
+ * Signature verification for incoming QStash webhooks.
+ * Ensures that requests are authentic and from QStash.
+ *
+ * USAGE:
+ * ```ts
+ * import { verifyQStashSignature } from '@/lib/qstash/receiver';
+ *
+ * export async function POST(request: Request) {
+ *   const isValid = await verifyQStashSignature(request);
+ *   if (!isValid) {
+ *     return new Response('Unauthorized', { status: 401 });
+ *   }
+ *   // Process the message
+ * }
+ * ```
+ * =============================================================================
+ */
+
+import { Receiver } from "@upstash/qstash";
+
+// =============================================================================
+// RECEIVER INSTANCE
+// =============================================================================
+
+let receiver: Receiver | null = null;
+
+function getReceiver(): Receiver {
+  if (!receiver) {
+    const currentSigningKey = process.env.QSTASH_CURRENT_SIGNING_KEY;
+    const nextSigningKey = process.env.QSTASH_NEXT_SIGNING_KEY;
+
+    if (!currentSigningKey || !nextSigningKey) {
+      throw new Error(
+        "QSTASH_CURRENT_SIGNING_KEY and QSTASH_NEXT_SIGNING_KEY must be set",
+      );
+    }
+
+    receiver = new Receiver({
+      currentSigningKey,
+      nextSigningKey,
+    });
+  }
+  return receiver;
+}
+
+// =============================================================================
+// VERIFICATION FUNCTIONS
+// =============================================================================
+
+/**
+ * Verify QStash webhook signature.
+ *
+ * @param request - Incoming Request object
+ * @returns True if signature is valid
+ *
+ * @example
+ * ```ts
+ * if (!await verifyQStashSignature(request)) {
+ *   return new Response('Unauthorized', { status: 401 });
+ * }
+ * ```
+ */
+export async function verifyQStashSignature(
+  request: Request,
+): Promise<boolean> {
+  try {
+    const receiver = getReceiver();
+    const signature = request.headers.get("upstash-signature");
+
+    if (!signature) {
+      console.error("[QStash] Missing upstash-signature header");
+      return false;
+    }
+
+    const body = await request.text();
+
+    const isValid = await receiver.verify({
+      signature,
+      body,
+    });
+
+    return isValid;
+  } catch (error) {
+    console.error("[QStash] Signature verification failed:", error);
+    return false;
+  }
+}
+
+/**
+ * Create a verified body parser that returns the parsed JSON if valid.
+ * Returns null if signature verification fails.
+ *
+ * @example
+ * ```ts
+ * const body = await parseVerifiedBody<{ type: string }>(request);
+ * if (!body) {
+ *   return new Response('Unauthorized', { status: 401 });
+ * }
+ * ```
+ */
+export async function parseVerifiedBody<T = unknown>(
+  request: Request,
+): Promise<{ body: T; raw: string } | null> {
+  try {
+    const receiver = getReceiver();
+    const signature = request.headers.get("upstash-signature");
+
+    if (!signature) {
+      console.error("[QStash] Missing upstash-signature header");
+      return null;
+    }
+
+    const raw = await request.text();
+
+    const isValid = await receiver.verify({
+      signature,
+      body: raw,
+    });
+
+    if (!isValid) {
+      return null;
+    }
+
+    const body = JSON.parse(raw) as T;
+    return { body, raw };
+  } catch (error) {
+    console.error("[QStash] Failed to parse verified body:", error);
+    return null;
+  }
+}
+
+/**
+ * Check if QStash receiver is configured.
+ */
+export function isReceiverConfigured(): boolean {
+  return !!(
+    process.env.QSTASH_CURRENT_SIGNING_KEY &&
+    process.env.QSTASH_NEXT_SIGNING_KEY
+  );
+}

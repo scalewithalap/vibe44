@@ -1,0 +1,389 @@
+# Troubleshooting Guide
+
+> **Debugging Philosophy:** Environment Variables (60%) → Service Connections (25%) → Code Patterns (15%)
+>
+> **Quick Triage:** Run `npm run type-check` first.
+
+---
+
+## Development Environment
+
+### `Error: listen EADDRINUSE :::3000`
+
+**Cause:** Port 3000 is already in use.
+
+```bash
+# Kill the process on port 3000
+npx kill-port 3000
+
+# Then restart
+npm run dev
+```
+
+### `Error: Module not found`
+
+**Cause:** Missing dependencies or incorrect import paths.
+
+```bash
+# Clear node_modules and reinstall
+rm -rf node_modules .next
+npm install
+npm run dev
+```
+
+### `Error: Cannot find module '.env.local'`
+
+**Cause:** Missing environment file.
+
+```bash
+cp .env.example .env.local
+# Then fill in your values
+```
+
+---
+
+## Authentication
+
+### `Error: Invalid login credentials`
+
+**Causes:**
+
+- Wrong email/password
+- User hasn't confirmed email
+- Supabase project URL mismatch
+
+**Fix:** Verify `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` match your Supabase project.
+
+### `Error: 401 Invalid Link` (Password Reset)
+
+**Cause:** The `/auth/callback` route isn't exchanging the PKCE code server-side.
+
+**Fix:** Verify `app/(auth)/auth/callback/route.ts` exists and exchanges the code:
+
+```typescript
+const { searchParams } = new URL(request.url);
+const code = searchParams.get("code");
+if (code) {
+  await supabase.auth.exchangeCodeForSession(code);
+}
+```
+
+Also verify:
+
+1. Middleware **does not** redirect `/auth/callback` to login (it should be excluded from protected routes)
+2. Supabase redirect URL includes `https://yourdomain.com/auth/callback`
+3. The `type` query param routes to the correct page (e.g., `recovery` → `/reset-password`)
+
+### `Error: Hydration failed`
+
+**Cause:** Server/client HTML mismatch, often from using `Date.now()`, `Math.random()`, or browser-only APIs in server components.
+
+**Fix:** Move dynamic values to Client Components or use `useEffect`.
+
+### OAuth Redirect Mismatch
+
+**Cause:** Redirect URL in Supabase doesn't match your app URL.
+
+**Fix:**
+
+1. Go to **Supabase → Auth → URL Configuration**
+2. Add `http://localhost:3000/auth/callback` to **Redirect URLs**
+3. For production, add `https://yourdomain.com/auth/callback`
+
+---
+
+## Database / Supabase
+
+### `Error: relation "table_name" does not exist`
+
+**Cause:** Schema hasn't been pushed to database.
+
+```bash
+npm run db:push
+```
+
+### `Error: permission denied for table`
+
+**Cause:** RLS policy blocking access.
+
+**Fix:** Check policies in **Supabase → Auth → Policies**. Ensure:
+
+- User is authenticated
+- Policy allows the operation for the user's role
+- `service_role` key is used for admin operations (server-side only)
+
+### `Error: pgvector extension not found`
+
+**Fix:** Enable in Supabase:
+
+1. Go to **Database → Extensions**
+2. Search for `vector`
+3. Enable the extension
+
+### `Error: Embedding dimension mismatch`
+
+**Cause:** Embedding model produces different dimensions than the column expects.
+
+**Fix:** Ensure the `knowledge_base.embedding` column is `vector(768)` (matching `text-embedding-004` output).
+
+---
+
+## Payments
+
+### `Error: Webhook signature verification failed`
+
+**Cause:** Webhook secret doesn't match.
+
+**Fix:**
+
+1. Copy the **signing secret** from your payment provider's webhook settings
+2. Update the corresponding env var (`STRIPE_WEBHOOK_SECRET`, `POLAR_WEBHOOK_SECRET`, etc.)
+3. Restart the dev server
+
+### Webhook Not Receiving Events
+
+**For local development:**
+
+```bash
+# Stripe
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+
+# Other providers — use ngrok
+ngrok http 3000
+# Then update webhook URL in provider dashboard
+```
+
+### Duplicate Webhook Events
+
+**Cause:** Webhook retry hitting before first processing completes.
+
+**Fix:** Already handled — `webhook_logs` table enforces idempotency via event ID. Check logs:
+
+```sql
+SELECT * FROM webhook_logs
+WHERE event_id = 'evt_xxx'
+ORDER BY created_at DESC;
+```
+
+---
+
+## AI / Chat
+
+### `Error: API key not valid`
+
+**Cause:** Invalid or missing `GEMINI_API_KEY`.
+
+**Fix:**
+
+1. Get a key from [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Set `GEMINI_API_KEY` in `.env.local`
+3. Verify the key works: `curl -H "x-goog-api-key: YOUR_KEY" https://generativelanguage.googleapis.com/v1beta/models`
+
+### `Error: Embedding model not found`
+
+**Cause:** Using wrong API version for embeddings.
+
+**Fix:** The `text-embedding-004` model requires the v1 API endpoint, not v1beta. This is handled automatically by AgentNative.
+
+### Chat Messages Not Persisting
+
+**For authenticated users:** Check `ai_conversations` and `ai_messages` tables in Supabase.
+
+**For guest users:** Messages are stored in `localStorage`. Clear browser storage to reset.
+
+---
+
+## Voice / ElevenLabs
+
+### `Error: ElevenLabs API key not valid`
+
+**Cause:** Missing or invalid `ELEVENLABS_API_KEY`.
+
+**Fix:**
+
+1. Get a key from [ElevenLabs Dashboard](https://elevenlabs.io)
+2. Set `ELEVENLABS_API_KEY` in `.env.local`
+3. Set `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` to your agent ID
+
+### Voice Button Not Appearing
+
+**Cause:** Voice feature is disabled.
+
+**Fix:** Set `config.features.voice` to `true` in `lib/config.ts`.
+
+### TTS Playback Not Working
+
+**Causes:**
+
+- Browser doesn't support Web Audio API
+- Not on HTTPS (required for microphone access, except localhost)
+- User hasn't granted microphone permission
+
+**Fix:** Test on HTTPS with a supported browser (Chrome 66+, Safari 14.1+, Firefox 76+). Check browser console for audio context errors.
+
+---
+
+## Frontend / Styling
+
+### Tailwind Classes Not Applying
+
+**Fix:**
+
+1. Restart dev server (`npm run dev`)
+2. Verify `tailwind.config.ts` content paths include your component directories
+3. Clear `.next` cache: `rm -rf .next`
+
+### Motion Import Error
+
+**Cause:** Using `framer-motion` instead of `motion/react`.
+
+**Fix:** Replace all imports:
+
+```typescript
+// ❌ Wrong
+import { motion } from "framer-motion";
+
+// ✅ Correct
+import { m } from "motion/react";
+```
+
+### Fonts Not Loading
+
+**Fix:** Fonts are loaded via `next/font/google` in the root layout. If fonts appear as fallback:
+
+1. Check network tab for font requests
+2. Verify font variable classes are applied to `<body>`
+3. Clear browser cache
+
+---
+
+## Build / Deployment
+
+### `Error: Type error during build`
+
+```bash
+# Run type check to identify issues
+npm run type-check
+```
+
+### Build Hangs or OOM
+
+**Fix:** Increase Node.js memory:
+
+```bash
+NODE_OPTIONS=--max-old-space-size=4096 npm run build
+```
+
+### Environment Variables Missing in Production
+
+**Vercel:** Add all env vars in **Project Settings → Environment Variables**.
+
+**Railway:** Add via **Variables** section in project settings.
+
+> [!WARNING]
+> `NEXT_PUBLIC_*` variables are embedded at build time. You must rebuild after changing them.
+
+---
+
+## Performance
+
+### Slow Page Loads
+
+**Diagnosis:**
+
+1. Run Lighthouse audit
+2. Check bundle size: `npm run build` and review output
+3. Look for large client-side imports
+
+**Common Fixes:**
+
+- Use dynamic imports for heavy components
+- Ensure pages are Server Components by default
+- Check for unnecessary `"use client"` directives
+
+### Large Bundle Size
+
+**Fix:**
+
+- Use `LazyMotion` with `domAnimation` (not `domMax`)
+- Dynamic import charts and heavy visualizations
+- Use named exports for tree-shakeable imports
+
+---
+
+## Passkeys / MFA
+
+### Passkey Registration Fails
+
+**Causes:**
+
+- Browser doesn't support WebAuthn
+- Not on HTTPS (required for WebAuthn, except localhost)
+- Platform authenticator not available
+
+**Fix:** Test on supported browsers (Chrome 67+, Safari 14+, Firefox 60+) with HTTPS.
+
+### MFA TOTP Code Rejected
+
+**Causes:**
+
+- Device clock is incorrect (TOTP is time-based)
+- Using wrong authenticator app entry
+
+**Fix:** Verify device time is synced. Re-enroll MFA if needed.
+
+---
+
+## i18n
+
+### Translations Not Showing
+
+**Causes:**
+
+- `config.features.i18n` is `false` in `lib/config.ts`
+- Missing translation key in locale file
+- Locale file has syntax error
+
+**Fix:**
+
+1. Enable i18n: set `features.i18n: true` in `lib/config.ts`
+2. Check locale files in `languages/` for syntax errors
+3. Verify all keys exist in `en.json`, `es.json`, `fr.json`
+
+---
+
+## Background Jobs (Trigger.dev)
+
+### Tasks Not Running
+
+**Causes:**
+
+- Missing `TRIGGER_SECRET_KEY`
+- Task not registered in Trigger.dev dashboard
+- Network connectivity to Trigger.dev servers
+
+**Fix:**
+
+1. Verify `TRIGGER_SECRET_KEY` in `.env.local`
+2. Check [Trigger.dev Dashboard](https://trigger.dev/) for task status
+3. View run logs for error details
+
+---
+
+## oRPC API Layer
+
+### `Error: Procedure not found`
+
+**Cause:** Route handler doesn't match the procedure path.
+
+**Fix:** Verify the route matches the oRPC router structure in `lib/api/`.
+
+### API Key Authentication Fails
+
+**Cause:** Invalid or expired API key.
+
+**Fix:**
+
+1. Check `api_keys` table for the key
+2. Verify key scopes match the requested operation
+3. Ensure key hasn't been revoked

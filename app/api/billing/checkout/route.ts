@@ -1,0 +1,137 @@
+/**
+ * =============================================================================
+ * CHECKOUT SESSION API
+ * =============================================================================
+ *
+ * Creates checkout sessions for both subscriptions and one-time payments.
+ * Supports all configured payment providers (Stripe, Polar, LemonSqueezy).
+ *
+ * POST /api/billing/checkout
+ * Body: { tierId, interval, successUrl?, cancelUrl? }
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
+import {
+  getPriceId,
+  type PricingTierId,
+  type BillingInterval,
+} from "@/lib/config";
+import { z } from "zod";
+
+// Request validation schema
+const checkoutSchema = z.object({
+  tierId: z.enum(["free", "starter", "pro"]),
+  interval: z.enum(["month", "year", "one_time"]),
+  successUrl: z.string().url().optional(),
+  cancelUrl: z.string().url().optional(),
+});
+
+export async function POST(request: NextRequest) {
+  try {
+    // 1. Authenticate user
+    const supabase = await createServerClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    // 2. Parse and validate request body
+    const body = await request.json();
+    const parsed = checkoutSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.issues },
+        { status: 400 },
+      );
+    }
+
+    const { tierId, interval, successUrl, cancelUrl } = parsed.data;
+
+    // 3. Can't checkout for free tier
+    if (tierId === "free") {
+      return NextResponse.json(
+        { error: "Cannot create checkout for free tier" },
+        { status: 400 },
+      );
+    }
+
+    // 4. Get user profile for existing customer ID
+    const [profile] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.id, user.id));
+
+    if (!profile) {
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+    }
+
+    // 5. Get the price ID for the selected tier and interval
+    const providerType = getPaymentProviderType();
+    const priceId = getPriceId(
+      tierId as PricingTierId,
+      interval as BillingInterval,
+      providerType,
+    );
+
+    if (!priceId) {
+      return NextResponse.json(
+        {
+          error: `Price not configured for ${tierId} ${interval} on ${providerType}`,
+        },
+        { status: 400 },
+      );
+    }
+
+    // 6. Build success/cancel URLs
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const finalSuccessUrl =
+      successUrl || `${baseUrl}/dashboard?checkout=success`;
+    const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
+
+    // 7. Create checkout session
+    const provider = await getPaymentProvider();
+    const result = await provider.createCheckoutSession({
+      priceId,
+      userId: user.id,
+      email: user.email || profile.email,
+      successUrl: finalSuccessUrl,
+      cancelUrl: finalCancelUrl,
+      customerId: profile.customerId || undefined,
+    });
+
+    if (!result.success) {
+      console.error("[Checkout] Failed:", result.error);
+      return NextResponse.json(
+        { error: result.error || "Failed to create checkout session" },
+        { status: 500 },
+      );
+    }
+
+    // 8. Return checkout URL
+    return NextResponse.json({
+      checkoutUrl: result.checkoutUrl,
+      sessionId: result.sessionId,
+    });
+  } catch (error) {
+    console.error("[Checkout] Unexpected error:", error);
+    return NextResponse.json(
+      { error: "Failed to create checkout session" },
+      { status: 500 },
+    );
+  }
+}
+
+// Method not allowed for GET
+export async function GET() {
+  return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+}

@@ -1,0 +1,557 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Loader2, ArrowRight, CheckCircle2 } from "lucide-react";
+import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { m, AnimatePresence, type Variants } from "motion/react";
+import Image from "next/image";
+import confetti from "canvas-confetti";
+import { Progress } from "@/components/ui/progress";
+import { Checkbox } from "@/components/ui/checkbox";
+
+/**
+ * =============================================================================
+ * ENHANCED ONBOARDING PAGE (5 STEPS)
+ * =============================================================================
+ *
+ * A rich, personalized onboarding flow inspired by Slack/Canva/Duolingo.
+ *
+ * STEPS:
+ * 1. Profile (Avatar, Name, Tagline)
+ * 2. Role & Experience (Role, Experience Level)
+ * 3. Goals (Multi-select)
+ * 4. Product Usage (Use Case)
+ * 5. Completion (Celebration)
+ */
+
+import {
+  GOALS,
+  ROLES,
+  EXPERIENCE_LEVELS,
+  USAGE_TYPES,
+} from "@/lib/constants/onboarding";
+
+export default function OnboardingPage() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
+
+  // Form State
+  const [fullName, setFullName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [role, setRole] = useState("developer");
+  const [experienceLevel, setExperienceLevel] = useState("intermediate");
+  const [goals, setGoals] = useState<string[]>([]);
+  const [productUsage, setProductUsage] = useState("personal");
+
+  useEffect(() => {
+    const checkStatus = async () => {
+      try {
+        const res = await fetch("/api/user/onboarding");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.completed) {
+            router.replace("/dashboard");
+          } else {
+            setStep(data.currentStep || 1);
+            const profileRes = await fetch("/api/user/profile");
+            if (profileRes.ok) {
+              const profile = await profileRes.json();
+              setFullName(profile.fullName || "");
+              setAvatarUrl(profile.avatarUrl || null);
+            }
+          }
+        }
+      } catch {
+        // Ignore error
+      } finally {
+        setInitialLoading(false);
+      }
+    };
+    checkStatus();
+  }, [router]);
+
+  const toggleGoal = (goalId: string) => {
+    setGoals((prev) =>
+      prev.includes(goalId)
+        ? prev.filter((g) => g !== goalId)
+        : [...prev, goalId],
+    );
+  };
+
+  const updateStep = async (newStep: number, completed = false) => {
+    setLoading(true);
+    try {
+      // Save profile data on completion or when moving past step 4
+      if (completed || step === 4) {
+        await fetch("/api/user/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName,
+            avatarUrl,
+            tagline: tagline || null,
+            experienceLevel,
+            goals: goals.length > 0 ? goals : null,
+            productUsage,
+          }),
+        });
+      } else if (step === 1) {
+        // Save basic profile on step 1
+        await fetch("/api/user/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fullName,
+            avatarUrl,
+            tagline: tagline || null,
+          }),
+        });
+      }
+
+      // Update step progress
+      await fetch("/api/user/onboarding", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step: newStep, completed }),
+      });
+
+      if (completed) {
+        // Trigger celebration!
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+        });
+
+        setTimeout(() => {
+          toast.success("Welcome aboard!");
+          // Use hard navigation to force server layout re-render with sidebar
+          window.location.href = "/dashboard";
+        }, 1500);
+      } else {
+        setStep(newStep);
+      }
+    } catch {
+      toast.error("Failed to save progress");
+    } finally {
+      if (!completed) setLoading(false);
+    }
+  };
+
+  const stepVariants: Variants = {
+    hidden: { opacity: 0, x: 20 },
+    visible: {
+      opacity: 1,
+      x: 0,
+      transition: { duration: 0.4, ease: "easeOut" },
+    },
+    exit: { opacity: 0, x: -20, transition: { duration: 0.2 } },
+  };
+
+  if (initialLoading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-zinc-50">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Calculate progress percentage
+  const progress = ((step - 1) / 4) * 100;
+
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-[#FAFAFA] font-body text-slate-900">
+      {/* 1. Top Header */}
+      <header className="flex w-full items-center justify-center mt-10">
+        <Image
+          src="/logo.png"
+          alt="AgentNative Logo"
+          width={200}
+          height={200}
+          className="w-32 object-contain"
+        />
+      </header>
+
+      {/* 2. Main Content */}
+      <main className="flex flex-1 flex-col items-center py-4 px-4">
+        {/* Progress Bar & Stepper */}
+        <div className="w-full max-w-md mb-8 space-y-4">
+          <div className="flex justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Step {Math.min(step, 5)} of 5</span>
+            <span>{Math.round(progress)}% Completed</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+
+        {/* Content Container */}
+        <div className="w-full max-w-lg">
+          <AnimatePresence mode="wait">
+            {/* STEP 1: WELCOME & PROFILE */}
+            {step === 1 && (
+              <m.div
+                key="step-1"
+                variants={stepVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                    The First AI-Agent Friendly Stack!
+                  </h1>
+                  <p className="text-muted-foreground text-lg">
+                    Let's set up your profile to get started with AgentNative.
+                  </p>
+                </div>
+
+                <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
+                  <div className="flex justify-center">
+                    <AvatarUpload
+                      url={avatarUrl}
+                      fallback={fullName?.[0]}
+                      onUpdate={setAvatarUrl}
+                    />
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label
+                        htmlFor="name"
+                        className="text-sm font-semibold text-slate-700"
+                      >
+                        Full Name (Required)
+                      </Label>
+                      <Input
+                        id="name"
+                        placeholder="Alap Putatunda"
+                        value={fullName}
+                        required
+                        onChange={(e) => setFullName(e.target.value)}
+                        className="h-10 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label
+                        htmlFor="tagline"
+                        className="text-sm font-semibold text-slate-700"
+                      >
+                        Bio in One Line (Optional)
+                      </Label>
+                      <Input
+                        id="tagline"
+                        placeholder="Full Stack Developer"
+                        value={tagline}
+                        onChange={(e) => setTagline(e.target.value)}
+                        className="h-10 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  size="lg"
+                  className="w-full h-14 text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+                  onClick={() => updateStep(2)}
+                  disabled={!fullName.trim() || loading}
+                >
+                  {loading ? <Loader2 className="animate-spin" /> : "Next Step"}
+                </Button>
+              </m.div>
+            )}
+
+            {/* STEP 2: ROLE & EXPERIENCE */}
+            {step === 2 && (
+              <m.div
+                key="step-2"
+                variants={stepVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h1 className="text-3xl font-extrabold text-slate-900">
+                    Tell us about yourself.
+                  </h1>
+                  <p className="text-muted-foreground text-lg">
+                    We'll customize your experience based on your role!
+                  </p>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="space-y-3">
+                    <Label className="font-semibold text-slate-700">
+                      What describes you best?
+                    </Label>
+                    <RadioGroup
+                      value={role}
+                      onValueChange={setRole}
+                      className="grid grid-cols-2 gap-3"
+                    >
+                      {ROLES.map((r) => (
+                        <Label
+                          key={r.id}
+                          className={cn(
+                            "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                            role === r.id
+                              ? "border-primary bg-primary/5 text-primary"
+                              : "border-gray-100 bg-white text-slate-600",
+                          )}
+                        >
+                          <RadioGroupItem value={r.id} className="sr-only" />
+                          <r.icon className="h-6 w-6 opacity-80" />
+                          <span className="font-semibold text-sm">
+                            {r.label}
+                          </span>
+                        </Label>
+                      ))}
+                    </RadioGroup>
+                  </div>
+
+                  <div className="space-y-3">
+                    <Label className="font-semibold text-slate-700">
+                      Experience Level
+                    </Label>
+                    <RadioGroup
+                      value={experienceLevel}
+                      onValueChange={setExperienceLevel}
+                      className="grid grid-cols-3 gap-3"
+                    >
+                      {EXPERIENCE_LEVELS.map((level) => (
+                        <Label
+                          key={level.id}
+                          className={cn(
+                            "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                            experienceLevel === level.id
+                              ? "border-primary bg-primary/5"
+                              : "border-gray-100 bg-white",
+                          )}
+                        >
+                          <RadioGroupItem
+                            value={level.id}
+                            className="sr-only"
+                          />
+                          <span className="font-semibold text-slate-900">
+                            {level.label}
+                          </span>
+                        </Label>
+                      ))}
+                    </RadioGroup>
+                  </div>
+                </div>
+
+                <div className="flex gap-4">
+                  <Button
+                    variant="ghost"
+                    className="w-1/3 h-14"
+                    onClick={() => setStep(1)}
+                    disabled={loading}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    className="w-2/3 h-14 text-lg font-semibold shadow-lg shadow-primary/20"
+                    onClick={() => updateStep(3)}
+                    disabled={loading}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </m.div>
+            )}
+
+            {/* STEP 3: GOALS (Multi-select) */}
+            {step === 3 && (
+              <m.div
+                key="step-3"
+                variants={stepVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                    What are your main goals?
+                  </h1>
+                  <p className="text-muted-foreground text-lg">
+                    Select all that apply. This helps us prioritize features.
+                  </p>
+                </div>
+
+                <div className="grid gap-3">
+                  {GOALS.map((goal) => (
+                    <div
+                      key={goal.id}
+                      onClick={() => toggleGoal(goal.id)}
+                      className={cn(
+                        "flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                        goals.includes(goal.id)
+                          ? "border-primary bg-primary/5"
+                          : "border-gray-100 bg-white",
+                      )}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div
+                          className={cn(
+                            "p-2 rounded-full",
+                            goals.includes(goal.id)
+                              ? "bg-primary/20 text-primary"
+                              : "bg-gray-100 text-slate-500",
+                          )}
+                        >
+                          <goal.icon className="h-5 w-5" />
+                        </div>
+                        <span className="font-semibold text-slate-900">
+                          {goal.label}
+                        </span>
+                      </div>
+                      <Checkbox
+                        checked={goals.includes(goal.id)}
+                        className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-4">
+                  <Button
+                    variant="ghost"
+                    className="w-1/3 h-14"
+                    onClick={() => setStep(2)}
+                    disabled={loading}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
+                    onClick={() => updateStep(4)}
+                    disabled={loading || goals.length === 0}
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </m.div>
+            )}
+
+            {/* STEP 4: PRODUCT USAGE */}
+            {step === 4 && (
+              <m.div
+                key="step-4"
+                variants={stepVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="space-y-6"
+              >
+                <div className="text-center space-y-2">
+                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                    How will you use AgentNative?
+                  </h1>
+                  <p className="text-muted-foreground text-lg">
+                    We'll tailor the workspace to your needs.
+                  </p>
+                </div>
+
+                <RadioGroup
+                  value={productUsage}
+                  onValueChange={setProductUsage}
+                  className="grid gap-3"
+                >
+                  {USAGE_TYPES.map((type) => (
+                    <Label
+                      key={type.id}
+                      className={cn(
+                        "flex items-start gap-4 p-5 rounded-xl border-2 cursor-pointer transition-all hover:shadow-md hover:border-gray-300",
+                        productUsage === type.id
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                          : "border-gray-100 bg-white",
+                      )}
+                    >
+                      <RadioGroupItem value={type.id} className="mt-1" />
+                      <div className="space-y-1">
+                        <span className="block font-bold text-slate-900 text-base">
+                          {type.label}
+                        </span>
+                        <span className="block text-slate-500 leading-relaxed">
+                          {type.desc}
+                        </span>
+                      </div>
+                    </Label>
+                  ))}
+                </RadioGroup>
+
+                <div className="flex gap-4">
+                  <Button
+                    variant="ghost"
+                    className="w-1/3 h-14"
+                    onClick={() => setStep(3)}
+                    disabled={loading}
+                  >
+                    Back
+                  </Button>
+                  <Button
+                    className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
+                    onClick={() => updateStep(5)}
+                    disabled={loading}
+                  >
+                    Complete Setup
+                  </Button>
+                </div>
+              </m.div>
+            )}
+
+            {/* STEP 5: FINAL CELEBRATION */}
+            {step === 5 && (
+              <m.div
+                key="step-5"
+                variants={stepVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="space-y-8 text-center pt-8"
+              >
+                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-green-100 mb-6 animate-pulse">
+                  <CheckCircle2 className="h-12 w-12 text-green-600" />
+                </div>
+
+                <div className="space-y-4">
+                  <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
+                    You're all set, {fullName.split(" ")[0]}!
+                  </h1>
+                  <p className="text-muted-foreground text-xl max-w-md mx-auto">
+                    We've customized your workspace. Get ready to build
+                    something amazing.
+                  </p>
+                </div>
+
+                <Button
+                  size="lg"
+                  className="w-full h-16 text-xl rounded-xl bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  onClick={() => updateStep(5, true)}
+                  disabled={loading}
+                >
+                  {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+                  Go to Dashboard
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </main>
+    </div>
+  );
+}

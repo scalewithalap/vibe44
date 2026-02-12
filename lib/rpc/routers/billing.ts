@@ -1,0 +1,207 @@
+/**
+ * =============================================================================
+ * oRPC — BILLING ROUTER
+ * =============================================================================
+ *
+ * Subscription, checkout, portal, usage, and invoices via oRPC procedures.
+ * =============================================================================
+ */
+
+import { z } from "zod";
+import { ORPCError } from "@orpc/server";
+import { protectedProcedure } from "../server";
+import { db } from "@/lib/db";
+import { profiles, subscriptions, invoices } from "@/lib/db/schema";
+import { eq, desc } from "drizzle-orm";
+import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
+import {
+  getPriceId,
+  type PricingTierId,
+  type BillingInterval,
+} from "@/lib/config";
+
+// -----------------------------------------------------------------------------
+// SCHEMAS
+// -----------------------------------------------------------------------------
+
+const CheckoutInputSchema = z.object({
+  tierId: z.enum(["free", "starter", "pro"]),
+  interval: z.enum(["month", "year", "one_time"]),
+  successUrl: z.string().url().optional(),
+  cancelUrl: z.string().url().optional(),
+});
+
+const PortalInputSchema = z.object({
+  returnUrl: z.string().url().optional(),
+});
+
+// -----------------------------------------------------------------------------
+// PROCEDURES
+// -----------------------------------------------------------------------------
+
+export const getSubscription = protectedProcedure.handler(
+  async ({ context }) => {
+    const [profile] = await db
+      .select({
+        subscriptionTier: profiles.subscriptionTier,
+        subscriptionStatus: profiles.subscriptionStatus,
+        customerId: profiles.customerId,
+        subscriptionId: profiles.subscriptionId,
+      })
+      .from(profiles)
+      .where(eq(profiles.id, context.user.id));
+
+    if (!profile) {
+      throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+    }
+
+    let subscription = null;
+    if (profile.subscriptionId) {
+      const [sub] = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.id, profile.subscriptionId));
+      subscription = sub || null;
+    }
+
+    return {
+      tier: profile.subscriptionTier || "free",
+      status: profile.subscriptionStatus,
+      customerId: profile.customerId,
+      subscription,
+    };
+  },
+);
+
+export const createCheckout = protectedProcedure
+  .input(CheckoutInputSchema)
+  .handler(async ({ input, context }) => {
+    if (input.tierId === "free") {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "Cannot create checkout for free tier",
+      });
+    }
+
+    const [profile] = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.id, context.user.id));
+
+    if (!profile) {
+      throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+    }
+
+    const providerType = getPaymentProviderType();
+    const priceId = getPriceId(
+      input.tierId as PricingTierId,
+      input.interval as BillingInterval,
+      providerType,
+    );
+
+    if (!priceId) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: `Price not configured for ${input.tierId} ${input.interval} on ${providerType}`,
+      });
+    }
+
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const successUrl =
+      input.successUrl || `${baseUrl}/dashboard?checkout=success`;
+    const cancelUrl =
+      input.cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
+
+    const provider = await getPaymentProvider();
+    const result = await provider.createCheckoutSession({
+      priceId,
+      userId: context.user.id,
+      email: context.user.email || profile.email,
+      successUrl,
+      cancelUrl,
+      customerId: profile.customerId || undefined,
+    });
+
+    if (!result.success) {
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
+        message: result.error || "Failed to create checkout session",
+      });
+    }
+
+    return {
+      checkoutUrl: result.checkoutUrl,
+      sessionId: result.sessionId,
+    };
+  });
+
+export const createPortal = protectedProcedure
+  .input(PortalInputSchema)
+  .handler(async ({ input, context }) => {
+    const [profile] = await db
+      .select({ customerId: profiles.customerId })
+      .from(profiles)
+      .where(eq(profiles.id, context.user.id));
+
+    if (!profile?.customerId) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: "No subscription found",
+      });
+    }
+
+    const provider = await getPaymentProvider();
+    const result = await provider.createBillingPortalSession(
+      profile.customerId,
+      input.returnUrl ||
+        `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings`,
+    );
+
+    if (!result.success) {
+      throw new ORPCError("INTERNAL_SERVER_ERROR", {
+        message: result.error || "Failed to create portal",
+      });
+    }
+
+    return { url: result.portalUrl };
+  });
+
+export const getUsage = protectedProcedure.handler(async ({ context }) => {
+  const [profile] = await db
+    .select({
+      subscriptionTier: profiles.subscriptionTier,
+      creditsUsed: profiles.creditsUsed,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, context.user.id));
+
+  if (!profile) {
+    throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+  }
+
+  const used = profile.creditsUsed ?? 0;
+  const tier = profile.subscriptionTier || "free";
+
+  return {
+    used,
+    tier,
+  };
+});
+
+export const listInvoices = protectedProcedure.handler(async ({ context }) => {
+  const results = await db
+    .select()
+    .from(invoices)
+    .where(eq(invoices.userId, context.user.id))
+    .orderBy(desc(invoices.createdAt));
+
+  return results;
+});
+
+// -----------------------------------------------------------------------------
+// ROUTER
+// -----------------------------------------------------------------------------
+
+export const billingRouter = {
+  getSubscription,
+  createCheckout,
+  createPortal,
+  getUsage,
+  listInvoices,
+};

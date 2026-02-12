@@ -1,0 +1,407 @@
+"use server";
+
+/**
+ * =============================================================================
+ * AFFILIATE SERVER ACTIONS
+ * =============================================================================
+ *
+ * Server actions for affiliate/referral program management.
+ * =============================================================================
+ */
+
+import { z } from "zod";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import {
+  affiliates,
+  referrals,
+  affiliatePayouts,
+  activityLogs,
+  type AffiliateStatus,
+} from "@/lib/db/schema";
+import { eq, desc } from "drizzle-orm";
+
+// -----------------------------------------------------------------------------
+// VALIDATION SCHEMAS
+// -----------------------------------------------------------------------------
+
+const applyForAffiliateSchema = z.object({
+  applicationNote: z.string().max(1000).trim().optional(),
+});
+
+const requestPayoutSchema = z.object({
+  paymentMethod: z.string().min(1, "Payment method is required").max(50),
+  paymentDetails: z.string().min(1, "Payment details are required").max(500),
+});
+
+// -----------------------------------------------------------------------------
+// TYPES
+// -----------------------------------------------------------------------------
+
+export interface ActionResult<T = void> {
+  success: boolean;
+  error?: string;
+  data?: T;
+}
+
+// -----------------------------------------------------------------------------
+// APPLY FOR AFFILIATE
+// -----------------------------------------------------------------------------
+
+/**
+ * Submit an affiliate application.
+ */
+export async function applyForAffiliate(
+  applicationNote?: string,
+): Promise<ActionResult<{ affiliateId: string }>> {
+  const parsed = applyForAffiliateSchema.safeParse({ applicationNote });
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    // Check if already an affiliate (select only needed fields)
+    const [existing] = await db
+      .select({ id: affiliates.id, status: affiliates.status })
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    if (existing) {
+      if (existing.status === "pending") {
+        return { success: false, error: "Application already pending" };
+      }
+      if (existing.status === "approved") {
+        return { success: false, error: "Already an approved affiliate" };
+      }
+      if (existing.status === "rejected") {
+        // Allow re-application
+        await db
+          .update(affiliates)
+          .set({
+            status: "pending",
+            applicationNote: parsed.data.applicationNote,
+            rejectionReason: null,
+            updatedAt: new Date(),
+          })
+          .where(eq(affiliates.id, existing.id));
+
+        return { success: true, data: { affiliateId: existing.id } };
+      }
+    }
+
+    // Generate unique referral code from email
+    const emailPrefix = user.email?.split("@")[0] || "user";
+    const randomSuffix = Math.random().toString(36).substring(2, 6);
+    const code = `${emailPrefix}${randomSuffix}`
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "");
+
+    // Create affiliate application
+    const [affiliate] = await db
+      .insert(affiliates)
+      .values({
+        userId: user.id,
+        code,
+        status: "pending",
+        applicationNote: parsed.data.applicationNote,
+      })
+      .returning();
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "affiliate_application_submitted",
+      description: "User submitted affiliate application",
+    });
+
+    revalidatePath("/dashboard/affiliate");
+    return { success: true, data: { affiliateId: affiliate.id } };
+  } catch (error) {
+    console.error("[applyForAffiliate] Error:", error);
+    return { success: false, error: "Failed to submit application" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET AFFILIATE STATUS
+// -----------------------------------------------------------------------------
+
+/**
+ * Get current user's affiliate status and details.
+ */
+export async function getAffiliateStatus(): Promise<
+  ActionResult<{
+    isAffiliate: boolean;
+    status: AffiliateStatus | null;
+    affiliate: typeof affiliates.$inferSelect | null;
+  }>
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    return {
+      success: true,
+      data: {
+        isAffiliate: !!affiliate && affiliate.status === "approved",
+        status: (affiliate?.status as AffiliateStatus) ?? null,
+        affiliate: affiliate ?? null,
+      },
+    };
+  } catch (error) {
+    console.error("[getAffiliateStatus] Error:", error);
+    return { success: false, error: "Failed to fetch affiliate status" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET AFFILIATE STATS
+// -----------------------------------------------------------------------------
+
+/**
+ * Get affiliate statistics (clicks, conversions, earnings).
+ */
+export async function getAffiliateStats(): Promise<
+  ActionResult<{
+    totalClicks: number;
+    totalConversions: number;
+    totalEarnings: number;
+    pendingEarnings: number;
+    conversionRate: number;
+    recentReferrals: (typeof referrals.$inferSelect)[];
+  }>
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    if (!affiliate || affiliate.status !== "approved") {
+      return { success: false, error: "Not an approved affiliate" };
+    }
+
+    // Get recent referrals
+    const recentReferrals = await db
+      .select()
+      .from(referrals)
+      .where(eq(referrals.affiliateId, affiliate.id))
+      .orderBy(desc(referrals.clickedAt))
+      .limit(10);
+
+    const conversionRate =
+      affiliate.totalClicks && affiliate.totalClicks > 0
+        ? ((affiliate.totalConversions ?? 0) / affiliate.totalClicks) * 100
+        : 0;
+
+    return {
+      success: true,
+      data: {
+        totalClicks: affiliate.totalClicks ?? 0,
+        totalConversions: affiliate.totalConversions ?? 0,
+        totalEarnings: affiliate.totalEarnings ?? 0,
+        pendingEarnings: affiliate.pendingEarnings ?? 0,
+        conversionRate: Math.round(conversionRate * 100) / 100,
+        recentReferrals,
+      },
+    };
+  } catch (error) {
+    console.error("[getAffiliateStats] Error:", error);
+    return { success: false, error: "Failed to fetch affiliate stats" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET AFFILIATE PAYOUTS
+// -----------------------------------------------------------------------------
+
+/**
+ * Get affiliate payout history.
+ */
+export async function getAffiliatePayouts(): Promise<
+  ActionResult<(typeof affiliatePayouts.$inferSelect)[]>
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    if (!affiliate) {
+      return { success: true, data: [] };
+    }
+
+    const payouts = await db
+      .select()
+      .from(affiliatePayouts)
+      .where(eq(affiliatePayouts.affiliateId, affiliate.id))
+      .orderBy(desc(affiliatePayouts.requestedAt));
+
+    return { success: true, data: payouts };
+  } catch (error) {
+    console.error("[getAffiliatePayouts] Error:", error);
+    return { success: false, error: "Failed to fetch payouts" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// REQUEST PAYOUT
+// -----------------------------------------------------------------------------
+
+/**
+ * Request a payout for pending earnings.
+ */
+export async function requestPayout(
+  paymentMethod: string,
+  paymentDetails: string,
+): Promise<ActionResult<{ payoutId: string }>> {
+  const parsed = requestPayoutSchema.safeParse({
+    paymentMethod,
+    paymentDetails,
+  });
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: parsed.error.issues[0]?.message ?? "Invalid input",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    if (!affiliate || affiliate.status !== "approved") {
+      return { success: false, error: "Not an approved affiliate" };
+    }
+
+    const pendingAmount = affiliate.pendingEarnings ?? 0;
+    if (pendingAmount < 5000) {
+      // Minimum $50 payout
+      return { success: false, error: "Minimum payout is $50" };
+    }
+
+    // Create payout request
+    const [payout] = await db
+      .insert(affiliatePayouts)
+      .values({
+        affiliateId: affiliate.id,
+        amount: pendingAmount,
+        status: "pending",
+        paymentMethod: parsed.data.paymentMethod,
+        paymentDetails: parsed.data.paymentDetails,
+      })
+      .returning();
+
+    // Reset pending earnings
+    await db
+      .update(affiliates)
+      .set({
+        pendingEarnings: 0,
+        updatedAt: new Date(),
+      })
+      .where(eq(affiliates.id, affiliate.id));
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: user.id,
+      action: "affiliate_payout_requested",
+      description: `Requested payout of $${(pendingAmount / 100).toFixed(2)}`,
+    });
+
+    revalidatePath("/dashboard/affiliate");
+    return { success: true, data: { payoutId: payout.id } };
+  } catch (error) {
+    console.error("[requestPayout] Error:", error);
+    return { success: false, error: "Failed to request payout" };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GENERATE AFFILIATE LINK
+// -----------------------------------------------------------------------------
+
+/**
+ * Get the affiliate's referral link.
+ */
+export async function getAffiliateLink(): Promise<ActionResult<string>> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [affiliate] = await db
+      .select()
+      .from(affiliates)
+      .where(eq(affiliates.userId, user.id));
+
+    if (!affiliate || affiliate.status !== "approved") {
+      return { success: false, error: "Not an approved affiliate" };
+    }
+
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const link = `${baseUrl}?ref=${affiliate.code}`;
+
+    return { success: true, data: link };
+  } catch (error) {
+    console.error("[getAffiliateLink] Error:", error);
+    return { success: false, error: "Failed to generate link" };
+  }
+}

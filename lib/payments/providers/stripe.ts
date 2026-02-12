@@ -1,0 +1,901 @@
+/**
+ * =============================================================================
+ * STRIPE PAYMENT PROVIDER
+ * =============================================================================
+ *
+ * Complete implementation of the PaymentProvider interface for Stripe.
+ * This provider is fully self-contained - deleting this file will not affect
+ * other payment providers.
+ *
+ * REQUIRED ENVIRONMENT VARIABLES:
+ * - STRIPE_SECRET_KEY: Your Stripe secret key (sk_test_xxx or sk_live_xxx)
+ * - STRIPE_WEBHOOK_SECRET: Webhook endpoint signing secret (whsec_xxx)
+ * - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: Publishable key for client-side
+ *
+ * SETUP:
+ * 1. Create a Stripe account at https://stripe.com
+ * 2. Get your API keys from the Developers section
+ * 3. Create products and prices in the Stripe Dashboard
+ * 4. Set up a webhook endpoint pointing to /api/webhooks/stripe
+ *
+ * @see https://stripe.com/docs/api
+ * @see https://stripe.com/docs/billing/subscriptions/overview
+ * =============================================================================
+ */
+
+import Stripe from "stripe";
+import type {
+  PaymentProvider,
+  CheckoutParams,
+  CheckoutResult,
+  PortalResult,
+  WebhookResult,
+  Subscription,
+  SubscriptionStatus,
+  WebhookEventType,
+  SeatUpdate,
+} from "../types";
+import {
+  syncSubscriptionToDb,
+  getCustomerIdByUserId,
+  saveCustomerId,
+  getUserIdByCustomerId,
+  isWebhookEventProcessed,
+  logWebhookEventStart,
+  logWebhookEventComplete,
+  savePurchase,
+  convertAffiliateReferral,
+} from "../db-sync";
+
+// =============================================================================
+// STRIPE CLIENT
+// =============================================================================
+
+/**
+ * Lazily initialized Stripe client.
+ * Only created when first needed to avoid errors if env vars are missing.
+ */
+let stripeClient: Stripe | null = null;
+
+function getStripeClient(): Stripe {
+  if (!stripeClient) {
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) {
+      throw new Error(
+        "[StripeProvider] STRIPE_SECRET_KEY environment variable is not set",
+      );
+    }
+    stripeClient = new Stripe(secretKey);
+  }
+  return stripeClient;
+}
+
+// =============================================================================
+// STRIPE PROVIDER CLASS
+// =============================================================================
+
+/**
+ * Stripe implementation of the PaymentProvider interface.
+ *
+ * Features:
+ * - Checkout Sessions for subscription signups
+ * - Customer Portal for self-service subscription management
+ * - Webhook handling with signature verification
+ * - Subscription lifecycle management
+ *
+ * @example
+ * ```ts
+ * const provider = new StripeProvider();
+ * const result = await provider.createCheckoutSession({
+ *   priceId: 'price_xxx',
+ *   userId: 'user_123',
+ *   email: 'user@example.com',
+ *   successUrl: '/dashboard?checkout=success',
+ *   cancelUrl: '/pricing'
+ * });
+ * ```
+ */
+export class StripeProvider implements PaymentProvider {
+  readonly name = "Stripe";
+
+  // ---------------------------------------------------------------------------
+  // CHECKOUT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Creates a Stripe Checkout Session for subscription purchase.
+   *
+   * @param params - Checkout configuration
+   * @returns Checkout result with redirect URL
+   */
+  async createCheckoutSession(params: CheckoutParams): Promise<CheckoutResult> {
+    try {
+      const stripe = getStripeClient();
+
+      // Get or create customer
+      let customerId = params.customerId;
+      if (!customerId) {
+        customerId = await this.getOrCreateCustomer(
+          params.userId,
+          params.email,
+        );
+      }
+
+      // Determine checkout mode
+      const mode = params.mode ?? "subscription";
+
+      // Build metadata with referralId for affiliate tracking
+      const metadata: Record<string, string> = {
+        userId: params.userId,
+      };
+      if (params.referralId) {
+        metadata.referralId = params.referralId;
+      }
+
+      // Build checkout session config
+      const sessionConfig: Stripe.Checkout.SessionCreateParams = {
+        mode,
+        customer: customerId,
+        line_items: [
+          {
+            price: params.priceId,
+            quantity: params.quantity ?? 1,
+          },
+        ],
+        success_url: params.successUrl,
+        cancel_url: params.cancelUrl,
+        metadata,
+      };
+
+      // Subscription-specific config
+      if (mode === "subscription") {
+        sessionConfig.subscription_data = {
+          metadata,
+        };
+
+        // Add trial period if specified
+        if (params.trialDays && params.trialDays > 0) {
+          sessionConfig.subscription_data.trial_period_days = params.trialDays;
+        }
+      }
+
+      // Add coupon if specified
+      if (params.couponCode) {
+        sessionConfig.discounts = [{ coupon: params.couponCode }];
+      }
+
+      const session = await stripe.checkout.sessions.create(sessionConfig);
+
+      return {
+        success: true,
+        checkoutUrl: session.url!,
+        sessionId: session.id,
+      };
+    } catch (error) {
+      console.error("[StripeProvider] createCheckoutSession error:", error);
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to create checkout",
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // BILLING PORTAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Creates a Stripe Billing Portal session.
+   * Users can update payment method, view invoices, and cancel subscription.
+   *
+   * @param customerId - Stripe customer ID
+   * @param returnUrl - URL to return to after portal session
+   * @returns Portal result with redirect URL
+   */
+  async createBillingPortalSession(
+    customerId: string,
+    returnUrl: string,
+  ): Promise<PortalResult> {
+    try {
+      const stripe = getStripeClient();
+
+      const session = await stripe.billingPortal.sessions.create({
+        customer: customerId,
+        return_url: returnUrl,
+      });
+
+      return {
+        success: true,
+        portalUrl: session.url,
+      };
+    } catch (error) {
+      console.error(
+        "[StripeProvider] createBillingPortalSession error:",
+        error,
+      );
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Failed to create portal",
+      };
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // WEBHOOK HANDLING
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Handles incoming Stripe webhooks.
+   * Verifies signature and processes subscription lifecycle events.
+   *
+   * @param payload - Raw request body
+   * @param signature - Stripe-Signature header value
+   * @returns Webhook processing result
+   */
+  async handleWebhook(
+    payload: string | Buffer,
+    signature: string,
+  ): Promise<WebhookResult> {
+    const startTime = Date.now();
+    let logId: string | undefined;
+
+    try {
+      const stripe = getStripeClient();
+      const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+      if (!webhookSecret) {
+        throw new Error("STRIPE_WEBHOOK_SECRET is not configured");
+      }
+
+      // Verify webhook signature
+      const event = stripe.webhooks.constructEvent(
+        payload,
+        signature,
+        webhookSecret,
+      );
+
+      // IDEMPOTENCY CHECK: Prevent duplicate processing
+      const alreadyProcessed = await isWebhookEventProcessed(
+        "stripe",
+        event.id,
+      );
+      if (alreadyProcessed) {
+        console.log(`[StripeProvider] Skipping duplicate event: ${event.id}`);
+        return {
+          success: true,
+          eventType: this.mapStripeEventType(event.type),
+        };
+      }
+
+      // Log event start for tracking
+      logId = await logWebhookEventStart({
+        provider: "stripe",
+        eventId: event.id,
+        eventType: event.type,
+        payload: typeof payload === "string" ? payload : payload.toString(),
+      });
+
+      // Process event based on type
+      let result: WebhookResult;
+      switch (event.type) {
+        case "checkout.session.completed":
+          result = await this.handleCheckoutCompleted(
+            event.data.object as Stripe.Checkout.Session,
+          );
+          break;
+
+        case "customer.subscription.created":
+        case "customer.subscription.updated":
+          result = await this.handleSubscriptionUpdated(
+            event.data.object as Stripe.Subscription,
+          );
+          break;
+
+        case "customer.subscription.deleted":
+          result = await this.handleSubscriptionDeleted(
+            event.data.object as Stripe.Subscription,
+          );
+          break;
+
+        case "invoice.paid":
+          result = await this.handleInvoicePaid(
+            event.data.object as Stripe.Invoice,
+          );
+          break;
+
+        case "invoice.payment_failed":
+          result = await this.handleInvoiceFailed(
+            event.data.object as Stripe.Invoice,
+          );
+          break;
+
+        default:
+          // Event type not handled, but still successful
+          result = {
+            success: true,
+            eventType: this.mapStripeEventType(event.type),
+          };
+      }
+
+      // Log successful completion
+      await logWebhookEventComplete(
+        logId,
+        true,
+        undefined,
+        Date.now() - startTime,
+      );
+      return result;
+    } catch (error) {
+      console.error("[StripeProvider] handleWebhook error:", error);
+
+      // Log failure if we started tracking
+      if (logId) {
+        await logWebhookEventComplete(
+          logId,
+          false,
+          error instanceof Error ? error.message : "Unknown error",
+          Date.now() - startTime,
+        );
+      }
+
+      return {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Webhook processing failed",
+      };
+    }
+  }
+
+  /**
+   * Handles checkout.session.completed event.
+   * Supports both subscription and one-time payment modes.
+   */
+  private async handleCheckoutCompleted(
+    session: Stripe.Checkout.Session,
+  ): Promise<WebhookResult> {
+    const userId = session.metadata?.userId;
+    const referralId = session.metadata?.referralId;
+    const customerId =
+      typeof session.customer === "string"
+        ? session.customer
+        : session.customer?.id;
+
+    if (!userId || !customerId) {
+      return {
+        success: false,
+        error: "Missing userId or customerId in checkout session",
+      };
+    }
+
+    const stripe = getStripeClient();
+
+    // Handle based on checkout mode
+    if (session.mode === "subscription") {
+      // Subscription mode - sync subscription to DB
+      const subscriptionId =
+        typeof session.subscription === "string"
+          ? session.subscription
+          : session.subscription?.id;
+
+      if (!subscriptionId) {
+        return {
+          success: false,
+          error: "Missing subscription ID in subscription checkout",
+        };
+      }
+
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+
+      await syncSubscriptionToDb({
+        userId,
+        provider: "stripe",
+        subscriptionId: subscription.id,
+        customerId,
+        status: this.mapStripeStatus(subscription.status),
+        priceId: subscription.items.data[0]?.price.id ?? "",
+        currentPeriodStart: subscription.items.data[0]?.current_period_start
+          ? new Date(subscription.items.data[0].current_period_start * 1000)
+          : undefined,
+        currentPeriodEnd: subscription.items.data[0]?.current_period_end
+          ? new Date(subscription.items.data[0].current_period_end * 1000)
+          : undefined,
+        cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        trialEnd: subscription.trial_end
+          ? new Date(subscription.trial_end * 1000)
+          : undefined,
+      });
+
+      // Convert affiliate referral for subscription first payment
+      if (referralId) {
+        const amount = session.amount_total || 0;
+        await convertAffiliateReferral(referralId, amount);
+      }
+    } else if (session.mode === "payment") {
+      // One-time payment mode - grant tier access + save purchase
+      await this.grantOneTimePaymentAccess(
+        session,
+        userId,
+        customerId,
+        referralId,
+      );
+    }
+
+    return {
+      success: true,
+      eventType:
+        session.mode === "payment"
+          ? "purchase.completed"
+          : "checkout.completed",
+      customerId,
+      userId,
+      referralId,
+      paymentAmount: session.amount_total || undefined,
+    };
+  }
+
+  /**
+   * Grants access for one-time payment checkout.
+   * Updates user profile with purchased tier and creates invoice.
+   */
+  private async grantOneTimePaymentAccess(
+    session: Stripe.Checkout.Session,
+    userId: string,
+    customerId: string,
+    referralId?: string,
+  ): Promise<void> {
+    const stripe = getStripeClient();
+
+    // Save customer ID mapping
+    await saveCustomerId(userId, customerId);
+
+    // Get line items to determine what was purchased
+    const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
+    const firstItem = lineItems.data[0];
+
+    // Determine tier from product name or metadata
+    let tierToGrant = "starter";
+    const productName = (firstItem?.description || "").toLowerCase();
+
+    if (
+      productName.includes("pro") ||
+      productName.includes("premium") ||
+      productName.includes("lifetime")
+    ) {
+      tierToGrant = "pro";
+    } else if (
+      productName.includes("agency") ||
+      productName.includes("enterprise")
+    ) {
+      tierToGrant = "agency";
+    }
+
+    // Update user profile
+    const { db } = await import("@/lib/db");
+    const { profiles } = await import("@/lib/db/schema");
+    const { eq } = await import("drizzle-orm");
+
+    await db
+      .update(profiles)
+      .set({
+        subscriptionTier: tierToGrant,
+        customerId: customerId,
+        subscriptionStatus: "active",
+        updatedAt: new Date(),
+      })
+      .where(eq(profiles.id, userId));
+
+    console.log(
+      `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+        `for one-time payment ${session.id}`,
+    );
+
+    // Save purchase record to dedicated table
+    const amount = session.amount_total || 0;
+    await savePurchase({
+      userId,
+      provider: "stripe",
+      providerPaymentId: session.id,
+      providerCustomerId: customerId,
+      tierGranted: tierToGrant,
+      amount,
+      currency: session.currency || "usd",
+      productName: firstItem?.description || "One-time purchase",
+      referralId,
+    });
+
+    // Convert affiliate referral if present
+    if (referralId && amount > 0) {
+      await convertAffiliateReferral(referralId, amount);
+    }
+
+    // Create invoice record
+    if (amount > 0) {
+      try {
+        const { createInvoice } = await import("@/lib/invoices");
+        await createInvoice({
+          userId,
+          amount,
+          currency: session.currency || "usd",
+          description: firstItem?.description || "One-time purchase",
+          billingEmail: session.customer_email || undefined,
+          providerCustomerId: customerId,
+        });
+      } catch (invoiceError) {
+        console.error(
+          "[StripeProvider] Failed to create invoice for one-time payment:",
+          invoiceError,
+        );
+      }
+    }
+  }
+
+  /**
+   * Handles customer.subscription.created/updated events.
+   */
+  private async handleSubscriptionUpdated(
+    subscription: Stripe.Subscription,
+  ): Promise<WebhookResult> {
+    const customerId =
+      typeof subscription.customer === "string"
+        ? subscription.customer
+        : subscription.customer.id;
+
+    // Get user ID from customer
+    const userId = await getUserIdByCustomerId(customerId);
+
+    if (!userId) {
+      // User not found in our DB - may be a new customer
+      console.warn(
+        `[StripeProvider] No user found for customer: ${customerId}`,
+      );
+      return { success: true, eventType: "subscription.updated", customerId };
+    }
+
+    // Sync to database
+    await syncSubscriptionToDb({
+      userId,
+      provider: "stripe",
+      subscriptionId: subscription.id,
+      customerId,
+      status: this.mapStripeStatus(subscription.status),
+      priceId: subscription.items.data[0]?.price.id ?? "",
+      currentPeriodStart: subscription.items.data[0]?.current_period_start
+        ? new Date(subscription.items.data[0].current_period_start * 1000)
+        : undefined,
+      currentPeriodEnd: subscription.items.data[0]?.current_period_end
+        ? new Date(subscription.items.data[0].current_period_end * 1000)
+        : undefined,
+      cancelAtPeriodEnd: subscription.cancel_at_period_end,
+      trialEnd: subscription.trial_end
+        ? new Date(subscription.trial_end * 1000)
+        : undefined,
+    });
+
+    return {
+      success: true,
+      eventType: "subscription.updated",
+      customerId,
+      userId,
+    };
+  }
+
+  /**
+   * Handles customer.subscription.deleted event.
+   */
+  private async handleSubscriptionDeleted(
+    subscription: Stripe.Subscription,
+  ): Promise<WebhookResult> {
+    const customerId =
+      typeof subscription.customer === "string"
+        ? subscription.customer
+        : subscription.customer.id;
+
+    const userId = await getUserIdByCustomerId(customerId);
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "stripe",
+        subscriptionId: subscription.id,
+        customerId,
+        status: "canceled",
+        priceId: subscription.items.data[0]?.price.id ?? "",
+        currentPeriodEnd: subscription.items.data[0]?.current_period_end
+          ? new Date(subscription.items.data[0].current_period_end * 1000)
+          : undefined,
+      });
+    }
+
+    return {
+      success: true,
+      eventType: "subscription.deleted",
+      customerId,
+      userId: userId ?? undefined,
+    };
+  }
+
+  /**
+   * Handles invoice.paid event.
+   * Creates an invoice record in the database.
+   */
+  private async handleInvoicePaid(
+    invoice: Stripe.Invoice,
+  ): Promise<WebhookResult> {
+    const customerId =
+      typeof invoice.customer === "string"
+        ? invoice.customer
+        : invoice.customer?.id;
+
+    // Get user ID from customer
+    const userId = customerId ? await getUserIdByCustomerId(customerId) : null;
+
+    // Create invoice record if we have a user
+    if (userId && invoice.amount_paid > 0) {
+      try {
+        // Dynamic import to avoid circular dependencies
+        const { createInvoice } = await import("@/lib/invoices");
+
+        await createInvoice({
+          userId,
+          amount: invoice.amount_paid,
+          currency: invoice.currency,
+          description:
+            invoice.lines.data[0]?.description || "Subscription payment",
+          billingName: invoice.customer_name || undefined,
+          billingEmail: invoice.customer_email || undefined,
+          providerInvoiceId: invoice.id,
+          providerCustomerId: customerId,
+        });
+      } catch (error) {
+        console.error(
+          "[StripeProvider] Failed to create invoice record:",
+          error,
+        );
+        // Don't fail the webhook - invoice creation is non-critical
+      }
+    }
+
+    return {
+      success: true,
+      eventType: "invoice.paid",
+      customerId: customerId ?? undefined,
+      userId: userId ?? undefined,
+    };
+  }
+
+  /**
+   * Handles invoice.payment_failed event.
+   */
+  private async handleInvoiceFailed(
+    invoice: Stripe.Invoice,
+  ): Promise<WebhookResult> {
+    const customerId =
+      typeof invoice.customer === "string"
+        ? invoice.customer
+        : invoice.customer?.id;
+
+    // In Stripe SDK v20, subscription is under parent.subscription_details
+    const subscriptionDetails = invoice.parent?.subscription_details;
+    const subscriptionId =
+      typeof subscriptionDetails?.subscription === "string"
+        ? subscriptionDetails.subscription
+        : subscriptionDetails?.subscription?.id;
+
+    // Update subscription status to past_due if we have the subscription
+    if (subscriptionId && customerId) {
+      const userId = await getUserIdByCustomerId(customerId);
+      if (userId) {
+        // Get price ID from pricing.price_details structure (Stripe SDK v20)
+        const lineItem = invoice.lines.data[0];
+        const priceDetails = lineItem?.pricing?.price_details;
+        const priceId =
+          typeof priceDetails?.price === "string"
+            ? priceDetails.price
+            : (priceDetails?.price?.id ?? "");
+
+        await syncSubscriptionToDb({
+          userId,
+          provider: "stripe",
+          subscriptionId,
+          customerId,
+          status: "past_due",
+          priceId,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      eventType: "invoice.failed",
+      customerId: customerId ?? undefined,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // SUBSCRIPTION MANAGEMENT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Retrieves a subscription by ID.
+   *
+   * @param subscriptionId - Stripe subscription ID
+   * @returns Subscription data or null
+   */
+  async getSubscription(subscriptionId: string): Promise<Subscription | null> {
+    try {
+      const stripe = getStripeClient();
+      const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+
+      const customerId =
+        typeof subscription.customer === "string"
+          ? subscription.customer
+          : subscription.customer.id;
+
+      const userId = await getUserIdByCustomerId(customerId);
+
+      return {
+        id: subscription.id,
+        customerId,
+        userId: userId ?? "",
+        status: this.mapStripeStatus(subscription.status),
+        priceId: subscription.items.data[0]?.price.id ?? "",
+        currentPeriodStart: subscription.items.data[0]?.current_period_start
+          ? new Date(subscription.items.data[0].current_period_start * 1000)
+          : undefined,
+        currentPeriodEnd: subscription.items.data[0]?.current_period_end
+          ? new Date(subscription.items.data[0].current_period_end * 1000)
+          : undefined,
+        cancelAtPeriodEnd: subscription.cancel_at_period_end,
+        trialEnd: subscription.trial_end
+          ? new Date(subscription.trial_end * 1000)
+          : undefined,
+      };
+    } catch (error) {
+      console.error("[StripeProvider] getSubscription error:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Cancels a subscription.
+   *
+   * @param subscriptionId - Stripe subscription ID
+   * @param immediate - If true, cancels immediately; otherwise at period end
+   */
+  async cancelSubscription(
+    subscriptionId: string,
+    immediate = false,
+  ): Promise<void> {
+    try {
+      const stripe = getStripeClient();
+
+      if (immediate) {
+        await stripe.subscriptions.cancel(subscriptionId);
+      } else {
+        await stripe.subscriptions.update(subscriptionId, {
+          cancel_at_period_end: true,
+        });
+      }
+    } catch (error) {
+      console.error("[StripeProvider] cancelSubscription error:", error);
+      throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // CUSTOMER MANAGEMENT
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Gets or creates a Stripe customer for a user.
+   *
+   * @param userId - Internal user ID
+   * @param email - User's email address
+   * @returns Stripe customer ID
+   */
+  async getOrCreateCustomer(userId: string, email: string): Promise<string> {
+    // Check if we already have a customer ID
+    const existingCustomerId = await getCustomerIdByUserId(userId);
+    if (existingCustomerId) {
+      return existingCustomerId;
+    }
+
+    // Create new customer in Stripe
+    const stripe = getStripeClient();
+    const customer = await stripe.customers.create({
+      email,
+      metadata: {
+        userId,
+      },
+    });
+
+    // Save to database
+    await saveCustomerId(userId, customer.id);
+
+    return customer.id;
+  }
+
+  // ---------------------------------------------------------------------------
+  // HELPER METHODS
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Maps Stripe subscription status to our status enum.
+   */
+  private mapStripeStatus(
+    status: Stripe.Subscription.Status,
+  ): SubscriptionStatus {
+    const statusMap: Record<Stripe.Subscription.Status, SubscriptionStatus> = {
+      active: "active",
+      past_due: "past_due",
+      unpaid: "unpaid",
+      canceled: "canceled",
+      incomplete: "incomplete",
+      incomplete_expired: "incomplete",
+      trialing: "trialing",
+      paused: "paused",
+    };
+    return statusMap[status] ?? "incomplete";
+  }
+
+  /**
+   * Maps Stripe event types to our webhook event types.
+   */
+  private mapStripeEventType(type: string): WebhookEventType | undefined {
+    const eventMap: Record<string, WebhookEventType> = {
+      "checkout.session.completed": "checkout.completed",
+      "customer.subscription.created": "subscription.created",
+      "customer.subscription.updated": "subscription.updated",
+      "customer.subscription.deleted": "subscription.deleted",
+      "invoice.paid": "invoice.paid",
+      "invoice.payment_failed": "invoice.failed",
+      "customer.updated": "customer.updated",
+    };
+    return eventMap[type];
+  }
+
+  // ---------------------------------------------------------------------------
+  // SEAT-BASED BILLING
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Updates the seat count for a Stripe subscription.
+   * Uses Stripe's native quantity updates with proration.
+   *
+   * @param params - Seat update configuration
+   */
+  async updateSeatCount(params: SeatUpdate): Promise<void> {
+    try {
+      const stripe = getStripeClient();
+      const subscription = await stripe.subscriptions.retrieve(
+        params.subscriptionId,
+      );
+      const subscriptionItemId = subscription.items.data[0]?.id;
+
+      if (!subscriptionItemId) {
+        throw new Error("No subscription item found to update quantity");
+      }
+
+      await stripe.subscriptions.update(params.subscriptionId, {
+        items: [
+          {
+            id: subscriptionItemId,
+            quantity: params.newQuantity,
+          },
+        ],
+        proration_behavior:
+          params.prorate !== false ? "always_invoice" : "none",
+      });
+
+      console.log(
+        `[StripeProvider] Updated seat count to ${params.newQuantity} ` +
+          `for subscription ${params.subscriptionId}`,
+      );
+    } catch (error) {
+      console.error("[StripeProvider] updateSeatCount error:", error);
+      throw error;
+    }
+  }
+}

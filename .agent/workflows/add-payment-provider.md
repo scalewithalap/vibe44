@@ -1,0 +1,140 @@
+---
+description: How to add a new payment provider to the Universal Adapter
+---
+
+# Add Payment Provider Workflow
+
+## Overview
+
+The payment system uses the **Strategy Pattern**. All providers (Stripe, Polar, Lemon Squeezy, Dodo, Creem) implement the `PaymentProvider` interface defined in `lib/payments/types.ts`.
+
+## 1. Create Provider File
+
+Location: `lib/payments/providers/[provider-name].ts`
+
+## 2. Implement the Interface
+
+```typescript
+import type { PaymentProvider, CheckoutParams, CheckoutResult } from "../types";
+
+export class NewProvider implements PaymentProvider {
+  readonly name = "new-provider";
+
+  async createCheckoutSession(params: CheckoutParams): Promise<CheckoutResult> {
+    // Implementation
+  }
+
+  async createBillingPortalSession(customerId: string, returnUrl: string) {
+    // Implementation
+  }
+
+  async handleWebhook(payload: string | Buffer, signature: string) {
+    // Implementation with signature verification
+  }
+
+  async getSubscription(subscriptionId: string) {
+    // Implementation
+  }
+
+  async cancelSubscription(subscriptionId: string, immediate?: boolean) {
+    // Implementation
+  }
+
+  async getOrCreateCustomer(userId: string, email: string) {
+    // Implementation
+  }
+}
+```
+
+## 3. Register in Factory
+
+Edit `lib/payments/index.ts`:
+
+```typescript
+case "new-provider":
+  const { NewProvider } = await import("./providers/new-provider");
+  return new NewProvider();
+```
+
+## 4. Add Environment Variables
+
+Add to `.env.example`:
+
+```
+NEW_PROVIDER_API_KEY=
+NEW_PROVIDER_WEBHOOK_SECRET=
+```
+
+## 5. Create Webhook Route
+
+Location: `app/api/webhooks/[provider-name]/route.ts`
+
+Template:
+
+```typescript
+import { getPaymentProvider } from "@/lib/payments";
+
+export async function POST(request: Request) {
+  const provider = await getPaymentProvider();
+  const payload = await request.text();
+  const signature = request.headers.get("x-signature-header") || "";
+
+  const result = await provider.handleWebhook(payload, signature);
+
+  if (!result.success) {
+    return new Response("Webhook error", { status: 400 });
+  }
+
+  return new Response("OK", { status: 200 });
+}
+```
+
+## 6. Add Price ID Environment Variables
+
+Add product/price IDs to `.env.example`:
+
+```
+NEW_PROVIDER_STARTER_MONTHLY_PRICE_ID=
+NEW_PROVIDER_STARTER_YEARLY_PRICE_ID=
+NEW_PROVIDER_PRO_MONTHLY_PRICE_ID=
+NEW_PROVIDER_PRO_YEARLY_PRICE_ID=
+```
+
+## 7. Update Documentation
+
+- Add provider to `docs/BACKEND_SETUP.md`
+- Add webhook URL to deployment guides
+
+## 8. Add Analytics Tracking
+
+Track payment events using the pre-built analytics functions:
+
+```typescript
+import { trackCheckout, trackPurchase } from "@/lib/analytics";
+
+// When user initiates checkout
+trackCheckout({ product_id: "prod_123", price: "29", plan: "pro" });
+
+// After successful webhook confirms purchase
+trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
+```
+
+## 9. Testing
+
+1. Set `PAYMENT_PROVIDER=new-provider` in `.env.local`
+2. Test checkout flow
+3. Test webhook handling with provider's test mode
+4. Verify analytics events fire correctly
+
+## Checklist
+
+- [ ] Provider class implements `PaymentProvider` interface
+- [ ] Registered in factory (`lib/payments/index.ts`)
+- [ ] Environment variables added to `.env.example`
+- [ ] Webhook route created with signature verification
+- [ ] Price ID env vars configured
+- [ ] Analytics tracking for checkout/purchase events
+- [ ] Documentation updated in `docs/BACKEND_SETUP.md`
+- [ ] Webhook URL documented in deployment guides
+
+> 📖 **Reference Docs:** [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md) · [BACKEND_SETUP.md](../../docs/BACKEND_SETUP.md)

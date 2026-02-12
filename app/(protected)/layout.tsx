@@ -1,0 +1,116 @@
+// =============================================================================
+// IMPORTS
+// =============================================================================
+import { AppSidebar } from "@/components/dashboard/layout/app-sidebar";
+import { DashboardBackground } from "@/components/dashboard/layout/dashboard-background";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { AdminSupportNotifications } from "@/components/super-admin/support-notification-toast";
+import { createClient } from "@/lib/auth/server";
+import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+
+// =============================================================================
+// LAYOUT COMPONENT
+// =============================================================================
+
+/**
+ * Dashboard Layout
+ *
+ * The main wrapper for all authenticated pages.
+ *
+ * Features:
+ * - **Sidebar**: Persistent navigation via `AppSidebar`.
+ * - **Auth Check**: Server-side validation of session.
+ * - **Onboarding**: Redirects incomplete profiles to `/onboarding`.
+ * - **Theme**: Uses `DashboardBackground` for global visual consistency.
+ *
+ * @note This layout corresponds to the logical `app/(dashboard)` group.
+ */
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Fetch profile to check onboarding status and admin role
+  const [profile] = await db
+    .select()
+    .from(profiles)
+    .where(eq(profiles.id, user.id));
+
+  // Get current path to avoid redirect loop
+  const headersList = await headers();
+  const pathname = headersList.get("x-pathname") || "";
+
+  // Redirect to onboarding if not completed (unless already on onboarding page)
+  if (
+    profile &&
+    !profile.onboardingCompleted &&
+    !pathname.includes("/onboarding")
+  ) {
+    redirect("/onboarding");
+  }
+
+  // Transform user data for sidebar
+  const userData = {
+    name: profile?.fullName || user.email?.split("@")[0] || "User",
+    email: user.email || "",
+    avatar: profile?.avatarUrl || user.user_metadata.avatar_url || "",
+  };
+
+  // Check if user is super-admin based on role
+  const isAdminUser = profile?.role === "super-admin";
+
+  // Check for active impersonation session
+  let impersonationBanner = null;
+  if (isAdminUser) {
+    const { getImpersonationContext } =
+      await import("@/lib/admin/impersonation");
+    const context = await getImpersonationContext();
+
+    if (context.targetEmail && context.startedAt) {
+      const elapsed = Date.now() - new Date(context.startedAt).getTime();
+      const remaining = Math.max(0, 3600000 - elapsed);
+
+      const { ImpersonationBanner } =
+        await import("@/components/super-admin/impersonation-banner");
+      impersonationBanner = (
+        <ImpersonationBanner
+          targetEmail={context.targetEmail}
+          remainingMs={remaining}
+        />
+      );
+    }
+  }
+
+  // Hide sidebar on onboarding pages
+  if (pathname.includes("/onboarding")) {
+    return <main className="min-h-screen w-full">{children}</main>;
+  }
+
+  return (
+    <SidebarProvider>
+      {impersonationBanner}
+      <AppSidebar userProp={userData} isAdmin={isAdminUser} />
+      <SidebarInset className="bg-transparent">
+        <DashboardBackground />
+        <div className="flex h-screen w-full flex-col">
+          <main className="flex flex-1 flex-col gap-4 px-2">{children}</main>
+        </div>
+      </SidebarInset>
+      {/* Real-time admin notifications for support messages */}
+      {isAdminUser && <AdminSupportNotifications />}
+    </SidebarProvider>
+  );
+}

@@ -1,0 +1,165 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { UserPlus, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+
+interface InviteMemberDialogProps {
+  /** Controlled open state (optional for uncontrolled mode) */
+  open?: boolean;
+  /** Callback when open state changes */
+  onOpenChange?: (open: boolean) => void;
+  /** Callback when invitation is sent */
+  onInvite?: (email: string, role: string) => Promise<void>;
+  /** Show trigger button (default: true for uncontrolled mode) */
+  showTrigger?: boolean;
+}
+
+/**
+ * @component InviteMemberDialog
+ * @description Modal for capturing new member emails and roles.
+ *
+ * Features:
+ * - **Dual Mode**: Works as a controlled or uncontrolled component.
+ * - **Validation**: Basic email validation before submission.
+ * - **Styling**: Uses "Dark Glass" (`bg-black/80`) for the modal content.
+ *
+ * @prop {boolean} [open] - Controlled open state
+ * @prop {function} [onOpenChange] - Callback when open state changes
+ * @prop {function} [onInvite] - Callback when invitation is sent
+ * @prop {boolean} [showTrigger] - Show trigger button (default: true)
+ */
+export function InviteMemberDialog({
+  open,
+  onOpenChange,
+  onInvite,
+  showTrigger = true,
+}: InviteMemberDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("member");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Support both controlled and uncontrolled modes
+  const isOpen = open !== undefined ? open : internalOpen;
+  const setIsOpen = onOpenChange || setInternalOpen;
+
+  const handleSubmit = async () => {
+    if (!email || !email.includes("@")) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    if (!onInvite) {
+      toast.error("Invite handler not configured");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await onInvite(email, role);
+      setEmail("");
+      setRole("member");
+      setIsOpen(false);
+    } catch {
+      toast.error("Failed to send invitation");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const dialogContent = (
+    <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+      <DialogHeader>
+        <DialogTitle>Invite Member</DialogTitle>
+        <DialogDescription>
+          Send an invitation link to a new team member.
+        </DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-4 py-4">
+        <div className="grid gap-2">
+          <Label htmlFor="email">Email address</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="colleague@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="bg-white/5 border-white/10"
+            disabled={isLoading}
+          />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="role">Role</Label>
+          <Select value={role} onValueChange={setRole} disabled={isLoading}>
+            <SelectTrigger className="bg-white/5 border-white/10">
+              <SelectValue placeholder="Select a role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="member">Member</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-[0.8rem] text-muted-foreground">
+            Admins can manage billing and team members.
+          </p>
+        </div>
+      </div>
+      <DialogFooter>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setIsOpen(false)}
+          disabled={isLoading}
+        >
+          Cancel
+        </Button>
+        <Button onClick={handleSubmit} disabled={isLoading}>
+          {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          Send Invitation
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+
+  // Controlled mode (no trigger button)
+  if (open !== undefined || !showTrigger) {
+    return (
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        {dialogContent}
+      </Dialog>
+    );
+  }
+
+  // Uncontrolled mode with trigger button
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
+          <UserPlus className="h-4 w-4" />
+          Invite Member
+        </Button>
+      </DialogTrigger>
+      {dialogContent}
+    </Dialog>
+  );
+}

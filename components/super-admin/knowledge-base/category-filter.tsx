@@ -1,0 +1,96 @@
+"use client";
+
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import {
+  Layers,
+  HelpCircle,
+  Box,
+  CreditCard,
+  Code,
+  FolderOpen,
+  LucideIcon,
+} from "lucide-react";
+
+export type KnowledgeCategory =
+  | "general"
+  | "faq"
+  | "product"
+  | "billing"
+  | "technical";
+
+interface CategoryFilterProps {
+  selectedCategory: string | null;
+  onSelectCategory: (category: string | null) => void;
+  counts: Record<string, number>;
+}
+
+const CATEGORIES: { id: KnowledgeCategory; label: string; icon: LucideIcon }[] =
+  [
+    { id: "general", label: "General", icon: Layers },
+    { id: "faq", label: "FAQ", icon: HelpCircle },
+    { id: "product", label: "Product", icon: Box },
+    { id: "billing", label: "Billing", icon: CreditCard },
+    { id: "technical", label: "Technical", icon: Code },
+  ];
+
+export function CategoryFilter({
+  selectedCategory,
+  onSelectCategory,
+  counts,
+}: CategoryFilterProps) {
+  const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  return (
+    <div className="flex flex-col gap-2 w-full md:w-64 shrink-0">
+      <h3 className="text-sm font-heading font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2">
+        Categories
+      </h3>
+
+      <div className="flex flex-col gap-1">
+        {/* All Documents Option */}
+        <button
+          onClick={() => onSelectCategory(null)}
+          className={cn(
+            "flex items-center justify-between w-full p-2 rounded-lg text-sm transition-all duration-200",
+            selectedCategory === null
+              ? "bg-primary/10 text-primary font-medium"
+              : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <FolderOpen className="w-4 h-4" />
+            <span>All Documents</span>
+          </div>
+          <Badge variant="secondary" className="bg-white/10 text-xs">
+            {totalCount}
+          </Badge>
+        </button>
+
+        {/* Category Options */}
+        {CATEGORIES.map((category) => (
+          <button
+            key={category.id}
+            onClick={() => onSelectCategory(category.id)}
+            className={cn(
+              "flex items-center justify-between w-full p-2 rounded-lg text-sm transition-all duration-200",
+              selectedCategory === category.id
+                ? "bg-primary/10 text-primary font-medium"
+                : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+            )}
+          >
+            <div className="flex items-center gap-2">
+              <category.icon className="w-4 h-4" />
+              <span>{category.label}</span>
+            </div>
+            {counts[category.id] > 0 && (
+              <Badge variant="secondary" className="bg-white/10 text-xs">
+                {counts[category.id]}
+              </Badge>
+            )}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

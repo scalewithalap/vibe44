@@ -1,0 +1,78 @@
+/**
+ * =============================================================================
+ * PRICING PAGE
+ * =============================================================================
+ *
+ * Public pricing page displaying subscription tiers from central config.
+ *
+ * ARCHITECTURE:
+ * - **Data Source**: Uses `PRICING_TIERS` from `lib/config.ts` as single source of truth.
+ * - **Checkout Flow**: Paid tiers trigger `createCheckout` server action.
+ * - **Design**: "Glass 2.0" surfaces per SKILL.md with colored ambient shadows.
+ *
+ * @see lib/config.ts - Pricing tier definitions
+ * @see app/actions/billing.ts - Checkout server action
+ */
+
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { getAvailableTiers, config } from "@/lib/config";
+import { PricingSection } from "@/components/marketing/pricing-section";
+import { FAQ } from "@/components/marketing/faq";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+  return {
+    title: `${t("pricingTitle")} | ${config.app.shortName}`,
+    description:
+      "Simple, transparent pricing. Start free and scale as you grow.",
+  };
+}
+
+export default async function PricingPage() {
+  // Get tiers from central config
+  const tiers = getAvailableTiers();
+  const t = await getTranslations("Pricing");
+  const tFaq = await getTranslations("FAQ");
+
+  const faqs = [
+    {
+      question: tFaq("items.0.question"),
+      answer: tFaq("items.0.answer"),
+    },
+    {
+      question: tFaq("items.1.question"),
+      answer: tFaq("items.1.answer", { days: config.trial.durationDays }),
+    },
+    {
+      question: tFaq("items.2.question"),
+      answer: tFaq("items.2.answer"),
+    },
+    {
+      question: tFaq("items.3.question"),
+      answer: tFaq("items.3.answer"),
+    },
+    {
+      question: tFaq("items.4.question"),
+      answer: config.features.lifetimePurchases
+        ? tFaq("items.4.answer")
+        : tFaq("items.4_monthly.answer"),
+    },
+  ];
+
+  return (
+    <>
+      <PricingSection
+        title={t("title")}
+        description={t("description")}
+        tiers={tiers}
+      />
+
+      <FAQ
+        title={tFaq("title")}
+        description={tFaq("description")}
+        items={faqs}
+      />
+    </>
+  );
+}

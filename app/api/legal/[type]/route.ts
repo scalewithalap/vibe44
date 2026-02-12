@@ -1,0 +1,68 @@
+/**
+ * =============================================================================
+ * PUBLIC LEGAL DOCUMENTS API
+ * =============================================================================
+ *
+ * GET /api/legal/[type] - Get published legal document by type
+ *
+ * Types: privacy_policy, terms_of_service, cookie_policy, refund_policy
+ * =============================================================================
+ */
+
+import { NextResponse } from "next/server";
+import { getPublishedLegalDocument } from "@/lib/legal-generator";
+import type { LegalDocType } from "@/lib/db/schema";
+
+const VALID_TYPES: LegalDocType[] = [
+  "privacy_policy",
+  "terms_of_service",
+  "cookie_policy",
+  "refund_policy",
+];
+
+// GET /api/legal/[type]?locale=en - Get published legal document
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ type: string }> },
+) {
+  try {
+    const { type } = await params;
+    const { searchParams } = new URL(request.url);
+    const locale = searchParams.get("locale") || "en";
+
+    if (!VALID_TYPES.includes(type as LegalDocType)) {
+      return NextResponse.json(
+        { error: "Invalid document type" },
+        { status: 400 },
+      );
+    }
+
+    const document = await getPublishedLegalDocument(
+      type as LegalDocType,
+      locale,
+    );
+
+    if (!document) {
+      return NextResponse.json(
+        { error: "Document not found" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({
+      id: document.id,
+      type: document.type,
+      title: document.title,
+      content: document.content,
+      version: document.version,
+      locale: document.locale,
+      publishedAt: document.publishedAt,
+    });
+  } catch (error) {
+    console.error("Legal document GET error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch document" },
+      { status: 500 },
+    );
+  }
+}

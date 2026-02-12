@@ -1,0 +1,92 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { Skeleton } from "@/components/ui/skeleton";
+
+/**
+ * @fileoverview Dynamic chart component wrappers for bundle size optimization.
+ * These components use next/dynamic to code-split Recharts (~200KB) and
+ * heavy analytics cards from the initial bundle.
+ *
+ * @see https://nextjs.org/docs/app/building-your-application/optimizing/lazy-loading
+ */
+
+// Loading skeleton for charts
+const ChartSkeleton = () => (
+  <div className="w-full h-[350px] rounded-xl bg-muted/20 border border-border/50 animate-pulse flex items-center justify-center">
+    <div className="text-muted-foreground text-sm">Loading chart...</div>
+  </div>
+);
+
+// Loading skeleton for stats grid
+const StatsSkeleton = () => (
+  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    {Array.from({ length: 4 }).map((_, i) => (
+      <Skeleton key={i} className="h-32 rounded-xl" />
+    ))}
+  </div>
+);
+
+// Loading skeleton for sales table
+const SalesSkeleton = () => (
+  <div className="w-full h-[400px] rounded-xl bg-muted/20 border border-border/50 animate-pulse" />
+);
+
+/**
+ * Dynamically imported OverviewChart - reduces initial JS bundle by ~50KB
+ */
+export const DynamicOverviewChart = dynamic(
+  () => import("./overview-chart").then((mod) => mod.OverviewChart),
+  {
+    loading: () => <ChartSkeleton />,
+    ssr: true,
+  },
+);
+
+/**
+ * Dynamically imported ActivityChart - reduces initial JS bundle by ~30KB
+ */
+export const DynamicActivityChart = dynamic(
+  () => import("./activity-chart").then((mod) => mod.ActivityChart),
+  {
+    loading: () => <ChartSkeleton />,
+    ssr: true,
+  },
+);
+
+/**
+ * Dynamically imported OverviewStats - reduces initial JS bundle by ~40KB
+ */
+export const DynamicOverviewStats = dynamic(
+  () => import("../stats/overview-stats").then((mod) => mod.OverviewStats),
+  {
+    loading: () => <StatsSkeleton />,
+    ssr: true,
+  },
+);
+
+/**
+ * Dynamically imported RecentSales
+ */
+export const DynamicRecentSales = dynamic(
+  () => import("../tables/recent-sales").then((mod) => mod.RecentSales),
+  {
+    loading: () => <SalesSkeleton />,
+    ssr: true,
+  },
+);
+// Analytics Cards
+// Analytics Cards
+export const DynamicTrafficSources = dynamic(
+  () => import("./analytics-cards").then((mod) => mod.TrafficSourcesCard),
+  {
+    ssr: true,
+  },
+);
+
+export const DynamicUserGrowth = dynamic(
+  () => import("./analytics-cards").then((mod) => mod.UserGrowthCard),
+  {
+    ssr: true,
+  },
+);

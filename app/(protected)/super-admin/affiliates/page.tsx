@@ -1,0 +1,34 @@
+import {
+  getAffiliateApplications,
+  getAffiliatePendingPayouts,
+} from "@/app/actions/admin";
+import { AdminAffiliateClient } from "./affiliates-client";
+
+// Force dynamic rendering as this route uses cookies for auth
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Affiliate Management - Admin Panel",
+  description: "Manage affiliate applications and payouts",
+};
+
+export default async function AdminAffiliatePage() {
+  const [appsResult, payoutsResult] = await Promise.all([
+    getAffiliateApplications(),
+    getAffiliatePendingPayouts(),
+  ]);
+
+  const applications =
+    appsResult.success && appsResult.data ? appsResult.data : [];
+  const payouts =
+    payoutsResult.success && payoutsResult.data ? payoutsResult.data : [];
+
+  return (
+    <div className="p-6">
+      <AdminAffiliateClient
+        initialApplications={applications}
+        initialPayouts={payouts}
+      />
+    </div>
+  );
+}

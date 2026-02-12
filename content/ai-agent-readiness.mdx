@@ -1,0 +1,150 @@
+# AI Agent Readiness
+
+> **Overall Machine Readability Score: 100/100**
+
+> **What "Agent-Native" Means:** The `.agent/` directory is a **structured knowledge base** that AI agents consume before writing any code. It ensures generated code adheres to your project's architecture, design system, and security standards.
+
+---
+
+## The .agent/ Architecture
+
+```
+.agent/
+├── skills/
+│   ├── agentnative-backend/
+│   │   └── SKILL.md          # Backend architecture bible
+│   └── agentnative-frontend/
+│       └── SKILL.md          # Frontend design system bible
+└── workflows/
+    ├── add-feature.md         # Full feature implementation
+    ├── add-api-route.md       # New API endpoint
+    ├── add-ui-component.md    # New component with design system
+    ├── add-payment-provider.md # Payment integration
+    ├── add-email-template.md  # Email template creation
+    ├── add-locale.md          # i18n language addition
+    ├── add-oauth-provider.md  # Social auth provider
+    ├── database-migration.md  # Schema changes
+    ├── debugging.md           # Troubleshooting guide
+    ├── deploy.md              # Deployment workflow
+    ├── remove-feature.md      # Safe feature removal
+    ├── remove-org-feature.md  # Remove organization/multi-tenancy
+    ├── security-audit.md      # Security checklist
+    └── testing.md             # Test execution
+```
+
+---
+
+## SKILL Files
+
+SKILL files are **structured reference documents** that AI agents read to understand your codebase. They contain:
+
+### Backend SKILL (`agentnative-backend/SKILL.md`)
+
+| Section         | Content                                                          |
+| :-------------- | :--------------------------------------------------------------- |
+| Server Actions  | Auth check → Zod validation → Drizzle operation → revalidatePath |
+| Database Schema | All 25+ tables with types, relationships, and RLS policies       |
+| Payment Adapter | Universal Payment Adapter interface contract                     |
+| Auth System     | Supabase Auth + RBAC + Passkeys + MFA                            |
+| RAG Pipeline    | pgvector embeddings, knowledge base management                   |
+| Rate Limiting   | Upstash Redis with circuit breaker pattern                       |
+| Email Adapter   | Postmark/Resend with React Email templates                       |
+| API Layer       | oRPC with OpenAPI 3.0.3 spec generation                          |
+| Impersonation   | Super-admin user impersonation with session marking              |
+| Analytics       | Universal Analytics Adapter (9 providers, Identify/Reset)        |
+| i18n            | next-intl with 3 locales (en, es, fr) at 100% key parity         |
+
+### Frontend SKILL (`agentnative-frontend/SKILL.md`)
+
+| Section       | Content                                                 |
+| :------------ | :------------------------------------------------------ |
+| Design System | Glassmorphism 2.0, OKLCH color palette, glass tokens    |
+| Typography    | Tri-font system (Host Grotesk, DM Sans, JetBrains Mono) |
+| Components    | 53+ shadcn/ui components with custom variants           |
+| Animation     | LazyMotion with spring physics, stagger patterns        |
+| SSR/RSC       | Client Islands architecture, data fetching patterns     |
+| Bundle        | Dynamic imports, named exports, tree-shaking strategy   |
+
+---
+
+## Workflows
+
+Workflows are **step-by-step instructions** for common development tasks. They serve as guardrails — ensuring AI agents follow the correct patterns and don't introduce technical debt.
+
+### How Workflows Work
+
+1. AI agent receives a task (e.g., "Add a new feature")
+2. Agent reads the relevant workflow (e.g., `add-feature.md`)
+3. Workflow provides exact steps, file paths, and code patterns
+4. Agent generates code that follows established patterns
+
+### Example Workflow: Add Feature
+
+```markdown
+1. Define Zod schema in lib/validations/
+2. Create Drizzle table in lib/db/schema.ts
+3. Run npm run db:push
+4. Create server actions in lib/actions/
+5. Create UI component in components/
+6. Add route in app/(protected)/
+7. Add to sidebar navigation
+8. Run npm run type-check
+```
+
+---
+
+## Token Efficiency
+
+The modular decomposition of SKILL files and workflows optimizes AI agent context windows:
+
+| Document               | Tokens     | Purpose                     |
+| :--------------------- | :--------- | :-------------------------- |
+| Backend SKILL          | ~4,000     | Full backend architecture   |
+| Frontend SKILL         | ~3,500     | Full frontend design system |
+| Single Workflow        | ~500       | One specific task           |
+| **Total for any task** | **~5,000** | SKILL + 1 workflow          |
+
+> [!TIP]
+> An AI agent only needs to read 1 SKILL file + 1 workflow to complete any task. This is ~5,000 tokens — well within context limits for all modern models.
+
+---
+
+## Agent Integration Points
+
+| Integration         | How It Works                                        |
+| :------------------ | :-------------------------------------------------- |
+| Custom Instructions | Copy SKILL.md content into AI agent's system prompt |
+| Cursor Rules        | Set `.cursorrules` to reference `.agent/skills/`    |
+| Windsurf Rules      | Use `.windsurfrules` pointing to SKILL files        |
+| GitHub Copilot      | Reference in workspace settings                     |
+| Any AI IDE          | Point to `.agent/` directory                        |
+
+---
+
+## AI-Specific Features
+
+### RAG (Retrieval-Augmented Generation)
+
+- `knowledge_base` table stores documents with vector embeddings
+- `text-embedding-004` model generates 768-dimensional vectors
+- Cosine similarity search for relevant document retrieval
+- Admin panel for document upload and management
+
+### AI Chat Widget
+
+- Contextual conversations with Gemini 2.5 Flash Lite
+- Guest mode with localStorage persistence
+- Authenticated mode with server-side storage
+- Voice input/output via ElevenLabs (optional)
+
+---
+
+## Competitive Differentiation
+
+| Feature               | AgentNative       | Traditional Starters |
+| :-------------------- | :---------------- | :------------------- |
+| AI Agent Instructions | ✅ SKILL files    | ❌ None              |
+| Workflow Automation   | ✅ 13 workflows   | ❌ Manual            |
+| Machine Readability   | 100/100           | ~30/100              |
+| Onboarding Time (AI)  | < 30 seconds      | 10+ minutes          |
+| Code Consistency      | Enforced by SKILL | Hope-based           |

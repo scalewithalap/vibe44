@@ -1,0 +1,401 @@
+"use server";
+
+/**
+ * =============================================================================
+ * SHARED DASHBOARD DATA ACTIONS
+ * =============================================================================
+ *
+ * Reusable SSR-safe data fetching functions for Dashboard and Analytics pages.
+ * All functions return JSON-serializable data only.
+ *
+ * THIS IS THE SINGLE SOURCE OF TRUTH FOR DASHBOARD DATA FETCHING.
+ * Edit these functions to customize data sources for both Dashboard and Analytics.
+ *
+ * SECURITY: All functions derive userId internally from supabase.auth.getUser()
+ * to prevent IDOR attacks. Do NOT accept userId as a parameter.
+ *
+ * @see app/(protected)/dashboard/page.tsx
+ * @see app/(protected)/dashboard/analytics/page.tsx
+ */
+
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db/drizzle";
+import { invoices, activityLogs, profiles } from "@/lib/db/schema";
+import { and, eq, gte, desc, sql, count } from "drizzle-orm";
+import {
+  MOCK_METRICS,
+  MOCK_ACTIVITY,
+  MOCK_REVENUE,
+  MOCK_SALES,
+  USE_MOCK_DATA,
+  type DashboardMetricData as MetricData,
+  type DashboardChartDataPoint as ChartDataPoint,
+  type DashboardRevenueData as RevenueData,
+  type DashboardSaleData as SaleData,
+} from "@/lib/mock-data";
+
+// =============================================================================
+// AUTH HELPER
+// =============================================================================
+
+async function requireAuth(): Promise<string> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    throw new Error("Unauthorized");
+  }
+
+  return user.id;
+}
+
+// =============================================================================
+// DATA FETCHING FUNCTIONS
+// =============================================================================
+
+/**
+ * Fetches the 4 overview metric cards.
+ */
+export async function getOverviewMetrics(): Promise<MetricData[]> {
+  const now = Date.now();
+  const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+  const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);
+
+  try {
+    const userId = await requireAuth();
+
+    const [
+      currentRevenue,
+      previousRevenue,
+      currentActivity,
+      previousActivity,
+      currentInvoices,
+      previousInvoices,
+    ] = await Promise.all([
+      db
+        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, thirtyDaysAgo),
+          ),
+        ),
+      db
+        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, sixtyDaysAgo),
+            sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
+          ),
+        ),
+      db
+        .select({ count: count() })
+        .from(activityLogs)
+        .where(
+          and(
+            eq(activityLogs.userId, userId),
+            gte(activityLogs.createdAt, thirtyDaysAgo),
+          ),
+        ),
+      db
+        .select({ count: count() })
+        .from(activityLogs)
+        .where(
+          and(
+            eq(activityLogs.userId, userId),
+            gte(activityLogs.createdAt, sixtyDaysAgo),
+            sql`${activityLogs.createdAt} < ${thirtyDaysAgo}`,
+          ),
+        ),
+      db
+        .select({ count: count() })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, thirtyDaysAgo),
+          ),
+        ),
+      db
+        .select({ count: count() })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, sixtyDaysAgo),
+            sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
+          ),
+        ),
+    ]);
+
+    const rev = Number(currentRevenue[0]?.total || 0);
+    const prevRev = Number(previousRevenue[0]?.total || 0);
+    const act = currentActivity[0]?.count || 0;
+    const prevAct = previousActivity[0]?.count || 0;
+    const inv = currentInvoices[0]?.count || 0;
+    const prevInv = previousInvoices[0]?.count || 0;
+
+    const calcTrend = (curr: number, prev: number) =>
+      prev > 0 ? ((curr - prev) / prev) * 100 : curr > 0 ? 100 : 0;
+
+    return [
+      {
+        title: "Revenue",
+        value: `$${rev.toLocaleString()}`,
+        change: `${calcTrend(rev, prevRev).toFixed(1)}%`,
+        trend: rev >= prevRev ? "up" : "down",
+        icon: "DollarSign",
+        chartColor: "#4F46E5",
+      },
+      {
+        title: "Activity",
+        value: String(act),
+        change: `${calcTrend(act, prevAct).toFixed(1)}%`,
+        trend: act >= prevAct ? "up" : "down",
+        icon: "Activity",
+        chartColor: "#10B981",
+      },
+      {
+        title: "Transactions",
+        value: String(inv),
+        change: `${calcTrend(inv, prevInv).toFixed(1)}%`,
+        trend: inv >= prevInv ? "up" : "down",
+        icon: "CreditCard",
+        chartColor: "#3B82F6",
+      },
+      {
+        title: "Avg. Order",
+        value: `$${inv > 0 ? (rev / inv).toFixed(0) : "0"}`,
+        change: "+0%",
+        trend: "up",
+        icon: "ShoppingBag",
+        chartColor: "#F59E0B",
+      },
+    ];
+  } catch {
+    if (USE_MOCK_DATA) {
+      return MOCK_METRICS;
+    }
+    return [
+      {
+        title: "Revenue",
+        value: "$0",
+        change: "0%",
+        trend: "up",
+        icon: "DollarSign",
+        chartColor: "#4F46E5",
+      },
+      {
+        title: "Activity",
+        value: "0",
+        change: "0%",
+        trend: "up",
+        icon: "Activity",
+        chartColor: "#10B981",
+      },
+      {
+        title: "Transactions",
+        value: "0",
+        change: "0%",
+        trend: "up",
+        icon: "CreditCard",
+        chartColor: "#3B82F6",
+      },
+      {
+        title: "Avg. Order",
+        value: "$0",
+        change: "0%",
+        trend: "up",
+        icon: "ShoppingBag",
+        chartColor: "#F59E0B",
+      },
+    ];
+  }
+}
+
+/**
+ * Fetches the recent sales/transactions table.
+ */
+export async function getRecentSales(): Promise<SaleData[]> {
+  try {
+    const userId = await requireAuth();
+
+    const profile = await db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.id, userId))
+      .limit(1);
+    const isAdmin = profile[0]?.role === "super-admin";
+
+    const recentInvoices = await db
+      .select({
+        id: invoices.id,
+        amount: invoices.amount,
+        status: invoices.status,
+        description: invoices.description,
+        createdAt: invoices.createdAt,
+        userEmail: profiles.email,
+        userName: profiles.fullName,
+      })
+      .from(invoices)
+      .leftJoin(profiles, eq(invoices.userId, profiles.id))
+      .where(isAdmin ? undefined : eq(invoices.userId, userId))
+      .orderBy(desc(invoices.createdAt))
+      .limit(10);
+
+    const result = recentInvoices.map((inv) => ({
+      name: inv.userName || inv.userEmail?.split("@")[0] || "Unknown",
+      email: inv.userEmail || "",
+      product: inv.description || "Subscription",
+      amount: `${inv.amount && inv.amount > 0 ? "+" : ""}$${Math.abs(inv.amount || 0).toFixed(2)}`,
+      status: (inv.status === "paid"
+        ? "Success"
+        : inv.status === "pending"
+          ? "Processing"
+          : "Failed") as "Success" | "Processing" | "Failed",
+      date: inv.createdAt ? formatRelativeTime(inv.createdAt) : "Unknown",
+    }));
+
+    return result.length > 0 ? result : USE_MOCK_DATA ? MOCK_SALES : [];
+  } catch {
+    return USE_MOCK_DATA ? MOCK_SALES : [];
+  }
+}
+
+/**
+ * Fetches the weekly activity bar chart data.
+ */
+export async function getActivityData(): Promise<ChartDataPoint[]> {
+  try {
+    const userId = await requireAuth();
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+    const dailyActivity = await db
+      .select({
+        dayOfWeek: sql<number>`EXTRACT(DOW FROM ${activityLogs.createdAt})`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(activityLogs)
+      .where(
+        and(
+          eq(activityLogs.userId, userId),
+          gte(activityLogs.createdAt, sevenDaysAgo),
+        ),
+      )
+      .groupBy(sql`EXTRACT(DOW FROM ${activityLogs.createdAt})`);
+
+    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const activityMap = new Map<number, number>();
+    dailyActivity.forEach((d) => activityMap.set(d.dayOfWeek, d.count));
+
+    const result = dayNames.map((name, index) => ({
+      name,
+      total: activityMap.get(index) || 0,
+    }));
+
+    const hasData = result.some((d) => d.total > 0);
+    return hasData ? result : USE_MOCK_DATA ? MOCK_ACTIVITY : result;
+  } catch {
+    return USE_MOCK_DATA ? MOCK_ACTIVITY : [];
+  }
+}
+
+/**
+ * Fetches the revenue area chart data.
+ */
+export async function getRevenueData(): Promise<RevenueData> {
+  try {
+    const userId = await requireAuth();
+    const now = Date.now();
+    const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);
+
+    const [dailyRevenue, currentTotal, previousTotal] = await Promise.all([
+      db
+        .select({
+          date: sql<string>`TO_CHAR(${invoices.createdAt}, 'Mon DD')`,
+          total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)`,
+        })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, thirtyDaysAgo),
+          ),
+        )
+        .groupBy(sql`TO_CHAR(${invoices.createdAt}, 'Mon DD')`)
+        .orderBy(sql`MIN(${invoices.createdAt})`),
+      db
+        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, thirtyDaysAgo),
+          ),
+        ),
+      db
+        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.userId, userId),
+            gte(invoices.createdAt, sixtyDaysAgo),
+            sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
+          ),
+        ),
+    ]);
+
+    const curr = Number(currentTotal[0]?.total || 0);
+    const prev = Number(previousTotal[0]?.total || 0);
+    const change = prev > 0 ? ((curr - prev) / prev) * 100 : curr > 0 ? 100 : 0;
+
+    if (USE_MOCK_DATA && curr === 0 && dailyRevenue.length === 0) {
+      return MOCK_REVENUE;
+    }
+
+    return {
+      total: formatCurrency(curr),
+      change: `${change.toFixed(1)}%`,
+      trend: change >= 0 ? "up" : "down",
+      data: dailyRevenue.map((d) => ({
+        name: d.date,
+        total: Number(d.total),
+      })),
+    };
+  } catch {
+    return USE_MOCK_DATA
+      ? MOCK_REVENUE
+      : { total: "$0", change: "0%", trend: "up", data: [] };
+  }
+}
+
+// =============================================================================
+// UTILITY FUNCTIONS
+// =============================================================================
+
+function formatRelativeTime(date: Date | null): string {
+  if (!date) return "Unknown";
+  const dateTime =
+    date instanceof Date ? date.getTime() : new Date(date).getTime();
+  const diff = Date.now() - dateTime;
+  const minutes = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  return new Date(dateTime).toLocaleDateString();
+}
+
+function formatCurrency(value: number): string {
+  if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
+  if (value >= 1000) return `$${(value / 1000).toFixed(1)}K`;
+  return `$${value.toFixed(0)}`;
+}

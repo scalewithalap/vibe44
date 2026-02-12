@@ -1,0 +1,344 @@
+"use client";
+
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Plus,
+  Search,
+  Folder,
+  MoreHorizontal,
+  Loader2,
+  Trash2,
+  Pencil,
+} from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import {
+  createProject,
+  deleteProject,
+  updateProject,
+} from "@/app/actions/projects";
+import { type Project } from "@/lib/db/schema";
+
+interface ProjectsClientProps {
+  initialProjects: Project[];
+}
+
+export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
+  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newDescription, setNewDescription] = useState("");
+  const [creating, setCreating] = useState(false);
+
+  // Edit state
+  const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [updating, setUpdating] = useState(false);
+
+  const handleCreate = async () => {
+    if (!newTitle.trim()) {
+      toast.error("Project title is required");
+      return;
+    }
+    setCreating(true);
+    try {
+      const res = await createProject({
+        title: newTitle,
+        description: newDescription,
+        status: "active",
+      });
+
+      if (res.success && res.project) {
+        toast.success("Project created!");
+        setProjects([res.project, ...projects]);
+        setNewTitle("");
+        setNewDescription("");
+        setIsCreateOpen(false);
+      } else {
+        toast.error(res.error || "Failed to create project");
+      }
+    } catch {
+      toast.error("Something went wrong");
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await deleteProject({ id });
+      if (res.success) {
+        toast.success("Project deleted");
+        setProjects(projects.filter((p) => p.id !== id));
+      } else {
+        toast.error(res.error || "Failed to delete project");
+      }
+    } catch {
+      toast.error("Failed to delete project");
+    }
+  };
+
+  const handleEdit = (project: Project) => {
+    setEditingProject(project);
+    setEditTitle(project.title);
+    setEditDescription(project.description || "");
+  };
+
+  const handleUpdate = async () => {
+    if (!editingProject) return;
+
+    if (!editTitle.trim()) {
+      toast.error("Project title is required");
+      return;
+    }
+    setUpdating(true);
+    try {
+      const res = await updateProject({
+        id: editingProject.id,
+        title: editTitle,
+        description: editDescription || undefined,
+      });
+
+      if (res.success && res.project) {
+        toast.success("Project updated!");
+        setProjects(
+          projects.map((p) => (p.id === res.project!.id ? res.project! : p)),
+        );
+        setEditingProject(null);
+      } else {
+        toast.error(res.error || "Failed to update project");
+      }
+    } catch {
+      toast.error("Something went wrong");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const filteredProjects = projects.filter((p) =>
+    p.title.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+
+  const formatDate = (date: Date | null) => {
+    if (!date) return "Unknown";
+    const now = new Date();
+    const diff = now.getTime() - new Date(date).getTime();
+    const minutes = Math.floor(diff / (1000 * 60));
+    if (minutes < 1) return "Just now";
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ago`;
+  };
+
+  return (
+    <div className="p-8 pt-6">
+      <div className="flex items-center justify-between space-y-2 mb-8">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight font-heading">
+            Projects
+          </h2>
+          <p className="text-muted-foreground">
+            Manage your ongoing projects here.
+          </p>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+            <DialogTrigger asChild>
+              <Button className="ml-2">
+                <Plus className="h-4 w-4" /> New Project
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-white/50">
+              <DialogHeader>
+                <DialogTitle>Create Project</DialogTitle>
+                <DialogDescription>
+                  Add a new project to your dashboard.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    placeholder="Project name"
+                    value={newTitle}
+                    onChange={(e) => setNewTitle(e.target.value)}
+                    className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Input
+                    id="description"
+                    placeholder="Optional description"
+                    value={newDescription}
+                    onChange={(e) => setNewDescription(e.target.value)}
+                    className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button onClick={handleCreate} disabled={creating}>
+                  {creating && (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  )}
+                  Create
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
+
+      <div className="flex items-center mb-6 space-x-2">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="search"
+            placeholder="Search projects..."
+            className="pl-8 bg-white/50 border-white/10 focus-visible:bg-white/10 transition-colors"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {filteredProjects.length === 0 ? (
+        <div className="text-center py-12 text-muted-foreground">
+          {searchQuery
+            ? "No projects match your search."
+            : "No projects yet. Create your first one!"}
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {filteredProjects.map((project) => (
+            <Card
+              key={project.id}
+              className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 hover:bg-white/10 transition-all duration-500 cursor-pointer group"
+            >
+              {/* Iridescent Shine Overlay */}
+              <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-20 pointer-events-none group-hover:opacity-30 transition-opacity" />
+
+              <div className="relative z-10">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="p-2 bg-primary/10 rounded-md">
+                      <Folder className="h-4 w-4 text-primary" />
+                    </div>
+                    <CardTitle className="text-base font-heading">
+                      {project.title}
+                    </CardTitle>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" className="h-8 w-8 p-0">
+                        <span className="sr-only">Open menu</span>
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => handleEdit(project)}>
+                        <Pencil className="mr-1 h-4 w-4" /> Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        className="text-destructive"
+                        onClick={() => handleDelete(project.id)}
+                      >
+                        <Trash2 className="mr-1 h-4 w-4" /> Delete
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </CardHeader>
+                <CardContent>
+                  {project.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4 min-h-12">
+                      {project.description}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap justify-end items-center gap-x-2 text-xs text-muted-foreground">
+                    <span>Created {formatDate(project.createdAt)}</span>
+                    {project.updatedAt &&
+                      project.createdAt &&
+                      new Date(project.updatedAt).getTime() !==
+                        new Date(project.createdAt).getTime() && (
+                        <>
+                          <span>•</span>
+                          <span>Updated {formatDate(project.updatedAt)}</span>
+                        </>
+                      )}
+                  </div>
+                </CardContent>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Edit Dialog */}
+      <Dialog
+        open={!!editingProject}
+        onOpenChange={(open) => !open && setEditingProject(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Project</DialogTitle>
+            <DialogDescription>Update the project details.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="grid gap-2">
+              <Label htmlFor="edit-title">Title</Label>
+              <Input
+                id="edit-title"
+                placeholder="Project name"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="edit-description">Description</Label>
+              <Input
+                id="edit-description"
+                placeholder="Optional description"
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingProject(null)}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpdate} disabled={updating}>
+              {updating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

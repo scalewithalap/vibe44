@@ -1,0 +1,185 @@
+"use client";
+
+import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
+import { Plus, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { createOrganization as createOrganizationAction } from "@/app/actions/organization";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const formSchema = z.object({
+  name: z.string().min(2, {
+    message: "Organization name must be at least 2 characters.",
+  }),
+  slug: z
+    .string()
+    .min(2, {
+      message: "Slug must be at least 2 characters.",
+    })
+    .regex(/^[a-z0-9-]+$/, {
+      message: "Slug can only contain lowercase letters, numbers, and hyphens.",
+    }),
+});
+
+/**
+ * @component CreateOrgDialog
+ * @description Modal form for creating a new organization/team. Handles logo upload and slug generation.
+ *
+ * Features:
+ * - **Logo Upload**: Client-side preview using FileReader.
+ * - **Slug Generation**: Live validation for URL-safe slugs.
+ */
+export function CreateOrgDialog() {
+  const [open, setOpen] = useState(false);
+  const [logo, setLogo] = useState<string>("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+      slug: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsLoading(true);
+    try {
+      const result = await createOrganizationAction(values.name);
+
+      if (!result.success) {
+        toast.error(result.error || "Failed to create organization");
+        return;
+      }
+
+      toast.success("Organization created!");
+      setOpen(false);
+      form.reset();
+      setLogo("");
+    } catch {
+      toast.error("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setLogo(reader.result as string);
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" className="w-full justify-start">
+          <Plus className="mr-2 h-4 w-4" />
+          Create Organization
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+        <DialogHeader>
+          <DialogTitle>Create Organization</DialogTitle>
+          <DialogDescription>
+            Add a new organization to manage projects and team members.
+          </DialogDescription>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="flex items-center gap-4 py-4">
+              <Avatar className="h-16 w-16 border border-dashed border-white/20 bg-white/5">
+                <AvatarImage src={logo} />
+                <AvatarFallback className="bg-transparent text-muted-foreground">
+                  <Upload className="h-6 w-6" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1">
+                <FormLabel className="cursor-pointer text-xs text-primary hover:underline relative">
+                  Upload Logo
+                  <input
+                    type="file"
+                    className="absolute inset-0 opacity-0 cursor-pointer"
+                    onChange={handleLogoUpload}
+                    accept="image/*"
+                  />
+                </FormLabel>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Recommended size 256x256px.
+                </p>
+              </div>
+            </div>
+
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Organization Name</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="Acme Corp."
+                      {...field}
+                      className="bg-white/5 border-white/10"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="slug"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>URL Slug</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder="acme-corp"
+                      {...field}
+                      className="bg-white/5 border-white/10"
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    example.com/org/{field.value || "slug"}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading ? "Creating..." : "Create Organization"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
