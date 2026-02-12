@@ -194,9 +194,16 @@ async function handleVerify(response: AuthenticationResponseJSON) {
     );
   }
 
-  // Extract the token hash from the generated link
-  const linkUrl = new URL(linkData.properties.action_link);
-  const tokenHash = linkUrl.searchParams.get("token_hash") ?? linkUrl.hash;
+  // Extract the token hash directly from the generateLink response
+  const tokenHash = linkData.properties.hashed_token;
+
+  if (!tokenHash) {
+    console.error("No hashed_token in generateLink response");
+    return NextResponse.json(
+      { error: "Failed to create session token" },
+      { status: 500 },
+    );
+  }
 
   return NextResponse.json({
     verified: true,

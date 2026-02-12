@@ -9,7 +9,6 @@
  * After password authentication succeeds but AAL is still aal1,
  * this component prompts for the TOTP code to upgrade to aal2.
  *
- * Uses the AuthCardWrapper aesthetic (split-screen not applicable here).
  * =============================================================================
  */
 

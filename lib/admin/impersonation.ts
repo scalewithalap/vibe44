@@ -1,5 +1,3 @@
-"use server";
-
 /**
  * =============================================================================
  * ADMIN IMPERSONATION ENGINE
@@ -18,6 +16,11 @@
  * - Cannot impersonate other super-admin users
  * - Sessions auto-expire after 1 hour
  * - Full audit trail in activity_logs
+ *
+ * NOTE: This file does NOT use a top-level "use server" directive because it
+ * exports constants (string/number). Next.js requires "use server" files to
+ * only export async functions. Instead, each exported async function uses an
+ * inline "use server" directive.
  *
  * @module lib/admin/impersonation
  * =============================================================================
@@ -88,6 +91,7 @@ export interface ImpersonationContext {
 export async function setImpersonationCookie(
   payload: ImpersonationCookiePayload,
 ): Promise<void> {
+  "use server";
   const cookieStore = await cookies();
   cookieStore.set(IMPERSONATION_COOKIE_NAME, JSON.stringify(payload), {
     httpOnly: true,
@@ -102,6 +106,7 @@ export async function setImpersonationCookie(
  * Clear the impersonation cookie.
  */
 export async function clearImpersonationCookie(): Promise<void> {
+  "use server";
   const cookieStore = await cookies();
   cookieStore.delete(IMPERSONATION_COOKIE_NAME);
 }
@@ -111,6 +116,7 @@ export async function clearImpersonationCookie(): Promise<void> {
  * Returns null if the cookie is absent, malformed, or expired.
  */
 export async function readImpersonationCookie(): Promise<ImpersonationCookiePayload | null> {
+  "use server";
   const cookieStore = await cookies();
   const raw = cookieStore.get(IMPERSONATION_COOKIE_NAME)?.value;
   if (!raw) return null;
@@ -156,6 +162,7 @@ export async function readImpersonationCookie(): Promise<ImpersonationCookiePayl
  * @returns ImpersonationContext object with active state and metadata
  */
 export async function getImpersonationContext(): Promise<ImpersonationContext> {
+  "use server";
   const payload = await readImpersonationCookie();
 
   if (!payload) {
@@ -186,6 +193,7 @@ export async function getImpersonationContext(): Promise<ImpersonationContext> {
  * @returns The user ID to use for data queries
  */
 export async function getEffectiveUserId(realUserId: string): Promise<string> {
+  "use server";
   const context = await getImpersonationContext();
   if (context.isImpersonating && context.targetUserId) {
     return context.targetUserId;

@@ -317,7 +317,7 @@
     "passwordLength": "Password must be at least 8 characters.",
     "passwordsNoMatch": "Passwords don't match",
     "acceptTerms": "You must accept the terms and conditions.",
-    "welcomeBack": "Welcome back",
+    "welcomeBack": "Welcome back to {company}.",
     "enterCredentials": "Enter your credentials to access your workspace.",
     "signInEmail": "Sign in with Email & Password",
     "signInMagic": "Sign in with Magic Link",

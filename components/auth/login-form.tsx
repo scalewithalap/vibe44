@@ -17,7 +17,14 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Loader2, Eye, EyeOff, Sparkles, Fingerprint } from "lucide-react";
+import {
+  Loader2,
+  Eye,
+  EyeOff,
+  Sparkles,
+  Fingerprint,
+  MailIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
@@ -25,7 +32,6 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { getMfaStatus } from "@/app/actions/mfa";
-
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -41,8 +47,8 @@ import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { AuthBranding } from "@/components/auth/auth-branding";
 import { MfaChallenge } from "@/components/auth/mfa-challenge";
-
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // COMPONENT
@@ -277,7 +283,7 @@ export function LoginForm() {
           <div className="flex items-start justify-between mb-8">
             <div>
               <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
-                {t("welcomeBack")}
+                {t("welcomeBack", { company: config.app.shortName })}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 {t("enterCredentials")}
@@ -393,10 +399,14 @@ export function LoginForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 text-base font-semibold hover:text-bold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                className="w-full h-12 text-base font-bold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <MailIcon className="mr-1 h-5 w-5" />
+                )}
                 {t("signInEmail")}
               </Button>
 
@@ -419,8 +429,7 @@ export function LoginForm() {
               {/* Passkey */}
               <Button
                 type="button"
-                variant="outline"
-                className="w-full h-12 border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-500/10 rounded-lg font-semibold transition-all duration-300 mb-3"
+                className="w-full h-12 text-base font-bold rounded-lg hover:bg-primary hover:text-primary-foreground bg-white text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handlePasskeyLogin}
               >
