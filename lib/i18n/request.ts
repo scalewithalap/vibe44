@@ -29,20 +29,9 @@ export default getRequestConfig(async () => {
     if (cookieLocale && routing.locales.includes(cookieLocale)) {
       locale = cookieLocale;
     }
-  } catch (error) {
-    // Expected during static generation (e.g., generateStaticParams)
-    if (
-      error instanceof Error &&
-      (error.message.includes("cookies was called outside a request scope") ||
-        error.message.includes("invariant expected app router to be mounted"))
-    ) {
-      // Fallback to default locale is sufficient
-    } else {
-      console.warn(
-        "[i18n] Error reading cookies, falling back to default:",
-        error,
-      );
-    }
+  } catch {
+    // Expected during static generation (e.g., generateStaticParams).
+    // `cookies()` is unavailable outside a request scope — default locale is correct.
   }
 
   return {
