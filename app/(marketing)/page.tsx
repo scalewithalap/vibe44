@@ -82,14 +82,7 @@ const logos = [
   { src: "/clients/logos/logo-6.png", alt: "Goldline" },
 ];
 
-// ... imports
-import { useTranslations } from "next-intl";
-
-// ... metadata ...
-
-// ... data (logos, quotes, etc. - keep as static for now or move to component to translate if needed) ...
-
-// ... LandingPage ...
+import { getTranslations } from "next-intl/server";
 
 const TESTIMONIAL_AVATARS = [
   "https://i.pravatar.cc/150?u=sarah",
@@ -103,11 +96,11 @@ const TESTIMONIAL_AVATARS = [
   "https://i.pravatar.cc/150?u=james",
 ];
 
-export default function LandingPage() {
-  const t = useTranslations("LandingPage");
-  const tHero = useTranslations("Hero");
-  const tFeatures = useTranslations("Features");
-  const tPain = useTranslations("LandingPage"); // reuse LandingPage namespace for pain points
+export default async function LandingPage() {
+  const t = await getTranslations("LandingPage");
+  const tHero = await getTranslations("Hero");
+  const tFeatures = await getTranslations("Features");
+  const tPain = await getTranslations("LandingPage");
 
   const painPoints = [
     {

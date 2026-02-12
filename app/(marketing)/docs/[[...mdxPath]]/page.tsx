@@ -14,10 +14,17 @@
  * =============================================================================
  */
 
-import { generateStaticParamsFor, importPage } from "nextra/pages";
+import { importPage } from "nextra/pages";
 import { useMDXComponents as getMDXComponents } from "../../../../mdx-components";
 
-export const generateStaticParams = generateStaticParamsFor("mdxPath");
+/**
+ * generateStaticParams is intentionally omitted.
+ * The root layout exports `dynamic = "force-dynamic"` for cookie-based i18n,
+ * so this page is always server-rendered on demand. Exporting generateStaticParams
+ * would trigger Turbopack module graph instantiation during the build's
+ * "Collecting page data" phase, causing next-intl locale context errors
+ * since there's no request scope available at build time.
+ */
 
 export async function generateMetadata(props: {
   params: Promise<{ mdxPath?: string[] }>;
