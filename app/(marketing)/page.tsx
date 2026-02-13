@@ -158,8 +158,6 @@ export default async function LandingPage() {
         />
       </Hero>
 
-      {/* Bento Grid Features */}
-      {/* Bento Grid Features */}
       {/* BentoGrid handles its own internal translations */}
       <BentoGrid />
 

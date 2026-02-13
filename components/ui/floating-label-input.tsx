@@ -18,7 +18,7 @@ const FloatingLabelInput = React.forwardRef<
       <Input
         id={id}
         className={cn(
-          "peer block w-full rounded-lg border-input bg-white/50 px-3 pb-2.5 pt-5 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-transparent focus:bg-white dark:focus:bg-secondary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200",
+          "peer block w-full rounded-lg border-input bg-white/50 px-3 pb-2 pt-5 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-transparent focus:bg-white dark:focus:bg-secondary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-200",
           className,
         )}
         placeholder=" "

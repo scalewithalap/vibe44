@@ -64,12 +64,12 @@ export default async function AffiliatePage() {
 
   // 4. Render Dashboard
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
+      <div className="flex flex-col items-start justify-between mb-4">
+        <h1 className="text-3xl font-bold tracking-tight font-heading">
           Affiliate Dashboard
         </h1>
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground mt-1">
           Track your referrals and earnings
         </p>
       </div>

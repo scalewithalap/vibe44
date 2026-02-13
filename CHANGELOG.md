@@ -306,7 +306,7 @@ A provider-agnostic email system with internationalized React Email templates an
 | **i18n Content Adapter**    | `getEmailContent(locale)` + JSON catalogs per locale     | All email templates are fully internationalized — subject lines, body copy, CTAs                                                     |
 | **Locale-Resolved Content** | Sender functions accept `locale`, pass `content` prop    | Emails are sent in the user's language automatically                                                                                 |
 | **Interpolation Engine**    | `interpolate(template, vars)` helper                     | Dynamic content (names, dates, amounts) inserted into localized copy                                                                 |
-| **English Fallback**        | Falls back to `en.json` when locale is unavailable       | Graceful degradation — no broken emails for unsupported languages                                                                    |
+| **English Fallback**        | Falls back to `en.ts` when locale is unavailable         | Graceful degradation — no broken emails for unsupported languages                                                                    |
 | **BaseLayout Component**    | Shared layout with consistent branding across all emails | Professional, on-brand emails without per-template styling                                                                           |
 
 ---

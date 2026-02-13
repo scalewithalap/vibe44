@@ -3,17 +3,17 @@
  * EMAIL CONTENT ADAPTER (i18n)
  * =============================================================================
  *
- * Loads locale-specific email content from JSON catalogs in /locales/emails/.
+ * Loads locale-specific email content from TypeScript catalogs in /locales/emails/.
  * This is the SINGLE SOURCE OF TRUTH for email copy across all languages.
  *
  * ARCHITECTURE:
- * - Each locale has a JSON catalog: /locales/emails/{locale}.json
+ * - Each locale has a TypeScript catalog: /locales/emails/{locale}.ts
  * - `getEmailContent(locale)` dynamically imports the catalog at runtime
  * - Falls back to English (en) when the requested locale is unavailable
  * - `interpolate(template, vars)` replaces `{{key}}` placeholders
  *
  * USAGE:
- * 1. Edit /locales/emails/{locale}.json to change email copy
+ * 1. Edit /locales/emails/{locale}.ts to change email copy
  * 2. Sender functions in lib/email/index.ts call `getEmailContent(locale)`
  * 3. Resolved content is passed as a prop to each React email template
  *
@@ -97,7 +97,7 @@ export function interpolate(
 // =============================================================================
 
 /**
- * Dynamically load locale-specific email content from JSON catalogs.
+ * Dynamically load locale-specific email content from TypeScript catalogs.
  *
  * Falls back to English if the locale is not found.
  * Call sites that send emails should pass the user's locale preference.
@@ -112,10 +112,10 @@ export async function getEmailContent(
   let messages: Record<string, Record<string, unknown>>;
 
   try {
-    messages = (await import(`../locales/emails/${locale}.json`)).default;
+    messages = (await import(`../locales/emails/${locale}`)).default;
   } catch {
     // Fallback to English if locale catalog doesn't exist
-    messages = (await import("../locales/emails/en.json")).default;
+    messages = (await import("../locales/emails/en")).default;
   }
 
   // CTA href mappings (locale-independent)

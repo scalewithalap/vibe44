@@ -276,7 +276,7 @@ export function LoginForm() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex w-full lg:w-1/2 flex-col justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+        className="flex w-full lg:w-1/2 flex-col justify-center from-bg-primary/10 to-bg-primary px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
       >
         <div className="w-full max-w-lg mx-auto">
           {/* Header */}

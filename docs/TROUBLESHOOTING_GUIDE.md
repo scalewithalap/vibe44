@@ -869,12 +869,12 @@ Error: Invalid TOTP code
 
 ### Translations Not Loading
 
-| Root Cause                   | Fix                                                                    |
-| :--------------------------- | :--------------------------------------------------------------------- |
-| Missing translation key      | Check `locales/frontend/{locale}.json` has the key; falls back to `en` |
-| Wrong namespace in component | Verify `useTranslations('namespace')` matches JSON top-level key       |
-| Next.js cache stale          | Run `rm -rf .next && npm run dev`                                      |
-| Email translations not found | Verify `locales/emails/{locale}.json` exists                           |
+| Root Cause                   | Fix                                                                  |
+| :--------------------------- | :------------------------------------------------------------------- |
+| Missing translation key      | Check `locales/frontend/{locale}.ts` has the key; falls back to `en` |
+| Wrong namespace in component | Verify `useTranslations('namespace')` matches JSON top-level key     |
+| Next.js cache stale          | Run `rm -rf .next && npm run dev`                                    |
+| Email translations not found | Verify `locales/emails/{locale}.ts` exists                           |
 
 ---
 

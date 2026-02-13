@@ -1,4 +1,15 @@
-{
+﻿/**
+ * =============================================================================
+ * FRONTEND LOCALE â€” French (fr)
+ * =============================================================================
+ *
+ * French translations for the AgentNative frontend.
+ * Structure must mirror en.ts exactly. See en.ts for section documentation.
+ *
+ * @module locales/frontend/fr
+ * =============================================================================
+ */
+const messages = {
   "Common": {
     "getStarted": "Commencer",
     "learnMore": "En savoir plus",
@@ -1157,4 +1168,6 @@
       }
     }
   }
-}
+} as const;
+
+export default messages;

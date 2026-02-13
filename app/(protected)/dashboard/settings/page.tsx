@@ -100,13 +100,13 @@ export default function SettingsPage() {
     : undefined;
 
   return (
-    <div className="flex flex-col gap-4 py-6 px-8 mx-auto w-full font-body">
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6 font-body">
       {/* HEADER */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl font-bold font-heading tracking-tight text-slate-900">
+      <div className="flex flex-col items-start justify-between mb-4">
+        <h1 className="text-3xl font-bold font-heading tracking-tight">
           Settings
         </h1>
-        <p className="text-slate-700 text-base font-body max-w-2lg">
+        <p className="text-muted-foreground text-base max-w-2lg mt-1">
           Manage your personal details, subscription plan, and security
           preferences.
         </p>

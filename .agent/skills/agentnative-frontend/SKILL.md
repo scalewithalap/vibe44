@@ -753,13 +753,18 @@ const t = await getTranslations("Dashboard");
 
 ```
 locales/frontend/
-├── en.json    # Source of truth
-├── es.json    # Spanish
-└── fr.json    # French
+├── en.ts      # Source of truth (with section-level comments)
+├── es.ts      # Spanish
+└── fr.ts      # French
+
+locales/emails/
+├── en.ts      # English email copy (with JSDoc comments)
+├── es.ts      # Spanish
+└── fr.ts      # French
 ```
 
 > [!CAUTION]
-> Always add new keys to `en.json` first. Spanish and French files must stay in sync. Never hardcode user-facing strings.
+> Always add new keys to `en.ts` first. Spanish and French files must stay in sync. Never hardcode user-facing strings. Locale files use `export default { ... }` — maintain consistent structure across all languages.
 
 ### Design Integration
 

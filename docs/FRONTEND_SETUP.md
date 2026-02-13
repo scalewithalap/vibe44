@@ -101,7 +101,7 @@ PRICING_TIERS.starter.monthlyPriceInCents; // 2900 ($29/month)
 | `testimonials`  | `lib/testimonials.ts` (Powers Auth Page Carousel) |
 
 > [!IMPORTANT]
-> Changes to `lib/config.ts` automatically propagate to the Landing Page, SEO Metadata, Email Templates, and Billing UI. Email content is i18n-aware — localized via JSON catalogs at `locales/emails/{locale}.json`.
+> Changes to `lib/config.ts` automatically propagate to the Landing Page, SEO Metadata, Email Templates, and Billing UI. Email content is i18n-aware — localized via TypeScript catalogs at `locales/emails/{locale}.ts`.
 
 ### Theme Configuration
 

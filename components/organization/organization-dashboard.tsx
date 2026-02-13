@@ -157,13 +157,13 @@ export function OrganizationDashboard({
   };
 
   return (
-    <div className="space-y-6 p-10 pb-16">
-      <div className="flex items-center justify-between">
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
+      <div className="flex items-center justify-between mb-4">
         <div className="space-y-0.5">
-          <h2 className="text-2xl font-bold tracking-tight font-heading">
+          <h1 className="text-3xl font-bold tracking-tight font-heading">
             Organization
-          </h2>
-          <p className="text-muted-foreground">
+          </h1>
+          <p className="text-muted-foreground mt-1">
             Manage your team members and permissions.
           </p>
         </div>

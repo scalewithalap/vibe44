@@ -36,20 +36,20 @@ i18n: {
 // turbo
 
 ```bash
-cp languages/en.json languages/NEW_LOCALE.json
+cp locales/frontend/en.ts locales/frontend/NEW_LOCALE.ts
 ```
 
-Translate every value inside the new file. Keep all keys identical.
+Update the header comment to reflect the new locale. Translate every value inside the new file. Keep all keys and the `export default` structure identical.
 
 ### 3. Create the Email Message Catalog
 
 // turbo
 
 ```bash
-cp languages/emails/en.json languages/emails/NEW_LOCALE.json
+cp locales/emails/en.ts locales/emails/NEW_LOCALE.ts
 ```
 
-Translate every value inside the new file.
+Update the header comment to reflect the new locale. Translate every value inside the new file.
 
 ### 4. Verify Routing Picks Up the Locale
 
@@ -78,8 +78,8 @@ Fix any missing keys flagged by `next-intl` at build time.
 ## Checklist
 
 - [ ] Locale added to `config.i18n.locales` and `config.i18n.localeNames`
-- [ ] `languages/NEW_LOCALE.json` created and fully translated
-- [ ] `languages/emails/NEW_LOCALE.json` created and fully translated
+- [ ] `locales/frontend/NEW_LOCALE.ts` created and fully translated
+- [ ] `locales/emails/NEW_LOCALE.ts` created and fully translated
 - [ ] `npm run build` passes with zero errors
 - [ ] LocaleSwitcher shows the new language
 - [ ] Marketing, Auth, and Dashboard pages render correctly

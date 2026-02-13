@@ -600,9 +600,9 @@ Full i18n support using `next-intl` with 3 languages out of the box, gated by `c
 
 ```
 languages/
-├── en.json          # English (default)
-├── es.json          # Spanish
-└── fr.json          # French
+├── en.ts            # English (default, with section-level comments)
+├── es.ts            # Spanish
+└── fr.ts            # French
 ```
 
 **Namespaces:** `Common`, `Nav`, `Auth`, `Metadata`, `Hero`, `Pricing`, `BentoItems`, `Comparison`, `Roi`

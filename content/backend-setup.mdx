@@ -293,7 +293,7 @@ Set `PAYMENT_PROVIDER` to: `stripe` | `polar` | `lemon-squeezy` | `dodo` | `cree
 - `trial-expiring.tsx` — Trial expiration warning
 - `contact-notification.tsx` — Admin: new contact submission
 
-> 💡 **i18n:** All templates are fully internationalized. Sender functions accept a `locale` parameter and load content from `locales/emails/{locale}.json`.
+> 💡 **i18n:** All templates are fully internationalized. Sender functions accept a `locale` parameter and load content from `locales/emails/{locale}.ts`.
 
 ---
 
@@ -428,11 +428,11 @@ AgentNative includes 10 pre-built analytics events:
 
 > 💡 **Opt-In:** i18n is gated by `config.features.i18n` in `lib/config.ts`. Set to `true` to enable the locale switcher.
 
-No environment variables required. The i18n system uses `next-intl` with JSON catalogs in the `languages/` directory (`en.json`, `es.json`, `fr.json`).
+No environment variables required. The i18n system uses `next-intl` with TypeScript catalogs in the `locales/frontend/` directory (`en.ts`, `es.ts`, `fr.ts`).
 
-**Locale parity:** All three locale files maintain **100% key parity** — every key in `en.json` exists in `es.json` and `fr.json`.
+**Locale parity:** All three locale files maintain **100% key parity** — every key in `en.ts` exists in `es.ts` and `fr.ts`.
 
-**Email templates** use separate catalogs at `locales/emails/{locale}.json`.
+**Email templates** use separate catalogs at `locales/emails/{locale}.ts`.
 
 **To add a language:** Follow `.agent/workflows/add-locale.md`.
 

@@ -26,9 +26,16 @@ export default async function SupportTicketsPage() {
   const tickets = result.success && result.data ? result.data : [];
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">Support</h2>
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight font-heading">
+            Support
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            View and manage your support tickets
+          </p>
+        </div>
         <div className="flex items-center space-x-2">
           {/* Add optional filter actions here if needed later */}
         </div>

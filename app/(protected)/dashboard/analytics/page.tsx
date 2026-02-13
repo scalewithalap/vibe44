@@ -68,9 +68,9 @@ export default async function AnalyticsPage() {
     : [undefined, undefined, undefined, undefined];
 
   return (
-    <div className="flex-1 space-y-6 pt-6 px-4 md:px-8 pb-8">
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start justify-between mb-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">
             Analytics

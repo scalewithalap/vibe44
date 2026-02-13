@@ -345,7 +345,7 @@ Templates are located in `lib/email/templates/`:
 - `trial-expiring.tsx` - Trial expiration warning
 - `contact-notification.tsx` - Admin: new contact submission
 
-> 💡 **i18n:** All templates are fully internationalized. Sender functions accept a `locale` parameter and load content from `locales/emails/{locale}.json` via `getEmailContent(locale)`. See the `/add-locale` workflow to add a new email language.
+> 💡 **i18n:** All templates are fully internationalized. Sender functions accept a `locale` parameter and load content from `locales/emails/{locale}.ts` via `getEmailContent(locale)`. See the `/add-locale` workflow to add a new email language.
 
 ---
 
@@ -524,9 +524,9 @@ No environment variables are required. The i18n system uses `next-intl` with JSO
 
 ```
 languages/
-├── en.json    # English (default)
-├── es.json    # Spanish
-└── fr.json    # French
+├── en.ts    # English (default, with JSDoc comments)
+├── es.ts    # Spanish
+└── fr.ts    # French
 ```
 
 **To enable:** Set `features.i18n: true` in `lib/config.ts`. The locale switcher appears in the header automatically.

@@ -679,13 +679,13 @@ export async function getEmailProvider(): Promise<EmailProvider> {
 
 ### i18n Content Adapter
 
-All email templates are **fully internationalized**. Content is decoupled from components using locale-specific JSON catalogs:
+All email templates are **fully internationalized**. Content is decoupled from components using locale-specific TypeScript catalogs (with inline comments for AI/human context):
 
 ```
 locales/emails/
-├── en.json          # English email copy
-├── es.json          # Spanish
-└── fr.json          # French
+├── en.ts            # English email copy (with JSDoc comments)
+├── es.ts            # Spanish
+└── fr.ts            # French
 ```
 
 **Flow:**
@@ -746,16 +746,16 @@ Tasks are defined in `trigger/` directory with full dashboard observability, aut
 
 Full i18n stack using `next-intl` with 3 languages out of the box:
 
-| Feature             | Implementation                                                 |
-| :------------------ | :------------------------------------------------------------- |
-| **Framework**       | `next-intl` with `useTranslations()` + `generateMetadata()`    |
-| **Languages**       | English, Spanish, French (`languages/{en,es,fr}.json`)         |
-| **Locale Switcher** | Glassmorphism dropdown with cookie persistence (`NEXT_LOCALE`) |
-| **Marketing Pages** | Hero, Pricing, Bento, Comparison, ROI — fully localized        |
-| **Auth Pages**      | Login, Signup, Forgot/Reset Password — fully localized         |
-| **Email Templates** | All 6 templates via `getEmailContent(locale)` JSON catalogs    |
-| **Feature Flag**    | `config.features.i18n` toggle to disable entirely              |
-| **Add Language**    | `.agent/workflows/add-locale.md` — 6-step guide                |
+| Feature             | Implementation                                                    |
+| :------------------ | :---------------------------------------------------------------- |
+| **Framework**       | `next-intl` with `useTranslations()` + `generateMetadata()`       |
+| **Languages**       | English, Spanish, French (`locales/frontend/{en,es,fr}.ts`)       |
+| **Locale Switcher** | Glassmorphism dropdown with cookie persistence (`NEXT_LOCALE`)    |
+| **Marketing Pages** | Hero, Pricing, Bento, Comparison, ROI — fully localized           |
+| **Auth Pages**      | Login, Signup, Forgot/Reset Password — fully localized            |
+| **Email Templates** | All 6 templates via `getEmailContent(locale)` TypeScript catalogs |
+| **Feature Flag**    | `config.features.i18n` toggle to disable entirely                 |
+| **Add Language**    | `.agent/workflows/add-locale.md` — 6-step guide                   |
 
 ---
 

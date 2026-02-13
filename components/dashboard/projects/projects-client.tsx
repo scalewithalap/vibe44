@@ -153,13 +153,13 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   };
 
   return (
-    <div className="p-8 pt-6">
-      <div className="flex items-center justify-between space-y-2 mb-8">
+    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight font-heading">
+          <h1 className="text-3xl font-bold tracking-tight font-heading">
             Projects
-          </h2>
-          <p className="text-muted-foreground">
+          </h1>
+          <p className="text-muted-foreground mt-1">
             Manage your ongoing projects here.
           </p>
         </div>
