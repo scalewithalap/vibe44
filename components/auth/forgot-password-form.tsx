@@ -17,7 +17,7 @@ import * as z from "zod";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,9 @@ import { useTranslations } from "next-intl";
 
 export function ForgotPasswordForm() {
   const t = useTranslations("Auth");
+  const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isEmailSent, setIsEmailSent] = React.useState(false);
 
   const formSchema = z.object({
     email: z.string().email({
@@ -60,6 +62,8 @@ export function ForgotPasswordForm() {
     defaultValues: {
       email: "",
     },
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   async function onSubmit(values: FormData) {
@@ -68,7 +72,7 @@ export function ForgotPasswordForm() {
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(
-        values.email,
+        values.email.trim(),
         {
           redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
         },
@@ -79,8 +83,8 @@ export function ForgotPasswordForm() {
         return;
       }
 
+      setIsEmailSent(true);
       toast.success(t("resetLinkSent"));
-      toast.info(t("checkEmailReset"));
     } catch {
       toast.error(t("error"));
     } finally {
@@ -102,16 +106,24 @@ export function ForgotPasswordForm() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex w-full lg:w-1/2 flex-col justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-6 py-12 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
       >
-        <div className="w-full max-w-md mx-auto">
-          <Link
-            href="/login"
+        {/* Ambient Gradient Orb */}
+        <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-md mx-auto">
+          <button
+            type="button"
+            onClick={async () => {
+              const supabase = createClient();
+              await supabase.auth.signOut();
+              router.push("/login");
+            }}
             className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {t("backToLogin")}
-          </Link>
+          </button>
 
           <div className="mb-8">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
@@ -136,9 +148,23 @@ export function ForgotPasswordForm() {
                         label={t("emailLabel")}
                         className="h-12 border-input rounded-lg"
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          setIsEmailSent(false);
+                          form.clearErrors("email");
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
+                    {isEmailSent && (
+                      <m.p
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-center text-sm font-medium text-green-600 dark:text-green-400 mt-2"
+                      >
+                        {t("emailSent")}
+                      </m.p>
+                    )}
                   </FormItem>
                 )}
               />
@@ -146,22 +172,15 @@ export function ForgotPasswordForm() {
               <Button
                 type="submit"
                 className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
-                disabled={isLoading}
+                disabled={isLoading || isEmailSent}
               >
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t("sendResetLink")}
+                {isEmailSent ? t("emailSent") : t("sendResetLink")}
               </Button>
             </form>
           </Form>
         </div>
       </m.div>
-
-      {/* Right Panel - Branding */}
-      <AuthBranding
-        title={t("brandingTitle")}
-        highlight={t("brandingHighlight")}
-        description={t("brandingDesc")}
-      />
     </div>
   );
 }

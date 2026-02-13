@@ -86,6 +86,8 @@ export function LoginForm() {
       password: "",
       remember: false,
     },
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   async function onSubmit(values: FormData) {
@@ -125,10 +127,11 @@ export function LoginForm() {
   }
 
   async function handleMagicLinkLogin() {
-    const email = form.getValues("email");
+    const email = form.getValues("email").trim();
     const result = z.string().email().safeParse(email);
 
     if (!result.success) {
+      setIsMagicLinkSent(false);
       form.setError("email", {
         type: "manual",
         message: t("magicLinkError"),
@@ -276,9 +279,12 @@ export function LoginForm() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex w-full lg:w-1/2 flex-col justify-center from-bg-primary/10 to-bg-primary px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-6 py-12 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
       >
-        <div className="w-full max-w-lg mx-auto">
+        {/* Ambient Gradient Orb */}
+        <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-lg mx-auto">
           {/* Header */}
           <div className="flex items-start justify-between mb-8">
             <div>
@@ -324,9 +330,23 @@ export function LoginForm() {
                         label={t("emailLabel")}
                         className="h-12 bg-background border-input rounded-lg"
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          setIsMagicLinkSent(false);
+                          form.clearErrors("email");
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
+                    {isMagicLinkSent && (
+                      <m.p
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="text-[0.8rem] font-medium text-green-600 dark:text-green-400 mt-2"
+                      >
+                        {t("checkEmailMagic")}
+                      </m.p>
+                    )}
                   </FormItem>
                 )}
               />
@@ -440,16 +460,6 @@ export function LoginForm() {
                 )}
                 {t("signInPasskey")}
               </Button>
-
-              {isMagicLinkSent && (
-                <m.p
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="text-center text-sm font-medium text-green-600 dark:text-green-400 mt-2"
-                >
-                  {t("checkEmailMagic")}
-                </m.p>
-              )}
             </form>
           </Form>
 

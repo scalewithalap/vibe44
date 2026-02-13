@@ -94,6 +94,8 @@ export function SignupForm() {
       confirmPassword: "",
       terms: undefined as unknown as true,
     },
+    mode: "onSubmit",
+    reValidateMode: "onSubmit",
   });
 
   async function onSubmit(values: FormData) {
@@ -101,7 +103,7 @@ export function SignupForm() {
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.signUp({
-        email: values.email,
+        email: values.email.trim(),
         password: values.password,
         options: {
           data: { full_name: values.fullName },
@@ -138,9 +140,12 @@ export function SignupForm() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="flex w-full lg:w-1/2 flex-col justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-6 py-12 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
       >
-        <div className="w-full max-w-lg mx-auto">
+        {/* Ambient Gradient Orb */}
+        <div className="absolute -top-[5%] left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-lg mx-auto">
           {/* Header */}
           <div className="flex items-start justify-between mb-8">
             <div>
@@ -201,6 +206,10 @@ export function SignupForm() {
                         label={t("yourEmail")}
                         className="h-12 border-input rounded-lg"
                         {...field}
+                        onChange={(e) => {
+                          field.onChange(e);
+                          form.clearErrors("email");
+                        }}
                       />
                     </FormControl>
                     <FormMessage />

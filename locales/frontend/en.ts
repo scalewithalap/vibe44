@@ -506,6 +506,7 @@ const messages = {
     enterVerifiedEmail:
       "Enter your verified email to receive a secure recovery link.",
     sendResetLink: "Send Reset Link",
+    emailSent: "Email Sent",
     resetLinkSent: "Reset Link Sent",
     checkEmailReset:
       "Check your email for instructions on how to reset your password.",
