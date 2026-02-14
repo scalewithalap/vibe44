@@ -107,6 +107,14 @@
     "velite": "^0.2.0",
     "zod": "^4.3.6"
   },
+  "overrides": {
+    "engine.io": {
+      "cookie": "^0.7.2"
+    },
+    "esbuild": "^0.25.0",
+    "lodash-es": "4.17.23",
+    "qs": "6.14.2"
+  },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
     "@tailwindcss/postcss": "^4",

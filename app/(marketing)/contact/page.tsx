@@ -26,8 +26,8 @@ import type { Metadata } from "next";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Contact");
   return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
+    title: t("metaTitle", { company: config.app.name }),
+    description: t("metaDescription", { company: config.app.name }),
   };
 }
 

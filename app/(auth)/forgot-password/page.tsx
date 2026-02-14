@@ -11,12 +11,8 @@
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
-  const t = await getTranslations({ locale, namespace: "Metadata" });
+export async function generateMetadata() {
+  const t = await getTranslations("Metadata");
 
   return {
     title: t("forgotPasswordTitle"),

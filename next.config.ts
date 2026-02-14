@@ -11,6 +11,10 @@ const withNextra = nextra({
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  experimental: {
+    clientTraceMetadata: undefined,
+    optimizePackageImports: [],
+  },
   images: {
     remotePatterns: [
       {
