@@ -21,7 +21,7 @@ import {
 } from "@/lib/ratelimit";
 
 const waitlistSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   source: z.string().optional(),
 });
 

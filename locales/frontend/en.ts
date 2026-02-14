@@ -131,6 +131,18 @@ const messages = {
     helpSupport: "Help & Support",
     overview: "Overview",
     transactions: "Transactions",
+    goToDashboard: "Go to Dashboard",
+  },
+
+  // ---------------------------------------------------------------------------
+  // Docs — Documentation UI (Nextra)
+  // ---------------------------------------------------------------------------
+  Docs: {
+    searchPlaceholder: "Search documentation...",
+    tocTitle: "On This Page",
+    editLink: "Edit this page",
+    feedback: "Question? Give us feedback →",
+    lastUpdated: "Last updated on",
   },
 
   // ---------------------------------------------------------------------------
@@ -149,14 +161,16 @@ const messages = {
   // Validations — Client-side form validation error messages
   // ---------------------------------------------------------------------------
   Validations: {
-    nameMin: "Name must be at least 2 characters",
-    nameMax: "Name is too long",
-    emailInvalid: "Invalid email address",
-    subjectMin: "Subject must be at least 2 characters",
-    subjectMax: "Subject is too long",
-    messageMin: "Message must be at least 10 characters",
-    messageMax: "Message is too long",
-    required: "This field is required",
+    firstNameMin: "First Name is required!",
+    firstNameMax: "First Name is too long!",
+    lastNameMin: "Last Name is required!",
+    lastNameMax: "Last Name is too long!",
+    emailInvalid: "Invalid email address!",
+    subjectMin: "Subject is required!",
+    subjectMax: "Subject is too long!",
+    messageMin: "Message must be at least 10 characters!",
+    messageMax: "Message is too long!",
+    required: "This field is required!",
   },
 
   // ---------------------------------------------------------------------------
@@ -644,22 +658,63 @@ const messages = {
     success: "Message sent!",
     successDesc: "Thanks for reaching out. We'll get back to you soon.",
     error: "Failed to send message. Please try again.",
+    errorGeneric: "An unexpected error occurred. Please try again.",
     sendTitle: "Send us a message",
     sendDesc: "Have a question or proposal? Fill in the form below.",
     sending: "Sending...",
     submitting: "Submitting...",
     placeholders: {
       name: "John Doe",
+      firstName: "John",
+      lastName: "Doe",
       email: "john@example.com",
+      phone: "+1 (555) 000-0000",
       subject: "What is this about?",
-      message: "Tell us...",
+      message: "Tell us what you're thinking or need to know...",
     },
     messageLabel: "Message",
     labels: {
       name: "Name",
+      firstName: "First Name",
+      lastName: "Last Name",
       email: "Email",
+      phone: "Phone Number",
+      department: "Department",
       subject: "Subject",
       message: "Message",
+    },
+    departments: {
+      general: "General Inquiry",
+      sales: "Sales",
+      support: "Technical Support",
+      billing: "Billing",
+      partnerships: "Partnerships",
+    },
+    departmentPlaceholder: "Select a department",
+    agreeToTermsLabel: "I agree with",
+    termsAndConditions: "Terms and Conditions",
+    agreeToTermsRequired: "You must agree to the Terms and Conditions",
+    contactUsVia: "Contact Us Via",
+    servicesTitle: "With our services you can",
+    services: {
+      "0": "Improve usability of your product",
+      "1": "Engage users at a higher level and outperform your competition",
+      "2": "Reduce the onboarding time and improve sales",
+      "3": "Balance user needs with your business goal",
+    },
+    addresses: {
+      usa: {
+        country: "USA",
+        line1: "280 W, 17th street",
+        line2: "4th floor, Flat no: 407",
+        line3: "New York, NY 10011",
+      },
+      india: {
+        country: "India",
+        line1: "508, 5th floor, B-wing",
+        line2: "Lodha I-think Techno Campus",
+        line3: "Kolshet Road, Thane West",
+      },
     },
   },
 
@@ -693,6 +748,19 @@ const messages = {
       "Insights, tutorials, and updates from the {company} team.",
     postNotFound: "Post not found",
     backToBlog: "Back to Blog",
+    pill: "Blog",
+    heroTitle: "Insight and Updates",
+    heroDescription:
+      "A collection of hand-picked articles for freelancers, by freelancers. Deep dives, insights, and honest advice to navigate the freelance landscape.",
+    allArticles: "All Articles",
+    allArticlesDesc:
+      "Find or list tools that will help designers build to last. Simplify design with our comprehensive and carefully vetted library from the start.",
+    spotlight: "Spotlight",
+    productUpdates: "Product Updates",
+    company: "Company",
+    productivity: "Productivity",
+    searchPlaceholder: "Search articles...",
+    noPostsFound: "No articles found matching your search.",
   },
 
   // ---------------------------------------------------------------------------

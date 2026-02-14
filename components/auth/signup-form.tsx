@@ -65,7 +65,7 @@ export function SignupForm() {
       fullName: z.string().min(2, {
         message: t("nameLength"),
       }),
-      email: z.string().email({
+      email: z.email({
         message: t("validEmail"),
       }),
       password: z.string().min(8, {

@@ -73,9 +73,24 @@ const messages = {
     affiliates: "Afiliados",
     organization: "Organización",
     helpSupport: "Ayuda y Soporte",
+    goToDashboard: "Ir al Panel",
     overview: "Resumen",
     transactions: "Transacciones",
   },
+  // ---------------------------------------------------------------------------
+  // Docs — Documentation UI (Nextra)
+  // ---------------------------------------------------------------------------
+  Docs: {
+    searchPlaceholder: "Buscar documentación...",
+    tocTitle: "En esta página",
+    editLink: "Editar esta página",
+    feedback: "¿Preguntas? Danos tu opinión →",
+    lastUpdated: "Última actualización el",
+  },
+
+  // ---------------------------------------------------------------------------
+  // NotFound — 404 error page
+  // ---------------------------------------------------------------------------
   NotFound: {
     title: "Página no encontrada",
     description: "La página que buscas no existe o fue movida.",
@@ -85,14 +100,16 @@ const messages = {
     dashboard: "Panel",
   },
   Validations: {
-    nameMin: "El nombre debe tener al menos 2 caracteres",
-    nameMax: "Nombre demasiado largo",
-    emailInvalid: "Dirección de correo inválida",
-    subjectMin: "El asunto debe tener al menos 2 caracteres",
-    subjectMax: "Asunto demasiado largo",
-    messageMin: "El mensaje debe tener al menos 10 caracteres",
-    messageMax: "Mensaje demasiado largo",
-    required: "Este campo es obligatorio",
+    firstNameMin: "¡El nombre es obligatorio!",
+    firstNameMax: "¡El nombre es demasiado largo!",
+    lastNameMin: "¡El apellido es obligatorio!",
+    lastNameMax: "¡El apellido es demasiado largo!",
+    emailInvalid: "¡Dirección de correo inválida!",
+    subjectMin: "¡El asunto es obligatorio!",
+    subjectMax: "¡El asunto es demasiado largo!",
+    messageMin: "¡El mensaje debe tener al menos 10 caracteres!",
+    messageMax: "¡El mensaje es demasiado largo!",
+    required: "¡Este campo es obligatorio!",
   },
   Error: {
     title: "Algo salió mal",
@@ -498,6 +515,7 @@ const messages = {
     success: "¡Mensaje enviado!",
     successDesc: "Gracias por contactarnos. Te responderemos pronto.",
     error: "Error al enviar el mensaje. Inténtalo de nuevo.",
+    errorGeneric: "Ocurrió un error inesperado. Inténtalo de nuevo.",
     sendTitle: "Envíanos un mensaje",
     sendDesc:
       "¿Tienes una pregunta o propuesta? Rellena el formulario de abajo.",
@@ -505,16 +523,56 @@ const messages = {
     submitting: "Enviando...",
     placeholders: {
       name: "Juan Pérez",
+      firstName: "Juan",
+      lastName: "Pérez",
       email: "juan@ejemplo.com",
-      subject: "¿De qué se trata?",
-      message: "Cuéntanos...",
+      phone: "+1 (555) 000-0000",
+      subject: "¿De qué se trata esto?",
+      message: "Cuéntanos qué estás pensando o qué necesitas saber...",
     },
     messageLabel: "Mensaje",
     labels: {
       name: "Nombre",
+      firstName: "Nombre",
+      lastName: "Apellido",
       email: "Correo electrónico",
+      phone: "Número de teléfono",
+      department: "Departamento",
       subject: "Asunto",
       message: "Mensaje",
+    },
+    departments: {
+      general: "Consulta general",
+      sales: "Ventas",
+      support: "Soporte técnico",
+      billing: "Facturación",
+      partnerships: "Alianzas",
+    },
+    departmentPlaceholder: "Selecciona un departamento",
+    agreeToTermsLabel: "Acepto los",
+    termsAndConditions: "Términos y Condiciones",
+    agreeToTermsRequired: "Debes aceptar los Términos y Condiciones",
+    contactUsVia: "Contáctanos vía",
+    servicesTitle: "Con nuestros servicios puedes",
+    services: {
+      "0": "Mejorar la usabilidad de tu producto",
+      "1": "Involucrar a los usuarios a un nivel superior y superar a tu competencia",
+      "2": "Reducir el tiempo de incorporación y mejorar las ventas",
+      "3": "Equilibrar las necesidades del usuario con tu objetivo comercial",
+    },
+    addresses: {
+      usa: {
+        country: "EE. UU.",
+        line1: "280 W, 17th street",
+        line2: "4th floor, Flat no: 407",
+        line3: "New York, NY 10011",
+      },
+      india: {
+        country: "India",
+        line1: "508, 5th floor, B-wing",
+        line2: "Lodha I-think Techno Campus",
+        line3: "Kolshet Road, Thane West",
+      },
     },
   },
   Waitlist: {
@@ -1087,7 +1145,7 @@ const messages = {
         na: "N/A",
       },
       descriptionWithCount:
-        "Manage platform organizations and teams ({count} total)",
+        "Gestionar organizaciones y equipos de la plataforma ({count} total)",
       searchPlaceholder: "Buscar organizaciones...",
       sheet: {
         title: "Miembros de la Organización",

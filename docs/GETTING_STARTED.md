@@ -423,19 +423,19 @@ Then **log out and log back in.**
 
 ### What Super Admin Unlocks
 
-| Feature                | Route                   | Description                                      |
-| :--------------------- | :---------------------- | :----------------------------------------------- |
-| 📊 **Admin Dashboard** | `/admin`                | Overview with key metrics and system health      |
-| 👥 **User Management** | `/admin/users`          | Search users, view subscriptions, edit roles     |
-| 🎫 **Support Queue**   | `/admin/tickets`        | View all support tickets across all users        |
-| 📚 **Knowledge Base**  | `/admin/knowledge-base` | CRUD for RAG documents with embedding management |
-| 🩺 **System Health**   | `/admin/system`         | Real-time status of all connected services       |
-| 📝 **Blog CMS**        | `/dashboard/blog`       | Full blog post CRUD with SEO fields              |
-| 🏢 **Org Management**  | `/admin/organizations`  | View and manage all organizations                |
-| 📬 **Contact Inbox**   | `/admin/contacts`       | Review contact form submissions                  |
-| 📋 **Activity Logs**   | `/admin` sidebar        | Audit trail of all admin actions                 |
+| Feature                | Route                         | Description                                      |
+| :--------------------- | :---------------------------- | :----------------------------------------------- |
+| 📊 **Admin Dashboard** | `/super-admin`                | Overview with key metrics and system health      |
+| 👥 **User Management** | `/super-admin/users`          | Search users, view subscriptions, edit roles     |
+| 🎫 **Support Queue**   | `/super-admin/tickets`        | View all support tickets across all users        |
+| 📚 **Knowledge Base**  | `/super-admin/knowledge-base` | CRUD for RAG documents with embedding management |
+| 🩺 **System Health**   | `/super-admin/system`         | Real-time status of all connected services       |
+| 📝 **Blog CMS**        | `/dashboard/blog`             | Full blog post CRUD with SEO fields              |
+| 🏢 **Org Management**  | `/super-admin/organizations`  | View and manage all organizations                |
+| 📬 **Contact Inbox**   | `/super-admin/contacts`       | Review contact form submissions                  |
+| 📋 **Activity Logs**   | `/super-admin` sidebar        | Audit trail of all admin actions                 |
 
-> ⚠️ **Security Note:** Admin routes are protected by both middleware (`proxy.ts`) and server-side checks. Even if someone navigates to `/admin`, the middleware verifies their `role` claim in the JWT and returns a 403 if they're not a super-admin.
+> ⚠️ **Security Note:** Admin routes are protected by both middleware (`proxy.ts`) and server-side checks. Even if someone navigates to `/super-admin`, the middleware verifies their `role` claim in the JWT and returns a 403 if they're not a super-admin.
 
 ---
 
@@ -483,10 +483,10 @@ After completing setup, work through this checklist to verify every system is co
 
 ### 🛡️ Admin Panel (After Super Admin Setup)
 
-- [ ] `/admin` loads the admin dashboard
+- [ ] `/super-admin` loads the admin dashboard
 - [ ] **User list** displays registered users
 - [ ] **System health** shows status of all services
-- [ ] Non-admin users get 403 when accessing `/admin`
+- [ ] Non-admin users get 403 when accessing `/super-admin`
 
 ---
 

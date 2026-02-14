@@ -3,7 +3,9 @@
  * CONTACT PAGE
  * =============================================================================
  *
- * Public contact page with a form and contact information.
+ * Public contact page with a two-column layout:
+ * - Left: Heading, description, and direct contact info cards.
+ * - Right: Contact form with phone + department fields.
  *
  * FEATURES:
  * - **Contact Form**: Server Action-powered form with Zod validation.
@@ -38,69 +40,131 @@ export default async function ContactPage() {
   const t = await getTranslations("Contact");
 
   return (
-    <div className="container relative max-w-6xl py-24 md:py-32">
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-24">
-        {/* Left Column: Info */}
-        <div className="flex flex-col justify-center space-y-8">
-          <div className="space-y-4">
-            <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl">
-              {t("title")}
-            </h1>
-            <p className="text-xl text-muted-foreground">{t("description")}</p>
-          </div>
+    <div className="container mx-auto relative max-w-5xl py-24 md:py-32">
+      {/* ──────────────────────────────────────────────────────────────── */}
+      {/* Header (Centered)                                               */}
+      {/* ──────────────────────────────────────────────────────────────── */}
+      <div className="mx-auto mb-12 max-w-2xl text-center md:mb-20">
+        <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          {t("title")}
+        </h1>
+        <p className="mt-4 text-lg text-muted-foreground">{t("description")}</p>
+      </div>
 
-          <div className="space-y-6">
-            <div className="flex items-start space-x-4">
-              <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                <Mail className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="font-medium font-heading">{t("emailTitle")}</h3>
-                <p className="text-muted-foreground">{t("emailDesc")}</p>
-                <a
-                  href={`mailto:${config.app.supportEmail}`}
-                  className="mt-1 block text-primary hover:underline"
-                >
-                  {config.app.supportEmail}
-                </a>
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4">
-              <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                <MapPin className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="font-medium font-heading">{t("visitTitle")}</h3>
-                <p className="text-muted-foreground">{t("visitDesc")}</p>
-                <p
-                  className="mt-1 text-muted-foreground"
-                  dangerouslySetInnerHTML={{ __html: t.raw("visitAddress") }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-start space-x-4">
-              <div className="rounded-lg bg-primary/10 p-3 text-primary">
-                <Phone className="h-6 w-6" />
-              </div>
-              <div>
-                <h3 className="font-medium font-heading">{t("callTitle")}</h3>
-                <p className="text-muted-foreground">{t("callDesc")}</p>
-                <a
-                  href="tel:+15550000000"
-                  className="mt-1 block text-primary hover:underline"
-                >
-                  +1 (555) 000-0000
-                </a>
-              </div>
-            </div>
-          </div>
+      <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+        {/* ──────────────────────────────────────────────────────────────── */}
+        {/* Left Column: Form + Contact Info                                */}
+        {/* ──────────────────────────────────────────────────────────────── */}
+        <div className="flex flex-col gap-10">
+          <ContactForm />
         </div>
 
-        {/* Right Column: Form */}
-        <div className="lg:pt-8">
-          <ContactForm />
+        {/* ──────────────────────────────────────────────────────────────── */}
+        {/* Right Column: Services & Address                                */}
+        {/* ──────────────────────────────────────────────────────────────── */}
+        <div className="flex flex-col space-y-10">
+          {/* Services List */}
+          <div className="space-y-6">
+            <h3 className="font-heading text-xl font-bold">
+              {t("servicesTitle")}
+            </h3>
+            <ul className="space-y-4">
+              {[0, 1, 2, 3].map((i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <div className="mt-1 rounded-full bg-primary/10 p-0.5 text-primary">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                    >
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {t(`services.${i}` as any)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Secondary Contact Info (Email/Phone) */}
+          <div className="space-y-6">
+            <h3 className="font-heading text-lg font-semibold">
+              {t("contactUsVia")}
+            </h3>
+            <div className="flex flex-wrap gap-6">
+              {/* Email */}
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div>
+                  <a
+                    href={`mailto:${config.app.supportEmail}`}
+                    className="text-sm font-medium hover:text-primary transition-colors"
+                  >
+                    {config.app.supportEmail}
+                  </a>
+                </div>
+              </div>
+
+              {/* Phone */}
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Phone className="h-5 w-5" />
+                </div>
+                <div>
+                  <a
+                    href="tel:+15550000000"
+                    className="text-sm font-medium hover:text-primary transition-colors"
+                  >
+                    +1 76489999213
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Address Locations */}
+          <div className="grid gap-8 sm:grid-cols-2">
+            {/* Location 1 */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 font-heading font-semibold">
+                <MapPin className="h-5 w-5 text-primary" />
+                <span>{t("addresses.usa.country")}</span>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("addresses.usa.line1")}
+                <br />
+                {t("addresses.usa.line2")}
+                <br />
+                {t("addresses.usa.line3")}
+              </p>
+            </div>
+
+            {/* Location 2 */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 font-heading font-semibold">
+                <MapPin className="h-5 w-5 text-primary" />
+                <span>{t("addresses.india.country")}</span>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {t("addresses.india.line1")}
+                <br />
+                {t("addresses.india.line2")}
+                <br />
+                {t("addresses.india.line3")}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

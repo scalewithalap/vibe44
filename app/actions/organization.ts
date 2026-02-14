@@ -55,7 +55,7 @@ const updateOrgSchema = z.object({
 
 const createInvitationSchema = z.object({
   orgId: orgIdSchema,
-  email: z.string().email("Invalid email address").max(255),
+  email: z.email("Invalid email address").max(255),
   role: z.enum(["admin", "member"]).default("member"),
 });
 

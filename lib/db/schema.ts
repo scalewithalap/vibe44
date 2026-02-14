@@ -215,6 +215,27 @@ export type NewPurchase = typeof purchases.$inferInsert;
 export type PurchaseStatus = "completed" | "refunded";
 
 // =============================================================================
+// BLOG CATEGORIES TABLE
+// =============================================================================
+
+/**
+ * Blog categories table.
+ *
+ * Super-admins manage these via the admin panel.
+ * Each post can belong to one category.
+ */
+export const blogCategories = pgTable("blog_categories", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  icon: text("icon").default("📄"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+export type BlogCategory = typeof blogCategories.$inferSelect;
+export type NewBlogCategory = typeof blogCategories.$inferInsert;
+
+// =============================================================================
 // BLOG POSTS TABLE (FOR DYNAMIC BLOG - OPTIONAL)
 // =============================================================================
 
@@ -241,6 +262,9 @@ export const posts = pgTable(
     // Metadata
     coverImage: text("cover_image"),
     authorId: uuid("author_id").references(() => profiles.id),
+    categoryId: uuid("category_id").references(() => blogCategories.id, {
+      onDelete: "set null",
+    }),
 
     // Publishing
     published: boolean("published").default(false),
@@ -324,6 +348,8 @@ export const contactSubmissions = pgTable("contact_submissions", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
   email: text("email").notNull(),
+  phone: text("phone"), // Optional phone number
+  department: text("department"), // Target department: 'sales' | 'support' | 'billing' | 'partnerships' | 'general'
   subject: text("subject").notNull(),
   message: text("message").notNull(),
   status: text("status").default("new").notNull(), // 'new' | 'read' | 'replied' | 'archived'

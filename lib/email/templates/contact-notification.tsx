@@ -22,6 +22,8 @@ import type { ContactNotificationEmailProps } from "../types";
 export function ContactNotificationEmail({
   senderName,
   senderEmail,
+  phone,
+  department,
   subject,
   message,
   submittedAt,
@@ -49,6 +51,17 @@ export function ContactNotificationEmail({
         <Text style={emailStyles.text}>
           <strong>From:</strong> {senderName} ({senderEmail})
         </Text>
+        {phone && (
+          <Text style={emailStyles.text}>
+            <strong>Phone:</strong> {phone}
+          </Text>
+        )}
+        {department && (
+          <Text style={emailStyles.text}>
+            <strong>Department:</strong>{" "}
+            {department.charAt(0).toUpperCase() + department.slice(1)}
+          </Text>
+        )}
         <Text style={emailStyles.text}>
           <strong>Subject:</strong> {subject}
         </Text>

@@ -74,7 +74,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, slug, content, excerpt, coverImage, published } = body;
+    const { title, slug, content, excerpt, coverImage, published, categoryId } =
+      body;
 
     if (!title || !slug || !content) {
       return NextResponse.json(
@@ -93,6 +94,7 @@ export async function POST(request: Request) {
         coverImage,
         published: published ?? false,
         authorId: user.id,
+        categoryId: categoryId || null,
       })
       .returning();
 

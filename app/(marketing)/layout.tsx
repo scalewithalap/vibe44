@@ -45,6 +45,10 @@ export default function MarketingLayout({
       {/* Global Gradient Mesh */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-indigo-900/20 via-background to-background -z-10 pointer-events-none" />
 
+      {/* Hero Ambient Background (Global) */}
+      <div className="absolute top-0 left-0 w-[800px] h-[800px] bg-teal-500/20 blur-[120px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 dark:bg-teal-900/20 -z-10" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/20 blur-[100px] rounded-full pointer-events-none translate-x-1/3 -translate-y-1/3 dark:bg-purple-900/20 -z-10" />
+
       {/* Main navigation */}
       <Header />
 

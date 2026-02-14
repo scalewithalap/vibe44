@@ -21,7 +21,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Admin Access Control", () => {
   test("admin dashboard redirects unauthenticated users", async ({ page }) => {
-    await page.goto("/admin");
+    await page.goto("/super-admin");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
@@ -30,7 +30,7 @@ test.describe("Admin Access Control", () => {
   test("admin system page redirects unauthenticated users", async ({
     page,
   }) => {
-    await page.goto("/admin/system");
+    await page.goto("/super-admin/system");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
@@ -39,21 +39,21 @@ test.describe("Admin Access Control", () => {
   test("admin tickets page redirects unauthenticated users", async ({
     page,
   }) => {
-    await page.goto("/admin/tickets");
+    await page.goto("/super-admin/tickets");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
   });
 
   test("admin posts page redirects unauthenticated users", async ({ page }) => {
-    await page.goto("/admin/posts");
+    await page.goto("/super-admin/posts");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
   });
 
   test("admin legal page redirects unauthenticated users", async ({ page }) => {
-    await page.goto("/admin/legal");
+    await page.goto("/super-admin/legal");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
@@ -62,7 +62,7 @@ test.describe("Admin Access Control", () => {
   test("admin affiliates page redirects unauthenticated users", async ({
     page,
   }) => {
-    await page.goto("/admin/affiliates");
+    await page.goto("/super-admin/affiliates");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);
@@ -71,7 +71,7 @@ test.describe("Admin Access Control", () => {
   test("admin conversations page redirects unauthenticated users", async ({
     page,
   }) => {
-    await page.goto("/admin/conversations");
+    await page.goto("/super-admin/conversations");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);

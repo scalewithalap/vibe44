@@ -14,10 +14,11 @@
  * =============================================================================
  */
 
-import { Footer, Layout, Navbar } from "nextra-theme-docs";
+import { Layout } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 import { config } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 export const metadata = {
   title: {
@@ -27,38 +28,33 @@ export const metadata = {
   description: `Official documentation for ${config.app.name}`,
 };
 
-const navbar = (
-  <Navbar
-    logo={
-      <span className="font-heading font-bold text-lg">
-        {config.app.name} <span className="text-muted-foreground">Docs</span>
-      </span>
-    }
-    projectLink={config.app.social.github}
-  />
-);
-
-const footer = (
-  <Footer>
-    MIT {new Date().getFullYear()} © {config.app.name}.
-  </Footer>
-);
-
 export default async function DocsLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Fetch translations for Docs namespace
+  const t = await getTranslations("Docs");
+
+  // Get page map for sidebar navigation
+  const pageMap = await getPageMap("/docs");
+
   return (
     <Layout
-      navbar={navbar}
-      pageMap={await getPageMap("/docs")}
+      pageMap={pageMap}
       docsRepositoryBase={config.app.social.github}
-      footer={footer}
-      editLink="Edit this page on GitHub"
       sidebar={{ defaultMenuCollapseLevel: 1 }}
+      toc={{
+        title: t("tocTitle"),
+      }}
+      feedback={{
+        content: null,
+      }}
+      editLink={null}
+      // Last updated time format is handled by Nextra, but we can localize the label if supported
+      // usually Nextra handles date formatting automatically based on locale if passed
     >
-      {children}
+      <div className="mt-22">{children}</div>
     </Layout>
   );
 }

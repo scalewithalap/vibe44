@@ -258,7 +258,7 @@ export const supportSchemas = {
    */
   contact: z.object({
     name: z.string().min(1).max(100),
-    email: z.string().email(),
+    email: z.email(),
     subject: z.string().min(1).max(200),
     message: z.string().min(10).max(5000),
     type: z
@@ -280,7 +280,7 @@ export const waitlistSchemas = {
    * Join waitlist
    */
   join: z.object({
-    email: z.string().email("Invalid email address"),
+    email: z.email("Invalid email address"),
     source: z.string().max(50).optional().default("landing"),
   }),
 };
@@ -397,7 +397,16 @@ export const contactSchemas = {
       .string()
       .min(2, "Name must be at least 2 characters")
       .max(100, "Name too long"),
-    email: z.string().email("Invalid email address"),
+    email: z.email("Invalid email address"),
+    phone: z
+      .string()
+      .max(20, "Phone number too long")
+      .optional()
+      .or(z.literal("")),
+    department: z
+      .enum(["sales", "support", "billing", "partnerships", "general"])
+      .optional()
+      .default("general"),
     subject: z
       .string()
       .min(2, "Subject must be at least 2 characters")

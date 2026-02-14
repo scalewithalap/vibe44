@@ -227,7 +227,7 @@ _Goal: Verify AI knowledge base management works correctly._
 ### Admin Access
 
 - [ ] Log in as an **Admin** user
-- [ ] Navigate to **/admin/knowledge-base**
+- [ ] Navigate to **/super-admin/knowledge-base**
 - [ ] Page loads with sidebar filters and document grid
 
 ### Create Document
@@ -394,7 +394,7 @@ _Goal: Verify security controls are active._
 
 ### Authorization
 
-- [ ] Non-admin user cannot access `/admin/*` routes
+- [ ] Non-admin user cannot access `/super-admin/*` routes
 - [ ] Users cannot access other users' data
 - [ ] RLS policies are active (test via Supabase dashboard)
 
@@ -480,18 +480,18 @@ _Goal: Verify super-admin dashboard modules._
 ### Admin Access Control
 
 - [ ] Log in as a `super-admin` user
-- [ ] `/admin` loads the admin dashboard
-- [ ] Non-admin users get 403 when accessing `/admin`
+- [ ] `/super-admin` loads the admin dashboard
+- [ ] Non-admin users get 403 when accessing `/super-admin`
 
 ### Organization Management
 
-- [ ] Navigate to `/admin/organizations`
+- [ ] Navigate to `/super-admin/organizations`
 - [ ] All organizations are listed with member counts
 - [ ] Search/filter works correctly
 
 ### Contact Submissions
 
-- [ ] Navigate to `/admin/contacts`
+- [ ] Navigate to `/super-admin/contacts`
 - [ ] Submitted contact form entries are visible
 - [ ] Entries display name, email, message, and timestamp
 

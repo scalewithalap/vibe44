@@ -94,7 +94,7 @@ Request → IP Banned? → Rate Limited? → Refresh Session
 | Route Type       | Pattern                              | Behavior                            |
 | :--------------- | :----------------------------------- | :---------------------------------- |
 | **Protected**    | `/dashboard/*`, `/billing/*`         | Requires authentication             |
-| **Admin**        | `/admin/*`, `/api/admin/*`           | Requires `role = 'super-admin'`     |
+| **Admin**        | `/super-admin/*`, `/api/admin/*`     | Requires `role = 'super-admin'`     |
 | **Auth**         | `/login`, `/signup`                  | Redirects authenticated → dashboard |
 | **Rate Limited** | All except `/_next/*`, `/api/health` | IP-based rate limiting              |
 

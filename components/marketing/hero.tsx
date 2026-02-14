@@ -53,12 +53,6 @@ export function Hero({
 
   return (
     <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-24 md:pt-32 pb-12">
-      {/* Background Ambience - Reference Match */}
-      {/* Left Purple Blob */}
-      <div className="absolute top-0 left-0 w-[800px] h-[800px] bg-purple-500/30 blur-[120px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2 dark:bg-purple-900/20" />
-      {/* Right Teal Blob */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-teal-500/30 blur-[100px] rounded-full pointer-events-none translate-x-1/3 -translate-y-1/3 dark:bg-teal-900/20" />
-
       {/* Content */}
       <div className="container relative z-10 flex flex-col items-center text-center px-4 max-w-7xl mb-12">
         {/* Pill */}

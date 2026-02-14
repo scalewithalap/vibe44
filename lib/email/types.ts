@@ -231,6 +231,12 @@ export interface ContactNotificationEmailProps extends BaseEmailProps {
   /** Email of the person who submitted the form */
   senderEmail: string;
 
+  /** Optional phone number */
+  phone?: string;
+
+  /** Target department (sales, support, billing, partnerships, general) */
+  department?: string;
+
   /** Subject line from the contact form */
   subject: string;
 

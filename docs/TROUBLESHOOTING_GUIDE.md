@@ -438,7 +438,7 @@ setMessages((prev) => {
 
 ### Tickets Not Appearing in Admin Panel
 
-**Symptom:** Support tickets created successfully but not visible in `/admin/tickets`.
+**Symptom:** Support tickets created successfully but not visible in `/super-admin/tickets`.
 
 **Causes:**
 
@@ -803,7 +803,7 @@ npm run build
 
 ### User Can't Access Admin Panel
 
-**Symptoms:** User sees 403 or redirect when accessing `/admin/*` routes.
+**Symptoms:** User sees 403 or redirect when accessing `/super-admin/*` routes.
 
 **Solution:**
 

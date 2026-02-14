@@ -16,7 +16,7 @@
  * - /api/protected/* - Protected API routes
  *
  * ADMIN ROUTES:
- * - /admin/* - Admin panel
+ * - /super-admin/* - Admin panel
  * - /api/admin/* - Admin API routes
  *
  * PUBLIC ROUTES:
@@ -89,7 +89,7 @@ const PROTECTED_ROUTES = [
   "/dashboard/settings",
   "/billing",
   "/onboarding",
-  "/admin",
+  "/super-admin",
   "/api/protected",
   "/api/user",
   "/api/billing",
@@ -101,7 +101,7 @@ const PROTECTED_ROUTES = [
  * Routes that require admin role (super-admin).
  * Non-admin users will be redirected to /dashboard.
  */
-const ADMIN_ROUTES = ["/admin", "/api/admin"];
+const ADMIN_ROUTES = ["/super-admin", "/api/admin"];
 
 /**
  * Auth-related routes.

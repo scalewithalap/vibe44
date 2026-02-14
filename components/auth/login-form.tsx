@@ -68,7 +68,7 @@ export function LoginForm() {
   const [mfaFactorId, setMfaFactorId] = React.useState<string | null>(null);
 
   const formSchema = z.object({
-    email: z.string().email({
+    email: z.email({
       message: t("validEmail"),
     }),
     password: z.string().min(8, {
@@ -128,7 +128,7 @@ export function LoginForm() {
 
   async function handleMagicLinkLogin() {
     const email = form.getValues("email").trim();
-    const result = z.string().email().safeParse(email);
+    const result = z.email().safeParse(email);
 
     if (!result.success) {
       setIsMagicLinkSent(false);

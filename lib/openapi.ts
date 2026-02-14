@@ -397,7 +397,7 @@ export const openApiSpec = {
         },
       },
     },
-    "/admin/users": {
+    "/super-admin/users": {
       get: {
         tags: ["Admin"],
         summary: "List all users",

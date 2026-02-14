@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
   const [isEmailSent, setIsEmailSent] = React.useState(false);
 
   const formSchema = z.object({
-    email: z.string().email({
+    email: z.email({
       message: t("validEmail"),
     }),
   });

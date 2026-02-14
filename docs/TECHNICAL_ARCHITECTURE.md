@@ -441,7 +441,7 @@ flowchart TD
 | Route Type       | Pattern                                 | Behavior                                     |
 | :--------------- | :-------------------------------------- | :------------------------------------------- |
 | **Protected**    | `/dashboard/*`, `/billing/*`            | Requires authentication                      |
-| **Admin**        | `/admin/*`, `/api/admin/*`              | Requires `role = 'super-admin'`              |
+| **Admin**        | `/super-admin/*`, `/api/admin/*`        | Requires `role = 'super-admin'`              |
 | **Auth**         | `/login`, `/signup`, `/forgot-password` | Redirects authenticated → dashboard          |
 | **Reset**        | `/reset-password`                       | Excluded from auth routes (requires session) |
 | **Rate Limited** | All except `/_next/*`, `/api/health`    | IP-based rate limiting                       |

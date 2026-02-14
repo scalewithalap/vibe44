@@ -17,6 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Bold,
   Italic,
   Link as LinkIcon,
@@ -44,9 +51,17 @@ interface SerializedPost {
   excerpt?: string | null;
   coverImage?: string | null;
   published: boolean | null;
+  categoryId?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
   publishedAt?: string | null;
+}
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string | null;
 }
 
 /**
@@ -74,7 +89,17 @@ export function AdminPostEditor({
   const [excerpt, setExcerpt] = useState(post?.excerpt || "");
   const [coverImage, setCoverImage] = useState(post?.coverImage || "");
   const [published, setPublished] = useState(post?.published || false);
+  const [categoryId, setCategoryId] = useState(post?.categoryId || "");
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
+
+  // Fetch categories on mount
+  useEffect(() => {
+    fetch("/api/admin/blog-categories")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: Category[]) => setCategories(data))
+      .catch(() => setCategories([]));
+  }, []);
 
   // Update state if post prop changes (e.g. revalidation)
   useEffect(() => {
@@ -85,6 +110,7 @@ export function AdminPostEditor({
       setExcerpt(post.excerpt || "");
       setCoverImage(post.coverImage || "");
       setPublished(post.published || false);
+      setCategoryId(post.categoryId || "");
     }
   }, [post]);
 
@@ -110,6 +136,7 @@ export function AdminPostEditor({
           excerpt,
           coverImage,
           published: shouldPublish,
+          categoryId: categoryId || null,
         }),
       });
 
@@ -202,6 +229,28 @@ export function AdminPostEditor({
             placeholder="https://..."
             className="bg-white/5 border-white/10"
           />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="category">Category</Label>
+            <Select
+              value={categoryId}
+              onValueChange={(val) => setCategoryId(val === "none" ? "" : val)}
+            >
+              <SelectTrigger className="bg-white/5 border-white/10">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No Category</SelectItem>
+                {categories.map((cat) => (
+                  <SelectItem key={cat.id} value={cat.id}>
+                    {cat.icon} {cat.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div className="rounded-md border border-white/10 bg-white/5">

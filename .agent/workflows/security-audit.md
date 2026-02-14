@@ -62,7 +62,7 @@ All user input must be validated with Zod:
 
 ```typescript
 const schema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   amount: z.number().positive().max(10000),
   content: z.string().min(1).max(5000),
 });

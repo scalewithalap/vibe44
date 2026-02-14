@@ -20,7 +20,7 @@ import { desc, eq, sql } from "drizzle-orm";
 // -----------------------------------------------------------------------------
 
 const addToWaitlistSchema = z.object({
-  email: z.string().email("Invalid email address").max(255),
+  email: z.email("Invalid email address").max(255),
   source: z.string().max(100).default("website"),
 });
 

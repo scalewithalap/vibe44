@@ -125,7 +125,7 @@ export async function getEmailContent(
     subscriptionConfirmed: { primary: "/dashboard/settings/billing" },
     paymentReceipt: { primary: "/dashboard/settings/billing" },
     trialExpiring: { primary: "/pricing", secondary: "/pricing" },
-    contactNotification: { primary: "/admin" },
+    contactNotification: { primary: "/super-admin" },
   };
 
   const result: Record<string, EmailTemplateContent> = {};

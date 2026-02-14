@@ -292,7 +292,7 @@ export async function adminDeleteOrganization(
       description: `Admin deleted organization "${org.name}" (${orgId})`,
     });
 
-    revalidatePath("/admin/organizations");
+    revalidatePath("/super-admin/organizations");
 
     return { success: true, data: undefined };
   } catch (error) {

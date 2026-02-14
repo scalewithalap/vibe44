@@ -76,7 +76,7 @@ export function AdminSupportNotifications() {
                     className="h-7 text-xs gap-1"
                     onClick={() => {
                       router.push(
-                        `/admin/conversations?id=${notification.conversationId}`,
+                        `/super-admin/conversations?id=${notification.conversationId}`,
                       );
                       toast.dismiss(t);
                     }}
@@ -117,7 +117,7 @@ export function AdminSupportNotifications() {
               label: "View",
               onClick: () =>
                 router.push(
-                  `/admin/conversations?id=${notification.conversationId}`,
+                  `/super-admin/conversations?id=${notification.conversationId}`,
                 ),
             },
             icon: <MessageCircle className="h-4 w-4" />,

@@ -130,7 +130,7 @@ The root middleware (`proxy.ts`) enforces authentication and authorization befor
 | `/api/billing/*`   | Authenticated    | Redirect to `/login` if no session        |
 | `/api/user/*`      | Authenticated    | Redirect to `/login` if no session        |
 | `/api/developer/*` | Authenticated    | Redirect to `/login` if no session        |
-| `/admin/*`         | Admin Only       | 403 Forbidden or redirect to `/dashboard` |
+| `/super-admin/*`   | Admin Only       | 403 Forbidden or redirect to `/dashboard` |
 | `/api/admin/*`     | Admin Only       | 403 Forbidden JSON response               |
 
 #### Middleware Flow
@@ -507,14 +507,14 @@ WHERE email = 'former-admin@example.com';
 
 ### Admin-Protected Features
 
-| Feature             | Path                    | Requirement              |
-| ------------------- | ----------------------- | ------------------------ |
-| Admin Dashboard     | `/admin/*`              | `role === 'super-admin'` |
-| User Management     | `/admin/users`          | `role === 'super-admin'` |
-| Org Management      | `/admin/organizations`  | `role === 'super-admin'` |
-| Contact Submissions | `/admin/contacts`       | `role === 'super-admin'` |
-| Ticket Assignment   | `/admin/tickets`        | `role === 'super-admin'` |
-| Knowledge Base      | `/admin/knowledge-base` | `role === 'super-admin'` |
+| Feature             | Path                          | Requirement              |
+| ------------------- | ----------------------------- | ------------------------ |
+| Admin Dashboard     | `/super-admin/*`              | `role === 'super-admin'` |
+| User Management     | `/super-admin/users`          | `role === 'super-admin'` |
+| Org Management      | `/super-admin/organizations`  | `role === 'super-admin'` |
+| Contact Submissions | `/super-admin/contacts`       | `role === 'super-admin'` |
+| Ticket Assignment   | `/super-admin/tickets`        | `role === 'super-admin'` |
+| Knowledge Base      | `/super-admin/knowledge-base` | `role === 'super-admin'` |
 
 ---
 

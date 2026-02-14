@@ -16,12 +16,19 @@
  */
 
 import { db } from "@/lib/db/drizzle";
-import { posts, profiles } from "@/lib/db/schema";
-import { eq, desc, and } from "drizzle-orm";
+import { posts, profiles, blogCategories } from "@/lib/db/schema";
+import { eq, desc, and, asc } from "drizzle-orm";
 
 // =============================================================================
 // TYPES
 // =============================================================================
+
+export interface BlogCategory {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string | null;
+}
 
 export interface BlogPost {
   /** URL-safe slug */
@@ -36,7 +43,13 @@ export interface BlogPost {
   author: string;
   /** Estimated reading time (e.g., "5 min read") */
   readingTime: string;
-  /** Categorization tags (derived from meta) */
+  /** Category slug for filtering */
+  category: string | null;
+  /** Category display name */
+  categoryName: string | null;
+  /** Category icon emoji */
+  categoryIcon: string | null;
+  /** Categorization tags (derived from category) */
   tags: string[];
   /** Optional hero image URL */
   image?: string;
@@ -64,7 +77,7 @@ function calculateReadingTime(content: string): string {
 }
 
 /**
- * Maps a Drizzle Post row + author name into the public BlogPost shape.
+ * Maps a Drizzle Post row + author name + category into the public BlogPost shape.
  */
 function mapRowToBlogPost(
   row: {
@@ -76,6 +89,9 @@ function mapRowToBlogPost(
     publishedAt: Date | null;
     metaDescription: string | null;
     locale: string;
+    categorySlug: string | null;
+    categoryName: string | null;
+    categoryIcon: string | null;
   },
   authorName: string | null,
 ): BlogPost {
@@ -86,7 +102,10 @@ function mapRowToBlogPost(
     date: row.publishedAt?.toISOString() || new Date().toISOString(),
     author: authorName || "AgentNative Team",
     readingTime: calculateReadingTime(row.content),
-    tags: [], // Tags can be added to schema later
+    category: row.categorySlug,
+    categoryName: row.categoryName,
+    categoryIcon: row.categoryIcon,
+    tags: row.categorySlug ? [row.categorySlug] : [],
     image: row.coverImage || undefined,
     content: row.content,
     locale: row.locale,
@@ -98,6 +117,23 @@ function mapRowToBlogPost(
 // =============================================================================
 
 /**
+ * Get all blog categories.
+ */
+export async function getAllCategories(): Promise<BlogCategory[]> {
+  const rows = await db
+    .select()
+    .from(blogCategories)
+    .orderBy(asc(blogCategories.name));
+
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    slug: r.slug,
+    icon: r.icon,
+  }));
+}
+
+/**
  * Get all published blog posts for a given locale, sorted by publish date descending.
  * Falls back to English posts if no posts exist for the requested locale.
  *
@@ -106,7 +142,6 @@ function mapRowToBlogPost(
 export async function getAllPosts(
   locale: string = DEFAULT_LOCALE,
 ): Promise<BlogPost[]> {
-  // Try requested locale first
   const rows = await db
     .select({
       slug: posts.slug,
@@ -118,9 +153,13 @@ export async function getAllPosts(
       metaDescription: posts.metaDescription,
       locale: posts.locale,
       authorName: profiles.fullName,
+      categorySlug: blogCategories.slug,
+      categoryName: blogCategories.name,
+      categoryIcon: blogCategories.icon,
     })
     .from(posts)
     .leftJoin(profiles, eq(posts.authorId, profiles.id))
+    .leftJoin(blogCategories, eq(posts.categoryId, blogCategories.id))
     .where(and(eq(posts.published, true), eq(posts.locale, locale)))
     .orderBy(desc(posts.publishedAt));
 
@@ -155,9 +194,13 @@ export async function getPostBySlug(
       metaDescription: posts.metaDescription,
       locale: posts.locale,
       authorName: profiles.fullName,
+      categorySlug: blogCategories.slug,
+      categoryName: blogCategories.name,
+      categoryIcon: blogCategories.icon,
     })
     .from(posts)
     .leftJoin(profiles, eq(posts.authorId, profiles.id))
+    .leftJoin(blogCategories, eq(posts.categoryId, blogCategories.id))
     .where(
       and(
         eq(posts.slug, slug),

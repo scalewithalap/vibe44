@@ -79,7 +79,7 @@ Delete the page folder:
 ```
 app/(protected)/dashboard/[feature-name]/
 app/(protected)/[feature-name]/
-app/admin/[feature-name]/
+app/(protected)/super-admin/[feature-name]/
 ```
 
 ### 3.3 Delete Components

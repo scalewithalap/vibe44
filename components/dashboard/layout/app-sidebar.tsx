@@ -47,7 +47,7 @@ export function AppSidebar({
   const t = useTranslations("Sidebar");
   const router = useRouter();
   const pathname = usePathname();
-  const isOnAdminRoute = pathname?.startsWith("/admin");
+  const isOnAdminRoute = pathname?.startsWith("/super-admin");
 
   return (
     <Sidebar
@@ -116,7 +116,7 @@ export function AppSidebar({
                     size="lg"
                     asChild
                   >
-                    <Link href="/admin" className="ml-2 -mt-4">
+                    <Link href="/super-admin" className="ml-2 -mt-4">
                       <div className="flex aspect-square size-6 items-center justify-center rounded-lg bg-sidebar-primary/10 text-sidebar-primary">
                         <Rocket className="size-4 fill-current" />
                       </div>

@@ -49,72 +49,72 @@ export function NavAdmin() {
   const tSidebar = useTranslations("Sidebar");
 
   /**
-   * Admin navigation items - these match the available pages in /admin/*
+   * Admin navigation items - these match the available pages in /super-admin/*
    */
   const adminItems = [
     {
       name: t("posts"),
-      url: "/admin/posts",
+      url: "/super-admin/posts",
       icon: FileText,
     },
     {
       name: t("affiliates"),
-      url: "/admin/affiliates",
+      url: "/super-admin/affiliates",
       icon: UserPlus,
     },
     {
       name: t("conversations"),
-      url: "/admin/conversations",
+      url: "/super-admin/conversations",
       icon: MessageSquare,
     },
     {
       name: t("tickets"),
-      url: "/admin/tickets",
+      url: "/super-admin/tickets",
       icon: Ticket,
     },
     {
       name: t("analytics"),
-      url: "/admin/analytics",
+      url: "/super-admin/analytics",
       icon: BarChart3,
     },
     {
       name: t("system"),
-      url: "/admin/system",
+      url: "/super-admin/system",
       icon: Activity,
     },
     {
       name: t("legal"),
-      url: "/admin/legal",
+      url: "/super-admin/legal",
       icon: Scale,
     },
     {
       name: t("knowledgeBase"),
-      url: "/admin/knowledge-base",
+      url: "/super-admin/knowledge-base",
       icon: BookOpen,
     },
     {
       name: t("waitlist"),
-      url: "/admin/waitlist",
+      url: "/super-admin/waitlist",
       icon: Users,
     },
     {
       name: t("contacts"),
-      url: "/admin/contacts",
+      url: "/super-admin/contacts",
       icon: MessageSquare,
     },
     {
       name: t("users"),
-      url: "/admin/users",
+      url: "/super-admin/users",
       icon: Users,
     },
     {
       name: t("organizations"),
-      url: "/admin/organizations",
+      url: "/super-admin/organizations",
       icon: Building2,
     },
     {
       name: t("webhooks"),
-      url: "/admin/webhooks",
+      url: "/super-admin/webhooks",
       icon: Webhook,
     },
   ];

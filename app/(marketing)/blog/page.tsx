@@ -3,18 +3,19 @@
  * BLOG LISTING PAGE
  * =============================================================================
  *
- * Lists all published blog posts.
+ * Lists all published blog posts with real category filtering.
  *
  * ARCHITECTURE:
- * - **Server-Side Generation**: Fetches posts at build time (or revalidation).
+ * - **Server-Side Generation**: Fetches posts + categories at build time.
  * - **Grid Layout**: Responsive grid of `BlogCard` components.
- * - **Visuals**: Clean typography-focused header with glassmorphic cards below.
+ * - **Dynamic Categories**: Tabs derived from DB blog_categories table.
  */
 
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
-import { getAllPosts } from "@/lib/blog";
-import { BlogCard } from "@/components/blog/blog-card";
+import { getAllPosts, getAllCategories } from "@/lib/blog";
+import { BlogHero } from "@/components/marketing/blog-hero";
+import { BlogSearch } from "@/components/marketing/blog-search";
 import { config } from "@/lib/config";
 
 export async function generateMetadata() {
@@ -28,34 +29,20 @@ export async function generateMetadata() {
 export default async function BlogPage() {
   const store = await cookies();
   const locale = store.get("NEXT_LOCALE")?.value || "en";
-  const posts = await getAllPosts(locale);
-  const t = await getTranslations("Blog");
+  const [posts, categories] = await Promise.all([
+    getAllPosts(locale),
+    getAllCategories(),
+  ]);
 
   return (
-    <section className="py-24">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="mx-auto max-w-2xl text-center mb-16">
-          <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl mb-4">
-            {t("title")}
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            {t("description", { company: config.app.shortName })}
-          </p>
-        </div>
+    <div className="min-h-screen">
+      <BlogHero />
 
-        {/* Posts Grid */}
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
-            <BlogCard key={post.slug} post={post} />
-          ))}
-          {posts.length === 0 && (
-            <div className="col-span-full text-center py-20 text-muted-foreground">
-              {t("noPosts")}
-            </div>
-          )}
+      <section className="py-12 md:py-20">
+        <div className="container mx-auto px-4 max-w-7xl">
+          <BlogSearch posts={posts} categories={categories} />
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

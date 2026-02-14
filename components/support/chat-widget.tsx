@@ -912,7 +912,7 @@ export function ChatWidget() {
   const isChatReady = true;
 
   // Hide widget on admin pages - admins have their own conversation panel
-  const isAdminPage = pathname?.startsWith("/admin");
+  const isAdminPage = pathname?.startsWith("/super-admin");
 
   // Don't render anything on admin pages
   if (isAdminPage) {

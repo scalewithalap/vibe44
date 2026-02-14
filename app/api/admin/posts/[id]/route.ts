@@ -91,6 +91,8 @@ export async function PATCH(
     if (body.excerpt !== undefined) updates.excerpt = body.excerpt;
     if (body.coverImage !== undefined) updates.coverImage = body.coverImage;
     if (body.published !== undefined) updates.published = body.published;
+    if (body.categoryId !== undefined)
+      updates.categoryId = body.categoryId || null;
 
     updates.updatedAt = new Date();
 

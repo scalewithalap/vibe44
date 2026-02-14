@@ -40,7 +40,7 @@ const profileFormSchema = z.object({
     .max(30, {
       message: "Username must not be longer than 30 characters.",
     }),
-  email: z.string().email({
+  email: z.email({
     message: "Please enter a valid email.",
   }),
   bio: z.string().max(160).min(4),

@@ -53,7 +53,7 @@ export function WaitlistForm() {
 
   // Localized validation schema
   const waitlistSchema = z.object({
-    email: z.string().email(tValidations("emailInvalid")),
+    email: z.email(tValidations("emailInvalid")),
     source: z.string().default("landing"),
   });
 
