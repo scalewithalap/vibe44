@@ -1123,7 +1123,7 @@ All email templates are **fully internationalized** via locale-specific TypeScri
 ```
 Flow:
 1. Sender function (lib/email/index.ts) accepts optional `locale` param
-2. Calls `getEmailContent(locale)` from lib/emails.ts
+2. Calls `getEmailContent(locale)` from lib/email/content.ts
 3. Passes resolved `content` object as a prop to the React template
 4. Subject lines interpolated server-side: interpolate(template, vars)
 5. Falls back to English (en) when locale is unavailable

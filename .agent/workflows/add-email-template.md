@@ -63,7 +63,7 @@ export function TemplateNameEmail({ userName }: TemplateNameEmailProps) {
 Edit `lib/email/index.ts`:
 
 ```typescript
-import { getEmailContent, interpolate } from "@/lib/emails";
+import { getEmailContent, interpolate } from "@/lib/email/content";
 
 /**
  * Send [template name] email.

@@ -691,7 +691,7 @@ locales/emails/
 **Flow:**
 
 1. Sender functions (e.g., `sendWelcomeEmail()`) accept an optional `locale` param
-2. They call `getEmailContent(locale)` from `lib/emails.ts` to load the catalog
+2. They call `getEmailContent(locale)` from `lib/email/content.ts` to load the catalog
 3. The resolved `content` object is passed as a prop to each React template
 4. Subject lines are interpolated server-side via `interpolate(template, vars)`
 5. Falls back to English when the requested locale is unavailable

@@ -38,7 +38,7 @@ import type {
   TrialExpiringEmailProps,
   ContactNotificationEmailProps,
 } from "./types";
-import { getEmailContent, interpolate } from "@/lib/emails";
+import { getEmailContent, interpolate } from "@/lib/email/content";
 
 // Import templates
 import { WelcomeEmail } from "./templates/welcome";

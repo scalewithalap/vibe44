@@ -109,7 +109,7 @@ export interface EmailProvider {
   sendBatch?(emails: SendEmailOptions[]): Promise<EmailResult[]>;
 }
 
-import type { EmailTemplateContent } from "@/lib/emails";
+import type { EmailTemplateContent } from "@/lib/email/content";
 
 // ---------------------------------------------------------------------------
 // EMAIL TEMPLATE PROPS

@@ -12,7 +12,7 @@ import { Button, Heading, Hr, Text } from "@react-email/components";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { WelcomeEmailProps } from "../types";
-import { interpolate } from "@/lib/emails";
+import { interpolate } from "@/lib/email/content";
 
 /**
  * Welcome email for new users.

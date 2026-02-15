@@ -12,7 +12,7 @@ import { Button, Heading, Hr, Section, Text } from "@react-email/components";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { SubscriptionConfirmedEmailProps } from "../types";
-import { interpolate } from "@/lib/emails";
+import { interpolate } from "@/lib/email/content";
 
 /**
  * Subscription confirmation email.

@@ -19,13 +19,13 @@
  *
  * @example
  * ```ts
- * import { getEmailContent, interpolate } from '@/lib/emails';
+ * import { getEmailContent, interpolate } from '@/lib/email/content';
  *
  * const content = await getEmailContent('fr');
  * const greeting = interpolate(content.welcome.greeting, { name: 'Jean' });
  * ```
  *
- * @module lib/emails
+ * @module lib/email/content
  * =============================================================================
  */
 
@@ -112,10 +112,10 @@ export async function getEmailContent(
   let messages: Record<string, Record<string, unknown>>;
 
   try {
-    messages = (await import(`../locales/emails/${locale}`)).default;
+    messages = (await import(`../../locales/emails/${locale}`)).default;
   } catch {
     // Fallback to English if locale catalog doesn't exist
-    messages = (await import("../locales/emails/en")).default;
+    messages = (await import("../../locales/emails/en")).default;
   }
 
   // CTA href mappings (locale-independent)
