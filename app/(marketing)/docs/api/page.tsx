@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { openApiSpec } from "@/lib/openapi";
+import { openApiSpec } from "@/lib/api/openapi";
 import { config } from "@/lib/config";
 
 // Dynamically import Scalar API Reference to avoid SSR issues (Vue-based wrapper)

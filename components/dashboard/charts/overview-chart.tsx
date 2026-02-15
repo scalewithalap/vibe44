@@ -14,7 +14,7 @@ import {
 import { m } from "motion/react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_COLORS } from "@/lib/constants/chart-colors";
 
 // Fallback data
 const defaultData = [

@@ -7,7 +7,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
-import { QUOTES } from "@/lib/mock-data";
+import { QUOTES } from "@/lib/constants/mock-data";
 
 export function TestimonialCarousel() {
   const t = useTranslations("Auth");

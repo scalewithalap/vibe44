@@ -166,3 +166,12 @@ Organizations support per-seat pricing via `organizations.seat_count`:
 - `seat_count` overrides `maxMembers` from tier config
 - Invite system verifies available seats before allowing joins
 - Stripe supports native proration on seat changes
+
+## Guest Checkout
+
+The starter includes a friction-free **Guest Checkout** flow:
+
+1. **API Endpoint**: `POST /api/billing/guest-checkout`
+2. **Behavior**: Creates a user account, profiles, and checkout session in one atomic operation.
+3. **User Experience**: Users pay first, then get a password reset email to claim their account.
+4. **Implementation**: See `components/marketing/guest-checkout-modal.tsx` for the frontend implementation.

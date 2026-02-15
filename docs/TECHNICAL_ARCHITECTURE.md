@@ -1001,6 +1001,89 @@ The project ships with a **Nextra V4** documentation site at `/docs`, serving 19
 
 ---
 
+## Security Architecture
+
+### CSRF Protection (Double-Submit Cookie)
+
+All state-mutating API requests are protected by a double-submit cookie pattern implemented in `proxy.ts`:
+
+```
+Browser Request (POST/PUT/PATCH/DELETE to /api/*)
+    │
+    ▼
+proxy.ts Middleware
+    │
+    ├── Is route CSRF-exempt? ──→ Yes → Pass through
+    │   (webhooks, auth, health,
+    │    qstash, waitlist, affiliate,
+    │    guest-checkout)
+    │
+    └── No → Validate CSRF token
+        │
+        ├── X-CSRF-Token header === __csrf_token cookie? → Pass through
+        │
+        └── Mismatch or missing → 403 Forbidden
+```
+
+| Layer                | Implementation                         | File              |
+| :------------------- | :------------------------------------- | :---------------- |
+| **Token Validation** | Header vs cookie comparison            | `proxy.ts`        |
+| **Token Injection**  | `CsrfProvider` + `useCsrfToken()` hook | Client components |
+| **Exempt Routes**    | Prefix and exact-match lists           | `proxy.ts`        |
+
+### Security Layers Summary
+
+| Layer                    | Implementation                     | Protection Against                     |
+| :----------------------- | :--------------------------------- | :------------------------------------- |
+| **RLS Policies**         | Applied on all 14+ tables          | Multi-tenant data isolation            |
+| **CSRF Protection**      | Double-submit cookie in `proxy.ts` | Cross-site request forgery             |
+| **Edge Rate Limiting**   | Upstash Redis at middleware level  | DDoS, brute force, credential stuffing |
+| **Circuit Breaker**      | Auto IP ban after 5 violations     | Persistent attackers                   |
+| **CSP Headers**          | Strict `Content-Security-Policy`   | XSS, code injection, clickjacking      |
+| **Webhook Verification** | HMAC-SHA256 signature validation   | Forged webhook attacks                 |
+| **Input Validation**     | Zod schemas on all boundaries      | SQL injection, XSS, malformed data     |
+
+---
+
+## SEO Architecture
+
+### Centralized Metadata Generation
+
+All pages use `generatePageMetadata()` from `lib/seo/index.ts` for consistent metadata:
+
+```typescript
+// Any page
+import { generatePageMetadata } from "@/lib/seo";
+
+export const metadata = generatePageMetadata({
+  title: "Page Title",
+  description: "Page description",
+  noIndex: false, // true for authenticated pages
+});
+```
+
+### JSON-LD Structured Data
+
+The `<JsonLd>` component (`components/seo/json-ld.tsx`) injects schema.org structured data:
+
+| Page         | Schema Type  | Generator Function             |
+| :----------- | :----------- | :----------------------------- |
+| Landing Page | Organization | `generateOrganizationSchema()` |
+| Pricing Page | Product      | `generateProductSchema()`      |
+| Blog Posts   | Article      | `generateArticleSchema()`      |
+
+### SEO Infrastructure
+
+| Feature                | File                         | Description                         |
+| :--------------------- | :--------------------------- | :---------------------------------- |
+| **Metadata Generator** | `lib/seo/index.ts`           | Centralized metadata for all pages  |
+| **JSON-LD Component**  | `components/seo/json-ld.tsx` | Generic structured data injector    |
+| **Sitemap**            | `app/sitemap.ts`             | Auto-generated XML sitemap          |
+| **Robots.txt**         | `app/robots.ts`              | Search engine crawl directives      |
+| **Protected Pages**    | Various                      | `noIndex: true` on auth-gated pages |
+
+---
+
 **_Built with ❤️ by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)

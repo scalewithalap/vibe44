@@ -5,6 +5,8 @@ import { AppSidebar } from "@/components/dashboard/layout/app-sidebar";
 import { DashboardBackground } from "@/components/dashboard/layout/dashboard-background";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSupportNotifications } from "@/components/super-admin/support-notification-toast";
+import { CSRFProvider } from "@/components/providers/csrf-provider";
+import { getOrCreateCSRFToken } from "@/lib/auth/csrf";
 import { createClient } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -42,6 +44,9 @@ export default async function DashboardLayout({
   if (!user) {
     redirect("/login");
   }
+
+  // Generate CSRF token for authenticated session (double-submit cookie)
+  const csrfToken = await getOrCreateCSRFToken(user.id);
 
   // Fetch profile to check onboarding status and admin role
   const [profile] = await db
@@ -96,21 +101,27 @@ export default async function DashboardLayout({
 
   // Hide sidebar on onboarding pages
   if (pathname.includes("/onboarding")) {
-    return <main className="min-h-screen w-full">{children}</main>;
+    return (
+      <CSRFProvider token={csrfToken}>
+        <main className="min-h-screen w-full">{children}</main>
+      </CSRFProvider>
+    );
   }
 
   return (
-    <SidebarProvider>
-      {impersonationBanner}
-      <AppSidebar userProp={userData} isAdmin={isAdminUser} />
-      <SidebarInset className="bg-transparent">
-        <DashboardBackground />
-        <div className="flex h-screen w-full flex-col">
-          <main className="flex flex-1 flex-col gap-4 px-2">{children}</main>
-        </div>
-      </SidebarInset>
-      {/* Real-time admin notifications for support messages */}
-      {isAdminUser && <AdminSupportNotifications />}
-    </SidebarProvider>
+    <CSRFProvider token={csrfToken}>
+      <SidebarProvider>
+        {impersonationBanner}
+        <AppSidebar userProp={userData} isAdmin={isAdminUser} />
+        <SidebarInset className="bg-transparent">
+          <DashboardBackground />
+          <div className="flex h-screen w-full flex-col">
+            <main className="flex flex-1 flex-col gap-4 px-2">{children}</main>
+          </div>
+        </SidebarInset>
+        {/* Real-time admin notifications for support messages */}
+        {isAdminUser && <AdminSupportNotifications />}
+      </SidebarProvider>
+    </CSRFProvider>
   );
 }

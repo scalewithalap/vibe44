@@ -15,6 +15,12 @@ import { Button } from "@/components/ui/button";
 import { getPostBySlug, getAllPosts } from "@/lib/blog";
 import { Badge } from "@/components/ui/badge";
 import { getTranslations } from "next-intl/server";
+import {
+  generateArticleMetadata,
+  generateArticleSchema,
+  siteConfig,
+} from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 // -----------------------------------------------------------------------------
 // METADATA
@@ -32,22 +38,17 @@ export async function generateMetadata({ params }: PageProps) {
   const t = await getTranslations("Blog");
 
   if (!post) {
-    return {
-      title: t("postNotFound"),
-    };
+    return { title: t("postNotFound") };
   }
 
-  return {
+  return generateArticleMetadata({
     title: post.title,
     description: post.description,
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      type: "article",
-      publishedTime: post.date,
-      authors: [post.author],
-    },
-  };
+    publishedTime: post.date,
+    authors: [post.author],
+    tags: post.tags,
+    keywords: post.tags,
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -85,6 +86,16 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   return (
     <article className="py-24">
+      <JsonLd
+        data={generateArticleSchema({
+          title: post.title,
+          description: post.description,
+          url: `${siteConfig.url}/blog/${slug}`,
+          imageUrl: `${siteConfig.url}${siteConfig.ogImage}`,
+          publishedTime: post.date,
+          authorName: post.author,
+        })}
+      />
       <div className="container mx-auto px-4">
         <div className="mx-auto max-w-3xl">
           {/* Back link */}

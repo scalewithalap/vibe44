@@ -158,19 +158,43 @@ const messages = {
   },
 
   // ---------------------------------------------------------------------------
-  // Validations — Client-side form validation error messages
+  // Validations — Form validation error messages (used by Zod schema factories)
   // ---------------------------------------------------------------------------
   Validations: {
+    // Generic / shared
+    required: "This field is required!",
+    emailInvalid: "Invalid email address!",
+
+    // User schemas (getUserSchemas)
+    nameMin: "Name must be at least 2 characters",
+    nameTooLong: "Name is too long",
+    nameRequired: "Name is required",
+
+    // User profile (getUserProfileSchema)
+    profileNameMin: "Name must be at least 3 characters",
+
+    // Project schemas (getProjectSchemas)
+    titleRequired: "Title is required",
+    titleTooLong: "Title is too long",
+
+    // Ticket schemas (getTicketSchemas)
+    subjectTooShort: "Subject is too short",
+    provideMoreDetail: "Please provide more detail",
+
+    // Contact schemas (getContactSchemas)
+    phoneTooLong: "Phone number is too long",
+    subjectMin: "Subject must be at least 2 characters",
+    subjectTooLong: "Subject is too long",
+    messageMin: "Message must be at least 10 characters",
+    messageTooLong: "Message is too long",
+
+    // Legacy keys (used by client-side contact form)
     firstNameMin: "First Name is required!",
     firstNameMax: "First Name is too long!",
     lastNameMin: "Last Name is required!",
     lastNameMax: "Last Name is too long!",
-    emailInvalid: "Invalid email address!",
-    subjectMin: "Subject is required!",
     subjectMax: "Subject is too long!",
-    messageMin: "Message must be at least 10 characters!",
     messageMax: "Message is too long!",
-    required: "This field is required!",
   },
 
   // ---------------------------------------------------------------------------

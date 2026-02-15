@@ -12,14 +12,15 @@
 
 import { SignupForm } from "@/components/auth/signup-form";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
-
-  return {
+  return generatePageMetadata({
     title: t("signupTitle"),
     description: t("signupDesc"),
-  };
+    noIndex: true,
+  });
 }
 
 export default function SignupPage() {

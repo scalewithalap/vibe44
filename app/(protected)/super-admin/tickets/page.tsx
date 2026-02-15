@@ -3,13 +3,15 @@ import { TicketList } from "@/components/support/ticket-list";
 import { Metadata } from "next";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("SuperAdmin.tickets");
-  return {
+  return generatePageMetadata({
     title: t("title"),
     description: t("description"),
-  };
+    noIndex: true,
+  });
 }
 
 // Force dynamic rendering since getTickets() uses authentication cookies

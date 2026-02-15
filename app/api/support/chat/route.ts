@@ -211,7 +211,7 @@ function detectTicketPriority(
 
 const ChatRequestSchema = z.object({
   message: z.string().min(1).max(5000),
-  conversationId: z.string().uuid().optional().nullable(),
+  conversationId: z.uuid().optional().nullable(),
   guestSessionId: z.string().optional().nullable(),
   history: z
     .array(

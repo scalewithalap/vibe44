@@ -38,7 +38,7 @@ import {
   CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
-import { mockBillingData, USE_MOCK_DATA } from "@/lib/mock-data";
+import { mockBillingData, USE_MOCK_DATA } from "@/lib/constants/mock-data";
 import {
   getBillingData,
   openBillingPortal,

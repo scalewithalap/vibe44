@@ -1,13 +1,14 @@
 import { getTranslations } from "next-intl/server";
 import { SystemStatus } from "@/components/marketing/system-status";
 import { config } from "@/lib/config";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("SystemStatus");
-  return {
+  return generatePageMetadata({
     title: t("metaTitle", { company: config.app.shortName }),
     description: t("metaDescription", { company: config.app.shortName }),
-  };
+  });
 }
 
 export default function SystemStatusPage() {

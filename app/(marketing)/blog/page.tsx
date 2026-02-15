@@ -17,13 +17,15 @@ import { getAllPosts, getAllCategories } from "@/lib/blog";
 import { BlogHero } from "@/components/marketing/blog-hero";
 import { BlogSearch } from "@/components/marketing/blog-search";
 import { config } from "@/lib/config";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("Blog");
-  return {
+  return generatePageMetadata({
     title: t("metaTitle", { company: config.app.shortName }),
     description: t("metaDescription", { company: config.app.shortName }),
-  };
+    keywords: ["blog", "articles", "tutorials"],
+  });
 }
 
 export default async function BlogPage() {

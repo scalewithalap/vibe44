@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Check, Copy, Plus, Trash2, Loader2, Key } from "lucide-react";
 import { toast } from "sonner";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -57,6 +58,7 @@ export function ApiKeysCard() {
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const { csrfFetch } = useCSRF();
 
   // Create dialog state
   const [createOpen, setCreateOpen] = useState(false);
@@ -95,7 +97,7 @@ export function ApiKeysCard() {
   const handleDelete = async (id: string) => {
     setDeleting(id);
     try {
-      const res = await fetch(`/api/developer/keys/${id}`, {
+      const res = await csrfFetch(`/api/developer/keys/${id}`, {
         method: "DELETE",
       });
       if (res.ok) {
@@ -120,7 +122,7 @@ export function ApiKeysCard() {
     }
     setCreating(true);
     try {
-      const res = await fetch("/api/developer/keys", {
+      const res = await csrfFetch("/api/developer/keys", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: newKeyName }),

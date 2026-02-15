@@ -4,15 +4,16 @@ import { db } from "@/lib/db";
 import { profiles, knowledgeBase } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { KnowledgeBaseManager } from "@/components/super-admin/knowledge-base/knowledge-base-manager";
-
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("SuperAdmin.knowledgeBase");
-  return {
+  return generatePageMetadata({
     title: t("metaTitle"),
     description: t("metaDescription"),
-  };
+    noIndex: true,
+  });
 }
 
 import { AdminPageShell } from "@/components/super-admin/page-shell";

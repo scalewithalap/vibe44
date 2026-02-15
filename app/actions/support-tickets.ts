@@ -32,13 +32,14 @@ import {
   activityLogs,
 } from "@/lib/db/schema";
 import { eq, desc, and } from "drizzle-orm";
-import { ticketSchemas } from "@/lib/validations";
+import { getTicketSchemas } from "@/lib/validations";
 import type {
   CreateTicketInput,
   UpdateTicketInput,
   ReplyTicketInput,
   EscalateTicketInput,
 } from "@/lib/validations";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // TYPES
@@ -60,6 +61,8 @@ export async function createTicket(
 ): Promise<ActionResult<{ id: string }>> {
   try {
     // Validate input
+    const t = await getTranslations("Validations");
+    const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.create.safeParse(input);
     if (!parsed.success) {
       return {
@@ -331,6 +334,8 @@ export async function updateTicket(
   input: UpdateTicketInput,
 ): Promise<ActionResult<void>> {
   try {
+    const t = await getTranslations("Validations");
+    const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.update.safeParse(input);
     if (!parsed.success) {
       return {
@@ -403,6 +408,8 @@ export async function replyToTicket(
   input: ReplyTicketInput,
 ): Promise<ActionResult<{ id: string }>> {
   try {
+    const t = await getTranslations("Validations");
+    const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.reply.safeParse(input);
     if (!parsed.success) {
       return {
@@ -480,6 +487,8 @@ export async function escalateAiConversation(
   input: EscalateTicketInput,
 ): Promise<ActionResult<{ ticketId: string }>> {
   try {
+    const t = await getTranslations("Validations");
+    const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.escalate.safeParse(input);
     if (!parsed.success) {
       return {

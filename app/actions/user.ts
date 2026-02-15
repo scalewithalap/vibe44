@@ -21,7 +21,7 @@
 
 "use server";
 
-import { captureError } from "@/lib/sentry";
+import { captureError } from "@/lib/system/sentry";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -30,9 +30,10 @@ import { profiles, activityLogs, subscriptions } from "@/lib/db/schema";
 import { createClient } from "@/lib/auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import {
-  userProfileSchema,
+  getUserProfileSchema,
   type UserProfileValues,
 } from "@/lib/validations/user";
+import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -63,6 +64,8 @@ export async function updateProfile(values: UserProfileValues) {
     throw new Error("Unauthorized");
   }
 
+  const t = await getTranslations("Validations");
+  const userProfileSchema = getUserProfileSchema(t);
   const validatedFields = userProfileSchema.safeParse(values);
 
   if (!validatedFields.success) {

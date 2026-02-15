@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { captureError } from "@/lib/sentry";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * =============================================================================

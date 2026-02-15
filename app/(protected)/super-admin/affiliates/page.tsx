@@ -3,14 +3,16 @@ import {
   getAffiliatePendingPayouts,
 } from "@/app/actions/admin";
 import { AdminAffiliateClient } from "./affiliates-client";
+import { generatePageMetadata } from "@/lib/seo";
 
 // Force dynamic rendering as this route uses cookies for auth
 export const dynamic = "force-dynamic";
 
-export const metadata = {
+export const metadata = generatePageMetadata({
   title: "Affiliate Management - Admin Panel",
   description: "Manage affiliate applications and payouts",
-};
+  noIndex: true,
+});
 
 export default async function AdminAffiliatePage() {
   const [appsResult, payoutsResult] = await Promise.all([

@@ -9,7 +9,7 @@
  *
  * USAGE:
  * ```ts
- * import { captureError } from "@/lib/sentry";
+ * import { captureError } from "@/lib/system/sentry";
  *
  * try {
  *   // ... server action logic

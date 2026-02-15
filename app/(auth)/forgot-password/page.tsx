@@ -10,14 +10,15 @@
 
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
-
-  return {
+  return generatePageMetadata({
     title: t("forgotPasswordTitle"),
     description: t("forgotPasswordDesc"),
-  };
+    noIndex: true,
+  });
 }
 
 export default function ForgotPasswordPage() {

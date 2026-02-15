@@ -100,16 +100,40 @@ const messages = {
     dashboard: "Panel",
   },
   Validations: {
+    // Genérico / compartido
+    required: "¡Este campo es obligatorio!",
+    emailInvalid: "¡Dirección de correo inválida!",
+
+    // Esquemas de usuario (getUserSchemas)
+    nameMin: "El nombre debe tener al menos 2 caracteres",
+    nameTooLong: "El nombre es demasiado largo",
+    nameRequired: "El nombre es obligatorio",
+
+    // Perfil de usuario (getUserProfileSchema)
+    profileNameMin: "El nombre debe tener al menos 3 caracteres",
+
+    // Esquemas de proyecto (getProjectSchemas)
+    titleRequired: "El título es obligatorio",
+    titleTooLong: "El título es demasiado largo",
+
+    // Esquemas de tickets (getTicketSchemas)
+    subjectTooShort: "El asunto es demasiado corto",
+    provideMoreDetail: "Por favor proporciona más detalle",
+
+    // Esquemas de contacto (getContactSchemas)
+    phoneTooLong: "El número de teléfono es demasiado largo",
+    subjectMin: "El asunto debe tener al menos 2 caracteres",
+    subjectTooLong: "El asunto es demasiado largo",
+    messageMin: "El mensaje debe tener al menos 10 caracteres",
+    messageTooLong: "El mensaje es demasiado largo",
+
+    // Claves heredadas (formulario de contacto del lado del cliente)
     firstNameMin: "¡El nombre es obligatorio!",
     firstNameMax: "¡El nombre es demasiado largo!",
     lastNameMin: "¡El apellido es obligatorio!",
     lastNameMax: "¡El apellido es demasiado largo!",
-    emailInvalid: "¡Dirección de correo inválida!",
-    subjectMin: "¡El asunto es obligatorio!",
     subjectMax: "¡El asunto es demasiado largo!",
-    messageMin: "¡El mensaje debe tener al menos 10 caracteres!",
     messageMax: "¡El mensaje es demasiado largo!",
-    required: "¡Este campo es obligatorio!",
   },
   Error: {
     title: "Algo salió mal",

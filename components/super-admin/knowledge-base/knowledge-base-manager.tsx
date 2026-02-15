@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { CategoryFilter } from "./category-filter";
 import { DocumentCard } from "./document-card";
 import { DocumentEditorDialog } from "./document-editor-dialog";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface KnowledgeBaseManagerProps {
   initialDocuments: KnowledgeBaseDoc[];
@@ -32,6 +33,7 @@ export function KnowledgeBaseManager({
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState<KnowledgeBaseDoc | null>(null);
+  const { csrfFetch } = useCSRF();
 
   // Supabase Client for Realtime
   const supabase = createClient();
@@ -117,7 +119,7 @@ export function KnowledgeBaseManager({
     try {
       if (editingDoc) {
         // Update
-        const res = await fetch("/api/admin/knowledge-base", {
+        const res = await csrfFetch("/api/admin/knowledge-base", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...data, id: editingDoc.id }),
@@ -126,7 +128,7 @@ export function KnowledgeBaseManager({
         toast.success("Document updated successfully");
       } else {
         // Create
-        const res = await fetch("/api/admin/knowledge-base", {
+        const res = await csrfFetch("/api/admin/knowledge-base", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
@@ -144,7 +146,7 @@ export function KnowledgeBaseManager({
     if (!confirm("Are you sure you want to delete this document?")) return;
 
     try {
-      const res = await fetch(`/api/admin/knowledge-base?id=${doc.id}`, {
+      const res = await csrfFetch(`/api/admin/knowledge-base?id=${doc.id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete");
@@ -156,7 +158,7 @@ export function KnowledgeBaseManager({
 
   const handleToggleActive = async (doc: KnowledgeBaseDoc) => {
     try {
-      const res = await fetch("/api/admin/knowledge-base", {
+      const res = await csrfFetch("/api/admin/knowledge-base", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: doc.id, isActive: !doc.isActive }),

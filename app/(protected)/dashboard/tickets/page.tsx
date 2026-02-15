@@ -1,11 +1,12 @@
 import { getTickets } from "@/app/actions/support-tickets";
 import { TicketList } from "@/components/support/ticket-list";
-import { Metadata } from "next";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Support Tickets",
   description: "View and manage your support tickets",
-};
+  noIndex: true,
+});
 
 // Force dynamic rendering since getTickets() uses authentication cookies
 export const dynamic = "force-dynamic";

@@ -4,13 +4,27 @@
  * =============================================================================
  *
  * Centralized Zod validation schemas for all API routes and Server Actions.
- * Import these schemas instead of defining them inline for consistency.
  *
- * USAGE:
+ * All schemas with user-facing error messages are exported as factory functions
+ * that accept a translation function `t` for i18n support.
+ *
+ * USAGE (Server Action):
  * ```ts
- * import { billingSchemas, projectSchemas } from '@/lib/validations';
+ * import { getUserSchemas } from '@/lib/validations';
+ * import { getTranslations } from 'next-intl/server';
  *
- * const parsed = billingSchemas.checkout.safeParse(body);
+ * const t = await getTranslations('Validations');
+ * const schemas = getUserSchemas(t);
+ * const parsed = schemas.updateProfile.safeParse(body);
+ * ```
+ *
+ * USAGE (Client Component):
+ * ```ts
+ * import { getContactSchemas } from '@/lib/validations';
+ * import { useTranslations } from 'next-intl';
+ *
+ * const t = useTranslations('Validations');
+ * const schemas = getContactSchemas(t);
  * ```
  * =============================================================================
  */
@@ -18,39 +32,50 @@
 import { z } from "zod";
 
 // =============================================================================
+// TRANSLATION FUNCTION TYPE
+// =============================================================================
+
+/**
+ * Minimal translation function signature compatible with both
+ * `useTranslations()` and `getTranslations()` from next-intl.
+ */
+type TranslationFn = (key: string) => string;
+
+// =============================================================================
 // USER SCHEMAS
 // =============================================================================
 
-export const userSchemas = {
-  /**
-   * Profile update schema
-   */
-  updateProfile: z.object({
-    fullName: z
-      .string()
-      .min(2, "Name must be at least 2 characters")
-      .max(100, "Name too long"),
-    avatarUrl: z.string().url().optional().nullable(),
-  }),
+export function getUserSchemas(t: TranslationFn) {
+  return {
+    /**
+     * Profile update schema
+     */
+    updateProfile: z.object({
+      fullName: z.string().min(2, t("nameMin")).max(100, t("nameTooLong")),
+      avatarUrl: z.string().url().optional().nullable(),
+    }),
 
-  /**
-   * Notification preferences
-   */
-  notificationPreferences: z.object({
-    marketingEmails: z.boolean(),
-    securityEmails: z.boolean(),
-    productUpdates: z.boolean(),
-    weeklyDigest: z.boolean(),
-  }),
-};
+    /**
+     * Notification preferences (no user-facing messages)
+     */
+    notificationPreferences: z.object({
+      marketingEmails: z.boolean(),
+      securityEmails: z.boolean(),
+      productUpdates: z.boolean(),
+      weeklyDigest: z.boolean(),
+    }),
+  };
+}
 
-export type UpdateProfileInput = z.infer<typeof userSchemas.updateProfile>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type UserSchemasReturn = ReturnType<typeof getUserSchemas>;
+export type UpdateProfileInput = z.infer<UserSchemasReturn["updateProfile"]>;
 export type NotificationPreferencesInput = z.infer<
-  typeof userSchemas.notificationPreferences
+  UserSchemasReturn["notificationPreferences"]
 >;
 
 // =============================================================================
-// BILLING SCHEMAS
+// BILLING SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
 export const billingSchemas = {
@@ -94,7 +119,7 @@ export const billingSchemas = {
    * Seat count update for organization billing
    */
   updateSeats: z.object({
-    organizationId: z.string().uuid(),
+    organizationId: z.uuid(),
     newSeatCount: z.number().int().min(1).max(500),
   }),
 };
@@ -107,7 +132,7 @@ export type PortalSessionInput = z.infer<typeof billingSchemas.portalSession>;
 export type UpdateSeatsInput = z.infer<typeof billingSchemas.updateSeats>;
 
 // =============================================================================
-// ONBOARDING SCHEMAS
+// ONBOARDING SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
 export const onboardingSchemas = {
@@ -147,80 +172,88 @@ export type OnboardingPreferencesInput = z.infer<
 // PROJECT SCHEMAS
 // =============================================================================
 
-export const projectSchemas = {
-  /**
-   * Create project
-   */
-  create: z.object({
-    title: z.string().min(1, "Title is required").max(100, "Title too long"),
-    description: z.string().max(500).optional(),
-    status: z
-      .enum(["active", "in_progress", "completed", "archived"])
-      .default("active"),
-  }),
+export function getProjectSchemas(t: TranslationFn) {
+  return {
+    /**
+     * Create project
+     */
+    create: z.object({
+      title: z.string().min(1, t("titleRequired")).max(100, t("titleTooLong")),
+      description: z.string().max(500).optional(),
+      status: z
+        .enum(["active", "in_progress", "completed", "archived"])
+        .default("active"),
+    }),
 
-  /**
-   * Update project
-   */
-  update: z.object({
-    id: z.string().uuid(),
-    title: z.string().min(1).max(100).optional(),
-    description: z.string().max(500).optional().nullable(),
-    status: z
-      .enum(["active", "in_progress", "completed", "archived"])
-      .optional(),
-  }),
+    /**
+     * Update project
+     */
+    update: z.object({
+      id: z.uuid(),
+      title: z.string().min(1).max(100).optional(),
+      description: z.string().max(500).optional().nullable(),
+      status: z
+        .enum(["active", "in_progress", "completed", "archived"])
+        .optional(),
+    }),
 
-  /**
-   * Delete project
-   */
-  delete: z.object({
-    id: z.string().uuid(),
-  }),
-};
+    /**
+     * Delete project
+     */
+    delete: z.object({
+      id: z.uuid(),
+    }),
+  };
+}
 
-export type CreateProjectInput = z.infer<typeof projectSchemas.create>;
-export type UpdateProjectInput = z.infer<typeof projectSchemas.update>;
-export type DeleteProjectInput = z.infer<typeof projectSchemas.delete>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type ProjectSchemasReturn = ReturnType<typeof getProjectSchemas>;
+export type CreateProjectInput = z.infer<ProjectSchemasReturn["create"]>;
+export type UpdateProjectInput = z.infer<ProjectSchemasReturn["update"]>;
+export type DeleteProjectInput = z.infer<ProjectSchemasReturn["delete"]>;
 
 // =============================================================================
 // API KEY SCHEMAS
 // =============================================================================
 
-export const apiKeySchemas = {
-  /**
-   * Create API key
-   */
-  create: z.object({
-    name: z.string().min(1, "Name is required").max(50, "Name too long"),
-    scopes: z.enum(["read", "write", "admin"]).default("read"),
-    expiresInDays: z.number().min(1).max(365).optional(),
-  }),
+export function getApiKeySchemas(t: TranslationFn) {
+  return {
+    /**
+     * Create API key
+     */
+    create: z.object({
+      name: z.string().min(1, t("nameRequired")).max(50, t("nameTooLong")),
+      scopes: z.enum(["read", "write", "admin"]).default("read"),
+      expiresInDays: z.number().min(1).max(365).optional(),
+    }),
 
-  /**
-   * Revoke API key
-   */
-  revoke: z.object({
-    id: z.string().uuid(),
-  }),
+    /**
+     * Revoke API key
+     */
+    revoke: z.object({
+      id: z.uuid(),
+    }),
 
-  /**
-   * Update API key
-   */
-  update: z.object({
-    id: z.string().uuid(),
-    name: z.string().min(1).max(50).optional(),
-    scopes: z.enum(["read", "write", "admin"]).optional(),
-    isActive: z.boolean().optional(),
-  }),
-};
+    /**
+     * Update API key
+     */
+    update: z.object({
+      id: z.uuid(),
+      name: z.string().min(1).max(50).optional(),
+      scopes: z.enum(["read", "write", "admin"]).optional(),
+      isActive: z.boolean().optional(),
+    }),
+  };
+}
 
-export type CreateApiKeyInput = z.infer<typeof apiKeySchemas.create>;
-export type RevokeApiKeyInput = z.infer<typeof apiKeySchemas.revoke>;
-export type UpdateApiKeyInput = z.infer<typeof apiKeySchemas.update>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type ApiKeySchemasReturn = ReturnType<typeof getApiKeySchemas>;
+export type CreateApiKeyInput = z.infer<ApiKeySchemasReturn["create"]>;
+export type RevokeApiKeyInput = z.infer<ApiKeySchemasReturn["revoke"]>;
+export type UpdateApiKeyInput = z.infer<ApiKeySchemasReturn["update"]>;
 
 // =============================================================================
-// SUPPORT SCHEMAS
+// SUPPORT SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
 export const supportSchemas = {
@@ -229,7 +262,7 @@ export const supportSchemas = {
    */
   chatMessage: z.object({
     message: z.string().min(1).max(5000),
-    conversationId: z.string().uuid().optional(),
+    conversationId: z.uuid().optional(),
     history: z
       .array(
         z.object({
@@ -275,78 +308,86 @@ export type ContactInput = z.infer<typeof supportSchemas.contact>;
 // WAITLIST SCHEMAS
 // =============================================================================
 
-export const waitlistSchemas = {
-  /**
-   * Join waitlist
-   */
-  join: z.object({
-    email: z.email("Invalid email address"),
-    source: z.string().max(50).optional().default("landing"),
-  }),
-};
+export function getWaitlistSchemas(t: TranslationFn) {
+  return {
+    /**
+     * Join waitlist
+     */
+    join: z.object({
+      email: z.email(t("emailInvalid")),
+      source: z.string().max(50).optional().default("landing"),
+    }),
+  };
+}
 
-export type JoinWaitlistInput = z.infer<typeof waitlistSchemas.join>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type WaitlistSchemasReturn = ReturnType<typeof getWaitlistSchemas>;
+export type JoinWaitlistInput = z.infer<WaitlistSchemasReturn["join"]>;
 
 // =============================================================================
 // TICKET SCHEMAS
 // =============================================================================
 
-export const ticketSchemas = {
-  /**
-   * Create support ticket
-   */
-  create: z.object({
-    subject: z.string().min(5, "Subject too short").max(200),
-    description: z.string().min(20, "Please provide more detail").max(5000),
-    priority: z
-      .enum(["low", "normal", "high", "urgent"])
-      .optional()
-      .default("normal"),
-    category: z
-      .enum(["general", "billing", "technical", "feature_request", "bug"])
-      .optional()
-      .default("general"),
-    aiConversationId: z.string().uuid().optional(),
-  }),
+export function getTicketSchemas(t: TranslationFn) {
+  return {
+    /**
+     * Create support ticket
+     */
+    create: z.object({
+      subject: z.string().min(5, t("subjectTooShort")).max(200),
+      description: z.string().min(20, t("provideMoreDetail")).max(5000),
+      priority: z
+        .enum(["low", "normal", "high", "urgent"])
+        .optional()
+        .default("normal"),
+      category: z
+        .enum(["general", "billing", "technical", "feature_request", "bug"])
+        .optional()
+        .default("general"),
+      aiConversationId: z.uuid().optional(),
+    }),
 
-  /**
-   * Update ticket (admin)
-   */
-  update: z.object({
-    id: z.string().uuid(),
-    status: z
-      .enum(["open", "in_progress", "waiting", "resolved", "closed"])
-      .optional(),
-    priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
-    assignedTo: z.string().uuid().nullable().optional(),
-  }),
+    /**
+     * Update ticket (admin) — no user-facing messages
+     */
+    update: z.object({
+      id: z.uuid(),
+      status: z
+        .enum(["open", "in_progress", "waiting", "resolved", "closed"])
+        .optional(),
+      priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
+      assignedTo: z.uuid().nullable().optional(),
+    }),
 
-  /**
-   * Reply to ticket
-   */
-  reply: z.object({
-    ticketId: z.string().uuid(),
-    content: z.string().min(1).max(5000),
-    isInternal: z.boolean().optional().default(false),
-  }),
+    /**
+     * Reply to ticket
+     */
+    reply: z.object({
+      ticketId: z.uuid(),
+      content: z.string().min(1).max(5000),
+      isInternal: z.boolean().optional().default(false),
+    }),
 
-  /**
-   * Escalate AI conversation to ticket
-   */
-  escalate: z.object({
-    conversationId: z.string().uuid(),
-    subject: z.string().min(5).max(200).optional(),
-    additionalContext: z.string().max(2000).optional(),
-  }),
-};
+    /**
+     * Escalate AI conversation to ticket
+     */
+    escalate: z.object({
+      conversationId: z.uuid(),
+      subject: z.string().min(5).max(200).optional(),
+      additionalContext: z.string().max(2000).optional(),
+    }),
+  };
+}
 
-export type CreateTicketInput = z.infer<typeof ticketSchemas.create>;
-export type UpdateTicketInput = z.infer<typeof ticketSchemas.update>;
-export type ReplyTicketInput = z.infer<typeof ticketSchemas.reply>;
-export type EscalateTicketInput = z.infer<typeof ticketSchemas.escalate>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type TicketSchemasReturn = ReturnType<typeof getTicketSchemas>;
+export type CreateTicketInput = z.infer<TicketSchemasReturn["create"]>;
+export type UpdateTicketInput = z.infer<TicketSchemasReturn["update"]>;
+export type ReplyTicketInput = z.infer<TicketSchemasReturn["reply"]>;
+export type EscalateTicketInput = z.infer<TicketSchemasReturn["escalate"]>;
 
 // =============================================================================
-// ADMIN SCHEMAS
+// ADMIN SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
 export const adminSchemas = {
@@ -354,7 +395,7 @@ export const adminSchemas = {
    * Update user role
    */
   updateUserRole: z.object({
-    userId: z.string().uuid(),
+    userId: z.uuid(),
     role: z.enum(["user", "admin"]),
   }),
 
@@ -374,7 +415,7 @@ export const adminSchemas = {
    * Publish legal document
    */
   publishLegalDoc: z.object({
-    id: z.string().uuid(),
+    id: z.uuid(),
   }),
 };
 
@@ -388,52 +429,50 @@ export type PublishLegalDocInput = z.infer<typeof adminSchemas.publishLegalDoc>;
 // CONTACT FORM SCHEMAS
 // =============================================================================
 
-export const contactSchemas = {
-  /**
-   * Public contact form submission
-   */
-  submit: z.object({
-    name: z
-      .string()
-      .min(2, "Name must be at least 2 characters")
-      .max(100, "Name too long"),
-    email: z.email("Invalid email address"),
-    phone: z
-      .string()
-      .max(20, "Phone number too long")
-      .optional()
-      .or(z.literal("")),
-    department: z
-      .enum(["sales", "support", "billing", "partnerships", "general"])
-      .optional()
-      .default("general"),
-    subject: z
-      .string()
-      .min(2, "Subject must be at least 2 characters")
-      .max(200, "Subject too long"),
-    message: z
-      .string()
-      .min(10, "Message must be at least 10 characters")
-      .max(5000, "Message too long"),
-  }),
+export function getContactSchemas(t: TranslationFn) {
+  return {
+    /**
+     * Public contact form submission
+     */
+    submit: z.object({
+      name: z.string().min(2, t("nameMin")).max(100, t("nameTooLong")),
+      email: z.email(t("emailInvalid")),
+      phone: z.string().max(20, t("phoneTooLong")).optional().or(z.literal("")),
+      department: z
+        .enum(["sales", "support", "billing", "partnerships", "general"])
+        .optional()
+        .default("general"),
+      subject: z.string().min(2, t("subjectMin")).max(200, t("subjectTooLong")),
+      message: z
+        .string()
+        .min(10, t("messageMin"))
+        .max(5000, t("messageTooLong")),
+    }),
 
-  /**
-   * Admin: update contact submission status
-   */
-  updateStatus: z.object({
-    id: z.string().uuid(),
-    status: z.enum(["new", "read", "replied", "archived"]),
-    adminNotes: z.string().max(2000).optional().nullable(),
-  }),
-};
+    /**
+     * Admin: update contact submission status (no user-facing messages)
+     */
+    updateStatus: z.object({
+      id: z.uuid(),
+      status: z.enum(["new", "read", "replied", "archived"]),
+      adminNotes: z.string().max(2000).optional().nullable(),
+    }),
+  };
+}
 
-export type SubmitContactInput = z.infer<typeof contactSchemas.submit>;
+/** Type inference via ReturnType (no runtime instantiation) */
+type ContactSchemasReturn = ReturnType<typeof getContactSchemas>;
+export type SubmitContactInput = z.infer<ContactSchemasReturn["submit"]>;
 export type UpdateContactStatusInput = z.infer<
-  typeof contactSchemas.updateStatus
+  ContactSchemasReturn["updateStatus"]
 >;
 
-// =============================================================================
-// RE-EXPORT LEGACY SCHEMA FOR BACKWARD COMPATIBILITY
-// =============================================================================
-
-export { userProfileSchema, type UserProfileValues } from "./user";
+/**
+ * Static updateStatus schema for client components (zodResolver).
+ * This schema has no user-facing error messages, so it doesn't need i18n.
+ */
+export const contactUpdateStatusSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(["new", "read", "replied", "archived"]),
+  adminNotes: z.string().max(2000).optional().nullable(),
+});

@@ -34,39 +34,18 @@ import {
 import { SpotlightCard } from "@/components/marketing/unique/spotlight-card";
 import { ButtonLead } from "@/components/marketing/interactive";
 import { config } from "@/lib/config";
+import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 // =============================================================================
 // METADATA
 // =============================================================================
 
 export function generateMetadata(): Metadata {
-  return {
+  return generatePageMetadata({
     title: config.app.name,
     description: config.app.description,
-    openGraph: {
-      title: config.app.name,
-      description: config.app.description,
-      url: config.app.url,
-      siteName: config.app.name,
-      locale: "en_US",
-      type: "website",
-      images: [
-        {
-          url: config.app.seo.ogImage,
-          width: 1200,
-          height: 630,
-          alt: config.app.name,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: config.app.name,
-      description: config.app.description,
-      images: [config.app.seo.ogImage],
-      creator: config.app.seo.twitterHandle,
-    },
-  };
+  });
 }
 
 // =============================================================================
@@ -136,6 +115,7 @@ export default async function LandingPage() {
 
   return (
     <>
+      <JsonLd data={generateOrganizationSchema()} />
       <Hero
         pill={tHero("pill", { company: config.app.shortName })}
         title={

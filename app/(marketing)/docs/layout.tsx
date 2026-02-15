@@ -19,13 +19,19 @@ import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 import { config } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
+
+const baseMetadata = generatePageMetadata({
+  title: `Documentation | ${config.app.name}`,
+  description: `Official documentation for ${config.app.name}`,
+});
 
 export const metadata = {
+  ...baseMetadata,
   title: {
     default: `Documentation | ${config.app.name}`,
     template: `%s | ${config.app.name} Docs`,
   },
-  description: `Official documentation for ${config.app.name}`,
 };
 
 export default async function DocsLayout({

@@ -18,16 +18,17 @@ import { cookies } from "next/headers";
 import { getPublishedLegalDocument } from "@/lib/legal-generator";
 import ReactMarkdown from "react-markdown";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 // =============================================================================
 // METADATA
 // =============================================================================
 export async function generateMetadata() {
   const t = await getTranslations("Legal.Terms");
-  return {
+  return generatePageMetadata({
     title: t("title"),
     description: t("description"),
-  };
+  });
 }
 
 // =============================================================================

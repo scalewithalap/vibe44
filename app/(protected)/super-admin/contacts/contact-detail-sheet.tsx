@@ -1,7 +1,10 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { contactSchemas, UpdateContactStatusInput } from "@/lib/validations";
+import {
+  contactUpdateStatusSchema,
+  UpdateContactStatusInput,
+} from "@/lib/validations";
 import { updateContactSubmission } from "@/app/actions/contact";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -58,7 +61,7 @@ export function ContactDetailSheet({
   const t = useTranslations("SuperAdmin.contacts");
 
   const form = useForm<UpdateContactStatusInput>({
-    resolver: zodResolver(contactSchemas.updateStatus),
+    resolver: zodResolver(contactUpdateStatusSchema),
     defaultValues: {
       id: "",
       status: "read",

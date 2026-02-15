@@ -27,7 +27,7 @@ const CreateKeySchema = z.object({
 });
 
 const RevokeKeySchema = z.object({
-  keyId: z.string().uuid(),
+  keyId: z.uuid(),
 });
 
 // -----------------------------------------------------------------------------

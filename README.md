@@ -136,6 +136,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 - ✅ **Webhook idempotency** via `webhook_logs` table (prevents duplicate processing)
 - ✅ **HMAC-SHA256 signature verification** on every incoming webhook
 - ✅ **Replay protection** with timestamp validation
+- ✅ **Guest Checkout** — friction-free payments without prior account creation
 - ✅ **Atomic credit deduction** with PostgreSQL `FOR UPDATE` row locking
 
 ### 🎨 Glassmorphism 2.0 & Crystal UI Design System
@@ -216,6 +217,8 @@ Security isn't a feature you add later — it's baked into every layer:
 | **Webhook Verification**     | HMAC-SHA256 signature validation              | Forged webhook attacks                 |
 | **Input Validation**         | Zod schemas on all API/action boundaries      | SQL injection, XSS, malformed data     |
 | **Session Management**       | Supabase Auth with auto-refresh               | Session hijacking, token expiry        |
+| **CSRF Protection**          | Double-submit cookie in `proxy.ts`            | Cross-site request forgery on all APIs |
+| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas    | Search visibility, structured data     |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 

@@ -20,10 +20,9 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Button } from "@/components/ui/button";
 import type { BillingInterval } from "@/lib/config";
 
@@ -117,9 +116,13 @@ export function GuestCheckoutModal({
               name="fullName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("labels.name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("placeholders.name")} {...field} />
+                    <FloatingLabelInput
+                      id="fullName"
+                      label={t("labels.name")}
+                      className="h-12 border-input rounded-lg"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,11 +134,12 @@ export function GuestCheckoutModal({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t("labels.email")}</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder={t("placeholders.email")}
+                    <FloatingLabelInput
+                      id="email"
                       type="email"
+                      label={t("labels.email")}
+                      className="h-12 border-input rounded-lg"
                       {...field}
                     />
                   </FormControl>

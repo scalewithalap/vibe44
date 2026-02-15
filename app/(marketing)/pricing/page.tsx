@@ -19,14 +19,17 @@ import { getTranslations } from "next-intl/server";
 import { getAvailableTiers, config } from "@/lib/config";
 import { PricingSection } from "@/components/marketing/pricing-section";
 import { FAQ } from "@/components/marketing/faq";
+import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
-  return {
-    title: `${t("pricingTitle")} | ${config.app.shortName}`,
+  return generatePageMetadata({
+    title: t("pricingTitle"),
     description:
       "Simple, transparent pricing. Start free and scale as you grow.",
-  };
+    keywords: ["pricing", "SaaS pricing", "subscription plans"],
+  });
 }
 
 export default async function PricingPage() {
@@ -62,6 +65,18 @@ export default async function PricingPage() {
 
   return (
     <>
+      {tiers
+        .filter((tier) => tier.monthlyPriceInCents > 0)
+        .map((tier) => (
+          <JsonLd
+            key={tier.id}
+            data={generateProductSchema({
+              name: `${config.app.shortName} ${tier.name}`,
+              description: tier.description || tier.name,
+              price: tier.monthlyPriceInCents / 100,
+            })}
+          />
+        ))}
       <PricingSection
         title={t("title")}
         description={t("description")}

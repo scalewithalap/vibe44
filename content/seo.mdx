@@ -1,24 +1,33 @@
 # SEO Guide
 
-> **Philosophy:** SEO is built into the framework. Every page automatically gets proper meta tags, semantic HTML, and performance optimization. This guide covers what's pre-configured and how to customize it.
+> **Philosophy:** SEO is built into the framework. Every page automatically gets proper meta tags, semantic HTML, and performance optimization through centralized utilities. This guide covers what's pre-configured and how to customize it.
 
 ---
 
 ## Meta Tags
 
-### Automatic Metadata
+### Centralized Metadata Generation
 
-Every page exports a `metadata` object that Next.js uses to generate `<head>` tags:
+All pages use the `generatePageMetadata()` function from `lib/seo/index.ts` for consistent metadata:
 
 ```typescript
 // app/(marketing)/pricing/page.tsx
-import type { Metadata } from "next";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Pricing",
   description: "Simple, transparent pricing for every stage of your business.",
-};
+  path: "/pricing",
+});
 ```
+
+This automatically generates:
+
+- Title with template (`Pricing | AgentNative`)
+- Canonical URL
+- OpenGraph tags (type, locale, URL, site name, images)
+- Twitter card metadata
+- `robots` directives (`noIndex: true` for private pages)
 
 ### Root Layout Metadata
 
@@ -49,19 +58,49 @@ export const metadata: Metadata = {
 - Root: `AgentNative` (uses `default`)
 - Subpage: `Pricing | AgentNative` (uses `template`)
 
-### Per-Page Override
+### Article Metadata
 
-Override any field on individual pages:
+For blog posts, use `generateArticleMetadata()` which extends the base with article-specific OpenGraph fields:
 
 ```typescript
-export const metadata: Metadata = {
-  title: "Custom Title", // → "Custom Title | AgentNative"
-  description: "Custom desc.",
-  openGraph: {
-    images: ["/og/pricing.png"], // Page-specific OG image
-  },
-};
+// app/(marketing)/blog/[slug]/page.tsx
+import { generateArticleMetadata } from "@/lib/seo";
+
+export async function generateMetadata({ params }) {
+  const post = await getPostBySlug(params.slug);
+  return generateArticleMetadata({
+    title: post.title,
+    description: post.excerpt,
+    path: `/blog/${post.slug}`,
+    publishedTime: post.createdAt,
+    modifiedTime: post.updatedAt,
+    author: post.author,
+  });
+}
 ```
+
+### Protected Page Metadata
+
+Pages behind authentication use `noIndex: true` to prevent search engine indexing:
+
+```typescript
+// app/(protected)/billing/page.tsx
+export const metadata = generatePageMetadata({
+  title: "Billing",
+  description: "Manage your subscription and billing.",
+  noIndex: true, // ← Prevents indexing
+});
+```
+
+### Available Functions
+
+| Function                       | Use Case                            | File      |
+| :----------------------------- | :---------------------------------- | :-------- |
+| `generatePageMetadata()`       | All standard pages                  | `lib/seo` |
+| `generateArticleMetadata()`    | Blog posts (adds article OG fields) | `lib/seo` |
+| `generateOrganizationSchema()` | Landing page JSON-LD                | `lib/seo` |
+| `generateProductSchema()`      | Pricing page JSON-LD                | `lib/seo` |
+| `generateArticleSchema()`      | Blog post JSON-LD                   | `lib/seo` |
 
 ---
 
@@ -245,66 +284,90 @@ SEO and performance are deeply connected. Google uses Core Web Vitals as ranking
 
 ## Structured Data (JSON-LD)
 
-Add structured data for rich search results:
+AgentNative uses the `<JsonLd>` component (`components/seo/json-ld.tsx`) with schema generator functions to inject structured data:
+
+### JsonLd Component
+
+```typescript
+// components/seo/json-ld.tsx
+import { JsonLd } from "@/components/seo/json-ld";
+
+// Usage in any page:
+<JsonLd data={schemaObject} />
+```
+
+### Organization Schema (Landing Page)
 
 ```typescript
 // app/(marketing)/page.tsx
-export default function HomePage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: config.app.name,
-    description: config.app.description,
-    applicationCategory: "BusinessApplication",
-    operatingSystem: "Web",
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "USD",
-      lowPrice: "0",
-      highPrice: "99",
-    },
-  };
+import { JsonLd } from "@/components/seo/json-ld";
+import { generateOrganizationSchema } from "@/lib/seo";
 
+export default async function HomePage() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={generateOrganizationSchema()} />
       {/* Page content */}
     </>
   );
 }
 ```
 
-### Blog Post Structured Data
+### Product Schema (Pricing Page)
 
 ```typescript
-const articleJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  headline: post.title,
-  description: post.excerpt,
-  datePublished: post.createdAt,
-  dateModified: post.updatedAt,
-  author: {
-    "@type": "Person",
-    name: post.author,
-  },
-};
+// app/(marketing)/pricing/page.tsx
+import { JsonLd } from "@/components/seo/json-ld";
+import { generateProductSchema } from "@/lib/seo";
+
+// For each paid tier:
+<JsonLd
+  data={generateProductSchema({
+    name: `${config.app.shortName} ${tier.name}`,
+    description: tier.description || tier.name,
+    price: tier.monthlyPriceInCents / 100,
+  })}
+/>
 ```
+
+### Article Schema (Blog Posts)
+
+```typescript
+// app/(marketing)/blog/[slug]/page.tsx
+import { JsonLd } from "@/components/seo/json-ld";
+import { generateArticleSchema } from "@/lib/seo";
+
+<JsonLd
+  data={generateArticleSchema({
+    title: post.title,
+    description: post.excerpt,
+    datePublished: post.createdAt,
+    dateModified: post.updatedAt,
+    author: post.author,
+  })}
+/>
+```
+
+### Pages with JSON-LD
+
+| Page                  | Schema Type  | Generator                      |
+| :-------------------- | :----------- | :----------------------------- |
+| Landing (`/`)         | Organization | `generateOrganizationSchema()` |
+| Pricing (`/pricing`)  | Product (×N) | `generateProductSchema()`      |
+| Blog Post (`/blog/*`) | Article      | `generateArticleSchema()`      |
 
 ---
 
 ## Checklist
 
-- ✅ Every page has a unique `title` and `description`
+- ✅ Every page uses `generatePageMetadata()` for consistent metadata
 - ✅ Root layout sets metadata template (`%s | AppName`)
 - ✅ Open Graph images for social sharing
 - ✅ Proper heading hierarchy (single `h1` per page)
 - ✅ Semantic HTML5 elements
 - ✅ Core Web Vitals optimized (RSC, font swap, lazy loading)
 - ✅ `robots.txt` blocks private routes
+- ✅ Protected pages use `noIndex: true`
+- ✅ JSON-LD structured data on landing, pricing, and blog pages
 - ⬜ Sitemap generation (add `app/sitemap.ts`)
-- ⬜ JSON-LD structured data (add per page as needed)
 - ⬜ Canonical URLs for duplicate content prevention

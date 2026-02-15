@@ -13,17 +13,18 @@
  * @see /lib/config.ts for billing configuration (credits, tiers).
  */
 
-import type { Metadata } from "next";
 import { BillingContent } from "@/components/billing/billing-content";
+import { generatePageMetadata } from "@/lib/seo";
 
 // =============================================================================
 // METADATA
 // =============================================================================
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Billing",
   description: "Manage your subscription and billing information.",
-};
+  noIndex: true,
+});
 
 // =============================================================================
 // PAGE COMPONENT

@@ -101,16 +101,40 @@ const messages = {
     dashboard: "Tableau de bord",
   },
   Validations: {
+    // Générique / partagé
+    required: "Ce champ est obligatoire !",
+    emailInvalid: "Adresse e-mail invalide !",
+
+    // Schémas utilisateur (getUserSchemas)
+    nameMin: "Le nom doit comporter au moins 2 caractères",
+    nameTooLong: "Le nom est trop long",
+    nameRequired: "Le nom est requis",
+
+    // Profil utilisateur (getUserProfileSchema)
+    profileNameMin: "Le nom doit comporter au moins 3 caractères",
+
+    // Schémas de projet (getProjectSchemas)
+    titleRequired: "Le titre est requis",
+    titleTooLong: "Le titre est trop long",
+
+    // Schémas de tickets (getTicketSchemas)
+    subjectTooShort: "Le sujet est trop court",
+    provideMoreDetail: "Veuillez fournir plus de détails",
+
+    // Schémas de contact (getContactSchemas)
+    phoneTooLong: "Le numéro de téléphone est trop long",
+    subjectMin: "Le sujet doit comporter au moins 2 caractères",
+    subjectTooLong: "Le sujet est trop long",
+    messageMin: "Le message doit comporter au moins 10 caractères",
+    messageTooLong: "Le message est trop long",
+
+    // Clés héritées (formulaire de contact côté client)
     firstNameMin: "Le prénom est requis !",
     firstNameMax: "Le prénom est trop long !",
     lastNameMin: "Le nom est requis !",
     lastNameMax: "Le nom est trop long !",
-    emailInvalid: "Adresse e-mail invalide !",
-    subjectMin: "Le sujet est requis !",
     subjectMax: "Le sujet est trop long !",
-    messageMin: "Le message doit comporter au moins 10 caractères !",
     messageMax: "Le message est trop long !",
-    required: "Ce champ est obligatoire !",
   },
   Error: {
     title: "Une erreur est survenue",

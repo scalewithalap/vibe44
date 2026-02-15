@@ -173,6 +173,45 @@ export async function proxy(request: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
+  // 2.5. CSRF Validation (Double-Submit Cookie)
+  // ---------------------------------------------------------------------------
+  // For all state-mutating API requests, verify that the X-CSRF-Token header
+  // matches the __csrf_token cookie. Excluded: webhooks (own signature),
+  // auth endpoints (pre-auth), guest/public routes, server-to-server.
+  const MUTATING_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
+  const CSRF_EXEMPT_PREFIXES = [
+    "/api/webhooks/",
+    "/api/auth/",
+    "/api/health",
+    "/api/qstash",
+    "/api/waitlist",
+    "/api/affiliate/track",
+  ];
+  const CSRF_EXEMPT_EXACT = ["/api/billing/guest-checkout"];
+
+  const isMutatingApiRequest =
+    pathname.startsWith("/api/") && MUTATING_METHODS.includes(request.method);
+
+  const isCSRFExempt =
+    CSRF_EXEMPT_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    CSRF_EXEMPT_EXACT.includes(pathname);
+
+  if (isMutatingApiRequest && !isCSRFExempt) {
+    const csrfHeader = request.headers.get("X-CSRF-Token");
+    const csrfCookie = request.cookies.get("__csrf_token")?.value;
+
+    if (!csrfHeader || !csrfCookie || csrfHeader !== csrfCookie) {
+      return NextResponse.json(
+        {
+          error: "Invalid CSRF token",
+          message: "Please refresh the page and try again.",
+        },
+        { status: 403 },
+      );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // 3. Refresh the session (keeps auth tokens fresh)
   // ---------------------------------------------------------------------------
   const { supabaseResponse, user } = await updateSession(request);

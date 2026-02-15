@@ -10,14 +10,15 @@
 
 import { LoginForm } from "@/components/auth/login-form";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
-
-  return {
+  return generatePageMetadata({
     title: t("loginTitle"),
     description: t("loginDesc"),
-  };
+    noIndex: true,
+  });
 }
 
 export default function LoginPage() {

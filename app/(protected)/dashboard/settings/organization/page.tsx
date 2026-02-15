@@ -7,11 +7,13 @@ import {
 import { createClient } from "@/lib/auth/server";
 import { OrgSettingsTabs } from "@/components/organization/org-settings-tabs";
 import { config } from "@/lib/config";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = generatePageMetadata({
   title: "Organization Settings",
   description: "Manage your organization settings and members",
-};
+  noIndex: true,
+});
 
 /**
  * =============================================================================

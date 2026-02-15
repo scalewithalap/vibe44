@@ -39,7 +39,7 @@ const CreateDocSchema = z.object({
 });
 
 const DeleteDocSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
 });
 
 // -----------------------------------------------------------------------------
@@ -279,7 +279,7 @@ export async function DELETE(request: NextRequest) {
 // -----------------------------------------------------------------------------
 
 const UpdateDocSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   title: z.string().min(1).max(200).optional(),
   content: z.string().min(10).max(50000).optional(),
   category: z

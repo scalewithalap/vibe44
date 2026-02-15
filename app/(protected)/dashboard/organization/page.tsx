@@ -1,4 +1,3 @@
-import { Metadata } from "next";
 import { OrganizationDashboard } from "@/components/organization/organization-dashboard";
 import {
   getActiveOrgContext,
@@ -14,6 +13,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { config } from "@/lib/config";
+import { generatePageMetadata } from "@/lib/seo";
 
 /**
  * =============================================================================
@@ -27,10 +27,11 @@ import { config } from "@/lib/config";
  * - **Force Dynamic**: Ensures the page is not statically cached.
  */
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Organization",
   description: "Manage your team members and permissions.",
-};
+  noIndex: true,
+});
 
 export const dynamic = "force-dynamic";
 

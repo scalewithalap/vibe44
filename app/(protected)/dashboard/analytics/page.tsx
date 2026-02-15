@@ -13,7 +13,6 @@
  * @see components/dashboard/dynamic-charts.tsx - Lazy-loaded chart components
  */
 
-import { Metadata } from "next";
 import {
   DynamicOverviewChart,
   DynamicOverviewStats,
@@ -27,18 +26,20 @@ import {
   USE_MOCK_DATA,
   MOCK_TRAFFIC_SOURCES,
   MOCK_USER_GROWTH,
-} from "@/lib/mock-data";
+} from "@/lib/constants/mock-data";
 import {
   getOverviewMetrics,
   getRevenueData,
   getActivityData,
   getRecentSales,
 } from "@/app/actions/dashboard";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Analytics",
   description: "Detailed performance analytics and insights",
-};
+  noIndex: true,
+});
 
 export const dynamic = "force-dynamic";
 

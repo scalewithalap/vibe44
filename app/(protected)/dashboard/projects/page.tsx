@@ -11,14 +11,15 @@
  * - **Dynamic Rendering**: Force-dynamic to ensure real-time data.
  */
 
-import { Metadata } from "next";
 import { getProjects } from "@/app/actions/projects";
 import { ProjectsClient } from "@/components/dashboard/projects/projects-client";
+import { generatePageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = generatePageMetadata({
   title: "Projects",
   description: "Manage your ongoing projects.",
-};
+  noIndex: true,
+});
 
 export const dynamic = "force-dynamic";
 

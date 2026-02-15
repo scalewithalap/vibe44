@@ -156,6 +156,49 @@ Configured in `next.config.ts` — applied to all responses:
 
 ---
 
+## CSRF Protection
+
+AgentNative implements the **Double-Submit Cookie** pattern for CSRF protection on all state-mutating API requests.
+
+### How It Works
+
+```
+1. Client sends request with X-CSRF-Token header
+2. Middleware reads __csrf_token cookie
+3. Values must match — otherwise 403 Forbidden
+```
+
+### Middleware Flow (proxy.ts)
+
+```typescript
+// All POST/PUT/PATCH/DELETE requests to /api/* are validated
+const csrfHeader = request.headers.get("X-CSRF-Token");
+const csrfCookie = request.cookies.get("__csrf_token")?.value;
+
+if (!csrfHeader || !csrfCookie || csrfHeader !== csrfCookie) {
+  return NextResponse.json({ error: "Invalid CSRF token" }, { status: 403 });
+}
+```
+
+### Exempt Routes
+
+Routes that use their own authentication (e.g., webhook signature verification) are exempt:
+
+| Prefix / Path                 | Reason                     |
+| :---------------------------- | :------------------------- |
+| `/api/webhooks/*`             | Own HMAC signature         |
+| `/api/auth/*`                 | Pre-authentication         |
+| `/api/health`                 | Health check (no mutation) |
+| `/api/qstash`                 | Server-to-server (signed)  |
+| `/api/waitlist`               | Public (no session)        |
+| `/api/affiliate/track`        | Public tracking pixel      |
+| `/api/billing/guest-checkout` | Guest flow (no session)    |
+
+> [!TIP]
+> CSRF is enforced in the middleware layer (`proxy.ts`), which runs before any route handler. This means all new API routes automatically get CSRF protection unless explicitly exempted.
+
+---
+
 ## Payment Security
 
 ### Webhook Verification
@@ -241,5 +284,5 @@ WHERE email = 'your-email@example.com';
 - ✅ Idempotent webhook processing
 - ✅ Security headers on all responses
 - ✅ No secrets in client-side code
-- ✅ CSRF protection via SameSite cookies
+- ✅ CSRF protection via double-submit cookie (`X-CSRF-Token` + `__csrf_token`)
 - ✅ SQL injection prevention via Drizzle ORM parameterized queries

@@ -17,6 +17,7 @@ import { Edit, Plus, Trash2, Eye, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface Post {
   id: string;
@@ -44,6 +45,7 @@ export default function AdminPostsPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { csrfFetch } = useCSRF();
 
   useEffect(() => {
     fetchPosts();
@@ -73,7 +75,7 @@ export default function AdminPostsPage() {
     if (!confirm(t("table.deleteConfirm", { title }))) return;
 
     try {
-      const res = await fetch(`/api/admin/posts/${id}`, {
+      const res = await csrfFetch(`/api/admin/posts/${id}`, {
         method: "DELETE",
       });
 

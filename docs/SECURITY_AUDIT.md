@@ -344,6 +344,58 @@ form-action 'self';
 
 ---
 
+## 4.1 CSRF Protection (Double-Submit Cookie)
+
+> [!IMPORTANT]
+> **Verdict: CONFIRMED SECURE**
+>
+> All mutating API requests (`POST`, `PUT`, `PATCH`, `DELETE`) are validated for CSRF via the double-submit cookie pattern in `proxy.ts`.
+
+### Implementation
+
+The middleware intercepts all state-mutating `/api/*` requests and verifies that the `X-CSRF-Token` header matches the `__csrf_token` cookie:
+
+```typescript
+// proxy.ts — Step 2.5: CSRF Validation
+const csrfHeader = request.headers.get("X-CSRF-Token");
+const csrfCookie = request.cookies.get("__csrf_token")?.value;
+
+if (!csrfHeader || !csrfCookie || csrfHeader !== csrfCookie) {
+  return NextResponse.json(
+    {
+      error: "Invalid CSRF token",
+      message: "Please refresh the page and try again.",
+    },
+    { status: 403 },
+  );
+}
+```
+
+### Exempt Routes
+
+| Prefix / Path                 | Reason                                    |
+| :---------------------------- | :---------------------------------------- |
+| `/api/webhooks/*`             | Own HMAC signature verification           |
+| `/api/auth/*`                 | Pre-authentication (no session yet)       |
+| `/api/health`                 | Health check (no mutation)                |
+| `/api/qstash`                 | Server-to-server (QStash signature)       |
+| `/api/waitlist`               | Public endpoint (no session)              |
+| `/api/affiliate/track`        | Public tracking pixel                     |
+| `/api/billing/guest-checkout` | Guest checkout (no authenticated session) |
+
+### Security Properties
+
+| Property             | Detail                                           |
+| :------------------- | :----------------------------------------------- |
+| **Enforcement**      | Middleware layer — runs before any route handler |
+| **Method Scope**     | `POST`, `PUT`, `PATCH`, `DELETE` only            |
+| **Path Scope**       | All `/api/*` routes (except exempt prefixes)     |
+| **Failure Response** | `403 Forbidden` with user-friendly message       |
+| **Cookie Name**      | `__csrf_token`                                   |
+| **Header Name**      | `X-CSRF-Token`                                   |
+
+---
+
 ## 5. Additional Security Controls
 
 ### SQL Injection Prevention
@@ -558,6 +610,13 @@ WHERE email = 'former-admin@example.com';
 - [x] Timing-safe comparison
 - [x] Idempotency via `webhook_logs`
 - [x] Audit trail for all events
+
+### CSRF Protection
+
+- [x] Double-submit cookie pattern on all mutating `/api/*` routes
+- [x] `X-CSRF-Token` header validated against `__csrf_token` cookie
+- [x] Exempt routes for webhooks, auth, and public endpoints
+- [x] 403 Forbidden with user-friendly message on mismatch
 
 ### Headers & Transport
 

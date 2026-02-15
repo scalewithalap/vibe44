@@ -1,6 +1,6 @@
 "use server";
 
-import { captureError } from "@/lib/sentry";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * =============================================================================
@@ -19,11 +19,12 @@ import { apiKeys, activityLogs } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { createHash, randomBytes } from "crypto";
 import {
-  apiKeySchemas,
+  getApiKeySchemas,
   type CreateApiKeyInput,
   type RevokeApiKeyInput,
   type UpdateApiKeyInput,
 } from "@/lib/validations";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // HELPERS
@@ -52,6 +53,8 @@ function generateApiKey(): { key: string; prefix: string; hash: string } {
  */
 export async function createApiKey(input: CreateApiKeyInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const apiKeySchemas = getApiKeySchemas(t);
   const parsed = apiKeySchemas.create.safeParse(input);
   if (!parsed.success) {
     return {
@@ -136,6 +139,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
  */
 export async function revokeApiKey(input: RevokeApiKeyInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const apiKeySchemas = getApiKeySchemas(t);
   const parsed = apiKeySchemas.revoke.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: "Invalid input" };
@@ -194,6 +199,8 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
  */
 export async function updateApiKey(input: UpdateApiKeyInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const apiKeySchemas = getApiKeySchemas(t);
   const parsed = apiKeySchemas.update.safeParse(input);
   if (!parsed.success) {
     return {

@@ -21,16 +21,18 @@ import { ContactForm } from "@/components/marketing/contact-form";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { config } from "@/lib/config";
 import type { Metadata } from "next";
+import { generatePageMetadata } from "@/lib/seo";
 
 // =============================================================================
 // METADATA
 // =============================================================================
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Contact");
-  return {
+  return generatePageMetadata({
     title: t("metaTitle", { company: config.app.name }),
     description: t("metaDescription", { company: config.app.name }),
-  };
+    keywords: ["contact", "support", "help"],
+  });
 }
 
 // =============================================================================

@@ -22,14 +22,15 @@
 6. [Webhook Endpoint Configuration](#5-webhook-endpoint-configuration)
 7. [Hybrid Billing: Subscriptions + Credits](#6-hybrid-billing-subscriptions--credits)
 8. [Security Compliance Summary](#7-security-compliance-summary)
-9. [Architecture File Reference](#8-architecture-file-reference)
-10. [Conclusion](#conclusion)
+9. [Guest Checkout Architecture](#9-guest-checkout-architecture)
+10. [Architecture File Reference](#10-architecture-file-reference)
+11. [Conclusion](#conclusion)
 
 ---
 
 ## Executive Summary
 
-This document provides a comprehensive technical audit of the AgentNative payment infrastructure. The architecture employs a **provider-agnostic design pattern** that enables seamless switching between **Stripe**, **Polar**, **Lemon Squeezy**, **Dodo Payments**, and **Creem** payment processors without application code changes.
+This document provides a comprehensive technical audit of the AgentNative payment infrastructure. The architecture employs a **provider-agnostic design pattern** that enables seamless switching between **Stripe**, **Polar**, **Lemon Squeezy**, **Dodo Payments**, and **Creem** payment processors without application code changes. It now supports **Guest Checkout**, allowing friction-free onboarding for unauthenticated users.
 
 ### Key Security Controls
 
@@ -509,7 +510,43 @@ $$;
 
 ---
 
-## 8. Architecture File Reference
+## 9. Guest Checkout Architecture
+
+> 💡 **Why Guest Checkout?** forcing users to create an account _before_ paying adds friction and reduces conversion. Guest checkout allows users to pick a plan, enter their email, and pay immediately. The account is created in the background.
+
+### 9.1 The Flow
+
+The `/api/billing/guest-checkout` endpoint orchestrates a unified account creation and payment flow:
+
+1. **Validation**: Checks email, name, tier ID, and billing interval.
+2. **Account Provisioning**:
+   - Uses `supabase.auth.admin.createUser()` to create a user without a password.
+   - Sets `email_confirm: true` (payment acts as verification).
+   - Inserts a row into `profiles` table with "free" tier initially.
+3. **Session Creation**:
+   - Calls `provider.createCheckoutSession()` with the new `userId`.
+   - Passes a unique `success_url` (e.g., `/checkout/success?plan=pro&guest=true`).
+4. **Credential Setup**:
+   - Triggers a **Password Reset Email** immediately via the Email Adapter.
+   - User sets their password _after_ payment or via the email link.
+
+### 9.2 Handling "Account Exists"
+
+If a user tries to guest checkout with an existing email:
+
+- The API catches the specific Supabase error (`422` or "already registered").
+- Returns a `409 Conflict` response with code `USER_EXISTS`.
+- The frontend `GuestCheckoutModal` handles this by prompting the user to log in.
+
+### 9.3 Security Considerations
+
+- **No Password exposure**: We never generate a temporary password. We use the specialized `generateLink({ type: 'recovery' })` flow.
+- **Atomic Operations**: User creation and profile insertion happen before payment to ensure the webhook has a valid user to attach the subscription to.
+- **Idempotency**: If the user pays but the webhook fails, the account still exists, and we can reconcile manually.
+
+---
+
+## 10. Architecture File Reference
 
 | File                                                                                                                                                 | Purpose                                      |
 | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
@@ -522,6 +559,7 @@ $$;
 | [lib/payments/providers/dodo.ts](file:///e:/Business%20Files/Developments/Projects/agentnative-dev/lib/payments/providers/dodo.ts)                   | Dodo Payments implementation                 |
 | [lib/payments/providers/creem.ts](file:///e:/Business%20Files/Developments/Projects/agentnative-dev/lib/payments/providers/creem.ts)                 | Creem implementation                         |
 | [lib/db/schema.ts](file:///e:/Business%20Files/Developments/Projects/agentnative-dev/lib/db/schema.ts)                                               | Database schema (subscriptions, webhookLogs) |
+| [app/api/billing/guest-checkout/route.ts](file:///e:/Business%20Files/Developments/Projects/agentnative-dev/app/api/billing/guest-checkout/route.ts) | Guest Checkout API Handler                   |
 
 ---
 

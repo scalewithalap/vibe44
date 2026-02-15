@@ -15,11 +15,12 @@ import { db } from "@/lib/db";
 import { projects, activityLogs } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import {
-  projectSchemas,
+  getProjectSchemas,
   type CreateProjectInput,
   type UpdateProjectInput,
   type DeleteProjectInput,
 } from "@/lib/validations";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // CREATE PROJECT
@@ -30,6 +31,8 @@ import {
  */
 export async function createProject(input: CreateProjectInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.create.safeParse(input);
   if (!parsed.success) {
     return {
@@ -89,6 +92,8 @@ export async function createProject(input: CreateProjectInput) {
  */
 export async function updateProject(input: UpdateProjectInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.update.safeParse(input);
   if (!parsed.success) {
     return {
@@ -158,6 +163,8 @@ export async function updateProject(input: UpdateProjectInput) {
  */
 export async function deleteProject(input: DeleteProjectInput) {
   // Validate input
+  const t = await getTranslations("Validations");
+  const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.delete.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: "Invalid input" };

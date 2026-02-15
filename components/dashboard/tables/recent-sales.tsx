@@ -7,7 +7,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { m } from "motion/react";
 import { cn } from "@/lib/utils";
-import { DashboardSaleData, MOCK_SALES, USE_MOCK_DATA } from "@/lib/mock-data";
+import {
+  DashboardSaleData,
+  MOCK_SALES,
+  USE_MOCK_DATA,
+} from "@/lib/constants/mock-data";
 import {
   TrendingUp,
   TrendingDown,
@@ -17,7 +21,7 @@ import {
   AlertCircle,
   Package,
 } from "lucide-react";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_COLORS } from "@/lib/constants/chart-colors";
 
 /**
  * @component RecentSales

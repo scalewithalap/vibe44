@@ -11,14 +11,15 @@
 
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { getTranslations } from "next-intl/server";
+import { generatePageMetadata } from "@/lib/seo";
 
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
-
-  return {
+  return generatePageMetadata({
     title: t("resetPasswordTitle"),
     description: t("resetPasswordDesc"),
-  };
+    noIndex: true,
+  });
 }
 
 export default function ResetPasswordPage() {

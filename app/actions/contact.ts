@@ -20,8 +20,9 @@ import { createServerClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { sendContactNotificationEmail } from "@/lib/email";
-import { contactSchemas } from "@/lib/validations";
-import { captureError } from "@/lib/sentry";
+import { getContactSchemas } from "@/lib/validations";
+import { captureError } from "@/lib/system/sentry";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -65,6 +66,8 @@ export async function submitContactForm(input: {
 }): Promise<ActionResult<{ id: string }>> {
   try {
     // 1. Validate input
+    const t = await getTranslations("Validations");
+    const contactSchemas = getContactSchemas(t);
     const parsed = contactSchemas.submit.safeParse(input);
     if (!parsed.success) {
       return {
@@ -272,6 +275,8 @@ export async function updateContactSubmission(input: {
       return { success: false, error: auth.error };
     }
 
+    const t = await getTranslations("Validations");
+    const contactSchemas = getContactSchemas(t);
     const parsed = contactSchemas.updateStatus.safeParse(input);
     if (!parsed.success) {
       return {

@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { m } from "motion/react";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { CHART_COLORS } from "@/lib/constants/chart-colors";
 
 /**
  * Default fallback data when no real data is available.

@@ -19,8 +19,8 @@
 import { m } from "motion/react";
 import { PieChart, BarChart3, TrendingUp, TrendingDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { USE_MOCK_DATA } from "@/lib/mock-data";
-import { CHART_COLORS } from "@/lib/chart-colors";
+import { USE_MOCK_DATA } from "@/lib/constants/mock-data";
+import { CHART_COLORS } from "@/lib/constants/chart-colors";
 
 // =============================================================================
 // TYPES

@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { Loader2, Check, ExternalLink, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 type LegalDocType =
   | "privacy_policy"
@@ -58,6 +59,7 @@ export default function LegalGeneratorPage() {
   const [activeTab, setActiveTab] = useState<LegalDocType>("privacy_policy");
   const [generating, setGenerating] = useState(false);
   const [documents, setDocuments] = useState<Record<string, LegalDoc>>({});
+  const { csrfFetch } = useCSRF();
 
   const docLabels: Record<LegalDocType, string> = {
     privacy_policy: t("tabs.privacy"),
@@ -87,7 +89,7 @@ export default function LegalGeneratorPage() {
     if (!doc) return;
 
     try {
-      const response = await fetch(`/api/admin/legal/${doc.id}`, {
+      const response = await csrfFetch(`/api/admin/legal/${doc.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
@@ -106,7 +108,7 @@ export default function LegalGeneratorPage() {
   async function handleGenerate() {
     setGenerating(true);
     try {
-      const response = await fetch("/api/admin/legal", {
+      const response = await csrfFetch("/api/admin/legal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: activeTab }),
@@ -136,7 +138,7 @@ export default function LegalGeneratorPage() {
     if (!doc) return;
 
     try {
-      const response = await fetch(`/api/admin/legal/${doc.id}/publish`, {
+      const response = await csrfFetch(`/api/admin/legal/${doc.id}/publish`, {
         method: "POST",
       });
 

@@ -139,6 +139,18 @@ All templates are **fully internationalized** via `locales/emails/{locale}.ts` T
 
 10 pre-built event helpers: `trackSignup()`, `trackLogin()`, `trackPurchase()`, `trackCheckout()`, `trackSubscription()`, `trackNewsletter()`, `trackCTA()`, `trackFeature()`, `trackPageView()`, `trackError()`.
 
+## Payments & Billing
+
+Enterprise-grade billing infrastructure with the **Universal Payment Adapter**:
+
+| Feature            | Description                                                           |
+| :----------------- | :-------------------------------------------------------------------- |
+| **Multi-Provider** | Switch between Stripe, Polar, Lemon Squeezy, Dodo, or Creem instantly |
+| **Guest Checkout** | Allow users to pay _before_ creating an account (higher conversion)   |
+| **Hybrid Billing** | Support for both recurring subscriptions and one-time credit packs    |
+| **Seat-Based**     | B2B organization billing with auto-proration on seat changes          |
+| **Invoicing**      | Automatic PDF invoice generation and email delivery                   |
+
 ## Internationalization (i18n)
 
 Full i18n stack using `next-intl`:
@@ -167,3 +179,34 @@ Full i18n stack using `next-intl`:
 - Session replay on errors (`replaysOnErrorSampleRate: 1.0`)
 - Tunnel route at `/monitoring` to bypass ad blockers
 - 38+ server action catch blocks instrumented
+
+## Security
+
+Enterprise-grade security baked into every layer:
+
+| Layer                    | Implementation                               | Protection Against                          |
+| :----------------------- | :------------------------------------------- | :------------------------------------------ |
+| **RLS Policies**         | Applied on all 14+ tables                    | Multi-tenant data isolation                 |
+| **CSRF Protection**      | Double-submit cookie pattern in `proxy.ts`   | Cross-site request forgery on mutating APIs |
+| **Rate Limiting**        | Upstash Redis at edge with tier-based limits | DDoS, brute force, credential stuffing      |
+| **Circuit Breaker**      | Auto IP ban after 5 violations in 5 minutes  | Persistent attackers                        |
+| **Webhook Verification** | HMAC-SHA256 signature validation             | Forged webhook attacks                      |
+| **Input Validation**     | Zod schemas on all API/action boundaries     | SQL injection, XSS, malformed data          |
+| **CSP Headers**          | Strict `Content-Security-Policy`             | XSS, code injection, clickjacking           |
+
+### CSRF Flow
+
+All state-mutating API requests (`POST`, `PUT`, `PATCH`, `DELETE`) are validated via `X-CSRF-Token` header matching the `__csrf_token` cookie. Exempt routes: webhooks, auth endpoints, health checks, guest checkout.
+
+## SEO
+
+Centralized SEO infrastructure for consistent search engine optimization:
+
+| Feature                     | Implementation                                                   |
+| :-------------------------- | :--------------------------------------------------------------- |
+| **Centralized Metadata**    | `generatePageMetadata()` in `lib/seo/index.ts`                   |
+| **Article Metadata**        | `generateArticleMetadata()` for blog posts                       |
+| **JSON-LD Structured Data** | `<JsonLd>` component with Organization, Product, Article schemas |
+| **Sitemap**                 | Auto-generated via `app/sitemap.ts`                              |
+| **Robots.txt**              | Configured via `app/robots.ts`                                   |
+| **Protected Pages**         | `noIndex: true` on all authenticated pages                       |

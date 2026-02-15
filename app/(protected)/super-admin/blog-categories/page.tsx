@@ -24,6 +24,7 @@ import { Label } from "@/components/ui/label";
 import { format } from "date-fns";
 import { Edit, Plus, Trash2, Loader2, Tag } from "lucide-react";
 import { toast } from "sonner";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface BlogCategory {
   id: string;
@@ -59,6 +60,7 @@ export default function AdminBlogCategoriesPage() {
   const [formSlug, setFormSlug] = useState("");
   const [formIcon, setFormIcon] = useState("");
   const [saving, setSaving] = useState(false);
+  const { csrfFetch } = useCSRF();
 
   const fetchCategories = useCallback(async () => {
     try {
@@ -124,7 +126,7 @@ export default function AdminBlogCategoriesPage() {
         : "/api/admin/blog-categories";
       const method = isEdit ? "PATCH" : "POST";
 
-      const res = await fetch(url, {
+      const res = await csrfFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -156,7 +158,7 @@ export default function AdminBlogCategoriesPage() {
     if (!confirm(t("table.deleteConfirm", { name }))) return;
 
     try {
-      const res = await fetch(`/api/admin/blog-categories/${id}`, {
+      const res = await csrfFetch(`/api/admin/blog-categories/${id}`, {
         method: "DELETE",
       });
 

@@ -32,7 +32,7 @@ import {
   type DashboardChartDataPoint as ChartDataPoint,
   type DashboardRevenueData as RevenueData,
   type DashboardSaleData as SaleData,
-} from "@/lib/mock-data";
+} from "@/lib/constants/mock-data";
 
 // =============================================================================
 // AUTH HELPER

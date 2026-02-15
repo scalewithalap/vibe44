@@ -1,6 +1,6 @@
 "use server";
 
-import { captureError } from "@/lib/sentry";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * =============================================================================
