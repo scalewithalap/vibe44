@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Loader2, ArrowRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -48,6 +49,7 @@ export function GuestCheckoutModal({
 }: GuestCheckoutModalProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const t = useTranslations("Checkout.guest");
 
   const form = useForm<GuestCheckoutFormValues>({
     resolver: zodResolver(guestCheckoutSchema),
@@ -77,7 +79,7 @@ export function GuestCheckoutModal({
       if (!response.ok) {
         if (response.status === 409) {
           // User exists — redirect to login
-          toast.error("Account already exists. Please log in.");
+          toast.error(t("errors.exists"));
           router.push(`/login?redirect=/pricing`); // Or handle smarter redirect
           return;
         }
@@ -104,10 +106,8 @@ export function GuestCheckoutModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Complete your purchase</DialogTitle>
-          <DialogDescription>
-            Enter your details to create an account and proceed to checkout.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -117,9 +117,9 @@ export function GuestCheckoutModal({
               name="fullName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Full Name</FormLabel>
+                  <FormLabel>{t("labels.name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="John Doe" {...field} />
+                    <Input placeholder={t("placeholders.name")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -131,10 +131,10 @@ export function GuestCheckoutModal({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>{t("labels.email")}</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="john@example.com"
+                      placeholder={t("placeholders.email")}
                       type="email"
                       {...field}
                     />
@@ -146,10 +146,7 @@ export function GuestCheckoutModal({
 
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex gap-3 text-amber-800 text-sm">
               <ShieldCheck className="w-5 h-5 shrink-0 text-amber-600" />
-              <p>
-                We'll create a secure account for you. You'll receive an email
-                to set your password after checkout.
-              </p>
+              <p>{t("disclaimer")}</p>
             </div>
 
             <div className="flex flex-col gap-2 pt-2">
@@ -157,11 +154,11 @@ export function GuestCheckoutModal({
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Processing...
+                    {t("processing")}
                   </>
                 ) : (
                   <>
-                    Proceed to Payment
+                    {t("submit")}
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </>
                 )}
@@ -172,7 +169,7 @@ export function GuestCheckoutModal({
                 className="w-full"
                 onClick={() => router.push("/login")}
               >
-                Already have an account? Log in
+                {t("loginLink")}
               </Button>
             </div>
           </form>

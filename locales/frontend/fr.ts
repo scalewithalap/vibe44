@@ -1349,6 +1349,63 @@ const messages = {
       },
     },
   },
+  Checkout: {
+    guest: {
+      title: "Terminez votre achat",
+      description:
+        "Entrez vos coordonnées pour créer un compte et procéder au paiement.",
+      labels: {
+        name: "Nom Complet",
+        email: "Email",
+      },
+      placeholders: {
+        name: "Jean Dupont",
+        email: "jean@exemple.com",
+      },
+      disclaimer:
+        "Nous allons créer un compte sécurisé pour vous. Vous recevrez un email pour définir votre mot de passe après le paiement.",
+      submit: "Procéder au Paiement",
+      processing: "Traitement...",
+      loginLink: "Vous avez déjà un compte ? Se connecter",
+      errors: {
+        exists: "Le compte existe déjà. Veuillez vous connecter.",
+      },
+    },
+    success: {
+      title: "Bienvenue sur {planName} !",
+      description:
+        "Votre paiement a réussi et votre compte a été mis à niveau. Vous avez maintenant un accès complet à toutes les fonctionnalités de {planName}.",
+      guest: {
+        title: "Vérifiez votre email",
+        description:
+          "Nous avons envoyé un lien de réinitialisation de mot de passe à votre email. Veuillez définir votre mot de passe pour accéder à votre tableau de bord en toute sécurité.",
+      },
+      actions: {
+        dashboard: "Aller au Tableau de Bord",
+        receipt: "Voir le Reçu",
+      },
+    },
+  },
+  Billing: {
+    actions: {
+      cancel: "Annuler l'Abonnement",
+    },
+    cancelModal: {
+      title: "Êtes-vous sûr ?",
+      description:
+        "Votre abonnement restera actif jusqu'à la fin de votre période de facturation actuelle. Après cela, vous passerez au plan Gratuit.",
+      confirm: "Oui, Annuler",
+      cancel: "Garder l'Abonnement",
+    },
+    status: {
+      canceling: "Annulation",
+      expiringBanner:
+        "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
+    },
+    toasts: {
+      cancelSuccess: "Abonnement annulé avec succès",
+    },
+  },
 } as const;
 
 export default messages;

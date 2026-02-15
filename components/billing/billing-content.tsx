@@ -45,6 +45,7 @@ import {
   cancelSubscription,
 } from "@/app/actions/billing";
 import { config } from "@/lib/config";
+import { useTranslations } from "next-intl";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -252,6 +253,7 @@ export function BillingContent() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [billingData, setBillingData] = useState<BillingData | null>(null);
+  const t = useTranslations("Billing");
 
   // Check if usage-based billing is enabled
   const isUsageBasedEnabled = config.billing.usageBased;
@@ -343,7 +345,7 @@ export function BillingContent() {
     try {
       const result = await cancelSubscription();
       if (result?.success) {
-        toast.success("Subscription cancelled successfully");
+        toast.success(t("toasts.cancelSuccess"));
         // Optimitic update or refresh
         const refreshed = await getBillingData();
         if (refreshed.success && refreshed.data) {
@@ -458,7 +460,7 @@ export function BillingContent() {
                       }`}
                     >
                       {billingData.cancelAtPeriodEnd
-                        ? "Canceling"
+                        ? t("status.canceling")
                         : billingData.status}
                     </Badge>
                   </div>
@@ -473,27 +475,27 @@ export function BillingContent() {
                               className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
                               disabled={actionLoading}
                             >
-                              Cancel Subscription
+                              {t("actions.cancel")}
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogTitle>
+                                {t("cancelModal.title")}
+                              </AlertDialogTitle>
                               <AlertDialogDescription>
-                                Your subscription will remain active until the
-                                end of your current billing period. After that,
-                                you'll be downgraded to the Free plan.
+                                {t("cancelModal.description")}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>
-                                Keep Subscription
+                                {t("cancelModal.cancel")}
                               </AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={handleCancelSubscription}
                                 className="bg-rose-600 hover:bg-rose-700 focus:ring-rose-600"
                               >
-                                Yes, Cancel
+                                {t("cancelModal.confirm")}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
@@ -514,12 +516,9 @@ export function BillingContent() {
                     <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-2">
                       <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
                       <span>
-                        Your subscription ends on{" "}
-                        <span className="font-semibold">
-                          {billingData.nextBillingDate}
-                        </span>
-                        . You&apos;ll be downgraded to the Free plan after this
-                        date.
+                        {t("status.expiringBanner", {
+                          date: billingData.nextBillingDate,
+                        })}
                       </span>
                     </div>
                   )}

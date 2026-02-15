@@ -23,7 +23,7 @@ import type { User } from "@supabase/supabase-js";
 
 const NAV_KEYS = [
   { key: "features", href: "/#features" },
-  { key: "pricing", href: "/#pricing" },
+  { key: "pricing", href: "/pricing" },
   { key: "testimonials", href: "/#testimonials" },
   { key: "faq", href: "/#faq" },
   { key: "blog", href: "/blog" },

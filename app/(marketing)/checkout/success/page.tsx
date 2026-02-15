@@ -7,6 +7,7 @@ import { Check, ArrowRight, ShieldCheck } from "lucide-react";
 import { m } from "motion/react";
 import { useWindowSize } from "react-use";
 import Confetti from "react-confetti";
+import { useTranslations } from "next-intl";
 
 import { getPricingTier, type PricingTierId } from "@/lib/config";
 
@@ -15,6 +16,7 @@ export default function CheckoutSuccessPage() {
   const router = useRouter();
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(true);
+  const t = useTranslations("Checkout.success");
 
   const planId = searchParams.get("plan") as PricingTierId | null;
   const isGuest = searchParams.get("guest") === "true";
@@ -75,12 +77,11 @@ export default function CheckoutSuccessPage() {
 
           {/* Content */}
           <h1 className="text-3xl md:text-4xl font-heading font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
-            Welcome to {planName}!
+            {t("title", { planName })}
           </h1>
 
           <p className="text-lg text-slate-600 dark:text-slate-300 font-body mb-8 leading-relaxed">
-            Your payment was successful and your account has been upgraded. You
-            now have full access to all {planName} features.
+            {t("description", { planName })}
           </p>
 
           {/* Guest User Specific Message */}
@@ -96,11 +97,10 @@ export default function CheckoutSuccessPage() {
               </div>
               <div>
                 <h3 className="font-bold text-amber-900 text-sm font-heading">
-                  Check your email
+                  {t("guest.title")}
                 </h3>
                 <p className="text-sm text-amber-800/90 mt-1 font-body">
-                  We've sent a password reset link to your email. Please set
-                  your password to access your account dashboard securely.
+                  {t("guest.description")}
                 </p>
               </div>
             </m.div>
@@ -113,7 +113,7 @@ export default function CheckoutSuccessPage() {
               className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-900/10 h-12 px-8 text-base font-medium transition-all hover:scale-105"
               onClick={() => router.push("/dashboard")}
             >
-              Go to Dashboard
+              {t("actions.dashboard")}
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
 
@@ -123,7 +123,7 @@ export default function CheckoutSuccessPage() {
               className="rounded-full border-slate-200 bg-white/50 hover:bg-white/80 backdrop-blur-sm h-12 px-8 text-base font-medium text-slate-700"
               onClick={() => router.push("/billing")}
             >
-              View Receipt
+              {t("actions.receipt")}
             </Button>
           </div>
         </div>

@@ -1340,6 +1340,63 @@ const messages = {
       },
     },
   },
+  Checkout: {
+    guest: {
+      title: "Completa tu compra",
+      description:
+        "Introduce tus datos para crear una cuenta y proceder al pago.",
+      labels: {
+        name: "Nombre Completo",
+        email: "Correo Electrónico",
+      },
+      placeholders: {
+        name: "Juan Pérez",
+        email: "juan@ejemplo.com",
+      },
+      disclaimer:
+        "Crearemos una cuenta segura para ti. Recibirás un correo para establecer tu contraseña después del pago.",
+      submit: "Proceder al Pago",
+      processing: "Procesando...",
+      loginLink: "¿Ya tienes cuenta? Iniciar Sesión",
+      errors: {
+        exists: "La cuenta ya existe. Por favor inicia sesión.",
+      },
+    },
+    success: {
+      title: "¡Bienvenido a {planName}!",
+      description:
+        "Tu pago fue exitoso y tu cuenta ha sido actualizada. Ahora tienes acceso completo a todas las funciones de {planName}.",
+      guest: {
+        title: "Revisa tu correo",
+        description:
+          "Hemos enviado un enlace para restablecer tu contraseña a tu correo. Por favor establece tu contraseña para acceder a tu panel de cuenta de forma segura.",
+      },
+      actions: {
+        dashboard: "Ir al Panel",
+        receipt: "Ver Recibo",
+      },
+    },
+  },
+  Billing: {
+    actions: {
+      cancel: "Cancelar Suscripción",
+    },
+    cancelModal: {
+      title: "¿Estás seguro?",
+      description:
+        "Tu suscripción permanecerá activa hasta el final de tu período de facturación actual. Después de eso, serás degradado al plan Gratuito.",
+      confirm: "Sí, Cancelar",
+      cancel: "Mantener Suscripción",
+    },
+    status: {
+      canceling: "Cancelando",
+      expiringBanner:
+        "Tu suscripción termina el {date}. Serás degradado al plan Gratuito después de esta fecha.",
+    },
+    toasts: {
+      cancelSuccess: "Suscripción cancelada exitosamente",
+    },
+  },
 } as const;
 
 export default messages;
