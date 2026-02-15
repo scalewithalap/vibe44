@@ -520,10 +520,10 @@ Tasks are in the `trigger/` directory. View runs and logs in the Trigger.dev das
 
 > 💡 **Opt-In:** i18n is gated by `config.features.i18n` in `lib/config.ts`. Set it to `true` to enable the locale switcher.
 
-No environment variables are required. The i18n system uses `next-intl` with JSON catalogs:
+No environment variables are required. The i18n system uses `next-intl` with TypeScript catalogs:
 
 ```
-languages/
+locales/frontend/
 ├── en.ts    # English (default, with JSDoc comments)
 ├── es.ts    # Spanish
 └── fr.ts    # French

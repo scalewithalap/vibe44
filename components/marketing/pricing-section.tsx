@@ -14,6 +14,9 @@ import {
   type PricingTierConfig,
   type BillingInterval,
 } from "@/lib/config";
+import { createClient } from "@/lib/supabase/client";
+import type { User } from "@supabase/supabase-js";
+import { GuestCheckoutModal } from "@/components/marketing/guest-checkout-modal";
 
 interface PricingSectionProps {
   title?: string;
@@ -37,6 +40,21 @@ export function PricingSection({
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const router = useRouter();
 
+  // Auth & Guest Checkout State
+  const [user, setUser] = useState<User | null>(null);
+  const [guestModalOpen, setGuestModalOpen] = useState(false);
+  const [selectedTier, setSelectedTier] = useState<{
+    id: "starter" | "pro";
+    interval: BillingInterval;
+  } | null>(null);
+
+  React.useEffect(() => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      setUser(data.user);
+    });
+  }, []);
+
   const savingsPercent = 17;
 
   const handleCheckout = (tier: PricingTierConfig) => {
@@ -45,11 +63,22 @@ export function PricingSection({
       return;
     }
 
+    const interval: BillingInterval = annual ? "year" : "month";
+
+    // Guest Checkout Logic
+    if (!user) {
+      setSelectedTier({
+        id: tier.id as "starter" | "pro",
+        interval,
+      });
+      setGuestModalOpen(true);
+      return;
+    }
+
     setLoadingTier(tier.id);
 
     startTransition(async () => {
       try {
-        const interval: BillingInterval = annual ? "year" : "month";
         const result = await createCheckout({
           tierId: tier.id as "free" | "starter" | "pro",
           interval,
@@ -236,6 +265,15 @@ export function PricingSection({
           })}
         </div>
       </div>
+
+      {selectedTier && (
+        <GuestCheckoutModal
+          isOpen={guestModalOpen}
+          onClose={() => setGuestModalOpen(false)}
+          tierId={selectedTier.id}
+          interval={selectedTier.interval}
+        />
+      )}
     </section>
   );
 }

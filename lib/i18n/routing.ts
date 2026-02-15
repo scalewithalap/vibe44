@@ -12,7 +12,7 @@
  * ADDING A NEW LOCALE:
  * 1. Add the ISO 639-1 code to the locales array below
  * 2. Add the display name to config.i18n.localeNames in lib/config.ts
- * 3. Create locales/frontend/{locale}.json and locales/emails/{locale}.json
+ * 3. Create locales/frontend/{locale}.ts and locales/emails/{locale}.ts
  * 4. Run `npm run build` to verify
  *
  * @see https://next-intl.dev/docs/routing

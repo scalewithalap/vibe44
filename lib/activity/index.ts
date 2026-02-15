@@ -23,7 +23,8 @@ export type ActivityAction =
   | "api_key_created"
   | "api_key_deleted"
   | "account_deleted"
-  | "onboarding_completed";
+  | "onboarding_completed"
+  | "guest_checkout_initiated";
 
 interface LogActivityParams {
   userId: string;

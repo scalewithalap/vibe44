@@ -3,7 +3,7 @@
  *
  * Sent to the site admin when a new contact form submission is received.
  * Content is locale-resolved — the `content` prop is loaded from
- * /locales/emails/{locale}.json by the sender function in lib/email/index.ts.
+ * /locales/emails/{locale}.ts by the sender function in lib/email/index.ts.
  * Falls back to inline English defaults if `content` fields are absent.
  *
  * @module lib/email/templates/contact-notification

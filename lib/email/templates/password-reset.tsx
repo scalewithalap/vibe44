@@ -3,7 +3,7 @@
  *
  * Sent when a user requests to reset their password.
  * Content is locale-resolved — the `content` prop is loaded from
- * /locales/emails/{locale}.json by the sender function in lib/email/index.ts.
+ * /locales/emails/{locale}.ts by the sender function in lib/email/index.ts.
  *
  * @module lib/email/templates/password-reset
  */
@@ -17,7 +17,7 @@ import { interpolate } from "@/lib/emails";
 /**
  * Password reset email with reset link.
  *
- * Content is driven by locale-resolved JSON catalogs via the sender function.
+ * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  */
 export function PasswordResetEmail({
   name,

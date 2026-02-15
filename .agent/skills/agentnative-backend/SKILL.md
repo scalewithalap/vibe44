@@ -1118,7 +1118,7 @@ Location: `lib/email/templates/`
 
 ### i18n Content Adapter
 
-All email templates are **fully internationalized** via locale-specific JSON catalogs at `locales/emails/{locale}.json`.
+All email templates are **fully internationalized** via locale-specific TypeScript catalogs at `locales/emails/{locale}.ts`.
 
 ```
 Flow:
@@ -1130,7 +1130,7 @@ Flow:
 ```
 
 > [!TIP]
-> To add a new email language, create `locales/emails/{locale}.json` copying the structure from `en.json`. The `/add-locale` workflow documents the full process.
+> To add a new email language, create `locales/emails/{locale}.ts` copying the structure from `en.ts`. The `/add-locale` workflow documents the full process.
 
 ### Content Localization (i18n)
 
@@ -2429,14 +2429,14 @@ Full i18n powered by `next-intl` with 3 locales and 2 translation domains.
 
 ```
 locales/
-├── frontend/              # UI translations
-│   ├── en.json            # English (source of truth)
-│   ├── es.json            # Spanish
-│   └── fr.json            # French
+├── frontend/              # UI translations (TypeScript with comments)
+│   ├── en.ts              # English (source of truth)
+│   ├── es.ts              # Spanish
+│   └── fr.ts              # French
 ├── emails/                # Email template translations
-│   ├── en.json
-│   ├── es.json
-│   └── fr.json
+│   ├── en.ts
+│   ├── es.ts
+│   └── fr.ts
 i18n/
 ├── config.ts              # Locale list, default locale
 ├── request.ts             # next-intl getRequestConfig
@@ -2456,8 +2456,32 @@ import { getTranslations } from "next-intl/server";
 const t = await getTranslations("Dashboard");
 ```
 
+### Mandatory i18n Auto-Sync Policy
+
 > [!CAUTION]
-> All translation keys in `en.json` are the **source of truth**. When adding new keys, add to `en.json` first, then sync to `es.json` and `fr.json`. Never add keys only to non-English files.
+> **Zero Hardcoded Strings.** Every user-facing string in every component, page, email template, and server action **MUST** use translation keys, never raw text. This is non-negotiable.
+
+When adding **any** new user-facing text (button labels, headings, descriptions, error messages, toast notifications, email copy, etc.):
+
+1. **Add** the key + English value to `locales/frontend/en.ts` (or `locales/emails/en.ts` for email content) under the appropriate namespace.
+2. **Sync** the same key to `es.ts` and `fr.ts` **in the same commit**. Provide a reasonable Spanish/French translation. If unsure of the exact translation, use a placeholder prefixed with `[TODO]` (e.g., `"[TODO] Descripción del proyecto"`).
+3. **Use** the translation key in your component via `useTranslations()` (client) or `getTranslations()` (server).
+4. **Never** leave locale files out of sync. All three files must have **100% key parity** at all times.
+
+```typescript
+// ❌ WRONG: Hardcoded string
+<h1>Welcome to your dashboard</h1>
+
+// ✅ CORRECT: Translation key
+const t = useTranslations("Dashboard");
+<h1>{t("welcome")}</h1>
+// Then add to en.ts: welcome: "Welcome to your dashboard"
+// Then add to es.ts: welcome: "Bienvenido a tu panel"
+// Then add to fr.ts: welcome: "Bienvenue sur votre tableau de bord"
+```
+
+> [!IMPORTANT]
+> **Email templates** follow the same rule. All email copy lives in `locales/emails/{locale}.ts`. Never hardcode strings in React email templates — use the `content` object from `getEmailContent(locale)`.
 
 ---
 

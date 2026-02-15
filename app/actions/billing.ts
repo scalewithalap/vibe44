@@ -101,7 +101,7 @@ export async function createCheckout(input: CheckoutInput) {
     // Build URLs
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
     const finalSuccessUrl =
-      successUrl || `${baseUrl}/dashboard?checkout=success`;
+      successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
     const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
 
     // Read referral_id cookie for affiliate tracking

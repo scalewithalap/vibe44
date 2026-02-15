@@ -6,7 +6,7 @@
  *
  * i18n FLOW:
  * 1. Each sender function accepts an optional `locale` param (defaults to "en").
- * 2. It calls `getEmailContent(locale)` to load the JSON catalog for that locale.
+ * 2. It calls `getEmailContent(locale)` to load the TypeScript catalog for that locale.
  * 3. The resolved content (subject, greeting, body, CTA, etc.) is passed as the
  *    `content` prop to the React email template.
  * 4. Subject lines are interpolated server-side before sending via the provider.

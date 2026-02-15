@@ -3,7 +3,7 @@
  *
  * Sent to new users after signing up.
  * Content is locale-resolved — the `content` prop is loaded from
- * /locales/emails/{locale}.json by the sender function in lib/email/index.ts.
+ * /locales/emails/{locale}.ts by the sender function in lib/email/index.ts.
  *
  * @module lib/email/templates/welcome
  */
@@ -17,7 +17,7 @@ import { interpolate } from "@/lib/emails";
 /**
  * Welcome email for new users.
  *
- * Content is driven by locale-resolved JSON catalogs via the sender function.
+ * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  *
  * @example
  * ```tsx

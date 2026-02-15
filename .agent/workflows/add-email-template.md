@@ -86,19 +86,20 @@ export async function sendTemplateNameEmail(params: {
 
 ## 2b. Add i18n Content Entries
 
-For **each locale file** in `locales/emails/` (e.g., `en.json`, `es.json`, `fr.json`), add a `"templateName"` key:
+For **each locale file** in `locales/emails/` (`en.ts`, `es.ts`, `fr.ts`), add a `templateName` key:
 
-```json
-{
-  "templateName": {
-    "subject": "Your Subject Line",
-    "previewText": "Preview text for inbox",
-    "heading": "Email Heading",
-    "greeting": "Hello {{name}}",
-    "body": "Email body content here.",
-    "primaryCta": { "text": "CTA Button", "href": "https://example.com" }
-  }
-}
+```typescript
+export default {
+  // ... existing keys ...
+  templateName: {
+    subject: "Your Subject Line",
+    previewText: "Preview text for inbox",
+    heading: "Email Heading",
+    greeting: "Hello {{name}}",
+    body: "Email body content here.",
+    primaryCta: { text: "CTA Button", href: "https://example.com" },
+  },
+};
 ```
 
 ## 3. Export from Templates Index
@@ -144,7 +145,7 @@ await sendTemplateNameEmail({
 - [ ] Template component created in `lib/email/templates/`
 - [ ] JSDoc documentation added
 - [ ] Send function added to `lib/email/index.ts` with `locale` param
-- [ ] i18n content entries added to all `locales/emails/{locale}.json` files
+- [ ] i18n content entries added to all `locales/emails/{locale}.ts` files
 - [ ] Exported from templates index
 - [ ] Tested with email preview
 - [ ] Integrated in relevant server action

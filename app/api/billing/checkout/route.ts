@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     // 6. Build success/cancel URLs
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
     const finalSuccessUrl =
-      successUrl || `${baseUrl}/dashboard?checkout=success`;
+      successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
     const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
 
     // 7. Create checkout session

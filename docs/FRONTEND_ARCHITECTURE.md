@@ -599,7 +599,7 @@ Full i18n support using `next-intl` with 3 languages out of the box, gated by `c
 ### Translation Architecture
 
 ```
-languages/
+locales/frontend/
 ├── en.ts            # English (default, with section-level comments)
 ├── es.ts            # Spanish
 └── fr.ts            # French

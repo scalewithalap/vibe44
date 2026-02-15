@@ -39,8 +39,23 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { mockBillingData, USE_MOCK_DATA } from "@/lib/mock-data";
-import { getBillingData, openBillingPortal } from "@/app/actions/billing";
+import {
+  getBillingData,
+  openBillingPortal,
+  cancelSubscription,
+} from "@/app/actions/billing";
 import { config } from "@/lib/config";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 // =============================================================================
 // TYPES
@@ -323,6 +338,32 @@ export function BillingContent() {
     }
   };
 
+  const handleCancelSubscription = async () => {
+    setActionLoading(true);
+    try {
+      const result = await cancelSubscription();
+      if (result?.success) {
+        toast.success("Subscription cancelled successfully");
+        // Optimitic update or refresh
+        const refreshed = await getBillingData();
+        if (refreshed.success && refreshed.data) {
+          setBillingData({
+            ...billingData!,
+            status: refreshed.data.status,
+            cancelAtPeriodEnd: refreshed.data.cancelAtPeriodEnd,
+          });
+        }
+      } else {
+        toast.error("Failed to cancel subscription");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("An unexpected error occurred");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   // ---------------------------------------------------------------------------
   // LOADING STATE
   // ---------------------------------------------------------------------------
@@ -421,14 +462,67 @@ export function BillingContent() {
                         : billingData.status}
                     </Badge>
                   </div>
-                  <Button
-                    onClick={handleUpgrade}
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-40 h-10 font-medium text-sm shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98]"
-                  >
-                    Upgrade Plan
-                    <Rocket className="w-3.5 h-3.5 ml-2" />
-                  </Button>
+                  <div className="flex items-center gap-3">
+                    {!billingData.cancelAtPeriodEnd &&
+                      billingData.status.toLowerCase() === "active" &&
+                      billingData.price !== "Free" && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              className="text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                              disabled={actionLoading}
+                            >
+                              Cancel Subscription
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Your subscription will remain active until the
+                                end of your current billing period. After that,
+                                you'll be downgraded to the Free plan.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>
+                                Keep Subscription
+                              </AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={handleCancelSubscription}
+                                className="bg-rose-600 hover:bg-rose-700 focus:ring-rose-600"
+                              >
+                                Yes, Cancel
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    <Button
+                      onClick={handleUpgrade}
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-40 h-10 font-medium text-sm shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                      Upgrade Plan
+                      <Rocket className="w-3.5 h-3.5 ml-2" />
+                    </Button>
+                  </div>
                 </div>
+
+                {billingData.cancelAtPeriodEnd &&
+                  billingData.nextBillingDate && (
+                    <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <span>
+                        Your subscription ends on{" "}
+                        <span className="font-semibold">
+                          {billingData.nextBillingDate}
+                        </span>
+                        . You&apos;ll be downgraded to the Free plan after this
+                        date.
+                      </span>
+                    </div>
+                  )}
 
                 <div className="space-y-4">
                   <div className="flex items-baseline gap-1">

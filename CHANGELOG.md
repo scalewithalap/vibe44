@@ -278,20 +278,20 @@ A fully integrated self-hosted documentation site powered by **Nextra V4**, serv
 
 Full internationalization stack supporting 3 languages out of the box, with a developer workflow for adding more. All locale files are verified for **100% key parity** across `en`, `es`, and `fr`.
 
-| Feature                    | Implementation                                              | Why It Matters                                                   |
-| :------------------------- | :---------------------------------------------------------- | :--------------------------------------------------------------- |
-| **next-intl Integration**  | `useTranslations()` + `generateMetadata()` for SSR          | Type-safe translations with server-side rendering support        |
-| **3 Languages**            | English, Spanish, French (`languages/{en,es,fr}.json`)      | Ship globally from Day 1 without additional i18n setup           |
-| **Locale Switcher**        | Glassmorphism dropdown with cookie persistence              | Users choose their language; preference persists across sessions |
-| **Marketing Localization** | Hero, Pricing, Bento, Comparison, ROI sections              | Full marketing page localization — not just UI chrome            |
-| **Auth Page Localization** | Login, Signup, Forgot Password, Reset Password forms        | Complete auth flow in the user's language                        |
-| **Email Localization**     | All 6 templates via `getEmailContent(locale)` JSON catalogs | Transactional emails in the user's language — welcome to receipt |
-| **Add-Locale Workflow**    | `.agent/workflows/add-locale.md` — 6-step guide             | Adding a new language takes minutes, not days                    |
-| **Feature Flag Gated**     | `config.features.i18n` toggle                               | Disable i18n entirely for English-only products                  |
-| **Super Admin Localized**  | All admin panel pages use `useTranslations()`               | Every admin module (users, orgs, tickets, etc.) is localized     |
-| **Sidebar Localized**      | `AppSidebar`, `NavMain`, `NavUser`, `NavAdmin` localized    | Navigation labels render in the user's selected locale           |
-| **100% Key Parity**        | Verified via `audit_locales.js` — 0 missing keys            | No broken UI from missing translations in any language           |
-| **Email Locale Parity**    | `locales/emails/` verified with `audit_email_locales.js`    | All 6 transactional email templates fully localized              |
+| Feature                    | Implementation                                                    | Why It Matters                                                   |
+| :------------------------- | :---------------------------------------------------------------- | :--------------------------------------------------------------- |
+| **next-intl Integration**  | `useTranslations()` + `generateMetadata()` for SSR                | Type-safe translations with server-side rendering support        |
+| **3 Languages**            | English, Spanish, French (`locales/frontend/{en,es,fr}.ts`)       | Ship globally from Day 1 without additional i18n setup           |
+| **Locale Switcher**        | Glassmorphism dropdown with cookie persistence                    | Users choose their language; preference persists across sessions |
+| **Marketing Localization** | Hero, Pricing, Bento, Comparison, ROI sections                    | Full marketing page localization — not just UI chrome            |
+| **Auth Page Localization** | Login, Signup, Forgot Password, Reset Password forms              | Complete auth flow in the user's language                        |
+| **Email Localization**     | All 6 templates via `getEmailContent(locale)` TypeScript catalogs | Transactional emails in the user's language — welcome to receipt |
+| **Add-Locale Workflow**    | `.agent/workflows/add-locale.md` — 6-step guide                   | Adding a new language takes minutes, not days                    |
+| **Feature Flag Gated**     | `config.features.i18n` toggle                                     | Disable i18n entirely for English-only products                  |
+| **Super Admin Localized**  | All admin panel pages use `useTranslations()`                     | Every admin module (users, orgs, tickets, etc.) is localized     |
+| **Sidebar Localized**      | `AppSidebar`, `NavMain`, `NavUser`, `NavAdmin` localized          | Navigation labels render in the user's selected locale           |
+| **100% Key Parity**        | Verified via `audit_locales.js` — 0 missing keys                  | No broken UI from missing translations in any language           |
+| **Email Locale Parity**    | `locales/emails/` verified with `audit_email_locales.js`          | All 6 transactional email templates fully localized              |
 
 ---
 
@@ -299,15 +299,15 @@ Full internationalization stack supporting 3 languages out of the box, with a de
 
 A provider-agnostic email system with internationalized React Email templates and a content adapter pattern.
 
-| Feature                     | Implementation                                           | Why It Matters                                                                                                                       |
-| :-------------------------- | :------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| **Universal Email Adapter** | Postmark / Resend via `EMAIL_PROVIDER` env var           | Switch email providers without code changes — same pattern as payments                                                               |
-| **React Email Templates**   | 6 production templates in `lib/email/templates/`         | Type-safe, responsive emails: welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification |
-| **i18n Content Adapter**    | `getEmailContent(locale)` + JSON catalogs per locale     | All email templates are fully internationalized — subject lines, body copy, CTAs                                                     |
-| **Locale-Resolved Content** | Sender functions accept `locale`, pass `content` prop    | Emails are sent in the user's language automatically                                                                                 |
-| **Interpolation Engine**    | `interpolate(template, vars)` helper                     | Dynamic content (names, dates, amounts) inserted into localized copy                                                                 |
-| **English Fallback**        | Falls back to `en.ts` when locale is unavailable         | Graceful degradation — no broken emails for unsupported languages                                                                    |
-| **BaseLayout Component**    | Shared layout with consistent branding across all emails | Professional, on-brand emails without per-template styling                                                                           |
+| Feature                     | Implementation                                             | Why It Matters                                                                                                                       |
+| :-------------------------- | :--------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| **Universal Email Adapter** | Postmark / Resend via `EMAIL_PROVIDER` env var             | Switch email providers without code changes — same pattern as payments                                                               |
+| **React Email Templates**   | 6 production templates in `lib/email/templates/`           | Type-safe, responsive emails: welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification |
+| **i18n Content Adapter**    | `getEmailContent(locale)` + TypeScript catalogs per locale | All email templates are fully internationalized — subject lines, body copy, CTAs                                                     |
+| **Locale-Resolved Content** | Sender functions accept `locale`, pass `content` prop      | Emails are sent in the user's language automatically                                                                                 |
+| **Interpolation Engine**    | `interpolate(template, vars)` helper                       | Dynamic content (names, dates, amounts) inserted into localized copy                                                                 |
+| **English Fallback**        | Falls back to `en.ts` when locale is unavailable           | Graceful degradation — no broken emails for unsupported languages                                                                    |
+| **BaseLayout Component**    | Shared layout with consistent branding across all emails   | Professional, on-brand emails without per-template styling                                                                           |
 
 ---
 

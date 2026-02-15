@@ -178,13 +178,21 @@ export async function proxy(request: NextRequest) {
   const { supabaseResponse, user } = await updateSession(request);
 
   // ---------------------------------------------------------------------------
-  // 4. Check protected routes
+  // 4. Public route exceptions (bypass protected route check)
+  // ---------------------------------------------------------------------------
+  const PUBLIC_API_ROUTES = ["/api/billing/guest-checkout"];
+  const isPublicApiRoute = PUBLIC_API_ROUTES.some((route) =>
+    pathname.startsWith(route),
+  );
+
+  // ---------------------------------------------------------------------------
+  // 5. Check protected routes
   // ---------------------------------------------------------------------------
   const isProtectedRoute = PROTECTED_ROUTES.some((route) =>
     pathname.startsWith(route),
   );
 
-  if (isProtectedRoute && !user) {
+  if (isProtectedRoute && !isPublicApiRoute && !user) {
     // User is not authenticated but trying to access protected route
     const loginUrl = new URL(LOGIN_REDIRECT, request.url);
 

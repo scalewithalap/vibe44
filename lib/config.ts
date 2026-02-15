@@ -117,8 +117,8 @@ export const config = {
    * ADDING A NEW LOCALE:
    * 1. Add the ISO 639-1 code to the `locales` array
    * 2. Add the display name to `localeNames`
-   * 3. Create `languages/{locale}.json` (copy from en.json)
-   * 4. Create `languages/emails/{locale}.json` (copy from emails/en.json)
+   * 3. Create `locales/frontend/{locale}.ts` (copy from en.ts)
+   * 4. Create `locales/emails/{locale}.ts` (copy from emails/en.ts)
    * 5. Run `npm run build` to verify
    *
    * @see /i18n/routing.ts for routing configuration
