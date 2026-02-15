@@ -1,0 +1,324 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { format } from "date-fns";
+import { Edit, Plus, Trash2, Loader2, Tag } from "lucide-react";
+import { toast } from "sonner";
+
+interface BlogCategory {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string | null;
+  createdAt: string;
+}
+
+/**
+ * =============================================================================
+ * ADMIN BLOG CATEGORIES PAGE
+ * =============================================================================
+ *
+ * Full CRUD management for blog categories via dialog-based UI.
+ *
+ * ARCHITECTURE:
+ * - **Data Fetching**: Client-side via `/api/admin/blog-categories`.
+ * - **CRUD**: Create/Edit via Dialog, Delete with confirmation.
+ * - **Glassmorphism 2.0**: Table container uses `bg-white/40` and `backdrop-blur-xl`.
+ */
+export default function AdminBlogCategoriesPage() {
+  const t = useTranslations("SuperAdmin.blogCategories");
+  const [categories, setCategories] = useState<BlogCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Dialog state
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<BlogCategory | null>(
+    null,
+  );
+  const [formName, setFormName] = useState("");
+  const [formSlug, setFormSlug] = useState("");
+  const [formIcon, setFormIcon] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const fetchCategories = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/blog-categories");
+      if (res.ok) {
+        const data = await res.json();
+        setCategories(data);
+      }
+    } catch {
+      console.error("Failed to fetch categories");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchCategories();
+  }, [fetchCategories]);
+
+  /** Auto-generate slug from name */
+  const handleNameChange = (name: string) => {
+    setFormName(name);
+    if (!editingCategory) {
+      setFormSlug(
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, ""),
+      );
+    }
+  };
+
+  /** Open dialog for creating a new category */
+  const openCreateDialog = () => {
+    setEditingCategory(null);
+    setFormName("");
+    setFormSlug("");
+    setFormIcon("");
+    setDialogOpen(true);
+  };
+
+  /** Open dialog for editing an existing category */
+  const openEditDialog = (category: BlogCategory) => {
+    setEditingCategory(category);
+    setFormName(category.name);
+    setFormSlug(category.slug);
+    setFormIcon(category.icon || "");
+    setDialogOpen(true);
+  };
+
+  /** Handle form submission (create or update) */
+  const handleSave = async () => {
+    if (!formName.trim() || !formSlug.trim()) {
+      toast.error(t("dialog.validationError"));
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const isEdit = !!editingCategory;
+      const url = isEdit
+        ? `/api/admin/blog-categories/${editingCategory.id}`
+        : "/api/admin/blog-categories";
+      const method = isEdit ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formName.trim(),
+          slug: formSlug.trim(),
+          icon: formIcon.trim() || null,
+        }),
+      });
+
+      if (res.ok) {
+        toast.success(
+          isEdit ? t("dialog.updateSuccess") : t("dialog.createSuccess"),
+        );
+        setDialogOpen(false);
+        fetchCategories();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        toast.error(err.error || t("dialog.saveError"));
+      }
+    } catch {
+      toast.error(t("dialog.saveError"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /** Delete a category with confirmation */
+  const handleDelete = async (id: string, name: string) => {
+    if (!confirm(t("table.deleteConfirm", { name }))) return;
+
+    try {
+      const res = await fetch(`/api/admin/blog-categories/${id}`, {
+        method: "DELETE",
+      });
+
+      if (res.ok) {
+        setCategories(categories.filter((c) => c.id !== id));
+        toast.success(t("table.deleteSuccess"));
+      } else {
+        toast.error(t("table.deleteError"));
+      }
+    } catch {
+      toast.error(t("table.deleteError"));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-full items-center justify-center p-8">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 p-10">
+      <div className="flex items-center justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+          <p className="text-muted-foreground">{t("description")}</p>
+        </div>
+        <Button onClick={openCreateDialog}>
+          <Plus className="mr-2 h-4 w-4" />
+          {t("create")}
+        </Button>
+      </div>
+
+      <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("table.icon")}</TableHead>
+              <TableHead>{t("table.name")}</TableHead>
+              <TableHead>{t("table.slug")}</TableHead>
+              <TableHead>{t("table.date")}</TableHead>
+              <TableHead className="text-right">{t("table.actions")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {categories.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="h-24 text-center">
+                  {t("table.empty")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              categories.map((category) => (
+                <TableRow key={category.id}>
+                  <TableCell className="text-xl">
+                    {category.icon || (
+                      <Tag className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </TableCell>
+                  <TableCell className="font-medium">{category.name}</TableCell>
+                  <TableCell className="text-muted-foreground text-sm font-mono">
+                    {category.slug}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {format(new Date(category.createdAt), "MMM d, yyyy")}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => openEditDialog(category)}
+                        title={t("table.edit")}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => handleDelete(category.id, category.name)}
+                        title={t("table.delete")}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Create / Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>
+              {editingCategory
+                ? t("dialog.editTitle")
+                : t("dialog.createTitle")}
+            </DialogTitle>
+            <DialogDescription>
+              {editingCategory
+                ? t("dialog.editDescription")
+                : t("dialog.createDescription")}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="cat-name">{t("dialog.nameLabel")}</Label>
+              <Input
+                id="cat-name"
+                value={formName}
+                onChange={(e) => handleNameChange(e.target.value)}
+                placeholder={t("dialog.namePlaceholder")}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cat-slug">{t("dialog.slugLabel")}</Label>
+              <Input
+                id="cat-slug"
+                value={formSlug}
+                onChange={(e) => setFormSlug(e.target.value)}
+                placeholder={t("dialog.slugPlaceholder")}
+                className="font-mono text-sm"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cat-icon">{t("dialog.iconLabel")}</Label>
+              <Input
+                id="cat-icon"
+                value={formIcon}
+                onChange={(e) => setFormIcon(e.target.value)}
+                placeholder={t("dialog.iconPlaceholder")}
+              />
+              {formIcon && (
+                <p className="text-sm text-muted-foreground">
+                  {t("dialog.iconPreview")}:{" "}
+                  <span className="text-lg">{formIcon}</span>
+                </p>
+              )}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+              disabled={saving}
+            >
+              {t("dialog.cancel")}
+            </Button>
+            <Button onClick={handleSave} disabled={saving}>
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {editingCategory ? t("dialog.update") : t("dialog.createBtn")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

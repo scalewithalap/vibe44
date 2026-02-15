@@ -1859,7 +1859,7 @@ User Request → AI Chat (Gemini + RAG) → [Resolved] or [Escalate]
 | Feature          | Endpoint                  | Description                |
 | :--------------- | :------------------------ | :------------------------- |
 | User Management  | `/admin/users`            | Search, view, edit users   |
-| Blog CMS         | `/admin/posts`            | Manage blog posts          |
+| Blog CMS         | `/super-admin/posts`      | Manage blog posts          |
 | Support Queue    | `/admin/support`          | Ticket management          |
 | AI Conversations | `/admin/ai-chats`         | Monitor AI support quality |
 | Knowledge Base   | `/admin/knowledge`        | RAG document management    |

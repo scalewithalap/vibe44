@@ -16,6 +16,7 @@ import {
   Forward,
   Trash2,
   Building2,
+  Tag,
 } from "lucide-react";
 
 import {
@@ -56,6 +57,11 @@ export function NavAdmin() {
       name: t("posts"),
       url: "/super-admin/posts",
       icon: FileText,
+    },
+    {
+      name: t("blogCategories"),
+      url: "/super-admin/blog-categories",
+      icon: Tag,
     },
     {
       name: t("affiliates"),
