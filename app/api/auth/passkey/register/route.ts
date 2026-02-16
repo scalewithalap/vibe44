@@ -26,17 +26,17 @@ import { eq, and, gt } from "drizzle-orm";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges } from "@/lib/db/schema";
+import { getTranslations } from "next-intl/server";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // CONFIG
 // =============================================================================
 
 function getRpConfig() {
-  const url = new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  );
+  const url = new URL(process.env.NEXT_PUBLIC_APP_URL ?? config.app.url);
   return {
-    rpName: process.env.NEXT_PUBLIC_APP_NAME ?? "AgentNative",
+    rpName: process.env.NEXT_PUBLIC_APP_NAME ?? config.app.shortName,
     rpID: url.hostname,
     origin: url.origin,
   };
@@ -52,6 +52,7 @@ function getRpConfig() {
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const tAuth = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createClient();
     const {
@@ -59,23 +60,29 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+      return NextResponse.json(
+        { error: tAuth("notAuthenticated") },
+        { status: 401 },
+      );
     }
 
     const body = await request.json();
     const { phase } = body;
 
+    // Helper functions need to accept tAuth or return errors that are handled here
+    // Better to pass tAuth to them or inline the logic if short.
+    // The handlers are below. Let's update them to accept tAuth.
     if (phase === "options") {
       return handleOptions(user.id, user.email ?? "");
     } else if (phase === "verify") {
-      return handleVerify(user.id, body.response, body.friendlyName);
+      return handleVerify(user.id, body.response, body.friendlyName, tAuth);
     }
 
-    return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
+    return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
   } catch (error) {
     console.error("Passkey registration error:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: tAuth("internalServerError") },
       { status: 500 },
     );
   }
@@ -131,7 +138,8 @@ async function handleOptions(userId: string, userEmail: string) {
 async function handleVerify(
   userId: string,
   response: RegistrationResponseJSON,
-  friendlyName?: string,
+  friendlyName: string | undefined, // Fixed type
+  tAuth: any, // Typed as any to avoid complex translation types, or use specific type
 ) {
   const { rpID, origin } = getRpConfig();
 
@@ -150,7 +158,7 @@ async function handleVerify(
 
   if (!storedChallenge) {
     return NextResponse.json(
-      { error: "Challenge expired or not found" },
+      { error: tAuth("challengeExpired") },
       { status: 400 },
     );
   }
@@ -160,16 +168,25 @@ async function handleVerify(
     .delete(webauthnChallenges)
     .where(eq(webauthnChallenges.id, storedChallenge.id));
 
-  const verification = await verifyRegistrationResponse({
-    response,
-    expectedChallenge: storedChallenge.challenge,
-    expectedOrigin: origin,
-    expectedRPID: rpID,
-  });
+  let verification;
+  try {
+    verification = await verifyRegistrationResponse({
+      response,
+      expectedChallenge: storedChallenge.challenge,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
+    });
+  } catch (error) {
+    console.error("Verification error:", error);
+    return NextResponse.json(
+      { error: tAuth("regVerificationFailed") },
+      { status: 400 },
+    );
+  }
 
   if (!verification.verified || !verification.registrationInfo) {
     return NextResponse.json(
-      { error: "Registration verification failed" },
+      { error: tAuth("regVerificationFailed") },
       { status: 400 },
     );
   }

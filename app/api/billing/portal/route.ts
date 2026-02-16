@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const portalSchema = z.object({
   returnUrl: z.url().optional(),
@@ -33,13 +34,18 @@ const portalSchema = z.object({
  */
 export async function POST(request: Request) {
   try {
+    const tBilling = await getTranslations("billing.serverActions");
+
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: tBilling("unauthorized") },
+        { status: 401 },
+      );
     }
 
     // Get user's customer ID
@@ -51,10 +57,9 @@ export async function POST(request: Request) {
     if (!profile?.customerId) {
       return NextResponse.json(
         {
-          error: "No subscription found",
+          error: tBilling("noActiveSubscription"),
           code: "NO_SUBSCRIPTION",
-          message:
-            "You need to subscribe to a plan before accessing the billing portal.",
+          message: tBilling("noSubscriptionMessage"),
         },
         { status: 400 },
       );
@@ -72,7 +77,7 @@ export async function POST(request: Request) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || "Failed to create portal" },
+        { error: result.error || tBilling("portalError") },
         { status: 500 },
       );
     }

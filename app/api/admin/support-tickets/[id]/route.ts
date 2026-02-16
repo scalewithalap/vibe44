@@ -14,6 +14,7 @@ import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { supportTickets, ticketReplies, profiles } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Handles GET requests for admin support tickets [id].
@@ -24,11 +25,16 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const tAdmin = await getTranslations("Admin.serverActions");
+
   try {
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const { id } = await params;
@@ -57,7 +63,10 @@ export async function GET(
       .where(eq(supportTickets.id, id));
 
     if (!ticket) {
-      return NextResponse.json({ error: "Ticket not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tAdmin("ticketNotFound") },
+        { status: 404 },
+      );
     }
 
     // Get replies with user info in single query (JOIN instead of N+1)
@@ -108,7 +117,7 @@ export async function GET(
   } catch (error) {
     console.error("[Admin Ticket Detail] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch ticket" },
+      { error: tAdmin("fetchTicketError") },
       { status: 500 },
     );
   }

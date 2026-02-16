@@ -192,7 +192,7 @@ export default function OnboardingPage() {
       <header className="flex w-full items-center justify-center mt-10">
         <Image
           src="/logo.png"
-          alt="AgentNative Logo"
+          alt={t("welcome.logoAlt")}
           width={200}
           height={200}
           className="w-32 object-contain"

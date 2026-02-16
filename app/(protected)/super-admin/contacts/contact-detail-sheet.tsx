@@ -44,6 +44,7 @@ import { toast } from "sonner";
 import { Calendar, Mail, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/ui/button";
 
 interface ContactDetailSheetProps {
   contact: {
@@ -134,7 +135,7 @@ export function ContactDetailSheet({
                       : "secondary"
                 }
               >
-                {contact.status.toUpperCase()}
+                {t(`sheet.statuses.${contact.status}` as any)}
               </Badge>
             </div>
           </SheetHeader>
@@ -163,7 +164,7 @@ export function ContactDetailSheet({
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                   <User className="h-4 w-4" />
-                  Admin Controls
+                  {t("sheet.adminControls")}
                 </div>
                 <Form {...form}>
                   <form
@@ -176,14 +177,16 @@ export function ContactDetailSheet({
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Status</FormLabel>
+                            <FormLabel>{t("sheet.status")}</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Select status" />
+                                  <SelectValue
+                                    placeholder={t("sheet.status")}
+                                  />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
@@ -207,12 +210,12 @@ export function ContactDetailSheet({
                       />
                     </div>
                     <div className="flex justify-end">
-                      <button
-                        type="submit" // Use native button styled as UI button to avoid import loops if needed, or import Button
-                        className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2"
+                      <Button
+                        type="submit"
+                        className="bg-primary text-primary-foreground hover:bg-primary/90"
                       >
-                        Update Status
-                      </button>
+                        {t("sheet.save")}
+                      </Button>
                     </div>
                   </form>
                 </Form>

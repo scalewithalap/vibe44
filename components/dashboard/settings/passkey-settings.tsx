@@ -1,13 +1,3 @@
-/**
- * =============================================================================
- * PASSKEY SETTINGS
- * =============================================================================
- *
- * UI Component.
- *
- * =============================================================================
- */
-
 "use client";
 
 /**
@@ -22,7 +12,7 @@
  * =============================================================================
  */
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
 import {
   Fingerprint,
@@ -77,6 +67,7 @@ interface PasskeyInfo {
  */
 export function PasskeySettings() {
   const t = useTranslations("Dashboard.Security.Passkeys");
+  const format = useFormatter();
   const [loading, setLoading] = useState(true);
   const [passkeyList, setPasskeyList] = useState<PasskeyInfo[]>([]);
   const [registering, setRegistering] = useState(false);
@@ -222,8 +213,9 @@ export function PasskeySettings() {
   // Render helpers
   // ───────────────────────────────────────────────────────────────────────────
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString("en-US", {
+  // Render helpers
+  const formatKeyDate = (dateStr: string) => {
+    return format.dateTime(new Date(dateStr), {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -339,9 +331,9 @@ export function PasskeySettings() {
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {t("added")} {formatDate(passkey.createdAt)}
+                      {t("added")} {formatKeyDate(passkey.createdAt)}
                       {passkey.lastUsedAt
-                        ? ` · ${t("lastUsed")} ${formatDate(passkey.lastUsedAt)}`
+                        ? ` · ${t("lastUsed")} ${formatKeyDate(passkey.lastUsedAt)}`
                         : ` · ${t("neverUsed")}`}
                     </p>
                   </div>

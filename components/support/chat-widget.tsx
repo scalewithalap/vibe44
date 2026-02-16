@@ -123,10 +123,10 @@ export function ChatWidget() {
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffHours < 1) return "Just now";
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffHours < 1) return t("date.justNow");
+    if (diffHours < 24) return t("date.hoursAgo", { hours: diffHours });
+    if (diffDays === 1) return t("date.yesterday");
+    if (diffDays < 7) return t("date.daysAgo", { days: diffDays });
     return date.toLocaleDateString();
   };
 
@@ -179,7 +179,7 @@ export function ChatWidget() {
         setRecentConversations(
           conversations.map((c) => ({
             id: c.id,
-            preview: c.title || "AI conversation",
+            preview: c.title || t("defaultTitle"),
             status: (c.status as "open" | "resolved" | "pending") || "open",
             date: c.updated_at
               ? formatRelativeDate(new Date(c.updated_at))
@@ -1078,7 +1078,7 @@ export function ChatWidget() {
           ) : (
             <MessageCircle className="h-6 w-6" />
           )}
-          <span className="sr-only">Toggle Chat</span>
+          <span className="sr-only">{t("toggleChat")}</span>
         </m.button>
       </div>
     </>

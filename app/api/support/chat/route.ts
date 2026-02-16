@@ -33,6 +33,7 @@ import { eq } from "drizzle-orm";
 import { searchKnowledgeBase, formatDocsAsContext } from "@/lib/ai/embeddings";
 import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // CONSTANTS
@@ -233,12 +234,11 @@ const ChatRequestSchema = z.object({
 // HANDLERS
 // -----------------------------------------------------------------------------
 
-/**
- * Handles POST requests for support chat.
- * @param request - Next.js request object
- * @returns JSON response
- */
 export async function POST(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
+  // Within office hours - ask for confirmation
+  const confirmationQuestion = tSupport("chatResponses.confirmationQuestion");
+
   try {
     // Parse and validate request
     const body = await request.json();
@@ -246,7 +246,10 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        {
+          error: tSupport("serverActions.invalidRequest"),
+          details: parsed.error.flatten(),
+        },
         { status: 400 },
       );
     }
@@ -503,7 +506,10 @@ export async function POST(request: NextRequest) {
         // User message is already saved at line 353, no need to save again
 
         // Send confirmation message with email follow-up info
-        const ticketConfirmation = `Your support ticket has been created successfully! 🎫\n\nOur support team will review your request and email you at ${userProfile?.email || "your registered email"} as soon as possible during business hours (9:00 AM - 6:00 PM IST, Monday - Friday).\n\nIs there anything else I can help you with in the meantime?`;
+        const ticketConfirmation = tSupport(
+          "chatResponses.ticketConfirmation",
+          { email: userProfile?.email || "your registered email" },
+        );
         await addMessage(activeConversationId, "assistant", ticketConfirmation);
 
         // Broadcast notification to admin panel
@@ -580,8 +586,9 @@ export async function POST(request: NextRequest) {
               aiConversationId: activeConversationId,
             });
 
-            const escalationMessage =
-              "I've connected you with our human support team. A support agent will respond shortly. Thank you for your patience!";
+            const escalationMessage = tSupport(
+              "chatResponses.escalationSuccess",
+            );
             await addMessage(
               activeConversationId,
               "assistant",
@@ -627,8 +634,9 @@ export async function POST(request: NextRequest) {
           }
         } else {
           // Outside official hours - ask user to describe their issue
-          const offlineMessage =
-            "Our support team is currently offline. Our official hours are 9:00 AM - 6:00 PM IST (Monday - Friday).\n\nHowever, I can create a support ticket for you right now! Please describe your issue or question in detail, and our team will respond as soon as they're back online. Alternatively, you can email us at support@agentnative.com.";
+          const offlineMessage = tSupport("chatResponses.escalationOffline", {
+            email: config.app.supportEmail,
+          });
           await addMessage(activeConversationId, "assistant", offlineMessage);
 
           // Broadcast for real-time admin updates
@@ -656,8 +664,7 @@ export async function POST(request: NextRequest) {
         }
       } else if (confirmation === "no") {
         // User declined - continue with AI
-        const continueMessage =
-          "No problem! I'm happy to continue helping you. What else can I assist you with?";
+        const continueMessage = tSupport("chatResponses.escalationDeclined");
         await addMessage(activeConversationId, "assistant", continueMessage);
 
         // Broadcast for real-time admin updates
@@ -687,7 +694,9 @@ export async function POST(request: NextRequest) {
       // Check office hours FIRST - skip confirmation if outside hours
       if (!isOfficialHours()) {
         // Outside office hours - directly show offline ticket message
-        const offlineMessage = `Our support team is currently offline. Our official hours are 9:00 AM - 6:00 PM IST (Monday - Friday). However, I can create a support ticket for you right now! Please describe your issue or question in detail, and our team will respond as soon as they'll be online. Alternatively, you can email us at ${config.app.supportEmail}`;
+        const offlineMessage = tSupport("chatResponses.offlineTicketMessage", {
+          email: config.app.supportEmail,
+        });
         await addMessage(activeConversationId, "assistant", offlineMessage);
 
         return NextResponse.json({
@@ -702,9 +711,6 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Within office hours - ask for confirmation
-      const confirmationQuestion =
-        "Would you like me to connect you with a human support agent? They can help with more complex issues. Just reply 'yes' or 'no'.";
       await addMessage(activeConversationId, "assistant", confirmationQuestion);
 
       // Broadcast for real-time admin updates
@@ -756,7 +762,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Chat] Error:", error);
     return NextResponse.json(
-      { error: "Failed to process message" },
+      { error: tSupport("serverActions.processMessageError") }, // Fallback: tSupport("serverActions.processMessageError")
       { status: 500 },
     );
   }

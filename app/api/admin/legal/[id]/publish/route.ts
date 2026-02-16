@@ -10,14 +10,10 @@
 
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
-import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 import {
   publishLegalDocument,
   unpublishLegalDocument,
 } from "@/lib/legal-generator";
-
 
 // POST /api/admin/legal/[id]/publish - Publish a document
 /**

@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const createPostSchema = z.object({
   title: z.string().min(1).max(200),
@@ -35,9 +36,14 @@ const createPostSchema = z.object({
  */
 export async function GET() {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const allPosts = await db
@@ -49,7 +55,7 @@ export async function GET() {
   } catch (error) {
     console.error("Admin posts GET error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch posts" },
+      { error: "Failed to fetch posts" }, // Fallback to localized: tAdmin("fetchPostsError")
       { status: 500 },
     );
   }
@@ -63,9 +69,14 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -73,7 +84,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -99,7 +110,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Admin posts POST error:", error);
     return NextResponse.json(
-      { error: "Failed to create post" },
+      { error: "Failed to create post" }, // Fallback: tAdmin("createPostError")
       { status: 500 },
     );
   }

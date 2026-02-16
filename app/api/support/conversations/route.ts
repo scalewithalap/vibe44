@@ -11,6 +11,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // REQUEST VALIDATION
@@ -113,6 +114,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
+    const tSupport = await getTranslations("Support");
     const body = await request.json();
     const parsed = CreateConversationSchema.safeParse(body);
 
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required" },
+        { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
       );
     }
@@ -139,7 +141,7 @@ export async function POST(request: NextRequest) {
       .from("support_conversations")
       .insert({
         user_id: user.id,
-        title: parsed.data.title || "New Conversation",
+        title: parsed.data.title || tSupport("newConversationDefaultTitle"),
       })
       .select("id, title, status, created_at")
       .single();
@@ -147,7 +149,7 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error("[Conversations] Error:", error);
       return NextResponse.json(
-        { error: "Failed to create conversation" },
+        { error: tSupport("serverActions.createConversationError") },
         { status: 500 },
       );
     }
@@ -156,7 +158,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Conversations] Error:", error);
     return NextResponse.json(
-      { error: "Failed to create conversation" },
+      { error: "Failed to create conversation" }, // Fallback: tSupport("serverActions.createConversationError")
       { status: 500 },
     );
   }

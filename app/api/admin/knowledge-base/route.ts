@@ -22,6 +22,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { generateEmbedding } from "@/lib/ai/embeddings";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // VALIDATION
@@ -44,14 +45,14 @@ const DeleteDocSchema = z.object({
 // AUTH CHECK
 // -----------------------------------------------------------------------------
 
-async function checkAdminAuth() {
+async function checkAdminAuth(tAdmin: any) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Unauthorized", status: 401, user: null };
+    return { error: tAdmin("unauthorized"), status: 401, user: null };
   }
 
   // Check admin role
@@ -63,7 +64,7 @@ async function checkAdminAuth() {
 
   if (profile?.role !== "super-admin") {
     return {
-      error: "Forbidden: Admin access required",
+      error: tAdmin("adminRequired"),
       status: 403,
       user: null,
     };
@@ -83,7 +84,9 @@ async function checkAdminAuth() {
  */
 export async function GET(request: NextRequest) {
   try {
-    const authResult = await checkAdminAuth();
+    const tAdmin = await getTranslations("Admin.serverActions");
+
+    const authResult = await checkAdminAuth(tAdmin);
     if (authResult.error) {
       return NextResponse.json(
         { error: authResult.error },
@@ -154,7 +157,9 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const authResult = await checkAdminAuth();
+    const tAdmin = await getTranslations("Admin.serverActions");
+
+    const authResult = await checkAdminAuth(tAdmin);
     if (authResult.error) {
       return NextResponse.json(
         { error: authResult.error },
@@ -168,7 +173,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -235,7 +240,9 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const authResult = await checkAdminAuth();
+    const tAdmin = await getTranslations("Admin.serverActions");
+
+    const authResult = await checkAdminAuth(tAdmin);
     if (authResult.error) {
       return NextResponse.json(
         { error: authResult.error },
@@ -249,7 +256,7 @@ export async function DELETE(request: NextRequest) {
 
     if (!id) {
       return NextResponse.json(
-        { error: "Document ID required" },
+        { error: tAdmin("documentIdRequired") },
         { status: 400 },
       );
     }
@@ -257,7 +264,7 @@ export async function DELETE(request: NextRequest) {
     const parsed = DeleteDocSchema.safeParse({ id });
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid document ID" },
+        { error: tAdmin("invalidDocumentId") },
         { status: 400 },
       );
     }
@@ -310,7 +317,9 @@ const UpdateDocSchema = z.object({
  */
 export async function PATCH(request: NextRequest) {
   try {
-    const authResult = await checkAdminAuth();
+    const tAdmin = await getTranslations("Admin.serverActions");
+
+    const authResult = await checkAdminAuth(tAdmin);
     if (authResult.error) {
       return NextResponse.json(
         { error: authResult.error },
@@ -324,7 +333,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }

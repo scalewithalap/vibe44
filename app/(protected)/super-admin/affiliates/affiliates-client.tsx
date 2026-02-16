@@ -575,7 +575,7 @@ export function AdminAffiliateClient({
                                     : "outline"
                             }
                           >
-                            {app.status}
+                            {t(`status.${app.status}` as any)}
                           </Badge>
                         </TableCell>
                         <TableCell className="font-body text-sm">

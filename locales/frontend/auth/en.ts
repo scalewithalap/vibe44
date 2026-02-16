@@ -216,6 +216,16 @@ const messages = {
     onboardingCompleteError: "Failed to complete onboarding",
     onboardingSkipError: "Failed to skip onboarding",
     preferencesSaveError: "Failed to save preferences",
+    invalidResetLink: "Invalid or expired reset link",
+    resetPasswordFailed: "Failed to reset password",
+    invalidPhase: "Invalid phase",
+    invalidClientData: "Invalid client data",
+    challengeExpired: "Challenge expired or not found",
+    authVerificationFailed: "Authentication verification failed",
+    regVerificationFailed: "Registration verification failed",
+    sessionCreateError: "Failed to create session",
+    tokenCreateError: "Failed to create session token",
+    internalServerError: "Internal server error",
   },
 } as const;
 

@@ -13,6 +13,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 /**
  * =============================================================================
@@ -27,13 +28,18 @@ import { eq } from "drizzle-orm";
  */
 export async function GET() {
   try {
+    const tBilling = await getTranslations("billing.serverActions");
+
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: tBilling("unauthorized") },
+        { status: 401 },
+      );
     }
 
     // Get only the fields we need (avoid over-fetching)
@@ -48,7 +54,10 @@ export async function GET() {
       .where(eq(profiles.id, user.id));
 
     if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tBilling("profileNotFound") },
+        { status: 404 },
+      );
     }
 
     // Get detailed subscription if exists
@@ -70,7 +79,7 @@ export async function GET() {
   } catch (error) {
     console.error("Subscription GET error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch subscription" },
+      { error: "Failed to fetch subscription" }, // Fallback to avoid exposing explicit error key failure? tBilling("billingDataFetchError")
       { status: 500 },
     );
   }

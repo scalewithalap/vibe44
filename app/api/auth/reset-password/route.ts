@@ -10,12 +10,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
-import { z } from "zod";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
+import { getAuthSchemas } from "@/lib/validations";
 
-const resetPasswordSchema = z.object({
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
 import {
   edgeRateLimit,
   recordViolation,
@@ -35,6 +33,9 @@ import {
  * =============================================================================
  */
 export async function POST(request: NextRequest) {
+  const tAuth = await getTranslations("Auth.serverActions");
+  const tValidations = await getTranslations("Validations");
+
   try {
     // Rate limiting: Strict limits to prevent brute force on password reset
     if (isRateLimitingEnabled()) {
@@ -49,11 +50,14 @@ export async function POST(request: NextRequest) {
 
     const supabase = await createClient();
     const body = await request.json();
-    const parsed = resetPasswordSchema.safeParse(body);
+
+    // Use factory schema
+    const schemas = getAuthSchemas(tValidations);
+    const parsed = schemas.resetPassword.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid password" },
+        { error: parsed.error.issues[0]?.message || tAuth("invalidInput") },
         { status: 400 },
       );
     }
@@ -67,7 +71,7 @@ export async function POST(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Invalid or expired reset link" },
+        { error: tAuth("invalidResetLink") },
         { status: 401 },
       );
     }
@@ -91,7 +95,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Reset password error:", error);
     return NextResponse.json(
-      { error: "Failed to reset password" },
+      { error: tAuth("resetPasswordFailed") },
       { status: 500 },
     );
   }

@@ -164,7 +164,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                       </Avatar>
                       <div className="flex flex-col">
                         <span className="font-medium text-sm">
-                          {user.fullName || "Unnamed User"}
+                          {user.fullName || t("table.unnamedUser")}
                         </span>
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Mail className="h-3 w-3" />
@@ -184,7 +184,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                             : "border-white/20 bg-white/5 text-muted-foreground"
                       }`}
                     >
-                      {user.subscriptionTier || "Free"}
+                      {user.subscriptionTier || t("table.free")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -192,7 +192,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                       <Calendar className="h-3 w-3" />
                       {user.createdAt
                         ? new Date(user.createdAt).toLocaleDateString()
-                        : "N/A"}
+                        : t("table.na")}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">

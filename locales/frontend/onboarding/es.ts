@@ -7,6 +7,7 @@ export default {
   welcome: {
     title: "¡La primera pila amigable con agentes de IA!",
     subtitle: "Configuremos tu perfil para comenzar con AgentNative.",
+    logoAlt: "Logotipo de AgentNative",
   },
   steps: {
     profile: "Perfil",

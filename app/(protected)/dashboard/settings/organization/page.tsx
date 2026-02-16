@@ -14,6 +14,7 @@ import {
   getOrgMembers,
   getOrgInvitations,
 } from "@/app/actions/organization";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/auth/server";
 import { OrgSettingsTabs } from "@/components/organization/org-settings-tabs";
 import { config } from "@/lib/config";
@@ -49,15 +50,13 @@ export default async function OrganizationSettingsPage() {
   }
 
   const contextResult = await getActiveOrgContext();
+  const t = await getTranslations("Organization.settings");
 
   if (!contextResult.success || !contextResult.data?.activeOrg) {
     return (
       <div className="flex flex-col items-center justify-center p-8 text-center">
-        <h2 className="text-2xl font-bold">No Organization Selected</h2>
-        <p className="text-muted-foreground mt-2">
-          Please select or create an organization from the sidebar to manage
-          settings.
-        </p>
+        <h2 className="text-2xl font-bold">{t("noOrgSelected")}</h2>
+        <p className="text-muted-foreground mt-2">{t("noOrgDescription")}</p>
       </div>
     );
   }
@@ -79,15 +78,13 @@ export default async function OrganizationSettingsPage() {
   } = await supabase.auth.getUser();
 
   if (!orgResult.success || !orgResult.data) {
-    return <div>Failed to load organization details</div>;
+    return <div>{t("loadError")}</div>;
   }
 
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight">
-          Organization Settings
-        </h2>
+        <h2 className="text-3xl font-bold tracking-tight">{t("pageTitle")}</h2>
       </div>
       <OrgSettingsTabs
         org={orgResult.data}

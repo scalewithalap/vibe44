@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -44,6 +44,7 @@ interface ActivityLog {
  */
 export function ActivityLogsCard() {
   const t = useTranslations("Dashboard.Security.ActivityLogs");
+  const format = useFormatter();
   // --- STATE ---
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,7 +88,11 @@ export function ActivityLogsCard() {
     if (diffMins < 60) return t("time.minutesAgo", { count: diffMins });
     if (diffHours < 24) return t("time.hoursAgo", { count: diffHours });
     if (diffDays < 7) return t("time.daysAgo", { count: diffDays });
-    return date.toLocaleDateString();
+    return format.dateTime(date, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   };
 
   // Determine status from action type

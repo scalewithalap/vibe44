@@ -36,17 +36,7 @@ import {
 import { logActivity } from "@/lib/activity";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { cookies } from "next/headers";
-
-// =============================================================================
-// VALIDATION SCHEMA
-// =============================================================================
-
-const guestCheckoutSchema = z.object({
-  tierId: z.enum(["starter", "pro"]),
-  interval: z.enum(["month", "year"]),
-  email: z.string().email("Invalid email address"),
-  fullName: z.string().min(2, "Name must be at least 2 characters"),
-});
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // ROUTE HANDLER
@@ -59,6 +49,17 @@ const guestCheckoutSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
+    const tBilling = await getTranslations("billing.serverActions");
+    const tForm = await getTranslations("Validations");
+
+    // Dynamic schema with localized messages
+    const guestCheckoutSchema = z.object({
+      tierId: z.enum(["starter", "pro"]),
+      interval: z.enum(["month", "year"]),
+      email: z.string().email(tForm("emailInvalid")),
+      fullName: z.string().min(2, tForm("nameMin")),
+    });
+
     // -------------------------------------------------------------------------
     // 1. Parse and validate request body
     // -------------------------------------------------------------------------
@@ -67,7 +68,10 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid input", details: parsed.error.flatten().fieldErrors },
+        {
+          error: tBilling("invalidInput"),
+          details: parsed.error.flatten().fieldErrors,
+        },
         { status: 400 },
       );
     }
@@ -97,8 +101,7 @@ export async function POST(request: NextRequest) {
       ) {
         return NextResponse.json(
           {
-            error:
-              "An account with this email already exists. Please log in first.",
+            error: tBilling("userExistsError"),
             code: "USER_EXISTS",
           },
           { status: 409 },
@@ -107,14 +110,14 @@ export async function POST(request: NextRequest) {
 
       console.error("[GuestCheckout] Failed to create user:", createError);
       return NextResponse.json(
-        { error: "Failed to create account. Please try again." },
+        { error: tBilling("accountCreateError") },
         { status: 500 },
       );
     }
 
     if (!newUser?.user) {
       return NextResponse.json(
-        { error: "Failed to create account. Please try again." },
+        { error: tBilling("accountCreateError") },
         { status: 500 },
       );
     }
@@ -153,7 +156,10 @@ export async function POST(request: NextRequest) {
     if (!priceId) {
       return NextResponse.json(
         {
-          error: `Price not configured for ${tierId} ${interval} on ${providerType}`,
+          error: tBilling("priceNotConfigured", {
+            tier: tierId,
+            interval: interval,
+          }),
         },
         { status: 400 },
       );
@@ -193,7 +199,7 @@ export async function POST(request: NextRequest) {
 
     if (!result.success || !result.checkoutUrl) {
       return NextResponse.json(
-        { error: result.error || "Failed to create checkout session" },
+        { error: result.error || tBilling("checkoutSessionError") },
         { status: 500 },
       );
     }
@@ -252,7 +258,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[GuestCheckout] Unexpected error:", error);
     return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." },
+      { error: "An unexpected error occurred. Please try again." }, // Fallback in case tCommon fails
       { status: 500 },
     );
   }

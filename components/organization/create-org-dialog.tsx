@@ -18,6 +18,7 @@ import { Plus, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { createOrganization as createOrganizationAction } from "@/app/actions/organization";
+import { config } from "@/lib/config";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -178,7 +179,7 @@ export function CreateOrgDialog() {
                     />
                   </FormControl>
                   <FormDescription>
-                    example.com/org/{field.value || "slug"}
+                    {config.app.url}/org/{field.value || "slug"}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

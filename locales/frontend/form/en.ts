@@ -53,6 +53,7 @@ const messages = {
     bioMin: "Bio must be at least 4 characters",
     bioMax: "Bio must not be longer than 160 characters",
     urlInvalid: "Please enter a valid URL",
+    passwordMin: "Password must be at least 8 characters",
   },
 } as const;
 

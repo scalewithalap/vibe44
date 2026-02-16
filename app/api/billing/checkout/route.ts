@@ -23,6 +23,7 @@ import {
   type BillingInterval,
 } from "@/lib/config";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 // Request validation schema
 const checkoutSchema = z.object({
@@ -39,6 +40,8 @@ const checkoutSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
+    const tBilling = await getTranslations("billing.serverActions");
+
     // 1. Authenticate user
     const supabase = await createClient();
     const {
@@ -46,7 +49,10 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: tBilling("unauthorized") },
+        { status: 401 },
+      );
     }
 
     // 2. Parse and validate request body
@@ -55,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.issues },
+        { error: tBilling("invalidInput"), details: parsed.error.issues },
         { status: 400 },
       );
     }
@@ -65,7 +71,7 @@ export async function POST(request: NextRequest) {
     // 3. Can't checkout for free tier
     if (tierId === "free") {
       return NextResponse.json(
-        { error: "Cannot create checkout for free tier" },
+        { error: tBilling("freeTierCheckoutError") },
         { status: 400 },
       );
     }
@@ -77,7 +83,10 @@ export async function POST(request: NextRequest) {
       .where(eq(profiles.id, user.id));
 
     if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tBilling("profileNotFound") },
+        { status: 404 },
+      );
     }
 
     // 5. Get the price ID for the selected tier and interval
@@ -91,7 +100,10 @@ export async function POST(request: NextRequest) {
     if (!priceId) {
       return NextResponse.json(
         {
-          error: `Price not configured for ${tierId} ${interval} on ${providerType}`,
+          error: tBilling("priceNotConfigured", {
+            tier: tierId,
+            interval: interval,
+          }),
         },
         { status: 400 },
       );
@@ -117,7 +129,7 @@ export async function POST(request: NextRequest) {
     if (!result.success) {
       console.error("[Checkout] Failed:", result.error);
       return NextResponse.json(
-        { error: result.error || "Failed to create checkout session" },
+        { error: result.error || tBilling("checkoutSessionError") },
         { status: 500 },
       );
     }
@@ -130,7 +142,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Checkout] Unexpected error:", error);
     return NextResponse.json(
-      { error: "Failed to create checkout session" },
+      { error: "Failed to create checkout session" }, // Fallback string if tBilling fails
       { status: 500 },
     );
   }

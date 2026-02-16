@@ -129,7 +129,7 @@ export default function SettingsPage() {
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <User className="size-4" strokeWidth={2.5} />
-              <span>Profile</span>
+              <span>{t("tabs.profile")}</span>
             </TabsTrigger>
 
             <TabsTrigger
@@ -137,28 +137,28 @@ export default function SettingsPage() {
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <Bell className="size-4" strokeWidth={2.5} />
-              <span>Notifications</span>
+              <span>{t("tabs.notifications")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="security"
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <Shield className="size-4" strokeWidth={2.5} />
-              <span>Security</span>
+              <span>{t("tabs.security")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="developer"
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <Code className="size-4" strokeWidth={2.5} />
-              <span>Developer</span>
+              <span>{t("tabs.developer")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="activity"
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <Activity className="size-4" strokeWidth={2.5} />
-              <span>Activity</span>
+              <span>{t("tabs.activity")}</span>
             </TabsTrigger>
           </TabsList>
         </div>

@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { blogCategories } from "@/lib/db/schema";
 import { asc } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const createCategorySchema = z.object({
   name: z.string().min(1).max(100),
@@ -31,9 +32,14 @@ const createCategorySchema = z.object({
  */
 export async function GET() {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const categories = await db
@@ -45,7 +51,7 @@ export async function GET() {
   } catch (error) {
     console.error("Blog categories GET error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch categories" },
+      { error: "Failed to fetch categories" }, // Fallback: tAdmin("fetchCategoriesError")
       { status: 500 },
     );
   }
@@ -59,9 +65,14 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -69,7 +80,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -89,7 +100,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("Blog categories POST error:", error);
     return NextResponse.json(
-      { error: "Failed to create category" },
+      { error: "Failed to create category" }, // Fallback: tAdmin("createCategoryError")
       { status: 500 },
     );
   }

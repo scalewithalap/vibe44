@@ -26,6 +26,7 @@ import { eq, and, gt } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges, profiles } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // CONFIG
@@ -51,6 +52,8 @@ function getRpConfig() {
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const tAuth = await getTranslations("Auth.serverActions");
+  const tCommon = await getTranslations("Common.serverErrors");
   try {
     const body = await request.json();
     const { phase } = body;
@@ -58,16 +61,13 @@ export async function POST(request: NextRequest) {
     if (phase === "options") {
       return handleOptions();
     } else if (phase === "verify") {
-      return handleVerify(body.response);
+      return handleVerify(body.response, tAuth);
     }
 
-    return NextResponse.json({ error: "Invalid phase" }, { status: 400 });
+    return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
   } catch (error) {
     console.error("Passkey authentication error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: tCommon("generic") }, { status: 500 });
   }
 }
 
@@ -101,7 +101,10 @@ async function handleOptions() {
 // PHASE 2: Verify Authentication Response
 // =============================================================================
 
-async function handleVerify(response: AuthenticationResponseJSON) {
+async function handleVerify(
+  response: AuthenticationResponseJSON,
+  tAuth: (key: string) => string,
+) {
   const { rpID, origin } = getRpConfig();
 
   // Find the passkey by credential ID
@@ -112,123 +115,132 @@ async function handleVerify(response: AuthenticationResponseJSON) {
     .limit(1);
 
   if (!storedPasskey) {
-    return NextResponse.json({ error: "Passkey not found" }, { status: 400 });
-  }
-
-  // Extract the challenge from the client's response to match the exact
-  // challenge that was issued, preventing cross-session replay attacks
-  let clientChallenge: string;
-  try {
-    const clientDataJSON = JSON.parse(
-      Buffer.from(response.response.clientDataJSON, "base64url").toString(
-        "utf-8",
-      ),
-    );
-    clientChallenge = clientDataJSON.challenge;
-  } catch {
-    return NextResponse.json({ error: "Invalid client data" }, { status: 400 });
-  }
-
-  // Retrieve the exact challenge that was issued to this client
-  const [storedChallenge] = await db
-    .select()
-    .from(webauthnChallenges)
-    .where(
-      and(
-        eq(webauthnChallenges.challenge, clientChallenge),
-        eq(webauthnChallenges.type, "authentication"),
-        gt(webauthnChallenges.expiresAt, new Date()),
-      ),
-    )
-    .limit(1);
-
-  if (!storedChallenge) {
     return NextResponse.json(
-      { error: "Challenge expired or not found" },
+      { error: tAuth("passkeyNotFound") },
       { status: 400 },
     );
-  }
 
-  // Delete consumed challenge
-  await db
-    .delete(webauthnChallenges)
-    .where(eq(webauthnChallenges.id, storedChallenge.id));
+    // Extract the challenge from the client's response to match the exact
+    // challenge that was issued, preventing cross-session replay attacks
+    let clientChallenge: string;
+    try {
+      const clientDataJSON = JSON.parse(
+        Buffer.from(response.response.clientDataJSON, "base64url").toString(
+          "utf-8",
+        ),
+      );
+      clientChallenge = clientDataJSON.challenge;
+    } catch {
+      return NextResponse.json(
+        { error: tAuth("invalidClientData") },
+        { status: 400 },
+      );
+    }
 
-  // Decode the stored public key from base64url
-  const publicKey = Buffer.from(storedPasskey.publicKey, "base64url");
+    // Retrieve the exact challenge that was issued to this client
+    const [storedChallenge] = await db
+      .select()
+      .from(webauthnChallenges)
+      .where(
+        and(
+          eq(webauthnChallenges.challenge, clientChallenge),
+          eq(webauthnChallenges.type, "authentication"),
+          gt(webauthnChallenges.expiresAt, new Date()),
+        ),
+      )
+      .limit(1);
 
-  const verification = await verifyAuthenticationResponse({
-    response,
-    expectedChallenge: storedChallenge.challenge,
-    expectedOrigin: origin,
-    expectedRPID: rpID,
-    credential: {
-      id: storedPasskey.credentialId,
-      publicKey: new Uint8Array(publicKey),
-      counter: storedPasskey.counter,
-      transports:
-        (storedPasskey.transports as AuthenticatorTransportFuture[]) ?? [],
-    },
-  });
+    if (!storedChallenge) {
+      return NextResponse.json(
+        { error: tAuth("challengeExpired") },
+        { status: 400 },
+      );
+    }
 
-  if (!verification.verified) {
-    return NextResponse.json(
-      { error: "Authentication verification failed" },
-      { status: 400 },
-    );
-  }
+    // Delete consumed challenge
+    await db
+      .delete(webauthnChallenges)
+      .where(eq(webauthnChallenges.id, storedChallenge.id));
 
-  // Update counter for replay protection
-  await db
-    .update(passkeys)
-    .set({
-      counter: verification.authenticationInfo.newCounter,
-      lastUsedAt: new Date(),
-    })
-    .where(eq(passkeys.id, storedPasskey.id));
+    // Decode the stored public key from base64url
+    const publicKey = Buffer.from(storedPasskey.publicKey, "base64url");
 
-  // Get user email for session creation
-  const [userProfile] = await db
-    .select({ email: profiles.email })
-    .from(profiles)
-    .where(eq(profiles.id, storedPasskey.userId))
-    .limit(1);
-
-  if (!userProfile) {
-    return NextResponse.json({ error: "User not found" }, { status: 400 });
-  }
-
-  // Create a Supabase session via admin magic link
-  const supabaseAdmin = await createServiceRoleClient();
-  const { data: linkData, error: linkError } =
-    await supabaseAdmin.auth.admin.generateLink({
-      type: "magiclink",
-      email: userProfile.email,
+    const verification = await verifyAuthenticationResponse({
+      response,
+      expectedChallenge: storedChallenge.challenge,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
+      credential: {
+        id: storedPasskey.credentialId,
+        publicKey: new Uint8Array(publicKey),
+        counter: storedPasskey.counter,
+        transports:
+          (storedPasskey.transports as AuthenticatorTransportFuture[]) ?? [],
+      },
     });
 
-  if (linkError || !linkData) {
-    console.error("Session creation error:", linkError);
-    return NextResponse.json(
-      { error: "Failed to create session" },
-      { status: 500 },
-    );
+    if (!verification.verified) {
+      return NextResponse.json(
+        { error: tAuth("authVerificationFailed") },
+        { status: 400 },
+      );
+    }
+
+    // Update counter for replay protection
+    await db
+      .update(passkeys)
+      .set({
+        counter: verification.authenticationInfo.newCounter,
+        lastUsedAt: new Date(),
+      })
+      .where(eq(passkeys.id, storedPasskey.id));
+
+    // Get user email for session creation
+    const [userProfile] = await db
+      .select({ email: profiles.email })
+      .from(profiles)
+      .where(eq(profiles.id, storedPasskey.userId))
+      .limit(1);
+
+    if (!userProfile) {
+      return NextResponse.json(
+        { error: tAuth("fetchUserError") }, // reusing fetchUserError for user not found context
+        { status: 400 },
+      );
+    }
+
+    // Create a Supabase session via admin magic link
+    const supabaseAdmin = await createServiceRoleClient();
+    const { data: linkData, error: linkError } =
+      await supabaseAdmin.auth.admin.generateLink({
+        type: "magiclink",
+        email: userProfile.email,
+      });
+
+    if (linkError || !linkData) {
+      console.error("Session creation error:", linkError);
+      return NextResponse.json(
+        { error: tAuth("sessionCreateError") },
+        { status: 500 },
+      );
+    }
+
+    // Extract the token hash directly from the generateLink response
+    const tokenHash = linkData.properties?.hashed_token;
+
+    if (!tokenHash) {
+      console.error("No hashed_token in generateLink response");
+      return NextResponse.json(
+        { error: tAuth("tokenCreateError") },
+        { status: 500 },
+      );
+    }
+
+    return NextResponse.json({
+      verified: true,
+      tokenHash,
+      email: userProfile.email,
+      type: "magiclink",
+    });
   }
-
-  // Extract the token hash directly from the generateLink response
-  const tokenHash = linkData.properties.hashed_token;
-
-  if (!tokenHash) {
-    console.error("No hashed_token in generateLink response");
-    return NextResponse.json(
-      { error: "Failed to create session token" },
-      { status: 500 },
-    );
-  }
-
-  return NextResponse.json({
-    verified: true,
-    tokenHash,
-    email: userProfile.email,
-    type: "magiclink",
-  });
 }

@@ -147,10 +147,20 @@ const messages = {
       },
     },
     settings: {
+      pageTitle: "Configuración de la Organización",
+      noOrgSelected: "Ninguna Organización Seleccionada",
+      noOrgDescription:
+        "Por favor selecciona o crea una organización desde la barra lateral para gestionar la configuración.",
+      loadError: "Error al cargar los detalles de la organización",
       tabs: {
         general: "General",
         members: "Miembros",
         billing: "Facturación",
+        profile: "Perfil",
+        security: "Seguridad",
+        notifications: "Notificaciones",
+        developer: "Desarrollador",
+        activity: "Actividad",
       },
       general: {
         identityTitle: "Identidad de la Organización",
@@ -252,6 +262,10 @@ const messages = {
     },
   },
   Dashboard: {
+    Analytics: {
+      title: "Analítica",
+      description: "Métricas detalladas de rendimiento e información",
+    },
     Overview: {
       title: "Panel de Control",
       description:

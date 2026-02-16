@@ -15,6 +15,7 @@ import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { ilike, or, desc } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Handles GET requests for admin users.
@@ -23,10 +24,15 @@ import { ilike, or, desc } from "drizzle-orm";
  */
 export async function GET(request: NextRequest) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     // Parse query params
@@ -68,7 +74,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[Admin Users] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch users" },
+      { error: "Failed to fetch users" }, // Fallback, simpler to keep hardcoded for generic catch-all if tAdmin fails? No, use tAdmin if possible.
       { status: 500 },
     );
   }

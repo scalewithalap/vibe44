@@ -144,10 +144,20 @@ const messages = {
       },
     },
     settings: {
+      pageTitle: "Organization Settings",
+      noOrgSelected: "No Organization Selected",
+      noOrgDescription:
+        "Please select or create an organization from the sidebar to manage settings.",
+      loadError: "Failed to load organization details",
       tabs: {
         general: "General",
         members: "Members",
         billing: "Billing",
+        profile: "Profile",
+        security: "Security",
+        notifications: "Notifications",
+        developer: "Developer",
+        activity: "Activity",
       },
       general: {
         identityTitle: "Organization Identity",
@@ -248,6 +258,10 @@ const messages = {
     },
   },
   Dashboard: {
+    Analytics: {
+      title: "Analytics",
+      description: "Detailed performance metrics and insights",
+    },
     Overview: {
       title: "Dashboard",
       description:

@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
 
 /**
  * =============================================================================
@@ -27,6 +28,8 @@ import { logActivity } from "@/lib/activity";
  * =============================================================================
  */
 export async function POST() {
+  const tBilling = await getTranslations("billing.serverActions");
+
   try {
     const supabase = await createClient();
     const {
@@ -34,7 +37,10 @@ export async function POST() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: tBilling("unauthorized") },
+        { status: 401 },
+      );
     }
 
     // Get user's subscription ID
@@ -45,7 +51,7 @@ export async function POST() {
 
     if (!profile?.subscriptionId) {
       return NextResponse.json(
-        { error: "No active subscription" },
+        { error: tBilling("noActiveSubscription") },
         { status: 404 },
       );
     }
@@ -66,7 +72,7 @@ export async function POST() {
   } catch (error) {
     console.error("Cancel subscription error:", error);
     return NextResponse.json(
-      { error: "Failed to cancel subscription" },
+      { error: tBilling("subscriptionCancelError") },
       { status: 500 },
     );
   }

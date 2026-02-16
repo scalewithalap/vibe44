@@ -13,6 +13,89 @@
  */
 
 const messages = {
+  NotFound: {
+    title: "Page Non Trouvée",
+    description: "La page que vous recherchez n'existe pas ou a été déplacée.",
+    code: "404",
+    goHome: "Accueil",
+    goBack: "Retour",
+    dashboard: "Tableau de Bord",
+  },
+  Docs: {
+    searchPlaceholder: "Rechercher dans la documentation...",
+    tocTitle: "Sur cette page",
+    editLink: "Modifier cette page",
+    feedback: "Question ? Donnez-nous votre avis →",
+    lastUpdated: "Dernière mise à jour le",
+  },
+  ApiDocs: {
+    title: "Documentation API",
+    description: "Documentation interactive pour l'API de {company}.",
+  },
+  SystemStatus: {
+    title: "État du Système | {company}",
+    metaDescription:
+      "État opérationnel en temps réel pour tous les services et dépendances de {company}.",
+    metaTitle: "État du Système | {company}",
+    currentStatus: "État Actuel",
+    checking: "Vérification des Systèmes...",
+    operational: "Tous les systèmes opérationnels",
+    degraded: "Panne partielle du système",
+    critical: "Défaillance critique du système",
+    mainTitle: "État du Système",
+    description:
+      "Métriques de performance en temps réel et transparence opérationnelle pour tous les services principaux.",
+    refresh: "Actualiser l'État",
+    updating: "Mise à jour...",
+    lastCheck: "Dernière vérification : {time}",
+    services: {
+      api: "Passerelle API",
+      apiDesc: "Réseau Edge Global",
+      db: "Base de Données Primaire",
+      dbDesc: "PostgreSQL (Supabase)",
+      cache: "Couche de Cache",
+      cacheDesc: "Redis (Upstash)",
+      payments: "Paiements",
+      paymentsDesc: "Traitement des transactions",
+      queue: "File d'Attente",
+      queueDesc: "Travailleurs en arrière-plan",
+      security: "Sécurité",
+      securityDesc: "Limitation de débit & WAF",
+      app: "Serveur d'Application",
+      appDesc: "Runtime Next.js",
+    },
+    incidents: {
+      criticalTitle: "Défaillance Critique du Système",
+      criticalDesc:
+        "Un ou plusieurs services principaux subissent des temps d'arrêt. Notre équipe a été alertée.",
+      degradedTitle: "Dégradation de Performance Détectée",
+      degradedDesc:
+        "Certains services subissent une latence élevée. Enquête en cours.",
+      healthyTitle: "Aucun incident signalé",
+      healthyDesc:
+        "Tous les systèmes fonctionnent normalement. Aucun temps d'arrêt enregistré au cours des dernières 24 heures.",
+      recent: "Incidents Récents",
+    },
+    metrics: {
+      daysAgo: "il y a 90 jours",
+      up: "{hours}h de dispo",
+    },
+  },
+  Invite: {
+    title: "Invitation Invalide",
+    description: "Ce lien d'invitation est invalide ou a expiré.",
+  },
+  Error: {
+    title: "Quelque chose s'est mal passé",
+    description:
+      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
+    errorId: "ID d'Erreur : {digest}",
+    tryAgain: "Réessayer",
+    home: "Accueil",
+    report: "Signaler",
+    message:
+      "Essayez d'actualiser la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
+  },
   Contact: {
     title: "Contactez-nous",
     metaTitle: "Contactez-nous | {company}",
@@ -113,6 +196,19 @@ const messages = {
       "Informations, tutoriels et mises à jour de l'équipe {company}.",
     postNotFound: "Article non trouvé",
     backToBlog: "Retour au Blog",
+    pill: "Blog",
+    heroTitle: "Perspectives et Mises à jour",
+    heroDescription:
+      "Une collection d'articles triés sur le volet pour les freelances, par des freelances. Des analyses approfondies, des idées et des conseils honnêtes pour naviguer dans le paysage du freelance.",
+    allArticles: "Tous les Articles",
+    allArticlesDesc:
+      "Trouvez ou listez des outils qui aideront les designers à construire pour durer. Simplifiez la conception avec notre bibliothèque complète et soigneusement vérifiée dès le début.",
+    spotlight: "En vedette",
+    productUpdates: "Mises à jour produit",
+    company: "Entreprise",
+    productivity: "Productivité",
+    searchPlaceholder: "Rechercher des articles...",
+    noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
   },
 } as const;
 

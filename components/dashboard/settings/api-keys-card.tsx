@@ -27,7 +27,7 @@ import { Label } from "@/components/ui/label";
 import { Check, Copy, Plus, Trash2, Loader2, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -65,6 +65,7 @@ interface NewKeyResponse extends ApiKey {
  */
 export function ApiKeysCard() {
   const t = useTranslations("Dashboard.ApiKeys");
+  const format = useFormatter();
   // --- STATE ---
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState(true);
@@ -163,8 +164,8 @@ export function ApiKeysCard() {
   };
 
   // Format date
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
+  const formatKeyDate = (dateString: string) => {
+    return format.dateTime(new Date(dateString), {
       month: "short",
       day: "numeric",
       year: "numeric",
@@ -243,7 +244,7 @@ export function ApiKeysCard() {
               </div>
               <div className="flex items-center gap-2">
                 <span className="text-xs text-muted-foreground hidden sm:block font-body">
-                  {formatDate(k.createdAt)}
+                  {formatKeyDate(k.createdAt)}
                 </span>
                 <Button
                   variant="ghost"

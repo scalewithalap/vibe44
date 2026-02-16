@@ -21,6 +21,17 @@ const messages = {
         "Detailed documentation, community support, and AI/Human assistance.",
       searchPlaceholder: "Search for help...",
     },
+    search: {
+      placeholder: "Search help articles...",
+      noResults: 'No articles found for "{query}"',
+      popularTopics: "Popular Topics",
+      topics: {
+        gettingStarted: "Getting Started",
+        api: "API",
+        billing: "Billing",
+        account: "Account",
+      },
+    },
     commonQueries: {
       title: "Common Questions",
       billing: "Billing & Subscriptions",
@@ -102,9 +113,17 @@ const messages = {
         yesterday: "Yesterday",
         daysAgo: "{days}d ago",
       },
+      statusLabel: {
+        active: "Active",
+        resolved: "Resolved",
+        pending: "Pending",
+        open: "Open",
+      },
       guest: {
         preview: "Guest conversation",
       },
+      defaultTitle: "AI conversation",
+      toggleChat: "Toggle chat",
     },
     faq: {
       title: "Frequently Asked Questions",
@@ -173,6 +192,20 @@ const messages = {
         select: "Select",
       },
     },
+    chatResponses: {
+      escalationSuccess:
+        "I've connected you with our human support team. A support agent will respond shortly. Thank you for your patience!",
+      escalationOffline:
+        "Our support team is currently offline. Our official hours are 9:00 AM - 6:00 PM IST (Monday - Friday).\n\nHowever, I can create a support ticket for you right now! Please describe your issue or question in detail, and our team will respond as soon as they're back online. Alternatively, you can email us at {email}.",
+      escalationDeclined:
+        "No problem! I'm happy to continue helping you. What else can I assist you with?",
+      confirmationQuestion:
+        "Would you like me to connect you with a human support agent? They can help with more complex issues. Just reply 'yes' or 'no'.",
+      offlineTicketMessage:
+        "Our support team is currently offline. Our official hours are 9:00 AM - 6:00 PM IST (Monday - Friday). However, I can create a support ticket for you right now! Please describe your issue or question in detail, and our team will respond as soon as they'll be online. Alternatively, you can email us at {email}",
+      ticketConfirmation:
+        "Your support ticket has been created successfully! 🎫\n\nOur support team will review your request and email you at {email} as soon as possible during business hours (9:00 AM - 6:00 PM IST, Monday - Friday).\n\nIs there anything else I can help you with in the meantime?",
+    },
     serverActions: {
       invalidInput: "Invalid input",
       unauthorized: "Authentication required",
@@ -192,6 +225,18 @@ const messages = {
       chatSubject: "Support Chat",
       chatDescription: "Chat conversation started from widget",
       loadConversationError: "Failed to load conversation",
+      processMessageError: "Failed to process message",
+      noAudioFile: "No audio file provided",
+      invalidAudioFormat:
+        "Invalid audio format. Supported: webm, mp3, wav, ogg, m4a",
+      audioTooLarge: "Audio file too large. Maximum 10MB allowed.",
+      transcriptionError: "Could not transcribe audio. Please try again.",
+      transcriptionFailed: "Failed to transcribe audio",
+      voiceGenerationError: "Failed to generate voice",
+      voiceStreamError: "Failed to generate voice stream",
+      createConversationError: "Failed to create conversation",
+      fetchConversationsError: "Failed to fetch conversations",
+      invalidRequest: "Invalid request",
     },
   },
 } as const;

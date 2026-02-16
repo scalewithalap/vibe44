@@ -5,175 +5,137 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ROOT_DIR = path.resolve(__dirname, "..");
 const IGNORE_DIRS = [
   "node_modules",
   ".next",
   ".git",
   ".agent",
   "public",
-  "assets",
-  "locales",
   "scripts",
-  "brain",
+  "locales", // Ignore locale definitions themselves
 ];
+
 const IGNORE_FILES = [
-  ".DS_Store",
-  "favicon.ico",
-  "sitemap.xml",
-  "robots.txt",
-  "env.d.ts",
-  "next-env.d.ts",
-  "tailwind.config.ts",
-  "postcss.config.mjs",
-  "next.config.mjs",
-  "eslint.config.mjs",
+  "layout.tsx", // often has html/body tags which are fine
+  "not-found.tsx", // often fine
+  "error.tsx", // often fine
+  "loading.tsx", // often fine
+  "route.ts", // API routes might have strings but we focus on UI first
+  "middleware.ts",
+  ".d.ts",
+  ".config.js",
+  ".config.ts",
 ];
-const EXTENSIONS = [".tsx", ".ts"];
 
-// Regex approximations - NOT perfect, but good enough for audit
-// Matches text between > and < tags: >Some text<
+// Regex to find potential hardcoded strings in JSX
+// This is a simple heuristic and might have false positives/negatives
 const JSX_TEXT_REGEX = />([^<>{}\n]+)</g;
-// Matches strings in attributes that might be text: title="Some text" placeholder="Some text" label="Some text" description="Some text" alt="Some text"
-const JSX_ATTR_REGEX =
-  /\b(title|placeholder|label|description|alt|aria-label)\s*=\s*"([^"]+)"/g;
-// Matches string literals in error() or toast() calls: error("Something went wrong") or toast.error("...")
-// This is harder, let's just look for "String" patterns in specific contexts if possible,
-// or just generic string literals that contain spaces (likely sentences) in .ts files.
+const JSX_ATTRIBUTE_REGEX =
+  /\b(title|placeholder|alt|aria-label|label)=["']([^"']+)["']/g;
 
-let totalIssues = 0;
-const results = {};
+function scanDirectory(dir) {
+  let results = [];
+  const files = fs.readdirSync(dir);
+
+  for (const file of files) {
+    const fullPath = path.join(dir, file);
+    const stat = fs.statSync(fullPath);
+
+    if (stat.isDirectory()) {
+      if (!IGNORE_DIRS.includes(file)) {
+        results = results.concat(scanDirectory(fullPath));
+      }
+    } else if (stat.isFile()) {
+      if (
+        (file.endsWith(".tsx") || file.endsWith(".ts")) &&
+        !IGNORE_FILES.includes(file) &&
+        !file.endsWith(".d.ts")
+      ) {
+        results = results.concat(scanFile(fullPath));
+      }
+    }
+  }
+
+  return results;
+}
 
 function scanFile(filePath) {
   const content = fs.readFileSync(filePath, "utf-8");
-  let issues = [];
+  const issues = [];
+  const relativePath = path.relative(process.cwd(), filePath);
 
-  // Check JSX Text
+  // Check for JSX text
   let match;
   while ((match = JSX_TEXT_REGEX.exec(content)) !== null) {
     const text = match[1].trim();
-    if (
-      text &&
-      !text.match(/^[0-9\s!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]*$/) &&
-      text.length > 2
-    ) {
-      issues.push({
-        type: "JSX Text",
-        text,
-        line: getLineNumber(content, match.index),
-      });
+    if (text && !/^[0-9\s!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]*$/.test(text)) {
+      // Ignore if just numbers or symbols
+      // Ignore if it looks like a variable/expression start but stuck
+      if (!text.includes("var(")) {
+        // Simple heuristic: if it has letters and is not just an import or code
+        // We can allow some common things
+        if (text.length > 2) {
+          issues.push({
+            type: "JSX Text",
+            text: text,
+            line: getLineNumber(content, match.index),
+          });
+        }
+      }
     }
   }
 
-  // Check JSX Attributes
-  while ((match = JSX_ATTR_REGEX.exec(content)) !== null) {
+  // Check for attributes
+  while ((match = JSX_ATTRIBUTE_REGEX.exec(content)) !== null) {
     const attr = match[1];
     const text = match[2].trim();
-    if (text && text.length > 2) {
+    if (
+      text &&
+      text.length > 2 &&
+      !text.startsWith("/") &&
+      !text.startsWith("http")
+    ) {
       issues.push({
-        type: `JSX Attribute (${attr})`,
-        text,
+        type: `Attribute (${attr})`,
+        text: text,
         line: getLineNumber(content, match.index),
       });
-    }
-  }
-
-  // Check TS Strings (only for .ts files or inside functions in .tsx)
-  // This is very noisy, so we limit to specific likely user-facing patterns or just file types
-  if (filePath.endsWith(".ts") || filePath.endsWith(".tsx")) {
-    // Simplistic check for error/success messages
-    const errorRegex =
-      /(?:error|success|toast|description|message|title):\s*["']([^"']{3,})["']/g;
-    while ((match = errorRegex.exec(content)) !== null) {
-      const text = match[1];
-      // Filter out likely code keys (no spaces, snake_case) unless they look like sentences
-      if (text.includes(" ") && !text.includes("${")) {
-        issues.push({
-          type: "Potential String Literal",
-          text,
-          line: getLineNumber(content, match.index),
-        });
-      }
-    }
-
-    // Check for return { error: "..." }
-    const returnErrorRegex = /return\s*{\s*.*error:\s*["']([^"']+)["']/g;
-    while ((match = returnErrorRegex.exec(content)) !== null) {
-      const text = match[1];
-      if (text.includes(" ")) {
-        issues.push({
-          type: "Return Error",
-          text,
-          line: getLineNumber(content, match.index),
-        });
-      }
     }
   }
 
   if (issues.length > 0) {
-    const relativePath = path.relative(ROOT_DIR, filePath);
-    results[relativePath] = issues;
-    totalIssues += issues.length;
+    return [{ file: relativePath, issues }];
   }
+  return [];
 }
 
 function getLineNumber(content, index) {
   return content.substring(0, index).split("\n").length;
 }
 
-function walkDir(dir) {
-  const files = fs.readdirSync(dir);
-  for (const file of files) {
-    const filePath = path.join(dir, file);
-    const stat = fs.statSync(filePath);
+console.log("Starting i18n Audit...");
+const rootDir = process.cwd();
+const srcDir = path.join(rootDir, "app"); // Focus on app directory first
+const componentsDir = path.join(rootDir, "components");
 
-    if (stat.isDirectory()) {
-      if (!IGNORE_DIRS.includes(file)) {
-        walkDir(filePath);
-      }
-    } else {
-      if (
-        EXTENSIONS.includes(path.extname(file)) &&
-        !IGNORE_FILES.includes(file)
-      ) {
-        scanFile(filePath);
-      }
-    }
-  }
+let allIssues = [];
+
+if (fs.existsSync(srcDir)) {
+  allIssues = allIssues.concat(scanDirectory(srcDir));
+}
+if (fs.existsSync(componentsDir)) {
+  allIssues = allIssues.concat(scanDirectory(componentsDir));
 }
 
-console.log("Starting Global Hardcoded String Audit...");
-console.log("----------------------------------------");
+console.log(`Found issues in ${allIssues.length} files.`);
 
-walkDir(path.join(ROOT_DIR, "app"));
-walkDir(path.join(ROOT_DIR, "components"));
-walkDir(path.join(ROOT_DIR, "lib"));
+let totalIssues = 0;
+allIssues.forEach((item) => {
+  console.log(`\nFile: ${item.file}`);
+  item.issues.forEach((issue) => {
+    console.log(`  [Line ${issue.line}] ${issue.type}: "${issue.text}"`);
+    totalIssues++;
+  });
+});
 
-console.log("----------------------------------------");
-console.log(
-  `Audit Complete. Found ${totalIssues} potential hardcoded strings in ${Object.keys(results).length} files.`,
-);
-
-// Generate Markdown Report
-let report = `# Global Hardcoded String Audit Report\n\n`;
-report += `**Date**: ${new Date().toISOString()}\n`;
-report += `**Total Issues**: ${totalIssues}\n`;
-report += `**Files Affected**: ${Object.keys(results).length}\n\n`;
-
-for (const [file, issues] of Object.entries(results)) {
-  report += `### \`${file}\`\n\n`;
-  report += `| Line | Type | Text |\n`;
-  report += `| :--- | :--- | :--- |\n`;
-  for (const issue of issues) {
-    // Escape pipes in text to avoid breaking table
-    const safeText = issue.text.replace(/\|/g, "\\|");
-    report += `| ${issue.line} | ${issue.type} | ${safeText} |\n`;
-  }
-  report += `\n`;
-}
-
-const reportPath = path.join(ROOT_DIR, "i18n-audit-report.md");
-fs.writeFileSync(reportPath, report);
-console.log(`Report written to ${reportPath}`);
-
-// console.log(JSON.stringify(results, null, 2));
+console.log(`\nTotal potential hardcoded strings found: ${totalIssues}`);

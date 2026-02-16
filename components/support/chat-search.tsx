@@ -14,6 +14,7 @@ import * as React from "react";
 import { Input } from "@/components/ui/input";
 import { Search, FileText, ChevronRight, Loader2 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useTranslations } from "next-intl";
 
 interface ChatSearchProps {
   onArticleClick: (articleId: string) => void;
@@ -23,6 +24,7 @@ interface ChatSearchProps {
  * Chat Search component.
  */
 export function ChatSearch({ onArticleClick }: ChatSearchProps) {
+  const t = useTranslations("Support.search");
   const [query, setQuery] = React.useState("");
   const [isLoading] = React.useState(false);
 
@@ -39,7 +41,7 @@ export function ChatSearch({ onArticleClick }: ChatSearchProps) {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search help articles..."
+            placeholder={t("placeholder")}
             className="pl-9 bg-background/50 border-border/50 focus-visible:ring-primary/20"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -80,7 +82,7 @@ export function ChatSearch({ onArticleClick }: ChatSearchProps) {
               ))
             ) : (
               <div className="text-center py-12 text-muted-foreground text-sm">
-                No articles found for "{query}"
+                {t("noResults", { query })}
               </div>
             )}
 
@@ -88,16 +90,16 @@ export function ChatSearch({ onArticleClick }: ChatSearchProps) {
             {query === "" && (
               <div className="pt-4">
                 <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-                  Popular Topics
+                  {t("popularTopics")}
                 </h4>
                 <div className="flex flex-wrap gap-2">
-                  {["Getting Started", "API", "Billing", "Account"].map(
+                  {["gettingStarted", "api", "billing", "account"].map(
                     (tag) => (
                       <span
                         key={tag}
                         className="px-3 py-1 bg-muted/30 border border-border/30 rounded-full text-xs cursor-pointer hover:bg-muted/80 transition-colors"
                       >
-                        {tag}
+                        {t(`topics.${tag}`)}
                       </span>
                     ),
                   )}

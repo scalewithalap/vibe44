@@ -24,6 +24,11 @@ export const billing = {
     orgNotFound: "Organization not found",
     onlyOwnerManageSeats: "Only the organization owner can manage seats",
     seatUpdateError: "Failed to update seats",
+    noSubscriptionMessage:
+      "You need to subscribe to a plan before accessing the billing portal.",
+    userExistsError:
+      "An account with this email already exists. Please log in first.",
+    accountCreateError: "Failed to create account. Please try again.",
   },
 } as const;
 

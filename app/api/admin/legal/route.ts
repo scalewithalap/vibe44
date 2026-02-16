@@ -17,6 +17,7 @@ import {
 } from "@/lib/legal-generator";
 import type { LegalDocType } from "@/lib/db/schema";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const generateLegalSchema = z.object({
   type: z.enum([
@@ -35,9 +36,14 @@ const generateLegalSchema = z.object({
  */
 export async function GET(request: Request) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const { searchParams } = new URL(request.url);
@@ -54,7 +60,7 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("Legal documents GET error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch legal documents" },
+      { error: "Failed to fetch legal documents" }, // Fallback: tAdmin("fetchLegalDocsError")
       { status: 500 },
     );
   }
@@ -68,9 +74,14 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -78,7 +89,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid document type", details: parsed.error.flatten() },
+        { error: tAdmin("invalidDocType"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -98,7 +109,7 @@ export async function POST(request: Request) {
         error:
           error instanceof Error
             ? error.message
-            : "Failed to generate document",
+            : "Failed to generate document", // Fallback: tAdmin("generateDocError")
       },
       { status: 500 },
     );

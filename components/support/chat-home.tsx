@@ -156,9 +156,8 @@ export function ChatHome({
                         }`}
                       >
                         {item.status === "open"
-                          ? "Active"
-                          : item.status.charAt(0).toUpperCase() +
-                            item.status.slice(1)}
+                          ? t("statusLabel.active")
+                          : t(`statusLabel.${item.status}`)}
                       </span>
                       <span className="text-[10px] text-muted-foreground">
                         {item.date}

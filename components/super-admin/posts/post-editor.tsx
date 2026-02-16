@@ -90,7 +90,7 @@ export function AdminPostEditor({
   isNew?: boolean;
   post?: SerializedPost;
 }) {
-  const t = useTranslations("SuperAdmin.posts.editor");
+  const t = useTranslations("posts.editor");
   const router = useRouter();
 
   const [title, setTitle] = useState(post?.title || "");

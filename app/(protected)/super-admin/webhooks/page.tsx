@@ -91,6 +91,7 @@ interface WebhookStats {
 // =============================================================================
 
 function StatusBadge({ status }: { status: string }) {
+  const t = useTranslations("SuperAdmin.webhooks.status");
   const variants: Record<string, "default" | "secondary" | "destructive"> = {
     success: "default",
     pending: "secondary",
@@ -108,7 +109,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <Badge variant={variants[status] || "secondary"} className="gap-1">
       {icons[status]}
-      {status}
+      {t(status as any)}
     </Badge>
   );
 }

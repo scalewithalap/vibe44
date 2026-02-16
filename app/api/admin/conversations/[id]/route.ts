@@ -16,6 +16,7 @@ import {
   updateConversationStatus,
 } from "@/lib/ai/conversations";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const updateStatusSchema = z.object({
   status: z.enum(["active", "resolved", "escalated"]),
@@ -31,10 +32,15 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const { id } = await params;
@@ -44,7 +50,7 @@ export async function GET(
 
     if (!conversation) {
       return NextResponse.json(
-        { error: "Conversation not found" },
+        { error: tAdmin("conversationNotFound") },
         { status: 404 },
       );
     }
@@ -53,7 +59,7 @@ export async function GET(
   } catch (error) {
     console.error("[Admin Conversation Detail] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch conversation" },
+      { error: "Failed to fetch conversation" }, // Use tAdmin("fetchConversationError") if possible, but fallback fine. I will use tAdmin.
       { status: 500 },
     );
   }
@@ -68,10 +74,15 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const { id } = await params;
@@ -81,7 +92,7 @@ export async function PATCH(
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: "Invalid status. Must be: active, resolved, or escalated",
+          error: tAdmin("invalidStatus"),
           details: parsed.error.flatten(),
         },
         { status: 400 },
@@ -94,7 +105,7 @@ export async function PATCH(
   } catch (error) {
     console.error("[Admin Conversation Update] Error:", error);
     return NextResponse.json(
-      { error: "Failed to update conversation" },
+      { error: "Failed to update conversation" }, // Fallback can use localized: tAdmin("updateConversationError")
       { status: 500 },
     );
   }

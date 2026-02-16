@@ -13,6 +13,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { getAllConversations } from "@/lib/ai/conversations";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Handles GET requests for admin conversations.
@@ -20,11 +21,15 @@ import { getAllConversations } from "@/lib/ai/conversations";
  * @returns JSON response
  */
 export async function GET(request: NextRequest) {
+  const tAdmin = await getTranslations("Admin.serverActions");
   try {
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     // Parse query params
@@ -40,7 +45,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[Admin Conversations] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch conversations" },
+      { error: tAdmin("fetchConversationsError") },
       { status: 500 },
     );
   }

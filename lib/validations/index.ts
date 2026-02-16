@@ -71,6 +71,17 @@ export function getUserSchemas(t: TranslationFn) {
 }
 
 /**
+ * Auth schemas.
+ */
+export function getAuthSchemas(t: TranslationFn) {
+  return {
+    resetPassword: z.object({
+      password: z.string().min(8, t("passwordMin")),
+    }),
+  };
+}
+
+/**
  * User settings schemas.
  */
 export function getSettingsSchemas(t: TranslationFn) {

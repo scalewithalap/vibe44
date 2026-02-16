@@ -128,7 +128,7 @@ export function TicketList({ tickets = [] }: TicketListProps) {
                         ? new Date(ticket.updatedAt).toLocaleDateString()
                         : ticket.createdAt
                           ? new Date(ticket.createdAt).toLocaleDateString()
-                          : "N/A"}
+                          : t("notAvailable")}
                     </span>
                   </TableCell>
                 </TableRow>

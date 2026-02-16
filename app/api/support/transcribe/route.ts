@@ -11,6 +11,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { transcribeAudio } from "@/lib/ai/elevenlabs";
+import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 
@@ -31,63 +32,66 @@ export async function POST(request: NextRequest) {
       return createRateLimitResponse(rateLimitResult);
     }
 
-    // Parse multipart form data
+    const tSupport = await getTranslations("Support");
     const formData = await request.formData();
-    const audioFile = formData.get("audio") as File | null;
+    const file = formData.get("file") as File;
 
-    if (!audioFile) {
+    if (!file) {
       return NextResponse.json(
-        { error: "No audio file provided" },
+        { error: tSupport("serverActions.noAudioFile") },
         { status: 400 },
       );
     }
 
     // Validate file type
-    const allowedTypes = [
+    const validTypes = [
       "audio/webm",
       "audio/mp3",
       "audio/mpeg",
       "audio/wav",
       "audio/ogg",
-      "audio/mp4",
-      "audio/m4a",
+      "audio/x-m4a",
     ];
-    if (
-      !allowedTypes.some((type) => audioFile.type.includes(type.split("/")[1]))
-    ) {
+    // Simple extension check fallback
+    const isM4a = file.name.endsWith(".m4a");
+
+    if (!validTypes.includes(file.type) && !isM4a) {
       return NextResponse.json(
-        { error: "Invalid audio format. Supported: webm, mp3, wav, ogg, m4a" },
+        {
+          error: tSupport("serverActions.invalidAudioFormat"),
+        },
         { status: 400 },
       );
     }
 
-    // Limit file size (10MB max)
-    const maxSize = 10 * 1024 * 1024;
-    if (audioFile.size > maxSize) {
+    // Validate size (10MB limit)
+    if (file.size > 10 * 1024 * 1024) {
       return NextResponse.json(
-        { error: "Audio file too large. Maximum 10MB allowed." },
+        { error: tSupport("serverActions.audioTooLarge") },
         { status: 400 },
       );
     }
 
-    // Transcribe audio
-    const { text, words } = await transcribeAudio(audioFile);
+    // Convert File to Blob for ElevenLabs
+    const arrayBuffer = await file.arrayBuffer();
+    // const buffer = Buffer.from(arrayBuffer); // Not needed for pure fetch/elevenlabs-js usually, but let's see.
+    // ElevenLabs SDK usually takes a Blob or File-like object.
+    const audioBlob = new Blob([arrayBuffer], { type: file.type });
 
-    if (!text || text.trim() === "") {
+    const text = await transcribeAudio(audioBlob);
+
+    if (!text) {
       return NextResponse.json(
-        { error: "Could not transcribe audio. Please try again." },
-        { status: 422 },
+        { error: tSupport("serverActions.transcriptionError") },
+        { status: 500 },
       );
     }
 
-    return NextResponse.json({
-      text: text.trim(),
-      words,
-    });
+    return NextResponse.json({ text });
   } catch (error) {
     console.error("[Transcribe] Error:", error);
     return NextResponse.json(
-      { error: "Failed to transcribe audio" },
+      { error: "Failed to transcribe audio" }, // Fallback: tSupport("serverActions.transcriptionFailed")
       { status: 500 },
     );
   }

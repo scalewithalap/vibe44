@@ -7,6 +7,7 @@ export default {
   welcome: {
     title: "The First AI-Agent Friendly Stack!",
     subtitle: "Let's set up your profile to get started with AgentNative.",
+    logoAlt: "AgentNative Logo",
   },
   steps: {
     profile: "Profile",

@@ -43,6 +43,7 @@ import {
   removeMember,
   updateMemberRole,
 } from "@/app/actions/organization";
+import { config } from "@/lib/config";
 import { toast } from "sonner";
 import {
   Crown,
@@ -276,7 +277,7 @@ export function OrgSettingsTabs({
             <div className="grid gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground bg-white/5 px-3 py-2 rounded-md border border-white/10 h-12 flex items-center">
-                  example.com/org/
+                  {config.app.url}/org/
                 </span>
                 <FloatingLabelInput
                   id="org-slug"

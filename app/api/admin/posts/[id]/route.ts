@@ -17,6 +17,7 @@ import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const updatePostSchema = z.object({
   title: z.string().min(1).max(200).optional(),
@@ -39,23 +40,31 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const [post] = await db.select().from(posts).where(eq(posts.id, id));
 
     if (!post) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tAdmin("postNotFound") },
+        { status: 404 },
+      );
     }
 
     return NextResponse.json(post);
   } catch (error) {
     console.error("Admin post GET error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch post" },
+      { error: "Failed to fetch post" }, // Fallback: tAdmin("fetchPostError")
       { status: 500 },
     );
   }
@@ -72,10 +81,15 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -83,7 +97,7 @@ export async function PATCH(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -100,14 +114,17 @@ export async function PATCH(
       .returning();
 
     if (!updatedPost) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tAdmin("postNotFound") },
+        { status: 404 },
+      );
     }
 
     return NextResponse.json(updatedPost);
   } catch (error) {
     console.error("Admin post PATCH error:", error);
     return NextResponse.json(
-      { error: "Failed to update post" },
+      { error: "Failed to update post" }, // Fallback: tAdmin("updatePostError")
       { status: 500 },
     );
   }
@@ -124,10 +141,15 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const [deleted] = await db
@@ -136,14 +158,17 @@ export async function DELETE(
       .returning();
 
     if (!deleted) {
-      return NextResponse.json({ error: "Post not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: tAdmin("postNotFound") },
+        { status: 404 },
+      );
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Admin post DELETE error:", error);
     return NextResponse.json(
-      { error: "Failed to delete post" },
+      { error: "Failed to delete post" }, // Fallback: tAdmin("deletePostError")
       { status: 500 },
     );
   }
