@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -8,47 +8,39 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Copy, Check, ExternalLink } from "lucide-react";
+import { Copy, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 interface ReferralLinkProps {
-  link: string;
+  referralCode: string;
 }
 
-export function ReferralLink({ link }: ReferralLinkProps) {
-  const [copied, setCopied] = useState(false);
+export function ReferralLink({ referralCode }: ReferralLinkProps) {
+  const t = useTranslations("Dashboard.Affiliate");
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(link);
-    setCopied(true);
-    toast.success("Link copied to clipboard!");
-    setTimeout(() => setCopied(false), 2000);
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(referralCode);
+    toast.success(t("copyToast"));
   };
 
   return (
     <Card className="border-white/20 bg-white/60 dark:bg-black/60 backdrop-blur-3xl shadow-lg shadow-indigo-500/10 hover:shadow-indigo-500/20 transition-all duration-300">
       <CardHeader>
-        <CardTitle>Your Referral Link</CardTitle>
-        <CardDescription>
-          Share this link to earn commissions on referrals
-        </CardDescription>
+        <CardTitle>{t("referralLink")}</CardTitle>
+        <CardDescription>{t("referralDesc")}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex gap-2">
-          <Input value={link} readOnly className="font-mono text-sm" />
-          <Button onClick={copyLink} variant="outline" size="icon">
-            {copied ? (
-              <Check className="h-4 w-4 text-green-500" />
-            ) : (
-              <Copy className="h-4 w-4" />
-            )}
+          <Input value={referralCode} readOnly className="font-mono text-sm" />
+          <Button onClick={copyToClipboard} variant="outline" size="icon">
+            <Copy className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            onClick={() => window.open(link, "_blank")}
+            onClick={() => window.open(referralCode, "_blank")}
           >
             <ExternalLink className="h-4 w-4" />
           </Button>

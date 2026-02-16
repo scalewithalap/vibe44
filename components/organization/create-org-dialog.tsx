@@ -31,20 +31,6 @@ import {
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const formSchema = z.object({
-  name: z.string().min(2, {
-    message: "Organization name must be at least 2 characters.",
-  }),
-  slug: z
-    .string()
-    .min(2, {
-      message: "Slug must be at least 2 characters.",
-    })
-    .regex(/^[a-z0-9-]+$/, {
-      message: "Slug can only contain lowercase letters, numbers, and hyphens.",
-    }),
-});
-
 /**
  * @component CreateOrgDialog
  * @description Modal form for creating a new organization/team. Handles logo upload and slug generation.
@@ -58,6 +44,20 @@ export function CreateOrgDialog() {
   const [open, setOpen] = useState(false);
   const [logo, setLogo] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
+
+  const formSchema = z.object({
+    name: z.string().min(2, {
+      message: t("validation.nameMin"),
+    }),
+    slug: z
+      .string()
+      .min(2, {
+        message: t("validation.slugMin"),
+      })
+      .regex(/^[a-z0-9-]+$/, {
+        message: t("validation.slugRegex"),
+      }),
+  });
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -73,16 +73,16 @@ export function CreateOrgDialog() {
       const result = await createOrganizationAction(values.name);
 
       if (!result.success) {
-        toast.error(result.error || "Failed to create organization");
+        toast.error(result.error || t("createFailed"));
         return;
       }
 
-      toast.success("Organization created!");
+      toast.success(t("created"));
       setOpen(false);
       form.reset();
       setLogo("");
     } catch {
-      toast.error("An unexpected error occurred. Please try again.");
+      toast.error(t("genericError"));
     } finally {
       setIsLoading(false);
     }
@@ -121,7 +121,7 @@ export function CreateOrgDialog() {
               </Avatar>
               <div className="flex-1">
                 <FormLabel className="cursor-pointer text-xs text-primary hover:underline relative">
-                  Upload Logo
+                  {t("uploadLogo")}
                   <input
                     type="file"
                     className="absolute inset-0 opacity-0 cursor-pointer"
@@ -130,7 +130,7 @@ export function CreateOrgDialog() {
                   />
                 </FormLabel>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Recommended size 256x256px.
+                  {t("logoHelp")}
                 </p>
               </div>
             </div>

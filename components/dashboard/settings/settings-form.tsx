@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -11,10 +10,8 @@ import {
   FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { toast } from "sonner";
 import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
@@ -28,31 +25,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Mail, User } from "lucide-react";
 import { GOALS_MAP } from "@/lib/constants/onboarding";
-
-const profileFormSchema = z.object({
-  username: z
-    .string()
-    .min(2, {
-      message: "Username must be at least 2 characters.",
-    })
-    .max(30, {
-      message: "Username must not be longer than 30 characters.",
-    }),
-  email: z.email({
-    message: "Please enter a valid email.",
-  }),
-  bio: z.string().max(160).min(4),
-  urls: z
-    .object({
-      value: z.string().url({ message: "Please enter a valid URL." }),
-    })
-    .optional(),
-});
-
-type ProfileFormValues = z.infer<typeof profileFormSchema>;
+import { useTranslations } from "next-intl";
+import { getSettingsSchemas, type ProfileFormValues } from "@/lib/validations";
 
 interface SettingsFormProps {
   initialData?: {
@@ -82,12 +58,18 @@ interface SettingsFormProps {
  * @prop {object} initialData - Initial form values
  */
 export function SettingsForm({ initialData }: SettingsFormProps) {
+  const t = useTranslations("Dashboard.Settings");
+  const tValidations = useTranslations("Validations");
+
+  // Get localized schemas
+  const schemas = getSettingsSchemas(tValidations);
+
   const [saving, setSaving] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
 
   const form = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(schemas.profile),
     defaultValues: {
       username: initialData?.username || initialData?.fullName || "",
       email: initialData?.email || "",
@@ -110,13 +92,13 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
       });
 
       if (res.ok) {
-        toast.success("Profile updated successfully");
+        toast.success(t("toasts.profileUpdated"));
       } else {
         const err = await res.json();
-        toast.error(err.error || "Failed to update profile");
+        toast.error(err.error || t("toasts.updateFailed"));
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
     } finally {
       setSaving(false);
     }
@@ -124,7 +106,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
 
   const handleDeleteAccount = async () => {
     if (deleteConfirmEmail !== initialData?.email) {
-      toast.error("Email confirmation does not match");
+      toast.error(t("toasts.emailMismatch"));
       return;
     }
 
@@ -137,14 +119,14 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
       });
 
       if (res.ok) {
-        toast.success("Account deleted. Redirecting...");
+        toast.success(t("toasts.accountDeleted"));
         window.location.href = "/login";
       } else {
-        toast.error("Failed to delete account");
+        toast.error(t("toasts.deleteFailed"));
         setDeletingAccount(false);
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
       setDeletingAccount(false);
     }
   };
@@ -166,10 +148,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   </div>
                   <div>
                     <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-                      Profile
+                      {t("profile.title")}
                     </h3>
                     <p className="text-sm font-semibold font-heading tracking-wide text-slate-500 uppercase">
-                      Publically Available Information
+                      {t("profile.desc")}
                     </p>
                   </div>
                 </div>
@@ -188,8 +170,8 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                         <FormControl>
                           <FloatingLabelInput
                             id="username"
-                            label="Full Name"
-                            placeholder="vibecoder"
+                            label={t("profile.fullName")}
+                            placeholder={t("profile.placeholders.username")}
                             {...field}
                             className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body h-12"
                           />
@@ -206,14 +188,14 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                         <FormControl>
                           <FloatingLabelInput
                             id="bio"
-                            label="Bio"
-                            placeholder="I code things."
+                            label={t("profile.bio")}
+                            placeholder={t("profile.placeholders.bio")}
                             {...field}
                             className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body h-12"
                           />
                         </FormControl>
                         <FormDescription className="font-body">
-                          Tell us a little about yourself.
+                          {t("profile.bioDesc")}
                         </FormDescription>
                         <FormMessage className="font-body" />
                       </FormItem>
@@ -224,7 +206,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     disabled={saving}
                     className="w-full h-10 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
                   >
-                    {saving ? "Saving..." : "Save Changes"}
+                    {saving ? t("profile.saving") : t("profile.save")}
                   </Button>
                 </div>
               </GlowCard>
@@ -242,10 +224,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   </div>
                   <div>
                     <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-                      Other Info
+                      {t("otherInfo.title")}
                     </h3>
                     <p className="text-sm font-semibold font-heading tracking-wide text-slate-500 uppercase">
-                      Unchangeable Information
+                      {t("otherInfo.desc")}
                     </p>
                   </div>
                 </div>
@@ -258,7 +240,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                         <FormControl>
                           <FloatingLabelInput
                             id="email"
-                            label="Email"
+                            label={t("otherInfo.email")}
                             placeholder="m@example.com"
                             {...field}
                             disabled
@@ -266,7 +248,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                           />
                         </FormControl>
                         <FormDescription className="font-body">
-                          Email cannot be changed manually.
+                          {t("otherInfo.emailDesc")}
                         </FormDescription>
                         <FormMessage className="font-body" />
                       </FormItem>
@@ -276,7 +258,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   {/* Auth Provider */}
                   <div className="flex items-center justify-between py-2 border-t border-border/10">
                     <span className="text-sm font-medium text-slate-600 font-body">
-                      Signed in via
+                      {t("otherInfo.signedInVia")}
                     </span>
                     <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
                       {initialData?.authProvider || "Email"}
@@ -289,12 +271,12 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     initialData?.productUsage) && (
                     <div className="space-y-3 pt-4 border-t border-border/10">
                       <p className="text-xs font-semibold font-heading tracking-wide text-slate-500 uppercase">
-                        Your Preferences
+                        {t("otherInfo.preferences")}
                       </p>
                       {initialData?.experienceLevel && (
                         <div className="flex items-center justify-between py-1">
                           <span className="text-sm font-medium text-slate-600 font-body">
-                            Experience
+                            {t("otherInfo.experience")}
                           </span>
                           <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
                             {initialData.experienceLevel}
@@ -304,7 +286,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       {initialData?.productUsage && (
                         <div className="flex items-center justify-between py-1">
                           <span className="text-sm font-medium text-slate-600 font-body">
-                            Usage
+                            {t("otherInfo.usage")}
                           </span>
                           <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
                             {initialData.productUsage}
@@ -314,7 +296,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       {initialData?.goals && initialData.goals.length > 0 && (
                         <div className="space-y-1 pt-2">
                           <span className="text-sm font-medium text-slate-600 font-body">
-                            Goals
+                            {t("otherInfo.goals")}
                           </span>
                           <div className="flex flex-wrap gap-2">
                             {initialData.goals.map((goal) => (
@@ -349,10 +331,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between relative z-10">
           <div className="space-y-1">
             <h3 className="text-xl font-bold text-rose-700 font-heading tracking-tight">
-              Danger Zone
+              {t("deleteAccount.dangerZoneTitle")}
             </h3>
             <p className="text-sm font-semibold tracking-wide text-rose-500 uppercase font-heading">
-              Permanent Actions
+              {t("deleteAccount.dangerZoneDesc")}
             </p>
           </div>
           <Dialog>
@@ -361,21 +343,22 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                 variant="destructive"
                 className="bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 border-0 font-heading"
               >
-                Delete Account
+                {t("deleteAccount.button")}
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-white dark:bg-zinc-950 border-border/40 text-foreground sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Delete Account</DialogTitle>
+                <DialogTitle>{t("deleteAccount.title")}</DialogTitle>
                 <DialogDescription className="text-muted-foreground font-body">
-                  This action cannot be undone. This will permanently delete
-                  your account and remove your data from our servers.
+                  {t("deleteAccount.description")}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-2 py-4">
                 <FloatingLabelInput
                   id="delete-confirm"
-                  label={`Type "${initialData?.email}" to confirm`}
+                  label={t("deleteAccount.confirmPlaceholder", {
+                    email: initialData?.email || "email",
+                  })}
                   value={deleteConfirmEmail}
                   onChange={(e) => setDeleteConfirmEmail(e.target.value)}
                   placeholder={initialData?.email}
@@ -394,7 +377,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   {deletingAccount && (
                     <span className="mr-2 animate-spin">⏳</span>
                   )}
-                  Delete Account
+                  {t("deleteAccount.button")}
                 </Button>
               </DialogFooter>
             </DialogContent>

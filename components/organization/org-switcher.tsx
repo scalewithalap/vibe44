@@ -106,10 +106,10 @@ export function OrgSwitcher({
         setActiveOrgId(orgId);
         toast.success(orgId ? t("switched") : t("switchedPersonal"));
       } else {
-        toast.error(result.error || "Failed to switch organization");
+        toast.error(result.error || t("switchFailed"));
       }
     } catch {
-      toast.error("Failed to switch organization");
+      toast.error(t("switchFailed"));
     } finally {
       setSwitching(false);
       setOpen(false);

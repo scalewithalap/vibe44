@@ -37,6 +37,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTranslations } from "next-intl";
 
 // -----------------------------------------------------------------------------
 // TYPES & SCHEMA
@@ -68,6 +69,7 @@ export function DocumentEditorDialog({
   document,
   onSave,
 }: DocumentEditorDialogProps) {
+  const t = useTranslations("SuperAdmin.knowledgeBase");
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
 
@@ -122,12 +124,12 @@ export function DocumentEditorDialog({
         <div className="p-6 pb-2 border-b border-white/10">
           <DialogHeader>
             <DialogTitle className="text-xl font-heading font-bold text-white">
-              {document ? "Edit Document" : "New Document"}
+              {document ? t("editor.editTitle") : t("editor.createTitle")}
             </DialogTitle>
             <DialogDescription>
               {document
-                ? "Update document content and settings."
-                : "Create a new entry for the knowledge base."}
+                ? t("editor.editDescription")
+                : t("editor.createDescription")}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -147,8 +149,8 @@ export function DocumentEditorDialog({
                     <FormItem className="flex-1">
                       <FormControl>
                         <FloatingLabelInput
-                          label="Title"
-                          placeholder="e.g. How to reset password"
+                          label={t("editor.titleLabel")}
+                          placeholder={t("editor.titlePlaceholder")}
                           className="bg-white/5 border-white/10 focus-visible:ring-primary/20 h-12"
                           {...field}
                         />
@@ -163,7 +165,7 @@ export function DocumentEditorDialog({
                   name="category"
                   render={({ field }) => (
                     <FormItem className="w-48">
-                      <FormLabel>Category</FormLabel>
+                      <FormLabel>{t("editor.categoryLabel")}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -192,7 +194,7 @@ export function DocumentEditorDialog({
                   render={({ field }) => (
                     <FormItem className="flex flex-col gap-2 pt-1">
                       <Label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                        Active
+                        {t("editor.activeLabel")}
                       </Label>
                       <FormControl>
                         <div className="flex items-center space-x-2">
@@ -218,7 +220,7 @@ export function DocumentEditorDialog({
                 render={({ field }) => (
                   <FormItem className="flex-1 flex flex-col min-h-[300px]">
                     <div className="flex items-center justify-between">
-                      <FormLabel>Content (Markdown supported)</FormLabel>
+                      <FormLabel>{t("editor.contentLabel")}</FormLabel>
                       <Tabs
                         value={activeTab}
                         onValueChange={(v) => setActiveTab(v as any)}
@@ -229,13 +231,15 @@ export function DocumentEditorDialog({
                             value="write"
                             className="text-xs h-5 px-0 data-[state=active]:bg-white/10"
                           >
-                            <PenLine className="w-3 h-3 mr-1" /> Write
+                            <PenLine className="w-3 h-3 mr-1" />{" "}
+                            {t("editor.write")}
                           </TabsTrigger>
                           <TabsTrigger
                             value="preview"
                             className="text-xs h-5 px-0 data-[state=active]:bg-white/10"
                           >
-                            <Eye className="w-3 h-3 mr-1" /> Preview
+                            <Eye className="w-3 h-3 mr-1" />{" "}
+                            {t("editor.preview")}
                           </TabsTrigger>
                         </TabsList>
                       </Tabs>
@@ -255,7 +259,7 @@ export function DocumentEditorDialog({
                               <ReactMarkdown>{field.value}</ReactMarkdown>
                             ) : (
                               <div className="flex h-full items-center justify-center text-muted-foreground italic text-xs">
-                                No content to preview
+                                {t("editor.noContent")}
                               </div>
                             )}
                           </div>
@@ -263,8 +267,7 @@ export function DocumentEditorDialog({
                       </div>
                     </FormControl>
                     <FormDescription className="text-xs">
-                      The AI will use this content to answer user questions. Be
-                      detailed and accurate.
+                      {t("editor.aiHint")}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -281,7 +284,7 @@ export function DocumentEditorDialog({
                   disabled={isSaving}
                   className="hover:bg-white/10"
                 >
-                  Cancel
+                  {t("editor.cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -296,7 +299,7 @@ export function DocumentEditorDialog({
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      Save Document
+                      {t("editor.save")}
                     </>
                   )}
                 </Button>

@@ -78,7 +78,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
 
   const handleCopyId = (userId: string) => {
     navigator.clipboard.writeText(userId);
-    toast.success("User ID copied to clipboard");
+    toast.success(t("table.copyIdSuccess"));
   };
 
   const handleImpersonate = () => {
@@ -87,11 +87,11 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
     startTransition(async () => {
       const result = await startImpersonationAction(impersonatingUserId);
       if (result.success) {
-        toast.success(`Impersonating ${result.data.targetEmail}`);
+        toast.success(t("table.impersonateSuccess"));
         router.push("/dashboard");
         router.refresh();
       } else {
-        toast.error(result.error);
+        toast.error(t("table.impersonateError"));
         setImpersonatingUserId(null);
       }
     });

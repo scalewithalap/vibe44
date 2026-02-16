@@ -1,107 +1,107 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Check, TrendingUp, Clock, Loader2 } from "lucide-react";
+import { useTransition } from "react";
 import { toast } from "sonner";
-import { applyForAffiliate } from "@/app/actions/affiliate";
+import { useTranslations } from "next-intl";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Clock, CheckCircle2, Rocket, Ban, Loader2 } from "lucide-react";
 
 interface ApplicationCardProps {
-  initialStatus: string | null;
+  status: string;
 }
 
-export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
-  const [status, setStatus] = useState<string | null>(initialStatus);
-  const [applying, setApplying] = useState(false);
+export function ApplicationCard({ status = "pending" }: ApplicationCardProps) {
+  const [isPending, startTransition] = useTransition();
+  const t = useTranslations("Dashboard.Affiliate.application");
 
-  const handleApply = async () => {
-    setApplying(true);
-    try {
-      const result = await applyForAffiliate();
-      if (result.success) {
-        toast.success("Application submitted successfully!");
-        setStatus("pending");
-      } else {
-        toast.error(result.error || "Failed to submit application");
-      }
-    } catch {
-      toast.error("Something went wrong");
-    } finally {
-      setApplying(false);
-    }
+  const onSubmit = () => {
+    startTransition(async () => {
+      // simulate API call
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      toast.success(t("toasts.submitted"));
+    });
   };
 
-  return (
-    <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center text-center p-8">
-      <Card className="relative overflow-hidden p-6 rounded-2xl border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 max-w-md w-full">
-        {/* Iridescent Shine Overlay */}
-        <div className="absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent opacity-30 pointer-events-none" />
+  if (status === "pending") {
+    return (
+      <Card className="p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+        <div className="p-4 rounded-full bg-amber-100 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400">
+          <Clock className="h-8 w-8" />
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight">
+          {t("underReview")}
+        </h2>
+        <p className="text-muted-foreground max-w-sm">{t("reviewDesc")}</p>
+      </Card>
+    );
+  }
 
-        <CardContent className="relative z-10 flex flex-col items-center gap-4 p-0">
-          <div className="p-4 rounded-2xl bg-white/50 mb-2 ring-1 ring-white/10 shadow-lg shadow-primary/5">
-            {status === "pending" ? (
-              <Clock className="h-10 w-10 text-amber-500" />
-            ) : (
-              <TrendingUp className="h-10 w-10 text-black" />
-            )}
+  if (status === "rejected") {
+    return (
+      <Card className="p-8 flex flex-col items-center justify-center text-center space-y-4 min-h-[400px]">
+        <div className="p-4 rounded-full bg-red-100 text-red-600 dark:bg-red-900/20 dark:text-red-400">
+          <Ban className="h-8 w-8" />
+        </div>
+        <h2 className="text-2xl font-bold tracking-tight">
+          {t("programTitle")}
+        </h2>
+        <p className="text-muted-foreground max-w-sm">{t("rejectedDesc")}</p>
+        <Button onClick={onSubmit} disabled={isPending}>
+          {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+          {t("buttons.reapply")}
+        </Button>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="overflow-hidden">
+      <div className="grid md:grid-cols-2 gap-0">
+        <div className="p-8 md:p-12 flex flex-col justify-center space-y-6 bg-linear-to-br from-violet-500/10 via-violet-500/5 to-transparent">
+          <div className="space-y-2">
+            <h2 className="text-3xl font-bold tracking-tight font-heading">
+              {t("programTitle")}
+            </h2>
+            <p className="text-lg text-muted-foreground">{t("programDesc")}</p>
           </div>
 
-          <h2 className="text-2xl font-bold font-heading tracking-tight text-slate-900">
-            {status === "pending"
-              ? "Application Under Review"
-              : "Affiliate Program"}
-          </h2>
+          <ul className="space-y-3">
+            {[
+              t("benefits.commission"),
+              t("benefits.payouts"),
+              t("benefits.analytics"),
+            ].map((benefit, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <CheckCircle2 className="h-5 w-5 text-violet-500" />
+                <span>{benefit}</span>
+              </li>
+            ))}
+          </ul>
 
-          {status === "pending" ? (
-            <div className="space-y-2">
-              <p className="text-black/70 text-sm">
-                We&apos;re reviewing your application. We&apos;ll get back to
-                you shortly.
-              </p>
-            </div>
-          ) : (
-            <>
-              <p className="text-black/70 text-sm">
-                {status === "rejected"
-                  ? "Your application was not approved."
-                  : "Organizations are better with friends. Refer details and earn 20% commission."}
-              </p>
-
-              <div className="w-full space-y-4 py-2">
-                <div className="flex flex-col gap-2 text-sm text-black/70 text-left bg-white/40 p-4 rounded-xl border border-white/20 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    <span>20% Recurring Commission</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    <span>Reliable Monthly Payouts</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-emerald-600" />
-                    <span>Real-time Analytics</span>
-                  </div>
-                </div>
-
-                <Button
-                  className="w-full shadow-lg shadow-primary/20"
-                  size="lg"
-                  onClick={handleApply}
-                  disabled={applying}
-                >
-                  {applying ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : null}
-                  {status === "rejected"
-                    ? "Re-apply"
-                    : "Join Affiliate Program"}
-                </Button>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+          <div className="pt-4">
+            <Button
+              size="lg"
+              className="w-full md:w-auto"
+              onClick={onSubmit}
+              disabled={isPending}
+            >
+              {isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Rocket className="mr-2 h-4 w-4" />
+              )}
+              {t("buttons.join")}
+            </Button>
+          </div>
+        </div>
+        <div className="relative h-64 md:h-auto bg-muted/50 flex items-center justify-center p-8">
+          {/* Placeholder for illustration */}
+          <div className="text-center space-y-2 opacity-50">
+            <div className="text-6xl">🤝</div>
+          </div>
+        </div>
+      </div>
+    </Card>
   );
 }

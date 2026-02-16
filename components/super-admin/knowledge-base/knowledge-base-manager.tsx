@@ -12,6 +12,7 @@ import { CategoryFilter } from "./category-filter";
 import { DocumentCard } from "./document-card";
 import { DocumentEditorDialog } from "./document-editor-dialog";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { useTranslations } from "next-intl";
 
 interface KnowledgeBaseManagerProps {
   initialDocuments: KnowledgeBaseDoc[];
@@ -27,6 +28,7 @@ interface DocumentFormData {
 export function KnowledgeBaseManager({
   initialDocuments,
 }: KnowledgeBaseManagerProps) {
+  const t = useTranslations("SuperAdmin.knowledgeBase");
   const [documents, setDocuments] =
     useState<KnowledgeBaseDoc[]>(initialDocuments);
   const [searchQuery, setSearchQuery] = useState("");
@@ -125,7 +127,7 @@ export function KnowledgeBaseManager({
           body: JSON.stringify({ ...data, id: editingDoc.id }),
         });
         if (!res.ok) throw new Error("Failed to update");
-        toast.success("Document updated successfully");
+        toast.success(t("editor.updateSuccess"));
       } else {
         // Create
         const res = await csrfFetch("/api/admin/knowledge-base", {
@@ -134,10 +136,10 @@ export function KnowledgeBaseManager({
           body: JSON.stringify(data),
         });
         if (!res.ok) throw new Error("Failed to create");
-        toast.success("Document created successfully");
+        toast.success(t("editor.createSuccess"));
       }
     } catch (error) {
-      toast.error("Operation failed. Please try again.");
+      toast.error(t("editor.saveError"));
       throw error;
     }
   };
@@ -150,9 +152,9 @@ export function KnowledgeBaseManager({
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete");
-      toast.success("Document deleted");
+      toast.success(t("deleteSuccess"));
     } catch {
-      toast.error("Failed to delete document");
+      toast.error(t("deleteError"));
     }
   };
 
@@ -164,11 +166,9 @@ export function KnowledgeBaseManager({
         body: JSON.stringify({ id: doc.id, isActive: !doc.isActive }),
       });
       if (!res.ok) throw new Error("Failed to update status");
-      toast.success(
-        doc.isActive ? "Document deactivated" : "Document activated",
-      );
+      toast.success(t("statusSuccess"));
     } catch {
-      toast.error("Failed to update status");
+      toast.error(t("statusError"));
     }
   };
 
@@ -189,7 +189,7 @@ export function KnowledgeBaseManager({
         <div className="relative max-w-md w-full md:w-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
-            placeholder="Search documents..."
+            placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-white/5 border-white/10 focus-visible:ring-primary/20 h-10 w-full md:w-[300px]"
@@ -201,7 +201,7 @@ export function KnowledgeBaseManager({
           className="bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20"
         >
           <Plus className="w-4 h-4 mr-2" />
-          Add Document
+          {t("editor.create")}
         </Button>
       </div>
 
@@ -221,11 +221,11 @@ export function KnowledgeBaseManager({
               <div className="bg-white/5 p-4 rounded-full mb-4">
                 <Search className="w-8 h-8 opacity-50" />
               </div>
-              <p className="text-lg font-medium">No documents found</p>
+              <p className="text-lg font-medium">{t("empty.title")}</p>
               <p className="text-sm mt-1">
                 {searchQuery
-                  ? "Try adjusting your search terms"
-                  : "Get started by adding a new document"}
+                  ? t("empty.searchDescription")
+                  : t("empty.createDescription")}
               </p>
               {!searchQuery && (
                 <Button
@@ -233,7 +233,7 @@ export function KnowledgeBaseManager({
                   onClick={handleCreate}
                   className="mt-2 text-primary"
                 >
-                  Create your first document
+                  {t("empty.action")}
                 </Button>
               )}
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -12,11 +13,14 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 
 // Loading skeleton for charts
-const ChartSkeleton = () => (
-  <div className="w-full h-[350px] rounded-xl bg-muted/20 border border-border/50 animate-pulse flex items-center justify-center">
-    <div className="text-muted-foreground text-sm">Loading chart...</div>
-  </div>
-);
+const ChartSkeleton = () => {
+  const t = useTranslations("Dashboard.Components.chart");
+  return (
+    <div className="w-full h-[350px] rounded-xl bg-muted/20 border border-border/50 animate-pulse flex items-center justify-center">
+      <div className="text-muted-foreground text-sm">{t("loading")}</div>
+    </div>
+  );
+};
 
 // Loading skeleton for stats grid
 const StatsSkeleton = () => (

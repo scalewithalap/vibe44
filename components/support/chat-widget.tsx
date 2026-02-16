@@ -784,7 +784,6 @@ export function ChatWidget() {
 
   // Delete a conversation (handles both authenticated and guest)
   const handleDeleteChat = async (conversationIdToDelete: string) => {
-    // ... existing logic ...
     if (isGuest) {
       clearGuestConversation();
       setMessages([]);

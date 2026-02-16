@@ -7,7 +7,7 @@ import { z } from "zod";
 
 const updateProfileSchema = z.object({
   fullName: z.string().min(1).max(100).optional(),
-  avatarUrl: z.string().url().optional().nullable(),
+  avatarUrl: z.url().optional().nullable(),
   tagline: z.string().max(200).optional().nullable(),
   experienceLevel: z
     .enum(["beginner", "intermediate", "expert"])

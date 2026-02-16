@@ -48,7 +48,7 @@ const updateOrgSchema = z.object({
   orgId: orgIdSchema,
   data: z.object({
     name: z.string().min(2).max(100).trim().optional(),
-    logoUrl: z.string().url().max(2048).optional().nullable(),
+    logoUrl: z.url().max(2048).optional().nullable(),
     settings: z.record(z.string(), z.unknown()).optional(),
   }),
 });

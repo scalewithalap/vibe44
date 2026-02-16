@@ -52,7 +52,7 @@ export function getUserSchemas(t: TranslationFn) {
      */
     updateProfile: z.object({
       fullName: z.string().min(2, t("nameMin")).max(100, t("nameTooLong")),
-      avatarUrl: z.string().url().optional().nullable(),
+      avatarUrl: z.url().optional().nullable(),
     }),
 
     /**
@@ -67,12 +67,33 @@ export function getUserSchemas(t: TranslationFn) {
   };
 }
 
+export function getSettingsSchemas(t: TranslationFn) {
+  return {
+    profile: z.object({
+      username: z
+        .string()
+        .min(2, { message: t("usernameMin") })
+        .max(30, { message: t("usernameMax") }),
+      email: z.email({ message: t("emailInvalid") }),
+      bio: z.string().min(4, t("bioMin")).max(160, t("bioMax")),
+      urls: z
+        .object({
+          value: z.string().url({ message: t("urlInvalid") }),
+        })
+        .optional(),
+    }),
+  };
+}
+
 /** Type inference via ReturnType (no runtime instantiation) */
 type UserSchemasReturn = ReturnType<typeof getUserSchemas>;
 export type UpdateProfileInput = z.infer<UserSchemasReturn["updateProfile"]>;
 export type NotificationPreferencesInput = z.infer<
   UserSchemasReturn["notificationPreferences"]
 >;
+
+type SettingsSchemasReturn = ReturnType<typeof getSettingsSchemas>;
+export type ProfileFormValues = z.infer<SettingsSchemasReturn["profile"]>;
 
 // =============================================================================
 // BILLING SCHEMAS (No user-facing error messages — kept static)
@@ -85,8 +106,8 @@ export const billingSchemas = {
   checkout: z.object({
     tierId: z.enum(["free", "starter", "pro"]),
     interval: z.enum(["month", "year", "one_time"]),
-    successUrl: z.string().url().optional(),
-    cancelUrl: z.string().url().optional(),
+    successUrl: z.url().optional(),
+    cancelUrl: z.url().optional(),
     couponCode: z.string().max(50).optional(),
     quantity: z.number().int().min(1).max(500).optional(),
   }),
@@ -112,7 +133,7 @@ export const billingSchemas = {
    * Billing portal session
    */
   portalSession: z.object({
-    returnUrl: z.string().url().optional(),
+    returnUrl: z.url().optional(),
   }),
 
   /**

@@ -27,12 +27,12 @@ import {
 const CheckoutInputSchema = z.object({
   tierId: z.enum(["free", "starter", "pro"]),
   interval: z.enum(["month", "year", "one_time"]),
-  successUrl: z.string().url().optional(),
-  cancelUrl: z.string().url().optional(),
+  successUrl: z.url().optional(),
+  cancelUrl: z.url().optional(),
 });
 
 const PortalInputSchema = z.object({
-  returnUrl: z.string().url().optional(),
+  returnUrl: z.url().optional(),
 });
 
 // -----------------------------------------------------------------------------

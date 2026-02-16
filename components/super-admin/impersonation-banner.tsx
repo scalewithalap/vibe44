@@ -25,11 +25,11 @@ export function ImpersonationBanner({
     startTransition(async () => {
       const result = await stopImpersonationAction();
       if (result.success) {
-        toast.success("Impersonation stopped");
+        toast.success(t("stopSuccess"));
         // Force hard refresh to clear any cached data
         window.location.href = "/super-admin/users";
       } else {
-        toast.error(result.error);
+        toast.error(t("stopError"));
       }
     });
   };

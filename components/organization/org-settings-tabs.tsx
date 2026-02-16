@@ -50,6 +50,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useTranslations } from "next-intl";
 
 interface Member {
   id: string;
@@ -85,6 +86,9 @@ interface OrgSettingsTabsProps {
  * - **Members**: List, manage roles, remove members.
  * - **Billing**: View subscription, open payment portal.
  */
+
+//
+
 export function OrgSettingsTabs({
   org,
   members,
@@ -92,6 +96,7 @@ export function OrgSettingsTabs({
   userId,
 }: OrgSettingsTabsProps) {
   const router = useRouter();
+  const t = useTranslations("Organization.settings");
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isBillingLoading, setIsBillingLoading] = useState(false);
@@ -105,13 +110,13 @@ export function OrgSettingsTabs({
     try {
       const result = await updateOrganization(org.id, { name: orgName });
       if (result.success) {
-        toast.success("Organization updated successfully");
+        toast.success(t("general.toasts.updated"));
         router.refresh();
       } else {
-        toast.error(result.error || "Failed to update organization");
+        toast.error(result.error || t("general.toasts.updateFailed"));
       }
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error("An unexpected error occurred"); // Keep as generic fallback or add to i18n? Added genericError to Organization.create but not settings. Using generic fallback for now or reusing Create's? Let's use hardcoded for now or add to settings. Adding to settings would be better but I didn't add it. I'll use hardcoded for now or `t("general.toasts.updateFailed")` for catch.
     } finally {
       setIsSaving(false);
     }
@@ -124,10 +129,10 @@ export function OrgSettingsTabs({
     try {
       const result = await deleteOrganization(org.id);
       if (result.success) {
-        toast.success("Organization deleted");
+        toast.success(t("general.toasts.deleted"));
         router.push("/dashboard");
       } else {
-        toast.error(result.error || "Failed to delete organization");
+        toast.error(result.error || t("general.toasts.deleteFailed"));
       }
     } catch {
       toast.error("An unexpected error occurred");
@@ -142,10 +147,10 @@ export function OrgSettingsTabs({
     try {
       const result = await removeMember(org.id, memberId);
       if (result.success) {
-        toast.success("Member removed");
+        toast.success(t("members.toasts.removed"));
         router.refresh();
       } else {
-        toast.error(result.error || "Failed to remove member");
+        toast.error(result.error || t("members.toasts.removeFailed"));
       }
     } catch {
       toast.error("An unexpected error occurred");
@@ -161,10 +166,10 @@ export function OrgSettingsTabs({
     try {
       const result = await updateMemberRole(org.id, memberId, newRole);
       if (result.success) {
-        toast.success("Role updated");
+        toast.success(t("members.toasts.roleUpdated"));
         router.refresh();
       } else {
-        toast.error(result.error || "Failed to update role");
+        toast.error(result.error || t("members.toasts.roleFailed"));
       }
     } catch {
       toast.error("An unexpected error occurred");
@@ -184,11 +189,11 @@ export function OrgSettingsTabs({
       if (data.url) {
         window.location.href = data.url;
       } else {
-        toast.error(data.error || "Failed to open billing portal");
+        toast.error(data.error || t("billing.toasts.openFailed"));
         setIsBillingLoading(false);
       }
     } catch {
-      toast.error("Failed to open billing portal");
+      toast.error(t("billing.toasts.openFailed"));
       setIsBillingLoading(false);
     }
   };
@@ -218,7 +223,7 @@ export function OrgSettingsTabs({
     }
     return (
       <Badge variant="outline" className="text-muted-foreground">
-        Member
+        {t("members.roles.member")}
       </Badge>
     );
   };
@@ -226,9 +231,9 @@ export function OrgSettingsTabs({
   return (
     <Tabs defaultValue="general" className="space-y-6">
       <TabsList className="bg-white/5 border border-white/10">
-        <TabsTrigger value="general">General</TabsTrigger>
-        <TabsTrigger value="members">Members</TabsTrigger>
-        <TabsTrigger value="billing">Billing</TabsTrigger>
+        <TabsTrigger value="general">{t("tabs.general")}</TabsTrigger>
+        <TabsTrigger value="members">{t("tabs.members")}</TabsTrigger>
+        <TabsTrigger value="billing">{t("tabs.billing")}</TabsTrigger>
       </TabsList>
 
       {/* General Tab */}
@@ -236,10 +241,10 @@ export function OrgSettingsTabs({
         <div className="space-y-6">
           <div className="space-y-2">
             <h3 className="text-lg font-medium font-heading">
-              Organization Identity
+              {t("general.identityTitle")}
             </h3>
             <p className="text-sm text-muted-foreground">
-              Manage your organization's logo and name.
+              {t("general.identityDescription")}
             </p>
           </div>
           <Separator className="bg-white/10" />
@@ -248,8 +253,8 @@ export function OrgSettingsTabs({
             <div className="grid gap-2">
               <FloatingLabelInput
                 id="org-name"
-                label="Organization Name"
-                placeholder="Organization Name"
+                label={t("general.nameLabel")}
+                placeholder={t("general.nameLabel")}
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
                 className="bg-white/5 border-white/10 h-12"
@@ -262,8 +267,8 @@ export function OrgSettingsTabs({
                 </span>
                 <FloatingLabelInput
                   id="org-slug"
-                  label="URL Slug"
-                  placeholder="URL Slug"
+                  label={t("general.slugLabel")}
+                  placeholder={t("general.slugLabel")}
                   value={orgSlug}
                   onChange={(e) => setOrgSlug(e.target.value)}
                   className="bg-white/5 border-white/10 h-12"
@@ -271,17 +276,17 @@ export function OrgSettingsTabs({
                 />
               </div>
               <p className="text-xs text-muted-foreground">
-                Slug cannot be changed after creation.
+                {t("general.slugHelp")}
               </p>
             </div>
             <Button onClick={handleSaveChanges} disabled={isSaving}>
               {isSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {t("general.saving")}
                 </>
               ) : (
-                "Save Changes"
+                t("general.save")
               )}
             </Button>
           </div>
@@ -289,10 +294,11 @@ export function OrgSettingsTabs({
           {/* Danger Zone */}
           <div className="pt-6">
             <div className="rounded-md border border-destructive/20 bg-destructive/5 p-4">
-              <h4 className="font-medium text-destructive">Danger Zone</h4>
+              <h4 className="font-medium text-destructive">
+                {t("general.dangerZone")}
+              </h4>
               <p className="text-sm text-muted-foreground mt-1 mb-4">
-                Deleting this organization is irreversible. All projects and
-                data will be lost.
+                {t("general.deleteWarning")}
               </p>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
@@ -300,12 +306,12 @@ export function OrgSettingsTabs({
                     {isDeleting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Deleting...
+                        {t("general.deleting")}
                       </>
                     ) : (
                       <>
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Delete Organization
+                        {t("general.delete")}
                       </>
                     )}
                   </Button>
@@ -313,21 +319,19 @@ export function OrgSettingsTabs({
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Delete &quot;{org?.name}&quot;?
+                      {t("general.deleteConfirmTitle", { name: org?.name })}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete
-                      your organization, all members will lose access, and all
-                      associated data will be removed from our servers.
+                      {t("general.deleteConfirmDescription")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("general.cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDeleteOrganization}
                       className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     >
-                      Yes, delete organization
+                      {t("general.deleteConfirm")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -341,16 +345,15 @@ export function OrgSettingsTabs({
       <TabsContent value="members" className="space-y-6">
         <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl">
           <CardHeader>
-            <CardTitle>Team Members</CardTitle>
+            <CardTitle>{t("members.title")}</CardTitle>
             <CardDescription>
-              Manage who has access to this organization. (
-              {members?.length || 0} members)
+              {t("members.description", { count: members?.length || 0 })}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {!members || members.length === 0 ? (
               <div className="text-sm text-muted-foreground text-center py-8">
-                No members found.
+                {t("members.empty")}
               </div>
             ) : (
               <div className="space-y-3">
@@ -382,7 +385,7 @@ export function OrgSettingsTabs({
                             </span>
                             {isCurrentUser && (
                               <Badge variant="secondary" className="text-xs">
-                                You
+                                {t("members.you")}
                               </Badge>
                             )}
                           </div>
@@ -411,7 +414,7 @@ export function OrgSettingsTabs({
                                   }
                                 >
                                   <Shield className="mr-2 h-4 w-4" />
-                                  Make Admin
+                                  {t("members.makeAdmin")}
                                 </DropdownMenuItem>
                               ) : (
                                 <DropdownMenuItem
@@ -420,7 +423,7 @@ export function OrgSettingsTabs({
                                   }
                                 >
                                   <User className="mr-2 h-4 w-4" />
-                                  Make Member
+                                  {t("members.makeMember")}
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
@@ -428,7 +431,7 @@ export function OrgSettingsTabs({
                                 className="text-destructive"
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
-                                Remove
+                                {t("members.remove")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -447,19 +450,16 @@ export function OrgSettingsTabs({
       <TabsContent value="billing" className="space-y-6">
         <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl">
           <CardHeader>
-            <CardTitle>Subscription & Billing</CardTitle>
-            <CardDescription>
-              Manage your plan, payment methods, and view invoices.
-            </CardDescription>
+            <CardTitle>{t("billing.title")}</CardTitle>
+            <CardDescription>{t("billing.description")}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="rounded-lg bg-white/5 border border-white/10 p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="font-medium">Billing Portal</h4>
+                  <h4 className="font-medium">{t("billing.portalTitle")}</h4>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Update payment method, view invoices, and manage your
-                    subscription.
+                    {t("billing.portalDescription")}
                   </p>
                 </div>
                 <Button
@@ -470,12 +470,12 @@ export function OrgSettingsTabs({
                   {isBillingLoading ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Opening...
+                      {t("billing.opening")}
                     </>
                   ) : (
                     <>
                       <CreditCard className="mr-2 h-4 w-4" />
-                      Open Billing Portal
+                      {t("billing.openPortal")}
                       <ExternalLink className="ml-2 h-3 w-3" />
                     </>
                   )}
@@ -484,11 +484,7 @@ export function OrgSettingsTabs({
             </div>
 
             <div className="text-sm text-muted-foreground">
-              <p>
-                The billing portal is powered by Stripe. You can securely update
-                your payment method, download invoices, and cancel your
-                subscription at any time.
-              </p>
+              <p>{t("billing.footer")}</p>
             </div>
           </CardContent>
         </Card>

@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Check, Copy, Plus, Trash2, Loader2, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { useTranslations } from "next-intl";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -53,6 +54,7 @@ interface NewKeyResponse extends ApiKey {
  * - **Consistency**: Buttons match the "Add Widget" dashboard aesthetic.
  */
 export function ApiKeysCard() {
+  const t = useTranslations("Dashboard.ApiKeys");
   // --- STATE ---
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [loading, setLoading] = useState(true);
@@ -89,7 +91,7 @@ export function ApiKeysCard() {
   const copyToClipboard = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
-    toast.success("Copied to clipboard");
+    toast.success(t("toasts.copied"));
     setTimeout(() => setCopiedId(null), 2000);
   };
 
@@ -102,7 +104,7 @@ export function ApiKeysCard() {
       });
       if (res.ok) {
         setKeys(keys.filter((k) => k.id !== id));
-        toast.success("API key revoked");
+        toast.success(t("toasts.revoked"));
       } else {
         const data = await res.json();
         toast.error(data.error || "Failed to delete key");
@@ -131,7 +133,7 @@ export function ApiKeysCard() {
         const data: NewKeyResponse = await res.json();
         setCreatedKey(data);
         fetchKeys(); // Refresh list
-        toast.success("API key created!");
+        toast.success(t("toasts.created"));
       } else {
         const err = await res.json();
         toast.error(err.error || "Failed to create key");
@@ -199,10 +201,10 @@ export function ApiKeysCard() {
         </div>
         <div>
           <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-            API Keys
+            {t("cardTitle")}
           </h3>
           <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
-            Developer Access
+            {t("cardDesc")}
           </p>
         </div>
       </div>
@@ -211,10 +213,10 @@ export function ApiKeysCard() {
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <Key className="h-10 w-10 text-muted-foreground/50 mb-3" />
             <p className="text-sm text-muted-foreground font-body">
-              No API keys yet
+              {t("empty.title")}
             </p>
             <p className="text-xs text-muted-foreground/70 font-body">
-              Create one to get started
+              {t("empty.desc")}
             </p>
           </div>
         ) : (
@@ -275,20 +277,20 @@ export function ApiKeysCard() {
               disabled={keys.length >= 10}
             >
               <Plus className="h-3.5 w-3.5" />
-              Create New Key
+              {t("buttons.createNew")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
             {createdKey ? (
               <>
                 <DialogHeader>
-                  <DialogTitle>API Key Created</DialogTitle>
+                  <DialogTitle>{t("title")}</DialogTitle>
                   <DialogDescription className="font-body">
-                    Copy your key now. You won&apos;t see it again!
+                    {t("copyKeyDesc")}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
-                  <Label className="font-body">Your API Key</Label>
+                  <Label className="font-body">{t("yourKey")}</Label>
                   <div className="flex items-center gap-2 mt-2">
                     <code className="flex-1 p-3 bg-black/40 rounded-lg text-sm font-mono break-all border border-white/10">
                       {createdKey.key}
@@ -311,16 +313,16 @@ export function ApiKeysCard() {
                     onClick={resetCreateDialog}
                     className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
                   >
-                    Done
+                    {t("buttons.done")}
                   </Button>
                 </DialogFooter>
               </>
             ) : (
               <>
                 <DialogHeader>
-                  <DialogTitle>Create API Key</DialogTitle>
+                  <DialogTitle>{t("createTitle")}</DialogTitle>
                   <DialogDescription className="font-body">
-                    Give your key a descriptive name.
+                    {t("createDesc")}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
@@ -329,7 +331,7 @@ export function ApiKeysCard() {
                   </Label>
                   <Input
                     id="key-name"
-                    placeholder="e.g., Production Backend"
+                    placeholder={t("placeholder")}
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
                     className="mt-2 bg-white/5 border-white/10 font-body"
@@ -343,7 +345,7 @@ export function ApiKeysCard() {
                     disabled={creating}
                     className="font-heading"
                   >
-                    Cancel
+                    {t("buttons.cancel")}
                   </Button>
                   <Button
                     onClick={handleCreate}
@@ -353,7 +355,7 @@ export function ApiKeysCard() {
                     {creating && (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     )}
-                    Create Key
+                    {t("buttons.create")}
                   </Button>
                 </DialogFooter>
               </>

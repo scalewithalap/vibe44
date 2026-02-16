@@ -3,6 +3,7 @@
 // =============================================================================
 // IMPORTS
 // =============================================================================
+import { useTranslations } from "next-intl";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { m } from "motion/react";
@@ -39,6 +40,7 @@ export function RecentSales({
 }: {
   sales?: DashboardSaleData[];
 }) {
+  const t = useTranslations("Dashboard.RecentSales");
   const chartColor = CHART_COLORS.primary; // violet-500
   const sales = salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : []);
 
@@ -49,28 +51,28 @@ export function RecentSales({
           icon: CheckCircle2,
           color: "text-emerald-500",
           bg: "bg-emerald-100/50",
-          label: "In Stock",
+          label: t("stockStatus.inStock"),
         };
       case "low_stock":
         return {
           icon: Clock,
           color: "text-amber-500",
           bg: "bg-amber-100/50",
-          label: "Low Stock",
+          label: t("stockStatus.lowStock"),
         };
       case "out_of_stock":
         return {
           icon: AlertCircle,
           color: "text-rose-500",
           bg: "bg-rose-100/50",
-          label: "Out of Stock",
+          label: t("stockStatus.outOfStock"),
         };
       default:
         return {
           icon: Package,
           color: "text-slate-500",
           bg: "bg-slate-100",
-          label: "Unknown",
+          label: t("stockStatus.unknown"),
         };
     }
   };
@@ -104,19 +106,15 @@ export function RecentSales({
             </div>
             <div>
               <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                Best Selling Products
+                {t("title")}
               </h3>
               <p className="text-sm text-slate-400 mt-1">
-                You made{" "}
-                <span className="text-slate-900 font-bold">
-                  {sales.length} sales
-                </span>{" "}
-                this month.
+                {t("description", { count: sales.length })}
               </p>
             </div>
           </div>
           <div className="px-3 py-1 rounded-full bg-white/50 border border-white/60 text-xs font-medium text-violet-600 cursor-pointer hover:bg-violet-50 transition-colors backdrop-blur-sm">
-            View All
+            {t("viewAll")}
           </div>
         </div>
         <div className="p-0">
@@ -127,23 +125,22 @@ export function RecentSales({
                   <PackageOpen className="h-8 w-8 text-slate-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-900">
-                  No recent sales
+                  {t("noSalesTitle")}
                 </h3>
                 <p className="max-w-xs text-sm text-slate-500">
-                  You haven't made any sales yet. Transactions will appear here
-                  once they occur.
+                  {t("noSalesDescription")}
                 </p>
               </div>
             ) : (
               <>
                 {/* Header Row */}
                 <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 text-xs font-semibold text-slate-400 border-b border-black/5 uppercase tracking-wider">
-                  <div className="w-[30%]">Product</div>
-                  <div className="w-[15%]">Category</div>
-                  <div className="w-[15%]">Stock</div>
-                  <div className="w-[15%]">Trend</div>
-                  <div className="w-[15%] text-right">Price</div>
-                  <div className="w-[10%] text-right">Date</div>
+                  <div className="w-[30%]">{t("headers.product")}</div>
+                  <div className="w-[15%]">{t("headers.category")}</div>
+                  <div className="w-[15%]">{t("headers.stock")}</div>
+                  <div className="w-[15%]">{t("headers.trend")}</div>
+                  <div className="w-[15%] text-right">{t("headers.price")}</div>
+                  <div className="w-[10%] text-right">{t("headers.date")}</div>
                 </div>
 
                 {sales.slice(0, 8).map((sale, i) => {
@@ -160,7 +157,7 @@ export function RecentSales({
                         <Avatar className="h-10 w-10 border-2 border-white shadow-sm transition-transform duration-300 group-hover/row:scale-110">
                           <AvatarImage
                             src={`https://avatar.vercel.sh/${sale.product}`}
-                            alt="Avatar"
+                            alt={t("altAvatar")}
                           />
                           <AvatarFallback className="bg-violet-100 text-violet-700 font-bold">
                             {sale.product[0]}
@@ -182,7 +179,7 @@ export function RecentSales({
                           variant="secondary"
                           className="bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 backdrop-blur-sm font-medium border-slate-200"
                         >
-                          {sale.category ?? "General"}
+                          {sale.category ?? t("categoryFallback")}
                         </Badge>
                       </div>
 

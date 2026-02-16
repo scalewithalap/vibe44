@@ -131,8 +131,6 @@ export default function LegalGeneratorPage() {
     }
   }
 
-  // ... (handleUpdate remains)
-
   async function handlePublish() {
     const doc = documents[activeTab];
     if (!doc) return;

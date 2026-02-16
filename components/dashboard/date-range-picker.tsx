@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CalendarIcon } from "lucide-react";
-import { addDays, format } from "date-fns";
+import { addDays } from "date-fns";
 import { DateRange } from "react-day-picker";
 
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import {
 
 /**
  * @component CalendarDateRangePicker
- * @description A popover component for selecting date ranges. Use `react-day-picker` and `date-fns` for formatting.
+ * @description A popover component for selecting date ranges. Uses `react-day-picker` and `next-intl` for localized formatting.
  *
  * Features:
  * - **Presets**: Defaults to specific ranges (currently hardcoded to mock data range).
@@ -25,9 +25,14 @@ import {
  * @prop {string} className - Optional className
  */
 
+import { useTranslations, useFormatter } from "next-intl";
+
 export function CalendarDateRangePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {
+  const t = useTranslations("Dashboard.Components.datePicker");
+  const format = useFormatter();
+
   const [date, setDate] = React.useState<DateRange | undefined>({
     from: new Date(2024, 0, 20),
     to: addDays(new Date(2024, 0, 20), 20),
@@ -50,14 +55,27 @@ export function CalendarDateRangePicker({
             {date?.from ? (
               date.to ? (
                 <>
-                  {format(date.from, "LLL dd, y")} -{" "}
-                  {format(date.to, "LLL dd, y")}
+                  {format.dateTime(date.from, {
+                    month: "short",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}{" "}
+                  -{" "}
+                  {format.dateTime(date.to, {
+                    month: "short",
+                    day: "2-digit",
+                    year: "numeric",
+                  })}
                 </>
               ) : (
-                format(date.from, "LLL dd, y")
+                format.dateTime(date.from, {
+                  month: "short",
+                  day: "2-digit",
+                  year: "numeric",
+                })
               )
             ) : (
-              <span>Pick a date</span>
+              <span>{t("pickDate")}</span>
             )}
           </Button>
         </PopoverTrigger>

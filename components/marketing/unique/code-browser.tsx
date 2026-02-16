@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Copy, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface CodeBrowserProps {
   title?: string;
@@ -64,9 +65,6 @@ interface CodeBlockProps {
  * @prop {string} language - Language for syntax highlighting (unused currently)
  * @prop {boolean} showLineNumbers - Whether to show line numbers (default: true)
  */
-import { useTranslations } from "next-intl";
-
-// ... (existing imports)
 
 export function CodeBlock({ code, showLineNumbers = true }: CodeBlockProps) {
   const t = useTranslations("Common");

@@ -36,12 +36,14 @@ import {
   updateProject,
 } from "@/app/actions/projects";
 import { type Project } from "@/lib/db/schema";
+import { useTranslations } from "next-intl";
 
 interface ProjectsClientProps {
   initialProjects: Project[];
 }
 
 export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
+  const t = useTranslations("Dashboard.Projects");
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -57,7 +59,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
 
   const handleCreate = async () => {
     if (!newTitle.trim()) {
-      toast.error("Project title is required");
+      toast.error(t("toasts.titleRequired"));
       return;
     }
     setCreating(true);
@@ -69,7 +71,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       });
 
       if (res.success && res.project) {
-        toast.success("Project created!");
+        toast.success(t("toasts.created"));
         setProjects([res.project, ...projects]);
         setNewTitle("");
         setNewDescription("");
@@ -88,13 +90,13 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     try {
       const res = await deleteProject({ id });
       if (res.success) {
-        toast.success("Project deleted");
+        toast.success(t("toasts.deleted"));
         setProjects(projects.filter((p) => p.id !== id));
       } else {
-        toast.error(res.error || "Failed to delete project");
+        toast.error(res.error || t("toasts.deleteFailed"));
       }
     } catch {
-      toast.error("Failed to delete project");
+      toast.error(t("toasts.deleteFailed"));
     }
   };
 
@@ -108,7 +110,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     if (!editingProject) return;
 
     if (!editTitle.trim()) {
-      toast.error("Project title is required");
+      toast.error(t("toasts.titleRequired"));
       return;
     }
     setUpdating(true);
@@ -120,16 +122,16 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       });
 
       if (res.success && res.project) {
-        toast.success("Project updated!");
+        toast.success(t("toasts.updated"));
         setProjects(
           projects.map((p) => (p.id === res.project!.id ? res.project! : p)),
         );
         setEditingProject(null);
       } else {
-        toast.error(res.error || "Failed to update project");
+        toast.error(res.error || t("toasts.updateFailed"));
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
     } finally {
       setUpdating(false);
     }
@@ -140,16 +142,16 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   );
 
   const formatDate = (date: Date | null) => {
-    if (!date) return "Unknown";
+    if (!date) return t("time.unknown");
     const now = new Date();
     const diff = now.getTime() - new Date(date).getTime();
     const minutes = Math.floor(diff / (1000 * 60));
-    if (minutes < 1) return "Just now";
-    if (minutes < 60) return `${minutes}m ago`;
+    if (minutes < 1) return t("time.justNow");
+    if (minutes < 60) return t("time.minutesAgo", { count: minutes });
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours}h ago`;
+    if (hours < 24) return t("time.hoursAgo", { count: hours });
     const days = Math.floor(hours / 24);
-    return `${days}d ago`;
+    return t("time.daysAgo", { count: days });
   };
 
   return (
@@ -157,40 +159,36 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">
-            Projects
+            {t("title")}
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your ongoing projects here.
-          </p>
+          <p className="text-muted-foreground mt-1">{t("description")}</p>
         </div>
         <div className="flex items-center space-x-2">
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
               <Button className="ml-2">
-                <Plus className="h-4 w-4" /> New Project
+                <Plus className="h-4 w-4" /> {t("newProject")}
               </Button>
             </DialogTrigger>
             <DialogContent className="bg-white/50">
               <DialogHeader>
-                <DialogTitle>Create Project</DialogTitle>
-                <DialogDescription>
-                  Add a new project to your dashboard.
-                </DialogDescription>
+                <DialogTitle>{t("createTitle")}</DialogTitle>
+                <DialogDescription>{t("createDesc")}</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-4">
                   <FloatingLabelInput
                     id="title"
-                    label="Title"
-                    placeholder="Project name"
+                    label={t("placeholders.name")}
+                    placeholder={t("placeholders.name")}
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
                   />
                   <FloatingLabelInput
                     id="description"
-                    label="Description"
-                    placeholder="Optional description"
+                    label={t("placeholders.desc")}
+                    placeholder={t("placeholders.desc")}
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
                     className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
@@ -202,7 +200,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                   {creating && (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   )}
-                  Create
+                  {t("buttons.create")}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -215,7 +213,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
-            placeholder="Search projects..."
+            placeholder={t("placeholders.search")}
             className="pl-8 bg-white/50 border-white/10 focus-visible:bg-white/10 transition-colors"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -225,9 +223,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
 
       {filteredProjects.length === 0 ? (
         <div className="text-center py-12 text-muted-foreground">
-          {searchQuery
-            ? "No projects match your search."
-            : "No projects yet. Create your first one!"}
+          {searchQuery ? t("emptySearch") : t("empty")}
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -252,19 +248,20 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
+                        <span className="sr-only">{t("openMenu")}</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => handleEdit(project)}>
-                        <Pencil className="mr-1 h-4 w-4" /> Edit
+                        <Pencil className="mr-1 h-4 w-4" /> {t("buttons.edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() => handleDelete(project.id)}
                       >
-                        <Trash2 className="mr-1 h-4 w-4" /> Delete
+                        <Trash2 className="mr-1 h-4 w-4" />{" "}
+                        {t("buttons.delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -276,14 +273,20 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                     </p>
                   )}
                   <div className="flex flex-wrap justify-end items-center gap-x-2 text-xs text-muted-foreground">
-                    <span>Created {formatDate(project.createdAt)}</span>
+                    <span>
+                      {t("created", { date: formatDate(project.createdAt) })}
+                    </span>
                     {project.updatedAt &&
                       project.createdAt &&
                       new Date(project.updatedAt).getTime() !==
                         new Date(project.createdAt).getTime() && (
                         <>
                           <span>•</span>
-                          <span>Updated {formatDate(project.updatedAt)}</span>
+                          <span>
+                            {t("updated", {
+                              date: formatDate(project.updatedAt),
+                            })}
+                          </span>
                         </>
                       )}
                   </div>
@@ -301,23 +304,23 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Project</DialogTitle>
-            <DialogDescription>Update the project details.</DialogDescription>
+            <DialogTitle>{t("editTitle")}</DialogTitle>
+            <DialogDescription>{t("editDesc")}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-4">
               <FloatingLabelInput
                 id="edit-title"
-                label="Title"
-                placeholder="Project name"
+                label={t("placeholders.name")}
+                placeholder={t("placeholders.name")}
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
               />
               <FloatingLabelInput
                 id="edit-description"
-                label="Description"
-                placeholder="Optional description"
+                label={t("placeholders.desc")}
+                placeholder={t("placeholders.desc")}
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
                 className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
@@ -326,11 +329,11 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditingProject(null)}>
-              Cancel
+              {t("buttons.cancel")}
             </Button>
             <Button onClick={handleUpdate} disabled={updating}>
               {updating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Changes
+              {t("buttons.save")}
             </Button>
           </DialogFooter>
         </DialogContent>

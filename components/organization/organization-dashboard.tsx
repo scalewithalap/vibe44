@@ -27,6 +27,7 @@ import {
   createInvitation,
 } from "@/app/actions/organization";
 import { useRouter } from "next/navigation";
+import { useTranslations, useFormatter } from "next-intl";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -71,12 +72,15 @@ interface OrganizationDashboardProps {
  * - **Composition**: Composes `TeamMemberList` and `InviteMemberDialog`.
  * - **Props-based**: Receives data from parent page (server component).
  */
+
 export function OrganizationDashboard({
   orgId,
   currentUserId,
   members,
   invitations,
 }: OrganizationDashboardProps) {
+  const t = useTranslations("Organization.dashboard");
+  const format = useFormatter();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -93,7 +97,7 @@ export function OrganizationDashboard({
 
   const handleRoleChange = async (memberId: string, newRole: MemberRole) => {
     if (newRole === "owner") {
-      toast.error("Cannot assign owner role. Transfer ownership instead.");
+      toast.error(t("toasts.ownerRoleError"));
       return;
     }
     const result = await updateMemberRole(
@@ -102,30 +106,30 @@ export function OrganizationDashboard({
       newRole as "admin" | "member",
     );
     if (!result.success) {
-      toast.error(result.error || "Failed to update role");
+      toast.error(result.error || t("toasts.roleUpdateFailed"));
       return;
     }
-    toast.success("Role updated successfully");
+    toast.success(t("toasts.roleUpdated"));
     router.refresh();
   };
 
   const handleRemoveMember = async (memberId: string) => {
     const result = await removeMember(orgId, memberId);
     if (!result.success) {
-      toast.error(result.error || "Failed to remove member");
+      toast.error(result.error || t("toasts.removeFailed"));
       return;
     }
-    toast.success("Member removed");
+    toast.success(t("toasts.memberRemoved"));
     router.refresh();
   };
 
   const handleRevokeInvite = async (inviteId: string) => {
     const result = await revokeInvitation(orgId, inviteId);
     if (!result.success) {
-      toast.error(result.error || "Failed to revoke invitation");
+      toast.error(result.error || t("toasts.revokeFailed"));
       return;
     }
-    toast.success("Invitation revoked");
+    toast.success(t("toasts.revoked"));
     router.refresh();
   };
 
@@ -136,43 +140,31 @@ export function OrganizationDashboard({
       role as "admin" | "member",
     );
     if (!result.success) {
-      toast.error(result.error || "Failed to send invitation");
+      toast.error(result.error || t("toasts.inviteFailed"));
       throw new Error(result.error);
     }
-    toast.success(`Invitation sent to ${email}`);
+    toast.success(t("toasts.invited", { email }));
     setIsInviteOpen(false);
     router.refresh();
   };
 
-  const formatRelativeTime = (dateString: string): string => {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now.getTime() - date.getTime();
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffDays === 0) return "today";
-    if (diffDays === 1) return "yesterday";
-    if (diffDays < 7) return `${diffDays} days ago`;
-    return date.toLocaleDateString();
-  };
+  // formatRelativeTime removed in favor of useFormatter
 
   return (
     <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
       <div className="flex items-center justify-between mb-4">
         <div className="space-y-0.5">
           <h1 className="text-3xl font-bold tracking-tight font-heading">
-            Organization
+            {t("title")}
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your team members and permissions.
-          </p>
+          <p className="text-muted-foreground mt-1">{t("description")}</p>
         </div>
         <Button
           className="bg-primary hover:bg-primary/90"
           onClick={() => setIsInviteOpen(true)}
         >
           <Plus className="mr-2 h-4 w-4" />
-          Invite Member
+          {t("invite")}
         </Button>
       </div>
       <Separator className="my-6" />
@@ -184,19 +176,22 @@ export function OrganizationDashboard({
 
         <div className="relative z-10">
           <CardHeader>
-            <CardTitle className="font-heading text-xl">Team Members</CardTitle>
+            <CardTitle className="font-heading text-xl">
+              {t("membersTitle")}
+            </CardTitle>
             <CardDescription>
-              {members.length} {members.length === 1 ? "member" : "members"} in
-              your organization
+              {t("membersDescription", { count: members.length })}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {members.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
                 <Users className="h-10 w-10 text-muted-foreground/50 mb-3" />
-                <p className="text-sm text-muted-foreground">No members yet</p>
+                <p className="text-sm text-muted-foreground">
+                  {t("membersEmpty")}
+                </p>
                 <p className="text-xs text-muted-foreground/70">
-                  Invite team members to get started
+                  {t("membersEmptyDesc")}
                 </p>
               </div>
             ) : (
@@ -205,7 +200,7 @@ export function OrganizationDashboard({
                   <div className="relative flex-1">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder="Search members..."
+                      placeholder={t("searchPlaceholder")}
                       className="pl-9 bg-white/5 border-white/10 focus-visible:bg-white/10 transition-colors"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
@@ -234,11 +229,9 @@ export function OrganizationDashboard({
         <div className="relative z-10">
           <CardHeader>
             <CardTitle className="font-heading text-xl">
-              Pending Invites
+              {t("invitesTitle")}
             </CardTitle>
-            <CardDescription>
-              Invitations sent to users that haven&apos;t been accepted yet.
-            </CardDescription>
+            <CardDescription>{t("invitesDescription")}</CardDescription>
           </CardHeader>
           <CardContent>
             {invitations.length > 0 ? (
@@ -259,7 +252,11 @@ export function OrganizationDashboard({
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
                           <span>
-                            Invited {formatRelativeTime(invite.invitedAt)}
+                            {t("invitedTime", {
+                              time: format.relativeTime(
+                                new Date(invite.invitedAt),
+                              ),
+                            })}
                           </span>
                         </div>
                       </div>
@@ -274,7 +271,7 @@ export function OrganizationDashboard({
                         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => handleRevokeInvite(invite.id)}
                       >
-                        Revoke
+                        {t("revoke")}
                       </Button>
                     </div>
                   </div>
@@ -282,7 +279,7 @@ export function OrganizationDashboard({
               </div>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                No pending invitations.
+                {t("invitesEmpty")}
               </div>
             )}
           </CardContent>

@@ -14,6 +14,8 @@ import {
 import { MoreHorizontal, Shield, User, UserX, Crown } from "lucide-react";
 import { toast } from "sonner";
 
+import { useTranslations } from "next-intl";
+
 /**
  * Team Member Role
  */
@@ -31,22 +33,6 @@ export interface TeamMember {
   role: MemberRole;
   joinedAt: string;
 }
-
-/**
- * Role configuration for display
- */
-const ROLE_CONFIG: Record<
-  MemberRole,
-  {
-    label: string;
-    icon: typeof Crown;
-    variant: "default" | "secondary" | "outline";
-  }
-> = {
-  owner: { label: "Owner", icon: Crown, variant: "default" },
-  admin: { label: "Admin", icon: Shield, variant: "secondary" },
-  member: { label: "Member", icon: User, variant: "outline" },
-};
 
 interface TeamMemberListProps {
   members: TeamMember[];
@@ -76,7 +62,39 @@ export function TeamMemberList({
   onRoleChange,
   onRemoveMember,
 }: TeamMemberListProps) {
+  const t = useTranslations("Organization.members");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  /**
+   * Role configuration for display
+   * Wrapped in useMemo or defined inside component to use translations,
+   * but simpler to just use t() inside the render.
+   */
+  const getRoleLabel = (role: MemberRole) => {
+    switch (role) {
+      case "owner":
+        return t("roles.owner");
+      case "admin":
+        return t("roles.admin");
+      case "member":
+        return t("roles.member");
+      default:
+        return role;
+    }
+  };
+
+  const getRoleConfig = (role: MemberRole) => {
+    // Keep static config for icon/variant, but dynamic for label
+    const staticConfig = {
+      owner: { icon: Crown, variant: "default" as const },
+      admin: { icon: Shield, variant: "secondary" as const },
+      member: { icon: User, variant: "outline" as const },
+    };
+    return {
+      ...staticConfig[role],
+      label: getRoleLabel(role),
+    };
+  };
 
   const handleRoleChange = async (memberId: string, newRole: MemberRole) => {
     if (!onRoleChange) return;
@@ -84,9 +102,9 @@ export function TeamMemberList({
     setLoadingId(memberId);
     try {
       await onRoleChange(memberId, newRole);
-      toast.success(`Role updated to ${ROLE_CONFIG[newRole].label}`);
+      toast.success(t("toasts.roleUpdated", { role: getRoleLabel(newRole) }));
     } catch {
-      toast.error("Failed to update role");
+      toast.error(t("toasts.roleUpdateFailed"));
     } finally {
       setLoadingId(null);
     }
@@ -98,9 +116,9 @@ export function TeamMemberList({
     setLoadingId(memberId);
     try {
       await onRemoveMember(memberId);
-      toast.success(`${memberName} has been removed`);
+      toast.success(t("toasts.memberRemoved", { name: memberName }));
     } catch {
-      toast.error("Failed to remove member");
+      toast.error(t("toasts.removeFailed"));
     } finally {
       setLoadingId(null);
     }
@@ -121,7 +139,7 @@ export function TeamMemberList({
   return (
     <div className="space-y-3">
       {members.map((member) => {
-        const roleConfig = ROLE_CONFIG[member.role];
+        const roleConfig = getRoleConfig(member.role);
         const RoleIcon = roleConfig.icon;
         const isCurrentUser = member.userId === currentUserId;
         const isOwner = member.role === "owner";
@@ -145,7 +163,9 @@ export function TeamMemberList({
                     {member.name || member.email.split("@")[0]}
                   </p>
                   {isCurrentUser && (
-                    <span className="text-xs text-muted-foreground">(you)</span>
+                    <span className="text-xs text-muted-foreground">
+                      {t("you")}
+                    </span>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">{member.email}</p>
@@ -177,7 +197,7 @@ export function TeamMemberList({
                       disabled={loadingId === member.id}
                     >
                       <MoreHorizontal className="h-4 w-4" />
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("actions")}</span>
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
@@ -186,14 +206,14 @@ export function TeamMemberList({
                       disabled={member.role === "admin"}
                     >
                       <Shield className="mr-2 h-4 w-4" />
-                      Make Admin
+                      {t("makeAdmin")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => handleRoleChange(member.id, "member")}
                       disabled={member.role === "member"}
                     >
                       <User className="mr-2 h-4 w-4" />
-                      Make Member
+                      {t("makeMember")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
@@ -203,7 +223,7 @@ export function TeamMemberList({
                       className="text-destructive focus:text-destructive"
                     >
                       <UserX className="mr-2 h-4 w-4" />
-                      Remove from team
+                      {t("removeFromTeam")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -215,7 +235,7 @@ export function TeamMemberList({
 
       {members.length === 0 && (
         <div className="text-center py-8 text-muted-foreground">
-          No team members yet. Invite someone to get started.
+          {t("empty")}
         </div>
       )}
     </div>

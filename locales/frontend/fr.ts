@@ -136,6 +136,13 @@ const messages = {
     lastNameMax: "Le nom est trop long !",
     subjectMax: "Le sujet est trop long !",
     messageMax: "Le message est trop long !",
+
+    // Settings / Profile
+    usernameMin: "Username must be at least 2 characters",
+    usernameMax: "Username must not be longer than 30 characters",
+    bioMin: "Bio must be at least 4 characters",
+    bioMax: "Bio must not be longer than 160 characters",
+    urlInvalid: "Please enter a valid URL",
   },
   Error: {
     title: "Une erreur est survenue",
@@ -348,6 +355,8 @@ const messages = {
     cancel: "Annuler",
     errorSelf: "Vous ne pouvez pas vous imiter vous-même.",
     errorAdmin: "Vous ne pouvez pas imiter un autre super-administrateur.",
+    stopSuccess: "Usurpation arrêtée",
+    stopError: "Échec de l'arrêt de l'usurpation",
   },
   Features: {
     nextjs: "Next.js 16 + React 19",
@@ -789,14 +798,37 @@ const messages = {
   },
   Organization: {
     switcher: {
+      label: "Changer d'Organisation",
       placeholder: "Rechercher une équipe...",
-      empty: "Aucune équipe trouvée.",
+      empty: "Aucune organisation trouvée.",
       personal: "Compte Personnel",
       teams: "Équipes",
-      createTeam: "Créer une Équipe",
-      label: "Sélectionner une équipe",
       switched: "Organisation changée",
       switchedPersonal: "Passé au compte personnel",
+      switchFailed: "Échec du changement d'organisation",
+      create: "Créer une Organisation",
+    },
+    members: {
+      roles: {
+        owner: "Propriétaire",
+        admin: "Admin",
+        member: "Membre",
+      },
+      toasts: {
+        roleUpdated: "Rôle mis à jour à {role}",
+        roleUpdateFailed: "Échec de la mise à jour du rôle",
+        memberRemoved: "{name} a été supprimé",
+        removeFailed: "Échec de la suppression du membre",
+      },
+      you: "(vous)",
+      actions: "Actions",
+      makeAdmin: "Rendre Admin",
+      makeMember: "Rendre Membre",
+      removeFromTeam: "Retirer de l'équipe",
+      empty: "Aucun membre pour l'instant. Invitez quelqu'un pour commencer.",
+      title: "Membres de l'Équipe",
+      description: "Gérez les membres de votre équipe et leurs rôles.",
+      invite: "Inviter un Membre",
     },
     create: {
       title: "Créer une Organisation",
@@ -806,21 +838,140 @@ const messages = {
       namePlaceholder: "Acme Corp.",
       slugLabel: "Slug URL",
       slugPlaceholder: "acme-corp",
-      submit: "Créer l'Organisation",
+      uploadLogo: "Télécharger le Logo",
+      logoHelp: "Taille recommandée 256x256px.",
+      submit: "Créer une Organisation",
       submitting: "Création...",
+      created: "Organisation créée !",
+      createFailed: "Échec de la création de l'organisation",
+      genericError: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+      validation: {
+        nameMin:
+          "Le nom de l'organisation doit contenir au moins 2 caractères.",
+        slugMin: "Le slug doit contenir au moins 2 caractères.",
+        slugRegex:
+          "Le slug ne peut contenir que des lettres minuscules, des chiffres et des tirets.",
+      },
+    },
+    dashboard: {
+      title: "Organisation",
+      description: "Gérez les membres de votre équipe et les permissions.",
+      invite: "Inviter un Membre",
+      membersTitle: "Membres de l'Équipe",
+      membersDescription:
+        "{count, plural, =0 {Aucun membre} one {1 membre} other {# membres}} dans votre organisation",
+      membersEmpty: "Aucun membre pour le moment",
+      membersEmptyDesc: "Invitez des membres de l'équipe pour commencer",
+      searchPlaceholder: "Rechercher des membres...",
+      invitesTitle: "Invitations en Attente",
+      invitesDescription:
+        "Invitations envoyées aux utilisateurs qui n'ont pas encore accepté.",
+      revoke: "Révoquer",
+      invitesEmpty: "Aucune invitation en attente.",
+      invitedTime: "Invité {time}",
+      toasts: {
+        ownerRoleError:
+          "Impossible d'attribuer le rôle de propriétaire. Transférez la propriété à la place.",
+        roleUpdateFailed: "Échec de la mise à jour du rôle",
+        roleUpdated: "Rôle mis à jour avec succès",
+        removeFailed: "Échec de la suppression du membre",
+        memberRemoved: "Membre supprimé",
+        revokeFailed: "Échec de la révocation de l'invitation",
+        revoked: "Invitation révoquée",
+        inviteFailed: "Échec de l'envoi de l'invitation",
+        invited: "Invitation envoyée à {email}",
+      },
+      relativeTime: {
+        today: "aujourd'hui",
+        yesterday: "hier",
+        daysAgo: "il y a {days} jours",
+      },
+    },
+    settings: {
+      tabs: {
+        general: "Général",
+        members: "Membres",
+        billing: "Facturation",
+      },
+      general: {
+        identityTitle: "Identité de l'Organisation",
+        identityDescription: "Gérez le logo et le nom de votre organisation.",
+        nameLabel: "Nom de l'Organisation",
+        slugLabel: "Slug URL",
+        slugHelp: "Le slug ne peut pas être modifié après la création.",
+        save: "Enregistrer les Modifications",
+        saving: "Enregistrement...",
+        dangerZone: "Zone de Danger",
+        deleteWarning:
+          "La suppression de cette organisation est irréversible. Tous les projets et données seront perdus.",
+        delete: "Supprimer l'Organisation",
+        deleteConfirmTitle: 'Supprimer "{name}" ?',
+        deleteConfirmDescription:
+          "Cette action ne peut pas être annulée. Cela supprimera définitivement votre organisation, tous les membres perdront l'accès et toutes les données associées seront supprimées de nos serveurs.",
+        deleteConfirm: "Oui, supprimer l'organisation",
+        deleting: "Suppression...",
+        cancel: "Annuler",
+        toasts: {
+          updated: "Organisation mise à jour avec succès",
+          updateFailed: "Échec de la mise à jour de l'organisation",
+          deleted: "Organisation supprimée",
+          deleteFailed: "Échec de la suppression de l'organisation",
+        },
+      },
+      members: {
+        title: "Membres de l'Équipe",
+        description:
+          "Gérez qui a accès à cette organisation. ({count} membres)",
+        empty: "Aucun membre trouvé.",
+        makeAdmin: "Passer Admin",
+        makeMember: "Passer Membre",
+        remove: "Supprimer",
+        you: "Vous",
+        roles: {
+          owner: "Propriétaire",
+          admin: "Admin",
+          member: "Membre",
+        },
+        toasts: {
+          removed: "Membre supprimé",
+          removeFailed: "Échec de la suppression du membre",
+          roleUpdated: "Rôle mis à jour",
+          roleFailed: "Échec de la mise à jour du rôle",
+        },
+      },
+      billing: {
+        title: "Abonnement et Facturation",
+        description:
+          "Gérez votre forfait, vos méthodes de paiement et consultez vos factures.",
+        portalTitle: "Portail de Facturation",
+        portalDescription:
+          "Mettez à jour le mode de paiement, consultez les factures et gérez votre abonnement.",
+        openPortal: "Ouvrir le Portail de Facturation",
+        opening: "Ouverture...",
+        footer:
+          "Le portail de facturation est propulsé par Stripe. Vous pouvez mettre à jour votre mode de paiement en toute sécurité, télécharger les factures et annuler votre abonnement à tout moment.",
+        toasts: {
+          openFailed: "Échec de l'ouverture du portail de facturation",
+        },
+      },
     },
     invite: {
       title: "Inviter un Membre",
-      description:
-        "Envoyer un lien d'invitation à un nouveau membre de l'équipe.",
-      emailLabel: "Adresse e-mail",
-      emailPlaceholder: "colleague@example.com",
+      description: "Invitez un nouveau membre dans votre organisation.",
+      emailLabel: "Email",
+      emailPlaceholder: "collegue@exemple.com",
       roleLabel: "Rôle",
       rolePlaceholder: "Sélectionner un rôle",
       roleMember: "Membre",
-      roleAdmin: "Administrateur",
+      roleAdmin: "Admin",
+      adminDescription:
+        "Les administrateurs peuvent gérer la facturation et les membres.",
       cancel: "Annuler",
       submit: "Envoyer l'Invitation",
+      validEmail: "Veuillez entrer une adresse email valide",
+      configError: "Gestionnaire d'invitation non configuré",
+      inviteFailed: "Échec de l'envoi de l'invitation",
+      invited: "Invitation envoyée avec succès",
     },
     inviteSubject: "Vous êtes invité à rejoindre {orgName}",
     inviteTitle: "Vous avez été invité !",
@@ -845,6 +996,7 @@ const messages = {
     title: "Palette de commandes",
     description: "Rechercher une commande à exécuter...",
   },
+
   SuperAdmin: {
     dashboard: {
       title: "Tableau de Bord Admin",
@@ -929,6 +1081,11 @@ const messages = {
         unknownUser: "Utilisateur Inconnu",
         aiConversation: "Conversation IA",
         justNow: "À l'instant",
+        loadError: "Échec du chargement de la conversation",
+        sendError: "Échec de l'envoi du message",
+        inputPlaceholder: "Écrivez votre message...",
+        noSelection: "Sélectionnez une conversation pour voir",
+        online: "En ligne",
       },
     },
     knowledgeBase: {
@@ -937,6 +1094,36 @@ const messages = {
         "Gérez les connaissances de l'IA. Les documents téléchargés ici sont automatiquement intégrés et utilisés pour les réponses RAG.",
       metaTitle: "Base de Connaissances | Admin",
       metaDescription: "Gérer les documents RAG pour l'agent de support IA.",
+      searchPlaceholder: "Rechercher des documents...",
+      deleteSuccess: "Document supprimé",
+      deleteError: "Échec de la suppression du document",
+      statusSuccess: "Statut mis à jour",
+      statusError: "Échec de la mise à jour du statut",
+      editor: {
+        titleLabel: "Titre",
+        titlePlaceholder: "ex. Comment créer un compte",
+        contentLabel: "Contenu",
+        categoryLabel: "Catégorie",
+        activeLabel: "Actif",
+        createSuccess: "Document créé avec succès",
+        updateSuccess: "Document mis à jour avec succès",
+        saveError: "Échec de l'enregistrement du document",
+        cancel: "Annuler",
+        create: "Créer",
+        update: "Mettre à jour",
+        save: "Enregistrer",
+        createTitle: "Nouveau Document",
+        editTitle: "Modifier le Document",
+        createDescription:
+          "Créez une nouvelle entrée pour la base de connaissances.",
+        editDescription:
+          "Mettez à jour le contenu et les paramètres du document.",
+        write: "Écrire",
+        preview: "Aperçu",
+        noContent: "Aucun contenu à prévisualiser",
+        aiHint:
+          "L'IA utilisera ce contenu pour répondre aux questions des utilisateurs. Soyez détaillé et précis.",
+      },
     },
     contacts: {
       title: "Soumissions de Contact",
@@ -1149,6 +1336,12 @@ const messages = {
         empty:
           "Aucun document généré pour le moment. Cliquez sur le bouton générer pour en créer un avec l'IA.",
       },
+      empty: {
+        title: "Aucun document trouvé",
+        searchDescription: "Essayez d'ajuster vos termes de recherche",
+        createDescription: "Commencez par ajouter un nouveau document",
+        action: "Créez votre premier document",
+      },
     },
     analytics: {
       title: "Tableau de Bord Analytique",
@@ -1273,6 +1466,9 @@ const messages = {
         impersonateConfirmTitle: "Usurper l'Identité",
         impersonateConfirmDesc:
           "Vous êtes sur le point de vous connecter en tant que {email}. Continuer ?",
+        copyIdSuccess: "ID utilisateur copié dans le presse-papiers",
+        impersonateSuccess: "Usurpation commencée",
+        impersonateError: "Échec de l'usurpation de l'utilisateur",
         cancel: "Annuler",
         confirm: "Confirmer",
       },
@@ -1504,6 +1700,188 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Abonnement annulé avec succès",
+    },
+  },
+
+  Dashboard: {
+    Projects: {
+      title: "Projets",
+      description: "Gérez et organisez vos projets.",
+      newProject: "Nouveau Projet",
+      createTitle: "Créer un Projet",
+      createDesc: "Ajoutez un nouveau projet à votre espace de travail.",
+      editTitle: "Modifier le Projet",
+      editDesc: "Mettre à jour les détails du projet.",
+      placeholders: {
+        name: "Nom du Projet",
+        desc: "Description du Projet",
+        search: "Rechercher des projets...",
+      },
+      buttons: {
+        create: "Créer un Projet",
+        save: "Enregistrer",
+        edit: "Modifier",
+        delete: "Supprimer",
+        cancel: "Annuler",
+      },
+      toasts: {
+        created: "Projet créé avec succès",
+        deleted: "Projet supprimé",
+        updated: "Projet mis à jour",
+        titleRequired: "Le titre est requis",
+        createFailed: "Échec de la création du projet",
+        deleteFailed: "Échec de la suppression du projet",
+        updateFailed: "Échec de la mise à jour du projet",
+        genericError: "Une erreur est survenue",
+      },
+      empty: "Aucun projet trouvé",
+      emptySearch: "Aucun projet ne correspond à votre recherche",
+      openMenu: "Ouvrir le menu",
+      created: "Créé {date}",
+      updated: "Mis à jour {date}",
+      time: {
+        justNow: "À l'instant",
+        minutesAgo: "il y a {count}m",
+        hoursAgo: "il y a {count}h",
+        daysAgo: "il y a {count}j",
+        unknown: "Inconnu",
+      },
+    },
+    RecentSales: {
+      title: "Produits les Plus Vendus",
+      description: "Vous avez réalisé {count} ventes ce mois-ci.",
+      viewAll: "Voir Tout",
+      noSalesTitle: "Pas de ventes récentes",
+      noSalesDescription:
+        "Vous n'avez pas encore réalisé de ventes. Les transactions apparaîtront ici une fois qu'elles auront lieu.",
+      headers: {
+        product: "Produit",
+        category: "Catégorie",
+        stock: "Stock",
+        trend: "Tendance",
+        price: "Prix",
+        date: "Date",
+      },
+      stockStatus: {
+        inStock: "En Stock",
+        lowStock: "Stock Faible",
+        outOfStock: "Rupture de Stock",
+        unknown: "Inconnu",
+      },
+      categoryFallback: "Général",
+      altAvatar: "Avatar",
+    },
+    Settings: {
+      deleteAccount: {
+        title: "Supprimer le Compte",
+        description:
+          "Cette action est irréversible. Cela supprimera définitivement votre compte et effacera vos données de nos serveurs.",
+        button: "Supprimer le Compte",
+        confirmPlaceholder: 'Tapez "{email}" pour confirmer',
+        dangerZoneTitle: "Zone de Danger",
+        dangerZoneDesc: "Actions Permanentes",
+      },
+      profile: {
+        title: "Profil",
+        desc: "Informations Publiquement Disponibles",
+        fullName: "Nom Complet",
+        bio: "Bio",
+        bioDesc: "Parlez-nous un peu de vous.",
+        save: "Enregistrer",
+        saving: "Enregistrement...",
+        placeholders: {
+          username: "vibecoder",
+          bio: "Je code des trucs.",
+        },
+      },
+      otherInfo: {
+        title: "Autres Infos",
+        desc: "Informations Immuables",
+        email: "Email",
+        emailDesc: "L'email ne peut pas être modifié manuellement.",
+        signedInVia: "Connecté via",
+        preferences: "Vos Préférences",
+        experience: "Expérience",
+        usage: "Utilisation",
+        goals: "Objectifs",
+      },
+      toasts: {
+        profileUpdated: "Profil mis à jour avec succès",
+        updateFailed: "Échec de la mise à jour du profil",
+        genericError: "Une erreur est survenue",
+        emailMismatch: "La confirmation de l'email ne correspond pas",
+        accountDeleted: "Compte supprimé. Redirection...",
+        deleteFailed: "Échec de la suppression du compte",
+      },
+    },
+    ApiKeys: {
+      cardTitle: "Clés API",
+      cardDesc: "Accès Développeur",
+      title: "Clé API Créée",
+      yourKey: "Votre Clé API",
+      createTitle: "Créer une Clé API",
+      createDesc: "Donnez un nom descriptif à votre clé.",
+      placeholder: "ex. Backend Production",
+      copyKeyDesc: "Copiez votre clé maintenant. Vous ne la verrez plus !",
+      empty: {
+        title: "Pas encore de clés API",
+        desc: "Créez-en une pour commencer",
+      },
+      buttons: {
+        createNew: "Créer une Nouvelle Clé",
+        done: "Terminé",
+        cancel: "Annuler",
+        create: "Créer Clé",
+      },
+      toasts: {
+        copied: "Copié dans le presse-papiers",
+        revoked: "Clé API révoquée",
+        created: "Clé API créée !",
+      },
+    },
+
+    Affiliate: {
+      referralLink: "Votre Lien de Parrainage",
+      referralDesc: "Partagez ce lien pour gagner des commissions.",
+      copyToast: "Lien copié dans le presse-papiers !",
+      payoutHistory: "Historique des Paiements",
+      payoutDesc: "Historique de vos paiements de commission",
+      payoutEmpty:
+        "Pas encore de paiements. Commencez à parrainer pour gagner des commissions !",
+      table: {
+        date: "Date",
+        amount: "Montant",
+        status: "Statut",
+      },
+      application: {
+        underReview: "Candidature en Cours d'Examen",
+        programTitle: "Programme d'Affiliation",
+        reviewDesc:
+          "Nous examinons votre candidature. Nous reviendrons vers vous bientôt.",
+        rejectedDesc: "Votre candidature n'a pas été approuvée.",
+        programDesc:
+          "Les organisations sont meilleures entre amis. Parrainez et gagnez 20% de commission.",
+        benefits: {
+          commission: "20% Commission Récurrente",
+          payouts: "Paiements Mensuels Fiables",
+          analytics: "Analytique en Temps Réel",
+        },
+        buttons: {
+          reapply: "Ré-appliquer",
+          join: "Rejoindre le Programme",
+        },
+        toasts: {
+          submitted: "Candidature soumise avec succès !",
+        },
+      },
+    },
+    Components: {
+      datePicker: {
+        pickDate: "Choisir une date",
+      },
+      chart: {
+        loading: "Chargement du graphique...",
+      },
     },
   },
 } as const;

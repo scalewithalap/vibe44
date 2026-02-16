@@ -67,23 +67,24 @@ export function InviteMemberDialog({
 
   const handleSubmit = async () => {
     if (!email || !email.includes("@")) {
-      toast.error("Please enter a valid email address");
+      toast.error(t("validEmail"));
       return;
     }
 
     if (!onInvite) {
-      toast.error("Invite handler not configured");
+      toast.error(t("configError"));
       return;
     }
 
     setIsLoading(true);
     try {
       await onInvite(email, role);
+      toast.success(t("invited"));
       setEmail("");
       setRole("member");
       setIsOpen(false);
     } catch {
-      toast.error("Failed to send invitation");
+      toast.error(t("inviteFailed"));
     } finally {
       setIsLoading(false);
     }
@@ -120,7 +121,7 @@ export function InviteMemberDialog({
             </SelectContent>
           </Select>
           <p className="text-[0.8rem] text-muted-foreground">
-            Admins can manage billing and team members.
+            {t("adminDescription")}
           </p>
         </div>
       </div>

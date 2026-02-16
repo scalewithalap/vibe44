@@ -28,8 +28,8 @@ import { z } from "zod";
 const checkoutSchema = z.object({
   tierId: z.enum(["free", "starter", "pro"]),
   interval: z.enum(["month", "year", "one_time"]),
-  successUrl: z.string().url().optional(),
-  cancelUrl: z.string().url().optional(),
+  successUrl: z.url().optional(),
+  cancelUrl: z.url().optional(),
 });
 
 export async function POST(request: NextRequest) {
