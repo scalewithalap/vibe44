@@ -36,6 +36,14 @@ const messages = {
     or: "or",
     logoAlt: "AgentNative Logo",
   },
+  serverErrors: {
+    unauthorized: "Unauthorized",
+    forbidden: "Forbidden: Access denied",
+    invalidInput: "Invalid input",
+    notFound: "Not found",
+    generic: "An unexpected error occurred",
+    rateLimit: "Too many requests. Please try again later.",
+  },
 } as const;
 
 export default messages;

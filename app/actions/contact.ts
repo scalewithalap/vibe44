@@ -102,9 +102,10 @@ export async function submitContactForm(input: {
       const rateLimitResult = await rateLimit(`contact:${ip}`, "free");
 
       if (!rateLimitResult.success) {
+        const tCommon = await getTranslations("Common.serverErrors");
         return {
           success: false,
-          error: "Too many submissions. Please try again later.",
+          error: tCommon("rateLimit"),
         };
       }
     }
@@ -152,7 +153,8 @@ export async function submitContactForm(input: {
   } catch (error) {
     captureError(error, "submitContactForm");
     console.error("[submitContactForm] Error:", error);
-    return { success: false, error: "Failed to submit contact form" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -163,13 +165,14 @@ export async function submitContactForm(input: {
 async function requireAdmin(): Promise<
   { authorized: true; userId: string } | { authorized: false; error: string }
 > {
+  const t = await getTranslations("Common.serverErrors");
   const supabase = await createServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { authorized: false, error: "Unauthorized" };
+    return { authorized: false, error: t("unauthorized") };
   }
 
   // Check for super-admin role
@@ -180,7 +183,7 @@ async function requireAdmin(): Promise<
     .limit(1);
 
   if (profile[0]?.role !== "super-admin") {
-    return { authorized: false, error: "Forbidden: admin access required" };
+    return { authorized: false, error: t("forbidden") };
   }
 
   return { authorized: true, userId: user.id };
@@ -221,7 +224,8 @@ export async function getContactSubmissions(): Promise<
   } catch (error) {
     captureError(error, "getContactSubmissions");
     console.error("[getContactSubmissions] Error:", error);
-    return { success: false, error: "Failed to fetch contact submissions" };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -249,7 +253,8 @@ export async function getContactSubmissionById(
       .limit(1);
 
     if (!submission) {
-      return { success: false, error: "Submission not found" };
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("notFound") };
     }
 
     // Auto-mark as read
@@ -266,7 +271,8 @@ export async function getContactSubmissionById(
   } catch (error) {
     captureError(error, "getContactSubmissionById");
     console.error("[getContactSubmissionById] Error:", error);
-    return { success: false, error: "Failed to fetch submission" };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -317,7 +323,8 @@ export async function updateContactSubmission(input: {
   } catch (error) {
     captureError(error, "updateContactSubmission");
     console.error("[updateContactSubmission] Error:", error);
-    return { success: false, error: "Failed to update submission" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -345,7 +352,8 @@ export async function deleteContactSubmission(
   } catch (error) {
     captureError(error, "deleteContactSubmission");
     console.error("[deleteContactSubmission] Error:", error);
-    return { success: false, error: "Failed to delete submission" };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -372,6 +380,7 @@ export async function getNewContactCount(): Promise<ActionResult<number>> {
   } catch (error) {
     captureError(error, "getNewContactCount");
     console.error("[getNewContactCount] Error:", error);
-    return { success: false, error: "Failed to count new submissions" };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }

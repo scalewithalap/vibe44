@@ -222,6 +222,30 @@ const messages = {
     inviteExpiry: "This invitation expires in 7 days.",
     createAccountHint:
       "If you don't have an account, you'll be able to create one.",
+    errors: {
+      disabled: "Organizations are disabled",
+      upgradeRequired:
+        "Upgrade to Pro plan to create organizations with team members",
+      adminRequired: "Admin access required",
+      ownerOnly: "Only the owner can delete this organization",
+      notMember: "Not a member of this organization",
+      memberNotFound: "Member not found",
+      cannotChangeOwner: "Cannot change owner's role",
+      cannotRemoveOwner: "Cannot remove organization owner",
+      ownerCannotLeave:
+        "Owner cannot leave. Transfer ownership or delete the organization.",
+      memberLimitReached:
+        "Member limit reached ({limit}). Upgrade to add more.",
+      alreadyMember: "User is already a member",
+      invitePending: "Invitation already pending for this email",
+      inviteNotFound: "Invitation not found",
+      inviteStatus: "Invitation has been {status}",
+      inviteExpired: "Invitation has expired",
+      inviteEmailMismatch:
+        "This invitation was sent to {email}. Please sign in with that email.",
+      memberCapacityReached: "Organization is at member capacity",
+      signInRequired: "Please sign in or create an account first",
+    },
   },
   Dashboard: {
     Overview: {
@@ -244,6 +268,15 @@ const messages = {
           processing: "Processing",
           failed: "Failed",
         },
+      },
+      days: {
+        sun: "Sun",
+        mon: "Mon",
+        tue: "Tue",
+        wed: "Wed",
+        thu: "Thu",
+        fri: "Fri",
+        sat: "Sat",
       },
     },
     Projects: {
@@ -458,6 +491,12 @@ const messages = {
         toasts: {
           submitted: "Application submitted successfully!",
         },
+      },
+      errors: {
+        pending: "Application already pending",
+        alreadyApproved: "Already an approved affiliate",
+        notApproved: "Not an approved affiliate",
+        minPayout: "Minimum payout is $50",
       },
     },
     Components: {

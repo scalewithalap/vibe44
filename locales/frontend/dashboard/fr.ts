@@ -226,6 +226,31 @@ const messages = {
     inviteExpiry: "Cette invitation expire dans 7 jours.",
     createAccountHint:
       "Si vous n'avez pas de compte, vous pourrez en créer un.",
+    errors: {
+      disabled: "Les organisations sont désactivées",
+      upgradeRequired:
+        "Passez au plan Pro pour créer des organisations avec des membres d'équipe",
+      adminRequired: "Accès administrateur requis",
+      ownerOnly: "Seul le propriétaire peut supprimer cette organisation",
+      notMember: "Pas membre de cette organisation",
+      memberNotFound: "Membre non trouvé",
+      cannotChangeOwner: "Impossible de modifier le rôle du propriétaire",
+      cannotRemoveOwner:
+        "Impossible de supprimer le propriétaire de l'organisation",
+      ownerCannotLeave:
+        "Le propriétaire ne peut pas partir. Transférez la propriété ou supprimez l'organisation.",
+      memberLimitReached:
+        "Limite de membres atteinte ({limit}). Mettez à niveau pour en ajouter plus.",
+      alreadyMember: "L'utilisateur est déjà membre",
+      invitePending: "Invitation déjà en attente pour cet email",
+      inviteNotFound: "Invitation non trouvée",
+      inviteStatus: "L'invitation a été {status}",
+      inviteExpired: "L'invitation a expiré",
+      inviteEmailMismatch:
+        "Cette invitation a été envoyée à {email}. Veuillez vous connecter avec cet email.",
+      memberCapacityReached: "L'organisation a atteint sa capacité de membres",
+      signInRequired: "Veuillez vous connecter ou créer un compte d'abord",
+    },
   },
   Dashboard: {
     Overview: {
@@ -248,6 +273,15 @@ const messages = {
           processing: "Traitement",
           failed: "Échec",
         },
+      },
+      days: {
+        sun: "Dim",
+        mon: "Lun",
+        tue: "Mar",
+        wed: "Mer",
+        thu: "Jeu",
+        fri: "Ven",
+        sat: "Sam",
       },
     },
     Projects: {
@@ -465,6 +499,12 @@ const messages = {
         toasts: {
           submitted: "Candidature soumise avec succès !",
         },
+      },
+      errors: {
+        pending: "Candidature déjà en attente",
+        alreadyApproved: "Déjà un affilié approuvé",
+        notApproved: "Pas un affilié approuvé",
+        minPayout: "Le paiement minimum est de 50 $",
       },
     },
     Components: {

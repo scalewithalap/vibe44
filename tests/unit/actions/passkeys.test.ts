@@ -34,8 +34,8 @@ vi.mock("next/navigation", () => ({
 }));
 
 // Mock Supabase client
-vi.mock("@/lib/supabase/server", () => ({
-  createServerClient: vi.fn().mockResolvedValue({
+vi.mock("@/lib/auth/server", () => ({
+  createClient: vi.fn().mockResolvedValue({
     auth: {
       getUser: vi.fn().mockResolvedValue({
         data: { user: { id: "user_123", email: "test@example.com" } },
@@ -56,6 +56,16 @@ vi.mock("@/lib/db/drizzle", () => ({
     update: () => mockUpdate(),
     delete: () => mockDelete(),
   },
+}));
+
+// Mock next-intl
+vi.mock("next-intl/server", () => ({
+  getTranslations: vi.fn().mockResolvedValue((key: string) => key),
+}));
+
+// Mock Sentry
+vi.mock("@/lib/system/sentry", () => ({
+  captureError: vi.fn(),
 }));
 
 // =============================================================================

@@ -41,6 +41,14 @@ const messages = {
     or: "ou",
     logoAlt: "Logo AgentNative",
   },
+  serverErrors: {
+    unauthorized: "Non autorisé",
+    forbidden: "Interdit : Accès refusé",
+    invalidInput: "Entrée invalide",
+    notFound: "Non trouvé",
+    generic: "Une erreur inattendue s'est produite",
+    rateLimit: "Trop de requêtes. Veuillez réessayer plus tard.",
+  },
   Sidebar: {
     backToDashboard: "Retour au Tableau de bord",
     adminPanel: "Panneau d'Administration",

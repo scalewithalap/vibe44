@@ -184,8 +184,11 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
       {
         title: t("avgOrder"),
         value: `$${inv > 0 ? (rev / inv).toFixed(0) : "0"}`,
-        change: "+0%",
-        trend: "up",
+        change: `${calcTrend(inv > 0 ? rev / inv : 0, prevInv > 0 ? prevRev / prevInv : 0).toFixed(1)}%`,
+        trend:
+          (inv > 0 ? rev / inv : 0) >= (prevInv > 0 ? prevRev / prevInv : 0)
+            ? "up"
+            : "down",
         icon: "ShoppingBag",
         chartColor: "#F59E0B",
       },
@@ -304,7 +307,16 @@ export async function getActivityData(): Promise<ChartDataPoint[]> {
       )
       .groupBy(sql`EXTRACT(DOW FROM ${activityLogs.createdAt})`);
 
-    const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const tDays = await getTranslations("Dashboard.serverActions.days");
+    const dayNames = [
+      tDays("sun"),
+      tDays("mon"),
+      tDays("tue"),
+      tDays("wed"),
+      tDays("thu"),
+      tDays("fri"),
+      tDays("sat"),
+    ];
     const activityMap = new Map<number, number>();
     dailyActivity.forEach((d) => activityMap.set(d.dayOfWeek, d.count));
 

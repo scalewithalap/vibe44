@@ -26,7 +26,7 @@ import { db } from "@/lib/db";
 import { profiles, activityLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import {
-  onboardingSchemas,
+  getOnboardingSchemas,
   type CompleteStepInput,
   type OnboardingPreferencesInput,
 } from "@/lib/validations";
@@ -42,7 +42,7 @@ import { getTranslations } from "next-intl/server";
 export async function completeOnboardingStep(input: CompleteStepInput) {
   const t = await getTranslations("Auth.serverActions");
   // Validate input
-  const parsed = onboardingSchemas.completeStep.safeParse(input);
+  const parsed = getOnboardingSchemas().completeStep.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: t("invalidInput") };
   }
@@ -183,7 +183,8 @@ export async function saveOnboardingPreferences(
 ) {
   const t = await getTranslations("Auth.serverActions");
   // Validate input
-  const parsed = onboardingSchemas.preferences.safeParse(input);
+  const parsed =
+    getOnboardingSchemas().preferences.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: t("invalidInput") };
   }

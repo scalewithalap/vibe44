@@ -190,43 +190,50 @@ export type UpdateSeatsInput = z.infer<typeof billingSchemas.updateSeats>;
 /**
  * Onboarding flow schemas.
  */
-export const onboardingSchemas = {
-  /**
-   * Complete onboarding step
-   */
-  completeStep: z.object({
-    step: z.number().min(0).max(10),
-    data: z.record(z.string(), z.unknown()).optional(),
-  }),
+export function getOnboardingSchemas() {
+  return {
+    /**
+     * Complete onboarding step
+     */
+    completeStep: z.object({
+      step: z.number().min(0).max(10),
+      data: z.record(z.string(), z.unknown()).optional(),
+    }),
 
-  /**
-   * User preferences during onboarding
-   */
-  preferences: z.object({
-    useCase: z.enum(["saas", "agency", "personal", "enterprise"]).optional(),
-    teamSize: z.enum(["solo", "small", "medium", "large"]).optional(),
-    primaryGoal: z
-      .enum(["launch_fast", "learn", "prototype", "production"])
-      .optional(),
-  }),
+    /**
+     * User preferences during onboarding
+     */
+    preferences: z.object({
+      useCase: z.enum(["saas", "agency", "personal", "enterprise"]).optional(),
+      teamSize: z.enum(["solo", "small", "medium", "large"]).optional(),
+      primaryGoal: z
+        .enum(["launch_fast", "learn", "prototype", "production"])
+        .optional(),
+    }),
 
-  /**
-   * Skip onboarding
-   */
-  skip: z.object({
-    reason: z.string().max(500).optional(),
-  }),
-};
+    /**
+     * Skip onboarding
+     */
+    skip: z.object({
+      reason: z.string().max(500).optional(),
+    }),
+  };
+}
+
+/** Type inference via ReturnType (no runtime instantiation) */
+type OnboardingSchemasReturn = ReturnType<typeof getOnboardingSchemas>;
 
 /**
  * Complete Step Input type definition.
  */
-export type CompleteStepInput = z.infer<typeof onboardingSchemas.completeStep>;
+export type CompleteStepInput = z.infer<
+  OnboardingSchemasReturn["completeStep"]
+>;
 /**
  * Onboarding Preferences Input type definition.
  */
 export type OnboardingPreferencesInput = z.infer<
-  typeof onboardingSchemas.preferences
+  OnboardingSchemasReturn["preferences"]
 >;
 
 // =============================================================================
@@ -344,62 +351,67 @@ export type UpdateApiKeyInput = z.infer<ApiKeySchemasReturn["update"]>;
 /**
  * Support chat and ticket schemas.
  */
-export const supportSchemas = {
-  /**
-   * Chat message
-   */
-  chatMessage: z.object({
-    message: z.string().min(1).max(5000),
-    conversationId: z.uuid().optional(),
-    history: z
-      .array(
-        z.object({
-          role: z.enum(["user", "assistant", "system"]),
-          content: z.string(),
-        }),
-      )
-      .optional()
-      .default([]),
-    stream: z.boolean().optional().default(false),
-  }),
+export function getSupportSchemas() {
+  return {
+    /**
+     * Chat message
+     */
+    chatMessage: z.object({
+      message: z.string().min(1).max(5000),
+      conversationId: z.uuid().optional(),
+      history: z
+        .array(
+          z.object({
+            role: z.enum(["user", "assistant", "system"]),
+            content: z.string(),
+          }),
+        )
+        .optional()
+        .default([]),
+      stream: z.boolean().optional().default(false),
+    }),
 
-  /**
-   * Voice generation
-   */
-  voice: z.object({
-    text: z.string().min(1).max(5000),
-    voiceId: z.string().optional(),
-    format: z.enum(["mp3", "wav", "ogg"]).optional().default("mp3"),
-    stream: z.boolean().optional().default(false),
-    base64: z.boolean().optional().default(false),
-  }),
+    /**
+     * Voice generation
+     */
+    voice: z.object({
+      text: z.string().min(1).max(5000),
+      voiceId: z.string().optional(),
+      format: z.enum(["mp3", "wav", "ogg"]).optional().default("mp3"),
+      stream: z.boolean().optional().default(false),
+      base64: z.boolean().optional().default(false),
+    }),
 
-  /**
-   * Contact form
-   */
-  contact: z.object({
-    name: z.string().min(1).max(100),
-    email: z.email(),
-    subject: z.string().min(1).max(200),
-    message: z.string().min(10).max(5000),
-    type: z
-      .enum(["general", "sales", "support", "partnership"])
-      .default("general"),
-  }),
-};
+    /**
+     * Contact form
+     */
+    contact: z.object({
+      name: z.string().min(1).max(100),
+      email: z.email(),
+      subject: z.string().min(1).max(200),
+      message: z.string().min(10).max(5000),
+      type: z
+        .enum(["general", "sales", "support", "partnership"])
+        .default("general"),
+    }),
+  };
+}
+
+/** Type inference via ReturnType (no runtime instantiation) */
+type SupportSchemasReturn = ReturnType<typeof getSupportSchemas>;
 
 /**
  * Chat Message Input type definition.
  */
-export type ChatMessageInput = z.infer<typeof supportSchemas.chatMessage>;
+export type ChatMessageInput = z.infer<SupportSchemasReturn["chatMessage"]>;
 /**
  * Voice Input type definition.
  */
-export type VoiceInput = z.infer<typeof supportSchemas.voice>;
+export type VoiceInput = z.infer<SupportSchemasReturn["voice"]>;
 /**
  * Contact Input type definition.
  */
-export type ContactInput = z.infer<typeof supportSchemas.contact>;
+export type ContactInput = z.infer<SupportSchemasReturn["contact"]>;
 
 // =============================================================================
 // WAITLIST SCHEMAS
@@ -511,49 +523,56 @@ export type EscalateTicketInput = z.infer<TicketSchemasReturn["escalate"]>;
 /**
  * Admin operation schemas.
  */
-export const adminSchemas = {
-  /**
-   * Update user role
-   */
-  updateUserRole: z.object({
-    userId: z.uuid(),
-    role: z.enum(["user", "admin"]),
-  }),
+export function getAdminSchemas() {
+  return {
+    /**
+     * Update user role
+     */
+    updateUserRole: z.object({
+      userId: z.uuid(),
+      role: z.enum(["user", "admin"]),
+    }),
 
-  /**
-   * Legal document generation
-   */
-  generateLegalDoc: z.object({
-    type: z.enum([
-      "privacy_policy",
-      "terms_of_service",
-      "cookie_policy",
-      "refund_policy",
-    ]),
-  }),
+    /**
+     * Legal document generation
+     */
+    generateLegalDoc: z.object({
+      type: z.enum([
+        "privacy_policy",
+        "terms_of_service",
+        "cookie_policy",
+        "refund_policy",
+      ]),
+    }),
 
-  /**
-   * Publish legal document
-   */
-  publishLegalDoc: z.object({
-    id: z.uuid(),
-  }),
-};
+    /**
+     * Publish legal document
+     */
+    publishLegalDoc: z.object({
+      id: z.uuid(),
+    }),
+  };
+}
+
+/** Type inference via ReturnType (no runtime instantiation) */
+type AdminSchemasReturn = ReturnType<typeof getAdminSchemas>;
 
 /**
  * Update User Role Input type definition.
  */
-export type UpdateUserRoleInput = z.infer<typeof adminSchemas.updateUserRole>;
+export type UpdateUserRoleInput = z.infer<AdminSchemasReturn["updateUserRole"]>;
 /**
  * Generate Legal Doc Input type definition.
  */
 export type GenerateLegalDocInput = z.infer<
-  typeof adminSchemas.generateLegalDoc
+  AdminSchemasReturn["generateLegalDoc"]
 >;
 /**
  * Publish Legal Doc Input type definition.
  */
-export type PublishLegalDocInput = z.infer<typeof adminSchemas.publishLegalDoc>;
+export type PublishLegalDocInput = z.infer<
+  AdminSchemasReturn["publishLegalDoc"]
+>;
 
 // =============================================================================
 // CONTACT FORM SCHEMAS

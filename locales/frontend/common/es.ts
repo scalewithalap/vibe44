@@ -65,6 +65,15 @@ const messages = {
     warning: "Advertencia",
     info: "Información",
   },
+  serverErrors: {
+    unauthorized: "No autorizado",
+    forbidden: "Prohibido: Acceso denegado",
+    invalidInput: "Entrada inválida",
+    notFound: "No encontrado",
+    generic: "Ocurrió un error inesperado",
+    rateLimit:
+      "Demasiadas solicitudes. Por favor inténtelo de nuevo más tarde.",
+  },
 } as const;
 
 export default messages;

@@ -127,6 +127,15 @@ const messages = {
       "Obtenez un accès à vie au modèle configuré et commencez à construire aujourd'hui.",
     ctaCta: "Commencer maintenant",
   },
+  Waitlist: {
+    success: "Vous avez été ajouté à la liste d'attente !",
+    alreadyJoined: "Vous êtes déjà sur la liste d'attente.",
+    error: "Échec de l'inscription à la liste d'attente. Veuillez réessayer.",
+    invalidEmail: "Adresse email invalide",
+    emailPlaceholder: "Entrez votre adresse email",
+    join: "Rejoindre la liste d'attente",
+    subscribers: "{count} personnes en attente",
+  },
   Features: {
     nextjs: "Next.js 16 + React 19",
     auth: "Authentification préconfigurée",

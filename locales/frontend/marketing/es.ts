@@ -128,6 +128,16 @@ const messages = {
       "Obtén acceso de por vida a la plantilla configurada y empieza a construir hoy.",
     ctaCta: "Comenzar ahora",
   },
+  Waitlist: {
+    success: "¡Has sido añadido a la lista de espera!",
+    alreadyJoined: "Ya estás en la lista de espera.",
+    error:
+      "Error al unirse a la lista de espera. Por favor, inténtalo de nuevo.",
+    invalidEmail: "Dirección de correo electrónico inválida",
+    emailPlaceholder: "Ingresa tu dirección de correo electrónico",
+    join: "Unirse a la lista de espera",
+    subscribers: "{count} personas esperando",
+  },
   Features: {
     nextjs: "Next.js 16 + React 19",
     auth: "Autenticación preconfigurada",

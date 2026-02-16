@@ -224,6 +224,32 @@ const messages = {
     acceptInvite: "Aceptar invitación",
     inviteExpiry: "Esta invitación caduca en 7 días.",
     createAccountHint: "Si no tienes una cuenta, podrás crear una.",
+    errors: {
+      disabled: "Las organizaciones están deshabilitadas",
+      upgradeRequired:
+        "Actualiza al plan Pro para crear organizaciones con miembros del equipo",
+      adminRequired: "Acceso de administrador requerido",
+      ownerOnly: "Solo el propietario puede eliminar esta organización",
+      notMember: "No eres miembro de esta organización",
+      memberNotFound: "Miembro no encontrado",
+      cannotChangeOwner: "No se puede cambiar el rol del propietario",
+      cannotRemoveOwner:
+        "No se puede eliminar al propietario de la organización",
+      ownerCannotLeave:
+        "El propietario no puede salir. Transfiere la propiedad o elimina la organización.",
+      memberLimitReached:
+        "Límite de miembros alcanzado ({limit}). Actualiza para añadir más.",
+      alreadyMember: "El usuario ya es miembro",
+      invitePending: "Invitación ya pendiente para este correo",
+      inviteNotFound: "Invitación no encontrada",
+      inviteStatus: "La invitación ha sido {status}",
+      inviteExpired: "La invitación ha caducado",
+      inviteEmailMismatch:
+        "Esta invitación fue enviada a {email}. Por favor inicia sesión con ese correo.",
+      memberCapacityReached:
+        "La organización ha alcanzado su capacidad de miembros",
+      signInRequired: "Por favor inicia sesión o crea una cuenta primero",
+    },
   },
   Dashboard: {
     Overview: {
@@ -246,6 +272,15 @@ const messages = {
           processing: "Procesando",
           failed: "Fallido",
         },
+      },
+      days: {
+        sun: "Dom",
+        mon: "Lun",
+        tue: "Mar",
+        wed: "Mié",
+        thu: "Jue",
+        fri: "Vie",
+        sat: "Sáb",
       },
     },
     Projects: {
@@ -459,6 +494,12 @@ const messages = {
         toasts: {
           submitted: "¡Solicitud enviada con éxito!",
         },
+      },
+      errors: {
+        pending: "Solicitud ya pendiente",
+        alreadyApproved: "Ya es un afiliado aprobado",
+        notApproved: "No es un afiliado aprobado",
+        minPayout: "El pago mínimo es de $50",
       },
     },
     Components: {

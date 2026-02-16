@@ -70,7 +70,7 @@ export async function createApiKey(input: CreateApiKeyInput) {
   if (!parsed.success) {
     return {
       success: false,
-      error: "Invalid input",
+      error: t("invalidInput"),
       details: parsed.error.flatten(),
     };
   }
@@ -84,7 +84,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized") };
   }
 
   try {
@@ -137,7 +138,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
   } catch (error) {
     captureError(error, "createApiKey");
     console.error("[createApiKey] Error:", error);
-    return { success: false, error: "Failed to create API key" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -154,7 +156,7 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
   const apiKeySchemas = getApiKeySchemas(t);
   const parsed = apiKeySchemas.revoke.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { id } = parsed.data;
@@ -166,7 +168,8 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized") };
   }
 
   try {
@@ -177,7 +180,8 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
       .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)));
 
     if (!existing) {
-      return { success: false, error: "API key not found" };
+      const tCommon = await getTranslations("Common.serverErrors");
+      return { success: false, error: tCommon("notFound") };
     }
 
     // Delete the key
@@ -197,7 +201,8 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
   } catch (error) {
     captureError(error, "revokeApiKey");
     console.error("[revokeApiKey] Error:", error);
-    return { success: false, error: "Failed to revoke API key" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -216,7 +221,7 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
   if (!parsed.success) {
     return {
       success: false,
-      error: "Invalid input",
+      error: t("invalidInput"),
       details: parsed.error.flatten(),
     };
   }
@@ -230,7 +235,8 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized") };
   }
 
   try {
@@ -241,7 +247,8 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
       .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)));
 
     if (!existing) {
-      return { success: false, error: "API key not found" };
+      const tCommon = await getTranslations("Common.serverErrors");
+      return { success: false, error: tCommon("notFound") };
     }
 
     // Update the key
@@ -261,7 +268,8 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
   } catch (error) {
     captureError(error, "updateApiKey");
     console.error("[updateApiKey] Error:", error);
-    return { success: false, error: "Failed to update API key" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -281,7 +289,8 @@ export async function getApiKeys() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized", apiKeys: [] };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized"), apiKeys: [] };
   }
 
   try {
@@ -304,7 +313,8 @@ export async function getApiKeys() {
   } catch (error) {
     captureError(error, "getApiKeys");
     console.error("[getApiKeys] Error:", error);
-    return { success: false, error: "Failed to fetch API keys", apiKeys: [] };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic"), apiKeys: [] };
   }
 }
 

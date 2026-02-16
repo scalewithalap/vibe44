@@ -32,6 +32,7 @@ import {
   type AffiliateStatus,
 } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -69,11 +70,12 @@ export interface ActionResult<T = void> {
 export async function applyForAffiliate(
   applicationNote?: string,
 ): Promise<ActionResult<{ affiliateId: string }>> {
+  const t = await getTranslations("Common.serverErrors");
   const parsed = applyForAffiliateSchema.safeParse({ applicationNote });
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
     };
   }
 
@@ -83,7 +85,7 @@ export async function applyForAffiliate(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -95,10 +97,12 @@ export async function applyForAffiliate(
 
     if (existing) {
       if (existing.status === "pending") {
-        return { success: false, error: "Application already pending" };
+        const tDash = await getTranslations("Dashboard.Affiliate.errors");
+        return { success: false, error: tDash("pending") };
       }
       if (existing.status === "approved") {
-        return { success: false, error: "Already an approved affiliate" };
+        const tDash = await getTranslations("Dashboard.Affiliate.errors");
+        return { success: false, error: tDash("alreadyApproved") };
       }
       if (existing.status === "rejected") {
         // Allow re-application
@@ -145,7 +149,7 @@ export async function applyForAffiliate(
     return { success: true, data: { affiliateId: affiliate.id } };
   } catch (error) {
     console.error("[applyForAffiliate] Error:", error);
-    return { success: false, error: "Failed to submit application" };
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -168,8 +172,10 @@ export async function getAffiliateStatus(): Promise<
     data: { user },
   } = await supabase.auth.getUser();
 
+  const t = await getTranslations("Common.serverErrors");
+
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -188,7 +194,7 @@ export async function getAffiliateStatus(): Promise<
     };
   } catch (error) {
     console.error("[getAffiliateStatus] Error:", error);
-    return { success: false, error: "Failed to fetch affiliate status" };
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -214,8 +220,10 @@ export async function getAffiliateStats(): Promise<
     data: { user },
   } = await supabase.auth.getUser();
 
+  const t = await getTranslations("Common.serverErrors");
+
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -225,7 +233,8 @@ export async function getAffiliateStats(): Promise<
       .where(eq(affiliates.userId, user.id));
 
     if (!affiliate || affiliate.status !== "approved") {
-      return { success: false, error: "Not an approved affiliate" };
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("notApproved") };
     }
 
     // Get recent referrals
@@ -254,7 +263,7 @@ export async function getAffiliateStats(): Promise<
     };
   } catch (error) {
     console.error("[getAffiliateStats] Error:", error);
-    return { success: false, error: "Failed to fetch affiliate stats" };
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -273,8 +282,10 @@ export async function getAffiliatePayouts(): Promise<
     data: { user },
   } = await supabase.auth.getUser();
 
+  const t = await getTranslations("Common.serverErrors");
+
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -296,7 +307,7 @@ export async function getAffiliatePayouts(): Promise<
     return { success: true, data: payouts };
   } catch (error) {
     console.error("[getAffiliatePayouts] Error:", error);
-    return { success: false, error: "Failed to fetch payouts" };
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -311,6 +322,7 @@ export async function requestPayout(
   paymentMethod: string,
   paymentDetails: string,
 ): Promise<ActionResult<{ payoutId: string }>> {
+  const t = await getTranslations("Common.serverErrors");
   const parsed = requestPayoutSchema.safeParse({
     paymentMethod,
     paymentDetails,
@@ -318,7 +330,7 @@ export async function requestPayout(
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: parsed.error.issues[0]?.message ?? t("invalidInput"),
     };
   }
 
@@ -328,7 +340,7 @@ export async function requestPayout(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -338,13 +350,15 @@ export async function requestPayout(
       .where(eq(affiliates.userId, user.id));
 
     if (!affiliate || affiliate.status !== "approved") {
-      return { success: false, error: "Not an approved affiliate" };
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("notApproved") };
     }
 
     const pendingAmount = affiliate.pendingEarnings ?? 0;
     if (pendingAmount < 5000) {
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
       // Minimum $50 payout
-      return { success: false, error: "Minimum payout is $50" };
+      return { success: false, error: tDash("minPayout") };
     }
 
     // Create payout request
@@ -379,7 +393,7 @@ export async function requestPayout(
     return { success: true, data: { payoutId: payout.id } };
   } catch (error) {
     console.error("[requestPayout] Error:", error);
-    return { success: false, error: "Failed to request payout" };
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -396,8 +410,10 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const t = await getTranslations("Common.serverErrors");
+
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -407,7 +423,8 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
       .where(eq(affiliates.userId, user.id));
 
     if (!affiliate || affiliate.status !== "approved") {
-      return { success: false, error: "Not an approved affiliate" };
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("notApproved") };
     }
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
@@ -416,6 +433,6 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
     return { success: true, data: link };
   } catch (error) {
     console.error("[getAffiliateLink] Error:", error);
-    return { success: false, error: "Failed to generate link" };
+    return { success: false, error: t("generic") };
   }
 }

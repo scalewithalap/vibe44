@@ -25,6 +25,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { waitlistSubscribers, profiles } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -50,7 +51,8 @@ async function requireAdmin() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    throw new Error("Unauthorized");
+    const t = await getTranslations("Common.serverErrors");
+    throw new Error(t("unauthorized"));
   }
 
   const [profile] = await db
@@ -59,7 +61,8 @@ async function requireAdmin() {
     .where(eq(profiles.id, user.id));
 
   if (!profile || profile.role !== "super-admin") {
-    throw new Error("Forbidden: admin access required");
+    const t = await getTranslations("Common.serverErrors");
+    throw new Error(t("forbidden"));
   }
 
   return user;
@@ -103,9 +106,10 @@ export async function addToWaitlist(
   try {
     const parsed = addToWaitlistSchema.safeParse({ email, source });
     if (!parsed.success) {
+      const tCommon = await getTranslations("Common.serverErrors");
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? "Invalid input",
+        error: tCommon("invalidInput"),
       };
     }
 
@@ -133,7 +137,8 @@ export async function addToWaitlist(
     return { success: true };
   } catch (error) {
     console.error("[addToWaitlist] Error:", error);
-    return { success: false, error: "Failed to join waitlist" };
+    const tWaitlist = await getTranslations("Marketing.Waitlist");
+    return { success: false, error: tWaitlist("error") };
   }
 }
 
@@ -157,9 +162,8 @@ export async function getWaitlist(): Promise<ActionResult<WaitlistEntry[]>> {
     return { success: true, data: entries };
   } catch (error) {
     console.error("[getWaitlist] Error:", error);
-    const msg =
-      error instanceof Error ? error.message : "Failed to fetch waitlist";
-    return { success: false, error: msg };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -181,9 +185,8 @@ export async function getWaitlistCount(): Promise<ActionResult<number>> {
     return { success: true, data: result[0]?.count || 0 };
   } catch (error) {
     console.error("[getWaitlistCount] Error:", error);
-    const msg =
-      error instanceof Error ? error.message : "Failed to count waitlist";
-    return { success: false, error: msg };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }
 
@@ -200,9 +203,10 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
 
     const parsed = removeFromWaitlistSchema.safeParse({ id });
     if (!parsed.success) {
+      const tCommon = await getTranslations("Common.serverErrors");
       return {
         success: false,
-        error: parsed.error.issues[0]?.message ?? "Invalid ID",
+        error: tCommon("invalidInput"),
       };
     }
 
@@ -210,8 +214,7 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
     return { success: true };
   } catch (error) {
     console.error("[removeFromWaitlist] Error:", error);
-    const msg =
-      error instanceof Error ? error.message : "Failed to remove from waitlist";
-    return { success: false, error: msg };
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
   }
 }

@@ -79,7 +79,7 @@ export async function createTicket(
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t_support("invalidInput"),
       };
     }
 
@@ -91,7 +91,7 @@ export async function createTicket(
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     const { subject, description, priority, category, aiConversationId } =

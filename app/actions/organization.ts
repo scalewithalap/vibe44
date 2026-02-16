@@ -165,16 +165,18 @@ async function isOrgMember(orgId: string, userId: string): Promise<boolean> {
 export async function createOrganization(
   name: string,
 ): Promise<ActionResult<{ orgId: string; slug: string }>> {
-  // Feature flag guard
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
   if (!config.features.organizations) {
-    return { success: false, error: "Organizations are disabled" };
+    return { success: false, error: tOrg("disabled") };
   }
 
   const parsed = createOrgSchema.safeParse({ name });
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: tCommon("invalidInput"),
     };
   }
 
@@ -201,7 +203,7 @@ export async function createOrganization(
     if (maxMembers <= 1 && tier !== "pro") {
       return {
         success: false,
-        error: "Upgrade to Pro plan to create organizations with team members",
+        error: tOrg("upgradeRequired"),
       };
     }
 
@@ -235,7 +237,7 @@ export async function createOrganization(
     // Log activity
     await logActivity({
       userId: user.id,
-      action: "signup",
+      action: "organization_created",
       description: `Created organization: ${name}`,
       metadata: { orgId: org.id },
     });
@@ -245,7 +247,7 @@ export async function createOrganization(
   } catch (error) {
     captureError(error, "createOrganization");
     console.error("[createOrganization] Error:", error);
-    return { success: false, error: "Failed to create organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -260,11 +262,13 @@ export async function updateOrganization(
   orgId: string,
   data: { name?: string; logoUrl?: string; settings?: Record<string, unknown> },
 ): Promise<ActionResult> {
+  const tCommon = await getTranslations("Common.serverErrors");
+
   const parsed = updateOrgSchema.safeParse({ orgId, data });
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: tCommon("invalidInput"),
     };
   }
 
@@ -297,7 +301,7 @@ export async function updateOrganization(
   } catch (error) {
     captureError(error, "updateOrganization");
     console.error("[updateOrganization] Error:", error);
-    return { success: false, error: "Failed to update organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -318,9 +322,12 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
     return { success: false, error: "Unauthorized" };
   }
 
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
   try {
     const [org] = await db
-      .select({ ownerId: organizations.ownerId })
+      .select({ ownerId: organizations.ownerId, name: organizations.name })
       .from(organizations)
       .where(eq(organizations.id, orgId));
 
@@ -331,7 +338,7 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
     if (org.ownerId !== user.id) {
       return {
         success: false,
-        error: "Only the owner can delete this organization",
+        error: tOrg("ownerOnly"),
       };
     }
 
@@ -347,8 +354,8 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
     // Log activity
     await logActivity({
       userId: user.id,
-      action: "account_deleted",
-      description: `Deleted organization: ${organizations.name}`,
+      action: "organization_deleted",
+      description: `Deleted organization: ${org.name}`,
     });
 
     revalidatePath("/dashboard");
@@ -356,7 +363,7 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
   } catch (error) {
     captureError(error, "deleteOrganization");
     console.error("[deleteOrganization] Error:", error);
-    return { success: false, error: "Failed to delete organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -379,6 +386,8 @@ export async function getOrganization(
     return { success: false, error: "Unauthorized" };
   }
 
+  const tCommon = await getTranslations("Common.serverErrors");
+
   try {
     if (!(await isOrgMember(orgId, user.id))) {
       return { success: false, error: "Not a member of this organization" };
@@ -397,7 +406,7 @@ export async function getOrganization(
   } catch (error) {
     captureError(error, "getOrganization");
     console.error("[getOrganization] Error:", error);
-    return { success: false, error: "Failed to fetch organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -472,7 +481,8 @@ export async function getUserOrganizations(): Promise<
   } catch (error) {
     captureError(error, "getUserOrganizations");
     console.error("[getUserOrganizations] Error:", error);
-    return { success: false, error: "Failed to fetch organizations" };
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -495,9 +505,12 @@ export async function switchActiveOrganization(
     return { success: false, error: "Unauthorized" };
   }
 
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
   try {
     if (orgId && !(await isOrgMember(orgId, user.id))) {
-      return { success: false, error: "Not a member of this organization" };
+      return { success: false, error: tOrg("notMember") };
     }
 
     await db
@@ -510,7 +523,7 @@ export async function switchActiveOrganization(
   } catch (error) {
     captureError(error, "switchActiveOrganization");
     console.error("[switchActiveOrganization] Error:", error);
-    return { success: false, error: "Failed to switch organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -543,6 +556,8 @@ export async function getOrgMembers(orgId: string): Promise<
   if (!user) {
     return { success: false, error: "Unauthorized" };
   }
+
+  const tCommon = await getTranslations("Common.serverErrors");
 
   try {
     if (!(await isOrgMember(orgId, user.id))) {
@@ -579,7 +594,7 @@ export async function getOrgMembers(orgId: string): Promise<
   } catch (error) {
     captureError(error, "getOrgMembers");
     console.error("[getOrgMembers] Error:", error);
-    return { success: false, error: "Failed to fetch members" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -595,11 +610,14 @@ export async function updateMemberRole(
   memberId: string,
   newRole: OrgRole,
 ): Promise<ActionResult> {
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
   const parsed = updateMemberRoleSchema.safeParse({ orgId, memberId, newRole });
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: tCommon("invalidInput"),
     };
   }
 
@@ -633,7 +651,7 @@ export async function updateMemberRole(
       .where(eq(organizations.id, orgId));
 
     if (org?.ownerId === member.userId && newRole !== "admin") {
-      return { success: false, error: "Cannot change owner's role" };
+      return { success: false, error: tOrg("cannotChangeOwner") };
     }
 
     await db
@@ -646,7 +664,7 @@ export async function updateMemberRole(
   } catch (error) {
     captureError(error, "updateMemberRole");
     console.error("[updateMemberRole] Error:", error);
-    return { success: false, error: "Failed to update member role" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -665,6 +683,9 @@ export async function removeMember(
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
 
   if (!user) {
     return { success: false, error: "Unauthorized" };
@@ -691,7 +712,7 @@ export async function removeMember(
       .where(eq(organizations.id, orgId));
 
     if (org?.ownerId === member.userId) {
-      return { success: false, error: "Cannot remove organization owner" };
+      return { success: false, error: tOrg("cannotRemoveOwner") };
     }
 
     // Clear active org if this was their active org
@@ -709,7 +730,7 @@ export async function removeMember(
   } catch (error) {
     captureError(error, "removeMember");
     console.error("[removeMember] Error:", error);
-    return { success: false, error: "Failed to remove member" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -725,6 +746,9 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
 
   if (!user) {
     return { success: false, error: "Unauthorized" };
@@ -743,8 +767,7 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
     if (org.ownerId === user.id) {
       return {
         success: false,
-        error:
-          "Owner cannot leave. Transfer ownership or delete the organization.",
+        error: tOrg("ownerCannotLeave"),
       };
     }
 
@@ -763,7 +786,7 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
   } catch (error) {
     captureError(error, "leaveOrganization");
     console.error("[leaveOrganization] Error:", error);
-    return { success: false, error: "Failed to leave organization" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -779,11 +802,15 @@ export async function createInvitation(
   email: string,
   role: OrgRole = "member",
 ): Promise<ActionResult<{ invitationId: string }>> {
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+  const tInvite = await getTranslations("Organization"); // Keep for invite emails
+
   const parsed = createInvitationSchema.safeParse({ orgId, email, role });
   if (!parsed.success) {
     return {
       success: false,
-      error: parsed.error.issues[0]?.message ?? "Invalid input",
+      error: tCommon("invalidInput"),
     };
   }
 
@@ -829,7 +856,7 @@ export async function createInvitation(
     if ((memberCount?.count ?? 0) >= effectiveLimit) {
       return {
         success: false,
-        error: `Member limit reached (${effectiveLimit}). Upgrade to add more.`,
+        error: tOrg("memberLimitReached", { limit: effectiveLimit }),
       };
     }
 
@@ -846,7 +873,7 @@ export async function createInvitation(
       );
 
     if (existingMember) {
-      return { success: false, error: "User is already a member" };
+      return { success: false, error: tOrg("alreadyMember") };
     }
 
     // Check for pending invitation (select only needed fields)
@@ -864,7 +891,7 @@ export async function createInvitation(
     if (existingInvite) {
       return {
         success: false,
-        error: "Invitation already pending for this email",
+        error: tOrg("invitePending"),
       };
     }
 
@@ -891,36 +918,35 @@ export async function createInvitation(
       .from(profiles)
       .where(eq(profiles.id, user.id));
 
-    // Get translations for emails
-    const t = await getTranslations("Organization");
+    // Get translations for emails (already fetched as tInvite)
 
     // Send invitation email
     const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}`;
 
     await sendEmail({
       to: email,
-      subject: t("inviteSubject", { orgName: org.name }),
+      subject: tInvite("inviteSubject", { orgName: org.name }),
       html: `
-        <h2>${t("inviteTitle")}</h2>
-        <p>${t.markup("inviteBody", {
+        <h2>${tInvite("inviteTitle")}</h2>
+        <p>${tInvite.markup("inviteBody", {
           inviterName:
-            inviter?.fullName || inviter?.email || t("defaultInviter"),
+            inviter?.fullName || inviter?.email || tInvite("defaultInviter"),
           orgName: org.name,
           strong: (chunks: string) => `<strong>${chunks}</strong>`,
         })}</p>
-        <p>${t("inviteClick")}</p>
-        <p><a href="${inviteUrl}" style="display:inline-block;padding:12px 24px;background:#2563eb;color:white;text-decoration:none;border-radius:6px;">${t(
+        <p>${tInvite("inviteClick")}</p>
+        <p><a href="${inviteUrl}" style="display:inline-block;padding:12px 24px;background:#2563eb;color:white;text-decoration:none;border-radius:6px;">${tInvite(
           "acceptInvite",
         )}</a></p>
-        <p>${t("inviteExpiry")}</p>
-        <p>${t("createAccountHint")}</p>
+        <p>${tInvite("inviteExpiry")}</p>
+        <p>${tInvite("createAccountHint")}</p>
       `,
     });
 
     // Log activity
     await logActivity({
       userId: user.id,
-      action: "profile_update",
+      action: "invitation_sent",
       description: `Invited ${email} to ${org.name}`,
       metadata: { orgId, email, role },
     });
@@ -930,7 +956,7 @@ export async function createInvitation(
   } catch (error) {
     captureError(error, "createInvitation");
     console.error("[createInvitation] Error:", error);
-    return { success: false, error: "Failed to send invitation" };
+    return { success: false, error: tInvite("invite.inviteFailed") };
   }
 }
 
@@ -963,6 +989,8 @@ export async function getOrgInvitations(orgId: string): Promise<
     return { success: false, error: "Unauthorized" };
   }
 
+  const tCommon = await getTranslations("Common.serverErrors");
+
   try {
     if (!(await isOrgAdmin(orgId, user.id))) {
       return { success: false, error: "Admin access required" };
@@ -994,7 +1022,7 @@ export async function getOrgInvitations(orgId: string): Promise<
   } catch (error) {
     captureError(error, "getOrgInvitations");
     console.error("[getOrgInvitations] Error:", error);
-    return { success: false, error: "Failed to fetch invitations" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -1018,6 +1046,8 @@ export async function revokeInvitation(
     return { success: false, error: "Unauthorized" };
   }
 
+  const tCommon = await getTranslations("Common.serverErrors");
+
   try {
     if (!(await isOrgAdmin(orgId, user.id))) {
       return { success: false, error: "Admin access required" };
@@ -1038,7 +1068,7 @@ export async function revokeInvitation(
   } catch (error) {
     captureError(error, "revokeInvitation");
     console.error("[revokeInvitation] Error:", error);
-    return { success: false, error: "Failed to revoke invitation" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -1062,6 +1092,8 @@ export async function getInvitationByToken(token: string): Promise<
     inviterName: string | null;
   }>
 > {
+  const tCommon = await getTranslations("Common.serverErrors");
+
   try {
     const [invitation] = await db
       .select({
@@ -1104,7 +1136,7 @@ export async function getInvitationByToken(token: string): Promise<
   } catch (error) {
     captureError(error, "getInvitationByToken");
     console.error("[getInvitationByToken] Error:", error);
-    return { success: false, error: "Failed to fetch invitation" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -1121,12 +1153,16 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const tOrg = await getTranslations("Organization.errors");
+
   if (!user) {
     return {
       success: false,
-      error: "Please sign in or create an account first",
+      error: tOrg("signInRequired"),
     };
   }
+
+  const tCommon = await getTranslations("Common.serverErrors");
 
   try {
     const [invitation] = await db
@@ -1150,12 +1186,11 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     }
 
     if (new Date() > invitation.invitation.expiresAt) {
-      // Mark as expired
       await db
         .update(orgInvitations)
         .set({ status: "expired" })
         .where(eq(orgInvitations.id, invitation.invitation.id));
-      return { success: false, error: "Invitation has expired" };
+      return { success: false, error: tOrg("inviteExpired") };
     }
 
     // Check if user email matches invitation
@@ -1164,7 +1199,9 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     ) {
       return {
         success: false,
-        error: `This invitation was sent to ${invitation.invitation.email}. Please sign in with that email.`,
+        error: tOrg("inviteEmailMismatch", {
+          email: invitation.invitation.email,
+        }),
       };
     }
 
@@ -1181,7 +1218,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
         : (invitation.org.maxMembers ?? 1);
 
     if ((memberCount?.count ?? 0) >= effectiveLimit) {
-      return { success: false, error: "Organization is at member capacity" };
+      return { success: false, error: tOrg("memberCapacityReached") };
     }
 
     // Check if already a member (select only id for existence check)
@@ -1196,14 +1233,15 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
       );
 
     if (existingMember) {
-      // Mark invitation as accepted anyway
+      // Mark as accepted if they are already a member (idempotency)
       await db
         .update(orgInvitations)
         .set({ status: "accepted", acceptedAt: new Date() })
         .where(eq(orgInvitations.id, invitation.invitation.id));
+
       return {
         success: false,
-        error: "You are already a member of this organization",
+        error: tOrg("alreadyMember"),
       };
     }
 
@@ -1240,7 +1278,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
   } catch (error) {
     captureError(error, "acceptInvitation");
     console.error("[acceptInvitation] Error:", error);
-    return { success: false, error: "Failed to accept invitation" };
+    return { success: false, error: tCommon("generic") };
   }
 }
 
@@ -1266,6 +1304,8 @@ export async function getActiveOrgContext(): Promise<
   if (!user) {
     return { success: false, error: "Unauthorized" };
   }
+
+  const tCommon = await getTranslations("Common.serverErrors");
 
   try {
     const [profile] = await db
@@ -1317,6 +1357,6 @@ export async function getActiveOrgContext(): Promise<
   } catch (error) {
     captureError(error, "getActiveOrgContext");
     console.error("[getActiveOrgContext] Error:", error);
-    return { success: false, error: "Failed to fetch org context" };
+    return { success: false, error: tCommon("generic") };
   }
 }

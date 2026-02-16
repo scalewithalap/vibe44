@@ -26,6 +26,9 @@ export type ActivityAction =
   | "api_key_created"
   | "api_key_deleted"
   | "account_deleted"
+  | "organization_created"
+  | "organization_deleted"
+  | "invitation_sent"
   | "onboarding_completed"
   | "guest_checkout_initiated";
 

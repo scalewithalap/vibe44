@@ -66,17 +66,18 @@ export async function updateProfile(values: UserProfileValues) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const tAuth = await getTranslations("Auth.serverActions");
+
   if (!user) {
-    throw new Error("Unauthorized");
+    return { success: false, error: tAuth("unauthorized") };
   }
 
   const t = await getTranslations("Validations");
-  const tAuth = await getTranslations("Auth.serverActions");
   const userProfileSchema = getUserProfileSchema(t);
   const validatedFields = userProfileSchema.safeParse(values);
 
   if (!validatedFields.success) {
-    throw new Error(tAuth("invalidFields"));
+    return { success: false, error: tAuth("invalidFields") };
   }
 
   const { fullName } = validatedFields.data;

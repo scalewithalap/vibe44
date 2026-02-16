@@ -27,7 +27,6 @@
  */
 
 import { createClient } from "@/lib/auth/server";
-import { createServiceRoleClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles, activityLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -40,6 +39,7 @@ import {
   type ImpersonationContext,
 } from "@/lib/admin/impersonation";
 import { getTranslations } from "next-intl/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 
 // =============================================================================
 // TYPES

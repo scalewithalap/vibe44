@@ -29,7 +29,7 @@ import { captureError } from "@/lib/system/sentry";
  * =============================================================================
  */
 
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getTranslations } from "next-intl/server";
 
 // =============================================================================
@@ -85,7 +85,7 @@ export async function enrollMfa(
 ): Promise<MfaEnrollResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const {
       data: { user },
@@ -134,7 +134,7 @@ export async function verifyMfaEnrollment(
 ): Promise<MfaVerifyResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const {
       data: { user },
@@ -186,7 +186,7 @@ export async function challengeAndVerifyMfa(
 ): Promise<MfaVerifyResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const { error } = await supabase.auth.mfa.challengeAndVerify({
       factorId,
@@ -220,7 +220,7 @@ export async function challengeAndVerifyMfa(
  */
 export async function getMfaStatus(): Promise<MfaStatusResult | null> {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const {
       data: { user },
@@ -270,7 +270,7 @@ export async function getMfaStatus(): Promise<MfaStatusResult | null> {
  */
 export async function listMfaFactors(): Promise<MfaFactor[]> {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const {
       data: { user },
@@ -286,14 +286,23 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
       return [];
     }
 
-    return (data.totp ?? []).map((f) => ({
-      id: f.id,
-      friendlyName: f.friendly_name ?? null,
-      factorType: f.factor_type,
-      status: f.status,
-      createdAt: f.created_at,
-      updatedAt: f.updated_at,
-    }));
+    return (data.totp ?? []).map(
+      (f: {
+        id: string;
+        friendly_name?: string;
+        factor_type: string;
+        status: string;
+        created_at: string;
+        updated_at: string;
+      }) => ({
+        id: f.id,
+        friendlyName: f.friendly_name ?? null,
+        factorType: f.factor_type,
+        status: f.status,
+        createdAt: f.created_at,
+        updatedAt: f.updated_at,
+      }),
+    );
   } catch (error) {
     captureError(error, "mfaList");
     console.error("MFA list error:", error);
@@ -313,7 +322,7 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
 export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
 
     const {
       data: { user },

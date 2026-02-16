@@ -139,6 +139,15 @@ const messages = {
       "Get lifetime access to the configured template and start building today.",
     ctaCta: "Get Started Now",
   },
+  Waitlist: {
+    success: "You have been added to the waitlist!",
+    alreadyJoined: "You are already on the waitlist.",
+    error: "Failed to join waitlist. Please try again.",
+    invalidEmail: "Invalid email address",
+    emailPlaceholder: "Enter your email address",
+    join: "Join Waitlist",
+    subscribers: "{count} people waiting",
+  },
   Features: {
     nextjs: "Next.js 16 + React 19",
     auth: "Pre-built Authentication",
