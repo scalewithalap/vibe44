@@ -3,83 +3,122 @@
  * BILLING ACTIONS UNIT TESTS
  * =============================================================================
  *
- * Tests for billing server actions.
+ * Tests for app/actions/billing.ts server actions.
+ * Mocks Supabase, DB, payment provider, and config.
  *
  * =============================================================================
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { redirect } from "next/navigation";
 
 // =============================================================================
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("PAYMENT_PROVIDER", "stripe");
-vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_key");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test.supabase.co");
+vi.stubEnv("SUPABASE_SECRET_KEY", "test_secret_key");
+vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+vi.stubEnv(
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test",
+);
 
 // Mock cookies
 vi.mock("next/headers", () => ({
-  cookies: vi.fn().mockReturnValue({
-    get: vi.fn().mockReturnValue({ value: "session_token" }),
+  cookies: vi.fn().mockResolvedValue({
+    get: vi.fn().mockReturnValue(undefined),
+    getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
-    delete: vi.fn(),
   }),
 }));
 
-// Mock Supabase client
-const mockSupabaseUser = {
-  id: "user_123",
-  email: "test@example.com",
-};
+// Mock redirect — do NOT throw (billing.ts try-catch would catch it)
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+}));
 
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn().mockReturnValue({
+// Mock next-intl
+vi.mock("next-intl/server", () => ({
+  getTranslations: vi.fn().mockResolvedValue((key: string) => key),
+}));
+
+// Mock Sentry
+vi.mock("@/lib/system/sentry", () => ({
+  captureError: vi.fn(),
+}));
+
+// Mock Supabase
+const mockGetUser = vi.fn();
+vi.mock("@/lib/auth/server", () => ({
+  createClient: vi.fn().mockResolvedValue({
     auth: {
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: mockSupabaseUser },
-        error: null,
-      }),
+      getUser: (...args: unknown[]) => mockGetUser(...args),
     },
   }),
 }));
 
-// Mock database
+// Mock DB
+const mockDbSelect = vi.fn();
+const mockDbUpdate = vi.fn();
 vi.mock("@/lib/db", () => ({
   db: {
-    select: vi.fn().mockReturnValue({
-      from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([
-          {
-            id: "user_123",
-            email: "test@example.com",
-            customerId: "cus_123",
-            subscriptionId: "sub_123",
-            subscriptionStatus: "active",
-            subscriptionTier: "pro",
-          },
-        ]),
-      }),
-    }),
+    select: (...args: unknown[]) => mockDbSelect(...args),
+    update: (...args: unknown[]) => mockDbUpdate(...args),
   },
 }));
 
+// Mock schema
+vi.mock("@/lib/db/schema", () => ({
+  profiles: {
+    id: "id",
+    email: "email",
+    customerId: "customerId",
+    subscriptionTier: "subscriptionTier",
+  },
+  subscriptions: {},
+  organizations: {},
+}));
+
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn(),
+}));
+
 // Mock payment provider
+const mockCreateCheckoutSession = vi.fn();
+const mockCancelSubscription = vi.fn();
+const mockCreateBillingPortalSession = vi.fn();
 vi.mock("@/lib/payments", () => ({
   getPaymentProvider: vi.fn().mockResolvedValue({
-    createCheckoutSession: vi.fn().mockResolvedValue({
-      url: "https://checkout.stripe.com/session_123",
-    }),
-    createBillingPortalSession: vi.fn().mockResolvedValue({
-      url: "https://billing.stripe.com/portal_123",
-    }),
-    cancelSubscription: vi.fn().mockResolvedValue({ success: true }),
-    getSubscription: vi.fn().mockResolvedValue({
-      id: "sub_123",
-      status: "active",
-      currentPeriodEnd: new Date(),
-    }),
+    createCheckoutSession: (...args: unknown[]) =>
+      mockCreateCheckoutSession(...args),
+    cancelSubscription: (...args: unknown[]) => mockCancelSubscription(...args),
+    createBillingPortalSession: (...args: unknown[]) =>
+      mockCreateBillingPortalSession(...args),
   }),
+  getPaymentProviderType: vi.fn().mockReturnValue("stripe"),
+}));
+
+// Mock config
+vi.mock("@/lib/config", () => ({
+  getPriceId: vi.fn().mockReturnValue("price_test_123"),
+  getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
+  PRICING_TIERS: {},
+}));
+
+// Mock validations
+vi.mock("@/lib/validations", () => ({
+  billingSchemas: {
+    checkout: {
+      safeParse: (input: unknown) => ({ success: true, data: input }),
+    },
+    cancelSubscription: {
+      safeParse: (input: unknown) => ({ success: true, data: input || {} }),
+    },
+    portalSession: {
+      safeParse: (input: unknown) => ({ success: true, data: input || {} }),
+    },
+  },
 }));
 
 // =============================================================================
@@ -89,88 +128,180 @@ vi.mock("@/lib/payments", () => ({
 describe("Billing Actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
+
+    // Default: authenticated user
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: "user_123", email: "test@example.com" } },
+      error: null,
+    });
+
+    // Default: profile exists
+    mockDbSelect.mockReturnValue({
+      from: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([
+          {
+            email: "test@example.com",
+            customerId: "cus_123",
+            subscriptionId: "sub_123",
+          },
+        ]),
+      }),
+    });
+
+    // Default: DB update chain
+    mockDbUpdate.mockReturnValue({
+      set: vi.fn().mockReturnValue({
+        where: vi.fn().mockResolvedValue([]),
+      }),
+    });
   });
 
-  describe("Subscription Status", () => {
-    it("should return subscription details for authenticated user", async () => {
-      const subscription = {
-        id: "sub_123",
-        status: "active",
+  // ---------------------------------------------------------------------------
+  // createCheckout
+  // ---------------------------------------------------------------------------
+
+  describe("createCheckout", () => {
+    it("should reject unauthenticated users", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      const { createCheckout } = await import("@/app/actions/billing");
+      const result = await createCheckout({
+        tierId: "pro",
+        interval: "month",
+      });
+
+      expect(result).toEqual({ success: false, error: "unauthorized" });
+    });
+
+    it("should reject free tier checkout", async () => {
+      const { createCheckout } = await import("@/app/actions/billing");
+      const result = await createCheckout({
+        tierId: "free",
+        interval: "month",
+      });
+
+      expect(result).toEqual({
+        success: false,
+        error: "freeTierCheckoutError",
+      });
+    });
+
+    it("should redirect to checkout URL on success", async () => {
+      mockCreateCheckoutSession.mockResolvedValue({
+        success: true,
+        checkoutUrl: "https://checkout.stripe.com/session_123",
+      });
+
+      const { createCheckout } = await import("@/app/actions/billing");
+
+      await createCheckout({ tierId: "pro", interval: "month" });
+
+      // Verify redirect was called with the checkout URL
+      expect(redirect).toHaveBeenCalledWith(
+        "https://checkout.stripe.com/session_123",
+      );
+
+      expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          priceId: "price_test_123",
+          userId: "user_123",
+          mode: "subscription",
+        }),
+      );
+    });
+
+    it("should use payment mode for one_time interval", async () => {
+      mockCreateCheckoutSession.mockResolvedValue({
+        success: true,
+        checkoutUrl: "https://checkout.stripe.com/session_456",
+      });
+
+      const { createCheckout } = await import("@/app/actions/billing");
+
+      await createCheckout({ tierId: "pro", interval: "one_time" });
+
+      expect(redirect).toHaveBeenCalled();
+
+      expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+        expect.objectContaining({
+          mode: "payment",
+        }),
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // getSubscriptionStatus
+  // ---------------------------------------------------------------------------
+
+  describe("getSubscriptionStatus", () => {
+    it("should return null when unauthenticated", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      const { getSubscriptionStatus } = await import("@/app/actions/billing");
+      const result = await getSubscriptionStatus();
+
+      expect(result).toBeNull();
+    });
+
+    it("should return profile subscription data", async () => {
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([
+            {
+              tier: "pro",
+              status: "active",
+              subscriptionId: "sub_123",
+              customerId: "cus_123",
+            },
+          ]),
+        }),
+      });
+
+      const { getSubscriptionStatus } = await import("@/app/actions/billing");
+      const result = await getSubscriptionStatus();
+
+      expect(result).toEqual({
         tier: "pro",
-        currentPeriodEnd: new Date(),
-      };
-
-      expect(subscription.status).toBe("active");
-      expect(subscription.tier).toBe("pro");
-    });
-
-    it("should return null for user without subscription", async () => {
-      const subscription = null;
-      expect(subscription).toBeNull();
+        status: "active",
+        subscriptionId: "sub_123",
+        customerId: "cus_123",
+      });
     });
   });
 
-  describe("Checkout Session Creation", () => {
-    it("should create checkout URL for valid plan", async () => {
-      const checkoutUrl = "https://checkout.stripe.com/session_123";
+  // ---------------------------------------------------------------------------
+  // cancelSubscription
+  // ---------------------------------------------------------------------------
 
-      expect(checkoutUrl).toContain("checkout.stripe.com");
+  describe("cancelSubscription", () => {
+    it("should reject unauthenticated users", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      const { cancelSubscription } = await import("@/app/actions/billing");
+      const result = await cancelSubscription();
+
+      expect(result).toEqual({ success: false, error: "unauthorized" });
     });
 
-    it("should include success and cancel URLs", async () => {
-      const params = {
-        priceId: "price_123",
-        successUrl: "https://test.com/success",
-        cancelUrl: "https://test.com/cancel",
-      };
+    it("should cancel subscription via payment provider", async () => {
+      mockCancelSubscription.mockResolvedValue(undefined);
 
-      expect(params.successUrl).toContain("/success");
-      expect(params.cancelUrl).toContain("/cancel");
-    });
-  });
+      const { cancelSubscription } = await import("@/app/actions/billing");
+      const result = await cancelSubscription({ immediate: false });
 
-  describe("Portal Session Creation", () => {
-    it("should create billing portal URL", async () => {
-      const portalUrl = "https://billing.stripe.com/portal_123";
-
-      expect(portalUrl).toContain("billing.stripe.com");
-    });
-  });
-
-  describe("Subscription Cancellation", () => {
-    it("should cancel subscription at period end", async () => {
-      const result = { success: true, cancelAtPeriodEnd: true };
-
-      expect(result.success).toBe(true);
-      expect(result.cancelAtPeriodEnd).toBe(true);
-    });
-  });
-});
-
-describe("Plan Validation", () => {
-  it("should validate plan tiers", () => {
-    const validTiers = ["free", "starter", "pro", "enterprise"];
-    const invalidTiers = ["invalid", "premium", ""];
-
-    validTiers.forEach((tier) => {
-      expect(["free", "starter", "pro", "enterprise"]).toContain(tier);
-    });
-
-    invalidTiers.forEach((tier) => {
-      expect(["free", "starter", "pro", "enterprise"]).not.toContain(tier);
-    });
-  });
-
-  it("should validate billing intervals", () => {
-    const validIntervals = ["monthly", "yearly", "lifetime"];
-    const invalidIntervals = ["weekly", "daily", ""];
-
-    validIntervals.forEach((interval) => {
-      expect(["monthly", "yearly", "lifetime"]).toContain(interval);
-    });
-
-    invalidIntervals.forEach((interval) => {
-      expect(["monthly", "yearly", "lifetime"]).not.toContain(interval);
+      expect(result).toEqual({ success: true });
+      expect(mockCancelSubscription).toHaveBeenCalledWith("sub_123", false);
     });
   });
 });

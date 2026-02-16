@@ -3,8 +3,8 @@
  * PASSKEYS ACTIONS UNIT TESTS
  * =============================================================================
  *
- * Tests for WebAuthn passkey server actions (list, rename, delete).
- * Mocks Drizzle ORM database calls and Supabase auth.
+ * Tests for app/actions/passkeys.ts server actions.
+ * Mocks Supabase, DB, and i18n.
  *
  * =============================================================================
  */
@@ -17,45 +17,17 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test.supabase.co");
 vi.stubEnv("SUPABASE_SECRET_KEY", "test_secret_key");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+vi.stubEnv(
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test",
+);
 
 // Mock cookies
 vi.mock("next/headers", () => ({
-  cookies: vi.fn().mockReturnValue({
-    get: vi.fn().mockReturnValue({ value: "session_token" }),
+  cookies: vi.fn().mockResolvedValue({
+    getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
-    delete: vi.fn(),
   }),
-}));
-
-// Mock redirect
-vi.mock("next/navigation", () => ({
-  redirect: vi.fn(),
-}));
-
-// Mock Supabase client
-vi.mock("@/lib/auth/server", () => ({
-  createClient: vi.fn().mockResolvedValue({
-    auth: {
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: { id: "user_123", email: "test@example.com" } },
-        error: null,
-      }),
-    },
-  }),
-}));
-
-// Mock DB
-const mockSelect = vi.fn();
-const mockUpdate = vi.fn();
-const mockDelete = vi.fn();
-
-vi.mock("@/lib/db/drizzle", () => ({
-  db: {
-    select: () => mockSelect(),
-    update: () => mockUpdate(),
-    delete: () => mockDelete(),
-  },
 }));
 
 // Mock next-intl
@@ -68,180 +40,246 @@ vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
 }));
 
+// Mock Supabase client
+const mockGetUser = vi.fn();
+vi.mock("@/lib/auth/server", () => ({
+  createClient: vi.fn().mockResolvedValue({
+    auth: {
+      getUser: () => mockGetUser(),
+    },
+  }),
+}));
+
+// Mock DB
+const mockDbSelect = vi.fn();
+const mockDbUpdate = vi.fn();
+const mockDbDelete = vi.fn();
+
+vi.mock("@/lib/db", () => ({
+  db: {
+    select: (...args: unknown[]) => mockDbSelect(...args),
+    update: (...args: unknown[]) => mockDbUpdate(...args),
+    delete: (...args: unknown[]) => mockDbDelete(...args),
+  },
+}));
+
+// Mock schema
+vi.mock("@/lib/db/schema", () => ({
+  passkeys: {
+    id: "id",
+    userId: "userId",
+    friendlyName: "friendlyName",
+    deviceType: "deviceType",
+    backedUp: "backedUp",
+    createdAt: "createdAt",
+    lastUsedAt: "lastUsedAt",
+  },
+}));
+
+// Mock drizzle-orm operators
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
+  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
+}));
+
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("Passkey Actions", () => {
+describe("Passkeys Actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
+
+  // ---------------------------------------------------------------------------
+  // listPasskeys
+  // ---------------------------------------------------------------------------
 
   describe("listPasskeys", () => {
-    it("should return passkeys for the authenticated user", async () => {
-      const mockPasskeys = [
-        {
-          id: "pk_1",
-          userId: "user_123",
-          credentialId: "cred_abc",
-          friendlyName: "MacBook Pro",
-          deviceType: "multiDevice",
-          backedUp: true,
-          lastUsedAt: new Date("2026-01-15"),
-          createdAt: new Date("2026-01-01"),
-        },
-        {
-          id: "pk_2",
-          userId: "user_123",
-          credentialId: "cred_def",
-          friendlyName: "iPhone",
-          deviceType: "singleDevice",
-          backedUp: false,
-          lastUsedAt: null,
-          createdAt: new Date("2026-01-10"),
-        },
-      ];
+    it("should return empty array when unauthenticated", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
 
-      // Validate shape of returned data
-      expect(mockPasskeys).toHaveLength(2);
-      expect(mockPasskeys[0]).toHaveProperty("credentialId");
-      expect(mockPasskeys[0]).toHaveProperty("friendlyName");
-      expect(mockPasskeys[0]).toHaveProperty("deviceType");
-      expect(mockPasskeys[0]).toHaveProperty("backedUp");
-      expect(mockPasskeys[0]).toHaveProperty("lastUsedAt");
-      expect(mockPasskeys[0]).toHaveProperty("createdAt");
+      const { listPasskeys } = await import("@/app/actions/passkeys");
+      const result = await listPasskeys();
+
+      expect(result).toEqual([]);
     });
 
-    it("should return empty array when no passkeys registered", () => {
-      const mockPasskeys: unknown[] = [];
-      expect(mockPasskeys).toHaveLength(0);
+    it("should return mapped passkey data for authenticated user", async () => {
+      const now = new Date("2024-01-15T12:00:00Z");
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123", email: "test@example.com" } },
+        error: null,
+      });
+
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([
+            {
+              id: "pk_1",
+              friendlyName: "MacBook Pro",
+              deviceType: "platform",
+              backedUp: true,
+              createdAt: now,
+              lastUsedAt: now,
+            },
+          ]),
+        }),
+      });
+
+      const { listPasskeys } = await import("@/app/actions/passkeys");
+      const result = await listPasskeys();
+
+      expect(result).toHaveLength(1);
+      expect(result[0]).toEqual({
+        id: "pk_1",
+        friendlyName: "MacBook Pro",
+        deviceType: "platform",
+        backedUp: true,
+        createdAt: now.toISOString(),
+        lastUsedAt: now.toISOString(),
+      });
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // renamePasskey
+  // ---------------------------------------------------------------------------
 
   describe("renamePasskey", () => {
-    it("should validate friendly name is not empty", () => {
-      const validName = "My MacBook Pro";
-      const emptyName = "";
-      const whitespace = "   ";
+    it("should reject unauthenticated users", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
 
-      expect(validName.trim().length).toBeGreaterThan(0);
-      expect(emptyName.trim().length).toBe(0);
-      expect(whitespace.trim().length).toBe(0);
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const result = await renamePasskey("pk_1", "New Name");
+
+      expect(result).toEqual({ success: false, error: "notAuthenticated" });
     });
 
-    it("should validate friendly name max length", () => {
-      const validName = "My MacBook Pro";
-      const tooLongName = "A".repeat(201);
-      const maxName = "A".repeat(100);
+    it("should reject names exceeding 100 characters", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
 
-      expect(validName.length).toBeLessThanOrEqual(100);
-      expect(tooLongName.length).toBeGreaterThan(100);
-      expect(maxName.length).toBe(100);
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const longName = "A".repeat(101);
+      const result = await renamePasskey("pk_1", longName);
+
+      expect(result).toEqual({ success: false, error: "passkeyNameLength" });
     });
 
-    it("should handle successful rename", () => {
-      const result = {
-        success: true,
-      };
-      expect(result.success).toBe(true);
+    it("should reject empty names", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
+
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const result = await renamePasskey("pk_1", "   ");
+
+      expect(result).toEqual({ success: false, error: "passkeyNameLength" });
     });
 
-    it("should handle passkey not found", () => {
-      const result = {
-        success: false,
-        error: "Passkey not found",
-      };
-      expect(result.success).toBe(false);
-      expect(result.error).toContain("not found");
+    it("should rename passkey on success", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
+
+      mockDbUpdate.mockReturnValue({
+        set: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            returning: vi.fn().mockResolvedValue([{ id: "pk_1" }]),
+          }),
+        }),
+      });
+
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const result = await renamePasskey("pk_1", "My YubiKey");
+
+      expect(result).toEqual({ success: true });
+    });
+
+    it("should return error when passkey not found", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
+
+      mockDbUpdate.mockReturnValue({
+        set: vi.fn().mockReturnValue({
+          where: vi.fn().mockReturnValue({
+            returning: vi.fn().mockResolvedValue([]),
+          }),
+        }),
+      });
+
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const result = await renamePasskey("pk_nonexistent", "My Key");
+
+      expect(result).toEqual({ success: false, error: "passkeyNotFound" });
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // deletePasskey
+  // ---------------------------------------------------------------------------
 
   describe("deletePasskey", () => {
-    it("should delete a passkey by ID", () => {
-      const result = { success: true };
-      expect(result.success).toBe(true);
+    it("should reject unauthenticated users", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      const { deletePasskey } = await import("@/app/actions/passkeys");
+      const result = await deletePasskey("pk_1");
+
+      expect(result).toEqual({ success: false, error: "notAuthenticated" });
     });
 
-    it("should reject empty passkey ID", () => {
-      const passkeyId = "";
-      expect(passkeyId.length).toBe(0);
+    it("should delete passkey on success", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
+
+      mockDbDelete.mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([{ id: "pk_1" }]),
+        }),
+      });
+
+      const { deletePasskey } = await import("@/app/actions/passkeys");
+      const result = await deletePasskey("pk_1");
+
+      expect(result).toEqual({ success: true });
     });
 
-    it("should not delete passkeys belonging to other users", () => {
-      const currentUserId = "user_123";
-      const passkeyOwnerId = "user_456";
+    it("should return error when passkey not found or not owned", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: { id: "user_123" } },
+        error: null,
+      });
 
-      expect(currentUserId).not.toBe(passkeyOwnerId);
+      mockDbDelete.mockReturnValue({
+        where: vi.fn().mockReturnValue({
+          returning: vi.fn().mockResolvedValue([]),
+        }),
+      });
+
+      const { deletePasskey } = await import("@/app/actions/passkeys");
+      const result = await deletePasskey("pk_other_user");
+
+      expect(result).toEqual({ success: false, error: "passkeyNotFound" });
     });
-  });
-});
-
-describe("Passkey Data Validation", () => {
-  it("should validate credential ID format", () => {
-    const validCredId = "dGVzdENyZWRlbnRpYWxJZA"; // base64url encoded
-    const emptyCredId = "";
-
-    expect(validCredId.length).toBeGreaterThan(0);
-    expect(emptyCredId.length).toBe(0);
-  });
-
-  it("should validate device type values", () => {
-    const validTypes = ["singleDevice", "multiDevice"];
-    const invalidType = "unknownDevice";
-
-    expect(validTypes).toContain("singleDevice");
-    expect(validTypes).toContain("multiDevice");
-    expect(validTypes).not.toContain(invalidType);
-  });
-
-  it("should validate transports array", () => {
-    const validTransports = ["usb", "ble", "nfc", "internal", "hybrid"];
-    const userTransports = ["internal", "hybrid"];
-
-    userTransports.forEach((t) => {
-      expect(validTransports).toContain(t);
-    });
-  });
-
-  it("should validate counter is non-negative", () => {
-    const validCounter = 0;
-    const incrementedCounter = 42;
-    const invalidCounter = -1;
-
-    expect(validCounter).toBeGreaterThanOrEqual(0);
-    expect(incrementedCounter).toBeGreaterThanOrEqual(0);
-    expect(invalidCounter).toBeLessThan(0);
-  });
-});
-
-describe("WebAuthn Challenge Validation", () => {
-  it("should validate challenge expiry (5 min TTL)", () => {
-    const now = Date.now();
-    const fiveMinMs = 5 * 60 * 1000;
-    const validExpiry = now + fiveMinMs;
-    const expiredChallenge = now - 1000;
-
-    expect(validExpiry).toBeGreaterThan(now);
-    expect(expiredChallenge).toBeLessThan(now);
-  });
-
-  it("should validate challenge type", () => {
-    const validTypes = ["registration", "authentication"];
-
-    expect(validTypes).toContain("registration");
-    expect(validTypes).toContain("authentication");
-    expect(validTypes).not.toContain("invalid");
-  });
-
-  it("should validate RP ID matches app domain", () => {
-    const appUrl = "https://test.com";
-    const rpId = new URL(appUrl).hostname;
-
-    expect(rpId).toBe("test.com");
-  });
-
-  it("should validate RP name is set", () => {
-    const rpName = "AgentNative";
-    expect(rpName.length).toBeGreaterThan(0);
   });
 });

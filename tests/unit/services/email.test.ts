@@ -3,7 +3,8 @@
  * EMAIL SERVICE UNIT TESTS
  * =============================================================================
  *
- * Tests for email validation and provider configuration.
+ * Tests for lib/email/index.ts — sendEmail.
+ * Mocks the provider loading via dynamic imports and template components.
  *
  * =============================================================================
  */
@@ -14,14 +15,50 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("EMAIL_PROVIDER", "postmark");
-vi.stubEnv("POSTMARK_API_KEY", "test_postmark_key");
-vi.stubEnv("RESEND_API_KEY", "re_test_resend_key");
-vi.stubEnv("EMAIL_FROM", "noreply@test.com");
-vi.stubEnv("EMAIL_FROM_NAME", "Test App");
-vi.stubEnv("EMAIL_REPLY_TO", "support@test.com");
-vi.stubEnv("NEXT_PUBLIC_APP_NAME", "Test App");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+// Mock the provider modules with full aliased paths matching the dynamic import()
+const mockSend = vi.fn();
+
+vi.mock("@/lib/email/providers/postmark", () => ({
+  postmarkProvider: {
+    send: (...args: unknown[]) => mockSend(...args),
+    name: "postmark",
+  },
+}));
+
+vi.mock("@/lib/email/providers/resend", () => ({
+  resendProvider: {
+    send: (...args: unknown[]) => mockSend(...args),
+    name: "resend",
+  },
+}));
+
+// Mock email content
+vi.mock("@/lib/email/content", () => ({
+  getEmailContent: vi.fn().mockReturnValue({
+    welcome: { subject: "Welcome!", greeting: "Hey", body: "Welcome aboard" },
+  }),
+  interpolate: vi.fn((template: string) => template),
+}));
+
+// Mock React email templates
+vi.mock("@/lib/email/templates/welcome", () => ({
+  WelcomeEmail: vi.fn(() => null),
+}));
+vi.mock("@/lib/email/templates/password-reset", () => ({
+  PasswordResetEmail: vi.fn(() => null),
+}));
+vi.mock("@/lib/email/templates/subscription-confirmed", () => ({
+  SubscriptionConfirmedEmail: vi.fn(() => null),
+}));
+vi.mock("@/lib/email/templates/payment-receipt", () => ({
+  PaymentReceiptEmail: vi.fn(() => null),
+}));
+vi.mock("@/lib/email/templates/trial-expiring", () => ({
+  TrialExpiringEmail: vi.fn(() => null),
+}));
+vi.mock("@/lib/email/templates/contact-notification", () => ({
+  ContactNotificationEmail: vi.fn(() => null),
+}));
 
 // =============================================================================
 // TESTS
@@ -30,83 +67,68 @@ vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
 describe("Email Service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
 
-  describe("Email Validation", () => {
-    it("should validate email format", () => {
-      const validEmails = [
-        "test@example.com",
-        "user.name@domain.co",
-        "user+tag@example.org",
-      ];
+  // ---------------------------------------------------------------------------
+  // sendEmail
+  // ---------------------------------------------------------------------------
 
-      const invalidEmails = [
-        "not-an-email",
-        "@missing.com",
-        "spaces here@x.com",
-      ];
+  describe("sendEmail", () => {
+    it("should send email via provider and return success", async () => {
+      vi.stubEnv("POSTMARK_API_KEY", "test_postmark_key");
+      vi.stubEnv("EMAIL_PROVIDER", "postmark");
 
-      validEmails.forEach((email) => {
-        expect(email).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+      mockSend.mockResolvedValue({ success: true, id: "msg_123" });
+
+      const { sendEmail } = await import("@/lib/email");
+      const result = await sendEmail({
+        to: "user@example.com",
+        subject: "Test Subject",
+        html: "<h1>Hello</h1>",
       });
 
-      invalidEmails.forEach((email) => {
-        expect(email).not.toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+      expect(result.success).toBe(true);
+      expect(mockSend).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: "user@example.com",
+          subject: "Test Subject",
+        }),
+      );
+    });
+
+    it("should return error on provider failure", async () => {
+      vi.stubEnv("POSTMARK_API_KEY", "test_postmark_key");
+      vi.stubEnv("EMAIL_PROVIDER", "postmark");
+
+      mockSend.mockRejectedValue(new Error("Provider rate limited"));
+
+      const { sendEmail } = await import("@/lib/email");
+      const result = await sendEmail({
+        to: "user@example.com",
+        subject: "Test",
+        html: "Hi",
       });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe("Provider rate limited");
     });
 
-    it("should validate email domain", () => {
-      const emailWithValidDomain = "user@gmail.com";
-      const domain = emailWithValidDomain.split("@")[1];
+    it("should return error when no provider is configured", async () => {
+      vi.stubEnv("POSTMARK_API_KEY", "");
+      vi.stubEnv("RESEND_API_KEY", "");
+      vi.stubEnv("EMAIL_PROVIDER", "");
 
-      expect(domain).toBe("gmail.com");
-      expect(domain).toMatch(/^[a-z0-9.-]+\.[a-z]{2,}$/);
-    });
-  });
+      const { sendEmail } = await import("@/lib/email");
+      const result = await sendEmail({
+        to: "user@example.com",
+        subject: "Test",
+        html: "Hi",
+      });
 
-  describe("Provider Configuration", () => {
-    it("should detect postmark provider", () => {
-      const provider = process.env.EMAIL_PROVIDER;
-      expect(provider).toBe("postmark");
-    });
-
-    it("should require API key for postmark", () => {
-      const apiKey = process.env.POSTMARK_API_KEY;
-      expect(apiKey).toBeDefined();
-      expect(apiKey!.length).toBeGreaterThan(0);
-    });
-
-    it("should require API key for resend", () => {
-      const apiKey = process.env.RESEND_API_KEY;
-      expect(apiKey).toBeDefined();
-      expect(apiKey!.startsWith("re_")).toBe(true);
-    });
-
-    it("should require from email", () => {
-      const fromEmail = process.env.EMAIL_FROM;
-      expect(fromEmail).toBeDefined();
-      expect(fromEmail).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-    });
-  });
-
-  describe("Email Content", () => {
-    it("should sanitize HTML in email content", () => {
-      const unsafeContent = "<script>alert('xss')</script>Hello";
-      const sanitized = unsafeContent
-        .replace(/<script[^>]*>.*?<\/script>/gi, "")
-        .trim();
-
-      expect(sanitized).not.toContain("<script>");
-      expect(sanitized).toBe("Hello");
-    });
-
-    it("should validate subject line length", () => {
-      const shortSubject = "Welcome!";
-      const longSubject = "A".repeat(200);
-      const maxLength = 150;
-
-      expect(shortSubject.length).toBeLessThan(maxLength);
-      expect(longSubject.length).toBeGreaterThan(maxLength);
+      // sendEmail catches the error and returns failure
+      expect(result.success).toBe(false);
+      expect(result.error).toContain("No email provider");
     });
   });
 });

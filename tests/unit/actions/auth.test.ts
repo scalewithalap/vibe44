@@ -1,9 +1,10 @@
 /**
  * =============================================================================
- * AUTH ACTIONS UNIT TESTS
+ * AUTH SERVER UTILITIES UNIT TESTS
  * =============================================================================
  *
- * Tests for authentication server actions.
+ * Tests for lib/auth/server.ts utilities (getUser, getSession, requireUser).
+ * Mocks Supabase SSR client and Next.js cookies.
  *
  * =============================================================================
  */
@@ -15,216 +16,161 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // =============================================================================
 
 vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test.supabase.co");
-vi.stubEnv("SUPABASE_SECRET_KEY", "test_secret_key");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+vi.stubEnv(
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test",
+);
 
 // Mock cookies
 vi.mock("next/headers", () => ({
-  cookies: vi.fn().mockReturnValue({
-    get: vi.fn().mockReturnValue({ value: "session_token" }),
+  cookies: vi.fn().mockResolvedValue({
+    getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
-    delete: vi.fn(),
   }),
 }));
 
-// Mock redirect
-vi.mock("next/navigation", () => ({
-  redirect: vi.fn(),
-}));
+// Track the mocked auth calls
+const mockGetUser = vi.fn();
+const mockGetSession = vi.fn();
 
-// Mock Supabase client
-const mockSignInWithPassword = vi.fn();
-const mockSignUp = vi.fn();
-const mockSignOut = vi.fn();
-const mockResetPasswordForEmail = vi.fn();
-const mockUpdateUser = vi.fn();
-
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn().mockReturnValue({
+// Mock @supabase/ssr to return our controlled client
+vi.mock("@supabase/ssr", () => ({
+  createServerClient: vi.fn(() => ({
     auth: {
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: { id: "user_123", email: "test@example.com" } },
-        error: null,
-      }),
-      signInWithPassword: mockSignInWithPassword,
-      signUp: mockSignUp,
-      signOut: mockSignOut,
-      resetPasswordForEmail: mockResetPasswordForEmail,
-      updateUser: mockUpdateUser,
+      getUser: mockGetUser,
+      getSession: mockGetSession,
     },
-  }),
+  })),
 }));
 
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("Auth Actions", () => {
+describe("Auth Server Utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockSignInWithPassword.mockResolvedValue({
-      data: { user: { id: "user_123" } },
-      error: null,
+    vi.resetModules();
+  });
+
+  // ---------------------------------------------------------------------------
+  // getUser
+  // ---------------------------------------------------------------------------
+
+  describe("getUser", () => {
+    it("should return user when authenticated", async () => {
+      const mockUser = { id: "user_123", email: "test@example.com" };
+      mockGetUser.mockResolvedValue({
+        data: { user: mockUser },
+        error: null,
+      });
+
+      const { getUser } = await import("@/lib/auth/server");
+      const user = await getUser();
+
+      expect(user).toEqual(mockUser);
+      expect(mockGetUser).toHaveBeenCalledOnce();
     });
-    mockSignUp.mockResolvedValue({
-      data: { user: { id: "user_123" } },
-      error: null,
+
+    it("should return null when not authenticated", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
+
+      const { getUser } = await import("@/lib/auth/server");
+      const user = await getUser();
+
+      expect(user).toBeNull();
     });
-    mockSignOut.mockResolvedValue({ error: null });
-    mockResetPasswordForEmail.mockResolvedValue({ error: null });
-    mockUpdateUser.mockResolvedValue({
-      data: { user: { id: "user_123" } },
-      error: null,
+
+    it("should return null when auth error occurs", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: { message: "Token expired" },
+      });
+
+      const { getUser } = await import("@/lib/auth/server");
+      const user = await getUser();
+
+      expect(user).toBeNull();
     });
   });
 
-  describe("Sign In", () => {
-    it("should validate email format", () => {
-      const validEmail = "user@example.com";
-      const invalidEmail = "not-an-email";
+  // ---------------------------------------------------------------------------
+  // getSession
+  // ---------------------------------------------------------------------------
 
-      expect(validEmail).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-      expect(invalidEmail).not.toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
-    });
-
-    it("should require password", () => {
-      const password = "securePassword123";
-      const emptyPassword = "";
-
-      expect(password.length).toBeGreaterThan(0);
-      expect(emptyPassword.length).toBe(0);
-    });
-
-    it("should handle successful sign in", async () => {
-      const result = {
-        success: true,
-        user: { id: "user_123", email: "test@example.com" },
+  describe("getSession", () => {
+    it("should return session when active", async () => {
+      const mockSession = {
+        access_token: "token_abc",
+        user: { id: "user_123" },
       };
+      mockGetSession.mockResolvedValue({
+        data: { session: mockSession },
+        error: null,
+      });
 
-      expect(result.success).toBe(true);
-      expect(result.user).toBeDefined();
+      const { getSession } = await import("@/lib/auth/server");
+      const session = await getSession();
+
+      expect(session).toEqual(mockSession);
+      expect(mockGetSession).toHaveBeenCalledOnce();
     });
 
-    it("should handle invalid credentials", async () => {
-      const result = {
-        success: false,
-        error: "Invalid email or password",
-      };
+    it("should return null when no session", async () => {
+      mockGetSession.mockResolvedValue({
+        data: { session: null },
+        error: null,
+      });
 
-      expect(result.success).toBe(false);
-      expect(result.error).toBeDefined();
-    });
-  });
+      const { getSession } = await import("@/lib/auth/server");
+      const session = await getSession();
 
-  describe("Sign Up", () => {
-    it("should validate password strength", () => {
-      const strongPassword = "SecurePassword123!";
-      const weakPassword = "123";
-
-      // Minimum 8 characters
-      expect(strongPassword.length).toBeGreaterThanOrEqual(8);
-      expect(weakPassword.length).toBeLessThan(8);
+      expect(session).toBeNull();
     });
 
-    it("should validate password confirmation", () => {
-      const password = "SecurePassword123!";
-      const confirmPassword = "SecurePassword123!";
-      const mismatchPassword = "DifferentPassword";
+    it("should return null on session error", async () => {
+      mockGetSession.mockResolvedValue({
+        data: { session: null },
+        error: { message: "Session expired" },
+      });
 
-      expect(password).toBe(confirmPassword);
-      expect(password).not.toBe(mismatchPassword);
-    });
+      const { getSession } = await import("@/lib/auth/server");
+      const session = await getSession();
 
-    it("should handle successful sign up", async () => {
-      const result = {
-        success: true,
-        message: "Check your email for confirmation",
-      };
-
-      expect(result.success).toBe(true);
-      expect(result.message).toContain("email");
-    });
-
-    it("should handle existing email", async () => {
-      const result = {
-        success: false,
-        error: "Email already registered",
-      };
-
-      expect(result.success).toBe(false);
-      expect(result.error).toContain("already");
+      expect(session).toBeNull();
     });
   });
 
-  describe("Sign Out", () => {
-    it("should clear session on sign out", async () => {
-      const result = { success: true };
+  // ---------------------------------------------------------------------------
+  // requireUser
+  // ---------------------------------------------------------------------------
 
-      expect(result.success).toBe(true);
-    });
-  });
+  describe("requireUser", () => {
+    it("should return user when authenticated", async () => {
+      const mockUser = { id: "user_123", email: "test@example.com" };
+      mockGetUser.mockResolvedValue({
+        data: { user: mockUser },
+        error: null,
+      });
 
-  describe("Password Reset", () => {
-    it("should send reset email", async () => {
-      const result = {
-        success: true,
-        message: "Reset email sent",
-      };
+      const { requireUser } = await import("@/lib/auth/server");
+      const user = await requireUser();
 
-      expect(result.success).toBe(true);
-    });
-
-    it("should validate reset token format", () => {
-      const validToken = "abc123def456ghi789";
-      const invalidToken = "";
-
-      expect(validToken.length).toBeGreaterThan(0);
-      expect(invalidToken.length).toBe(0);
-    });
-  });
-
-  describe("Password Update", () => {
-    it("should require current password for update", () => {
-      const params = {
-        currentPassword: "oldPassword",
-        newPassword: "newSecurePassword123!",
-      };
-
-      expect(params.currentPassword).toBeDefined();
-      expect(params.newPassword).toBeDefined();
+      expect(user).toEqual(mockUser);
     });
 
-    it("should validate new password is different", () => {
-      const currentPassword = "oldPassword";
-      const newPassword = "newSecurePassword123!";
+    it("should throw when not authenticated", async () => {
+      mockGetUser.mockResolvedValue({
+        data: { user: null },
+        error: null,
+      });
 
-      expect(currentPassword).not.toBe(newPassword);
+      const { requireUser } = await import("@/lib/auth/server");
+
+      await expect(requireUser()).rejects.toThrow("Authentication required");
     });
-  });
-});
-
-describe("Session Management", () => {
-  it("should extract user from session", () => {
-    const session = {
-      user: { id: "user_123", email: "test@example.com" },
-      accessToken: "access_token_123",
-      expiresAt: Date.now() + 3600000,
-    };
-
-    expect(session.user).toBeDefined();
-    expect(session.accessToken).toBeDefined();
-  });
-
-  it("should detect expired session", () => {
-    const expiredSession = {
-      expiresAt: Date.now() - 1000,
-    };
-
-    const validSession = {
-      expiresAt: Date.now() + 3600000,
-    };
-
-    expect(expiredSession.expiresAt).toBeLessThan(Date.now());
-    expect(validSession.expiresAt).toBeGreaterThan(Date.now());
   });
 });

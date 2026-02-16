@@ -3,183 +3,245 @@
  * API KEYS SERVICE UNIT TESTS
  * =============================================================================
  *
- * Tests for API key generation, validation, and rate limiting.
+ * Tests for lib/api-keys/index.ts — generateApiKey, hashApiKey, validateApiKey.
+ * generateApiKey and hashApiKey are pure crypto functions tested directly.
+ * validateApiKey requires DB mocking.
  *
  * =============================================================================
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createHash } from "crypto";
 
 // =============================================================================
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://test.upstash.io");
-vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test_token");
-
-// Mock database
+// Mock DB for validateApiKey
 const mockDbSelect = vi.fn();
-const mockDbInsert = vi.fn();
 const mockDbUpdate = vi.fn();
-const mockDbDelete = vi.fn();
 
 vi.mock("@/lib/db", () => ({
   db: {
-    select: () => ({
-      from: () => ({
-        where: mockDbSelect,
-      }),
-    }),
-    insert: () => ({
-      values: () => ({
-        returning: mockDbInsert,
-      }),
-    }),
-    update: () => ({
-      set: () => ({
-        where: mockDbUpdate,
-      }),
-    }),
-    delete: () => ({
-      where: mockDbDelete,
-    }),
+    select: (...args: unknown[]) => mockDbSelect(...args),
+    update: (...args: unknown[]) => mockDbUpdate(...args),
   },
 }));
 
-// Mock Upstash rate limiter
-vi.mock("@upstash/ratelimit", () => ({
-  Ratelimit: vi.fn().mockImplementation(() => ({
-    limit: vi.fn().mockResolvedValue({
-      success: true,
-      remaining: 99,
-      reset: Date.now() + 60000,
-    }),
-  })),
+// Mock schema
+vi.mock("@/lib/db/schema", () => ({
+  apiKeys: {
+    id: "id",
+    keyHash: "keyHash",
+    keyPrefix: "keyPrefix",
+    isActive: "isActive",
+    userId: "userId",
+    scopes: "scopes",
+    expiresAt: "expiresAt",
+    lastUsedAt: "lastUsedAt",
+    usageCount: "usageCount",
+  },
 }));
 
-vi.mock("@upstash/redis", () => ({
-  Redis: vi.fn().mockImplementation(() => ({})),
+// Mock drizzle-orm
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
+  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
 }));
 
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("API Key Service", () => {
+describe("API Keys Service", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
 
-  describe("Key Generation", () => {
-    it("should generate a key with correct prefix", () => {
-      const prefix = "sk_live_";
-      const key =
-        prefix +
-        Array.from({ length: 32 }, () =>
-          Math.random().toString(36).charAt(2),
-        ).join("");
+  // ---------------------------------------------------------------------------
+  // generateApiKey (pure crypto)
+  // ---------------------------------------------------------------------------
 
-      expect(key).toMatch(/^sk_live_/);
-      expect(key.length).toBeGreaterThan(prefix.length);
+  describe("generateApiKey", () => {
+    it("should generate a key starting with sk_", async () => {
+      const { generateApiKey } = await import("@/lib/api-keys");
+      const { key } = generateApiKey();
+
+      expect(key).toMatch(/^sk_/);
     });
 
-    it("should generate unique keys", () => {
-      const keys = new Set();
-      for (let i = 0; i < 100; i++) {
-        const key =
-          "sk_live_" +
-          Array.from({ length: 32 }, () =>
-            Math.random().toString(36).charAt(2),
-          ).join("");
-        keys.add(key);
-      }
-      expect(keys.size).toBe(100);
+    it("should generate a full key of correct length (sk_ + 64 hex chars)", async () => {
+      const { generateApiKey } = await import("@/lib/api-keys");
+      const { key } = generateApiKey();
+
+      // sk_ (3 chars) + 64 hex chars = 67 total
+      expect(key).toHaveLength(67);
+    });
+
+    it("should generate prefix as first 12 chars of key", async () => {
+      const { generateApiKey } = await import("@/lib/api-keys");
+      const { key, keyPrefix } = generateApiKey();
+
+      expect(keyPrefix).toBe(key.substring(0, 12));
+    });
+
+    it("should generate deterministic hash from the key", async () => {
+      const { generateApiKey, hashApiKey } = await import("@/lib/api-keys");
+      const { key, keyHash } = generateApiKey();
+
+      // Re-hash should produce same result
+      expect(hashApiKey(key)).toBe(keyHash);
+    });
+
+    it("should generate unique keys on each call", async () => {
+      const { generateApiKey } = await import("@/lib/api-keys");
+      const key1 = generateApiKey();
+      const key2 = generateApiKey();
+
+      expect(key1.key).not.toBe(key2.key);
+      expect(key1.keyHash).not.toBe(key2.keyHash);
     });
   });
 
-  describe("Key Hashing", () => {
-    it("should hash API keys for storage", () => {
-      const apiKey = "sk_live_abc123def456";
-      const hash = createHash("sha256").update(apiKey).digest("hex");
+  // ---------------------------------------------------------------------------
+  // hashApiKey (pure crypto)
+  // ---------------------------------------------------------------------------
 
-      expect(hash).toHaveLength(64);
-      expect(hash).not.toBe(apiKey);
+  describe("hashApiKey", () => {
+    it("should produce 64-char hex string", async () => {
+      const { hashApiKey } = await import("@/lib/api-keys");
+      const hash = hashApiKey("sk_test123");
+
+      expect(hash).toMatch(/^[0-9a-f]{64}$/);
     });
 
-    it("should produce consistent hashes", () => {
-      const apiKey = "sk_live_test123";
-      const hash1 = createHash("sha256").update(apiKey).digest("hex");
-      const hash2 = createHash("sha256").update(apiKey).digest("hex");
+    it("should be deterministic", async () => {
+      const { hashApiKey } = await import("@/lib/api-keys");
+      const hash1 = hashApiKey("sk_test123");
+      const hash2 = hashApiKey("sk_test123");
 
       expect(hash1).toBe(hash2);
     });
+
+    it("should produce different hashes for different keys", async () => {
+      const { hashApiKey } = await import("@/lib/api-keys");
+      const hash1 = hashApiKey("sk_key_aaa");
+      const hash2 = hashApiKey("sk_key_bbb");
+
+      expect(hash1).not.toBe(hash2);
+    });
   });
 
-  describe("Key Validation", () => {
-    it("should validate key format", () => {
-      const validKeys = [
-        "sk_live_abcdef123456789012345678901234",
-        "sk_test_abcdef123456789012345678901234",
-      ];
+  // ---------------------------------------------------------------------------
+  // validateApiKey (requires DB)
+  // ---------------------------------------------------------------------------
 
-      const invalidKeys = [
-        "invalid_key",
-        "sk_",
-        "",
-        "pk_live_abc123", // public key prefix
-      ];
+  describe("validateApiKey", () => {
+    it("should return userId and scopes for valid key", async () => {
+      const futureDate = new Date(Date.now() + 86400000); // tomorrow
 
-      validKeys.forEach((key) => {
-        expect(key).toMatch(/^sk_(live|test)_[a-zA-Z0-9]+$/);
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([
+            {
+              id: "key_1",
+              userId: "user_123",
+              scopes: "read,write",
+              expiresAt: futureDate,
+              usageCount: 5,
+            },
+          ]),
+        }),
       });
 
-      invalidKeys.forEach((key) => {
-        expect(key).not.toMatch(/^sk_(live|test)_[a-zA-Z0-9]{30,}$/);
+      // Fire-and-forget update
+      mockDbUpdate.mockReturnValue({
+        set: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([]),
+        }),
+      });
+
+      const { validateApiKey } = await import("@/lib/api-keys");
+      const result = await validateApiKey(
+        "sk_test_valid_key_here_000000000000000000000000000000000000000000000",
+      );
+
+      expect(result).toEqual({
+        userId: "user_123",
+        scopes: "read,write",
       });
     });
-  });
 
-  describe("Rate Limiting", () => {
-    it("should allow requests under limit", async () => {
-      const result = {
-        success: true,
-        remaining: 99,
-        reset: Date.now() + 60000,
-      };
+    it("should return null for invalid/unknown key", async () => {
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([]),
+        }),
+      });
 
-      expect(result.success).toBe(true);
-      expect(result.remaining).toBeGreaterThan(0);
-    });
-  });
-});
+      const { validateApiKey } = await import("@/lib/api-keys");
+      const result = await validateApiKey(
+        "sk_invalid_key_does_not_exist_00000000000000000000000000000000000000",
+      );
 
-describe("API Key Permissions", () => {
-  it("should parse scope permissions correctly", () => {
-    const scopes = ["read:users", "write:projects", "admin:billing"];
-
-    const parsed = scopes.map((scope) => {
-      const [permission, resource] = scope.split(":");
-      return { permission, resource };
+      expect(result).toBeNull();
     });
 
-    expect(parsed).toEqual([
-      { permission: "read", resource: "users" },
-      { permission: "write", resource: "projects" },
-      { permission: "admin", resource: "billing" },
-    ]);
-  });
+    it("should return null for expired key", async () => {
+      const pastDate = new Date(Date.now() - 86400000); // yesterday
 
-  it("should validate scope format", () => {
-    const validScopes = ["read:users", "write:*", "admin:billing"];
-    const invalidScopes = ["invalid", "read:", ":users"];
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([
+            {
+              id: "key_expired",
+              userId: "user_123",
+              scopes: "read",
+              expiresAt: pastDate,
+              usageCount: 10,
+            },
+          ]),
+        }),
+      });
 
-    validScopes.forEach((scope) => {
-      expect(scope).toMatch(/^[a-z]+:[a-z*]+$/);
+      const { validateApiKey } = await import("@/lib/api-keys");
+      const result = await validateApiKey(
+        "sk_expired_key_test_000000000000000000000000000000000000000000000000",
+      );
+
+      expect(result).toBeNull();
     });
 
-    invalidScopes.forEach((scope) => {
-      expect(scope).not.toMatch(/^[a-z]+:[a-z*]+$/);
+    it("should update lastUsedAt and usageCount on valid key", async () => {
+      mockDbSelect.mockReturnValue({
+        from: vi.fn().mockReturnValue({
+          where: vi.fn().mockResolvedValue([
+            {
+              id: "key_1",
+              userId: "user_123",
+              scopes: "read",
+              expiresAt: null, // no expiration
+              usageCount: 3,
+            },
+          ]),
+        }),
+      });
+
+      const mockSetWhere = vi.fn().mockResolvedValue([]);
+      const mockSet = vi.fn().mockReturnValue({ where: mockSetWhere });
+      mockDbUpdate.mockReturnValue({ set: mockSet });
+
+      const { validateApiKey } = await import("@/lib/api-keys");
+      await validateApiKey(
+        "sk_valid_active_key_0000000000000000000000000000000000000000000000000",
+      );
+
+      expect(mockDbUpdate).toHaveBeenCalled();
+      expect(mockSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          usageCount: 4,
+        }),
+      );
     });
   });
 });

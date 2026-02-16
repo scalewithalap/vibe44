@@ -1,11 +1,10 @@
 /**
  * =============================================================================
- * DB SYNC PURCHASE & AFFILIATE UNIT TESTS
+ * DB SYNC (PURCHASE & SUBSCRIPTION) UNIT TESTS
  * =============================================================================
  *
- * Tests for savePurchase and convertAffiliateReferral in db-sync.ts.
- * Verifies one-time payment records are correctly persisted and
- * affiliate referrals are converted without blocking the happy path.
+ * Tests for lib/payments/db-sync.ts exported functions.
+ * Mocks DB and config.
  *
  * =============================================================================
  */
@@ -16,166 +15,265 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test.supabase.co");
-vi.stubEnv("SUPABASE_SECRET_KEY", "test_secret_key");
-
-const mockInsert = vi.fn().mockReturnValue({
-  values: vi.fn().mockReturnValue({
-    returning: vi.fn().mockResolvedValue([{ id: "purchase_123" }]),
-  }),
-});
-
-const mockUpdate = vi.fn().mockReturnValue({
-  set: vi.fn().mockReturnValue({
-    where: vi.fn().mockResolvedValue([]),
-  }),
-});
+// Mock DB query + insert/update/select
+const mockFindFirst = vi.fn();
+const mockProfilesFindFirst = vi.fn();
+const mockDbInsert = vi.fn();
+const mockDbUpdate = vi.fn();
+const mockDbSelect = vi.fn();
 
 vi.mock("@/lib/db", () => ({
   db: {
-    insert: mockInsert,
-    update: mockUpdate,
-    select: vi.fn().mockReturnValue({
-      from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([]),
-      }),
-    }),
     query: {
-      referrals: {
-        findFirst: vi.fn().mockResolvedValue(null),
+      subscriptions: {
+        findFirst: (...args: unknown[]) => mockFindFirst(...args),
+      },
+      webhookLogs: {
+        findFirst: (...args: unknown[]) => mockFindFirst(...args),
+      },
+      profiles: {
+        findFirst: (...args: unknown[]) => mockProfilesFindFirst(...args),
+      },
+    },
+    insert: (...args: unknown[]) => mockDbInsert(...args),
+    update: (...args: unknown[]) => mockDbUpdate(...args),
+    select: (...args: unknown[]) => mockDbSelect(...args),
+  },
+}));
+
+// Mock schema
+vi.mock("@/lib/db/schema", () => ({
+  profiles: {
+    id: "id",
+    customerId: "customerId",
+    subscriptionTier: "subscriptionTier",
+    subscriptionStatus: "subscriptionStatus",
+    subscriptionId: "subscriptionId",
+  },
+  subscriptions: {
+    id: "id",
+    providerSubscriptionId: "providerSubscriptionId",
+    provider: "provider",
+    userId: "userId",
+  },
+  webhookLogs: { provider: "provider", eventId: "eventId" },
+  purchases: {},
+  organizations: {},
+}));
+
+// Mock drizzle-orm
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
+  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
+}));
+
+// Mock config
+vi.mock("@/lib/config", () => ({
+  PRICING_TIERS: {
+    free: { stripe: {} },
+    starter: {
+      stripe: {
+        monthlyPriceId: "price_starter_monthly",
+        yearlyPriceId: "price_starter_yearly",
+      },
+    },
+    pro: {
+      stripe: {
+        monthlyPriceId: "price_pro_monthly",
+        yearlyPriceId: "price_pro_yearly",
       },
     },
   },
 }));
 
 // =============================================================================
+// HELPER: default update mock chain
+// =============================================================================
+
+function setupUpdateMock() {
+  const mockWhere = vi.fn().mockResolvedValue([]);
+  const mockSet = vi.fn().mockReturnValue({ where: mockWhere });
+  mockDbUpdate.mockReturnValue({ set: mockSet });
+  return { mockSet, mockWhere };
+}
+
+// =============================================================================
 // TESTS
 // =============================================================================
 
-describe("savePurchase", () => {
+describe("DB Sync Utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
 
-  describe("Purchase Record Persistence", () => {
-    it("should contain all required fields for a purchase record", () => {
-      const purchaseData = {
-        userId: "user_123",
-        provider: "stripe" as const,
-        providerPaymentId: "pi_abc123",
-        providerCustomerId: "cus_123",
-        tierGranted: "pro",
-        amount: 99900,
-        currency: "usd",
-        productName: "Pro Lifetime",
-        status: "completed" as const,
-      };
+  // ---------------------------------------------------------------------------
+  // syncSubscriptionToDb
+  // ---------------------------------------------------------------------------
 
-      expect(purchaseData.userId).toBe("user_123");
-      expect(purchaseData.provider).toBe("stripe");
-      expect(purchaseData.tierGranted).toBe("pro");
-      expect(purchaseData.amount).toBe(99900);
-      expect(purchaseData.currency).toBe("usd");
-      expect(purchaseData.status).toBe("completed");
-    });
+  describe("syncSubscriptionToDb", () => {
+    it("should create a new subscription when none exists", async () => {
+      mockFindFirst.mockResolvedValue(null);
 
-    it("should include referralId when affiliate referral exists", () => {
-      const purchaseData = {
-        userId: "user_123",
-        provider: "stripe" as const,
-        providerPaymentId: "pi_abc123",
-        tierGranted: "pro",
-        amount: 99900,
-        currency: "usd",
-        referralId: "ref_456",
-      };
-
-      expect(purchaseData.referralId).toBe("ref_456");
-    });
-
-    it("should allow null referralId when no affiliate", () => {
-      const purchaseData = {
-        userId: "user_123",
-        provider: "polar" as const,
-        providerPaymentId: "po_abc123",
-        tierGranted: "starter",
-        amount: 49900,
-        currency: "usd",
-        referralId: null,
-      };
-
-      expect(purchaseData.referralId).toBeNull();
-    });
-
-    it("should validate supported providers", () => {
-      const supportedProviders = ["stripe", "polar", "lemon-squeezy", "dodo"];
-
-      supportedProviders.forEach((provider) => {
-        expect(["stripe", "polar", "lemon-squeezy", "dodo"]).toContain(
-          provider,
-        );
+      const mockValues = vi.fn().mockReturnValue({
+        returning: vi.fn().mockResolvedValue([{ id: "sub_db_1" }]),
       });
+      mockDbInsert.mockReturnValue({ values: mockValues });
+
+      // Also mock the update chain for updateProfileSubscription
+      setupUpdateMock();
+
+      const { syncSubscriptionToDb } = await import("@/lib/payments/db-sync");
+
+      await syncSubscriptionToDb({
+        userId: "user_123",
+        provider: "stripe",
+        subscriptionId: "sub_stripe_123",
+        customerId: "cus_123",
+        status: "active",
+        priceId: "price_pro_monthly",
+      });
+
+      expect(mockDbInsert).toHaveBeenCalled();
+      expect(mockValues).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: "user_123",
+          provider: "stripe",
+          providerSubscriptionId: "sub_stripe_123",
+          status: "active",
+        }),
+      );
     });
 
-    it("should validate purchase status enum", () => {
-      const validStatuses = ["completed", "refunded", "disputed"];
+    it("should update existing subscription when found", async () => {
+      mockFindFirst.mockResolvedValue({ id: "existing_sub_id" });
 
-      validStatuses.forEach((status) => {
-        expect(["completed", "refunded", "disputed"]).toContain(status);
+      const { mockSet } = setupUpdateMock();
+
+      const { syncSubscriptionToDb } = await import("@/lib/payments/db-sync");
+
+      await syncSubscriptionToDb({
+        userId: "user_123",
+        provider: "stripe",
+        subscriptionId: "sub_stripe_123",
+        customerId: "cus_123",
+        status: "active",
+        priceId: "price_pro_monthly",
       });
+
+      expect(mockDbUpdate).toHaveBeenCalled();
+      expect(mockSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "active",
+        }),
+      );
     });
   });
-});
 
-describe("convertAffiliateReferral", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  // ---------------------------------------------------------------------------
+  // cancelSubscriptionInDb
+  // ---------------------------------------------------------------------------
+
+  describe("cancelSubscriptionInDb", () => {
+    it("should mark subscription as canceled immediately", async () => {
+      const { mockSet } = setupUpdateMock();
+
+      const { cancelSubscriptionInDb } = await import("@/lib/payments/db-sync");
+
+      await cancelSubscriptionInDb("sub_123", "stripe", true);
+
+      expect(mockDbUpdate).toHaveBeenCalled();
+      expect(mockSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "canceled",
+          cancelAtPeriodEnd: false,
+        }),
+      );
+    });
+
+    it("should set cancelAtPeriodEnd for non-immediate cancellation", async () => {
+      const { mockSet } = setupUpdateMock();
+
+      const { cancelSubscriptionInDb } = await import("@/lib/payments/db-sync");
+
+      await cancelSubscriptionInDb("sub_123", "stripe", false);
+
+      expect(mockSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          cancelAtPeriodEnd: true,
+        }),
+      );
+    });
   });
 
-  describe("Referral Conversion Flow", () => {
-    it("should not block payment processing on referral failure", async () => {
-      const processPayment = async () => {
-        // Simulate the non-blocking pattern
-        let referralConverted = false;
-        try {
-          // Simulate referral conversion failure
-          throw new Error("Referral conversion failed");
-        } catch {
-          // Non-fatal: log and continue
-          referralConverted = false;
-        }
+  // ---------------------------------------------------------------------------
+  // saveCustomerId
+  // ---------------------------------------------------------------------------
 
-        // Payment should still succeed
-        return { success: true, referralConverted };
-      };
+  describe("saveCustomerId", () => {
+    it("should update profile with customer ID", async () => {
+      const { mockSet } = setupUpdateMock();
 
-      await expect(processPayment()).resolves.toEqual({
-        success: true,
-        referralConverted: false,
-      });
+      const { saveCustomerId } = await import("@/lib/payments/db-sync");
+
+      await saveCustomerId("user_123", "cus_stripe_456");
+
+      expect(mockDbUpdate).toHaveBeenCalled();
+      expect(mockSet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerId: "cus_stripe_456",
+        }),
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // isWebhookEventProcessed
+  // ---------------------------------------------------------------------------
+
+  describe("isWebhookEventProcessed", () => {
+    it("should return true for already processed events", async () => {
+      mockFindFirst.mockResolvedValue({ id: "log_123", status: "success" });
+
+      const { isWebhookEventProcessed } =
+        await import("@/lib/payments/db-sync");
+      const result = await isWebhookEventProcessed("stripe", "evt_123");
+
+      expect(result).toBe(true);
     });
 
-    it("should calculate commission from payment amount", () => {
-      const paymentAmount = 99900; // $999 in cents
-      const commissionRate = 0.2; // 20%
-      const expectedCommission = Math.round(paymentAmount * commissionRate);
+    it("should return false for new events", async () => {
+      mockFindFirst.mockResolvedValue(null);
 
-      expect(expectedCommission).toBe(19980);
+      const { isWebhookEventProcessed } =
+        await import("@/lib/payments/db-sync");
+      const result = await isWebhookEventProcessed("stripe", "evt_new");
+
+      expect(result).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // getCustomerIdByUserId
+  // ---------------------------------------------------------------------------
+
+  describe("getCustomerIdByUserId", () => {
+    it("should return customer ID when found", async () => {
+      mockProfilesFindFirst.mockResolvedValue({ customerId: "cus_123" });
+
+      const { getCustomerIdByUserId } = await import("@/lib/payments/db-sync");
+      const result = await getCustomerIdByUserId("user_123");
+
+      expect(result).toBe("cus_123");
     });
 
-    it("should only convert referrals with 'pending' status", () => {
-      const pendingReferral = { id: "ref_1", status: "pending" };
-      const convertedReferral = { id: "ref_2", status: "converted" };
+    it("should return null when not found", async () => {
+      mockProfilesFindFirst.mockResolvedValue(null);
 
-      expect(pendingReferral.status).toBe("pending");
-      expect(convertedReferral.status).not.toBe("pending");
-    });
+      const { getCustomerIdByUserId } = await import("@/lib/payments/db-sync");
+      const result = await getCustomerIdByUserId("user_unknown");
 
-    it("should skip conversion when referralId is null", () => {
-      const referralId: string | null = null;
-      const shouldConvert = referralId !== null;
-
-      expect(shouldConvert).toBe(false);
+      expect(result).toBeNull();
     });
   });
 });

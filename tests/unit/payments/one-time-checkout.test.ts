@@ -3,34 +3,57 @@
  * ONE-TIME CHECKOUT UNIT TESTS
  * =============================================================================
  *
- * Tests for one-time (lifetime) payment checkout across all 4 providers.
- * Verifies createCheckoutSession with mode="payment" routes correctly.
+ * Tests for one-time (lifetime) checkout flow via app/actions/billing.ts.
+ * Verifies that the createCheckout action correctly routes one_time purchases
+ * to "payment" mode and passes through referral/quantity data.
  *
  * =============================================================================
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { redirect } from "next/navigation";
 
 // =============================================================================
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("PAYMENT_PROVIDER", "stripe");
-vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_key");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "http://localhost:3000");
+vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://test.supabase.co");
+vi.stubEnv("SUPABASE_SECRET_KEY", "test_secret_key");
+vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+vi.stubEnv(
+  "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.test",
+);
 
-// Mock cookies
+// Mock cookies — include referral cookie
 vi.mock("next/headers", () => ({
-  cookies: vi.fn().mockReturnValue({
-    get: vi.fn().mockReturnValue({ value: "session_token" }),
+  cookies: vi.fn().mockResolvedValue({
+    get: vi.fn((name: string) =>
+      name === "referral_id" ? { value: "ref_partner_abc" } : undefined,
+    ),
+    getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
-    delete: vi.fn(),
   }),
 }));
 
-// Mock Supabase client
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn().mockReturnValue({
+// Mock redirect — do NOT throw (billing.ts try-catch would catch it)
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn(),
+}));
+
+// Mock next-intl
+vi.mock("next-intl/server", () => ({
+  getTranslations: vi.fn().mockResolvedValue((key: string) => key),
+}));
+
+// Mock Sentry
+vi.mock("@/lib/system/sentry", () => ({
+  captureError: vi.fn(),
+}));
+
+// Mock Supabase
+vi.mock("@/lib/auth/server", () => ({
+  createClient: vi.fn().mockResolvedValue({
     auth: {
       getUser: vi.fn().mockResolvedValue({
         data: { user: { id: "user_123", email: "test@example.com" } },
@@ -40,159 +63,169 @@ vi.mock("@/lib/supabase/server", () => ({
   }),
 }));
 
-// Mock database
+// Mock DB
 vi.mock("@/lib/db", () => ({
   db: {
     select: vi.fn().mockReturnValue({
       from: vi.fn().mockReturnValue({
-        where: vi.fn().mockResolvedValue([
-          {
-            id: "user_123",
-            email: "test@example.com",
-            customerId: "cus_123",
-            subscriptionTier: "free",
-          },
-        ]),
+        where: vi
+          .fn()
+          .mockResolvedValue([
+            { email: "test@example.com", customerId: "cus_123" },
+          ]),
       }),
     }),
   },
 }));
 
+// Mock schema
+vi.mock("@/lib/db/schema", () => ({
+  profiles: { id: "id", email: "email", customerId: "customerId" },
+  subscriptions: {},
+  organizations: {},
+}));
+
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn(),
+}));
+
 // Mock payment provider
 const mockCreateCheckoutSession = vi.fn();
-
 vi.mock("@/lib/payments", () => ({
   getPaymentProvider: vi.fn().mockResolvedValue({
-    createCheckoutSession: mockCreateCheckoutSession,
+    createCheckoutSession: (...args: unknown[]) =>
+      mockCreateCheckoutSession(...args),
   }),
+  getPaymentProviderType: vi.fn().mockReturnValue("stripe"),
+}));
+
+// Mock config
+vi.mock("@/lib/config", () => ({
+  getPriceId: vi.fn().mockReturnValue("price_lifetime_123"),
+  getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
+  PRICING_TIERS: {},
+}));
+
+// Mock validations
+vi.mock("@/lib/validations", () => ({
+  billingSchemas: {
+    checkout: {
+      safeParse: (input: unknown) => ({ success: true, data: input }),
+    },
+    cancelSubscription: {
+      safeParse: (input: unknown) => ({ success: true, data: input || {} }),
+    },
+    portalSession: {
+      safeParse: (input: unknown) => ({ success: true, data: input || {} }),
+    },
+  },
 }));
 
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("One-Time Checkout", () => {
+describe("One-Time Checkout Flow", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  it("should use payment mode for one_time interval", async () => {
     mockCreateCheckoutSession.mockResolvedValue({
-      url: "https://checkout.stripe.com/session_otp_123",
+      success: true,
+      checkoutUrl: "https://checkout.stripe.com/lifetime_session",
     });
+
+    const { createCheckout } = await import("@/app/actions/billing");
+
+    await createCheckout({ tierId: "pro", interval: "one_time" });
+
+    expect(redirect).toHaveBeenCalledWith(
+      "https://checkout.stripe.com/lifetime_session",
+    );
+
+    expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "payment",
+      }),
+    );
   });
 
-  describe("Checkout Mode Selection", () => {
-    it("should use 'payment' mode for lifetime purchases", () => {
-      const params = {
-        tierId: "pro" as const,
-        interval: "lifetime" as const,
-        mode: "payment" as const,
-      };
-
-      expect(params.mode).toBe("payment");
-      expect(params.interval).toBe("lifetime");
+  it("should use subscription mode for monthly interval", async () => {
+    mockCreateCheckoutSession.mockResolvedValue({
+      success: true,
+      checkoutUrl: "https://checkout.stripe.com/monthly_session",
     });
 
-    it("should use 'subscription' mode for monthly/yearly", () => {
-      const monthlyParams = {
-        interval: "monthly" as const,
-        mode: "subscription" as const,
-      };
-      const yearlyParams = {
-        interval: "yearly" as const,
-        mode: "subscription" as const,
-      };
+    const { createCheckout } = await import("@/app/actions/billing");
 
-      expect(monthlyParams.mode).toBe("subscription");
-      expect(yearlyParams.mode).toBe("subscription");
-    });
+    await createCheckout({ tierId: "pro", interval: "month" });
 
-    it("should derive mode from interval correctly", () => {
-      const deriveMode = (interval: string) =>
-        interval === "lifetime" ? "payment" : "subscription";
+    expect(redirect).toHaveBeenCalled();
 
-      expect(deriveMode("lifetime")).toBe("payment");
-      expect(deriveMode("monthly")).toBe("subscription");
-      expect(deriveMode("yearly")).toBe("subscription");
-    });
+    expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "subscription",
+      }),
+    );
   });
 
-  describe("Referral ID Passthrough", () => {
-    it("should include referralId in checkout metadata when present", () => {
-      const metadata = {
-        userId: "user_123",
-        tierId: "pro",
-        referralId: "ref_abc",
-      };
-
-      expect(metadata.referralId).toBe("ref_abc");
+  it("should pass referral ID from cookie to checkout session", async () => {
+    mockCreateCheckoutSession.mockResolvedValue({
+      success: true,
+      checkoutUrl: "https://checkout.stripe.com/ref_session",
     });
 
-    it("should omit referralId when not present", () => {
-      const metadata: Record<string, string> = {
-        userId: "user_123",
-        tierId: "pro",
-      };
+    const { createCheckout } = await import("@/app/actions/billing");
 
-      expect(metadata.referralId).toBeUndefined();
-    });
+    await createCheckout({ tierId: "pro", interval: "one_time" });
+
+    expect(redirect).toHaveBeenCalled();
+
+    expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        referralId: "ref_partner_abc",
+      }),
+    );
   });
 
-  describe("Quantity Passthrough (Seats)", () => {
-    it("should include quantity for seat-based checkout", () => {
-      const params = {
-        priceId: "price_seat_123",
+  it("should pass quantity to checkout session", async () => {
+    mockCreateCheckoutSession.mockResolvedValue({
+      success: true,
+      checkoutUrl: "https://checkout.stripe.com/qty_session",
+    });
+
+    const { createCheckout } = await import("@/app/actions/billing");
+
+    await createCheckout({ tierId: "pro", interval: "one_time", quantity: 5 });
+
+    expect(redirect).toHaveBeenCalledWith(
+      "https://checkout.stripe.com/qty_session",
+    );
+
+    expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
+      expect.objectContaining({
         quantity: 5,
-        mode: "subscription" as const,
-      };
-
-      expect(params.quantity).toBe(5);
-    });
-
-    it("should default quantity to 1 for standard checkout", () => {
-      const params: { quantity?: number } = {};
-      const resolvedQuantity = params.quantity ?? 1;
-      expect(resolvedQuantity).toBe(1);
-    });
+      }),
+    );
   });
 
-  describe("Provider Compatibility", () => {
-    it("should validate Stripe one-time checkout params", () => {
-      const stripeParams = {
-        mode: "payment",
-        priceId: "price_lifetime_pro",
-        successUrl: "http://localhost:3000/billing?success=true",
-        cancelUrl: "http://localhost:3000/billing?canceled=true",
-      };
-
-      expect(stripeParams.mode).toBe("payment");
-      expect(stripeParams.priceId).toContain("lifetime");
+  it("should return error when checkout session creation fails", async () => {
+    mockCreateCheckoutSession.mockResolvedValue({
+      success: false,
+      error: "Payment provider unavailable",
     });
 
-    it("should validate Polar one-time checkout params", () => {
-      const polarParams = {
-        mode: "payment",
-        productId: "polar_prod_lifetime",
-      };
-
-      expect(polarParams.mode).toBe("payment");
+    const { createCheckout } = await import("@/app/actions/billing");
+    const result = await createCheckout({
+      tierId: "pro",
+      interval: "one_time",
     });
 
-    it("should validate LemonSqueezy one-time checkout params", () => {
-      const lsParams = {
-        mode: "payment",
-        variantId: "ls_variant_lifetime",
-      };
-
-      expect(lsParams.mode).toBe("payment");
-      expect(lsParams.variantId).toBeDefined();
-    });
-
-    it("should validate Dodo one-time checkout params", () => {
-      const dodoParams = {
-        mode: "payment",
-        productId: "dodo_prod_lifetime",
-      };
-
-      expect(dodoParams.mode).toBe("payment");
+    expect(result).toEqual({
+      success: false,
+      error: "Payment provider unavailable",
     });
   });
 });

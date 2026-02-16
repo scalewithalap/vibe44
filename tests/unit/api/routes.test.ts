@@ -1,9 +1,10 @@
 /**
  * =============================================================================
- * API ROUTE UNIT TESTS
+ * API ROUTE HANDLER UNIT TESTS
  * =============================================================================
  *
- * Tests for API route handlers.
+ * Tests for app/api/health/route.ts GET handler.
+ * Mocks DB, Redis fetch, and env vars.
  *
  * =============================================================================
  */
@@ -14,237 +15,134 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
-vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://test.upstash.io");
-vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test_token");
+vi.stubEnv("npm_package_version", "1.2.3");
+vi.stubEnv("PAYMENT_PROVIDER", "stripe");
+vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_123");
+vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_test_123");
+vi.stubEnv("QSTASH_TOKEN", "qst_test_123");
+vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current");
+vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next");
 
-// Mock rate limiter
-vi.mock("@upstash/ratelimit", () => ({
-  Ratelimit: vi.fn().mockImplementation(() => ({
-    limit: vi.fn().mockResolvedValue({
-      success: true,
-      remaining: 99,
-    }),
-  })),
+// Mock DB
+const mockExecute = vi.fn();
+vi.mock("@/lib/db", () => ({
+  db: {
+    execute: (...args: unknown[]) => mockExecute(...args),
+  },
 }));
 
-vi.mock("@upstash/redis", () => ({
-  Redis: vi.fn().mockImplementation(() => ({})),
+// Mock drizzle-orm
+vi.mock("drizzle-orm", () => ({
+  sql: (strings: TemplateStringsArray) => strings.join(""),
 }));
 
-// =============================================================================
-// HELPER FUNCTIONS
-// =============================================================================
-
-function createMockRequest(options: {
-  method?: string;
-  headers?: Record<string, string>;
-  body?: unknown;
-  url?: string;
-}) {
-  return {
-    method: options.method || "GET",
-    headers: new Headers(options.headers || {}),
-    json: vi.fn().mockResolvedValue(options.body || {}),
-    text: vi.fn().mockResolvedValue(JSON.stringify(options.body || {})),
-    url: options.url || "https://test.com/api/test",
-  };
-}
-
-function createMockResponse(status: number, body: unknown) {
-  return {
-    status,
-    body,
-    headers: new Headers({ "Content-Type": "application/json" }),
-  };
-}
+// Mock global fetch for Redis ping
+const mockFetch = vi.fn();
+vi.stubGlobal("fetch", mockFetch);
 
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("API Routes", () => {
+describe("Health Check API Route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
 
-  describe("Request Validation", () => {
-    it("should validate required fields", () => {
-      const requiredFields = ["email", "name"];
-      const body = { email: "test@example.com" };
+  it("should return 200 with healthy status when all deps are up", async () => {
+    // DB is healthy
+    mockExecute.mockResolvedValue([]);
 
-      const missingFields = requiredFields.filter((field) => !(field in body));
+    // Redis is healthy
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.upstash.io");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token_abc");
+    mockFetch.mockResolvedValue({ ok: true });
 
-      expect(missingFields).toContain("name");
-      expect(missingFields).not.toContain("email");
-    });
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-    it("should validate field types", () => {
-      const body = {
-        email: "test@example.com",
-        age: 25,
-        active: true,
-      };
-
-      expect(typeof body.email).toBe("string");
-      expect(typeof body.age).toBe("number");
-      expect(typeof body.active).toBe("boolean");
-    });
-
-    it("should sanitize input", () => {
-      const unsafeInput = "<script>alert('xss')</script>";
-      const sanitized = unsafeInput.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-      expect(sanitized).not.toContain("<script>");
-      expect(sanitized).toContain("&lt;script&gt;");
-    });
+    expect(response.status).toBe(200);
+    expect(body.status).toBe("healthy");
+    expect(body.version).toBe("1.2.3");
+    expect(body.dependencies.database.status).toBe("healthy");
+    expect(body.dependencies.database.latencyMs).toBeTypeOf("number");
+    expect(body.dependencies.paymentProvider.status).toBe("healthy");
+    expect(body.dependencies.qstash.status).toBe("healthy");
   });
 
-  describe("Response Formatting", () => {
-    it("should return JSON response", () => {
-      const response = createMockResponse(200, { success: true });
+  it("should return 503 when database is unhealthy", async () => {
+    // DB throws
+    mockExecute.mockRejectedValue(new Error("Connection refused"));
 
-      expect(response.headers.get("Content-Type")).toBe("application/json");
-    });
+    // Redis not configured
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 
-    it("should include error details on failure", () => {
-      const errorResponse = {
-        success: false,
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Invalid input",
-          details: { field: "email", issue: "Invalid format" },
-        },
-      };
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-      expect(errorResponse.success).toBe(false);
-      expect(errorResponse.error.code).toBeDefined();
-      expect(errorResponse.error.message).toBeDefined();
-    });
+    expect(response.status).toBe(503);
+    expect(body.status).toBe("unhealthy");
+    expect(body.dependencies.database.status).toBe("unhealthy");
+    expect(body.dependencies.database.message).toBe("Connection refused");
   });
 
-  describe("HTTP Methods", () => {
-    it("should handle GET requests", () => {
-      const request = createMockRequest({ method: "GET" });
-      expect(request.method).toBe("GET");
-    });
+  it("should report degraded when Redis is unconfigured", async () => {
+    mockExecute.mockResolvedValue([]);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 
-    it("should handle POST requests with body", () => {
-      const request = createMockRequest({
-        method: "POST",
-        body: { data: "test" },
-      });
-      expect(request.method).toBe("POST");
-    });
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-    it("should reject unsupported methods", () => {
-      const allowedMethods = ["GET", "POST", "PUT", "DELETE"];
-      const method = "PATCH";
-
-      const isAllowed = allowedMethods.includes(method);
-      expect(isAllowed).toBe(false);
-    });
+    expect(response.status).toBe(200);
+    expect(body.status).toBe("degraded");
+    expect(body.dependencies.redis.status).toBe("degraded");
   });
 
-  describe("Authentication", () => {
-    it("should extract API key from header", () => {
-      const headers = { Authorization: "Bearer sk_live_abc123" };
-      const authHeader = headers.Authorization;
-      const apiKey = authHeader?.replace("Bearer ", "");
+  it("should report unhealthy payment provider when env vars are missing", async () => {
+    mockExecute.mockResolvedValue([]);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+    vi.stubEnv("STRIPE_SECRET_KEY", "");
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "");
 
-      expect(apiKey).toBe("sk_live_abc123");
-    });
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-    it("should reject missing authentication", () => {
-      const headers = {};
-      const hasAuth = "Authorization" in headers;
-
-      expect(hasAuth).toBe(false);
-    });
-
-    it("should validate API key format", () => {
-      const validKey = "sk_live_abc123def456";
-      const invalidKey = "invalid_key";
-
-      const isValid = validKey.startsWith("sk_");
-      const isInvalid = invalidKey.startsWith("sk_");
-
-      expect(isValid).toBe(true);
-      expect(isInvalid).toBe(false);
-    });
+    expect(response.status).toBe(503);
+    expect(body.status).toBe("unhealthy");
+    expect(body.dependencies.paymentProvider.status).toBe("unhealthy");
   });
 
-  describe("Rate Limiting", () => {
-    it("should check rate limit before processing", async () => {
-      const rateLimitResult = {
-        success: true,
-        remaining: 99,
-        reset: Date.now() + 60000,
-      };
+  it("should include uptime in seconds", async () => {
+    mockExecute.mockResolvedValue([]);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 
-      expect(rateLimitResult.success).toBe(true);
-      expect(rateLimitResult.remaining).toBeGreaterThan(0);
-    });
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-    it("should return 429 when rate limited", () => {
-      const rateLimitedResponse = {
-        status: 429,
-        body: {
-          error: "Too many requests",
-          retryAfter: 60,
-        },
-      };
-
-      expect(rateLimitedResponse.status).toBe(429);
-    });
+    expect(body.uptime).toBeTypeOf("number");
+    expect(body.uptime).toBeGreaterThanOrEqual(0);
   });
 
-  describe("Error Handling", () => {
-    it("should catch and format errors", () => {
-      const formattedError = {
-        success: false,
-        error: {
-          code: "INTERNAL_ERROR",
-          message: "An unexpected error occurred",
-        },
-      };
+  it("should return ISO timestamp", async () => {
+    mockExecute.mockResolvedValue([]);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 
-      expect(formattedError.success).toBe(false);
-      expect(formattedError.error.code).toBe("INTERNAL_ERROR");
-    });
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
 
-    it("should not expose internal details in production", () => {
-      const publicError = "An unexpected error occurred";
-
-      expect(publicError).not.toContain("postgres");
-      expect(publicError).not.toContain("Database");
-    });
-  });
-});
-
-describe("Webhook Routes", () => {
-  describe("Signature Verification", () => {
-    it("should require signature header", () => {
-      const headers = { "stripe-signature": "sig_123" };
-      const hasSignature = "stripe-signature" in headers;
-
-      expect(hasSignature).toBe(true);
-    });
-
-    it("should reject missing signature", () => {
-      const headers = {};
-      const hasSignature = "stripe-signature" in headers;
-
-      expect(hasSignature).toBe(false);
-    });
-  });
-
-  describe("Event Processing", () => {
-    it("should acknowledge receipt quickly", () => {
-      const response = { status: 200, body: { received: true } };
-
-      expect(response.status).toBe(200);
-      expect(response.body.received).toBe(true);
-    });
+    expect(body.timestamp).toBeTruthy();
+    expect(new Date(body.timestamp).toISOString()).toBe(body.timestamp);
   });
 });

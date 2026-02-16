@@ -1,9 +1,10 @@
 /**
  * =============================================================================
- * QSTASH BACKGROUND JOBS UNIT TESTS
+ * QSTASH RECEIVER UNIT TESTS
  * =============================================================================
  *
- * Tests for QStash scheduled tasks and background jobs.
+ * Tests for lib/qstash/receiver.ts — verifyQStashSignature,
+ * parseVerifiedBody, isReceiverConfigured.
  *
  * =============================================================================
  */
@@ -14,194 +15,193 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // MOCK SETUP
 // =============================================================================
 
-vi.stubEnv("QSTASH_TOKEN", "test_qstash_token");
-vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "test_current_key");
-vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "test_next_key");
-vi.stubEnv("NEXT_PUBLIC_APP_URL", "https://test.com");
+const mockVerify = vi.fn();
 
-// Mock QStash client
-const mockPublish = vi.fn().mockResolvedValue({
-  messageId: "msg_123",
+vi.mock("@upstash/qstash", () => {
+  // Must use `function` (not arrow) so it can be instantiated with `new`
+  const Receiver = function (this: unknown) {
+    return {
+      verify: (...args: unknown[]) => mockVerify(...args),
+    };
+  };
+  return { Receiver };
 });
-
-vi.mock("@upstash/qstash", () => ({
-  Client: vi.fn().mockImplementation(() => ({
-    publish: mockPublish,
-    publishJSON: mockPublish,
-  })),
-  Receiver: vi.fn().mockImplementation(() => ({
-    verify: vi.fn().mockResolvedValue(true),
-  })),
-}));
 
 // =============================================================================
 // TESTS
 // =============================================================================
 
-describe("QStash Service", () => {
+describe("QStash Receiver", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.resetModules();
   });
 
-  describe("Configuration", () => {
-    it("should require QStash token", () => {
-      const token = process.env.QSTASH_TOKEN;
-      expect(token).toBeDefined();
+  // ---------------------------------------------------------------------------
+  // isReceiverConfigured
+  // ---------------------------------------------------------------------------
+
+  describe("isReceiverConfigured", () => {
+    it("should return true when both signing keys are set", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
+
+      const { isReceiverConfigured } = await import("@/lib/qstash/receiver");
+      expect(isReceiverConfigured()).toBe(true);
     });
 
-    it("should require signing keys", () => {
-      const currentKey = process.env.QSTASH_CURRENT_SIGNING_KEY;
-      const nextKey = process.env.QSTASH_NEXT_SIGNING_KEY;
+    it("should return false when current signing key is missing", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
 
-      expect(currentKey).toBeDefined();
-      expect(nextKey).toBeDefined();
+      const { isReceiverConfigured } = await import("@/lib/qstash/receiver");
+      expect(isReceiverConfigured()).toBe(false);
     });
 
-    it("should detect QStash availability", () => {
-      const isEnabled = !!process.env.QSTASH_TOKEN;
-      expect(isEnabled).toBe(true);
-    });
-  });
+    it("should return false when next signing key is missing", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "");
 
-  describe("Message Publishing", () => {
-    it("should publish message to endpoint", async () => {
-      const message = {
-        url: "https://test.com/api/jobs/process",
-        body: { taskId: "task_123" },
-      };
-
-      expect(message.url).toContain("/api/jobs/");
-      expect(message.body.taskId).toBeDefined();
+      const { isReceiverConfigured } = await import("@/lib/qstash/receiver");
+      expect(isReceiverConfigured()).toBe(false);
     });
 
-    it("should support delayed messages", () => {
-      const delay = 60; // seconds
-      const options = {
-        delay: `${delay}s`,
-      };
+    it("should return false when both keys are missing", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "");
 
-      expect(options.delay).toBe("60s");
-    });
-
-    it("should support scheduled messages", () => {
-      const schedule = "0 9 * * *"; // 9 AM daily
-      const options = {
-        cron: schedule,
-      };
-
-      expect(options.cron).toMatch(/^\d+\s+\d+/);
+      const { isReceiverConfigured } = await import("@/lib/qstash/receiver");
+      expect(isReceiverConfigured()).toBe(false);
     });
   });
 
-  describe("Request Verification", () => {
-    it("should verify QStash signature", () => {
-      const signature = "sig_test_123";
-      const isValid = signature.startsWith("sig_");
+  // ---------------------------------------------------------------------------
+  // verifyQStashSignature
+  // ---------------------------------------------------------------------------
 
-      expect(isValid).toBe(true);
+  describe("verifyQStashSignature", () => {
+    it("should return false when upstash-signature header is missing", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
+
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: '{"type":"cron"}',
+      });
+
+      const { verifyQStashSignature } = await import("@/lib/qstash/receiver");
+      const result = await verifyQStashSignature(request);
+
+      expect(result).toBe(false);
+      expect(mockVerify).not.toHaveBeenCalled();
     });
 
-    it("should reject invalid signatures", () => {
-      const invalidSignature = "invalid";
-      const isValid = invalidSignature.startsWith("sig_");
+    it("should return true when signature is valid", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
 
-      expect(isValid).toBe(false);
-    });
-  });
+      mockVerify.mockResolvedValue(true);
 
-  describe("Job Handlers", () => {
-    it("should process trial expiring job", () => {
-      const job = {
-        type: "trial_expiring",
-        userId: "user_123",
-        trialEndsAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      };
-
-      expect(job.type).toBe("trial_expiring");
-      expect(job.userId).toBeDefined();
-    });
-
-    it("should process subscription renewal job", () => {
-      const job = {
-        type: "subscription_renewal",
-        userId: "user_123",
-        subscriptionId: "sub_123",
-      };
-
-      expect(job.type).toBe("subscription_renewal");
-    });
-
-    it("should process usage reset job", () => {
-      const job = {
-        type: "usage_reset",
-        userId: "user_123",
-      };
-
-      expect(job.type).toBe("usage_reset");
-    });
-  });
-
-  describe("Retry Logic", () => {
-    it("should configure retry attempts", () => {
-      const retryConfig = {
-        retries: 3,
-        backoff: "exponential",
-      };
-
-      expect(retryConfig.retries).toBe(3);
-    });
-
-    it("should handle failed jobs", () => {
-      const failedJob = {
-        jobId: "job_123",
-        attempts: 3,
-        maxAttempts: 3,
-        status: "failed",
-        lastError: "Connection timeout",
-      };
-
-      expect(failedJob.attempts).toBe(failedJob.maxAttempts);
-      expect(failedJob.status).toBe("failed");
-    });
-  });
-});
-
-describe("Scheduled Tasks", () => {
-  describe("Trial Expiring Notifications", () => {
-    it("should find users with expiring trials", () => {
-      const users = [
-        {
-          id: "user_1",
-          trialEndsAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: '{"type":"cron"}',
+        headers: {
+          "upstash-signature": "valid_signature_123",
         },
-        {
-          id: "user_2",
-          trialEndsAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000),
+      });
+
+      const { verifyQStashSignature } = await import("@/lib/qstash/receiver");
+      const result = await verifyQStashSignature(request);
+
+      expect(result).toBe(true);
+      expect(mockVerify).toHaveBeenCalledWith({
+        signature: "valid_signature_123",
+        body: '{"type":"cron"}',
+      });
+    });
+
+    it("should return false when receiver throws", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
+
+      mockVerify.mockRejectedValue(new Error("Invalid signature"));
+
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: '{"type":"cron"}',
+        headers: {
+          "upstash-signature": "invalid_sig",
         },
-      ];
+      });
 
-      const threeDaysFromNow = Date.now() + 3 * 24 * 60 * 60 * 1000;
-      const expiringUsers = users.filter(
-        (u) => u.trialEndsAt.getTime() < threeDaysFromNow,
-      );
+      const { verifyQStashSignature } = await import("@/lib/qstash/receiver");
+      const result = await verifyQStashSignature(request);
 
-      expect(expiringUsers.length).toBe(1);
-      expect(expiringUsers[0].id).toBe("user_1");
+      expect(result).toBe(false);
     });
   });
 
-  describe("Usage Reset", () => {
-    it("should reset usage at period start", () => {
-      const user = {
-        creditsUsed: 1500,
-        lastCreditsResetAt: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
-      };
+  // ---------------------------------------------------------------------------
+  // parseVerifiedBody
+  // ---------------------------------------------------------------------------
 
-      // Reset logic
-      user.creditsUsed = 0;
-      user.lastCreditsResetAt = new Date();
+  describe("parseVerifiedBody", () => {
+    it("should return null when signature is missing", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
 
-      expect(user.creditsUsed).toBe(0);
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: '{"type":"cron"}',
+      });
+
+      const { parseVerifiedBody } = await import("@/lib/qstash/receiver");
+      const result = await parseVerifiedBody(request);
+
+      expect(result).toBeNull();
+    });
+
+    it("should return parsed body on valid signature", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
+
+      mockVerify.mockResolvedValue(true);
+
+      const payload = { type: "usage_reset", userId: "user_123" };
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: JSON.stringify(payload),
+        headers: {
+          "upstash-signature": "valid_sig_456",
+        },
+      });
+
+      const { parseVerifiedBody } = await import("@/lib/qstash/receiver");
+      const result = await parseVerifiedBody<typeof payload>(request);
+
+      expect(result).not.toBeNull();
+      expect(result!.body).toEqual(payload);
+      expect(result!.raw).toBe(JSON.stringify(payload));
+    });
+
+    it("should return null on invalid signature", async () => {
+      vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current_test");
+      vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next_test");
+
+      mockVerify.mockResolvedValue(false);
+
+      const request = new Request("https://test.com/api/cron", {
+        method: "POST",
+        body: '{"type":"cron"}',
+        headers: {
+          "upstash-signature": "bad_sig",
+        },
+      });
+
+      const { parseVerifiedBody } = await import("@/lib/qstash/receiver");
+      const result = await parseVerifiedBody(request);
+
+      expect(result).toBeNull();
     });
   });
 });
