@@ -45,6 +45,9 @@ type TranslationFn = (key: string) => string;
 // USER SCHEMAS
 // =============================================================================
 
+/**
+ * User profile schemas.
+ */
 export function getUserSchemas(t: TranslationFn) {
   return {
     /**
@@ -67,6 +70,9 @@ export function getUserSchemas(t: TranslationFn) {
   };
 }
 
+/**
+ * User settings schemas.
+ */
 export function getSettingsSchemas(t: TranslationFn) {
   return {
     profile: z.object({
@@ -87,18 +93,31 @@ export function getSettingsSchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type UserSchemasReturn = ReturnType<typeof getUserSchemas>;
+/**
+ * Update Profile Input type definition.
+ */
 export type UpdateProfileInput = z.infer<UserSchemasReturn["updateProfile"]>;
+/**
+ * Notification Preferences Input type definition.
+ */
 export type NotificationPreferencesInput = z.infer<
   UserSchemasReturn["notificationPreferences"]
 >;
 
 type SettingsSchemasReturn = ReturnType<typeof getSettingsSchemas>;
+/**
+ * Profile Form Values type definition.
+ */
 export type ProfileFormValues = z.infer<SettingsSchemasReturn["profile"]>;
 
 // =============================================================================
 // BILLING SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
+/**
+ * Billing and subscription schemas.
+ * (No user-facing messages, so no translation needed).
+ */
 export const billingSchemas = {
   /**
    * Checkout session creation
@@ -145,17 +164,32 @@ export const billingSchemas = {
   }),
 };
 
+/**
+ * Checkout Input type definition.
+ */
 export type CheckoutInput = z.infer<typeof billingSchemas.checkout>;
+/**
+ * Cancel Subscription Input type definition.
+ */
 export type CancelSubscriptionInput = z.infer<
   typeof billingSchemas.cancelSubscription
 >;
+/**
+ * Portal Session Input type definition.
+ */
 export type PortalSessionInput = z.infer<typeof billingSchemas.portalSession>;
+/**
+ * Update Seats Input type definition.
+ */
 export type UpdateSeatsInput = z.infer<typeof billingSchemas.updateSeats>;
 
 // =============================================================================
 // ONBOARDING SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
+/**
+ * Onboarding flow schemas.
+ */
 export const onboardingSchemas = {
   /**
    * Complete onboarding step
@@ -184,7 +218,13 @@ export const onboardingSchemas = {
   }),
 };
 
+/**
+ * Complete Step Input type definition.
+ */
 export type CompleteStepInput = z.infer<typeof onboardingSchemas.completeStep>;
+/**
+ * Onboarding Preferences Input type definition.
+ */
 export type OnboardingPreferencesInput = z.infer<
   typeof onboardingSchemas.preferences
 >;
@@ -193,6 +233,9 @@ export type OnboardingPreferencesInput = z.infer<
 // PROJECT SCHEMAS
 // =============================================================================
 
+/**
+ * Project management schemas.
+ */
 export function getProjectSchemas(t: TranslationFn) {
   return {
     /**
@@ -229,14 +272,26 @@ export function getProjectSchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type ProjectSchemasReturn = ReturnType<typeof getProjectSchemas>;
+/**
+ * Create Project Input type definition.
+ */
 export type CreateProjectInput = z.infer<ProjectSchemasReturn["create"]>;
+/**
+ * Update Project Input type definition.
+ */
 export type UpdateProjectInput = z.infer<ProjectSchemasReturn["update"]>;
+/**
+ * Delete Project Input type definition.
+ */
 export type DeleteProjectInput = z.infer<ProjectSchemasReturn["delete"]>;
 
 // =============================================================================
 // API KEY SCHEMAS
 // =============================================================================
 
+/**
+ * API key management schemas.
+ */
 export function getApiKeySchemas(t: TranslationFn) {
   return {
     /**
@@ -269,14 +324,26 @@ export function getApiKeySchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type ApiKeySchemasReturn = ReturnType<typeof getApiKeySchemas>;
+/**
+ * Create Api Key Input type definition.
+ */
 export type CreateApiKeyInput = z.infer<ApiKeySchemasReturn["create"]>;
+/**
+ * Revoke Api Key Input type definition.
+ */
 export type RevokeApiKeyInput = z.infer<ApiKeySchemasReturn["revoke"]>;
+/**
+ * Update Api Key Input type definition.
+ */
 export type UpdateApiKeyInput = z.infer<ApiKeySchemasReturn["update"]>;
 
 // =============================================================================
 // SUPPORT SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
+/**
+ * Support chat and ticket schemas.
+ */
 export const supportSchemas = {
   /**
    * Chat message
@@ -321,14 +388,26 @@ export const supportSchemas = {
   }),
 };
 
+/**
+ * Chat Message Input type definition.
+ */
 export type ChatMessageInput = z.infer<typeof supportSchemas.chatMessage>;
+/**
+ * Voice Input type definition.
+ */
 export type VoiceInput = z.infer<typeof supportSchemas.voice>;
+/**
+ * Contact Input type definition.
+ */
 export type ContactInput = z.infer<typeof supportSchemas.contact>;
 
 // =============================================================================
 // WAITLIST SCHEMAS
 // =============================================================================
 
+/**
+ * Waitlist signup schemas.
+ */
 export function getWaitlistSchemas(t: TranslationFn) {
   return {
     /**
@@ -343,12 +422,18 @@ export function getWaitlistSchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type WaitlistSchemasReturn = ReturnType<typeof getWaitlistSchemas>;
+/**
+ * Join Waitlist Input type definition.
+ */
 export type JoinWaitlistInput = z.infer<WaitlistSchemasReturn["join"]>;
 
 // =============================================================================
 // TICKET SCHEMAS
 // =============================================================================
 
+/**
+ * Support ticket management schemas.
+ */
 export function getTicketSchemas(t: TranslationFn) {
   return {
     /**
@@ -402,15 +487,30 @@ export function getTicketSchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type TicketSchemasReturn = ReturnType<typeof getTicketSchemas>;
+/**
+ * Create Ticket Input type definition.
+ */
 export type CreateTicketInput = z.infer<TicketSchemasReturn["create"]>;
+/**
+ * Update Ticket Input type definition.
+ */
 export type UpdateTicketInput = z.infer<TicketSchemasReturn["update"]>;
+/**
+ * Reply Ticket Input type definition.
+ */
 export type ReplyTicketInput = z.infer<TicketSchemasReturn["reply"]>;
+/**
+ * Escalate Ticket Input type definition.
+ */
 export type EscalateTicketInput = z.infer<TicketSchemasReturn["escalate"]>;
 
 // =============================================================================
 // ADMIN SCHEMAS (No user-facing error messages — kept static)
 // =============================================================================
 
+/**
+ * Admin operation schemas.
+ */
 export const adminSchemas = {
   /**
    * Update user role
@@ -440,16 +540,28 @@ export const adminSchemas = {
   }),
 };
 
+/**
+ * Update User Role Input type definition.
+ */
 export type UpdateUserRoleInput = z.infer<typeof adminSchemas.updateUserRole>;
+/**
+ * Generate Legal Doc Input type definition.
+ */
 export type GenerateLegalDocInput = z.infer<
   typeof adminSchemas.generateLegalDoc
 >;
+/**
+ * Publish Legal Doc Input type definition.
+ */
 export type PublishLegalDocInput = z.infer<typeof adminSchemas.publishLegalDoc>;
 
 // =============================================================================
 // CONTACT FORM SCHEMAS
 // =============================================================================
 
+/**
+ * Contact form schemas.
+ */
 export function getContactSchemas(t: TranslationFn) {
   return {
     /**
@@ -479,7 +591,13 @@ export function getContactSchemas(t: TranslationFn) {
 
 /** Type inference via ReturnType (no runtime instantiation) */
 type ContactSchemasReturn = ReturnType<typeof getContactSchemas>;
+/**
+ * Submit Contact Input type definition.
+ */
 export type SubmitContactInput = z.infer<ContactSchemasReturn["submit"]>;
+/**
+ * Update Contact Status Input type definition.
+ */
 export type UpdateContactStatusInput = z.infer<
   ContactSchemasReturn["updateStatus"]
 >;

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * AFFILIATE
+ * =============================================================================
+ *
+ * Server Action.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use server";
 
 /**
@@ -39,6 +50,9 @@ const requestPayoutSchema = z.object({
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Standard response format for server actions.
+ */
 export interface ActionResult<T = void> {
   success: boolean;
   error?: string;

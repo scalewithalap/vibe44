@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * [ID]
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { notFound } from "next/navigation";
 import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";
 import { db } from "@/lib/db";

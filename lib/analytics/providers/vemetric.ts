@@ -31,6 +31,9 @@ async function getVemetric() {
   return vemetricInstance;
 }
 
+/**
+ * VemetricAdapter class.
+ */
 export class VemetricAdapter implements AnalyticsAdapter {
   readonly name = "vemetric" as const;
 

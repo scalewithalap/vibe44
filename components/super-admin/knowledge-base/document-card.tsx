@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * DOCUMENT CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { m } from "motion/react";
@@ -38,6 +49,9 @@ const CATEGORY_COLORS: Record<string, string> = {
   technical: "bg-orange-500/10 text-orange-500 border-orange-500/20",
 };
 
+/**
+ * Document Card component.
+ */
 export function DocumentCard({
   doc,
   onEdit,

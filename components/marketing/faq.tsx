@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * FAQ
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import {
@@ -44,6 +55,9 @@ interface FAQProps {
   items?: { question: string; answer: string }[];
 }
 
+/**
+ * F A Q component.
+ */
 export function FAQ({
   title, // Optional override, otherwise uses t("title")
   description, // Optional override, otherwise uses t("description")

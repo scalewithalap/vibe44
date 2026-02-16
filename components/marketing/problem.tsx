@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PROBLEM
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { m } from "motion/react";
@@ -26,6 +37,9 @@ interface ProblemProps {
   problems: PainPoint[];
 }
 
+/**
+ * Problem component.
+ */
 export function Problem({ title, description, problems }: ProblemProps) {
   return (
     <section className="py-24 bg-background relative overflow-hidden">

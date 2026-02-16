@@ -1,9 +1,23 @@
+/**
+ * =============================================================================
+ * GLOBAL ERROR
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
 import NextError from "next/error";
 import { useEffect } from "react";
 
+/**
+ * Global Error component.
+ */
 export default function GlobalError({
   error,
 }: {

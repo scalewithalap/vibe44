@@ -10,7 +10,10 @@
  * ```ts
  * import { verifyQStashSignature } from '@/lib/qstash/receiver';
  *
- * export async function POST(request: Request) {
+ * /**
+ * P O S T.
+ */
+export async function POST(request: Request) {
  *   const isValid = await verifyQStashSignature(request);
  *   if (!isValid) {
  *     return new Response('Unauthorized', { status: 401 });

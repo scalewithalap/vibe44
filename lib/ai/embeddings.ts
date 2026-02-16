@@ -40,6 +40,9 @@ const genai = new GoogleGenAI({
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Knowledge Doc interface definition.
+ */
 export interface KnowledgeDoc {
   id: string;
   title: string;

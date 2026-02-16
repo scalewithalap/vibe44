@@ -20,6 +20,9 @@ import { generatePageMetadata } from "@/lib/seo";
 // METADATA
 // =============================================================================
 
+/**
+ * Metadata.
+ */
 export const metadata = generatePageMetadata({
   title: "Billing",
   description: "Manage your subscription and billing information.",
@@ -30,6 +33,9 @@ export const metadata = generatePageMetadata({
 // PAGE COMPONENT
 // =============================================================================
 
+/**
+ * Billing Page component.
+ */
 export default function BillingPage() {
   return <BillingContent />;
 }

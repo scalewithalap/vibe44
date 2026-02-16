@@ -13,6 +13,9 @@ import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
   return generatePageMetadata({
@@ -22,6 +25,9 @@ export async function generateMetadata() {
   });
 }
 
+/**
+ * Reset Password Page component.
+ */
 export default function ResetPasswordPage() {
   return <ResetPasswordForm />;
 }

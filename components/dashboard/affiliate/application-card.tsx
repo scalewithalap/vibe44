@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * APPLICATION CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useTransition } from "react";
@@ -11,6 +22,9 @@ interface ApplicationCardProps {
   initialStatus: string | null;
 }
 
+/**
+ * Application Card component.
+ */
 export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
   const status = initialStatus ?? "none";
   const [isPending, startTransition] = useTransition();

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PASSWORD STRENGTH METER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -8,6 +19,9 @@ interface PasswordStrengthMeterProps {
   password?: string;
 }
 
+/**
+ * Password Strength Meter component.
+ */
 export function PasswordStrengthMeter({
   password = "",
 }: PasswordStrengthMeterProps) {

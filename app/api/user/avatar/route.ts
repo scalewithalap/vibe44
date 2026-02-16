@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * AVATAR
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -18,6 +29,11 @@ import { config } from "@/lib/config";
  */
 
 // POST /api/user/avatar — Generate presigned URL for avatar upload
+/**
+ * Handles POST requests for user avatar.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();
@@ -103,6 +119,11 @@ export async function POST(request: Request) {
 }
 
 // PATCH /api/user/avatar — Confirm upload, update DB
+/**
+ * Handles PATCH requests for user avatar.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(request: Request) {
   try {
     const supabase = await createServerClient();
@@ -149,6 +170,11 @@ export async function PATCH(request: Request) {
 }
 
 // DELETE /api/user/avatar — Remove avatar
+/**
+ * Handles DELETE requests for user avatar.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE() {
   try {
     const supabase = await createServerClient();

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * STATS GRID
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { DollarSign, MousePointer, Users, TrendingUp } from "lucide-react";
 import { GlowCard } from "@/components/ui/glow-card";
 
@@ -11,6 +22,9 @@ interface StatsGridProps {
   };
 }
 
+/**
+ * Stats Grid component.
+ */
 export function StatsGrid({ stats }: StatsGridProps) {
   return (
     <div className="grid gap-6 md:grid-cols-4">

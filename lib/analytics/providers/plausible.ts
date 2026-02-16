@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * PlausibleAdapter class.
+ */
 export class PlausibleAdapter implements AnalyticsAdapter {
   readonly name = "plausible" as const;
 

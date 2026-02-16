@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORGANIZATIONS TABLE
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -62,6 +73,9 @@ interface OrganizationsTableProps {
 
 import { useTranslations } from "next-intl";
 
+/**
+ * Organizations Table component.
+ */
 export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
   const t = useTranslations("SuperAdmin.organizations.table");
   const [orgs, setOrgs] = useState<Organization[]>(initialOrgs);

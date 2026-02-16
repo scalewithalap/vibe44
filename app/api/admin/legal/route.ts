@@ -32,6 +32,11 @@ async function isAdmin(userId: string): Promise<boolean> {
 }
 
 // GET /api/admin/legal - List all legal documents
+/**
+ * Handles GET requests for admin legal.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(request: Request) {
   try {
     const supabase = await createServerClient();
@@ -68,6 +73,11 @@ export async function GET(request: Request) {
 }
 
 // POST /api/admin/legal - Generate a new legal document
+/**
+ * Handles POST requests for admin legal.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();

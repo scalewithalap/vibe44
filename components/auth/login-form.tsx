@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * LOGIN FORM
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -54,6 +65,9 @@ import { config } from "@/lib/config";
 // COMPONENT
 // =============================================================================
 
+/**
+ * Login Form component.
+ */
 export function LoginForm() {
   const t = useTranslations("Auth");
   const router = useRouter();

@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * UmamiAdapter class.
+ */
 export class UmamiAdapter implements AnalyticsAdapter {
   readonly name = "umami" as const;
 

@@ -36,9 +36,27 @@ async function handleRequest(request: Request) {
 }
 
 // Export all HTTP methods
+/**
+ * H E A D component.
+ */
 export const HEAD = handleRequest;
+/**
+ * G E T component.
+ */
 export const GET = handleRequest;
+/**
+ * P O S T component.
+ */
 export const POST = handleRequest;
+/**
+ * P U T component.
+ */
 export const PUT = handleRequest;
+/**
+ * P A T C H component.
+ */
 export const PATCH = handleRequest;
+/**
+ * D E L E T E component.
+ */
 export const DELETE = handleRequest;

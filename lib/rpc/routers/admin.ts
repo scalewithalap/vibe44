@@ -26,6 +26,9 @@ const ListUsersInputSchema = z.object({
 // PROCEDURES
 // -----------------------------------------------------------------------------
 
+/**
+ * List Users.
+ */
 export const listUsers = adminProcedure
   .input(ListUsersInputSchema)
   .handler(async ({ input }) => {
@@ -62,6 +65,9 @@ export const listUsers = adminProcedure
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * Admin Router.
+ */
 export const adminRouter = {
   listUsers,
 };

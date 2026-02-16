@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CHAT MESSAGES
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -23,6 +34,9 @@ interface ChatMessagesProps {
   isGeneratingAudio?: boolean;
 }
 
+/**
+ * Chat Messages component.
+ */
 export function ChatMessages({
   messages,
   onSpeak,

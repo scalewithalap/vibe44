@@ -23,6 +23,9 @@ import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
 // TYPES
 // =============================================================================
 
+/**
+ * Task Payload interface definition.
+ */
 export interface TaskPayload {
   type: string;
   [key: string]: unknown;

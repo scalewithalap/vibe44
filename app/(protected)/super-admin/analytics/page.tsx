@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ANALYTICS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -58,6 +69,9 @@ interface ApiUsageStats {
 // MAIN PAGE
 // =============================================================================
 
+/**
+ * Analytics Dashboard Page component.
+ */
 export default function AnalyticsDashboardPage() {
   const t = useTranslations("SuperAdmin.analytics");
   const [stats, setStats] = useState<ApiUsageStats | null>(null);

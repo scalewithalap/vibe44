@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PROJECTS CLIENT
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -42,6 +53,9 @@ interface ProjectsClientProps {
   initialProjects: Project[];
 }
 
+/**
+ * Projects Client component.
+ */
 export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const t = useTranslations("Dashboard.Projects");
   const [projects, setProjects] = useState<Project[]>(initialProjects);

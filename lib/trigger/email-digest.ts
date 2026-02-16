@@ -21,6 +21,9 @@ import {
 import { eq, gte, and, count, isNotNull } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 
+/**
+ * Email Digest Task.
+ */
 export const emailDigestTask = schedules.task({
   id: "email-digest",
   cron: "0 9 * * 0", // Every Sunday at 9:00 AM UTC

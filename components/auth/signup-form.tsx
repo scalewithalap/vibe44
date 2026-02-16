@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * SIGNUP FORM
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -53,6 +64,9 @@ import { useTranslations } from "next-intl";
 // COMPONENT
 // =============================================================================
 
+/**
+ * Signup Form component.
+ */
 export function SignupForm() {
   const t = useTranslations("Auth");
   const router = useRouter();

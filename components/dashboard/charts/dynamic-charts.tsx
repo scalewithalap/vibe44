@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * DYNAMIC CHARTS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import dynamic from "next/dynamic";
@@ -81,6 +92,9 @@ export const DynamicRecentSales = dynamic(
 );
 // Analytics Cards
 // Analytics Cards
+/**
+ * Dynamic Traffic Sources component.
+ */
 export const DynamicTrafficSources = dynamic(
   () => import("./analytics-cards").then((mod) => mod.TrafficSourcesCard),
   {
@@ -88,6 +102,9 @@ export const DynamicTrafficSources = dynamic(
   },
 );
 
+/**
+ * Dynamic User Growth component.
+ */
 export const DynamicUserGrowth = dynamic(
   () => import("./analytics-cards").then((mod) => mod.UserGrowthCard),
   {

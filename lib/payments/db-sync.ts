@@ -35,6 +35,9 @@ import { PRICING_TIERS, type PricingTierId } from "@/lib/config";
 // TYPES
 // =============================================================================
 
+/**
+ * Sync Subscription Data interface definition.
+ */
 export interface SyncSubscriptionData {
   userId: string;
   provider: PaymentProviderType;
@@ -49,6 +52,9 @@ export interface SyncSubscriptionData {
   trialEnd?: Date;
 }
 
+/**
+ * Update Profile Data interface definition.
+ */
 export interface UpdateProfileData {
   userId: string;
   subscriptionTier: string;

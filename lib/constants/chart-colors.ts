@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CHART COLORS
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import colors from "tailwindcss/colors";
 
 export const CHART_COLORS = {

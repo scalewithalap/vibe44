@@ -37,6 +37,9 @@ import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
+/**
+ * Get current user profile.
+ */
 export async function getUser() {
   const supabase = await createClient();
   const {
@@ -54,6 +57,9 @@ export async function getUser() {
   return profile;
 }
 
+/**
+ * Update user profile details.
+ */
 export async function updateProfile(values: UserProfileValues) {
   const supabase = await createClient();
   const {
@@ -106,6 +112,9 @@ const deleteAccountSchema = z.object({
   confirmation: z.literal("DELETE MY ACCOUNT"),
 });
 
+/**
+ * Delete Account Input type definition.
+ */
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
 /**

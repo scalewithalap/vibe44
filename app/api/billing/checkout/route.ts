@@ -32,6 +32,11 @@ const checkoutSchema = z.object({
   cancelUrl: z.url().optional(),
 });
 
+/**
+ * Handles POST requests for billing checkout.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // 1. Authenticate user
@@ -132,6 +137,11 @@ export async function POST(request: NextRequest) {
 }
 
 // Method not allowed for GET
+/**
+ * Handles GET requests for billing checkout.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
 }

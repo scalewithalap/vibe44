@@ -39,6 +39,9 @@ const PortalInputSchema = z.object({
 // PROCEDURES
 // -----------------------------------------------------------------------------
 
+/**
+ * Get Subscription.
+ */
 export const getSubscription = protectedProcedure.handler(
   async ({ context }) => {
     const [profile] = await db
@@ -73,6 +76,9 @@ export const getSubscription = protectedProcedure.handler(
   },
 );
 
+/**
+ * Create Checkout.
+ */
 export const createCheckout = protectedProcedure
   .input(CheckoutInputSchema)
   .handler(async ({ input, context }) => {
@@ -132,6 +138,9 @@ export const createCheckout = protectedProcedure
     };
   });
 
+/**
+ * Create Portal.
+ */
 export const createPortal = protectedProcedure
   .input(PortalInputSchema)
   .handler(async ({ input, context }) => {
@@ -162,6 +171,9 @@ export const createPortal = protectedProcedure
     return { url: result.portalUrl };
   });
 
+/**
+ * Get Usage.
+ */
 export const getUsage = protectedProcedure.handler(async ({ context }) => {
   const [profile] = await db
     .select({
@@ -184,6 +196,9 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
   };
 });
 
+/**
+ * List Invoices.
+ */
 export const listInvoices = protectedProcedure.handler(async ({ context }) => {
   const results = await db
     .select()
@@ -198,6 +213,9 @@ export const listInvoices = protectedProcedure.handler(async ({ context }) => {
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * Billing Router.
+ */
 export const billingRouter = {
   getSubscription,
   createCheckout,

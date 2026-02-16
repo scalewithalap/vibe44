@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * REFERRAL LINK
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -17,6 +28,9 @@ interface ReferralLinkProps {
   link: string;
 }
 
+/**
+ * Referral Link component.
+ */
 export function ReferralLink({ link }: ReferralLinkProps) {
   const t = useTranslations("Dashboard.Affiliate");
 

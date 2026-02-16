@@ -30,6 +30,11 @@ async function isAdmin(userId: string): Promise<boolean> {
 }
 
 // POST /api/admin/legal/[id]/publish - Publish a document
+/**
+ * Handles POST requests for admin legal [id] publish.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -68,6 +73,11 @@ export async function POST(
 }
 
 // DELETE /api/admin/legal/[id]/publish - Unpublish a document
+/**
+ * Handles DELETE requests for admin legal [id] publish.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

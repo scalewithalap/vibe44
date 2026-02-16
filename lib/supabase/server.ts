@@ -20,6 +20,9 @@ const supabaseKey =
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
+/**
+ * Create Server Client.
+ */
 export async function createServerClient() {
   const cookieStore = await cookies();
 

@@ -30,6 +30,9 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const store = await cookies();
@@ -55,6 +58,9 @@ export async function generateMetadata({ params }: PageProps) {
 // STATIC GENERATION
 // -----------------------------------------------------------------------------
 
+/**
+ * Generate Static Params.
+ */
 export async function generateStaticParams() {
   const posts = await getAllPosts();
   return posts.map((post) => ({ slug: post.slug }));

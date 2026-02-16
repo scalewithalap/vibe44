@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONTACT FORM
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -22,6 +33,9 @@ import { m } from "motion/react";
 import { useTransition } from "react";
 import { Loader2 } from "lucide-react";
 
+/**
+ * Contact Form component.
+ */
 export function ContactForm() {
   const t = useTranslations("Contact");
   const tValidations = useTranslations("Validations");

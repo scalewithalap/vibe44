@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * WAITLIST
+ * =============================================================================
+ *
+ * Server Action.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use server";
 
 /**
@@ -58,12 +69,18 @@ async function requireAdmin() {
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Standard response format for server actions.
+ */
 interface ActionResult<T = undefined> {
   success: boolean;
   error?: string;
   data?: T;
 }
 
+/**
+ * Represents a waitlist subscriber.
+ */
 export interface WaitlistEntry {
   id: string;
   email: string;

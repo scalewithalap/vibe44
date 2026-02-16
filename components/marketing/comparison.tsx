@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * COMPARISON
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { Check, X } from "lucide-react";
@@ -48,6 +59,9 @@ interface ComparisonProps {
   features: ComparisonFeature[];
 }
 
+/**
+ * Comparison component.
+ */
 export function Comparison({
   title,
   description,

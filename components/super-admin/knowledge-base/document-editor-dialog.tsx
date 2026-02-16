@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * DOCUMENT EDITOR DIALOG
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -63,6 +74,9 @@ export interface DocumentEditorDialogProps {
 // COMPONENT
 // -----------------------------------------------------------------------------
 
+/**
+ * Document Editor Dialog component.
+ */
 export function DocumentEditorDialog({
   open,
   onOpenChange,

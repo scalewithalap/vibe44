@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONTACT
+ * =============================================================================
+ *
+ * Server Action.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use server";
 
 /**
@@ -28,12 +39,18 @@ import { getTranslations } from "next-intl/server";
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Standard response format for server actions.
+ */
 interface ActionResult<T = undefined> {
   success: boolean;
   error?: string;
   data?: T;
 }
 
+/**
+ * Represents a contact form submission.
+ */
 export interface ContactSubmissionEntry {
   id: string;
   name: string;

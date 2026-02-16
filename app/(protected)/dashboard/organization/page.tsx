@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORGANIZATION
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { OrganizationDashboard } from "@/components/organization/organization-dashboard";
 import {
   getActiveOrgContext,
@@ -33,6 +44,9 @@ export const metadata = generatePageMetadata({
   noIndex: true,
 });
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 /** Tiers that allow organization creation */

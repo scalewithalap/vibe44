@@ -19,6 +19,11 @@ import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
 
 // GET /api/developer/keys - List user's API keys
+/**
+ * Handles GET requests for developer keys.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   try {
     const supabase = await createServerClient();
@@ -63,6 +68,11 @@ export async function GET() {
 }
 
 // POST /api/developer/keys - Create new API key
+/**
+ * Handles POST requests for developer keys.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();

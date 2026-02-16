@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CSRF PROVIDER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 // =============================================================================
@@ -48,6 +59,9 @@ interface CSRFProviderProps {
   children: ReactNode;
 }
 
+/**
+ * C S R F Provider component.
+ */
 export function CSRFProvider({ token, children }: CSRFProviderProps) {
   const csrfFetch: typeof fetch = useCallback(
     (input: RequestInfo | URL, init?: RequestInit) => {

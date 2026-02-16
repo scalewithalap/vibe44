@@ -21,6 +21,11 @@ const VALID_TYPES: LegalDocType[] = [
 ];
 
 // GET /api/legal/[type]?locale=en - Get published legal document
+/**
+ * Handles GET requests for legal [type].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ type: string }> },

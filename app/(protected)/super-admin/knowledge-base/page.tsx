@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * KNOWLEDGE BASE
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { redirect } from "next/navigation";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -7,6 +18,9 @@ import { KnowledgeBaseManager } from "@/components/super-admin/knowledge-base/kn
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("SuperAdmin.knowledgeBase");
   return generatePageMetadata({

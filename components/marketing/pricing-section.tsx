@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PRICING SECTION
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -24,6 +35,9 @@ interface PricingSectionProps {
   tiers?: PricingTierConfig[];
 }
 
+/**
+ * Pricing Section component.
+ */
 export function PricingSection({
   title,
   description,

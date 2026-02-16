@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CLIENTLOGOS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -26,6 +37,9 @@ interface LogoTickerProps {
   className?: string;
 }
 
+/**
+ * Logo Ticker component.
+ */
 export function LogoTicker({ logos, title, className }: LogoTickerProps) {
   return (
     <section

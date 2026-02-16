@@ -16,6 +16,11 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { ilike, or, desc } from "drizzle-orm";
 
+/**
+ * Handles GET requests for admin users.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(request: NextRequest) {
   try {
     // Verify admin access

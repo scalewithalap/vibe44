@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PROJECTS
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -50,6 +61,11 @@ export async function GET() {
 }
 
 // POST /api/projects - Create a new project
+/**
+ * Handles POST requests for projects.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();

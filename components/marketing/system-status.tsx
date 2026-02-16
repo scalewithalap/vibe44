@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * SYSTEM STATUS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -48,6 +59,9 @@ interface HealthResponse {
 // Component
 // -----------------------------------------------------------------------------
 
+/**
+ * System Status component.
+ */
 export function SystemStatus() {
   const t = useTranslations("SystemStatus");
   const [data, setData] = useState<HealthResponse | null>(null);

@@ -34,6 +34,9 @@ const RevokeKeySchema = z.object({
 // PROCEDURES
 // -----------------------------------------------------------------------------
 
+/**
+ * List Keys.
+ */
 export const listKeys = protectedProcedure.handler(async ({ context }) => {
   const keys = await db
     .select({
@@ -57,6 +60,9 @@ export const listKeys = protectedProcedure.handler(async ({ context }) => {
   }));
 });
 
+/**
+ * Create Key.
+ */
 export const createKey = protectedProcedure
   .input(CreateKeySchema)
   .handler(async ({ input, context }) => {
@@ -109,6 +115,9 @@ export const createKey = protectedProcedure
     };
   });
 
+/**
+ * Revoke Key.
+ */
 export const revokeKey = protectedProcedure
   .input(RevokeKeySchema)
   .handler(async ({ input, context }) => {
@@ -138,6 +147,9 @@ export const revokeKey = protectedProcedure
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * Developer Router.
+ */
 export const developerRouter = {
   listKeys,
   createKey,

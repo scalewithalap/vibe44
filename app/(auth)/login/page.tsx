@@ -12,6 +12,9 @@ import { LoginForm } from "@/components/auth/login-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
   return generatePageMetadata({
@@ -21,6 +24,9 @@ export async function generateMetadata() {
   });
 }
 
+/**
+ * Login Page component.
+ */
 export default function LoginPage() {
   return <LoginForm />;
 }

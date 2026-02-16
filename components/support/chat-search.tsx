@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CHAT SEARCH
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -9,6 +20,9 @@ interface ChatSearchProps {
   onArticleClick: (articleId: string) => void;
 }
 
+/**
+ * Chat Search component.
+ */
 export function ChatSearch({ onArticleClick }: ChatSearchProps) {
   const [query, setQuery] = React.useState("");
   const [isLoading] = React.useState(false);

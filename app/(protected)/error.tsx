@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ERROR
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
@@ -13,6 +24,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+/**
+ * Protected Error component.
+ */
 export default function ProtectedError({
   error,
   reset,

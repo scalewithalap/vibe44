@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * GUEST CHECKOUT MODAL
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -40,6 +51,9 @@ interface GuestCheckoutModalProps {
   interval: BillingInterval;
 }
 
+/**
+ * Guest Checkout Modal component.
+ */
 export function GuestCheckoutModal({
   isOpen,
   onClose,

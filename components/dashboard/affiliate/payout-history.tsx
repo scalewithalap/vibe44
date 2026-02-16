@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PAYOUT HISTORY
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { Card } from "@/components/ui/card";
@@ -17,6 +28,9 @@ interface PayoutHistoryProps {
   payouts: (typeof affiliatePayouts.$inferSelect)[];
 }
 
+/**
+ * Payout History component.
+ */
 export function PayoutHistory({ payouts }: PayoutHistoryProps) {
   const t = useTranslations("Dashboard.Affiliate");
   return (

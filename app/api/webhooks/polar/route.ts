@@ -19,6 +19,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPaymentProviderByType } from "@/lib/payments";
 
+/**
+ * Handles POST requests for webhooks polar.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Get the raw body as text (required for signature verification)
@@ -65,6 +70,11 @@ export async function POST(request: NextRequest) {
 }
 
 // Polar sends POST requests only
+/**
+ * Handles GET requests for webhooks polar.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
 }

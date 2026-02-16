@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * PirschAdapter class.
+ */
 export class PirschAdapter implements AnalyticsAdapter {
   readonly name = "pirsch" as const;
 

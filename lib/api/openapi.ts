@@ -7,6 +7,9 @@
 
 import { config } from "@/lib/config";
 
+/**
+ * Open Api Spec.
+ */
 export const openApiSpec = {
   openapi: "3.0.3",
   info: {

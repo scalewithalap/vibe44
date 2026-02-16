@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONTACTS TABLE
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -27,6 +38,9 @@ interface ContactsTableProps {
   entries: ContactSubmissionEntry[];
 }
 
+/**
+ * Contacts Table component.
+ */
 export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const t = useTranslations("SuperAdmin.contacts.table");
   const router = useRouter();

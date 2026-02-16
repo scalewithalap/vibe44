@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * AFFILIATES CLIENT
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -66,6 +77,9 @@ interface AdminAffiliateClientProps {
   initialPayouts: Payout[];
 }
 
+/**
+ * Admin Affiliate Client component.
+ */
 export function AdminAffiliateClient({
   initialApplications,
   initialPayouts,

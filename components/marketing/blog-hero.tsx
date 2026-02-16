@@ -1,8 +1,22 @@
+/**
+ * =============================================================================
+ * BLOG HERO
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 
+/**
+ * Blog Hero component.
+ */
 export function BlogHero() {
   const t = useTranslations("Blog");
 

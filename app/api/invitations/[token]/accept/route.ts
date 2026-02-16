@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ACCEPT
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { acceptInvitation } from "@/app/actions/organization";
 

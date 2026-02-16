@@ -1,0 +1,186 @@
+# Payments
+
+> Universal Payment Adapter reference. Covers 5 providers, webhook handling, billing models, guest checkout, and configuration.
+
+## Overview
+
+AgentNative uses a **Universal Payment Adapter** (strategy pattern) so you can switch payment providers by changing a single environment variable — zero code changes.
+
+```typescript
+import { getPaymentProvider } from "@/lib/payments";
+const provider = await getPaymentProvider();
+await provider.createCheckoutSession({ ... });
+```
+
+## Supported Providers
+
+| Provider      | Env Value       | Best For                                   |
+| :------------ | :-------------- | :----------------------------------------- |
+| Stripe        | `stripe`        | Global, full-featured, seat billing        |
+| Polar         | `polar`         | Open-source focused, developer tools       |
+| Lemon Squeezy | `lemon-squeezy` | Digital products, MoR (Merchant of Record) |
+| Dodo Payments | `dodo`          | Simple API, emerging markets               |
+| Creem         | `creem`         | Creator economy, test mode support         |
+
+## Configuration
+
+### 1. Set the Provider
+
+```bash
+# .env.local
+PAYMENT_PROVIDER=stripe  # or: polar, lemon-squeezy, dodo, creem
+```
+
+### 2. Add Provider-Specific Keys
+
+**Stripe:**
+
+```bash
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+STRIPE_STARTER_MONTHLY_PRICE_ID=price_...
+STRIPE_STARTER_YEARLY_PRICE_ID=price_...
+STRIPE_STARTER_LIFETIME_PRICE_ID=price_...
+STRIPE_PRO_MONTHLY_PRICE_ID=price_...
+STRIPE_PRO_YEARLY_PRICE_ID=price_...
+STRIPE_PRO_LIFETIME_PRICE_ID=price_...
+```
+
+**Polar:**
+
+```bash
+POLAR_ACCESS_TOKEN=...
+POLAR_WEBHOOK_SECRET=...
+POLAR_ORGANIZATION_ID=...
+POLAR_STARTER_MONTHLY_PRODUCT_ID=...
+# ... (same pattern for yearly/lifetime/pro)
+```
+
+**Lemon Squeezy:**
+
+```bash
+LEMON_SQUEEZY_API_KEY=...
+LEMON_SQUEEZY_WEBHOOK_SECRET=...
+LEMON_SQUEEZY_STORE_ID=...
+LEMONSQUEEZY_STARTER_MONTHLY_VARIANT_ID=...
+# ... (same pattern)
+```
+
+**Dodo:**
+
+```bash
+DODO_PAYMENTS_API_KEY=...
+DODO_PAYMENTS_WEBHOOK_KEY=...
+DODO_PAYMENTS_ENVIRONMENT=live_mode
+DODO_STARTER_MONTHLY_PRODUCT_ID=pdt_...
+# ... (same pattern)
+```
+
+**Creem:**
+
+```bash
+CREEM_API_KEY=...
+CREEM_WEBHOOK_SECRET=...
+CREEM_TEST_MODE=true
+CREEM_STARTER_MONTHLY_PRODUCT_ID=prod_...
+# ... (same pattern)
+```
+
+## Pricing Tiers
+
+Defined in `lib/config.ts`:
+
+| Tier    | Default Price | Features                                           |
+| :------ | :------------ | :------------------------------------------------- |
+| Free    | $0/mo         | Basic access, limited projects, limited AI credits |
+| Starter | $29/mo        | Unlimited projects, advanced AI, organizations     |
+| Pro     | $49/mo        | Everything + voice, priority support, unlimited AI |
+
+Modify `PRICING_TIERS` in `lib/config.ts` to change pricing, features, and plan names.
+
+## Billing Models
+
+| Model               | How It Works                                               |
+| :------------------ | :--------------------------------------------------------- |
+| Subscriptions       | Monthly or yearly recurring (cancel at period end)         |
+| One-time / Lifetime | Single purchase grants permanent access                    |
+| Usage-based Credits | AI credits deducted per use, reset via cron job            |
+| Seat-based          | Per-org member billing (Stripe native; DB-only for others) |
+
+## PaymentProvider Interface
+
+All providers implement this interface (`lib/payments/types.ts`):
+
+```typescript
+interface PaymentProvider {
+  createCheckoutSession(params): Promise<{ url: string }>;
+  createBillingPortalSession(params): Promise<{ url: string }>;
+  handleWebhook(request): Promise<WebhookResult>;
+  getSubscription(subscriptionId): Promise<Subscription>;
+  cancelSubscription(subscriptionId): Promise<void>;
+  getOrCreateCustomer(params): Promise<Customer>;
+}
+```
+
+## Webhook Handling
+
+Each provider has its own webhook route: `app/api/webhooks/{provider}/route.ts`
+
+### Webhook Flow
+
+```
+Payment Provider → POST /api/webhooks/{provider}
+    ├── 1. Verify signature (provider-specific)
+    ├── 2. Check idempotency (webhook_logs table)
+    ├── 3. Sync database (service role client!)
+    └── 4. Return 200 immediately
+```
+
+### Idempotency
+
+```typescript
+import { processWebhookEvent } from "@/lib/payments/db-sync";
+
+await processWebhookEvent(eventId, provider, async () => {
+  // This handler runs ONLY if the event hasn't been processed before
+  await syncSubscription(data);
+});
+```
+
+### DB Sync Utilities (`lib/payments/db-sync.ts`)
+
+| Function                     | Purpose                              |
+| :--------------------------- | :----------------------------------- |
+| `savePurchase()`             | Record one-time payment              |
+| `syncSubscription()`         | Create/update subscription record    |
+| `updateProfileTier()`        | Change user's subscription tier      |
+| `convertAffiliateReferral()` | Process affiliate commission         |
+| `updateOrgSeatCount()`       | Update org seat count after purchase |
+
+## Guest Checkout
+
+Users can purchase without creating an account:
+
+1. Guest fills in email on pricing page.
+2. Redirected to payment provider checkout.
+3. On success, a Supabase account is auto-created.
+4. User sees checkout success page with option to set a password.
+
+Guest checkout route: `app/api/billing/guest-checkout/route.ts`
+
+## Server Action
+
+The main billing action (`app/actions/billing.ts`) handles:
+
+- `cancelSubscription()` — Auth check → validate → call provider → sync DB with `cancel_at_period_end` status
+
+## Adding a New Payment Provider
+
+Follow the [add-payment-provider workflow](../.agent/workflows/add-payment-provider.md):
+
+1. Create `lib/payments/providers/{name}.ts` implementing `PaymentProvider`
+2. Register in `lib/payments/index.ts` factory
+3. Create `app/api/webhooks/{name}/route.ts`
+4. Add env vars to `.env.example`
+5. Add product IDs to `lib/config.ts`

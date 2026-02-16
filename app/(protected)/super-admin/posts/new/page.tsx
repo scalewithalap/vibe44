@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * NEW
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";

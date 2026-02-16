@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PAGE SHELL
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -11,6 +22,9 @@ interface AdminPageShellProps {
   className?: string;
 }
 
+/**
+ * Admin Page Shell component.
+ */
 export function AdminPageShell({
   title,
   description,

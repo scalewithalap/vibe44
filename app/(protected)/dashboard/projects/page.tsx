@@ -15,12 +15,18 @@ import { getProjects } from "@/app/actions/projects";
 import { ProjectsClient } from "@/components/dashboard/projects/projects-client";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Metadata.
+ */
 export const metadata = generatePageMetadata({
   title: "Projects",
   description: "Manage your ongoing projects.",
   noIndex: true,
 });
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {

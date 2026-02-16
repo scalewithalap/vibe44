@@ -14,6 +14,9 @@ import { SignupForm } from "@/components/auth/signup-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("Metadata");
   return generatePageMetadata({
@@ -23,6 +26,9 @@ export async function generateMetadata() {
   });
 }
 
+/**
+ * Signup Page component.
+ */
 export default function SignupPage() {
   return <SignupForm />;
 }

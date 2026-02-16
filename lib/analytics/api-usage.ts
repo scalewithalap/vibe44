@@ -21,6 +21,9 @@ import { eq, sql, desc, and, gte, lte, count } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
+/**
+ * Api Usage Stats interface definition.
+ */
 export interface ApiUsageStats {
   totalRequests: number;
   successRate: number;
@@ -32,6 +35,9 @@ export interface ApiUsageStats {
   topUsers: { userId: string; count: number }[];
 }
 
+/**
+ * Usage Log Params interface definition.
+ */
 export interface UsageLogParams {
   userId?: string;
   apiKeyId?: string;

@@ -14,7 +14,10 @@
  *   // Your handler code
  * }
  *
- * export const POST = withRateLimit(handler, { tier: 'pro' });
+ * /**
+ * P O S T.
+ */
+export const POST = withRateLimit(handler, { tier: 'pro' });
  * ```
  * =============================================================================
  */
@@ -34,6 +37,9 @@ import {
 // TYPES
 // =============================================================================
 
+/**
+ * Rate Limit Options interface definition.
+ */
 export interface RateLimitOptions {
   /**
    * Subscription tier for rate limiting.
@@ -54,6 +60,9 @@ export interface RateLimitOptions {
   skip?: boolean | ((request: NextRequest) => Promise<boolean>);
 }
 
+/**
+ * Route Handler type definition.
+ */
 export type RouteHandler = (
   request: NextRequest,
   context?: { params?: Record<string, string> },
@@ -124,13 +133,22 @@ async function getUserTier(): Promise<SubscriptionTier> {
  * @example
  * ```ts
  * // Static tier
- * export const POST = withRateLimit(handler, { tier: 'free' });
+ * /**
+ * P O S T.
+ */
+export const POST = withRateLimit(handler, { tier: 'free' });
  *
  * // Dynamic tier based on user
- * export const POST = withRateLimit(handler); // Auto-detects tier
+ * /**
+ * P O S T.
+ */
+export const POST = withRateLimit(handler); // Auto-detects tier
  *
  * // Skip rate limiting for admins
- * export const POST = withRateLimit(handler, {
+ * /**
+ * P O S T.
+ */
+export const POST = withRateLimit(handler, {
  *   skip: async (req) => {
  *     const user = await getUser(req);
  *     return user?.role === 'admin';
@@ -208,7 +226,10 @@ export function withRateLimit(
  *
  * @example
  * ```ts
- * export async function POST(request: Request) {
+ * /**
+ * P O S T.
+ */
+export async function POST(request: Request) {
  *   await checkRateLimit(request, 'pro');
  *   // ... rest of handler
  * }

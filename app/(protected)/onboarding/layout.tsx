@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ONBOARDING
+ * =============================================================================
+ *
+ * Layout component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -16,6 +27,9 @@ interface OnboardingLayoutProps {
   children: React.ReactNode;
 }
 
+/**
+ * Onboarding Layout component.
+ */
 export default function OnboardingLayout({ children }: OnboardingLayoutProps) {
   return (
     <div className="min-h-screen w-full">

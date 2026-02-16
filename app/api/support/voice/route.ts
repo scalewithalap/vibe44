@@ -33,6 +33,11 @@ const VoiceRequestSchema = z.object({
 // HANDLERS
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles POST requests for support voice.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Parse and validate request
@@ -115,6 +120,11 @@ export async function POST(request: NextRequest) {
 // GET AVAILABLE VOICES
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles GET requests for support voice.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   return NextResponse.json({
     voices: Object.entries(AVAILABLE_VOICES).map(([id, voice]) => ({

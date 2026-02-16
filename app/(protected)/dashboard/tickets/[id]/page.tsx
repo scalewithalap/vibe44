@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * [ID]
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { getTicketById } from "@/app/actions/support-tickets";
 import { TicketDetail } from "@/components/support/ticket-detail";
 import { buttonVariants } from "@/components/ui/button";

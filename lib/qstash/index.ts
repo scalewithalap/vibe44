@@ -31,11 +31,17 @@ import { Client } from "@upstash/qstash";
 // TYPES
 // =============================================================================
 
+/**
+ * Task Payload interface definition.
+ */
 export interface TaskPayload {
   type: string;
   [key: string]: unknown;
 }
 
+/**
+ * Delay String type definition.
+ */
 export type DelayString = `${number}${"s" | "m" | "h" | "d"}`;
 
 // =============================================================================
@@ -47,6 +53,9 @@ export type DelayString = `${number}${"s" | "m" | "h" | "d"}`;
  */
 let client: Client | null = null;
 
+/**
+ * Get Q Stash Client.
+ */
 export function getQStashClient(): Client {
   if (!client) {
     const token = process.env.QSTASH_TOKEN;

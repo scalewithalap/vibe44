@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * TESTIMONIAL CAROUSEL
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -9,6 +20,9 @@ import { useTranslations } from "next-intl";
 
 import { QUOTES } from "@/lib/constants/mock-data";
 
+/**
+ * Testimonial Carousel component.
+ */
 export function TestimonialCarousel() {
   const t = useTranslations("Auth");
   const [current, setCurrent] = React.useState(0);

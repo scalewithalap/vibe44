@@ -42,8 +42,14 @@ import { Redis } from "@upstash/redis";
 // TYPES
 // =============================================================================
 
+/**
+ * Subscription Tier type definition.
+ */
 export type SubscriptionTier = "free" | "starter" | "pro";
 
+/**
+ * Rate Limit Result interface definition.
+ */
 export interface RateLimitResult {
   success: boolean;
   limit: number;

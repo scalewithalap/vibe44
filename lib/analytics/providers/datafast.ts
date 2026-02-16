@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * DataFastAdapter class.
+ */
 export class DataFastAdapter implements AnalyticsAdapter {
   readonly name = "datafast" as const;
 

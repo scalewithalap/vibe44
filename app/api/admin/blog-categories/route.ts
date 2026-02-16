@@ -25,6 +25,11 @@ async function isSuperAdmin(userId: string): Promise<boolean> {
 }
 
 // GET /api/admin/blog-categories — List all categories
+/**
+ * Handles GET requests for admin blog categories.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   try {
     const supabase = await createServerClient();
@@ -56,6 +61,11 @@ export async function GET() {
 }
 
 // POST /api/admin/blog-categories — Create a new category
+/**
+ * Handles POST requests for admin blog categories.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();

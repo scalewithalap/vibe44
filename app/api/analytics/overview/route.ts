@@ -15,6 +15,11 @@ import { db } from "@/lib/db";
 import { invoices, activityLogs } from "@/lib/db/schema";
 import { and, eq, gte, sql, count } from "drizzle-orm";
 
+/**
+ * Handles GET requests for analytics overview.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   try {
     const supabase = await createClient();

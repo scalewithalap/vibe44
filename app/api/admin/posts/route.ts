@@ -27,6 +27,11 @@ async function isAdmin(userId: string): Promise<boolean> {
 }
 
 // GET /api/admin/posts - List all posts
+/**
+ * Handles GET requests for admin posts.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET() {
   try {
     const supabase = await createServerClient();
@@ -58,6 +63,11 @@ export async function GET() {
 }
 
 // POST /api/admin/posts - Create new post
+/**
+ * Handles POST requests for admin posts.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();

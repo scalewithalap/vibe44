@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * BILLING CONTENT
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -248,6 +259,9 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
 // MAIN COMPONENT
 // =============================================================================
 
+/**
+ * Billing Content component.
+ */
 export function BillingContent() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);

@@ -22,6 +22,9 @@
 import { defineRouting } from "next-intl/routing";
 import { config } from "@/lib/config";
 
+/**
+ * Routing.
+ */
 export const routing = defineRouting({
   locales: config.i18n.locales as unknown as string[],
   defaultLocale: config.i18n.defaultLocale,

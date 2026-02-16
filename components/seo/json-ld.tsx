@@ -19,6 +19,9 @@ interface JsonLdProps {
   data: Record<string, unknown> | Record<string, unknown>[];
 }
 
+/**
+ * Json Ld component.
+ */
 export function JsonLd({ data }: JsonLdProps) {
   return (
     <script

@@ -131,6 +131,9 @@ async function checkQStash(): Promise<DependencyStatus> {
 // PROCEDURE
 // -----------------------------------------------------------------------------
 
+/**
+ * Get.
+ */
 export const get = publicProcedure
   .output(HealthResponseSchema)
   .handler(async () => {
@@ -160,4 +163,7 @@ export const get = publicProcedure
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * Health Router.
+ */
 export const healthRouter = { get };

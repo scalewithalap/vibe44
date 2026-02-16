@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * [TOKEN]
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextRequest, NextResponse } from "next/server";
 import { getInvitationByToken } from "@/app/actions/organization";
 

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * USERS TABLE
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -59,6 +70,9 @@ interface UsersTableProps {
   currentAdminRole?: string; // Passed from page to prevent impersonating other super-admins if needed locally, though server checks too
 }
 
+/**
+ * Users Table component.
+ */
 export function UsersTable({ initialUsers }: UsersTableProps) {
   const t = useTranslations("SuperAdmin.users");
   const router = useRouter();

@@ -14,6 +14,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { getAllConversations } from "@/lib/ai/conversations";
 
+/**
+ * Handles GET requests for admin conversations.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(request: NextRequest) {
   try {
     // Verify admin access

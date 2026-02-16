@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * NOTIFICATIONS
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -55,6 +66,11 @@ export async function GET() {
 }
 
 // PATCH /api/user/notifications - Update notification preferences
+/**
+ * Handles PATCH requests for user notifications.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(request: Request) {
   try {
     const supabase = await createServerClient();

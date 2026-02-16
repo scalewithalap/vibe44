@@ -27,6 +27,11 @@ async function isAdmin(userId: string): Promise<boolean> {
 }
 
 // GET /api/admin/posts/[id] - Get single post
+/**
+ * Handles GET requests for admin posts [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -63,6 +68,11 @@ export async function GET(
 }
 
 // PATCH /api/admin/posts/[id] - Update post
+/**
+ * Handles PATCH requests for admin posts [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -117,6 +127,11 @@ export async function PATCH(
 }
 
 // DELETE /api/admin/posts/[id] - Delete post
+/**
+ * Handles DELETE requests for admin posts [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

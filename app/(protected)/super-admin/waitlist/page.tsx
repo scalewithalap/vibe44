@@ -12,6 +12,9 @@ import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { WaitlistTable } from "./waitlist-table";
 import { getTranslations } from "next-intl/server";
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 export default async function WaitlistPage() {

@@ -32,6 +32,9 @@ interface ErrorProps {
   reset: () => void;
 }
 
+/**
+ * Global Error component.
+ */
 export default function GlobalError({ error, reset }: ErrorProps) {
   const t = useTranslations("Error");
 

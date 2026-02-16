@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONVERSATIONS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";

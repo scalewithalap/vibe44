@@ -16,6 +16,11 @@ import { transcribeAudio } from "@/lib/ai/elevenlabs";
 // POST HANDLER
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles POST requests for support transcribe.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Parse multipart form data

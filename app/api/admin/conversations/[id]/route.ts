@@ -16,6 +16,11 @@ import {
   updateConversationStatus,
 } from "@/lib/ai/conversations";
 
+/**
+ * Handles GET requests for admin conversations [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

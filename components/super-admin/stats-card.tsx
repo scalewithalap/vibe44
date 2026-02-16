@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * STATS CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { LucideIcon } from "lucide-react";
@@ -13,6 +24,9 @@ interface AdminStatsCardProps {
   className?: string;
 }
 
+/**
+ * Admin Stats Card component.
+ */
 export function AdminStatsCard({
   title,
   value,

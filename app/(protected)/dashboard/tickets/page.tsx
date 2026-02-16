@@ -1,7 +1,21 @@
+/**
+ * =============================================================================
+ * TICKETS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { getTickets } from "@/app/actions/support-tickets";
 import { TicketList } from "@/components/support/ticket-list";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Metadata.
+ */
 export const metadata = generatePageMetadata({
   title: "Support Tickets",
   description: "View and manage your support tickets",
@@ -9,6 +23,9 @@ export const metadata = generatePageMetadata({
 });
 
 // Force dynamic rendering since getTickets() uses authentication cookies
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 /**

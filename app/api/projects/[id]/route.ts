@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * [ID]
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -52,6 +63,11 @@ export async function DELETE(
 }
 
 // PATCH /api/projects/[id] - Update a project
+/**
+ * Handles PATCH requests for projects [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

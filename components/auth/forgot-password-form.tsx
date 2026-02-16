@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * FORGOT PASSWORD FORM
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -43,6 +54,9 @@ import { useTranslations } from "next-intl";
 // COMPONENT
 // =============================================================================
 
+/**
+ * Forgot Password Form component.
+ */
 export function ForgotPasswordForm() {
   const t = useTranslations("Auth");
   const router = useRouter();

@@ -133,6 +133,9 @@ function mapCreemStatus(status: string): SubscriptionStatus {
 // CREEM PROVIDER
 // =============================================================================
 
+/**
+ * CreemProvider class.
+ */
 export class CreemProvider implements PaymentProvider {
   readonly name = "creem" as const;
 

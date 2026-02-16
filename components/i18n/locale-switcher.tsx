@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * LOCALE SWITCHER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -35,6 +46,9 @@ function persistLocale(locale: string): void {
   document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
 }
 
+/**
+ * Locale Switcher component.
+ */
 export function LocaleSwitcher() {
   const locale = useLocale();
   const router = useRouter();

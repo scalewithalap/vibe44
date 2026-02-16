@@ -22,6 +22,9 @@ import { FAQ } from "@/components/marketing/faq";
 import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pricing");
   return generatePageMetadata({

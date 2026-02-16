@@ -17,6 +17,9 @@ import { db } from "@/lib/db";
 import { activityLogs, apiKeys } from "@/lib/db/schema";
 import { lt, and, eq } from "drizzle-orm";
 
+/**
+ * Cleanup Sessions Task.
+ */
 export const cleanupSessionsTask = schedules.task({
   id: "cleanup-sessions",
   cron: "0 0 * * *", // Daily at midnight UTC

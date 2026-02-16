@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * KNOWLEDGE BASE MANAGER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
@@ -25,6 +36,9 @@ interface DocumentFormData {
   isActive: boolean;
 }
 
+/**
+ * Knowledge Base Manager component.
+ */
 export function KnowledgeBaseManager({
   initialDocuments,
 }: KnowledgeBaseManagerProps) {

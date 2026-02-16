@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * HERO
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -36,6 +47,9 @@ interface HeroProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Hero component.
+ */
 export function Hero({
   pill,
   title,

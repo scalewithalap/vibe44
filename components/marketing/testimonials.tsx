@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * TESTIMONIALS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import Image from "next/image";
@@ -31,6 +42,9 @@ interface TestimonialsGridProps {
   testimonials: Testimonial[];
 }
 
+/**
+ * Testimonials Grid component.
+ */
 export function TestimonialsGrid({
   title,
   description,

@@ -18,6 +18,9 @@ import { z } from "zod";
  */
 type TranslationFn = (key: string) => string;
 
+/**
+ * Get User Profile Schema.
+ */
 export function getUserProfileSchema(t: TranslationFn) {
   return z.object({
     fullName: z.string().min(3, t("profileNameMin")),

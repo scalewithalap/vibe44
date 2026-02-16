@@ -233,6 +233,11 @@ const ChatRequestSchema = z.object({
 // HANDLERS
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles POST requests for support chat.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Parse and validate request

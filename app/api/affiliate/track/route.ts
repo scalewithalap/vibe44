@@ -35,6 +35,11 @@ function sanitizeRedirectUrl(url: string): string {
   return url;
 }
 
+/**
+ * Handles GET requests for affiliate track.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get("ref");

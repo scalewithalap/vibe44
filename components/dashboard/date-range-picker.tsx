@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * DATE RANGE PICKER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -27,6 +38,9 @@ import {
 
 import { useTranslations, useFormatter } from "next-intl";
 
+/**
+ * Calendar Date Range Picker component.
+ */
 export function CalendarDateRangePicker({
   className,
 }: React.HTMLAttributes<HTMLDivElement>) {

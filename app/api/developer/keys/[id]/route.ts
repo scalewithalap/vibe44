@@ -18,6 +18,11 @@ import { eq, and } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 
 // DELETE /api/developer/keys/[id] - Delete (revoke) API key
+/**
+ * Handles DELETE requests for developer keys [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -61,6 +66,11 @@ export async function DELETE(
 }
 
 // PATCH /api/developer/keys/[id] - Update API key (name, active status)
+/**
+ * Handles PATCH requests for developer keys [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

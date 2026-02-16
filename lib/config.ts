@@ -30,6 +30,10 @@ export const IMPERSONATION_MAX_AGE_SECONDS = 3600;
 // APPLICATION CONFIG
 // =============================================================================
 
+/**
+ * Global application configuration object.
+ * Contains metadata, feature flags, and settings.
+ */
 export const config = {
   /** Application metadata */
   app: {

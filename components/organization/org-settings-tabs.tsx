@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORG SETTINGS TABS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState } from "react";
@@ -89,6 +100,9 @@ interface OrgSettingsTabsProps {
 
 //
 
+/**
+ * Org Settings Tabs component.
+ */
 export function OrgSettingsTabs({
   org,
   members,

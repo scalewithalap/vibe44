@@ -28,6 +28,9 @@ import { eq, desc, and, sql, inArray } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
+/**
+ * Conversation With Messages interface definition.
+ */
 export interface ConversationWithMessages {
   id: string;
   userId: string;

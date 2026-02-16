@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * BLOG CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import Link from "next/link";
@@ -5,6 +16,9 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { BlogPost } from "@/lib/blog";
 
+/**
+ * Blog Card component.
+ */
 export function BlogCard({ post }: { post: BlogPost }) {
   const category = post.categoryName || "Uncategorized";
   const categoryIcon = post.categoryIcon || "📄";

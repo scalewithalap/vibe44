@@ -25,6 +25,11 @@ async function isSuperAdmin(userId: string): Promise<boolean> {
 }
 
 // PATCH /api/admin/blog-categories/[id] — Update category
+/**
+ * Handles PATCH requests for admin blog categories [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -75,6 +80,11 @@ export async function PATCH(
 }
 
 // DELETE /api/admin/blog-categories/[id] — Delete category
+/**
+ * Handles DELETE requests for admin blog categories [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },

@@ -33,6 +33,9 @@ const TrialExpiringPayload = z.object({
   daysLeft: z.number().int().positive().default(3),
 });
 
+/**
+ * Trial Expiring Task.
+ */
 export const trialExpiringTask = task({
   id: "trial-expiring",
   maxDuration: 30,

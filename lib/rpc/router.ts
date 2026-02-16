@@ -18,6 +18,9 @@ import { billingRouter } from "./routers/billing";
 import { supportRouter } from "./routers/support";
 import { adminRouter } from "./routers/admin";
 
+/**
+ * Router.
+ */
 export const router = {
   health: healthRouter,
   user: userRouter,

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * AFFILIATES
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import {
   getAffiliateApplications,
   getAffiliatePendingPayouts,
@@ -6,8 +17,14 @@ import { AdminAffiliateClient } from "./affiliates-client";
 import { generatePageMetadata } from "@/lib/seo";
 
 // Force dynamic rendering as this route uses cookies for auth
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
+/**
+ * Metadata.
+ */
 export const metadata = generatePageMetadata({
   title: "Affiliate Management - Admin Panel",
   description: "Manage affiliate applications and payouts",

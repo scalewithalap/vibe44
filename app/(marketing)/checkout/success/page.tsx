@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * SUCCESS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -11,6 +22,9 @@ import { useTranslations } from "next-intl";
 
 import { getPricingTier, type PricingTierId } from "@/lib/config";
 
+/**
+ * Checkout Success Page component.
+ */
 export default function CheckoutSuccessPage() {
   const searchParams = useSearchParams();
   const router = useRouter();

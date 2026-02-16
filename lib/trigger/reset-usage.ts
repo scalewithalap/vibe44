@@ -17,6 +17,9 @@ import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq, and, lte, isNull, or } from "drizzle-orm";
 import { isUsageBasedBillingEnabled } from "@/lib/billing/usage";
 
+/**
+ * Reset Usage Task.
+ */
 export const resetUsageTask = schedules.task({
   id: "reset-usage",
   cron: "0 1 * * *", // Daily at 1:00 AM UTC

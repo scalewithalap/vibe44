@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PASSKEY SETTINGS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -61,6 +72,9 @@ interface PasskeyInfo {
 // COMPONENT
 // =============================================================================
 
+/**
+ * Passkey Settings component.
+ */
 export function PasskeySettings() {
   const [loading, setLoading] = useState(true);
   const [passkeyList, setPasskeyList] = useState<PasskeyInfo[]>([]);

@@ -15,6 +15,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPaymentProviderByType } from "@/lib/payments";
 
+/**
+ * Handles POST requests for webhooks creem.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Extract raw body for signature verification

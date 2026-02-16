@@ -34,6 +34,9 @@ const CreateTicketSchema = z.object({
 // PROCEDURES
 // -----------------------------------------------------------------------------
 
+/**
+ * List Tickets.
+ */
 export const listTickets = protectedProcedure.handler(async ({ context }) => {
   const tickets = await db
     .select()
@@ -44,6 +47,9 @@ export const listTickets = protectedProcedure.handler(async ({ context }) => {
   return tickets;
 });
 
+/**
+ * Create Ticket.
+ */
 export const createTicket = protectedProcedure
   .input(CreateTicketSchema)
   .handler(async ({ input, context }) => {
@@ -73,6 +79,9 @@ export const createTicket = protectedProcedure
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * Support Router.
+ */
 export const supportRouter = {
   listTickets,
   createTicket,

@@ -161,6 +161,9 @@ const styles = {
 // SHARED STYLES (for use in templates)
 // ---------------------------------------------------------------------------
 
+/**
+ * Email Styles.
+ */
 export const emailStyles = {
   /** Main heading */
   h1: {

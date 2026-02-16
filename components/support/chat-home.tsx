@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CHAT HOME
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -19,6 +30,9 @@ interface ChatHomeProps {
   }>;
 }
 
+/**
+ * Chat Home component.
+ */
 export function ChatHome({
   onStartNewChat,
   onResumeChat,

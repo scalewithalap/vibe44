@@ -1,8 +1,22 @@
+/**
+ * =============================================================================
+ * USERS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { getUsers } from "@/app/actions/admin";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { UsersTable } from "@/components/super-admin/users/users-table";
 import { getTranslations } from "next-intl/server";
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {

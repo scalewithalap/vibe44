@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PROFILE
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -69,6 +80,11 @@ export async function GET() {
 }
 
 // PATCH /api/user/profile - Update user profile
+/**
+ * Handles PATCH requests for user profile.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(request: Request) {
   try {
     const supabase = await createServerClient();

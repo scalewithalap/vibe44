@@ -23,6 +23,9 @@ import { eq, desc, and, asc } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
+/**
+ * Blog Category interface definition.
+ */
 export interface BlogCategory {
   id: string;
   name: string;
@@ -30,6 +33,9 @@ export interface BlogCategory {
   icon: string | null;
 }
 
+/**
+ * Blog Post interface definition.
+ */
 export interface BlogPost {
   /** URL-safe slug */
   slug: string;

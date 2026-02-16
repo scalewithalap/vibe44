@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CHAT INPUT
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -16,6 +27,9 @@ interface ChatInputProps {
   onStopRecording?: () => void;
 }
 
+/**
+ * Chat Input component.
+ */
 export function ChatInput({
   onSend,
   isSending,

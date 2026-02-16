@@ -20,6 +20,9 @@ import type {
 } from "../types";
 import { track } from "@vercel/analytics";
 
+/**
+ * VercelAnalyticsAdapter class.
+ */
 export class VercelAnalyticsAdapter implements AnalyticsAdapter {
   readonly name = "vercel" as const;
 

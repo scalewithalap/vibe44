@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONVERSATIONS PANEL
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";

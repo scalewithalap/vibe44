@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * IMPERSONATION BANNER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
@@ -13,6 +24,9 @@ interface ImpersonationBannerProps {
   remainingMs: number;
 }
 
+/**
+ * Impersonation Banner component.
+ */
 export function ImpersonationBanner({
   targetEmail,
   remainingMs,

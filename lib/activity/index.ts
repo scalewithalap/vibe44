@@ -8,6 +8,9 @@ import { db } from "@/lib/db";
 import { activityLogs } from "@/lib/db/schema";
 import { desc, eq } from "drizzle-orm";
 
+/**
+ * Activity Action type definition.
+ */
 export type ActivityAction =
   | "login"
   | "logout"

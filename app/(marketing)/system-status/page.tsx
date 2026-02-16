@@ -1,8 +1,22 @@
+/**
+ * =============================================================================
+ * SYSTEM STATUS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { getTranslations } from "next-intl/server";
 import { SystemStatus } from "@/components/marketing/system-status";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("SystemStatus");
   return generatePageMetadata({
@@ -11,6 +25,9 @@ export async function generateMetadata() {
   });
 }
 
+/**
+ * System Status Page component.
+ */
 export default function SystemStatusPage() {
   return (
     <main className="min-h-screen bg-background">

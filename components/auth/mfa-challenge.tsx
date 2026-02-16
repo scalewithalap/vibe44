@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * MFA CHALLENGE
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -39,6 +50,9 @@ interface MfaChallengeProps {
 // COMPONENT
 // =============================================================================
 
+/**
+ * Mfa Challenge component.
+ */
 export function MfaChallenge({
   factorId,
   onVerified,

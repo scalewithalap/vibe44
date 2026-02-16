@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CTA
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import Link from "next/link";
@@ -34,6 +45,9 @@ interface CTAProps {
   };
 }
 
+/**
+ * C T A component.
+ */
 export function CTA({
   title,
   description,

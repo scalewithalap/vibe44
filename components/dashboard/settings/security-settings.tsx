@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * SECURITY SETTINGS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -13,6 +24,9 @@
 import { MfaSettings } from "@/components/dashboard/settings/mfa-settings";
 import { PasskeySettings } from "@/components/dashboard/settings/passkey-settings";
 
+/**
+ * Security Settings component.
+ */
 export function SecuritySettings() {
   return (
     <div className="space-y-6">

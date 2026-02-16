@@ -32,6 +32,11 @@ async function isAdmin(userId: string): Promise<boolean> {
 }
 
 // GET /api/admin/legal/[id] - Get a specific document
+/**
+ * Handles GET requests for admin legal [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -71,6 +76,11 @@ export async function GET(
 }
 
 // PUT /api/admin/legal/[id] - Update document content
+/**
+ * Handles PUT requests for admin legal [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -122,6 +132,11 @@ export async function PUT(
 }
 
 // DELETE /api/admin/legal/[id] - Delete a document
+/**
+ * Handles DELETE requests for admin legal [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },

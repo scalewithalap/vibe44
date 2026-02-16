@@ -22,11 +22,17 @@ import { eq } from "drizzle-orm";
 // CONTEXT TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Base Context interface definition.
+ */
 export interface BaseContext {
   /** Raw request (for auth extraction) */
   request?: Request;
 }
 
+/**
+ * Authenticated User interface definition.
+ */
 export interface AuthenticatedUser {
   id: string;
   email: string;
@@ -45,6 +51,9 @@ const base = os.$context<BaseContext>();
 // PUBLIC PROCEDURE (no auth)
 // -----------------------------------------------------------------------------
 
+/**
+ * Public Procedure.
+ */
 export const publicProcedure = base;
 
 // -----------------------------------------------------------------------------

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORG DETAIL SHEET
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -34,6 +45,9 @@ interface OrgMember {
 
 import { useTranslations } from "next-intl";
 
+/**
+ * Org Detail Sheet component.
+ */
 export function OrgDetailSheet({
   orgId,
   open,

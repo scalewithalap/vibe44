@@ -64,11 +64,17 @@ User Context (if available) will be provided to help you give personalized respo
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Chat Message interface definition.
+ */
 export interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
 }
 
+/**
+ * Chat Response interface definition.
+ */
 export interface ChatResponse {
   message: string;
   tokensUsed?: number;

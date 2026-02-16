@@ -10,6 +10,9 @@
 
 import { redirect } from "next/navigation";
 
+/**
+ * Admin Page component.
+ */
 export default function AdminPage() {
   redirect("/super-admin/posts");
 }

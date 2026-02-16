@@ -23,6 +23,9 @@ import {
 // GOALS
 // =============================================================================
 
+/**
+ * Goal interface definition.
+ */
 export interface Goal {
   id: string;
   label: string;
@@ -47,6 +50,9 @@ export const GOALS_MAP: Record<string, string> = GOALS.reduce(
 // ROLES
 // =============================================================================
 
+/**
+ * Role interface definition.
+ */
 export interface Role {
   id: string;
   label: string;
@@ -72,6 +78,9 @@ export const ROLES_MAP: Record<string, string> = ROLES.reduce(
 // EXPERIENCE LEVELS
 // =============================================================================
 
+/**
+ * Experience Level interface definition.
+ */
 export interface ExperienceLevel {
   id: string;
   label: string;
@@ -93,6 +102,9 @@ export const EXPERIENCE_LEVELS_MAP: Record<string, string> =
 // PRODUCT USAGE
 // =============================================================================
 
+/**
+ * Product Usage interface definition.
+ */
 export interface ProductUsage {
   id: string;
   label: string;
@@ -114,6 +126,9 @@ export const PRODUCT_USAGES_MAP: Record<string, string> = PRODUCT_USAGES.reduce(
 // USAGE TYPES (Extended with descriptions for onboarding UI)
 // =============================================================================
 
+/**
+ * Usage Type interface definition.
+ */
 export interface UsageType {
   id: string;
   label: string;

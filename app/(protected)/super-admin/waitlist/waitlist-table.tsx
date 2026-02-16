@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * WAITLIST TABLE
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -28,6 +39,9 @@ interface WaitlistTableProps {
   initialEntries: WaitlistEntry[];
 }
 
+/**
+ * Waitlist Table component.
+ */
 export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
   const t = useTranslations("SuperAdmin.waitlist.table");
   const [entries, setEntries] = useState(initialEntries);

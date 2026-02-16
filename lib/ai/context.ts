@@ -13,6 +13,9 @@ import { createServerClient } from "@/lib/supabase/server";
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * User Context interface definition.
+ */
 export interface UserContext {
   userId: string;
   email: string;

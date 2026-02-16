@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORGANIZATION
+ * =============================================================================
+ *
+ * Server Action.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use server";
 
 import { z } from "zod";
@@ -69,12 +80,18 @@ const updateMemberRoleSchema = z.object({
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Standard response format for server actions.
+ */
 export interface ActionResult<T = void> {
   success: boolean;
   error?: string;
   data?: T;
 }
 
+/**
+ * User role within an organization.
+ */
 export type OrgRole = "admin" | "member";
 
 // -----------------------------------------------------------------------------

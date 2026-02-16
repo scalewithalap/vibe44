@@ -14,6 +14,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { addMessage } from "@/lib/ai/conversations";
 
+/**
+ * Handles POST requests for admin conversations [id] reply.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

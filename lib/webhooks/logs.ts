@@ -26,6 +26,9 @@ import { eq, desc, and, lte, sql, count } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
+/**
+ * Webhook Log Params interface definition.
+ */
 export interface WebhookLogParams {
   provider: string;
   eventType: string;
@@ -34,6 +37,9 @@ export interface WebhookLogParams {
   headers?: Record<string, string>;
 }
 
+/**
+ * Webhook Log Stats interface definition.
+ */
 export interface WebhookLogStats {
   totalWebhooks: number;
   successCount: number;

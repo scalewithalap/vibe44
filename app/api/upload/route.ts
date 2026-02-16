@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * UPLOAD
+ * =============================================================================
+ *
+ * API Route handler.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { NextResponse } from "next/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { config } from "@/lib/config";
@@ -18,6 +29,11 @@ import { config } from "@/lib/config";
 
 type AllowedBucket = (typeof config.storage.allowedBuckets)[number];
 
+/**
+ * Handles POST requests for upload.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: Request) {
   try {
     // ── Auth ──────────────────────────────────────────────────────────────

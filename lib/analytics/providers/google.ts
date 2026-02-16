@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * GoogleAnalyticsAdapter class.
+ */
 export class GoogleAnalyticsAdapter implements AnalyticsAdapter {
   readonly name = "google" as const;
 

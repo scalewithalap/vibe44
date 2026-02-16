@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * MixpanelAdapter class.
+ */
 export class MixpanelAdapter implements AnalyticsAdapter {
   readonly name = "mixpanel" as const;
 

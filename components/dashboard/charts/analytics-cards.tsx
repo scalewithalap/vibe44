@@ -42,6 +42,9 @@ export interface UserGrowthData {
 // TRAFFIC SOURCES CARD
 // =============================================================================
 
+/**
+ * Traffic Sources Card component.
+ */
 export function TrafficSourcesCard({ data = [] }: { data?: TrafficSource[] }) {
   const chartColor = CHART_COLORS.indigo; // indigo-500
   const hasData = data.length > 0;
@@ -134,6 +137,9 @@ export function TrafficSourcesCard({ data = [] }: { data?: TrafficSource[] }) {
 // USER GROWTH CARD
 // =============================================================================
 
+/**
+ * User Growth Card component.
+ */
 export function UserGrowthCard({ data = [] }: { data?: UserGrowthData[] }) {
   const chartColor = "#10b981"; // emerald-500
   const hasData = data.length > 0;

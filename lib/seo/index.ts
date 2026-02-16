@@ -9,7 +9,10 @@
  * ```ts
  * import { generatePageMetadata } from '@/lib/seo';
  *
- * export const metadata = generatePageMetadata({
+ * /**
+ * Metadata.
+ */
+export const metadata = generatePageMetadata({
  *   title: 'About Us',
  *   description: 'Learn about our company...',
  * });

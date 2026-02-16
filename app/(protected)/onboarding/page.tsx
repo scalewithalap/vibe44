@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ONBOARDING
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -39,6 +50,9 @@ import {
   USAGE_TYPES,
 } from "@/lib/constants/onboarding";
 
+/**
+ * Onboarding Page component.
+ */
 export default function OnboardingPage() {
   const router = useRouter();
   const t = useTranslations("Onboarding");

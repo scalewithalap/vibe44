@@ -78,6 +78,11 @@ async function checkAdminAuth() {
 // GET - List documents
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles GET requests for admin knowledge base.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(request: NextRequest) {
   try {
     const authResult = await checkAdminAuth();
@@ -144,6 +149,11 @@ export async function GET(request: NextRequest) {
 // POST - Create document
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles POST requests for admin knowledge base.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     const authResult = await checkAdminAuth();
@@ -220,6 +230,11 @@ export async function POST(request: NextRequest) {
 // DELETE - Remove document
 // -----------------------------------------------------------------------------
 
+/**
+ * Handles DELETE requests for admin knowledge base.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function DELETE(request: NextRequest) {
   try {
     const authResult = await checkAdminAuth();
@@ -290,6 +305,11 @@ const UpdateDocSchema = z.object({
   regenerateEmbedding: z.boolean().optional(),
 });
 
+/**
+ * Handles PATCH requests for admin knowledge base.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function PATCH(request: NextRequest) {
   try {
     const authResult = await checkAdminAuth();

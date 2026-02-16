@@ -52,6 +52,11 @@ const guestCheckoutSchema = z.object({
 // ROUTE HANDLER
 // =============================================================================
 
+/**
+ * Handles POST requests for billing guest checkout.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // -------------------------------------------------------------------------

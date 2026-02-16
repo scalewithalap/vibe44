@@ -17,6 +17,9 @@ import type {
   EventParams,
 } from "../types";
 
+/**
+ * PostHogAdapter class.
+ */
 export class PostHogAdapter implements AnalyticsAdapter {
   readonly name = "posthog" as const;
 

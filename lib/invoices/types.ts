@@ -11,6 +11,9 @@ export interface InvoiceLineItem {
   total: number; // In cents
 }
 
+/**
+ * Invoice Data interface definition.
+ */
 export interface InvoiceData {
   id: string;
   invoiceNumber: string;
@@ -38,6 +41,9 @@ export interface InvoiceData {
   paidAt?: Date;
 }
 
+/**
+ * Create Invoice Params interface definition.
+ */
 export interface CreateInvoiceParams {
   userId: string;
   amount: number;

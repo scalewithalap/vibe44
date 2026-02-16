@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * AUTH BRANDING
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -36,6 +47,9 @@ interface AuthBrandingProps {
   className?: string;
 }
 
+/**
+ * Auth Branding component.
+ */
 export function AuthBranding({
   title,
   highlight,

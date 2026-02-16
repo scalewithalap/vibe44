@@ -46,6 +46,11 @@ function getRpConfig() {
 // POST HANDLER
 // =============================================================================
 
+/**
+ * Handles POST requests for auth passkey register.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     const supabase = await createServerClient();

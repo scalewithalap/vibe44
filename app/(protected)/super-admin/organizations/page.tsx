@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ORGANIZATIONS
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { getOrganizations } from "@/app/actions/admin";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { OrganizationsTable } from "./organizations-table";
@@ -5,6 +16,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrganizationsPage() {

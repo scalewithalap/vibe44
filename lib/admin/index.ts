@@ -10,6 +10,9 @@ import { eq } from "drizzle-orm";
 import { createServerClient } from "@/lib/supabase/server";
 
 // Admin role types
+/**
+ * User Role type definition.
+ */
 export type UserRole = "user" | "admin" | "super-admin";
 
 /**

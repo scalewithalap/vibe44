@@ -35,12 +35,18 @@ import {
 } from "@/app/actions/dashboard";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Metadata.
+ */
 export const metadata = generatePageMetadata({
   title: "Analytics",
   description: "Detailed performance analytics and insights",
   noIndex: true,
 });
 
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 // =============================================================================

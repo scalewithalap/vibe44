@@ -36,6 +36,9 @@ const UpdateProfileSchema = z.object({
 // PROCEDURES
 // -----------------------------------------------------------------------------
 
+/**
+ * Get Profile.
+ */
 export const getProfile = protectedProcedure.handler(async ({ context }) => {
   const [profile] = await db
     .select()
@@ -49,6 +52,9 @@ export const getProfile = protectedProcedure.handler(async ({ context }) => {
   return profile;
 });
 
+/**
+ * Update Profile.
+ */
 export const updateProfile = protectedProcedure
   .input(UpdateProfileSchema)
   .handler(async ({ input, context }) => {
@@ -65,6 +71,9 @@ export const updateProfile = protectedProcedure
 // ROUTER
 // -----------------------------------------------------------------------------
 
+/**
+ * User Router.
+ */
 export const userRouter = {
   getProfile,
   updateProfile,

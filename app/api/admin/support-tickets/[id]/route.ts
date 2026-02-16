@@ -15,6 +15,11 @@ import { db } from "@/lib/db";
 import { supportTickets, ticketReplies, profiles } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 
+/**
+ * Handles GET requests for admin support tickets [id].
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },

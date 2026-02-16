@@ -25,6 +25,11 @@ const waitlistSchema = z.object({
   source: z.string().optional(),
 });
 
+/**
+ * Handles POST requests for waitlist.
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
 export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 5 signups per minute per IP to prevent spam

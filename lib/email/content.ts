@@ -166,4 +166,7 @@ export async function getEmailContent(
 // TYPE EXPORTS
 // =============================================================================
 
+/**
+ * Email Template Type type definition.
+ */
 export type EmailTemplateType = string;

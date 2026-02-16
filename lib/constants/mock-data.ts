@@ -41,6 +41,9 @@ export const USE_MOCK_DATA = true;
 // TYPE DEFINITIONS
 // -----------------------------------------------------------------------------
 
+/**
+ * Dashboard Metric Data interface definition.
+ */
 export interface DashboardMetricData {
   title: string;
   value: string;
@@ -50,11 +53,17 @@ export interface DashboardMetricData {
   chartColor: string;
 }
 
+/**
+ * Dashboard Chart Data Point interface definition.
+ */
 export interface DashboardChartDataPoint {
   name: string;
   total: number;
 }
 
+/**
+ * Dashboard Revenue Data interface definition.
+ */
 export interface DashboardRevenueData {
   total: string;
   change: string;
@@ -62,6 +71,9 @@ export interface DashboardRevenueData {
   data: DashboardChartDataPoint[];
 }
 
+/**
+ * Dashboard Sale Data interface definition.
+ */
 export interface DashboardSaleData {
   name: string;
   email: string;
@@ -305,6 +317,9 @@ export const mockBillingData = {
 // USER PROFILE MOCK DATA
 // -----------------------------------------------------------------------------
 
+/**
+ * Mock User Profile.
+ */
 export const mockUserProfile = {
   name: "Demo User",
   email: "demo@example.com",
@@ -332,6 +347,9 @@ export const MOCK_USER_GROWTH = [
   { period: "Week 4", users: 210, growth: 25 },
 ];
 
+/**
+ * Quote interface definition.
+ */
 export interface Quote {
   author: string;
   role: string;

@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * PROVIDER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";

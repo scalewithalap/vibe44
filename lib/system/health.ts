@@ -22,14 +22,23 @@ import { sql } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
+/**
+ * Health Status type definition.
+ */
 export type HealthStatus = "healthy" | "degraded" | "unhealthy";
 
+/**
+ * Dependency Status interface definition.
+ */
 export interface DependencyStatus {
   status: HealthStatus;
   latencyMs?: number;
   message?: string;
 }
 
+/**
+ * System Health interface definition.
+ */
 export interface SystemHealth {
   status: HealthStatus;
   timestamp: string;

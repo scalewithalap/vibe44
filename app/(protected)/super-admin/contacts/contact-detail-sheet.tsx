@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CONTACT DETAIL SHEET
+ * =============================================================================
+ *
+ * Utility module.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,6 +62,9 @@ interface ContactDetailSheetProps {
   onUpdate?: (id: string, status: string) => void;
 }
 
+/**
+ * Contact Detail Sheet component.
+ */
 export function ContactDetailSheet({
   contact,
   open,

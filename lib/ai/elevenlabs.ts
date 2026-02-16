@@ -38,12 +38,18 @@ const DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM";
 // TYPES
 // -----------------------------------------------------------------------------
 
+/**
+ * Voice Options interface definition.
+ */
 export interface VoiceOptions {
   voiceId?: string;
   modelId?: string;
   outputFormat?: "mp3_44100_128" | "mp3_22050_32" | "pcm_16000" | "pcm_22050";
 }
 
+/**
+ * Transcription Options interface definition.
+ */
 export interface TranscriptionOptions {
   modelId?: string;
   languageCode?: string;
@@ -270,4 +276,7 @@ export const AVAILABLE_VOICES = {
   },
 } as const;
 
+/**
+ * Voice Id type definition.
+ */
 export type VoiceId = keyof typeof AVAILABLE_VOICES;

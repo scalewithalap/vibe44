@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * BLOG SEARCH
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -14,6 +25,9 @@ interface BlogSearchProps {
   categories: BlogCategory[];
 }
 
+/**
+ * Blog Search component.
+ */
 export function BlogSearch({ posts, categories }: BlogSearchProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [activeCategory, setActiveCategory] = React.useState("all");

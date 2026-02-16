@@ -22,6 +22,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+/**
+ * Not Found component.
+ */
 export default function NotFound() {
   const t = useTranslations("NotFound");
 

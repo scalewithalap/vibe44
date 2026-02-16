@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * SYSTEM
+ * =============================================================================
+ *
+ * Page component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import {
   getSystemHealthAction,
   triggerUsageResetAction,
@@ -21,6 +32,9 @@ import { revalidatePath } from "next/cache";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 
 // Force dynamic rendering since getSystemHealthAction() uses authentication cookies
+/**
+ * Dynamic.
+ */
 export const dynamic = "force-dynamic";
 
 // =============================================================================

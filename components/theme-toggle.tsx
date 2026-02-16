@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * THEME TOGGLE
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import * as React from "react";
@@ -6,6 +17,9 @@ import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { m, AnimatePresence } from "motion/react";
 
+/**
+ * Theme Toggle component.
+ */
 export function ThemeToggle() {
   const { setTheme, theme } = useTheme();
   const [mounted, setMounted] = React.useState(false);

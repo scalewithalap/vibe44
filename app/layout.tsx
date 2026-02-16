@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * APP
+ * =============================================================================
+ *
+ * Layout component for this route.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 import type { Metadata } from "next";
 import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";

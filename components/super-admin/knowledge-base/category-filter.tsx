@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * CATEGORY FILTER
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +45,9 @@ const CATEGORIES: { id: KnowledgeCategory; label: string; icon: LucideIcon }[] =
     { id: "technical", label: "Technical", icon: Code },
   ];
 
+/**
+ * Category Filter component.
+ */
 export function CategoryFilter({
   selectedCategory,
   onSelectCategory,

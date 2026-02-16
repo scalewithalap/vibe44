@@ -1,0 +1,204 @@
+# Architecture
+
+> System architecture overview for AgentNative. Covers the full tech stack, directory structure, and how the layers connect.
+
+## Tech Stack
+
+| Layer           | Technology                   | Purpose                                       |
+| :-------------- | :--------------------------- | :-------------------------------------------- |
+| Framework       | Next.js 16 (App Router)      | Server Actions, RSC, Edge Runtime             |
+| Language        | TypeScript 5 (Strict)        | Zero `any`, full type coverage                |
+| Database        | PostgreSQL (Supabase)        | RLS, Realtime, pgvector                       |
+| ORM             | Drizzle ORM                  | Type-safe SQL, migrations                     |
+| Auth            | Supabase Auth                | OAuth, Magic Link, Passkeys, MFA              |
+| Payments        | Universal Adapter            | 5 providers (strategy pattern)                |
+| Email           | Universal Adapter            | 2 providers (Postmark, Resend)                |
+| AI              | Google Gemini                | Chat (2.5-flash-lite), Embeddings             |
+| Voice           | ElevenLabs                   | TTS (eleven_multilingual_v2), STT (scribe_v1) |
+| Background Jobs | Upstash QStash + Trigger.dev | Scheduled tasks, retries, webhooks            |
+| Rate Limiting   | Upstash Redis                | Edge rate limiting, circuit breaker           |
+| Monitoring      | Sentry                       | Error tracking, APM, session replay           |
+| Analytics       | Universal Adapter            | 9 providers (strategy pattern)                |
+| API Layer       | oRPC                         | Type-safe RPC (~12 endpoints)                 |
+| Validation      | Zod                          | Runtime schema validation                     |
+| i18n            | next-intl                    | 3 locales (en, es, fr)                        |
+| UI Components   | shadcn/ui                    | 53+ components                                |
+| Design System   | Glassmorphism 2.0            | Glass surfaces, tri-font typography           |
+| Motion          | motion (v11+)                | LazyMotion, spring physics                    |
+| Styling         | Tailwind CSS v4              | OKLCH color palette                           |
+
+## Directory Structure
+
+```
+app/
+├── (marketing)/          # Public pages: landing, pricing, blog, contact, docs
+├── (auth)/               # Auth pages: login, signup, forgot/reset password, invite
+├── (protected)/          # Dashboard, billing, super-admin, onboarding
+│   ├── dashboard/        # Main user dashboard (projects, settings, tickets, etc.)
+│   ├── billing/          # Subscription management
+│   ├── onboarding/       # Post-signup onboarding flow
+│   └── super-admin/      # Admin panel (13 modules)
+├── actions/              # Server Actions (15 files)
+└── api/                  # API routes (19 route groups)
+
+lib/
+├── ai/                   # Gemini AI, embeddings, ElevenLabs, conversations
+├── analytics/            # Universal analytics adapter (9 providers)
+├── auth/                 # Auth helpers & session utilities
+├── billing/              # Credit helpers & billing logic
+├── config.ts             # ⭐ Central config: pricing, features, branding
+├── db/
+│   ├── index.ts          # Drizzle client
+│   └── schema.ts         # ⭐ All 27 database table definitions
+├── email/                # Universal email adapter (2 providers)
+├── i18n/                 # Locale routing & request config
+├── payments/             # Universal payment adapter (5 providers)
+├── ratelimit/            # Tier-based rate limits + circuit breaker
+├── rpc/                  # oRPC type-safe API layer
+├── seo/                  # Metadata generators & JSON-LD schemas
+├── supabase/             # Client + Server + Service Role clients
+├── storage/              # File upload (presigned URLs)
+├── validations/          # Shared Zod schemas (i18n-aware factories)
+└── utils.ts              # General utilities
+
+components/
+├── ui/                   # 53+ shadcn/ui primitives
+├── marketing/            # Landing page sections (hero, pricing, FAQ, etc.)
+├── dashboard/            # Dashboard components (charts, settings, projects)
+├── auth/                 # Auth forms (login, signup, MFA, passkeys)
+├── support/              # AI chat widget, ticket views
+├── super-admin/          # Admin panel components
+├── organization/         # Org management (switcher, members, invites)
+├── billing/              # Subscription management UI
+├── i18n/                 # Locale switcher
+└── global/               # Footer, shared components
+
+locales/
+├── frontend/             # UI translations (en, es, fr) — 11 domain sub-modules
+└── emails/               # Email content (en, es, fr)
+
+content/                  # Nextra V4 MDX documentation (end-user help center)
+docs/                     # Developer documentation (this directory)
+.agent/
+├── skills/               # SKILL.md files (backend + frontend)
+└── workflows/            # 13 reusable agent workflows
+```
+
+## Architectural Patterns
+
+### Server Components (RSC) First
+
+AgentNative follows a "Client Islands" architecture:
+
+- **Default:** Every component is a Server Component (RSC) — no JavaScript shipped to the client.
+- **Exception:** Add `"use client"` only when the component needs browser APIs (`useState`, `useEffect`, `onClick`, motion animations, Realtime subscriptions).
+- **Data Fetching:** Done directly in Server Components — no API calls, no waterfalls.
+
+```tsx
+// Page (Server Component) — fetches data on the server
+export default async function DashboardPage() {
+  const data = await fetchDashboardData();
+  return <InteractiveCharts data={data} />;
+}
+
+// Component (Client) — only the interactive parts
+("use client");
+export function InteractiveCharts({ data }: Props) {
+  const [range, setRange] = useState("7d");
+  return <m.div animate={{ opacity: 1 }}>{/* charts */}</m.div>;
+}
+```
+
+### Server Actions vs API Routes
+
+| Use Case                       | Pattern                              | Why                            |
+| :----------------------------- | :----------------------------------- | :----------------------------- |
+| Form submissions, DB mutations | **Server Action** (`app/actions/`)   | Direct RPC, auto-revalidation  |
+| Data fetching (in RSC)         | **Direct query** in Server Component | No waterfall, co-located       |
+| Webhooks                       | **API Route** (`app/api/webhooks/`)  | External services POST to HTTP |
+| File uploads, streaming        | **API Route**                        | Need raw request body          |
+| WebAuthn ceremonies            | **API Route**                        | Challenge-response protocol    |
+
+### Universal Adapter Pattern
+
+Payments, Email, and Analytics all use the same strategy pattern:
+
+```typescript
+// Factory function reads env var and returns the correct provider
+import { getPaymentProvider } from "@/lib/payments";
+const provider = await getPaymentProvider();
+await provider.createCheckoutSession({ ... });
+```
+
+This makes switching providers a **one-line env var change** — no code modifications needed.
+
+### Validation Architecture
+
+All schemas with user-facing error messages are **i18n-aware factory functions**:
+
+```typescript
+// Server Action
+const t = await getTranslations("Validations");
+const schemas = getProjectSchemas(t); // Returns localized Zod schemas
+
+// Client Component
+const t = useTranslations("Validations");
+const schemas = getProjectSchemas(t);
+```
+
+## Data Flow
+
+```
+User Action
+    ↓
+Client Component (event handler)
+    ↓
+Server Action (app/actions/*.ts)
+    ├── 1. Auth check (supabase.auth.getUser())
+    ├── 2. Zod validation
+    ├── 3. Drizzle DB operation
+    └── 4. revalidatePath() → cache invalidation → UI update
+```
+
+For webhooks and external integrations:
+
+```
+External Service (Stripe, etc.)
+    ↓
+API Route (app/api/webhooks/*.ts)
+    ├── 1. Signature verification
+    ├── 2. Idempotency check (webhook_logs table)
+    ├── 3. DB sync (service role client)
+    └── 4. Return 200 quickly
+```
+
+## Configuration Hub
+
+All app-wide settings live in `lib/config.ts`:
+
+```typescript
+import { config } from "@/lib/config";
+
+config.app.name; // App name (used in branding, emails, SEO)
+config.app.description; // Meta description
+config.features.organizations; // Toggle org/team features
+config.features.i18n; // Toggle internationalization
+config.billing.trialDays; // Free trial length
+PRICING_TIERS; // Plan definitions (free/starter/pro)
+```
+
+## Related Docs
+
+| Document                                   | Covers                               |
+| :----------------------------------------- | :----------------------------------- |
+| [GETTING_STARTED.md](./GETTING_STARTED.md) | Setup & first run                    |
+| [DATABASE.md](./DATABASE.md)               | Schema, migrations, Drizzle patterns |
+| [FRONTEND.md](./FRONTEND.md)               | Design system, components, motion    |
+| [BACKEND.md](./BACKEND.md)                 | Server Actions, API routes, security |
+| [AUTHENTICATION.md](./AUTHENTICATION.md)   | Auth, middleware, RBAC               |
+| [PAYMENTS.md](./PAYMENTS.md)               | Payment providers, webhooks, billing |
+| [AI_AND_VOICE.md](./AI_AND_VOICE.md)       | Gemini AI, RAG, ElevenLabs           |
+| [EMAIL.md](./EMAIL.md)                     | Email templates, providers           |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)           | Vercel, Railway                      |
+| [CUSTOMIZATION.md](./CUSTOMIZATION.md)     | Branding, i18n, analytics            |
+| [WORKFLOWS.md](./WORKFLOWS.md)             | 13 agent workflows                   |

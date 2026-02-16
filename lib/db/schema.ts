@@ -93,6 +93,9 @@ export const profiles = pgTable("profiles", {
  * Profile type inferred from the schema.
  */
 export type Profile = typeof profiles.$inferSelect;
+/**
+ * New Profile type definition.
+ */
 export type NewProfile = typeof profiles.$inferInsert;
 
 // =============================================================================
@@ -154,7 +157,13 @@ export const subscriptions = pgTable(
   ],
 );
 
+/**
+ * Subscription type definition.
+ */
 export type Subscription = typeof subscriptions.$inferSelect;
+/**
+ * New Subscription type definition.
+ */
 export type NewSubscription = typeof subscriptions.$inferInsert;
 
 // =============================================================================
@@ -209,9 +218,18 @@ export const purchases = pgTable(
   ],
 );
 
+/**
+ * Purchase type definition.
+ */
 export type Purchase = typeof purchases.$inferSelect;
+/**
+ * New Purchase type definition.
+ */
 export type NewPurchase = typeof purchases.$inferInsert;
 
+/**
+ * Purchase Status type definition.
+ */
 export type PurchaseStatus = "completed" | "refunded";
 
 // =============================================================================
@@ -232,7 +250,13 @@ export const blogCategories = pgTable("blog_categories", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Blog Category type definition.
+ */
 export type BlogCategory = typeof blogCategories.$inferSelect;
+/**
+ * New Blog Category type definition.
+ */
 export type NewBlogCategory = typeof blogCategories.$inferInsert;
 
 // =============================================================================
@@ -289,7 +313,13 @@ export const posts = pgTable(
   }),
 );
 
+/**
+ * Post type definition.
+ */
 export type Post = typeof posts.$inferSelect;
+/**
+ * New Post type definition.
+ */
 export type NewPost = typeof posts.$inferInsert;
 
 // =============================================================================
@@ -304,6 +334,9 @@ export const profilesRelations = relations(profiles, ({ many }) => ({
   posts: many(posts),
 }));
 
+/**
+ * Subscription relations.
+ */
 export const subscriptionsRelations = relations(subscriptions, ({ one }) => ({
   user: one(profiles, {
     fields: [subscriptions.userId],
@@ -311,6 +344,9 @@ export const subscriptionsRelations = relations(subscriptions, ({ one }) => ({
   }),
 }));
 
+/**
+ * Post relations.
+ */
 export const postsRelations = relations(posts, ({ one }) => ({
   author: one(profiles, {
     fields: [posts.authorId],
@@ -332,7 +368,13 @@ export const waitlistSubscribers = pgTable("waitlist_subscribers", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Waitlist Subscriber type definition.
+ */
 export type WaitlistSubscriber = typeof waitlistSubscribers.$inferSelect;
+/**
+ * New Waitlist Subscriber type definition.
+ */
 export type NewWaitlistSubscriber = typeof waitlistSubscribers.$inferInsert;
 
 // =============================================================================
@@ -356,7 +398,13 @@ export const contactSubmissions = pgTable("contact_submissions", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Contact Submission type definition.
+ */
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+/**
+ * New Contact Submission type definition.
+ */
 export type NewContactSubmission = typeof contactSubmissions.$inferInsert;
 
 // =============================================================================
@@ -378,13 +426,22 @@ export const projects = pgTable("projects", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Project type definition.
+ */
 export type Project = typeof projects.$inferSelect;
+/**
+ * New Project type definition.
+ */
 export type NewProject = typeof projects.$inferInsert;
 
 // =============================================================================
 // ADDITIONAL RELATIONS
 // =============================================================================
 
+/**
+ * Projects Relations.
+ */
 export const projectsRelations = relations(projects, ({ one }) => ({
   user: one(profiles, {
     fields: [projects.userId],
@@ -444,9 +501,18 @@ export const invoices = pgTable(
   ],
 );
 
+/**
+ * Invoice type definition.
+ */
 export type Invoice = typeof invoices.$inferSelect;
+/**
+ * New Invoice type definition.
+ */
 export type NewInvoice = typeof invoices.$inferInsert;
 
+/**
+ * Invoices Relations.
+ */
 export const invoicesRelations = relations(invoices, ({ one }) => ({
   user: one(profiles, {
     fields: [invoices.userId],
@@ -479,8 +545,14 @@ export const notificationPreferences = pgTable("notification_preferences", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Notification Preference type definition.
+ */
 export type NotificationPreference =
   typeof notificationPreferences.$inferSelect;
+/**
+ * New Notification Preference type definition.
+ */
 export type NewNotificationPreference =
   typeof notificationPreferences.$inferInsert;
 
@@ -518,7 +590,13 @@ export const activityLogs = pgTable(
   ],
 );
 
+/**
+ * Activity Log type definition.
+ */
 export type ActivityLog = typeof activityLogs.$inferSelect;
+/**
+ * New Activity Log type definition.
+ */
 export type NewActivityLog = typeof activityLogs.$inferInsert;
 
 // =============================================================================
@@ -556,13 +634,22 @@ export const apiKeys = pgTable("api_keys", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Api Key type definition.
+ */
 export type ApiKey = typeof apiKeys.$inferSelect;
+/**
+ * New Api Key type definition.
+ */
 export type NewApiKey = typeof apiKeys.$inferInsert;
 
 // =============================================================================
 // ADDITIONAL RELATIONS
 // =============================================================================
 
+/**
+ * Notification Preferences Relations.
+ */
 export const notificationPreferencesRelations = relations(
   notificationPreferences,
   ({ one }) => ({
@@ -573,6 +660,9 @@ export const notificationPreferencesRelations = relations(
   }),
 );
 
+/**
+ * Activity Logs Relations.
+ */
 export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
   user: one(profiles, {
     fields: [activityLogs.userId],
@@ -580,6 +670,9 @@ export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
   }),
 }));
 
+/**
+ * Api Keys Relations.
+ */
 export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
   user: one(profiles, {
     fields: [apiKeys.userId],
@@ -628,7 +721,13 @@ export const aiConversations = pgTable(
   ],
 );
 
+/**
+ * Ai Conversation type definition.
+ */
 export type AiConversation = typeof aiConversations.$inferSelect;
+/**
+ * New Ai Conversation type definition.
+ */
 export type NewAiConversation = typeof aiConversations.$inferInsert;
 
 // =============================================================================
@@ -655,13 +754,22 @@ export const aiMessages = pgTable("ai_messages", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Ai Message type definition.
+ */
 export type AiMessage = typeof aiMessages.$inferSelect;
+/**
+ * New Ai Message type definition.
+ */
 export type NewAiMessage = typeof aiMessages.$inferInsert;
 
 // =============================================================================
 // AI CONVERSATION RELATIONS
 // =============================================================================
 
+/**
+ * Ai Conversations Relations.
+ */
 export const aiConversationsRelations = relations(
   aiConversations,
   ({ one, many }) => ({
@@ -673,6 +781,9 @@ export const aiConversationsRelations = relations(
   }),
 );
 
+/**
+ * Ai Messages Relations.
+ */
 export const aiMessagesRelations = relations(aiMessages, ({ one }) => ({
   conversation: one(aiConversations, {
     fields: [aiMessages.conversationId],
@@ -681,6 +792,9 @@ export const aiMessagesRelations = relations(aiMessages, ({ one }) => ({
 }));
 
 // Add AI conversations to profiles relations
+/**
+ * Profiles Ai Relations.
+ */
 export const profilesAiRelations = relations(profiles, ({ many }) => ({
   aiConversations: many(aiConversations),
 }));
@@ -729,10 +843,19 @@ export const generatedLegalDocs = pgTable(
   }),
 );
 
+/**
+ * Generated Legal Doc type definition.
+ */
 export type GeneratedLegalDoc = typeof generatedLegalDocs.$inferSelect;
+/**
+ * New Generated Legal Doc type definition.
+ */
 export type NewGeneratedLegalDoc = typeof generatedLegalDocs.$inferInsert;
 
 // Legal document types
+/**
+ * Legal Doc Type type definition.
+ */
 export type LegalDocType =
   | "privacy_policy"
   | "terms_of_service"
@@ -788,16 +911,31 @@ export const supportTickets = pgTable(
   ],
 );
 
+/**
+ * Support Ticket type definition.
+ */
 export type SupportTicket = typeof supportTickets.$inferSelect;
+/**
+ * New Support Ticket type definition.
+ */
 export type NewSupportTicket = typeof supportTickets.$inferInsert;
 
+/**
+ * Ticket Priority type definition.
+ */
 export type TicketPriority = "low" | "normal" | "high" | "urgent";
+/**
+ * Ticket Status type definition.
+ */
 export type TicketStatus =
   | "open"
   | "in_progress"
   | "waiting"
   | "resolved"
   | "closed";
+/**
+ * Ticket Category type definition.
+ */
 export type TicketCategory =
   | "general"
   | "billing"
@@ -829,13 +967,22 @@ export const ticketReplies = pgTable("ticket_replies", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Ticket Reply type definition.
+ */
 export type TicketReply = typeof ticketReplies.$inferSelect;
+/**
+ * New Ticket Reply type definition.
+ */
 export type NewTicketReply = typeof ticketReplies.$inferInsert;
 
 // =============================================================================
 // SUPPORT TICKET RELATIONS
 // =============================================================================
 
+/**
+ * Support Tickets Relations.
+ */
 export const supportTicketsRelations = relations(
   supportTickets,
   ({ one, many }) => ({
@@ -855,6 +1002,9 @@ export const supportTicketsRelations = relations(
   }),
 );
 
+/**
+ * Ticket Replies Relations.
+ */
 export const ticketRepliesRelations = relations(ticketReplies, ({ one }) => ({
   ticket: one(supportTickets, {
     fields: [ticketReplies.ticketId],
@@ -902,9 +1052,18 @@ export const affiliates = pgTable("affiliates", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Affiliate type definition.
+ */
 export type Affiliate = typeof affiliates.$inferSelect;
+/**
+ * New Affiliate type definition.
+ */
 export type NewAffiliate = typeof affiliates.$inferInsert;
 
+/**
+ * Affiliate Status type definition.
+ */
 export type AffiliateStatus = "pending" | "approved" | "rejected" | "suspended";
 
 // =============================================================================
@@ -955,9 +1114,18 @@ export const referrals = pgTable(
   ],
 );
 
+/**
+ * Referral type definition.
+ */
 export type Referral = typeof referrals.$inferSelect;
+/**
+ * New Referral type definition.
+ */
 export type NewReferral = typeof referrals.$inferInsert;
 
+/**
+ * Referral Status type definition.
+ */
 export type ReferralStatus = "clicked" | "signed_up" | "converted" | "expired";
 
 // =============================================================================
@@ -995,15 +1163,27 @@ export const affiliatePayouts = pgTable("affiliate_payouts", {
   completedAt: timestamp("completed_at", { withTimezone: true }),
 });
 
+/**
+ * Affiliate Payout type definition.
+ */
 export type AffiliatePayout = typeof affiliatePayouts.$inferSelect;
+/**
+ * New Affiliate Payout type definition.
+ */
 export type NewAffiliatePayout = typeof affiliatePayouts.$inferInsert;
 
+/**
+ * Payout Status type definition.
+ */
 export type PayoutStatus = "pending" | "processing" | "completed" | "failed";
 
 // =============================================================================
 // AFFILIATE RELATIONS
 // =============================================================================
 
+/**
+ * Affiliates Relations.
+ */
 export const affiliatesRelations = relations(affiliates, ({ one, many }) => ({
   user: one(profiles, {
     fields: [affiliates.userId],
@@ -1013,6 +1193,9 @@ export const affiliatesRelations = relations(affiliates, ({ one, many }) => ({
   payouts: many(affiliatePayouts),
 }));
 
+/**
+ * Referrals Relations.
+ */
 export const referralsRelations = relations(referrals, ({ one }) => ({
   affiliate: one(affiliates, {
     fields: [referrals.affiliateId],
@@ -1024,6 +1207,9 @@ export const referralsRelations = relations(referrals, ({ one }) => ({
   }),
 }));
 
+/**
+ * Affiliate Payouts Relations.
+ */
 export const affiliatePayoutsRelations = relations(
   affiliatePayouts,
   ({ one }) => ({
@@ -1076,7 +1262,13 @@ export const organizations = pgTable("organizations", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Organization type definition.
+ */
 export type Organization = typeof organizations.$inferSelect;
+/**
+ * New Organization type definition.
+ */
 export type NewOrganization = typeof organizations.$inferInsert;
 
 // =============================================================================
@@ -1118,9 +1310,18 @@ export const orgMembers = pgTable(
   ],
 );
 
+/**
+ * Org Member type definition.
+ */
 export type OrgMember = typeof orgMembers.$inferSelect;
+/**
+ * New Org Member type definition.
+ */
 export type NewOrgMember = typeof orgMembers.$inferInsert;
 
+/**
+ * Org Member Role type definition.
+ */
 export type OrgMemberRole = "admin" | "member";
 
 // =============================================================================
@@ -1167,15 +1368,27 @@ export const orgInvitations = pgTable(
   ],
 );
 
+/**
+ * Org Invitation type definition.
+ */
 export type OrgInvitation = typeof orgInvitations.$inferSelect;
+/**
+ * New Org Invitation type definition.
+ */
 export type NewOrgInvitation = typeof orgInvitations.$inferInsert;
 
+/**
+ * Invitation Status type definition.
+ */
 export type InvitationStatus = "pending" | "accepted" | "expired" | "revoked";
 
 // =============================================================================
 // ORGANIZATION RELATIONS
 // =============================================================================
 
+/**
+ * Organizations Relations.
+ */
 export const organizationsRelations = relations(
   organizations,
   ({ one, many }) => ({
@@ -1188,6 +1401,9 @@ export const organizationsRelations = relations(
   }),
 );
 
+/**
+ * Org Members Relations.
+ */
 export const orgMembersRelations = relations(orgMembers, ({ one }) => ({
   organization: one(organizations, {
     fields: [orgMembers.orgId],
@@ -1203,6 +1419,9 @@ export const orgMembersRelations = relations(orgMembers, ({ one }) => ({
   }),
 }));
 
+/**
+ * Org Invitations Relations.
+ */
 export const orgInvitationsRelations = relations(orgInvitations, ({ one }) => ({
   organization: one(organizations, {
     fields: [orgInvitations.orgId],
@@ -1264,9 +1483,18 @@ export const apiUsageLogs = pgTable(
   ],
 );
 
+/**
+ * Api Usage Log type definition.
+ */
 export type ApiUsageLog = typeof apiUsageLogs.$inferSelect;
+/**
+ * New Api Usage Log type definition.
+ */
 export type NewApiUsageLog = typeof apiUsageLogs.$inferInsert;
 
+/**
+ * Api Usage Logs Relations.
+ */
 export const apiUsageLogsRelations = relations(apiUsageLogs, ({ one }) => ({
   user: one(profiles, {
     fields: [apiUsageLogs.userId],
@@ -1330,9 +1558,18 @@ export const webhookLogs = pgTable(
   ],
 );
 
+/**
+ * Webhook Log type definition.
+ */
 export type WebhookLog = typeof webhookLogs.$inferSelect;
+/**
+ * New Webhook Log type definition.
+ */
 export type NewWebhookLog = typeof webhookLogs.$inferInsert;
 
+/**
+ * Webhook Log Status type definition.
+ */
 export type WebhookLogStatus = "pending" | "processing" | "success" | "failed";
 
 // =============================================================================
@@ -1384,9 +1621,18 @@ export const knowledgeBase = pgTable(
   ],
 );
 
+/**
+ * Knowledge Base Doc type definition.
+ */
 export type KnowledgeBaseDoc = typeof knowledgeBase.$inferSelect;
+/**
+ * New Knowledge Base Doc type definition.
+ */
 export type NewKnowledgeBaseDoc = typeof knowledgeBase.$inferInsert;
 
+/**
+ * Knowledge Category type definition.
+ */
 export type KnowledgeCategory =
   | "general"
   | "faq"
@@ -1394,6 +1640,9 @@ export type KnowledgeCategory =
   | "billing"
   | "technical";
 
+/**
+ * Knowledge Base Relations.
+ */
 export const knowledgeBaseRelations = relations(knowledgeBase, ({ one }) => ({
   author: one(profiles, {
     fields: [knowledgeBase.createdBy],
@@ -1444,7 +1693,13 @@ export const passkeys = pgTable(
   ],
 );
 
+/**
+ * Passkey type definition.
+ */
 export type Passkey = typeof passkeys.$inferSelect;
+/**
+ * New Passkey type definition.
+ */
 export type NewPasskey = typeof passkeys.$inferInsert;
 
 // =============================================================================
@@ -1472,13 +1727,22 @@ export const webauthnChallenges = pgTable("webauthn_challenges", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
+/**
+ * Webauthn Challenge type definition.
+ */
 export type WebauthnChallenge = typeof webauthnChallenges.$inferSelect;
+/**
+ * New Webauthn Challenge type definition.
+ */
 export type NewWebauthnChallenge = typeof webauthnChallenges.$inferInsert;
 
 // =============================================================================
 // PASSKEY RELATIONS
 // =============================================================================
 
+/**
+ * Passkeys Relations.
+ */
 export const passkeysRelations = relations(passkeys, ({ one }) => ({
   user: one(profiles, {
     fields: [passkeys.userId],

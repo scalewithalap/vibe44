@@ -11,6 +11,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 
+/**
+ * G E T.
+ */
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");

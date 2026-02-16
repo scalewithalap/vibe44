@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * ACTIVITY LOGS CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 import { useEffect, useState, useCallback } from "react";

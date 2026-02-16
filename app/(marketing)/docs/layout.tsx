@@ -26,6 +26,9 @@ const baseMetadata = generatePageMetadata({
   description: `Official documentation for ${config.app.name}`,
 });
 
+/**
+ * Metadata.
+ */
 export const metadata = {
   ...baseMetadata,
   title: {

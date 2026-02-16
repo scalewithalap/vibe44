@@ -161,6 +161,9 @@ function extractCustomerId(data: Record<string, unknown>): string {
 // DODO PROVIDER
 // =============================================================================
 
+/**
+ * DodoProvider class.
+ */
 export class DodoProvider implements PaymentProvider {
   readonly name = "dodo" as const;
 

@@ -19,6 +19,9 @@ import { BlogSearch } from "@/components/marketing/blog-search";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata() {
   const t = await getTranslations("Blog");
   return generatePageMetadata({

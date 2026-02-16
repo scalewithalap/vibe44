@@ -26,6 +26,9 @@ import { generatePageMetadata } from "@/lib/seo";
 // =============================================================================
 // METADATA
 // =============================================================================
+/**
+ * Generate Metadata.
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Contact");
   return generatePageMetadata({

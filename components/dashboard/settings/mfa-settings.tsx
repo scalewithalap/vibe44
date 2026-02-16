@@ -1,3 +1,14 @@
+/**
+ * =============================================================================
+ * MFA SETTINGS
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * @see agentnative-frontend/SKILL.md for design system
+ * =============================================================================
+ */
+
 "use client";
 
 /**
@@ -58,6 +69,9 @@ import { Button } from "@/components/ui/button";
 // COMPONENT
 // =============================================================================
 
+/**
+ * Mfa Settings component.
+ */
 export function MfaSettings() {
   const [loading, setLoading] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
