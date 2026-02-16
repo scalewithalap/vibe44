@@ -27,6 +27,7 @@ import { eq, and, desc } from "drizzle-orm";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const MODEL_ID = "gemini-3-flash";
+let _legalGenAIClient: GoogleGenAI | null = null;
 
 // =============================================================================
 // APP CONTEXT GATHERING
@@ -197,12 +198,15 @@ export async function generateLegalDocument(type: LegalDocType) {
     throw new Error("GEMINI_API_KEY is required for legal document generation");
   }
 
-  const client = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+  if (!_legalGenAIClient) {
+    _legalGenAIClient = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+  }
+
   const appContext = getAppContext();
   const prompt = DOCUMENT_PROMPTS[type](appContext);
 
   // Generate content
-  const response = await client.models.generateContent({
+  const response = await _legalGenAIClient.models.generateContent({
     model: MODEL_ID,
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     config: {

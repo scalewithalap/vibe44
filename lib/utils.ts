@@ -29,17 +29,24 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Formats a number as USD currency.
+ * Formats a number as currency.
  *
  * @param amount - The numeric amount to format
+ * @param locale - BCP 47 locale tag (default: "en-US")
+ * @param currency - ISO 4217 currency code (default: "USD")
  * @returns Formatted string (e.g., "$1,234.56")
  *
  * @example
  * formatCurrency(1234.5) // "$1,234.50"
+ * formatCurrency(1234.5, "de-DE", "EUR") // "1.234,50 €"
  */
-export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
+export function formatCurrency(
+  amount: number,
+  locale: string = "en-US",
+  currency: string = "USD",
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency,
   }).format(amount);
 }

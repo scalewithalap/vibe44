@@ -23,12 +23,17 @@ if (!ELEVENLABS_API_KEY) {
   );
 }
 
-// Initialize client (lazy - won't fail if key is missing)
+// Initialize client (lazy singleton — cached after first use)
+let _elevenLabsClient: ElevenLabsClient | null = null;
+
 const getClient = () => {
-  if (!ELEVENLABS_API_KEY) {
-    throw new Error("ELEVENLABS_API_KEY environment variable is required");
+  if (!_elevenLabsClient) {
+    if (!ELEVENLABS_API_KEY) {
+      throw new Error("ELEVENLABS_API_KEY environment variable is required");
+    }
+    _elevenLabsClient = new ElevenLabsClient({ apiKey: ELEVENLABS_API_KEY });
   }
-  return new ElevenLabsClient({ apiKey: ELEVENLABS_API_KEY });
+  return _elevenLabsClient;
 };
 
 // Default voice ID - "Rachel" natural conversational voice

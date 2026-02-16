@@ -530,7 +530,7 @@ export function getAdminSchemas() {
      */
     updateUserRole: z.object({
       userId: z.uuid(),
-      role: z.enum(["user", "admin"]),
+      role: z.enum(["user", "admin", "super-admin"]),
     }),
 
     /**

@@ -31,10 +31,21 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 const EMBEDDING_MODEL = "gemini-embedding-001";
 const EMBEDDING_DIMENSIONS = 768; // Gemini embedding dimension
 
-// Initialize Gemini client for embeddings (default API version)
-const genai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || "",
-});
+// Lazy singleton — initialized on first use, fails fast if key is missing
+let _genai: GoogleGenAI | null = null;
+
+function getGenAIClient(): GoogleGenAI {
+  if (!_genai) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error(
+        "[Embeddings] GEMINI_API_KEY is required. Set the environment variable before using embeddings.",
+      );
+    }
+    _genai = new GoogleGenAI({ apiKey });
+  }
+  return _genai;
+}
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -69,12 +80,10 @@ export interface KnowledgeDoc {
  * ```
  */
 export async function generateEmbedding(text: string): Promise<number[]> {
-  if (!process.env.GEMINI_API_KEY) {
-    throw new Error("[Embeddings] GEMINI_API_KEY is not configured");
-  }
+  const client = getGenAIClient();
 
   try {
-    const response = await genai.models.embedContent({
+    const response = await client.models.embedContent({
       model: EMBEDDING_MODEL,
       contents: text,
       config: {

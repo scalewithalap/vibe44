@@ -503,7 +503,7 @@ export const openApiSpec = {
             type: "string",
             enum: ["free", "starter", "pro"],
           },
-          role: { type: "string", enum: ["user", "admin"] },
+          role: { type: "string", enum: ["user", "admin", "super-admin"] },
           created_at: { type: "string", format: "date-time" },
         },
       },

@@ -96,55 +96,59 @@ export async function convertReferral(
   paymentAmount: number,
 ): Promise<ActionResult> {
   try {
-    const [referral] = await db
-      .select()
-      .from(referrals)
-      .where(eq(referrals.id, referralId));
+    return await db.transaction(async (tx) => {
+      const [referral] = await tx
+        .select()
+        .from(referrals)
+        .where(eq(referrals.id, referralId));
 
-    if (!referral) {
-      return { success: false, error: "Referral not found" };
-    }
+      if (!referral) {
+        return { success: false, error: "Referral not found" };
+      }
 
-    if (referral.status === "converted") {
-      return { success: false, error: "Already converted" };
-    }
+      if (referral.status === "converted") {
+        return { success: false, error: "Already converted" };
+      }
 
-    // Get affiliate for commission rate
-    const [affiliate] = await db
-      .select()
-      .from(affiliates)
-      .where(eq(affiliates.id, referral.affiliateId));
+      // Get affiliate for commission rate
+      const [affiliate] = await tx
+        .select()
+        .from(affiliates)
+        .where(eq(affiliates.id, referral.affiliateId));
 
-    if (!affiliate) {
-      return { success: false, error: "Affiliate not found" };
-    }
+      if (!affiliate) {
+        return { success: false, error: "Affiliate not found" };
+      }
 
-    // Calculate commission
-    const commissionRate = affiliate.commissionRate ?? 20;
-    const commissionAmount = Math.floor((paymentAmount * commissionRate) / 100);
+      // Calculate commission
+      const commissionRate = affiliate.commissionRate ?? 20;
+      const commissionAmount = Math.floor(
+        (paymentAmount * commissionRate) / 100,
+      );
 
-    // Update referral
-    await db
-      .update(referrals)
-      .set({
-        status: "converted",
-        commissionAmount,
-        convertedAt: new Date(),
-      })
-      .where(eq(referrals.id, referralId));
+      // Update referral
+      await tx
+        .update(referrals)
+        .set({
+          status: "converted",
+          commissionAmount,
+          convertedAt: new Date(),
+        })
+        .where(eq(referrals.id, referralId));
 
-    // Update affiliate stats
-    await db
-      .update(affiliates)
-      .set({
-        totalConversions: sql`${affiliates.totalConversions} + 1`,
-        totalEarnings: sql`${affiliates.totalEarnings} + ${commissionAmount}`,
-        pendingEarnings: sql`${affiliates.pendingEarnings} + ${commissionAmount}`,
-        updatedAt: new Date(),
-      })
-      .where(eq(affiliates.id, affiliate.id));
+      // Update affiliate stats
+      await tx
+        .update(affiliates)
+        .set({
+          totalConversions: sql`${affiliates.totalConversions} + 1`,
+          totalEarnings: sql`${affiliates.totalEarnings} + ${commissionAmount}`,
+          pendingEarnings: sql`${affiliates.pendingEarnings} + ${commissionAmount}`,
+          updatedAt: new Date(),
+        })
+        .where(eq(affiliates.id, affiliate.id));
 
-    return { success: true };
+      return { success: true };
+    });
   } catch (error) {
     console.error("[convertReferral] Error:", error);
     return { success: false, error: "Failed to convert referral" };
