@@ -16,6 +16,7 @@ import {
   getOrgInvitations,
 } from "@/app/actions/organization";
 import { getSubscriptionStatus } from "@/app/actions/billing";
+import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { CreateOrgDialog } from "@/components/organization/create-org-dialog";
@@ -78,6 +79,8 @@ export default async function OrganizationPage() {
     const canCreateOrg = ALLOWED_ORG_TIERS.includes(userTier.toLowerCase());
 
     // No active organization - show create org prompt (or upgrade prompt)
+    const t = await getTranslations("Organization.emptyState");
+
     return (
       <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center text-center p-8">
         <Card className="relative overflow-hidden p-6 rounded-2xl border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 max-w-md w-full">
@@ -89,12 +92,10 @@ export default async function OrganizationPage() {
               <Building2 className="h-10 w-10 text-black" />
             </div>
             <h2 className="text-2xl font-bold font-heading tracking-tight">
-              No Organizations.
+              {t("title")}
             </h2>
             <p className="text-black/70 text-sm">
-              {canCreateOrg
-                ? "Create or join an organization to get started."
-                : "Organizations are a Pro feature. Upgrade to unlock team collaboration."}
+              {canCreateOrg ? t("description") : t("descriptionPro")}
             </p>
             <div className="w-full">
               {canCreateOrg ? (
@@ -106,7 +107,7 @@ export default async function OrganizationPage() {
                 >
                   <Link href="/billing">
                     <Sparkles className="h-4 w-4" />
-                    Upgrade to Pro
+                    {t("upgrade")}
                   </Link>
                 </Button>
               )}

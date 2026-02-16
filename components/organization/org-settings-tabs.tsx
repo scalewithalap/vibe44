@@ -130,7 +130,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("general.toasts.updateFailed"));
       }
     } catch {
-      toast.error("An unexpected error occurred"); // Keep as generic fallback or add to i18n? Added genericError to Organization.create but not settings. Using generic fallback for now or reusing Create's? Let's use hardcoded for now or add to settings. Adding to settings would be better but I didn't add it. I'll use hardcoded for now or `t("general.toasts.updateFailed")` for catch.
+      toast.error(t("general.toasts.genericError"));
     } finally {
       setIsSaving(false);
     }
@@ -149,7 +149,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("general.toasts.deleteFailed"));
       }
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error(t("general.toasts.genericError"));
     } finally {
       setIsDeleting(false);
     }
@@ -167,7 +167,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("members.toasts.removeFailed"));
       }
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error(t("members.toasts.genericError"));
     }
   };
 
@@ -186,7 +186,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("members.toasts.roleFailed"));
       }
     } catch {
-      toast.error("An unexpected error occurred");
+      toast.error(t("members.toasts.genericError"));
     }
   };
 
@@ -224,14 +224,14 @@ export function OrgSettingsTabs({
     if (isOwner) {
       return (
         <Badge variant="outline" className="border-amber-500/50 text-amber-500">
-          Owner
+          {t("members.roles.owner")}
         </Badge>
       );
     }
     if (role === "admin") {
       return (
         <Badge variant="outline" className="border-blue-500/50 text-blue-500">
-          Admin
+          {t("members.roles.admin")}
         </Badge>
       );
     }

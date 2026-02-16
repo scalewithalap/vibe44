@@ -860,7 +860,7 @@ export function ChatWidget() {
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error("[Voice] API error:", response.status, errorData);
-        throw new Error(errorData.error || "Failed to generate voice");
+        throw new Error(errorData.error || tError("generateVoiceFailed"));
       }
 
       // Get binary data
@@ -971,14 +971,14 @@ export function ChatWidget() {
                       </div>
                       <div>
                         <span className="text-sm font-semibold">
-                          {isEscalated ? "Human Support" : "AI Assistant"}
+                          {isEscalated ? t("humanRole") : t("agentRole")}
                         </span>
                         <p className="text-[10px] text-muted-foreground">
                           {isEscalated
-                            ? "Team will reply soon"
+                            ? t("statusInfo.escalated")
                             : isGuest
-                              ? "Guest mode"
-                              : "Online now"}
+                              ? t("statusInfo.guest")
+                              : t("statusInfo.online")}
                         </p>
                       </div>
                     </div>
@@ -999,14 +999,14 @@ export function ChatWidget() {
                 {/* Guest Mode Banner */}
                 {isGuest && (
                   <div className="px-3 py-2 bg-blue-500/10 border-b border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs text-center">
-                    💬 Sign in to save your conversation history
+                    {t("banners.guest")}
                   </div>
                 )}
 
                 {/* Escalation Banner */}
                 {isEscalated && (
                   <div className="px-3 py-2 bg-amber-500/10 border-b border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs text-center">
-                    🎫 Escalated to human support
+                    {t("banners.escalated")}
                   </div>
                 )}
 
@@ -1017,7 +1017,7 @@ export function ChatWidget() {
                       <div className="flex flex-col items-center gap-3">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
                         <span className="text-sm text-muted-foreground">
-                          Connecting to AI...
+                          {t("connecting")}
                         </span>
                       </div>
                     </div>
@@ -1030,7 +1030,7 @@ export function ChatWidget() {
                           size="sm"
                           onClick={loadNewConversation}
                         >
-                          Try Again
+                          {t("tryAgain")}
                         </Button>
                       </div>
                     </div>

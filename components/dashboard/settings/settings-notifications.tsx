@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { GlowCard } from "@/components/ui/glow-card";
+import { useTranslations } from "next-intl";
 
 interface NotificationPreferences {
   marketingEmails: boolean;
@@ -37,6 +38,7 @@ interface NotificationPreferences {
  * - **Visuals**: "Crystal Prismatic" card style with Amber/Orange theme.
  */
 export function SettingsNotifications() {
+  const t = useTranslations("Dashboard.Settings.Notifications");
   // --- STATE ---
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState<NotificationPreferences>({
@@ -77,7 +79,7 @@ export function SettingsNotifications() {
       });
     } catch {
       setNotifications((prev) => ({ ...prev, [key]: !value }));
-      toast.error("Failed to update preferences");
+      toast.error(t("toasts.updateFailed"));
     }
   };
 
@@ -99,10 +101,10 @@ export function SettingsNotifications() {
         </div>
         <div>
           <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-            Email Preferences
+            {t("title")}
           </h3>
           <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
-            Notifications & Alerts
+            {t("subtitle")}
           </p>
         </div>
       </div>
@@ -114,10 +116,10 @@ export function SettingsNotifications() {
             className="flex flex-col cursor-pointer items-start"
           >
             <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
-              Security Emails
+              {t("security.title")}
             </span>
             <span className="font-body text-slate-500 text-sm text-pretty pr-8">
-              Important alerts about your account security.
+              {t("security.description")}
             </span>
           </Label>
           <Switch
@@ -136,10 +138,10 @@ export function SettingsNotifications() {
             className="flex flex-col cursor-pointer items-start"
           >
             <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
-              Marketing Emails
+              {t("marketing.title")}
             </span>
             <span className="font-body text-slate-500 text-sm text-pretty pr-8">
-              Receive emails about new products, features, and offers.
+              {t("marketing.description")}
             </span>
           </Label>
           <Switch
@@ -157,10 +159,10 @@ export function SettingsNotifications() {
             className="flex flex-col cursor-pointer items-start"
           >
             <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
-              Product Updates
+              {t("updates.title")}
             </span>
             <span className="font-body text-slate-500 text-sm text-pretty pr-8">
-              Stay up to date with the latest features and improvements.
+              {t("updates.description")}
             </span>
           </Label>
           <Switch
@@ -178,10 +180,10 @@ export function SettingsNotifications() {
             className="flex flex-col cursor-pointer items-start"
           >
             <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
-              Weekly Digest
+              {t("digest.title")}
             </span>
             <span className="font-body text-slate-500 text-sm text-pretty pr-8">
-              Get a weekly summary of your activity.
+              {t("digest.description")}
             </span>
           </Label>
           <Switch

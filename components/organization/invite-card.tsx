@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Check, X, Shield } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface InviteCardProps {
   token: string;
@@ -46,17 +47,21 @@ interface InviteCardProps {
  * @prop {object|null} currentUser - Current user session if any
  */
 export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
+  const t = useTranslations("Organization.inviteCard");
+
   return (
     <Card className="w-full max-w-md border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
       <CardHeader className="pb-3 text-center">
         <CardTitle className="text-xl font-bold font-heading">
-          Team Invitation
+          {t("title")}
         </CardTitle>
         <CardDescription>
-          You have been invited to join{" "}
-          <span className="font-semibold text-foreground">
-            {invite.orgName}
-          </span>
+          {t.rich("description", {
+            orgName: invite.orgName,
+            bold: (chunks) => (
+              <span className="font-semibold text-foreground">{chunks}</span>
+            ),
+          })}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
@@ -70,7 +75,7 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
             <p className="font-medium text-lg">{invite.orgName}</p>
             <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">
               <Shield className="h-3 w-3" />
-              Joining as{" "}
+              {t("joiningAs")}{" "}
               <span className="text-foreground capitalize">{invite.role}</span>
             </p>
           </div>
@@ -79,13 +84,13 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
         <div className="flex flex-col gap-3">
           {!currentUser ? (
             <div className="text-center text-sm text-muted-foreground mb-2">
-              Please log in or sign up to accept this invitation.
+              {t("loginPrompt")}
               <div className="flex gap-2 mt-4">
                 <Button className="flex-1" asChild>
-                  <a href={`/login?next=/invite/${token}`}>Log In</a>
+                  <a href={`/login?next=/invite/${token}`}>{t("login")}</a>
                 </Button>
                 <Button variant="outline" className="flex-1" asChild>
-                  <a href={`/signup?next=/invite/${token}`}>Sign Up</a>
+                  <a href={`/signup?next=/invite/${token}`}>{t("signup")}</a>
                 </Button>
               </div>
             </div>
@@ -95,18 +100,18 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
                 className="flex-1 bg-green-600 hover:bg-green-700 text-white"
                 onClick={() => {
                   // Handle accept
-                  alert("Accept logic to be implemented");
+                  alert(t("alert"));
                 }}
               >
                 <Check className="h-4 w-4 mr-2" />
-                Accept
+                {t("accept")}
               </Button>
               <Button
                 variant="outline"
                 className="flex-1 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
               >
                 <X className="h-4 w-4 mr-2" />
-                Decline
+                {t("decline")}
               </Button>
             </div>
           )}

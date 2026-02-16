@@ -30,9 +30,6 @@ import {
 } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 
-// Mock data removed in favor of props
-// const tickets = [...]
-
 interface Ticket {
   id: string;
   subject: string;
@@ -105,7 +102,9 @@ export function TicketList({ tickets = [] }: TicketListProps) {
                             : "outline"
                       }
                     >
-                      {ticket.status || "Unknown"}
+                      {ticket.status
+                        ? t(`statusLabel.${ticket.status.toLowerCase()}`)
+                        : t("statusLabel.unknown")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -119,7 +118,9 @@ export function TicketList({ tickets = [] }: TicketListProps) {
                             : "border-blue-500/50 text-blue-500"
                       }
                     >
-                      {ticket.priority || "Normal"}
+                      {ticket.priority
+                        ? t(`priorityLabel.${ticket.priority.toLowerCase()}`)
+                        : t("priorityLabel.normal")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">

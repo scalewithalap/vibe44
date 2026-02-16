@@ -1,13 +1,9 @@
 /**
  * =============================================================================
- * FRONTEND LOCALE — Support (es)
+ * FRONTEND LOCALE — Support Chat (es)
  * =============================================================================
  *
- * This module contains translations for the support center:
- * - Help Center Hero (hero)
- * - Ticket Categories (categories)
- * - Support Ticket Management (ticket)
- * - Live Chat (chat)
+ * Módulo de traducciones al español para el widget de soporte.
  *
  * @module locales/frontend/support/es
  * =============================================================================
@@ -16,98 +12,165 @@
 const messages = {
   Support: {
     hero: {
-      badge: "Centro de Soporte",
-      title: "¿Cómo podemos ayudarte?",
-      description: "Busca en nuestra base de conocimientos o crea un ticket.",
-      placeholder: "Buscar artículos...",
-      popular: "Popular:",
-      search: "Buscar",
+      title: "¿Cómo podemos ayudar?",
+      subtitle:
+        "Documentación detallada, soporte de la comunidad y asistencia de IA/Humana.",
+      searchPlaceholder: "Buscar ayuda...",
     },
-    categories: {
-      title: "Explorar por Categoría",
-      general: "General",
-      technical: "Técnico",
-      billing: "Facturación",
-      account: "Cuenta",
+    commonQueries: {
+      title: "Preguntas Frecuentes",
+      billing: "Facturación y Suscripciones",
+      account: "Configuración de Cuenta",
+      api: "Uso de API",
+      integrations: "Integraciones",
     },
-    ticket: {
-      create: {
-        title: "Crear Ticket de Soporte",
-        description:
-          "Describe tu problema y te responderemos lo antes posible.",
-        subjectLabel: "Asunto",
-        subjectPlaceholder: "Resumen breve del problema",
-        categoryLabel: "Categoría",
-        categoryPlaceholder: "Seleccionar categoría",
-        priorityLabel: "Prioridad",
-        priorityPlaceholder: "Seleccionar prioridad",
-        messageLabel: "Mensaje",
-        messagePlaceholder: "Describe tu problema en detalle...",
-        attachmentsLabel: "Adjuntos (Opcional)",
-        submit: "Enviar Ticket",
-        submitting: "Enviando...",
-        cancel: "Cancelar",
-        success: "Ticket creado exitosamente",
-        error: "Error al crear ticket",
+    contact: {
+      title: "¿Aún necesitas ayuda?",
+      subtitle: "Nuestro equipo de soporte está a un mensaje de distancia.",
+      email: "Soporte por Email",
+      chat: "Iniciar Chat",
+    },
+    chat: {
+      title: "Agente de Soporte IA",
+      subtitle: "Pregúntame cualquier cosa sobre AgentNative",
+      placeholder: "Escribe tu mensaje...",
+      thinking: "El agente está pensando...",
+      poweredBy: "Desarrollado por AgentNative AI",
+      welcomeUser: "¡Hola {name}! ¿Cómo puedo ayudarte hoy?",
+      welcomeUserGeneric: "¡Hola! ¿Cómo puedo ayudarte hoy?",
+      welcomeGuest:
+        "¡Hola! Soy el bot de soporte de AgentNative. ¿Cómo puedo asistirte?",
+      suggested: {
+        pricing: "¿Cómo funcionan los precios?",
+        features: "¿Qué características se incluyen?",
+        deploy: "¿Cómo despliego mi aplicación?",
       },
-      list: {
-        title: "Mis Tickets",
-        description: "Rastrea el estado de tus solicitudes de soporte.",
-        empty: "No se encontraron tickets.",
-        create: "Nuevo Ticket",
-        id: "ID del Ticket",
-        subject: "Asunto",
-        status: "Estado",
-        created: "Creado",
-        lastUpdate: "Última Actualización",
-        priority: "Prioridad",
+      agentName: "Bot de Soporte",
+      agentRole: "Asistente IA",
+      humanRole: "Soporte Humano",
+      statusInfo: {
+        escalated: "El equipo responderá pronto",
+        guest: "Modo invitado",
+        online: "En línea ahora",
+      },
+      banners: {
+        guest: "💬 Inicia sesión para guardar tu historial",
+        escalated: "🎫 Escalado a soporte humano",
+      },
+      connecting: "Conectando con IA...",
+      tryAgain: "Intentar de nuevo",
+      newConversation: "Nueva Conversación",
+      history: "Historial de Chat",
+      clearHistory: "Borrar Historial",
+      feedback: {
+        title: "¿Fue útil?",
+        up: "Sí",
+        down: "No",
+        thanks: "¡Gracias por tus comentarios!",
+      },
+      error: {
+        generic: "Algo salió mal. Por favor intenta de nuevo.",
+        limit:
+          "Has alcanzado el límite de mensajes. Por favor actualiza para soporte ilimitado.",
+        loadFailed: "Error al cargar la conversación",
+        connectFailed: "Error al conectar al chat",
+        recordingNotSupported:
+          "Grabación de voz no soportada en este navegador",
+        micAccessDenied: "Acceso al micrófono denegado",
+        noMicFound: "No se encontró micrófono",
+        httpsRequired: "Las funciones de voz requieren HTTPS",
+        startRecordingFailed: "Error al iniciar grabación",
+        transcriptionFailed: "Error en transcripción",
+        sendFailed: "Error al enviar mensaje",
+        generateVoiceFailed: "Error al generar voz",
+      },
+      input: {
+        send: "Enviar Mensaje",
+        attach: "Adjuntar Archivo",
       },
       status: {
-        open: "Abierto",
-        in_progress: "En Progreso",
-        resolved: "Resuelto",
-        closed: "Cerrado",
+        online: "En línea",
+        typing: "Escribiendo...",
+        offline: "Desconectado",
       },
-      priority: {
+      date: {
+        justNow: "Justo ahora",
+        hoursAgo: "Hace {hours}h",
+        yesterday: "Ayer",
+        daysAgo: "Hace {days}d",
+      },
+      guest: {
+        preview: "Conversación de invitado",
+      },
+    },
+    faq: {
+      title: "Preguntas Frecuentes",
+      viewAll: "Ver Todas las FAQs",
+    },
+    tickets: {
+      title: "Tus Tickets",
+      description: "Gestiona y rastrea tus solicitudes de soporte.",
+      create: "Crear Ticket",
+      id: "ID",
+      subject: "Asunto",
+      status: "Estado",
+      priority: "Prioridad",
+      lastUpdated: "Última Actualización",
+      empty: "No se encontraron tickets de soporte.",
+      createTitle: "Crear Ticket de Soporte",
+      createDesc: "Describe tu problema y te responderemos.",
+      subjectLabel: "Asunto",
+      subjectPlaceholder: "Resumen breve del problema",
+      messageLabel: "Mensaje",
+      messagePlaceholder: "Por favor proporciona detalles sobre tu problema...",
+      categoryLabel: "Categoría",
+      submit: "Enviar Ticket",
+      cancel: "Cancelar",
+      success: "Ticket creado exitosamente",
+      newTicket: "Nuevo Ticket",
+      validation: {
+        subjectRequired: "Por favor ingrese un asunto",
+        descriptionRequired: "Por favor describa su problema",
+      },
+      createError: "Error al crear ticket",
+      genericError: "Algo salió mal",
+      detail: {
+        title: "Detalles del Ticket",
+        opened: "Abierto {date}",
+        assignee: "Asignado a",
+        unassigned: "Sin asignar",
+        unknown: "Desconocido",
+        user: "Usuario",
+        supportAgent: "Agente de Soporte",
+        customer: "Cliente",
+        replyPlaceholder: "Escribe tu respuesta...",
+        sendReply: "Enviar Respuesta",
+        internalNote: "Nota Interna",
+        replySuccess: "Respuesta agregada exitosamente",
+        replyLabel: "Responder al ticket",
+        attach: "Adjuntar archivos",
+      },
+      statusLabel: {
+        open: "Abierto",
+        closed: "Cerrado",
+        pending: "Pendiente",
+        resolved: "Resuelto",
+        unknown: "Desconocido",
+      },
+      priorityLabel: {
         low: "Baja",
-        medium: "Media",
+        normal: "Normal",
         high: "Alta",
         urgent: "Urgente",
       },
-      detail: {
-        back: "Volver a Tickets",
-        reply: "Responder",
-        close: "Cerrar Ticket",
-        reopen: "Reabrir Ticket",
-        messages: "Mensajes",
-        replyPlaceholder: "Escribe tu respuesta...",
-        sendReply: "Enviar Respuesta",
-        sending: "Enviando...",
-        notes: "Notas del Agente (Privado)",
-        addNote: "Añadir Nota",
-        notePlaceholder: "Nota interna...",
+      categoryLabels: {
+        general: "General",
+        billing: "Facturación",
+        technical: "Técnico",
+        feature_request: "Solicitud de Función",
+        bug: "Reporte de Error",
+        select: "Seleccionar",
       },
-    },
-    chat: {
-      title: "Chat de Soporte",
-      subtitle: "Pregúntanos cualquier cosa, somos nosotros.",
-      placeholder: "Escribe un mensaje...",
-      send: "Enviar",
-      connecting: "Conectando...",
-      agent: "Agente de Soporte",
-      you: "Tú",
-      start: "Iniciar Chat",
-      end: "Finalizar Chat",
-      offline: "El soporte está actualmente offline.",
-      greeting: "¡Hola! ¿En qué puedo ayudarte hoy?",
-      minimize: "Minimizar",
-      expand: "Expandir",
-    },
-    ai: {
-      thinking: "IA pensando...",
-      suggested: "Sugerido por IA:",
-      feedback: "¿Fue útil esto?",
-      thanks: "¡Gracias por tu feedback!",
     },
     serverActions: {
       invalidInput: "Entrada inválida",
@@ -122,7 +185,7 @@ const messages = {
       updateError: "Error al actualizar ticket",
       adminInternalNotes:
         "Solo los administradores pueden publicar notas internas",
-      replyError: "Error al añadir respuesta",
+      replyError: "Error al agregar respuesta",
       conversationNotFound: "Conversación no encontrada",
       escalateError: "Error al escalar conversación",
       deleteConversationError: "Error al eliminar conversación",

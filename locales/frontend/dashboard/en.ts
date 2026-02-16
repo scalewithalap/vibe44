@@ -91,6 +91,24 @@ const messages = {
           "Slug can only contain lowercase letters, numbers, and hyphens.",
       },
     },
+    inviteCard: {
+      title: "Team Invitation",
+      description: "You have been invited to join <bold>{orgName}</bold>",
+      joiningAs: "Joining as",
+      loginPrompt: "Please log in or sign up to accept this invitation.",
+      login: "Log In",
+      signup: "Sign Up",
+      accept: "Accept",
+      decline: "Decline",
+      alert: "Accept logic to be implemented",
+    },
+    emptyState: {
+      title: "No Organizations.",
+      description: "Create or join an organization to get started.",
+      descriptionPro:
+        "Organizations are a Pro feature. Upgrade to unlock team collaboration.",
+      upgrade: "Upgrade to Pro",
+    },
     dashboard: {
       title: "Organization",
       description: "Manage your team members and permissions.",
@@ -154,6 +172,7 @@ const messages = {
           updateFailed: "Failed to update organization",
           deleted: "Organization deleted",
           deleteFailed: "Failed to delete organization",
+          genericError: "An unexpected error occurred",
         },
       },
       members: {
@@ -175,6 +194,7 @@ const messages = {
           removeFailed: "Failed to remove member",
           roleUpdated: "Role updated",
           roleFailed: "Failed to update role",
+          genericError: "An unexpected error occurred",
         },
       },
       billing: {
@@ -350,6 +370,31 @@ const messages = {
         accountDeleted: "Account deleted. Redirecting...",
         deleteFailed: "Failed to delete account",
       },
+      Notifications: {
+        title: "Email Preferences",
+        subtitle: "Notifications & Alerts",
+        security: {
+          title: "Security Emails",
+          description: "Important alerts about your account security.",
+        },
+        marketing: {
+          title: "Marketing Emails",
+          description:
+            "Receive emails about new products, features, and offers.",
+        },
+        updates: {
+          title: "Product Updates",
+          description:
+            "Stay up to date with the latest features and improvements.",
+        },
+        digest: {
+          title: "Weekly Digest",
+          description: "Get a weekly summary of your activity.",
+        },
+        toasts: {
+          updateFailed: "Failed to update preferences",
+        },
+      },
     },
     ApiKeys: {
       cardTitle: "API Keys",
@@ -462,8 +507,15 @@ const messages = {
     },
   },
   Billing: {
+    title: "Billing",
+    description: "Manage your subscription, payment methods, and invoices.",
     actions: {
       cancel: "Cancel Subscription",
+      upgrade: "Upgrade Plan",
+      managePayment: "Manage Payment Methods",
+      openingPortal: "Opening Portal...",
+      download: "Download",
+      filter: "Filter",
     },
     cancelModal: {
       title: "Are you sure?",
@@ -474,11 +526,50 @@ const messages = {
     },
     status: {
       canceling: "Canceling",
+      active: "Active",
+      pastDue: "Past Due",
+      unpaid: "Unpaid",
       expiringBanner:
         "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
     },
+    overview: {
+      title: "Subscription Overview",
+      currentPlan: "Current Plan",
+      planDesc: "You are on the <bold>{plan}</bold> Plan.",
+      nextBilling: "Next billing date: <mono>{date}</mono>.",
+    },
+    usage: {
+      title: "Usage Limits",
+      apiCalls: "API Calls/day",
+      storage: "Storage",
+    },
+    history: {
+      title: "Billing History",
+      table: {
+        date: "Date",
+        desc: "Description",
+        amount: "Amount",
+        status: "Status",
+        invoice: "Invoice",
+      },
+      empty: "No invoices yet",
+    },
+    paymentMethod: {
+      title: "Payment Method",
+      debit: "DEBIT",
+    },
+    empty: {
+      title: "No billing data",
+      description: "Please contact support if you believe this is an error.",
+    },
     toasts: {
       cancelSuccess: "Subscription cancelled successfully",
+      cancelFailed: "Failed to cancel subscription",
+      openPortalFailed: "Failed to open billing portal",
+      loadFailed: "Failed to load billing data",
+      downloading: "Downloading invoice {id}...",
+      filterComingSoon: "Filter coming soon",
+      genericError: "Something went wrong",
     },
   },
   Security: {

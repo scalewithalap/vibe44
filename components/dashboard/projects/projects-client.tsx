@@ -91,10 +91,10 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
         setNewDescription("");
         setIsCreateOpen(false);
       } else {
-        toast.error(res.error || "Failed to create project");
+        toast.error(res.error || t("toasts.createFailed"));
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
     } finally {
       setCreating(false);
     }

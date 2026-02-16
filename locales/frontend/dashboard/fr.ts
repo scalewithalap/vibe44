@@ -92,6 +92,25 @@ const messages = {
           "Le slug ne peut contenir que des lettres minuscules, des chiffres et des tirets.",
       },
     },
+    inviteCard: {
+      title: "Invitation d'Équipe",
+      description: "Vous avez été invité à rejoindre <bold>{orgName}</bold>",
+      joiningAs: "Rejoindre en tant que",
+      loginPrompt:
+        "Veuillez vous connecter ou vous inscrire pour accepter cette invitation.",
+      login: "Se connecter",
+      signup: "S'inscrire",
+      accept: "Accepter",
+      decline: "Refuser",
+      alert: "Logique d'acceptation à implémenter",
+    },
+    emptyState: {
+      title: "Aucune organisation.",
+      description: "Créez ou rejoignez une organisation pour commencer.",
+      descriptionPro:
+        "Les organisations sont une fonctionnalité Pro. Mettez à niveau pour débloquer la collaboration d'équipe.",
+      upgrade: "Passer à Pro",
+    },
     dashboard: {
       title: "Organisation",
       description: "Gérez les membres de votre équipe et les permissions.",
@@ -155,6 +174,7 @@ const messages = {
           updateFailed: "Échec de la mise à jour de l'organisation",
           deleted: "Organisation supprimée",
           deleteFailed: "Échec de la suppression de l'organisation",
+          genericError: "Une erreur inattendue s'est produite",
         },
       },
       members: {
@@ -176,6 +196,7 @@ const messages = {
           removeFailed: "Échec de la suppression du membre",
           roleUpdated: "Rôle mis à jour",
           roleFailed: "Échec de la mise à jour du rôle",
+          genericError: "Une erreur inattendue s'est produite",
         },
       },
       billing: {
@@ -354,6 +375,32 @@ const messages = {
         accountDeleted: "Compte supprimé. Redirection...",
         deleteFailed: "Échec de la suppression du compte",
       },
+      Notifications: {
+        title: "Préférences de messagerie",
+        subtitle: "Notifications et alertes",
+        security: {
+          title: "E-mails de sécurité",
+          description:
+            "Alertes importantes concernant la sécurité de votre compte.",
+        },
+        marketing: {
+          title: "E-mails marketing",
+          description:
+            "Recevez des e-mails sur les nouveaux produits, fonctionnalités et offres.",
+        },
+        updates: {
+          title: "Mises à jour produits",
+          description:
+            "Restez à jour avec les dernières fonctionnalités et améliorations.",
+        },
+        digest: {
+          title: "Résumé hebdomadaire",
+          description: "Recevez un résumé hebdomadaire de votre activité.",
+        },
+        toasts: {
+          updateFailed: "Échec de la mise à jour des préférences",
+        },
+      },
     },
     ApiKeys: {
       cardTitle: "Clés API",
@@ -467,8 +514,16 @@ const messages = {
     },
   },
   Billing: {
+    title: "Facturation",
+    description:
+      "Gérez votre abonnement, vos méthodes de paiement et vos factures.",
     actions: {
       cancel: "Annuler l'Abonnement",
+      upgrade: "Mettre à niveau",
+      managePayment: "Gérer les Méthodes de Paiement",
+      openingPortal: "Ouverture du Portail...",
+      download: "Télécharger",
+      filter: "Filtrer",
     },
     cancelModal: {
       title: "Êtes-vous sûr ?",
@@ -479,11 +534,51 @@ const messages = {
     },
     status: {
       canceling: "Annulation",
+      active: "Actif",
+      pastDue: "En retard",
+      unpaid: "Impayé",
       expiringBanner:
         "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
     },
+    overview: {
+      title: "Aperçu de l'Abonnement",
+      currentPlan: "Plan Actuel",
+      planDesc: "Vous êtes sur le Plan <bold>{plan}</bold>.",
+      nextBilling: "Prochaine facturation : <mono>{date}</mono>.",
+    },
+    usage: {
+      title: "Limites d'Utilisation",
+      apiCalls: "Appels API/jour",
+      storage: "Stockage",
+    },
+    history: {
+      title: "Historique de Facturation",
+      table: {
+        date: "Date",
+        desc: "Description",
+        amount: "Montant",
+        status: "Statut",
+        invoice: "Facture",
+      },
+      empty: "Aucune facture pour l'instant",
+    },
+    paymentMethod: {
+      title: "Méthode de Paiement",
+      debit: "DÉBIT",
+    },
+    empty: {
+      title: "Aucune donnée de facturation",
+      description:
+        "Veuillez contacter le support si vous pensez qu'il s'agit d'une erreur.",
+    },
     toasts: {
       cancelSuccess: "Abonnement annulé avec succès",
+      cancelFailed: "Échec de l'annulation de l'abonnement",
+      openPortalFailed: "Échec de l'ouverture du portail de facturation",
+      loadFailed: "Échec du chargement des données de facturation",
+      downloading: "Téléchargement de la facture {id}...",
+      filterComingSoon: "Filtre bientôt disponible",
+      genericError: "Une erreur est survenue",
     },
   },
   Security: {
