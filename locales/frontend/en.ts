@@ -81,6 +81,7 @@ const messages = {
     readMore: "Read More",
     comingSoon: "Coming Soon",
     or: "or",
+    logoAlt: "AgentNative Logo",
   },
 
   // ---------------------------------------------------------------------------
@@ -703,18 +704,9 @@ const messages = {
       lastName: "Last Name",
       email: "Email",
       phone: "Phone Number",
-      department: "Department",
       subject: "Subject",
       message: "Message",
     },
-    departments: {
-      general: "General Inquiry",
-      sales: "Sales",
-      support: "Technical Support",
-      billing: "Billing",
-      partnerships: "Partnerships",
-    },
-    departmentPlaceholder: "Select a department",
     agreeToTermsLabel: "I agree with",
     termsAndConditions: "Terms and Conditions",
     agreeToTermsRequired: "You must agree to the Terms and Conditions",
@@ -982,6 +974,39 @@ const messages = {
   // Organization — Org invite email content (rendered server-side)
   // ---------------------------------------------------------------------------
   Organization: {
+    switcher: {
+      placeholder: "Search team...",
+      empty: "No team found.",
+      personal: "Personal Account",
+      teams: "Teams",
+      createTeam: "Create Team",
+      label: "Select a team",
+      switched: "Switched organization",
+      switchedPersonal: "Switched to personal account",
+    },
+    create: {
+      title: "Create Organization",
+      description:
+        "Add a new organization to manage projects and team members.",
+      nameLabel: "Organization Name",
+      namePlaceholder: "Acme Corp.",
+      slugLabel: "URL Slug",
+      slugPlaceholder: "acme-corp",
+      submit: "Create Organization",
+      submitting: "Creating...",
+    },
+    invite: {
+      title: "Invite Member",
+      description: "Send an invitation link to a new team member.",
+      emailLabel: "Email address",
+      emailPlaceholder: "colleague@example.com",
+      roleLabel: "Role",
+      rolePlaceholder: "Select a role",
+      roleMember: "Member",
+      roleAdmin: "Admin",
+      cancel: "Cancel",
+      submit: "Send Invitation",
+    },
     inviteSubject: "You've been invited to join {orgName}",
     inviteTitle: "You've Been Invited!",
     inviteBody:
@@ -1463,6 +1488,56 @@ const messages = {
           normal: "Normal",
         },
       },
+    },
+
+    Chat: {
+      welcomeGuest:
+        "Hey there! 👋 I'm your AI assistant. How can I help you today?",
+      welcomeUser:
+        "Hey, {name}. I'm your AI assistant. How can I help you today? 👋",
+      welcomeUserGeneric:
+        "Hey, user. I'm your AI assistant. How can I help you today? 👋",
+      inputPlaceholder: "Type a message...",
+      listening: "Listening...",
+      transcribing: "Transcribing...",
+      startChat: "Chat with AI Agent",
+      startChatDesc: "Start a new conversation",
+      searchHelp: "Search Help Center",
+      searchHelpDesc: "Find answers on your own",
+      recentConversations: "Recent Conversations",
+      poweredBy: "Powered by",
+      startConversation: "Start a Conversation",
+      startConversationDesc:
+        "Send us a message and we'll get back to you as soon as possible.",
+      aiAssistant: "AI Assistant",
+      supportTeam: "Support Team",
+      read: "Read",
+      today: "Today",
+      active: "Active",
+      resolved: "Resolved",
+      pending: "Pending",
+      justNow: "Just now",
+      yesterday: "Yesterday",
+      startRecording: "Start recording",
+      stopRecording: "Stop recording",
+      sendMessage: "Send message",
+      stopSpeaking: "Stop speaking",
+      readAloud: "Read aloud",
+    },
+    Errors: {
+      recordingNotSupported:
+        "Voice recording is not supported in this browser or requires HTTPS.",
+      micAccessDenied:
+        "Microphone access denied. Please allow microphone permissions in your browser settings.",
+      noMicFound:
+        "No microphone found. Please connect a microphone and try again.",
+      httpsRequired:
+        "Voice recording requires HTTPS. Please access the site via HTTPS.",
+      transcriptionFailed: "Transcription failed",
+      sendFailed: "Failed to send message",
+      loadFailed: "Failed to load conversation. Please try again.",
+      connectFailed: "Failed to connect. Please try again.",
+      startRecordingFailed: "Failed to start recording",
     },
   },
   Checkout: {

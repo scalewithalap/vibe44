@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, MessageCircle, Search, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface ChatHomeProps {
   onStartNewChat: () => void;
@@ -25,6 +26,7 @@ export function ChatHome({
   userName,
   recentConversations,
 }: ChatHomeProps) {
+  const t = useTranslations("Support.Chat");
   // Get first name from full name
   const firstName = userName?.split(" ")[0];
   return (
@@ -51,11 +53,12 @@ export function ChatHome({
           </div>
 
           <h2 className="text-2xl font-bold tracking-tight mb-2 bg-clip-text bg-linear-to-r from-foreground to-foreground/70">
-            {firstName ? `Hello, ${firstName}.` : "Hello, user."} 👋
+            {firstName
+              ? t("welcomeUser", { name: firstName })
+              : t("welcomeUserGeneric")}
           </h2>
           <p className="text-muted-foreground text-sm max-w-[260px]">
-            We&apos;re here to help. Ask us anything or browse our
-            documentation.
+            {t("startConversationDesc")}
           </p>
         </div>
 
@@ -76,11 +79,9 @@ export function ChatHome({
               <MessageCircle className="w-5 h-5" />
             </div>
             <div className="flex flex-col items-start gap-1 z-10">
-              <span className="font-semibold text-base">
-                Chat with AI Agent
-              </span>
+              <span className="font-semibold text-base">{t("startChat")}</span>
               <span className="text-xs text-muted-foreground">
-                Start a new conversation
+                {t("startChatDesc")}
               </span>
             </div>
             <ArrowRight className="ml-auto w-4 h-4 text-muted-foreground group-hover:translate-x-1 group-hover:text-primary transition-all" />
@@ -97,10 +98,10 @@ export function ChatHome({
               </div>
               <div className="flex flex-col items-start gap-1 z-10">
                 <span className="font-semibold text-base">
-                  Search Help Center
+                  {t("searchHelp")}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Find answers on your own
+                  {t("searchHelpDesc")}
                 </span>
               </div>
               <ArrowRight className="ml-auto w-4 h-4 text-muted-foreground group-hover:translate-x-1 group-hover:text-blue-500 transition-all" />
@@ -112,7 +113,7 @@ export function ChatHome({
         {recentConversations && recentConversations.length > 0 && (
           <div className="mt-6">
             <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 px-1">
-              Recent Conversations
+              {t("recentConversations")}
             </h4>
             <div className="space-y-2">
               {recentConversations.map((item) => (
@@ -172,7 +173,7 @@ export function ChatHome({
       {/* Footer */}
       <div className="p-4 border-t flex items-center justify-center border-border/40 bg-muted/20">
         <p className="text-xs text-muted-foreground">
-          <span>Powered by </span>
+          <span>{t("poweredBy")} </span>
           <span className="font-semibold text-foreground">AgentNative</span>
         </p>
       </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { config } from "@/lib/config";
 import { Github, Twitter, Linkedin, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 
 /**
  * @component Footer
@@ -84,10 +84,11 @@ export function Footer() {
             </h4>
             <p className="text-sm text-slate-400 mb-4">{t("newsletterDesc")}</p>
             <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
-              <Input
+              <FloatingLabelInput
                 type="email"
-                placeholder={t("emailPlaceholder")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-slate-500 focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500 rounded-lg"
+                id="newsletter-email"
+                label={t("emailPlaceholder")}
+                className="bg-white/5 border-white/10 text-white focus-visible:ring-indigo-500/50 focus-visible:border-indigo-500 rounded-lg h-12"
               />
               <Button
                 size="icon"

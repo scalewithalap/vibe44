@@ -3,13 +3,8 @@
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import {
-  MessageCircle,
-  UserRound,
-  Volume2,
-  VolumeX,
-  Loader2,
-} from "lucide-react";
+import { MessageCircle, UserRound, Volume2, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export interface Message {
   id: string;
@@ -35,6 +30,7 @@ export function ChatMessages({
   isGeneratingAudio,
 }: ChatMessagesProps) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  const t = useTranslations("Support.Chat");
 
   // Auto-scroll to bottom when new messages arrive
   React.useEffect(() => {
@@ -53,7 +49,7 @@ export function ChatMessages({
         {/* Date Separator */}
         <div className="flex items-center justify-center">
           <span className="text-[10px] uppercase tracking-widest text-muted-foreground/60 font-semibold bg-muted/30 px-3 py-1 rounded-full">
-            Today
+            {t("today")}
           </span>
         </div>
 
@@ -63,10 +59,10 @@ export function ChatMessages({
               <MessageCircle className="h-7 w-7 text-primary" />
             </div>
             <h3 className="font-semibold text-foreground text-sm mb-1">
-              Start a Conversation
+              {t("startConversation")}
             </h3>
             <p className="text-xs text-muted-foreground max-w-[220px]">
-              Send us a message and we'll get back to you as soon as possible.
+              {t("startConversationDesc")}
             </p>
           </div>
         ) : (
@@ -122,7 +118,7 @@ export function ChatMessages({
                           : "text-primary",
                       )}
                     >
-                      {message.isHuman ? "Support Team" : "AI Assistant"}
+                      {message.isHuman ? t("supportTeam") : t("aiAssistant")}
                     </span>
                     {!message.isHuman && onSpeak && (
                       <SpeakButton
@@ -151,7 +147,7 @@ export function ChatMessages({
                 <span className="text-[10px] text-muted-foreground/50 mt-1 px-1">
                   {message.timestamp}
                   {message.isRead && message.role === "user" && (
-                    <span className="ml-1 text-primary">• Read</span>
+                    <span className="ml-1 text-primary">• {t("read")}</span>
                   )}
                 </span>
               </div>
@@ -172,6 +168,7 @@ function SpeakButton({
   isLoading: boolean;
   onClick: () => void;
 }) {
+  const t = useTranslations("Support.Chat");
   return (
     <button
       onClick={(e) => {
@@ -185,12 +182,12 @@ function SpeakButton({
           : "text-muted-foreground/40 hover:text-primary hover:bg-primary/5",
       )}
       disabled={isLoading}
-      title={isSpeaking ? "Stop speaking" : "Read aloud"}
+      title={isSpeaking ? t("stopSpeaking") : t("readAloud")}
     >
       {isLoading ? (
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
       ) : isSpeaking ? (
-        <VolumeX className="h-3.5 w-3.5" />
+        <Volume2 className="h-3.5 w-3.5" />
       ) : (
         <Volume2 className="h-3.5 w-3.5" />
       )}

@@ -33,6 +33,7 @@ const messages = {
     readMore: "Lire la suite",
     comingSoon: "Bientôt disponible",
     or: "ou",
+    logoAlt: "Logo AgentNative",
   },
   Sidebar: {
     backToDashboard: "Retour au Tableau de bord",
@@ -562,18 +563,9 @@ const messages = {
       lastName: "Nom",
       email: "E-mail",
       phone: "Numéro de téléphone",
-      department: "Département",
       subject: "Sujet",
       message: "Message",
     },
-    departments: {
-      general: "Demande générale",
-      sales: "Ventes",
-      support: "Support technique",
-      billing: "Facturation",
-      partnerships: "Partenariats",
-    },
-    departmentPlaceholder: "Sélectionnez un département",
     agreeToTermsLabel: "J'accepte les",
     termsAndConditions: "Conditions Générales",
     agreeToTermsRequired: "Vous devez accepter les Conditions Générales",
@@ -796,6 +788,40 @@ const messages = {
     resetPasswordDesc: "Entrez votre nouveau mot de passe",
   },
   Organization: {
+    switcher: {
+      placeholder: "Rechercher une équipe...",
+      empty: "Aucune équipe trouvée.",
+      personal: "Compte Personnel",
+      teams: "Équipes",
+      createTeam: "Créer une Équipe",
+      label: "Sélectionner une équipe",
+      switched: "Organisation changée",
+      switchedPersonal: "Passé au compte personnel",
+    },
+    create: {
+      title: "Créer une Organisation",
+      description:
+        "Ajoutez une nouvelle organisation pour gérer les projets et les membres.",
+      nameLabel: "Nom de l'Organisation",
+      namePlaceholder: "Acme Corp.",
+      slugLabel: "Slug URL",
+      slugPlaceholder: "acme-corp",
+      submit: "Créer l'Organisation",
+      submitting: "Création...",
+    },
+    invite: {
+      title: "Inviter un Membre",
+      description:
+        "Envoyer un lien d'invitation à un nouveau membre de l'équipe.",
+      emailLabel: "Adresse e-mail",
+      emailPlaceholder: "colleague@example.com",
+      roleLabel: "Rôle",
+      rolePlaceholder: "Sélectionner un rôle",
+      roleMember: "Membre",
+      roleAdmin: "Administrateur",
+      cancel: "Annuler",
+      submit: "Envoyer l'Invitation",
+    },
     inviteSubject: "Vous êtes invité à rejoindre {orgName}",
     inviteTitle: "Vous avez été invité !",
     inviteBody:
@@ -1371,6 +1397,56 @@ const messages = {
           normal: "Normale",
         },
       },
+    },
+
+    Chat: {
+      welcomeGuest:
+        "Salut ! 👋 Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ?",
+      welcomeUser:
+        "Salut, {name}. Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ? 👋",
+      welcomeUserGeneric:
+        "Salut, utilisateur. Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ? 👋",
+      inputPlaceholder: "Écrivez un message...",
+      listening: "Écoute...",
+      transcribing: "Transcription...",
+      startChat: "Discuter avec l'Agent IA",
+      startChatDesc: "Démarrer une nouvelle conversation",
+      searchHelp: "Rechercher dans le Centre d'Aide",
+      searchHelpDesc: "Trouvez des réponses par vous-même",
+      recentConversations: "Conversations Récentes",
+      poweredBy: "Propulsé par",
+      startConversation: "Démarrer une Conversation",
+      startConversationDesc:
+        "Envoyez-nous un message et nous vous répondrons dès que possible.",
+      aiAssistant: "Assistant IA",
+      supportTeam: "Équipe Support",
+      read: "Lu",
+      today: "Aujourd'hui",
+      active: "Actif",
+      resolved: "Résolu",
+      pending: "En attente",
+      justNow: "À l'instant",
+      yesterday: "Hier",
+      startRecording: "Démarrer l'enregistrement",
+      stopRecording: "Arrêter l'enregistrement",
+      sendMessage: "Envoyer le message",
+      stopSpeaking: "Arrêter la lecture",
+      readAloud: "Lire à voix haute",
+    },
+    Errors: {
+      recordingNotSupported:
+        "L'enregistrement vocal n'est pas pris en charge par ce navigateur ou nécessite HTTPS.",
+      micAccessDenied:
+        "Accès au micro refusé. Veuillez autoriser l'accès au micro dans les paramètres de votre navigateur.",
+      noMicFound:
+        "Aucun micro trouvé. Veuillez connecter un micro et réessayer.",
+      httpsRequired:
+        "L'enregistrement vocal nécessite HTTPS. Veuillez accéder au site via HTTPS.",
+      transcriptionFailed: "Échec de la transcription",
+      sendFailed: "Échec de l'envoi du message",
+      loadFailed: "Échec du chargement de la conversation. Veuillez réessayer.",
+      connectFailed: "Échec de la connexion. Veuillez réessayer.",
+      startRecordingFailed: "Échec du démarrage de l'enregistrement",
     },
   },
   Checkout: {

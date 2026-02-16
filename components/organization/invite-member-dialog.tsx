@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { UserPlus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface InviteMemberDialogProps {
   /** Controlled open state (optional for uncontrolled mode) */
@@ -54,6 +55,7 @@ export function InviteMemberDialog({
   onInvite,
   showTrigger = true,
 }: InviteMemberDialogProps) {
+  const t = useTranslations("Organization.invite");
   const [internalOpen, setInternalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
@@ -90,33 +92,31 @@ export function InviteMemberDialog({
   const dialogContent = (
     <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
       <DialogHeader>
-        <DialogTitle>Invite Member</DialogTitle>
-        <DialogDescription>
-          Send an invitation link to a new team member.
-        </DialogDescription>
+        <DialogTitle>{t("title")}</DialogTitle>
+        <DialogDescription>{t("description")}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">
         <div className="grid gap-2">
-          <Label htmlFor="email">Email address</Label>
-          <Input
+          <FloatingLabelInput
             id="email"
             type="email"
-            placeholder="colleague@example.com"
+            label={t("emailLabel")}
+            placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-white/5 border-white/10"
+            className="bg-white/5 border-white/10 h-12"
             disabled={isLoading}
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="role">Role</Label>
+          <Label htmlFor="role">{t("roleLabel")}</Label>
           <Select value={role} onValueChange={setRole} disabled={isLoading}>
             <SelectTrigger className="bg-white/5 border-white/10">
-              <SelectValue placeholder="Select a role" />
+              <SelectValue placeholder={t("rolePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="member">Member</SelectItem>
-              <SelectItem value="admin">Admin</SelectItem>
+              <SelectItem value="member">{t("roleMember")}</SelectItem>
+              <SelectItem value="admin">{t("roleAdmin")}</SelectItem>
             </SelectContent>
           </Select>
           <p className="text-[0.8rem] text-muted-foreground">
@@ -131,11 +131,11 @@ export function InviteMemberDialog({
           onClick={() => setIsOpen(false)}
           disabled={isLoading}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button onClick={handleSubmit} disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Send Invitation
+          {t("submit")}
         </Button>
       </DialogFooter>
     </DialogContent>
@@ -156,7 +156,7 @@ export function InviteMemberDialog({
       <DialogTrigger asChild>
         <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700">
           <UserPlus className="h-4 w-4" />
-          Invite Member
+          {t("title")}
         </Button>
       </DialogTrigger>
       {dialogContent}

@@ -5,7 +5,7 @@
  *
  * Public contact page with a two-column layout:
  * - Left: Heading, description, and direct contact info cards.
- * - Right: Contact form with phone + department fields.
+ * - Right: Contact form with phone field.
  *
  * FEATURES:
  * - **Contact Form**: Server Action-powered form with Zod validation.

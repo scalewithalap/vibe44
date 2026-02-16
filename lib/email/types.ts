@@ -234,9 +234,6 @@ export interface ContactNotificationEmailProps extends BaseEmailProps {
   /** Optional phone number */
   phone?: string;
 
-  /** Target department (sales, support, billing, partnerships, general) */
-  department?: string;
-
   /** Subject line from the contact form */
   subject: string;
 

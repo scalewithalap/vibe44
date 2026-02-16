@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -103,13 +103,13 @@ export function CreateTicketDialog() {
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
-            <Label htmlFor="subject">Subject</Label>
-            <Input
+            <FloatingLabelInput
               id="subject"
+              label="Subject"
               placeholder="Brief summary of the issue"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="bg-white/5 border-white/10"
+              className="bg-white/5 border-white/10 h-12"
               disabled={loading}
             />
           </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import {
   Plus,
   Search,
@@ -28,7 +29,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import {
   createProject,
@@ -178,24 +178,22 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
-                <div className="grid gap-2">
-                  <Label htmlFor="title">Title</Label>
-                  <Input
+                <div className="grid gap-4">
+                  <FloatingLabelInput
                     id="title"
+                    label="Title"
                     placeholder="Project name"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                    className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
                   />
-                </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Input
+                  <FloatingLabelInput
                     id="description"
+                    label="Description"
                     placeholder="Optional description"
                     value={newDescription}
                     onChange={(e) => setNewDescription(e.target.value)}
-                    className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                    className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
                   />
                 </div>
               </div>
@@ -307,24 +305,22 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
             <DialogDescription>Update the project details.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <Label htmlFor="edit-title">Title</Label>
-              <Input
+            <div className="grid gap-4">
+              <FloatingLabelInput
                 id="edit-title"
+                label="Title"
                 placeholder="Project name"
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
-                className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
               />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="edit-description">Description</Label>
-              <Input
+              <FloatingLabelInput
                 id="edit-description"
+                label="Description"
                 placeholder="Optional description"
                 value={editDescription}
                 onChange={(e) => setEditDescription(e.target.value)}
-                className="bg-white/5 border-white/10 focus-visible:bg-white/10"
+                className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
               />
             </div>
           </div>

@@ -33,6 +33,7 @@ const messages = {
     readMore: "Leer más",
     comingSoon: "Próximamente",
     or: "o",
+    logoAlt: "Logotipo de AgentNative",
   },
   Sidebar: {
     backToDashboard: "Volver al Panel",
@@ -561,18 +562,9 @@ const messages = {
       lastName: "Apellido",
       email: "Correo electrónico",
       phone: "Número de teléfono",
-      department: "Departamento",
       subject: "Asunto",
       message: "Mensaje",
     },
-    departments: {
-      general: "Consulta general",
-      sales: "Ventas",
-      support: "Soporte técnico",
-      billing: "Facturación",
-      partnerships: "Alianzas",
-    },
-    departmentPlaceholder: "Selecciona un departamento",
     agreeToTermsLabel: "Acepto los",
     termsAndConditions: "Términos y Condiciones",
     agreeToTermsRequired: "Debes aceptar los Términos y Condiciones",
@@ -793,6 +785,40 @@ const messages = {
     resetPasswordDesc: "Ingrese su nueva contraseña",
   },
   Organization: {
+    switcher: {
+      placeholder: "Buscar equipo...",
+      empty: "No se encontró ningún equipo.",
+      personal: "Cuenta Personal",
+      teams: "Equipos",
+      createTeam: "Crear Equipo",
+      label: "Seleccionar un equipo",
+      switched: "Organización cambiada",
+      switchedPersonal: "Cambiado a cuenta personal",
+    },
+    create: {
+      title: "Crear Organización",
+      description:
+        "Añade una nueva organización para gestionar proyectos y miembros.",
+      nameLabel: "Nombre de la Organización",
+      namePlaceholder: "Acme Corp.",
+      slugLabel: "Slug URL",
+      slugPlaceholder: "acme-corp",
+      submit: "Crear Organización",
+      submitting: "Creando...",
+    },
+    invite: {
+      title: "Invitar Miembro",
+      description:
+        "Envía un enlace de invitación a un nuevo miembro del equipo.",
+      emailLabel: "Dirección de correo",
+      emailPlaceholder: "colleague@example.com",
+      roleLabel: "Rol",
+      rolePlaceholder: "Seleccionar un rol",
+      roleMember: "Miembro",
+      roleAdmin: "Administrador",
+      cancel: "Cancelar",
+      submit: "Enviar Invitación",
+    },
     inviteSubject: "Te han invitado a unirte a {orgName}",
     inviteTitle: "¡Te han invitado!",
     inviteBody:
@@ -1362,6 +1388,56 @@ const messages = {
           normal: "Normal",
         },
       },
+    },
+
+    Chat: {
+      welcomeGuest:
+        "¡Hola! 👋 Soy tu asistente de IA. ¿En qué puedo ayudarte hoy?",
+      welcomeUser:
+        "Hola, {name}. Soy tu asistente de IA. ¿En qué puedo ayudarte hoy? 👋",
+      welcomeUserGeneric:
+        "Hola, usuario. Soy tu asistente de IA. ¿En qué puedo ayudarte hoy? 👋",
+      inputPlaceholder: "Escribe un mensaje...",
+      listening: "Escuchando...",
+      transcribing: "Transcribiendo...",
+      startChat: "Chatear con Agente IA",
+      startChatDesc: "Iniciar una nueva conversación",
+      searchHelp: "Buscar en el Centro de Ayuda",
+      searchHelpDesc: "Encuentra respuestas por tu cuenta",
+      recentConversations: "Conversaciones Recientes",
+      poweredBy: "Desarrollado por",
+      startConversation: "Iniciar una Conversación",
+      startConversationDesc:
+        "Envíanos un mensaje y te responderemos lo antes posible.",
+      aiAssistant: "Asistente de IA",
+      supportTeam: "Equipo de Soporte",
+      read: "Leído",
+      today: "Hoy",
+      active: "Activo",
+      resolved: "Resuelto",
+      pending: "Pendiente",
+      justNow: "Justo ahora",
+      yesterday: "Ayer",
+      startRecording: "Iniciar grabación",
+      stopRecording: "Detener grabación",
+      sendMessage: "Enviar mensaje",
+      stopSpeaking: "Dejar de hablar",
+      readAloud: "Leer en voz alta",
+    },
+    Errors: {
+      recordingNotSupported:
+        "La grabación de voz no es compatible con este navegador o requiere HTTPS.",
+      micAccessDenied:
+        "Acceso al micrófono denegado. Por favor permite el acceso al micrófono en la configuración de tu navegador.",
+      noMicFound:
+        "No se encontró micrófono. Por favor conecta un micrófono e intenta de nuevo.",
+      httpsRequired:
+        "La grabación de voz requiere HTTPS. Por favor accede al sitio vía HTTPS.",
+      transcriptionFailed: "Falló la transcripción",
+      sendFailed: "Falló al enviar el mensaje",
+      loadFailed: "Falló al cargar la conversación. Intenta de nuevo.",
+      connectFailed: "Falló la conexión. Intenta de nuevo.",
+      startRecordingFailed: "Falló al iniciar la grabación",
     },
   },
   Checkout: {

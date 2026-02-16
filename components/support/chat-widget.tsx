@@ -14,6 +14,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAiConversation } from "@/app/actions/support-tickets";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 // -----------------------------------------------------------------------------
 // GUEST CHAT LOCALSTORAGE KEYS & TYPES
@@ -102,6 +103,8 @@ export function ChatWidget() {
     }>
   >([]);
   const [userName, setUserName] = React.useState<string | null>(null);
+  const t = useTranslations("Support.Chat");
+  const tError = useTranslations("Support.Errors");
 
   // Format date as relative string
   const formatRelativeDate = (date: Date): string => {
@@ -211,8 +214,8 @@ export function ChatWidget() {
           id: "welcome",
           role: "agent",
           content: firstName
-            ? `Hey, ${firstName}. I'm your AI assistant. How can I help you today? 👋`
-            : "Hey, user. I'm your AI assistant. How can I help you today? 👋",
+            ? t("welcomeUser", { name: firstName })
+            : t("welcomeUserGeneric"),
           timestamp: "",
         };
 
@@ -268,7 +271,7 @@ export function ChatWidget() {
         }
       } catch (err) {
         console.error("[ChatWidget] Load existing error:", err);
-        setError("Failed to load conversation. Please try again.");
+        setError(tError("loadFailed"));
       }
       setIsLoading(false);
     },
@@ -305,8 +308,8 @@ export function ChatWidget() {
           id: "welcome",
           role: "agent",
           content: firstName
-            ? `Hey, ${firstName}! 👋 I'm your AI assistant. How can I help you today?`
-            : "Hey there! 👋 I'm your AI assistant. How can I help you today?",
+            ? t("welcomeUser", { name: firstName })
+            : t("welcomeGuest"),
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -315,7 +318,7 @@ export function ChatWidget() {
       ]);
     } catch (err) {
       console.error("[ChatWidget] Load error:", err);
-      setError("Failed to connect. Please try again.");
+      setError(tError("connectFailed"));
     }
     setIsLoading(false);
   }, [userName]);
@@ -338,8 +341,7 @@ export function ChatWidget() {
           {
             id: "welcome",
             role: "agent",
-            content:
-              "Hey there! 👋 I'm your AI assistant. How can I help you today?",
+            content: t("welcomeGuest"),
             timestamp: "",
           },
           ...guestConv.messages,
@@ -353,8 +355,7 @@ export function ChatWidget() {
         {
           id: "welcome",
           role: "agent",
-          content:
-            "Hey there! 👋 I'm your AI assistant. How can I help you today?",
+          content: t("welcomeGuest"),
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -507,9 +508,7 @@ export function ChatWidget() {
     try {
       // Check if getUserMedia is supported
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        toast.error(
-          "Voice recording is not supported in this browser or requires HTTPS.",
-        );
+        toast.error(tError("recordingNotSupported"));
         return;
       }
 
@@ -549,19 +548,13 @@ export function ChatWidget() {
       // Provide user-friendly error messages
       if (error instanceof Error) {
         if (error.name === "NotAllowedError") {
-          toast.error(
-            "Microphone access denied. Please allow microphone permissions in your browser settings.",
-          );
+          toast.error(tError("micAccessDenied"));
         } else if (error.name === "NotFoundError") {
-          toast.error(
-            "No microphone found. Please connect a microphone and try again.",
-          );
+          toast.error(tError("noMicFound"));
         } else if (error.name === "NotSupportedError") {
-          toast.error(
-            "Voice recording requires HTTPS. Please access the site via HTTPS.",
-          );
+          toast.error(tError("httpsRequired"));
         } else {
-          toast.error(`Failed to start recording: ${error.message}`);
+          toast.error(`${tError("startRecordingFailed")}: ${error.message}`);
         }
       }
     }
@@ -592,7 +585,7 @@ export function ChatWidget() {
 
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || "Transcription failed");
+        throw new Error(error.error || tError("transcriptionFailed"));
       }
 
       const { text } = await response.json();
@@ -672,7 +665,7 @@ export function ChatWidget() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to send message");
+        throw new Error(tError("sendFailed"));
       }
 
       const data = await response.json();

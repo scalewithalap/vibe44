@@ -25,7 +25,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -145,11 +145,11 @@ export function DocumentEditorDialog({
                   name="title"
                   render={({ field }) => (
                     <FormItem className="flex-1">
-                      <FormLabel>Title</FormLabel>
                       <FormControl>
-                        <Input
+                        <FloatingLabelInput
+                          label="Title"
                           placeholder="e.g. How to reset password"
-                          className="bg-white/5 border-white/10 focus-visible:ring-primary/20"
+                          className="bg-white/5 border-white/10 focus-visible:ring-primary/20 h-12"
                           {...field}
                         />
                       </FormControl>

@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -247,25 +246,27 @@ export function OrgSettingsTabs({
           <AvatarUpload url={org?.logoUrl} fallback={org?.name?.[0]} />
           <div className="grid gap-4 max-w-xl">
             <div className="grid gap-2">
-              <Label htmlFor="org-name">Organization Name</Label>
-              <Input
+              <FloatingLabelInput
                 id="org-name"
+                label="Organization Name"
+                placeholder="Organization Name"
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                className="bg-white/5 border-white/10"
+                className="bg-white/5 border-white/10 h-12"
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="org-slug">URL Slug</Label>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground bg-white/5 px-3 py-2 rounded-md border border-white/10">
+                <span className="text-sm text-muted-foreground bg-white/5 px-3 py-2 rounded-md border border-white/10 h-12 flex items-center">
                   example.com/org/
                 </span>
-                <Input
+                <FloatingLabelInput
                   id="org-slug"
+                  label="URL Slug"
+                  placeholder="URL Slug"
                   value={orgSlug}
                   onChange={(e) => setOrgSlug(e.target.value)}
-                  className="bg-white/5 border-white/10"
+                  className="bg-white/5 border-white/10 h-12"
                   disabled
                 />
               </div>

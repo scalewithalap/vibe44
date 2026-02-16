@@ -19,8 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { format } from "date-fns";
 import { Edit, Plus, Trash2, Loader2, Tag } from "lucide-react";
 import { toast } from "sonner";
@@ -272,31 +271,33 @@ export default function AdminBlogCategoriesPage() {
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="cat-name">{t("dialog.nameLabel")}</Label>
-              <Input
+              <FloatingLabelInput
                 id="cat-name"
+                label={t("dialog.nameLabel")}
                 value={formName}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder={t("dialog.namePlaceholder")}
+                className="h-12"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cat-slug">{t("dialog.slugLabel")}</Label>
-              <Input
+              <FloatingLabelInput
                 id="cat-slug"
+                label={t("dialog.slugLabel")}
                 value={formSlug}
                 onChange={(e) => setFormSlug(e.target.value)}
                 placeholder={t("dialog.slugPlaceholder")}
-                className="font-mono text-sm"
+                className="font-mono text-sm h-12"
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cat-icon">{t("dialog.iconLabel")}</Label>
-              <Input
+              <FloatingLabelInput
                 id="cat-icon"
+                label={t("dialog.iconLabel")}
                 value={formIcon}
                 onChange={(e) => setFormIcon(e.target.value)}
                 placeholder={t("dialog.iconPlaceholder")}
+                className="h-12"
               />
               {formIcon && (
                 <p className="text-sm text-muted-foreground">

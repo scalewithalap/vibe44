@@ -13,29 +13,14 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { useTransition } from "react";
 import { Loader2 } from "lucide-react";
-
-const DEPARTMENT_OPTIONS = [
-  "general",
-  "sales",
-  "support",
-  "billing",
-  "partnerships",
-] as const;
 
 export function ContactForm() {
   const t = useTranslations("Contact");
@@ -54,13 +39,6 @@ export function ContactForm() {
       .max(50, tValidations("lastNameMax")),
     email: z.email(tValidations("emailInvalid")),
     phone: z.string().max(20).optional().or(z.literal("")),
-    department: z.enum([
-      "sales",
-      "support",
-      "billing",
-      "partnerships",
-      "general",
-    ]),
     subject: z
       .string()
       .min(2, tValidations("subjectMin"))
@@ -81,7 +59,6 @@ export function ContactForm() {
       lastName: "",
       email: "",
       phone: "",
-      department: "general",
       subject: "",
       message: "",
       agreeToTerms: false,
@@ -95,7 +72,6 @@ export function ContactForm() {
           name: `${data.firstName} ${data.lastName}`.trim(),
           email: data.email,
           phone: data.phone,
-          department: data.department,
           subject: data.subject,
           message: data.message,
         });
@@ -134,13 +110,12 @@ export function ContactForm() {
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.firstName")}
-                    </FormLabel>
                     <FormControl>
-                      <Input
+                      <FloatingLabelInput
+                        id="firstName"
+                        label={t("labels.firstName")}
                         placeholder={t("placeholders.firstName")}
-                        className="bg-white/50 backdrop-blur-sm"
+                        className="bg-white/50 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -155,13 +130,12 @@ export function ContactForm() {
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.lastName")}
-                    </FormLabel>
                     <FormControl>
-                      <Input
+                      <FloatingLabelInput
+                        id="lastName"
+                        label={t("labels.lastName")}
                         placeholder={t("placeholders.lastName")}
-                        className="bg-white/50 backdrop-blur-sm"
+                        className="bg-white/50 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -179,14 +153,13 @@ export function ContactForm() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.email")}
-                    </FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("placeholders.email")}
-                        className="bg-white/50 backdrop-blur-sm"
+                      <FloatingLabelInput
+                        id="email"
                         type="email"
+                        label={t("labels.email")}
+                        placeholder={t("placeholders.email")}
+                        className="bg-white/50 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -201,14 +174,13 @@ export function ContactForm() {
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.phone")}
-                    </FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder={t("placeholders.phone")}
-                        className="bg-white/50 backdrop-blur-sm"
+                      <FloatingLabelInput
+                        id="phone"
                         type="tel"
+                        label={t("labels.phone")}
+                        placeholder={t("placeholders.phone")}
+                        className="bg-white/50 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -218,62 +190,25 @@ export function ContactForm() {
               />
             </div>
 
-            {/* ROW 3: Department & Subject */}
-            <div className="grid gap-4 md:grid-cols-2">
-              {/* Department */}
-              <FormField
-                control={form.control}
-                name="department"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.department")}
-                    </FormLabel>
-                    <Select
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                    >
-                      <FormControl>
-                        <SelectTrigger className="w-full bg-white/50 backdrop-blur-sm">
-                          <SelectValue
-                            placeholder={t("departmentPlaceholder")}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {DEPARTMENT_OPTIONS.map((dept) => (
-                          <SelectItem key={dept} value={dept}>
-                            {t(`departments.${dept}`)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Subject */}
-              <FormField
-                control={form.control}
-                name="subject"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      {t("labels.subject")}
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder={t("placeholders.subject")}
-                        className="bg-white/50 backdrop-blur-sm"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+            {/* ROW 3: Subject */}
+            <FormField
+              control={form.control}
+              name="subject"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <FloatingLabelInput
+                      id="subject"
+                      label={t("labels.subject")}
+                      placeholder={t("placeholders.subject")}
+                      className="bg-white/50 backdrop-blur-sm h-12"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* ROW 4: Message */}
             <FormField

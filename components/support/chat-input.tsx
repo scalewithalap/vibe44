@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Send, Loader2, Mic, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface ChatInputProps {
   onSend: (content: string, isVoiceInput?: boolean) => Promise<void>;
@@ -25,6 +26,7 @@ export function ChatInput({
 }: ChatInputProps) {
   const [value, setValue] = React.useState("");
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
+  const t = useTranslations("Support.Chat");
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -78,10 +80,10 @@ export function ChatInput({
           onKeyDown={handleKeyDown}
           placeholder={
             isRecording
-              ? "Listening..."
+              ? t("listening")
               : isTranscribing
-                ? "Transcribing..."
-                : "Type a message..."
+                ? t("transcribing")
+                : t("inputPlaceholder")
           }
           disabled={isDisabled || isRecording}
           rows={1}
@@ -111,7 +113,7 @@ export function ChatInput({
               <Mic className="h-4 w-4" />
             )}
             <span className="sr-only">
-              {isRecording ? "Stop recording" : "Start recording"}
+              {isRecording ? t("stopRecording") : t("startRecording")}
             </span>
           </Button>
         )}
@@ -132,7 +134,7 @@ export function ChatInput({
           ) : (
             <Send className="h-4 w-4" />
           )}
-          <span className="sr-only">Send message</span>
+          <span className="sr-only">{t("sendMessage")}</span>
         </Button>
       </form>
     </div>

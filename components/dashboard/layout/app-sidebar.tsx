@@ -45,6 +45,7 @@ export function AppSidebar({
   isAdmin?: boolean;
 }) {
   const t = useTranslations("Sidebar");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const pathname = usePathname();
   const isOnAdminRoute = pathname?.startsWith("/super-admin");
@@ -64,7 +65,7 @@ export function AppSidebar({
                 <div className="flex items-center justify-center">
                   <Image
                     src="/logo.png"
-                    alt="AgentNative"
+                    alt={tCommon("logoAlt")}
                     width={200}
                     height={200}
                     className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300"

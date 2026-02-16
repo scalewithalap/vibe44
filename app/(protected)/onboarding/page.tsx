@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Loader2, ArrowRight, CheckCircle2 } from "lucide-react";
@@ -225,36 +225,24 @@ export default function OnboardingPage() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="name"
-                        className="text-sm font-semibold text-slate-700"
-                      >
-                        Full Name (Required)
-                      </Label>
-                      <Input
+                    <div className="space-y-4">
+                      <FloatingLabelInput
                         id="name"
+                        label="Full Name (Required)"
                         placeholder="Alap Putatunda"
                         value={fullName}
                         required
                         onChange={(e) => setFullName(e.target.value)}
-                        className="h-10 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
                       />
-                    </div>
 
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="tagline"
-                        className="text-sm font-semibold text-slate-700"
-                      >
-                        Bio in One Line (Optional)
-                      </Label>
-                      <Input
+                      <FloatingLabelInput
                         id="tagline"
+                        label="Bio in One Line (Optional)"
                         placeholder="Full Stack Developer"
                         value={tagline}
                         onChange={(e) => setTagline(e.target.value)}
-                        className="h-10 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
                       />
                     </div>
                   </div>

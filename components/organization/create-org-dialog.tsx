@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Plus, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { createOrganization as createOrganizationAction } from "@/app/actions/organization";
 
 import { Button } from "@/components/ui/button";
@@ -27,7 +28,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const formSchema = z.object({
@@ -53,6 +54,7 @@ const formSchema = z.object({
  * - **Slug Generation**: Live validation for URL-safe slugs.
  */
 export function CreateOrgDialog() {
+  const t = useTranslations("Organization.create");
   const [open, setOpen] = useState(false);
   const [logo, setLogo] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
@@ -100,15 +102,13 @@ export function CreateOrgDialog() {
       <DialogTrigger asChild>
         <Button variant="ghost" className="w-full justify-start">
           <Plus className="mr-2 h-4 w-4" />
-          Create Organization
+          {t("title")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
         <DialogHeader>
-          <DialogTitle>Create Organization</DialogTitle>
-          <DialogDescription>
-            Add a new organization to manage projects and team members.
-          </DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -140,12 +140,13 @@ export function CreateOrgDialog() {
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Organization Name</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="Acme Corp."
+                    <FloatingLabelInput
+                      id="name"
+                      label={t("nameLabel")}
+                      placeholder={t("namePlaceholder")}
                       {...field}
-                      className="bg-white/5 border-white/10"
+                      className="bg-white/5 border-white/10 h-12"
                     />
                   </FormControl>
                   <FormMessage />
@@ -157,12 +158,13 @@ export function CreateOrgDialog() {
               name="slug"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>URL Slug</FormLabel>
                   <FormControl>
-                    <Input
-                      placeholder="acme-corp"
+                    <FloatingLabelInput
+                      id="slug"
+                      label={t("slugLabel")}
+                      placeholder={t("slugPlaceholder")}
                       {...field}
-                      className="bg-white/5 border-white/10"
+                      className="bg-white/5 border-white/10 h-12"
                     />
                   </FormControl>
                   <FormDescription>
@@ -174,7 +176,7 @@ export function CreateOrgDialog() {
             />
             <DialogFooter>
               <Button type="submit" disabled={isLoading}>
-                {isLoading ? "Creating..." : "Create Organization"}
+                {isLoading ? t("submitting") : t("submit")}
               </Button>
             </DialogFooter>
           </form>

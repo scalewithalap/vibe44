@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -188,46 +188,46 @@ export function AdminPostEditor({
       <CardContent className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="title">{t("titleLabel")}</Label>
-            <Input
+            <FloatingLabelInput
               id="title"
+              label={t("titleLabel")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={t("titlePlaceholder")}
-              className="text-lg font-medium bg-white/5 border-white/10"
+              className="text-lg font-medium bg-white/5 border-white/10 h-12"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="slug">{t("slugLabel")}</Label>
-            <Input
+            <FloatingLabelInput
               id="slug"
+              label={t("slugLabel")}
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
               placeholder="post-url-slug"
-              className="font-mono text-sm bg-white/5 border-white/10"
+              className="font-mono text-sm bg-white/5 border-white/10 h-12"
             />
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="excerpt">{t("excerptLabel")}</Label>
-          <Input
+          <FloatingLabelInput
             id="excerpt"
+            label={t("excerptLabel")}
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
             placeholder={t("excerptPlaceholder")}
-            className="bg-white/5 border-white/10"
+            className="bg-white/5 border-white/10 h-12"
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="coverImage">{t("coverImageLabel")}</Label>
-          <Input
+          <FloatingLabelInput
             id="coverImage"
+            label={t("coverImageLabel")}
             value={coverImage}
             onChange={(e) => setCoverImage(e.target.value)}
             placeholder="https://..."
-            className="bg-white/5 border-white/10"
+            className="bg-white/5 border-white/10 h-12"
           />
         </div>
 

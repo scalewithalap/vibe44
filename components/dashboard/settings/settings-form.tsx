@@ -15,6 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { toast } from "sonner";
 import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
 import { GlowCard } from "@/components/ui/glow-card";
@@ -184,14 +185,13 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-heading">
-                          Full Name
-                        </FormLabel>
                         <FormControl>
-                          <Input
+                          <FloatingLabelInput
+                            id="username"
+                            label="Full Name"
                             placeholder="vibecoder"
                             {...field}
-                            className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body"
+                            className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body h-12"
                           />
                         </FormControl>
                         <FormMessage className="font-body" />
@@ -203,12 +203,13 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     name="bio"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-heading">Bio</FormLabel>
                         <FormControl>
-                          <Input
+                          <FloatingLabelInput
+                            id="bio"
+                            label="Bio"
                             placeholder="I code things."
                             {...field}
-                            className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body"
+                            className="bg-white/50 dark:bg-black/20 border-black/5 dark:border-white/10 focus:bg-white/80 dark:focus:bg-black/40 transition-all font-medium font-body h-12"
                           />
                         </FormControl>
                         <FormDescription className="font-body">
@@ -254,13 +255,14 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="font-heading">Email</FormLabel>
                         <FormControl>
-                          <Input
+                          <FloatingLabelInput
+                            id="email"
+                            label="Email"
                             placeholder="m@example.com"
                             {...field}
                             disabled
-                            className="bg-black/5 dark:bg-white/5 border-transparent text-muted-foreground cursor-not-allowed font-body"
+                            className="bg-black/5 dark:bg-white/5 border-transparent text-muted-foreground cursor-not-allowed font-body h-12"
                           />
                         </FormControl>
                         <FormDescription className="font-body">
@@ -371,14 +373,13 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-2 py-4">
-                <Label className="text-foreground font-body">
-                  Type "{initialData?.email}" to confirm
-                </Label>
-                <Input
+                <FloatingLabelInput
+                  id="delete-confirm"
+                  label={`Type "${initialData?.email}" to confirm`}
                   value={deleteConfirmEmail}
                   onChange={(e) => setDeleteConfirmEmail(e.target.value)}
                   placeholder={initialData?.email}
-                  className="bg-black/5 dark:bg-white/5 border-transparent text-foreground focus:bg-white dark:focus:bg-white/10 font-body"
+                  className="bg-black/5 dark:bg-white/5 border-transparent text-foreground focus:bg-white dark:focus:bg-white/10 font-body h-12"
                 />
               </div>
               <DialogFooter>

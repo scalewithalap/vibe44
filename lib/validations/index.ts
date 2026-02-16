@@ -438,10 +438,6 @@ export function getContactSchemas(t: TranslationFn) {
       name: z.string().min(2, t("nameMin")).max(100, t("nameTooLong")),
       email: z.email(t("emailInvalid")),
       phone: z.string().max(20, t("phoneTooLong")).optional().or(z.literal("")),
-      department: z
-        .enum(["sales", "support", "billing", "partnerships", "general"])
-        .optional()
-        .default("general"),
       subject: z.string().min(2, t("subjectMin")).max(200, t("subjectTooLong")),
       message: z
         .string()

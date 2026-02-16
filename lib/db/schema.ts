@@ -349,7 +349,6 @@ export const contactSubmissions = pgTable("contact_submissions", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   phone: text("phone"), // Optional phone number
-  department: text("department"), // Target department: 'sales' | 'support' | 'billing' | 'partnerships' | 'general'
   subject: text("subject").notNull(),
   message: text("message").notNull(),
   status: text("status").default("new").notNull(), // 'new' | 'read' | 'replied' | 'archived'

@@ -27,6 +27,7 @@ import {
   getActiveOrgContext,
 } from "@/app/actions/organization";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 type Org = {
   id: string;
@@ -57,6 +58,7 @@ export function OrgSwitcher({
   userName?: string;
   userAvatar?: string;
 }) {
+  const t = useTranslations("Organization.switcher");
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
   const [switching, setSwitching] = React.useState(false);
@@ -102,9 +104,7 @@ export function OrgSwitcher({
       const result = await switchActiveOrganization(orgId);
       if (result.success) {
         setActiveOrgId(orgId);
-        toast.success(
-          orgId ? "Switched organization" : "Switched to personal account",
-        );
+        toast.success(orgId ? t("switched") : t("switchedPersonal"));
       } else {
         toast.error(result.error || "Failed to switch organization");
       }
@@ -127,7 +127,7 @@ export function OrgSwitcher({
   };
 
   const activeOrg = organizations.find((o) => o.id === activeOrgId);
-  const displayName = activeOrg?.name || userName || "Personal";
+  const displayName = activeOrg?.name || userName || t("personal");
   // Prefer org logo, then user avatar, no external fallback
   const displayImage = activeOrg?.logoUrl || (!activeOrgId ? userAvatar : null);
 
@@ -153,7 +153,7 @@ export function OrgSwitcher({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          aria-label="Select a team"
+          aria-label={t("label")}
           className={cn(
             "w-full max-w-[200px] justify-between border-white/10 bg-white/5 hover:bg-white/10 hover:text-white",
             className,
@@ -178,12 +178,12 @@ export function OrgSwitcher({
       </PopoverTrigger>
       <PopoverContent className="w-[200px] p-0 border-white/10 bg-white/80 dark:bg-black/80 backdrop-blur-xl">
         <Command>
-          <CommandInput placeholder="Search team..." className="h-9" />
+          <CommandInput placeholder={t("placeholder")} className="h-9" />
           <CommandList>
-            <CommandEmpty>No team found.</CommandEmpty>
+            <CommandEmpty>{t("empty")}</CommandEmpty>
 
             {/* Personal Account */}
-            <CommandGroup heading="Personal Account" className="text-white/70">
+            <CommandGroup heading={t("personal")} className="text-white/70">
               <CommandItem
                 onSelect={() => handleSwitchOrg(null)}
                 className="text-sm cursor-pointer aria-selected:bg-white/10 aria-selected:text-white"
@@ -191,14 +191,14 @@ export function OrgSwitcher({
                 <Avatar className="mr-2 h-5 w-5 border border-white/20">
                   <AvatarImage
                     src={userAvatar}
-                    alt={userName || "Personal"}
+                    alt={userName || t("personal")}
                     className="grayscale"
                   />
                   <AvatarFallback>
                     {getInitials(userName || userEmail || "U")}
                   </AvatarFallback>
                 </Avatar>
-                {userName || "Personal"}
+                {userName || t("personal")}
                 <Check
                   className={cn(
                     "ml-auto h-4 w-4",
@@ -210,7 +210,7 @@ export function OrgSwitcher({
 
             {/* Teams */}
             {organizations.length > 0 && (
-              <CommandGroup heading="Teams" className="text-white/70">
+              <CommandGroup heading={t("teams")} className="text-white/70">
                 {organizations.map((org) => (
                   <CommandItem
                     key={org.id}

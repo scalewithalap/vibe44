@@ -39,7 +39,6 @@ export interface ContactSubmissionEntry {
   name: string;
   email: string;
   phone: string | null;
-  department: string | null;
   subject: string;
   message: string;
   status: string;
@@ -60,7 +59,6 @@ export async function submitContactForm(input: {
   name: string;
   email: string;
   phone?: string;
-  department?: string;
   subject: string;
   message: string;
 }): Promise<ActionResult<{ id: string }>> {
@@ -101,7 +99,6 @@ export async function submitContactForm(input: {
         name: parsed.data.name,
         email: parsed.data.email.toLowerCase().trim(),
         phone: parsed.data.phone || null,
-        department: parsed.data.department || null,
         subject: parsed.data.subject,
         message: parsed.data.message,
       })
@@ -119,7 +116,6 @@ export async function submitContactForm(input: {
         senderName: parsed.data.name,
         senderEmail: parsed.data.email,
         phone: parsed.data.phone || undefined,
-        department: parsed.data.department || undefined,
         subject: parsed.data.subject,
         message: parsed.data.message,
         submittedAt: new Date().toLocaleDateString("en-US", {
