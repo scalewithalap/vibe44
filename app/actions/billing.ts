@@ -12,6 +12,7 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import { getTranslations } from "next-intl/server";
 
 /**
  * =============================================================================
@@ -53,10 +54,11 @@ import {
  * Redirects user to the payment provider's checkout page.
  */
 export async function createCheckout(input: CheckoutInput) {
+  const t = await getTranslations("Billing.serverActions");
   // Validate input
   const parsed = billingSchemas.checkout.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { tierId, interval, successUrl, cancelUrl, quantity } = parsed.data;
@@ -72,12 +74,12 @@ export async function createCheckout(input: CheckoutInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   // Can't checkout for free tier
   if (tierId === "free") {
-    return { success: false, error: "Cannot create checkout for free tier" };
+    return { success: false, error: t("freeTierCheckoutError") };
   }
 
   try {
@@ -91,7 +93,7 @@ export async function createCheckout(input: CheckoutInput) {
       .where(eq(profiles.id, user.id));
 
     if (!profile) {
-      return { success: false, error: "Profile not found" };
+      return { success: false, error: t("profileNotFound") };
     }
 
     // Get price ID
@@ -105,7 +107,7 @@ export async function createCheckout(input: CheckoutInput) {
     if (!priceId) {
       return {
         success: false,
-        error: `Price not configured for ${tierId} ${interval}`,
+        error: t("priceNotConfigured", { tier: tierId, interval }),
       };
     }
 
@@ -141,7 +143,7 @@ export async function createCheckout(input: CheckoutInput) {
     if (!result.success || !result.checkoutUrl) {
       return {
         success: false,
-        error: result.error || "Failed to create checkout",
+        error: result.error || t("checkoutCreateError"),
       };
     }
 
@@ -150,7 +152,7 @@ export async function createCheckout(input: CheckoutInput) {
   } catch (error) {
     captureError(error, "createCheckout");
     console.error("[createCheckout] Error:", error);
-    return { success: false, error: "Failed to create checkout session" };
+    return { success: false, error: t("checkoutSessionError") };
   }
 }
 
@@ -163,10 +165,11 @@ export async function createCheckout(input: CheckoutInput) {
  * Redirects user to the payment provider's portal.
  */
 export async function openBillingPortal(input?: PortalSessionInput) {
+  const t = await getTranslations("Billing.serverActions");
   // Validate input
   const parsed = billingSchemas.portalSession.safeParse(input || {});
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { returnUrl } = parsed.data;
@@ -178,7 +181,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -189,7 +192,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
       .where(eq(profiles.id, user.id));
 
     if (!profile?.customerId) {
-      return { success: false, error: "No billing account found" };
+      return { success: false, error: t("noBillingAccount") };
     }
 
     // Build return URL
@@ -204,7 +207,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     );
 
     if (!result.success || !result.portalUrl) {
-      return { success: false, error: result.error || "Failed to open portal" };
+      return { success: false, error: result.error || t("portalOpenError") };
     }
 
     // Redirect to portal
@@ -212,7 +215,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
   } catch (error) {
     captureError(error, "openBillingPortal");
     console.error("[openBillingPortal] Error:", error);
-    return { success: false, error: "Failed to open billing portal" };
+    return { success: false, error: t("portalError") };
   }
 }
 
@@ -225,10 +228,11 @@ export async function openBillingPortal(input?: PortalSessionInput) {
  * Can cancel immediately or at the end of the billing period.
  */
 export async function cancelSubscription(input?: CancelSubscriptionInput) {
+  const t = await getTranslations("Billing.serverActions");
   // Validate input
   const parsed = billingSchemas.cancelSubscription.safeParse(input || {});
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { reason, feedback, immediate } = parsed.data;
@@ -240,7 +244,7 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -251,7 +255,7 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
       .where(eq(profiles.id, user.id));
 
     if (!profile?.subscriptionId) {
-      return { success: false, error: "No active subscription found" };
+      return { success: false, error: t("noActiveSubscription") };
     }
 
     // Cancel subscription
@@ -277,7 +281,7 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
   } catch (error) {
     captureError(error, "cancelSubscription");
     console.error("[cancelSubscription] Error:", error);
-    return { success: false, error: "Failed to cancel subscription" };
+    return { success: false, error: t("subscriptionCancelError") };
   }
 }
 
@@ -329,6 +333,7 @@ export async function getSubscriptionStatus() {
  * @returns Billing data including plan, usage, and invoices
  */
 export async function getBillingData() {
+  const t = await getTranslations("Billing.serverActions");
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -336,7 +341,7 @@ export async function getBillingData() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized", data: null };
+    return { success: false, error: t("unauthorized"), data: null };
   }
 
   try {
@@ -355,7 +360,7 @@ export async function getBillingData() {
       .where(eq(profiles.id, user.id));
 
     if (!profile) {
-      return { success: false, error: "Profile not found", data: null };
+      return { success: false, error: t("profileNotFound"), data: null };
     }
 
     // Fetch subscription details (if exists)
@@ -461,7 +466,7 @@ export async function getBillingData() {
     console.error("[getBillingData] Error:", error);
     return {
       success: false,
-      error: "Failed to fetch billing data",
+      error: t("billingDataFetchError"),
       data: null,
     };
   }
@@ -476,10 +481,11 @@ export async function getBillingData() {
  * Adjusts the billing quantity and updates the local seat count.
  */
 export async function updateSeats(input: UpdateSeatsInput) {
+  const t = await getTranslations("Billing.serverActions");
   // Validate input
   const parsed = billingSchemas.updateSeats.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { organizationId, newSeatCount } = parsed.data;
@@ -491,7 +497,7 @@ export async function updateSeats(input: UpdateSeatsInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -506,13 +512,13 @@ export async function updateSeats(input: UpdateSeatsInput) {
       .where(eq(organizations.id, organizationId));
 
     if (!org) {
-      return { success: false, error: "Organization not found" };
+      return { success: false, error: t("orgNotFound") };
     }
 
     if (org.ownerId !== user.id) {
       return {
         success: false,
-        error: "Only the organization owner can manage seats",
+        error: t("onlyOwnerManageSeats"),
       };
     }
 
@@ -523,7 +529,7 @@ export async function updateSeats(input: UpdateSeatsInput) {
       .where(eq(profiles.id, user.id));
 
     if (!profile?.subscriptionId) {
-      return { success: false, error: "No active subscription found" };
+      return { success: false, error: t("noActiveSubscription") };
     }
 
     // Update seat count via payment provider
@@ -544,6 +550,6 @@ export async function updateSeats(input: UpdateSeatsInput) {
   } catch (error) {
     captureError(error, "updateSeats");
     console.error("[updateSeats] Error:", error);
-    return { success: false, error: "Failed to update seats" };
+    return { success: false, error: t("seatUpdateError") };
   }
 }

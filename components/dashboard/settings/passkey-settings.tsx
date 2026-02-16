@@ -23,6 +23,7 @@
  * =============================================================================
  */
 
+import { useTranslations } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
 import {
   Fingerprint,
@@ -76,6 +77,7 @@ interface PasskeyInfo {
  * Passkey Settings component.
  */
 export function PasskeySettings() {
+  const t = useTranslations("Dashboard.Security.Passkeys");
   const [loading, setLoading] = useState(true);
   const [passkeyList, setPasskeyList] = useState<PasskeyInfo[]>([]);
   const [registering, setRegistering] = useState(false);
@@ -124,7 +126,7 @@ export function PasskeySettings() {
 
       if (!optionsRes.ok) {
         const err = await optionsRes.json();
-        throw new Error(err.error || "Failed to get registration options");
+        throw new Error(err.error || t("toasts.registerOptionsFailed"));
       }
 
       const options = await optionsRes.json();
@@ -139,20 +141,19 @@ export function PasskeySettings() {
         body: JSON.stringify({
           phase: "verify",
           response: credential,
-          friendlyName: `Passkey ${passkeyList.length + 1}`,
+          friendlyName: `${t("defaultName")} ${passkeyList.length + 1}`,
         }),
       });
 
       if (!verifyRes.ok) {
         const err = await verifyRes.json();
-        throw new Error(err.error || "Registration verification failed");
+        throw new Error(err.error || t("toasts.verificationFailed"));
       }
-
-      toast.success("Passkey registered successfully!");
+      toast.success(t("toasts.registered"));
       await loadPasskeys();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to register passkey";
+        error instanceof Error ? error.message : t("toasts.registerFailed");
       // Don't show error if user cancelled the ceremony
       if (
         !message.includes("cancelled") &&
@@ -177,10 +178,10 @@ export function PasskeySettings() {
     const result = await deletePasskey(deleteTarget.id);
 
     if (result.success) {
-      toast.success("Passkey removed");
+      toast.success(t("toasts.removed"));
       await loadPasskeys();
     } else {
-      toast.error(result.error || "Failed to delete passkey");
+      toast.error(result.error || t("toasts.removeFailed"));
     }
 
     setDeleting(false);
@@ -203,10 +204,10 @@ export function PasskeySettings() {
     const result = await renamePasskey(renamingId, renameValue.trim());
 
     if (result.success) {
-      toast.success("Passkey renamed");
+      toast.success(t("toasts.renamed"));
       await loadPasskeys();
     } else {
-      toast.error(result.error || "Failed to rename");
+      toast.error(result.error || t("toasts.renameFailed"));
     }
 
     setSavingRename(false);
@@ -255,11 +256,10 @@ export function PasskeySettings() {
             </div>
             <div>
               <h3 className="font-heading text-lg font-semibold text-foreground">
-                Passkeys
+                {t("title")}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Sign in with biometrics, security keys, or your device&apos;s
-                built-in authenticator.
+                {t("description")}
               </p>
             </div>
           </div>
@@ -274,12 +274,12 @@ export function PasskeySettings() {
             {registering ? (
               <>
                 <Loader2 className="mr-2 size-4 animate-spin" />
-                Registering...
+                {t("buttons.registering")}
               </>
             ) : (
               <>
                 <Plus className="mr-2 size-4" />
-                Add Passkey
+                {t("buttons.add")}
               </>
             )}
           </Button>
@@ -289,11 +289,9 @@ export function PasskeySettings() {
         {passkeyList.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/10 py-8 text-center">
             <Fingerprint className="mx-auto size-10 text-white/10 mb-3" />
-            <p className="text-sm text-muted-foreground">
-              No passkeys registered yet.
-            </p>
+            <p className="text-sm text-muted-foreground">{t("empty.title")}</p>
             <p className="mt-1 text-xs text-muted-foreground/60">
-              Add a passkey to enable passwordless sign-in.
+              {t("empty.description")}
             </p>
           </div>
         ) : (
@@ -338,14 +336,14 @@ export function PasskeySettings() {
                       </div>
                     ) : (
                       <p className="text-sm font-medium text-foreground">
-                        {passkey.friendlyName || "Unnamed passkey"}
+                        {passkey.friendlyName || t("unnamed")}
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      Added {formatDate(passkey.createdAt)}
+                      {t("added")} {formatDate(passkey.createdAt)}
                       {passkey.lastUsedAt
-                        ? ` · Last used ${formatDate(passkey.lastUsedAt)}`
-                        : " · Never used"}
+                        ? ` · ${t("lastUsed")} ${formatDate(passkey.lastUsedAt)}`
+                        : ` · ${t("neverUsed")}`}
                     </p>
                   </div>
                 </div>
@@ -380,16 +378,17 @@ export function PasskeySettings() {
         <AlertDialogContent className="border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
-              Remove Passkey?
+              {t("removeDialog.title")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Remove &ldquo;{deleteTarget?.friendlyName || "this passkey"}
-              &rdquo;? You won&apos;t be able to use it to sign in anymore.
+              {t("removeDialog.description", {
+                name: deleteTarget?.friendlyName || t("thisPasskey"),
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="border-white/10">
-              Cancel
+              {t("buttons.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
@@ -399,10 +398,10 @@ export function PasskeySettings() {
               {deleting ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />
-                  Removing...
+                  {t("buttons.removing")}
                 </>
               ) : (
-                "Remove Passkey"
+                t("buttons.remove")
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

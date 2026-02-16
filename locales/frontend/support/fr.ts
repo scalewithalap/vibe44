@@ -135,6 +135,27 @@ const messages = {
       connectFailed: "Échec de la connexion. Veuillez réessayer.",
       startRecordingFailed: "Échec du démarrage de l'enregistrement",
     },
+    serverActions: {
+      invalidInput: "Entrée invalide",
+      unauthorized: "Authentification requise",
+      createError: "Échec de la création du ticket",
+      fetchError: "Échec de la récupération des tickets",
+      notFound: "Ticket introuvable",
+      accessDenied: "Accès refusé",
+      fetchSingleError: "Échec de la récupération du ticket",
+      adminRequired: "Accès administrateur requis",
+      noUpdates: "Aucune mise à jour fournie",
+      updateError: "Échec de la mise à jour du ticket",
+      adminInternalNotes:
+        "Seuls les administrateurs peuvent publier des notes internes",
+      replyError: "Échec de l'ajout de la réponse",
+      conversationNotFound: "Conversation introuvable",
+      escalateError: "Échec de l'escalade de la conversation",
+      deleteConversationError: "Échec de la suppression de la conversation",
+      chatSubject: "Chat de support",
+      chatDescription: "Conversation de chat démarrée depuis le widget",
+      loadConversationError: "Échec du chargement de la conversation",
+    },
   },
 } as const;
 

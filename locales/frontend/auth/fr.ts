@@ -171,6 +171,30 @@ const messages = {
     title: "Invitation invalide",
     description: "Ce lien d'invitation est invalide ou a expiré.",
   },
+  serverActions: {
+    notAuthenticated: "Non authentifié",
+    mfaEnrollError: "Échec du démarrage de l'inscription MFA",
+    mfaVerifyError: "Échec de la vérification du code MFA",
+    mfaStatusError: "Échec de la vérification du statut MFA",
+    mfaListError: "Échec de la liste des facteurs MFA",
+    mfaUnenrollError: "Échec de la désactivation de MFA",
+    passkeyNameLength: "Le nom doit comporter entre 1 et 100 caractères",
+    passkeyNotFound: "Passkey introuvable",
+    passkeyRenameError: "Échec du renommage de la passkey",
+    passkeyDeleteError: "Échec de la suppression de la passkey",
+    fetchUserError: "Échec de la récupération des données utilisateur",
+    unauthorized: "Non autorisé",
+    invalidInput: "Entrée invalide",
+    invalidFields: "Champs invalides",
+    updateProfileError: "Échec de la mise à jour du profil",
+    deleteAccountError:
+      "Échec de la suppression du compte. Veuillez contacter le support.",
+    deleteConfirmation: 'Veuillez taper "DELETE MY ACCOUNT" pour confirmer.',
+    onboardingUpdateError: "Échec de la mise à jour de l'étape d'intégration",
+    onboardingCompleteError: "Échec de l'achèvement de l'intégration",
+    onboardingSkipError: "Échec du passage de l'intégration",
+    preferencesSaveError: "Échec de l'enregistrement des préférences",
+  },
 } as const;
 
 export default messages;

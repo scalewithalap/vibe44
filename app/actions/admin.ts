@@ -34,6 +34,7 @@ import {
 } from "@/lib/db/schema";
 import { eq, and, gt, lt, or, desc, count, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // CONSTANTS
@@ -57,6 +58,7 @@ type ActionResult<T = void> =
 async function verifyAdmin(): Promise<
   { success: true; userId: string } | { success: false; error: string }
 > {
+  const t = await getTranslations("Admin.serverActions");
   const supabase = await createClient();
   const {
     data: { user },
@@ -64,7 +66,7 @@ async function verifyAdmin(): Promise<
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { success: false, error: "Authentication required" };
+    return { success: false, error: t("authRequired") };
   }
 
   const [profile] = await db
@@ -74,7 +76,7 @@ async function verifyAdmin(): Promise<
     .limit(1);
 
   if (profile?.role !== "super-admin") {
-    return { success: false, error: "Admin access required" };
+    return { success: false, error: t("adminRequired") };
   }
 
   return { success: true, userId: user.id };
@@ -186,7 +188,8 @@ export async function getUsers(
     };
   } catch (error) {
     console.error("[getUsers] Error:", error);
-    return { success: false, error: "Failed to fetch users" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchUsersError") };
   }
 }
 
@@ -261,7 +264,8 @@ export async function getOrganizations(): Promise<
     };
   } catch (error) {
     console.error("[getOrganizations] Error:", error);
-    return { success: false, error: "Failed to fetch organizations" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchOrgsError") };
   }
 }
 
@@ -276,6 +280,7 @@ export async function getOrganizations(): Promise<
 export async function adminDeleteOrganization(
   orgId: string,
 ): Promise<ActionResult> {
+  const t = await getTranslations("Admin.serverActions");
   try {
     const adminCheck = await verifyAdmin();
     if (!adminCheck.success) {
@@ -290,7 +295,7 @@ export async function adminDeleteOrganization(
       .limit(1);
 
     if (!org) {
-      return { success: false, error: "Organization not found" };
+      return { success: false, error: t("orgNotFound") };
     }
 
     // Delete (cascade removes members + invitations)
@@ -308,7 +313,7 @@ export async function adminDeleteOrganization(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[adminDeleteOrganization] Error:", error);
-    return { success: false, error: "Failed to delete organization" };
+    return { success: false, error: t("deleteOrgError") };
   }
 }
 
@@ -364,7 +369,8 @@ export async function getAffiliateApplications(): Promise<
     };
   } catch (error) {
     console.error("[getAffiliateApplications] Error:", error);
-    return { success: false, error: "Failed to fetch applications" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchAppsError") };
   }
 }
 
@@ -379,6 +385,7 @@ export async function approveAffiliate(
   affiliateId: string,
   commissionRate: number = 20,
 ): Promise<ActionResult> {
+  const t = await getTranslations("Admin.serverActions");
   try {
     const adminCheck = await verifyAdmin();
     if (!adminCheck.success) {
@@ -391,7 +398,7 @@ export async function approveAffiliate(
       .where(eq(affiliates.id, affiliateId));
 
     if (!affiliate) {
-      return { success: false, error: "Affiliate not found" };
+      return { success: false, error: t("affiliateNotFound") };
     }
 
     await db
@@ -414,7 +421,7 @@ export async function approveAffiliate(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[approveAffiliate] Error:", error);
-    return { success: false, error: "Failed to approve affiliate" };
+    return { success: false, error: t("approveAffiliateError") };
   }
 }
 
@@ -447,7 +454,8 @@ export async function rejectAffiliate(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[rejectAffiliate] Error:", error);
-    return { success: false, error: "Failed to reject affiliate" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("rejectAffiliateError") };
   }
 }
 
@@ -502,7 +510,8 @@ export async function getAffiliatePendingPayouts(): Promise<
     };
   } catch (error) {
     console.error("[getAffiliatePendingPayouts] Error:", error);
-    return { success: false, error: "Failed to fetch payouts" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchPayoutsError") };
   }
 }
 
@@ -537,7 +546,8 @@ export async function processAffiliatePayout(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[processAffiliatePayout] Error:", error);
-    return { success: false, error: "Failed to process payout" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("processPayoutError") };
   }
 }
 
@@ -575,7 +585,8 @@ export async function getSystemHealthAction(): Promise<
     return { success: true, data: health };
   } catch (error) {
     console.error("[getSystemHealthAction] Error:", error);
-    return { success: false, error: "Failed to fetch system health" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchHealthError") };
   }
 }
 
@@ -590,6 +601,7 @@ export async function getSystemHealthAction(): Promise<
 export async function triggerUsageResetAction(): Promise<
   ActionResult<{ messageId: string }>
 > {
+  const t = await getTranslations("Admin.serverActions");
   try {
     const adminCheck = await verifyAdmin();
     if (!adminCheck.success) {
@@ -600,8 +612,7 @@ export async function triggerUsageResetAction(): Promise<
     if (!process.env.QSTASH_TOKEN || !process.env.NEXT_PUBLIC_APP_URL) {
       return {
         success: false,
-        error:
-          "QStash not configured (QSTASH_TOKEN or NEXT_PUBLIC_APP_URL missing)",
+        error: t("qstashNotConfigured"),
       };
     }
 
@@ -622,7 +633,10 @@ export async function triggerUsageResetAction(): Promise<
     if (!response.ok) {
       const errorText = await response.text();
       console.error("[triggerUsageResetAction] QStash error:", errorText);
-      return { success: false, error: `QStash error: ${response.status}` };
+      return {
+        success: false,
+        error: t("qstashError", { status: response.status }),
+      };
     }
 
     const result = await response.json();
@@ -638,7 +652,7 @@ export async function triggerUsageResetAction(): Promise<
     return { success: true, data: { messageId: result.messageId } };
   } catch (error) {
     console.error("[triggerUsageResetAction] Error:", error);
-    return { success: false, error: "Failed to trigger usage reset" };
+    return { success: false, error: t("resetUsageError") };
   }
 }
 
@@ -682,7 +696,8 @@ export async function getApiUsageStatsAction(options?: {
     return { success: true, data: stats };
   } catch (error) {
     console.error("[getApiUsageStatsAction] Error:", error);
-    return { success: false, error: "Failed to fetch API usage stats" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchApiStatsError") };
   }
 }
 
@@ -733,7 +748,8 @@ export async function getWebhookLogsAction(options?: {
     return { success: true, data: logs };
   } catch (error) {
     console.error("[getWebhookLogsAction] Error:", error);
-    return { success: false, error: "Failed to fetch webhook logs" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchWebhookLogsError") };
   }
 }
 
@@ -768,7 +784,8 @@ export async function getWebhookStatsAction(): Promise<
     return { success: true, data: stats };
   } catch (error) {
     console.error("[getWebhookStatsAction] Error:", error);
-    return { success: false, error: "Failed to fetch webhook stats" };
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchWebhookStatsError") };
   }
 }
 
@@ -782,6 +799,7 @@ export async function getWebhookStatsAction(): Promise<
 export async function retryWebhookAction(
   webhookLogId: string,
 ): Promise<ActionResult<{ newStatus: string }>> {
+  const t = await getTranslations("Admin.serverActions");
   try {
     const adminCheck = await verifyAdmin();
     if (!adminCheck.success) {
@@ -798,11 +816,11 @@ export async function retryWebhookAction(
     // Get the webhook log
     const webhookLog = await getWebhookLogById(webhookLogId);
     if (!webhookLog) {
-      return { success: false, error: "Webhook log not found" };
+      return { success: false, error: t("webhookNotFound") };
     }
 
     if (webhookLog.status !== "failed") {
-      return { success: false, error: "Only failed webhooks can be retried" };
+      return { success: false, error: t("retryFailedOnly") };
     }
 
     // Mark as processing for retry
@@ -828,7 +846,7 @@ export async function retryWebhookAction(
       if (!providerType) {
         await markWebhookFailed(
           webhookLogId,
-          `Unknown provider: ${webhookLog.provider}`,
+          t("unknownProvider", { provider: webhookLog.provider }),
         );
         return { success: true, data: { newStatus: "failed" } };
       }
@@ -850,17 +868,17 @@ export async function retryWebhookAction(
         await markWebhookSuccess(webhookLogId, Date.now() - startTime);
         return { success: true, data: { newStatus: "success" } };
       } else {
-        await markWebhookFailed(webhookLogId, result.error || "Retry failed");
+        await markWebhookFailed(webhookLogId, result.error || t("retryError"));
         return { success: true, data: { newStatus: "failed" } };
       }
     } catch (retryError) {
       const errorMessage =
-        retryError instanceof Error ? retryError.message : "Retry failed";
+        retryError instanceof Error ? retryError.message : t("retryError");
       await markWebhookFailed(webhookLogId, errorMessage);
       return { success: true, data: { newStatus: "failed" } };
     }
   } catch (error) {
     console.error("[retryWebhookAction] Error:", error);
-    return { success: false, error: "Failed to retry webhook" };
+    return { success: false, error: t("retryWebhookError") };
   }
 }

@@ -23,10 +23,8 @@
  * 'use server';
  * import { createClient } from '@/lib/auth/server';
  *
- * /**
- * Update Profile.
- */
-export async function updateProfile(formData: FormData) {
+ * // Update Profile.
+ * export async function updateProfile(formData: FormData) {
  *   const supabase = await createClient();
  *   // ...
  * }

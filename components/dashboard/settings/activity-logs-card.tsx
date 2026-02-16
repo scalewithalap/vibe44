@@ -11,6 +11,7 @@
 
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -43,6 +44,7 @@ interface ActivityLog {
  * - **Visuals**: "Crystal Prismatic" style with Emerald/Green theme.
  */
 export function ActivityLogsCard() {
+  const t = useTranslations("Dashboard.Security.ActivityLogs");
   // --- STATE ---
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -82,10 +84,10 @@ export function ActivityLogsCard() {
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
 
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins} mins ago`;
-    if (diffHours < 24) return `${diffHours} hours ago`;
-    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffMins < 1) return t("time.justNow");
+    if (diffMins < 60) return t("time.minutesAgo", { count: diffMins });
+    if (diffHours < 24) return t("time.hoursAgo", { count: diffHours });
+    if (diffDays < 7) return t("time.daysAgo", { count: diffDays });
     return date.toLocaleDateString();
   };
 
@@ -139,10 +141,10 @@ export function ActivityLogsCard() {
         </div>
         <div>
           <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-            Activity Logs
+            {t("title")}
           </h3>
           <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
-            Security & Events
+            {t("subtitle")}
           </p>
         </div>
       </div>
@@ -151,10 +153,10 @@ export function ActivityLogsCard() {
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <Activity className="h-10 w-10 text-muted-foreground/50 mb-3" />
             <p className="text-sm text-muted-foreground font-body">
-              No activity yet
+              {t("empty.title")}
             </p>
             <p className="text-xs text-muted-foreground/70 font-body">
-              Your recent actions will appear here
+              {t("empty.description")}
             </p>
           </div>
         ) : (
@@ -201,7 +203,9 @@ export function ActivityLogsCard() {
                               : "bg-emerald-500"
                           }`}
                         />
-                        {status === "warning" ? "Warning" : "Success"}
+                        {status === "warning"
+                          ? t("status.warning")
+                          : t("status.success")}
                       </span>
                     </div>
                   </div>

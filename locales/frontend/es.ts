@@ -13,6 +13,7 @@
 
 import admin from "./admin/es";
 import auth from "./auth/es";
+import billing from "./billing/es";
 import common from "./common/es";
 import dashboard from "./dashboard/es";
 import form from "./form/es";
@@ -20,12 +21,14 @@ import legal from "./legal/es";
 import marketing from "./marketing/es";
 import navigation from "./navigation/es";
 import pages from "./pages/es";
+import projects from "./projects/es";
 import seo from "./seo/es";
 import support from "./support/es";
 
 const messages = {
   ...admin,
   ...auth,
+  ...billing,
   ...common,
   ...dashboard,
   ...form,
@@ -33,6 +36,7 @@ const messages = {
   ...marketing,
   ...navigation,
   ...pages,
+  ...projects,
   ...seo,
   ...support,
 } as const;

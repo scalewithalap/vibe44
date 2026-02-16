@@ -210,6 +210,23 @@ const messages = {
       description:
         "Resumen de las métricas de rendimiento e información de tu negocio.",
     },
+    serverActions: {
+      metrics: {
+        revenue: "Ingresos",
+        activity: "Actividad",
+        transactions: "Transacciones",
+        avgOrder: "Orden Promedio",
+      },
+      sales: {
+        subscription: "Suscripción",
+        unknown: "Desconocido",
+        status: {
+          success: "Exitoso",
+          processing: "Procesando",
+          failed: "Fallido",
+        },
+      },
+    },
     Projects: {
       title: "Proyectos",
       description: "Gestiona y organiza tus proyectos.",
@@ -299,12 +316,27 @@ const messages = {
           username: "vibecoder",
           bio: "Programo cosas.",
         },
+        avatar: {
+          uploadNew: "Subir nuevo",
+          uploading: "Subiendo...",
+          remove: "Eliminar",
+          helper: "JPG, PNG, WebP o GIF. Máx 5MB.",
+          toasts: {
+            invalidType: "Tipo de archivo inválido. Usa JPEG, PNG, WebP o GIF.",
+            tooLarge: "Archivo muy grande. Máximo 5MB para avatares.",
+            updated: "Avatar actualizado exitosamente",
+            uploadFailed: "Error al subir avatar",
+            removed: "Avatar eliminado",
+            removeFailed: "Error al eliminar avatar",
+          },
+        },
       },
       otherInfo: {
         title: "Otra Información",
         desc: "Información Inmutable",
         email: "Correo",
         emailDesc: "El correo electrónico no se puede cambiar manualmente.",
+        emailProvider: "Correo",
         signedInVia: "Iniciado sesión vía",
         preferences: "Tus Preferencias",
         experience: "Experiencia",
@@ -343,7 +375,12 @@ const messages = {
         copied: "Copiado al portapapeles",
         revoked: "Clave API revocado",
         created: "¡Clave API creada!",
+        deleteFailed: "Error al eliminar clave",
+        createFailed: "Error al crear clave",
+        nameRequired: "Por favor ingresa un nombre para la clave",
+        genericError: "Algo salió mal",
       },
+      keyNameLabel: "Nombre de la Clave",
     },
     Affiliate: {
       referralLink: "Tu Enlace de Referido",
@@ -443,6 +480,98 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Suscripción cancelada exitosamente",
+    },
+  },
+  Security: {
+    Mfa: {
+      title: "Autenticación de Dos Factores",
+      descriptionEnabled:
+        "Tu cuenta está protegida con autenticación de dos factores basada en TOTP.",
+      descriptionDisabled:
+        "Añade una capa extra de seguridad con una app autenticadora.",
+      active: "Activo",
+      buttons: {
+        enable: "Habilitar MFA",
+        disable: "Deshabilitar",
+        disabling: "Deshabilitando...",
+        verify: "Verificar y Habilitar",
+        verifying: "Verificando...",
+        cancel: "Cancelar",
+      },
+      enrollment: {
+        title: "Habilitar Autenticación de Dos Factores",
+        description:
+          "Escanea el código QR abajo con tu app autenticadora, luego ingresa el código de 6 dígitos para verificar.",
+        manualEntry: "¿No puedes escanear? Ingresa este secreto manualmente:",
+        enterCode: "Ingresa el código de 6 dígitos de tu app:",
+      },
+      disableDialog: {
+        title: "¿Deshabilitar Autenticación de Dos Factores?",
+        description:
+          "Esto eliminará la capa de seguridad extra de tu cuenta. Puedes volver a habilitarla en cualquier momento.",
+      },
+      toasts: {
+        enrollStartFailed: "Error al iniciar registro MFA",
+        enabled: "¡MFA habilitado exitosamente!",
+        invalidCode: "Código de verificación inválido",
+        disableFailed: "Error al deshabilitar MFA",
+        disabled: "MFA ha sido deshabilitado",
+      },
+    },
+    Passkeys: {
+      title: "Passkeys",
+      description:
+        "Inicia sesión con biometría, llaves de seguridad o el autenticador integrado de tu dispositivo.",
+      buttons: {
+        add: "Añadir Passkey",
+        registering: "Registrando...",
+        remove: "Eliminar Passkey",
+        removing: "Eliminando...",
+        cancel: "Cancelar",
+      },
+      empty: {
+        title: "No hay passkeys registrados.",
+        description: "Añade un passkey para iniciar sesión sin contraseña.",
+      },
+      list: {
+        unnamed: "Passkey sin nombre",
+        added: "Añadido {date}",
+        lastUsed: "Último uso {date}",
+        neverUsed: "Nunca usado",
+        renameTitle: "Renombrar",
+        deleteTitle: "Eliminar",
+      },
+      deleteDialog: {
+        title: "¿Eliminar Passkey?",
+        description:
+          '¿Eliminar "{name}"? Ya no podrás usarlo para iniciar sesión.',
+      },
+      toasts: {
+        registered: "¡Passkey registrado exitosamente!",
+        registerFailed: "Error al registrar passkey",
+        removed: "Passkey eliminado",
+        removeFailed: "Error al eliminar passkey",
+        renamed: "Passkey renombrado",
+        renameFailed: "Error al renombrar",
+      },
+    },
+    ActivityLogs: {
+      title: "Registros de Actividad",
+      subtitle: "Seguridad y Eventos",
+      empty: {
+        title: "Sin actividad reciente",
+        description: "Tus acciones recientes aparecerán aquí",
+      },
+      status: {
+        warning: "Advertencia",
+        success: "Éxito",
+      },
+      time: {
+        justNow: "Recién",
+        minsAgo: "hace {count} mins",
+        hoursAgo: "hace {count} horas",
+        daysAgo: "hace {count} días",
+      },
     },
   },
 } as const;

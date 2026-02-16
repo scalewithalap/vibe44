@@ -1,0 +1,33 @@
+/**
+ * =============================================================================
+ * BILLING LOCALE (fr)
+ * =============================================================================
+ *
+ * French translations for billing-related features.
+ */
+
+export const billing = {
+  serverActions: {
+    invalidInput: "Entrée invalide",
+    unauthorized: "Non autorisé",
+    freeTierCheckoutError:
+      "Impossible de créer un paiement pour le plan gratuit",
+    profileNotFound: "Profil introuvable",
+    priceNotConfigured: "Prix non configuré pour {tier} {interval}",
+    checkoutCreateError: "Échec de la création du paiement",
+    checkoutSessionError: "Échec de la création de la session de paiement",
+    noBillingAccount: "Aucun compte de facturation trouvé",
+    portalOpenError: "Échec de l'ouverture du portail",
+    portalError: "Échec de l'ouverture du portail de facturation",
+    noActiveSubscription: "Aucune abonnement actif trouvé",
+    subscriptionCancelError: "Échec de l'annulation de l'abonnement",
+    billingDataFetchError:
+      "Échec de la récupération des données de facturation",
+    orgNotFound: "Organisation introuvable",
+    onlyOwnerManageSeats:
+      "Seul le propriétaire de l'organisation peut gérer les sièges",
+    seatUpdateError: "Échec de la mise à jour des sièges",
+  },
+} as const;
+
+export default billing;

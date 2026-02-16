@@ -31,6 +31,7 @@ import { eq, and } from "drizzle-orm";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { passkeys } from "@/lib/db/schema";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // TYPES
@@ -104,6 +105,7 @@ export async function renamePasskey(
   passkeyId: string,
   name: string,
 ): Promise<ActionResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
     const {
@@ -111,12 +113,12 @@ export async function renamePasskey(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { success: false, error: "Not authenticated" };
+      return { success: false, error: t("notAuthenticated") };
     }
 
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 100) {
-      return { success: false, error: "Name must be 1-100 characters" };
+      return { success: false, error: t("passkeyNameLength") };
     }
 
     const result = await db
@@ -126,14 +128,14 @@ export async function renamePasskey(
       .returning({ id: passkeys.id });
 
     if (result.length === 0) {
-      return { success: false, error: "Passkey not found" };
+      return { success: false, error: t("passkeyNotFound") };
     }
 
     return { success: true };
   } catch (error) {
     captureError(error, "renamePasskey");
     console.error("Rename passkey error:", error);
-    return { success: false, error: "Failed to rename passkey" };
+    return { success: false, error: t("passkeyRenameError") };
   }
 }
 
@@ -145,6 +147,7 @@ export async function renamePasskey(
  * Delete a registered passkey.
  */
 export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
     const {
@@ -152,7 +155,7 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { success: false, error: "Not authenticated" };
+      return { success: false, error: t("notAuthenticated") };
     }
 
     const result = await db
@@ -161,13 +164,13 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
       .returning({ id: passkeys.id });
 
     if (result.length === 0) {
-      return { success: false, error: "Passkey not found" };
+      return { success: false, error: t("passkeyNotFound") };
     }
 
     return { success: true };
   } catch (error) {
     captureError(error, "deletePasskey");
     console.error("Delete passkey error:", error);
-    return { success: false, error: "Failed to delete passkey" };
+    return { success: false, error: t("passkeyDeleteError") };
   }
 }

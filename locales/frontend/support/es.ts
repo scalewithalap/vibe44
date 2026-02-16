@@ -109,6 +109,27 @@ const messages = {
       feedback: "¿Fue útil esto?",
       thanks: "¡Gracias por tu feedback!",
     },
+    serverActions: {
+      invalidInput: "Entrada inválida",
+      unauthorized: "Autenticación requerida",
+      createError: "Error al crear ticket",
+      fetchError: "Error al obtener tickets",
+      notFound: "Ticket no encontrado",
+      accessDenied: "Acceso denegado",
+      fetchSingleError: "Error al obtener ticket",
+      adminRequired: "Acceso de administrador requerido",
+      noUpdates: "No se proporcionaron actualizaciones",
+      updateError: "Error al actualizar ticket",
+      adminInternalNotes:
+        "Solo los administradores pueden publicar notas internas",
+      replyError: "Error al añadir respuesta",
+      conversationNotFound: "Conversación no encontrada",
+      escalateError: "Error al escalar conversación",
+      deleteConversationError: "Error al eliminar conversación",
+      chatSubject: "Chat de Soporte",
+      chatDescription: "Conversación de chat iniciada desde el widget",
+      loadConversationError: "Error al cargar conversación",
+    },
   },
 } as const;
 

@@ -118,10 +118,10 @@ export function ApiKeysCard() {
         toast.success(t("toasts.revoked"));
       } else {
         const data = await res.json();
-        toast.error(data.error || "Failed to delete key");
+        toast.error(data.error || t("toasts.deleteFailed"));
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
     } finally {
       setDeleting(null);
     }
@@ -130,7 +130,7 @@ export function ApiKeysCard() {
   // Create new key
   const handleCreate = async () => {
     if (!newKeyName.trim()) {
-      toast.error("Please enter a name for the key");
+      toast.error(t("toasts.nameRequired"));
       return;
     }
     setCreating(true);
@@ -147,10 +147,10 @@ export function ApiKeysCard() {
         toast.success(t("toasts.created"));
       } else {
         const err = await res.json();
-        toast.error(err.error || "Failed to create key");
+        toast.error(err.error || t("toasts.createFailed"));
       }
     } catch {
-      toast.error("Something went wrong");
+      toast.error(t("toasts.genericError"));
     } finally {
       setCreating(false);
     }
@@ -338,7 +338,7 @@ export function ApiKeysCard() {
                 </DialogHeader>
                 <div className="py-4">
                   <Label htmlFor="key-name" className="font-body">
-                    Key Name
+                    {t("keyNameLabel")}
                   </Label>
                   <Input
                     id="key-name"

@@ -43,12 +43,13 @@ import { getTranslations } from "next-intl/server";
 export async function createProject(input: CreateProjectInput) {
   // Validate input
   const t = await getTranslations("Validations");
+  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.create.safeParse(input);
   if (!parsed.success) {
     return {
       success: false,
-      error: "Invalid input",
+      error: t_projects("invalidInput"),
       details: parsed.error.flatten(),
     };
   }
@@ -62,7 +63,7 @@ export async function createProject(input: CreateProjectInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t_projects("unauthorized") };
   }
 
   try {
@@ -90,7 +91,7 @@ export async function createProject(input: CreateProjectInput) {
     return { success: true, project };
   } catch (error) {
     console.error("[createProject] Error:", error);
-    return { success: false, error: "Failed to create project" };
+    return { success: false, error: t_projects("createError") };
   }
 }
 
@@ -104,12 +105,13 @@ export async function createProject(input: CreateProjectInput) {
 export async function updateProject(input: UpdateProjectInput) {
   // Validate input
   const t = await getTranslations("Validations");
+  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.update.safeParse(input);
   if (!parsed.success) {
     return {
       success: false,
-      error: "Invalid input",
+      error: t_projects("invalidInput"),
       details: parsed.error.flatten(),
     };
   }
@@ -123,7 +125,7 @@ export async function updateProject(input: UpdateProjectInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t_projects("unauthorized") };
   }
 
   try {
@@ -134,7 +136,7 @@ export async function updateProject(input: UpdateProjectInput) {
       .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
 
     if (!existing) {
-      return { success: false, error: "Project not found" };
+      return { success: false, error: t_projects("notFound") };
     }
 
     // Update project
@@ -161,7 +163,7 @@ export async function updateProject(input: UpdateProjectInput) {
     return { success: true, project };
   } catch (error) {
     console.error("[updateProject] Error:", error);
-    return { success: false, error: "Failed to update project" };
+    return { success: false, error: t_projects("updateError") };
   }
 }
 
@@ -175,10 +177,11 @@ export async function updateProject(input: UpdateProjectInput) {
 export async function deleteProject(input: DeleteProjectInput) {
   // Validate input
   const t = await getTranslations("Validations");
+  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.delete.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t_projects("invalidInput") };
   }
 
   const { id } = parsed.data;
@@ -190,7 +193,7 @@ export async function deleteProject(input: DeleteProjectInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t_projects("unauthorized") };
   }
 
   try {
@@ -201,7 +204,7 @@ export async function deleteProject(input: DeleteProjectInput) {
       .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
 
     if (!existing) {
-      return { success: false, error: "Project not found" };
+      return { success: false, error: t_projects("notFound") };
     }
 
     // Delete project
@@ -220,7 +223,7 @@ export async function deleteProject(input: DeleteProjectInput) {
     return { success: true };
   } catch (error) {
     console.error("[deleteProject] Error:", error);
-    return { success: false, error: "Failed to delete project" };
+    return { success: false, error: t_projects("deleteError") };
   }
 }
 
@@ -232,6 +235,7 @@ export async function deleteProject(input: DeleteProjectInput) {
  * Gets all projects for the authenticated user.
  */
 export async function getProjects() {
+  const t_projects = await getTranslations("Projects.serverActions");
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -239,7 +243,7 @@ export async function getProjects() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized", projects: [] };
+    return { success: false, error: t_projects("unauthorized"), projects: [] };
   }
 
   try {
@@ -252,7 +256,7 @@ export async function getProjects() {
     return { success: true, projects: userProjects };
   } catch (error) {
     console.error("[getProjects] Error:", error);
-    return { success: false, error: "Failed to fetch projects", projects: [] };
+    return { success: false, error: t_projects("fetchError"), projects: [] };
   }
 }
 
@@ -264,6 +268,7 @@ export async function getProjects() {
  * Gets a single project by ID.
  */
 export async function getProject(id: string) {
+  const t_projects = await getTranslations("Projects.serverActions");
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -271,7 +276,7 @@ export async function getProject(id: string) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized", project: null };
+    return { success: false, error: t_projects("unauthorized"), project: null };
   }
 
   try {
@@ -281,12 +286,16 @@ export async function getProject(id: string) {
       .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
 
     if (!project) {
-      return { success: false, error: "Project not found", project: null };
+      return { success: false, error: t_projects("notFound"), project: null };
     }
 
     return { success: true, project };
   } catch (error) {
     console.error("[getProject] Error:", error);
-    return { success: false, error: "Failed to fetch project", project: null };
+    return {
+      success: false,
+      error: t_projects("fetchSingleError"),
+      project: null,
+    };
   }
 }

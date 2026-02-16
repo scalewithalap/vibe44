@@ -30,6 +30,7 @@ import { captureError } from "@/lib/system/sentry";
  */
 
 import { createServerClient } from "@/lib/supabase/server";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // TYPES
@@ -82,6 +83,7 @@ interface MfaFactor {
 export async function enrollMfa(
   friendlyName?: string,
 ): Promise<MfaEnrollResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
 
@@ -90,7 +92,7 @@ export async function enrollMfa(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { success: false, error: "Not authenticated" };
+      return { success: false, error: t("notAuthenticated") };
     }
 
     const { data, error } = await supabase.auth.mfa.enroll({
@@ -112,7 +114,7 @@ export async function enrollMfa(
   } catch (error) {
     captureError(error, "mfaEnrollment");
     console.error("MFA enrollment error:", error);
-    return { success: false, error: "Failed to start MFA enrollment" };
+    return { success: false, error: t("mfaEnrollError") };
   }
 }
 
@@ -130,6 +132,7 @@ export async function verifyMfaEnrollment(
   factorId: string,
   code: string,
 ): Promise<MfaVerifyResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
 
@@ -138,7 +141,7 @@ export async function verifyMfaEnrollment(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { success: false, error: "Not authenticated" };
+      return { success: false, error: t("notAuthenticated") };
     }
 
     // Challenge then verify
@@ -163,7 +166,7 @@ export async function verifyMfaEnrollment(
   } catch (error) {
     captureError(error, "mfaVerification");
     console.error("MFA verification error:", error);
-    return { success: false, error: "Failed to verify MFA code" };
+    return { success: false, error: t("mfaVerifyError") };
   }
 }
 
@@ -181,6 +184,7 @@ export async function challengeAndVerifyMfa(
   factorId: string,
   code: string,
 ): Promise<MfaVerifyResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
 
@@ -197,7 +201,7 @@ export async function challengeAndVerifyMfa(
   } catch (error) {
     captureError(error, "mfaChallenge/verify");
     console.error("MFA challenge/verify error:", error);
-    return { success: false, error: "Failed to verify MFA code" };
+    return { success: false, error: t("mfaVerifyError") };
   }
 }
 
@@ -307,6 +311,7 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
  * Requires the user to be at AAL2 (MFA-verified session) to unenroll.
  */
 export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
+  const t = await getTranslations("Auth.serverActions");
   try {
     const supabase = await createServerClient();
 
@@ -315,7 +320,7 @@ export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return { success: false, error: "Not authenticated" };
+      return { success: false, error: t("notAuthenticated") };
     }
 
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
@@ -328,6 +333,6 @@ export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
   } catch (error) {
     captureError(error, "mfaUnenroll");
     console.error("MFA unenroll error:", error);
-    return { success: false, error: "Failed to disable MFA" };
+    return { success: false, error: t("mfaUnenrollError") };
   }
 }

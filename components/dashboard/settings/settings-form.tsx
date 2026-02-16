@@ -272,7 +272,8 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       {t("otherInfo.signedInVia")}
                     </span>
                     <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
-                      {initialData?.authProvider || "Email"}
+                      {initialData?.authProvider ||
+                        t("otherInfo.emailProvider")}
                     </span>
                   </div>
 

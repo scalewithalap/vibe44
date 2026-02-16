@@ -71,11 +71,12 @@ export async function updateProfile(values: UserProfileValues) {
   }
 
   const t = await getTranslations("Validations");
+  const tAuth = await getTranslations("Auth.serverActions");
   const userProfileSchema = getUserProfileSchema(t);
   const validatedFields = userProfileSchema.safeParse(values);
 
   if (!validatedFields.success) {
-    throw new Error("Invalid fields");
+    throw new Error(tAuth("invalidFields"));
   }
 
   const { fullName } = validatedFields.data;
@@ -96,7 +97,7 @@ export async function updateProfile(values: UserProfileValues) {
   } catch (error) {
     captureError(error, "updateProfile");
     console.error("Failed to update profile:", error);
-    return { success: false, error: "Failed to update profile" };
+    return { success: false, error: tAuth("updateProfileError") };
   }
 }
 
@@ -155,6 +156,7 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
   success: boolean;
   error?: string;
 }> {
+  const t = await getTranslations("Auth.serverActions");
   // ---------------------------------------------------------------------------
   // Step 1: Validate input
   // ---------------------------------------------------------------------------
@@ -162,7 +164,7 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
   if (!validated.success) {
     return {
       success: false,
-      error: 'Please type "DELETE MY ACCOUNT" to confirm.',
+      error: t("deleteConfirmation"),
     };
   }
 
@@ -175,7 +177,7 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   const userId = user.id;
@@ -249,7 +251,7 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
     console.error("Account deletion failed:", error);
     return {
       success: false,
-      error: "Failed to delete account. Please contact support.",
+      error: t("deleteAccountError"),
     };
   }
 

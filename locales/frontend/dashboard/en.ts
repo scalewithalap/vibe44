@@ -209,6 +209,23 @@ const messages = {
       description:
         "Overview of your business performance metrics and insights.",
     },
+    serverActions: {
+      metrics: {
+        revenue: "Revenue",
+        activity: "Activity",
+        transactions: "Transactions",
+        avgOrder: "Avg. Order",
+      },
+      sales: {
+        subscription: "Subscription",
+        unknown: "Unknown",
+        status: {
+          success: "Success",
+          processing: "Processing",
+          failed: "Failed",
+        },
+      },
+    },
     Projects: {
       title: "Projects",
       description: "Manage and organize your projects.",
@@ -298,12 +315,27 @@ const messages = {
           username: "vibecoder",
           bio: "I code things.",
         },
+        avatar: {
+          uploadNew: "Upload new",
+          uploading: "Uploading...",
+          remove: "Remove",
+          helper: "JPG, PNG, WebP, or GIF. 5MB max.",
+          toasts: {
+            invalidType: "Invalid file type. Use JPEG, PNG, WebP, or GIF.",
+            tooLarge: "File too large. Maximum 5MB for avatars.",
+            updated: "Avatar updated successfully",
+            uploadFailed: "Failed to upload avatar",
+            removed: "Avatar removed",
+            removeFailed: "Failed to remove avatar",
+          },
+        },
       },
       otherInfo: {
         title: "Other Info",
         desc: "Unchangeable Information",
         email: "Email",
         emailDesc: "Email cannot be changed manually.",
+        emailProvider: "Email",
         signedInVia: "Signed in via",
         preferences: "Your Preferences",
         experience: "Experience",
@@ -342,7 +374,12 @@ const messages = {
         copied: "Copied to clipboard",
         revoked: "API key revoked",
         created: "API key created!",
+        deleteFailed: "Failed to delete key",
+        createFailed: "Failed to create key",
+        nameRequired: "Please enter a name for the key",
+        genericError: "Something went wrong",
       },
+      keyNameLabel: "Key Name",
     },
     Affiliate: {
       referralLink: "Your Referral Link",
@@ -442,6 +479,98 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Subscription cancelled successfully",
+    },
+  },
+  Security: {
+    Mfa: {
+      title: "Two-Factor Authentication",
+      descriptionEnabled:
+        "Your account is protected with TOTP-based two-factor authentication.",
+      descriptionDisabled:
+        "Add an extra layer of security with an authenticator app.",
+      active: "Active",
+      buttons: {
+        enable: "Enable MFA",
+        disable: "Disable",
+        disabling: "Disabling...",
+        verify: "Verify & Enable",
+        verifying: "Verifying...",
+        cancel: "Cancel",
+      },
+      enrollment: {
+        title: "Enable Two-Factor Authentication",
+        description:
+          "Scan the QR code below with your authenticator app, then enter the 6-digit code to verify.",
+        manualEntry: "Can't scan? Enter this secret manually:",
+        enterCode: "Enter the 6-digit code from your app:",
+      },
+      disableDialog: {
+        title: "Disable Two-Factor Authentication?",
+        description:
+          "This will remove the extra security layer from your account. You can re-enable it at any time.",
+      },
+      toasts: {
+        enrollStartFailed: "Failed to start MFA enrollment",
+        enabled: "MFA enabled successfully!",
+        invalidCode: "Invalid verification code",
+        disableFailed: "Failed to disable MFA",
+        disabled: "MFA has been disabled",
+      },
+    },
+    Passkeys: {
+      title: "Passkeys",
+      description:
+        "Sign in with biometrics, security keys, or your device's built-in authenticator.",
+      buttons: {
+        add: "Add Passkey",
+        registering: "Registering...",
+        remove: "Remove Passkey",
+        removing: "Removing...",
+        cancel: "Cancel",
+      },
+      empty: {
+        title: "No passkeys registered yet.",
+        description: "Add a passkey to enable passwordless sign-in.",
+      },
+      list: {
+        unnamed: "Unnamed passkey",
+        added: "Added {date}",
+        lastUsed: "Last used {date}",
+        neverUsed: "Never used",
+        renameTitle: "Rename",
+        deleteTitle: "Delete",
+      },
+      deleteDialog: {
+        title: "Remove Passkey?",
+        description:
+          'Remove "{name}"? You won\'t be able to use it to sign in anymore.',
+      },
+      toasts: {
+        registered: "Passkey registered successfully!",
+        registerFailed: "Failed to register passkey",
+        removed: "Passkey removed",
+        removeFailed: "Failed to delete passkey",
+        renamed: "Passkey renamed",
+        renameFailed: "Failed to rename",
+      },
+    },
+    ActivityLogs: {
+      title: "Activity Logs",
+      subtitle: "Security & Events",
+      empty: {
+        title: "No activity yet",
+        description: "Your recent actions will appear here",
+      },
+      status: {
+        warning: "Warning",
+        success: "Success",
+      },
+      time: {
+        justNow: "Just now",
+        minsAgo: "{count} mins ago",
+        hoursAgo: "{count} hours ago",
+        daysAgo: "{count} days ago",
+      },
     },
   },
 } as const;

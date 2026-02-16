@@ -39,6 +39,7 @@ import {
   getImpersonationContext,
   type ImpersonationContext,
 } from "@/lib/admin/impersonation";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // TYPES
@@ -68,6 +69,7 @@ async function verifySuperAdmin(): Promise<
   | { success: true; userId: string; email: string }
   | { success: false; error: string }
 > {
+  const t = await getTranslations("Admin");
   const supabase = await createClient();
   const {
     data: { user },
@@ -75,7 +77,7 @@ async function verifySuperAdmin(): Promise<
   } = await supabase.auth.getUser();
 
   if (authError || !user) {
-    return { success: false, error: "Authentication required" };
+    return { success: false, error: t("serverActions.authRequired") };
   }
 
   const [profile] = await db
@@ -85,7 +87,7 @@ async function verifySuperAdmin(): Promise<
     .limit(1);
 
   if (profile?.role !== "super-admin") {
-    return { success: false, error: "Super-admin access required" };
+    return { success: false, error: t("Impersonation.superAdminRequired") };
   }
 
   return { success: true, userId: user.id, email: user.email ?? "" };
@@ -109,6 +111,7 @@ async function verifySuperAdmin(): Promise<
 export async function startImpersonationAction(
   targetUserId: string,
 ): Promise<ActionResult<{ targetEmail: string }>> {
+  const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifySuperAdmin();
@@ -121,13 +124,13 @@ export async function startImpersonationAction(
     if (existingContext.isImpersonating) {
       return {
         success: false,
-        error: "Already impersonating a user. Stop the current session first.",
+        error: t("alreadyImpersonating"),
       };
     }
 
     // 3. Prevent self-impersonation
     if (targetUserId === adminCheck.userId) {
-      return { success: false, error: "Cannot impersonate yourself" };
+      return { success: false, error: t("errorSelf") };
     }
 
     // 4. Fetch target user profile
@@ -143,14 +146,14 @@ export async function startImpersonationAction(
       .limit(1);
 
     if (!targetProfile) {
-      return { success: false, error: "Target user not found" };
+      return { success: false, error: t("targetUserNotFound") };
     }
 
     // 5. Block impersonation of other super-admins
     if (targetProfile.role === "super-admin") {
       return {
         success: false,
-        error: "Cannot impersonate another super-admin",
+        error: t("errorAdmin"),
       };
     }
 
@@ -195,7 +198,7 @@ export async function startImpersonationAction(
     };
   } catch (error) {
     console.error("[startImpersonationAction] Error:", error);
-    return { success: false, error: "Failed to start impersonation" };
+    return { success: false, error: t("startError") };
   }
 }
 
@@ -208,6 +211,7 @@ export async function startImpersonationAction(
  * Clears the cookie, logs the event, and redirects to admin panel.
  */
 export async function stopImpersonationAction(): Promise<ActionResult> {
+  const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify the caller is still authenticated
     const adminCheck = await verifySuperAdmin();
@@ -220,7 +224,7 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
     // 2. Read current impersonation context
     const context = await getImpersonationContext();
     if (!context.isImpersonating) {
-      return { success: false, error: "No active impersonation session" };
+      return { success: false, error: t("noActiveSession") };
     }
 
     // 3. Get request metadata for audit
@@ -263,7 +267,7 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
     console.error("[stopImpersonationAction] Error:", error);
     // Always try to clear cookie on error
     await clearImpersonationCookie();
-    return { success: false, error: "Failed to stop impersonation" };
+    return { success: false, error: t("stopError") };
   }
 }
 
@@ -280,6 +284,7 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
 export async function getImpersonatedUserProfile(): Promise<
   ActionResult<ImpersonatedUserProfile>
 > {
+  const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifySuperAdmin();
@@ -290,7 +295,7 @@ export async function getImpersonatedUserProfile(): Promise<
     // 2. Get impersonation context
     const context = await getImpersonationContext();
     if (!context.isImpersonating || !context.targetUserId) {
-      return { success: false, error: "No active impersonation session" };
+      return { success: false, error: t("noActiveSession") };
     }
 
     // 3. Fetch profile via service role (bypasses RLS)
@@ -313,7 +318,7 @@ export async function getImpersonatedUserProfile(): Promise<
     if (!targetProfile) {
       // User was deleted during impersonation — clean up
       await clearImpersonationCookie();
-      return { success: false, error: "Impersonated user no longer exists" };
+      return { success: false, error: t("userNoLongerExists") };
     }
 
     return { success: true, data: targetProfile };
@@ -321,7 +326,7 @@ export async function getImpersonatedUserProfile(): Promise<
     console.error("[getImpersonatedUserProfile] Error:", error);
     return {
       success: false,
-      error: "Failed to fetch impersonated user profile",
+      error: t("fetchProfileError"),
     };
   }
 }
@@ -373,6 +378,7 @@ export async function getImpersonatedAuthUser(): Promise<
     userMetadata: Record<string, unknown>;
   }>
 > {
+  const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifySuperAdmin();
@@ -383,7 +389,7 @@ export async function getImpersonatedAuthUser(): Promise<
     // 2. Get impersonation context
     const context = await getImpersonationContext();
     if (!context.isImpersonating || !context.targetUserId) {
-      return { success: false, error: "No active impersonation session" };
+      return { success: false, error: t("noActiveSession") };
     }
 
     // 3. Fetch via Supabase admin API
@@ -395,7 +401,7 @@ export async function getImpersonatedAuthUser(): Promise<
     if (error || !data.user) {
       return {
         success: false,
-        error: `Failed to fetch auth user: ${error?.message ?? "User not found"}`,
+        error: t("fetchAuthUserError"),
       };
     }
 
@@ -415,6 +421,6 @@ export async function getImpersonatedAuthUser(): Promise<
     };
   } catch (error) {
     console.error("[getImpersonatedAuthUser] Error:", error);
-    return { success: false, error: "Failed to fetch impersonated auth user" };
+    return { success: false, error: t("fetchAuthUserError") };
   }
 }

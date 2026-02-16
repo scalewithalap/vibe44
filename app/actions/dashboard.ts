@@ -30,6 +30,7 @@
  */
 
 import { createClient } from "@/lib/auth/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/lib/db/drizzle";
 import { invoices, activityLogs, profiles } from "@/lib/db/schema";
 import { and, eq, gte, desc, sql, count } from "drizzle-orm";
@@ -70,6 +71,7 @@ async function requireAuth(): Promise<string> {
  * Fetches the 4 overview metric cards.
  */
 export async function getOverviewMetrics(): Promise<MetricData[]> {
+  const t = await getTranslations("Dashboard.serverActions.metrics");
   const now = Date.now();
   const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
   const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);
@@ -156,7 +158,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
 
     return [
       {
-        title: "Revenue",
+        title: t("revenue"),
         value: `$${rev.toLocaleString()}`,
         change: `${calcTrend(rev, prevRev).toFixed(1)}%`,
         trend: rev >= prevRev ? "up" : "down",
@@ -164,7 +166,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#4F46E5",
       },
       {
-        title: "Activity",
+        title: t("activity"),
         value: String(act),
         change: `${calcTrend(act, prevAct).toFixed(1)}%`,
         trend: act >= prevAct ? "up" : "down",
@@ -172,7 +174,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#10B981",
       },
       {
-        title: "Transactions",
+        title: t("transactions"),
         value: String(inv),
         change: `${calcTrend(inv, prevInv).toFixed(1)}%`,
         trend: inv >= prevInv ? "up" : "down",
@@ -180,7 +182,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#3B82F6",
       },
       {
-        title: "Avg. Order",
+        title: t("avgOrder"),
         value: `$${inv > 0 ? (rev / inv).toFixed(0) : "0"}`,
         change: "+0%",
         trend: "up",
@@ -194,7 +196,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
     }
     return [
       {
-        title: "Revenue",
+        title: t("revenue"),
         value: "$0",
         change: "0%",
         trend: "up",
@@ -202,7 +204,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#4F46E5",
       },
       {
-        title: "Activity",
+        title: t("activity"),
         value: "0",
         change: "0%",
         trend: "up",
@@ -210,7 +212,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#10B981",
       },
       {
-        title: "Transactions",
+        title: t("transactions"),
         value: "0",
         change: "0%",
         trend: "up",
@@ -218,7 +220,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
         chartColor: "#3B82F6",
       },
       {
-        title: "Avg. Order",
+        title: t("avgOrder"),
         value: "$0",
         change: "0%",
         trend: "up",
@@ -233,6 +235,8 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
  * Fetches the recent sales/transactions table.
  */
 export async function getRecentSales(): Promise<SaleData[]> {
+  const t = await getTranslations("Dashboard.serverActions.sales");
+  const format = await getFormatter();
   try {
     const userId = await requireAuth();
 
@@ -260,16 +264,16 @@ export async function getRecentSales(): Promise<SaleData[]> {
       .limit(10);
 
     const result = recentInvoices.map((inv) => ({
-      name: inv.userName || inv.userEmail?.split("@")[0] || "Unknown",
+      name: inv.userName || inv.userEmail?.split("@")[0] || t("unknown"),
       email: inv.userEmail || "",
-      product: inv.description || "Subscription",
+      product: inv.description || t("subscription"),
       amount: `${inv.amount && inv.amount > 0 ? "+" : ""}$${Math.abs(inv.amount || 0).toFixed(2)}`,
       status: (inv.status === "paid"
-        ? "Success"
+        ? t("status.success")
         : inv.status === "pending"
-          ? "Processing"
-          : "Failed") as "Success" | "Processing" | "Failed",
-      date: inv.createdAt ? formatRelativeTime(inv.createdAt) : "Unknown",
+          ? t("status.processing")
+          : t("status.failed")) as "Success" | "Processing" | "Failed",
+      date: inv.createdAt ? format.relativeTime(inv.createdAt) : t("unknown"),
     }));
 
     return result.length > 0 ? result : USE_MOCK_DATA ? MOCK_SALES : [];
@@ -389,22 +393,6 @@ export async function getRevenueData(): Promise<RevenueData> {
 // =============================================================================
 // UTILITY FUNCTIONS
 // =============================================================================
-
-function formatRelativeTime(date: Date | null): string {
-  if (!date) return "Unknown";
-  const dateTime =
-    date instanceof Date ? date.getTime() : new Date(date).getTime();
-  const diff = Date.now() - dateTime;
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days < 7) return `${days}d ago`;
-  return new Date(dateTime).toLocaleDateString();
-}
-
 function formatCurrency(value: number): string {
   if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
   if (value >= 1000) return `$${(value / 1000).toFixed(1)}K`;

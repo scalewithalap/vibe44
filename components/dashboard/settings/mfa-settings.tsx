@@ -23,6 +23,7 @@
  * =============================================================================
  */
 
+import { useTranslations } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
 import {
   Shield,
@@ -73,6 +74,7 @@ import { Button } from "@/components/ui/button";
  * Mfa Settings component.
  */
 export function MfaSettings() {
+  const t = useTranslations("Dashboard.Security.Mfa");
   const [loading, setLoading] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [factorId, setFactorId] = useState<string | null>(null);
@@ -128,7 +130,7 @@ export function MfaSettings() {
       !result.secret ||
       !result.factorId
     ) {
-      toast.error(result.error || "Failed to start MFA enrollment");
+      toast.error(result.error || t("toasts.enrollStartFailed"));
       setEnrolling(false);
       return;
     }
@@ -147,13 +149,13 @@ export function MfaSettings() {
     const result = await verifyMfaEnrollment(enrollData.factorId, verifyCode);
 
     if (result.success) {
-      toast.success("MFA enabled successfully!");
+      toast.success(t("toasts.enabled"));
       setMfaEnabled(true);
       setFactorId(enrollData.factorId);
       handleCloseEnrollment();
       await loadStatus();
     } else {
-      toast.error(result.error || "Invalid verification code");
+      toast.error(result.error || t("toasts.invalidCode"));
     }
 
     setVerifying(false);
@@ -181,14 +183,14 @@ export function MfaSettings() {
     for (const factor of factors) {
       const result = await unenrollMfa(factor.id);
       if (!result.success) {
-        toast.error(result.error || "Failed to disable MFA");
+        toast.error(result.error || t("toasts.disableFailed"));
         success = false;
         break;
       }
     }
 
     if (success) {
-      toast.success("MFA has been disabled");
+      toast.success(t("toasts.disabled"));
       setMfaEnabled(false);
       setFactorId(null);
     }
@@ -239,17 +241,17 @@ export function MfaSettings() {
             </div>
             <div>
               <h3 className="font-heading text-lg font-semibold text-foreground">
-                Two-Factor Authentication
+                {t("title")}
               </h3>
               <p className="mt-1 text-sm text-muted-foreground">
                 {mfaEnabled
-                  ? "Your account is protected with TOTP-based two-factor authentication."
-                  : "Add an extra layer of security with an authenticator app."}
+                  ? t("descriptionEnabled")
+                  : t("descriptionDisabled")}
               </p>
               {mfaEnabled && (
                 <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20">
                   <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Active
+                  {t("active")}
                 </span>
               )}
             </div>
@@ -263,7 +265,7 @@ export function MfaSettings() {
               className="border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300"
             >
               <ShieldOff className="mr-2 size-4" />
-              Disable
+              {t("buttons.disable")}
             </Button>
           ) : (
             <Button
@@ -273,7 +275,7 @@ export function MfaSettings() {
               className="border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/10"
             >
               <Shield className="mr-2 size-4" />
-              Enable MFA
+              {t("buttons.enable")}
             </Button>
           )}
         </div>
@@ -287,11 +289,10 @@ export function MfaSettings() {
         <DialogContent className="max-w-md border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">
-              Enable Two-Factor Authentication
+              {t("enrollment.title")}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Scan the QR code below with your authenticator app, then enter the
-              6-digit code to verify.
+              {t("enrollment.description")}
             </DialogDescription>
           </DialogHeader>
 
@@ -306,7 +307,7 @@ export function MfaSettings() {
               {/* Manual entry secret */}
               <div className="w-full space-y-2">
                 <p className="text-xs text-muted-foreground text-center">
-                  Can&apos;t scan? Enter this secret manually:
+                  {t("enrollment.manualEntry")}
                 </p>
                 <div className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 border border-white/10">
                   <code className="flex-1 text-xs font-mono text-foreground tracking-wider truncate">
@@ -328,7 +329,7 @@ export function MfaSettings() {
               {/* OTP Input */}
               <div className="space-y-3 w-full flex flex-col items-center">
                 <p className="text-sm text-muted-foreground">
-                  Enter the 6-digit code from your app:
+                  {t("enrollment.enterCode")}
                 </p>
                 <InputOTP
                   maxLength={6}
@@ -357,10 +358,10 @@ export function MfaSettings() {
                 {verifying ? (
                   <>
                     <Loader2 className="mr-2 size-4 animate-spin" />
-                    Verifying...
+                    {t("buttons.verifying")}
                   </>
                 ) : (
-                  "Verify & Enable"
+                  t("buttons.verify")
                 )}
               </Button>
             </div>
@@ -377,16 +378,15 @@ export function MfaSettings() {
         <AlertDialogContent className="border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
-              Disable Two-Factor Authentication?
+              {t("disableDialog.title")}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This will remove the extra security layer from your account. You
-              can re-enable it at any time.
+              {t("disableDialog.description")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="border-white/10">
-              Cancel
+              {t("buttons.cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDisableMfa}
@@ -396,10 +396,10 @@ export function MfaSettings() {
               {disabling ? (
                 <>
                   <Loader2 className="mr-2 size-4 animate-spin" />
-                  Disabling...
+                  {t("buttons.disabling")}
                 </>
               ) : (
-                "Disable MFA"
+                t("buttons.disable")
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

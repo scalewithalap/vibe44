@@ -30,6 +30,7 @@ import {
   type CompleteStepInput,
   type OnboardingPreferencesInput,
 } from "@/lib/validations";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // COMPLETE STEP
@@ -39,10 +40,11 @@ import {
  * Marks an onboarding step as complete.
  */
 export async function completeOnboardingStep(input: CompleteStepInput) {
+  const t = await getTranslations("Auth.serverActions");
   // Validate input
   const parsed = onboardingSchemas.completeStep.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   const { step } = parsed.data;
@@ -54,7 +56,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -73,7 +75,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
     return { success: true, step };
   } catch (error) {
     console.error("[completeOnboardingStep] Error:", error);
-    return { success: false, error: "Failed to update onboarding step" };
+    return { success: false, error: t("onboardingUpdateError") };
   }
 }
 
@@ -85,6 +87,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
  * Marks onboarding as fully complete.
  */
 export async function completeOnboarding() {
+  const t = await getTranslations("Auth.serverActions");
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -92,7 +95,7 @@ export async function completeOnboarding() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -118,7 +121,7 @@ export async function completeOnboarding() {
     return { success: true };
   } catch (error) {
     console.error("[completeOnboarding] Error:", error);
-    return { success: false, error: "Failed to complete onboarding" };
+    return { success: false, error: t("onboardingCompleteError") };
   }
 }
 
@@ -130,6 +133,7 @@ export async function completeOnboarding() {
  * Allows user to skip onboarding.
  */
 export async function skipOnboarding(reason?: string) {
+  const t = await getTranslations("Auth.serverActions");
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -137,7 +141,7 @@ export async function skipOnboarding(reason?: string) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -163,7 +167,7 @@ export async function skipOnboarding(reason?: string) {
     return { success: true };
   } catch (error) {
     console.error("[skipOnboarding] Error:", error);
-    return { success: false, error: "Failed to skip onboarding" };
+    return { success: false, error: t("onboardingSkipError") };
   }
 }
 
@@ -177,10 +181,11 @@ export async function skipOnboarding(reason?: string) {
 export async function saveOnboardingPreferences(
   input: OnboardingPreferencesInput,
 ) {
+  const t = await getTranslations("Auth.serverActions");
   // Validate input
   const parsed = onboardingSchemas.preferences.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: "Invalid input" };
+    return { success: false, error: t("invalidInput") };
   }
 
   // Authenticate user
@@ -190,7 +195,7 @@ export async function saveOnboardingPreferences(
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: "Unauthorized" };
+    return { success: false, error: t("unauthorized") };
   }
 
   try {
@@ -205,7 +210,7 @@ export async function saveOnboardingPreferences(
     return { success: true };
   } catch (error) {
     console.error("[saveOnboardingPreferences] Error:", error);
-    return { success: false, error: "Failed to save preferences" };
+    return { success: false, error: t("preferencesSaveError") };
   }
 }
 

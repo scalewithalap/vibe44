@@ -19,6 +19,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Upload, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 
 interface AvatarUploadProps {
   url?: string | null;
@@ -42,6 +43,7 @@ export function AvatarUpload({
   fallback = "CN",
   onUpdate,
 }: AvatarUploadProps) {
+  const t = useTranslations("Dashboard.Settings.profile.avatar");
   const [preview, setPreview] = useState<string | null>(url || null);
   const [uploading, setUploading] = useState(false);
 
@@ -53,11 +55,11 @@ export function AvatarUpload({
       // Client-side validation
       const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
       if (!validTypes.includes(file.type)) {
-        toast.error("Invalid file type. Use JPEG, PNG, WebP, or GIF.");
+        toast.error(t("toasts.invalidType"));
         return;
       }
       if (file.size > 5 * 1024 * 1024) {
-        toast.error("File too large. Maximum 5MB for avatars.");
+        toast.error(t("toasts.tooLarge"));
         return;
       }
 
@@ -114,11 +116,11 @@ export function AvatarUpload({
         const { avatarUrl } = await confirmRes.json();
         setPreview(avatarUrl);
         onUpdate?.(avatarUrl);
-        toast.success("Avatar updated successfully");
+        toast.success(t("toasts.updated"));
       } catch (error) {
         console.error("Avatar upload error:", error);
         toast.error(
-          error instanceof Error ? error.message : "Failed to upload avatar",
+          error instanceof Error ? error.message : t("toasts.uploadFailed"),
         );
         // Revert preview on error
         setPreview(url || null);
@@ -137,10 +139,10 @@ export function AvatarUpload({
 
       setPreview("");
       onUpdate?.("");
-      toast.success("Avatar removed");
+      toast.success(t("toasts.removed"));
     } catch (error) {
       console.error("Avatar delete error:", error);
-      toast.error("Failed to remove avatar");
+      toast.error(t("toasts.removeFailed"));
     } finally {
       setUploading(false);
     }
@@ -168,7 +170,7 @@ export function AvatarUpload({
               ) : (
                 <Upload className="mr-2 h-4 w-4" />
               )}
-              {uploading ? "Uploading..." : "Upload new"}
+              {uploading ? t("uploading") : t("uploadNew")}
               <input
                 type="file"
                 className="absolute inset-0 opacity-0 cursor-pointer"
@@ -186,12 +188,12 @@ export function AvatarUpload({
                 className="text-destructive hover:text-destructive/90 hover:bg-destructive/10 font-heading"
               >
                 <X className="mr-2 h-4 w-4" />
-                Remove
+                {t("remove")}
               </Button>
             )}
           </div>
           <p className="text-xs text-muted-foreground font-body">
-            JPG, PNG, WebP, or GIF. 5MB max.
+            {t("helper")}
           </p>
         </div>
       </div>

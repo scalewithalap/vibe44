@@ -70,9 +70,10 @@ type ActionResult<T = void> =
 export async function createTicket(
   input: CreateTicketInput,
 ): Promise<ActionResult<{ id: string }>> {
+  const t = await getTranslations("Validations");
+  const t_support = await getTranslations("Support.serverActions");
   try {
     // Validate input
-    const t = await getTranslations("Validations");
     const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.create.safeParse(input);
     if (!parsed.success) {
@@ -118,7 +119,7 @@ export async function createTicket(
 
     return { success: true, data: { id: ticket.id } };
   } catch {
-    return { success: false, error: "Failed to create ticket" };
+    return { success: false, error: t_support("createError") };
   }
 }
 
@@ -142,6 +143,7 @@ export async function getTickets(): Promise<
     }>
   >
 > {
+  const t_support = await getTranslations("Support.serverActions");
   try {
     const supabase = await createClient();
     const {
@@ -150,7 +152,7 @@ export async function getTickets(): Promise<
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     // Check if admin
@@ -200,7 +202,7 @@ export async function getTickets(): Promise<
       })),
     };
   } catch {
-    return { success: false, error: "Failed to fetch tickets" };
+    return { success: false, error: t_support("fetchError") };
   }
 }
 
@@ -232,6 +234,7 @@ export async function getTicketById(ticketId: string): Promise<
     }>;
   }>
 > {
+  const t_support = await getTranslations("Support.serverActions");
   try {
     const supabase = await createClient();
     const {
@@ -240,7 +243,7 @@ export async function getTicketById(ticketId: string): Promise<
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     // Check if admin
@@ -272,12 +275,12 @@ export async function getTicketById(ticketId: string): Promise<
       .limit(1);
 
     if (!ticket) {
-      return { success: false, error: "Ticket not found" };
+      return { success: false, error: t_support("notFound") };
     }
 
     // Check access
     if (!isAdmin && ticket.userId !== user.id) {
-      return { success: false, error: "Access denied" };
+      return { success: false, error: t_support("accessDenied") };
     }
 
     // Get replies (filter internal for non-admins)
@@ -330,7 +333,7 @@ export async function getTicketById(ticketId: string): Promise<
       },
     };
   } catch {
-    return { success: false, error: "Failed to fetch ticket" };
+    return { success: false, error: t_support("fetchSingleError") };
   }
 }
 
@@ -344,14 +347,15 @@ export async function getTicketById(ticketId: string): Promise<
 export async function updateTicket(
   input: UpdateTicketInput,
 ): Promise<ActionResult<void>> {
+  const t = await getTranslations("Validations");
+  const t_support = await getTranslations("Support.serverActions");
   try {
-    const t = await getTranslations("Validations");
     const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.update.safeParse(input);
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t_support("invalidInput"),
       };
     }
 
@@ -362,7 +366,7 @@ export async function updateTicket(
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     // Verify admin
@@ -373,7 +377,7 @@ export async function updateTicket(
       .limit(1);
 
     if (profile?.role !== "super-admin") {
-      return { success: false, error: "Admin access required" };
+      return { success: false, error: t_support("adminRequired") };
     }
 
     const { id, status, priority, assignedTo } = parsed.data;
@@ -386,7 +390,7 @@ export async function updateTicket(
     if (status === "resolved") updates.resolvedAt = new Date();
 
     if (Object.keys(updates).length === 0) {
-      return { success: false, error: "No updates provided" };
+      return { success: false, error: t_support("noUpdates") };
     }
 
     await db
@@ -404,7 +408,7 @@ export async function updateTicket(
 
     return { success: true, data: undefined };
   } catch {
-    return { success: false, error: "Failed to update ticket" };
+    return { success: false, error: t_support("updateError") };
   }
 }
 
@@ -418,14 +422,15 @@ export async function updateTicket(
 export async function replyToTicket(
   input: ReplyTicketInput,
 ): Promise<ActionResult<{ id: string }>> {
+  const t = await getTranslations("Validations");
+  const t_support = await getTranslations("Support.serverActions");
   try {
-    const t = await getTranslations("Validations");
     const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.reply.safeParse(input);
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t_support("invalidInput"),
       };
     }
 
@@ -436,7 +441,7 @@ export async function replyToTicket(
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     const { ticketId, content, isInternal } = parsed.data;
@@ -452,7 +457,10 @@ export async function replyToTicket(
 
     // Only admins can post internal notes
     if (isInternal && !isAdmin) {
-      return { success: false, error: "Only admins can post internal notes" };
+      return {
+        success: false,
+        error: t_support("adminInternalNotes"),
+      };
     }
 
     // Verify access to ticket
@@ -463,11 +471,11 @@ export async function replyToTicket(
       .limit(1);
 
     if (!ticket) {
-      return { success: false, error: "Ticket not found" };
+      return { success: false, error: t_support("notFound") };
     }
 
     if (!isAdmin && ticket.userId !== user.id) {
-      return { success: false, error: "Access denied" };
+      return { success: false, error: t_support("accessDenied") };
     }
 
     // Create reply
@@ -483,7 +491,7 @@ export async function replyToTicket(
 
     return { success: true, data: { id: reply.id } };
   } catch {
-    return { success: false, error: "Failed to add reply" };
+    return { success: false, error: t_support("replyError") };
   }
 }
 
@@ -497,14 +505,15 @@ export async function replyToTicket(
 export async function escalateAiConversation(
   input: EscalateTicketInput,
 ): Promise<ActionResult<{ ticketId: string }>> {
+  const t = await getTranslations("Validations");
+  const t_support = await getTranslations("Support.serverActions");
   try {
-    const t = await getTranslations("Validations");
     const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.escalate.safeParse(input);
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t_support("invalidInput"),
       };
     }
 
@@ -515,7 +524,7 @@ export async function escalateAiConversation(
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     const { conversationId, subject, additionalContext } = parsed.data;
@@ -532,11 +541,11 @@ export async function escalateAiConversation(
       .limit(1);
 
     if (!conversation) {
-      return { success: false, error: "Conversation not found" };
+      return { success: false, error: t_support("conversationNotFound") };
     }
 
     if (conversation.userId !== user.id) {
-      return { success: false, error: "Access denied" };
+      return { success: false, error: t_support("accessDenied") };
     }
 
     // Get recent messages for context
@@ -588,7 +597,7 @@ export async function escalateAiConversation(
 
     return { success: true, data: { ticketId: ticket.id } };
   } catch {
-    return { success: false, error: "Failed to escalate conversation" };
+    return { success: false, error: t_support("escalateError") };
   }
 }
 
@@ -603,6 +612,7 @@ export async function escalateAiConversation(
 export async function deleteAiConversation(
   conversationId: string,
 ): Promise<ActionResult<void>> {
+  const t_support = await getTranslations("Support.serverActions");
   try {
     const supabase = await createClient();
     const {
@@ -611,7 +621,7 @@ export async function deleteAiConversation(
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     // Verify ownership of the conversation
@@ -622,11 +632,11 @@ export async function deleteAiConversation(
       .limit(1);
 
     if (!conversation) {
-      return { success: false, error: "Conversation not found" };
+      return { success: false, error: t_support("conversationNotFound") };
     }
 
     if (conversation.userId !== user.id) {
-      return { success: false, error: "Access denied" };
+      return { success: false, error: t_support("accessDenied") };
     }
 
     // Delete all messages first (foreign key constraint)
@@ -641,7 +651,7 @@ export async function deleteAiConversation(
 
     return { success: true, data: undefined };
   } catch {
-    return { success: false, error: "Failed to delete conversation" };
+    return { success: false, error: t_support("deleteConversationError") };
   }
 }
 
@@ -665,6 +675,7 @@ export async function getOrCreateWidgetConversation(): Promise<
     }>;
   }>
 > {
+  const t_support = await getTranslations("Support.serverActions");
   try {
     const supabase = await createClient();
     const {
@@ -673,7 +684,7 @@ export async function getOrCreateWidgetConversation(): Promise<
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return { success: false, error: "Authentication required" };
+      return { success: false, error: t_support("unauthorized") };
     }
 
     // Try to find an existing open chat ticket
@@ -700,8 +711,8 @@ export async function getOrCreateWidgetConversation(): Promise<
         .insert(supportTickets)
         .values({
           userId: user.id,
-          subject: "Support Chat",
-          description: "Chat conversation started from widget",
+          subject: t_support("chatSubject"),
+          description: t_support("chatDescription"),
           priority: "normal",
           category: "general",
         })
@@ -752,6 +763,6 @@ export async function getOrCreateWidgetConversation(): Promise<
       },
     };
   } catch {
-    return { success: false, error: "Failed to load conversation" };
+    return { success: false, error: t_support("loadConversationError") };
   }
 }
