@@ -29,11 +29,13 @@ import { generatePageMetadata } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Contact");
   return generatePageMetadata({
-    title: t("metaTitle", { company: config.app.name }),
-    description: t("metaDescription", { company: config.app.name }),
+    title: t("metaTitle"),
+    description: t("metaDescription"),
     keywords: ["contact", "support", "help"],
   });
 }
+
+// ... (skipping to phone part in a separate chunk to avoid massive context match)
 
 // =============================================================================
 // PAGE COMPONENT
@@ -125,10 +127,10 @@ export default async function ContactPage() {
                 </div>
                 <div>
                   <a
-                    href="tel:+15550000000"
+                    href={`tel:${t("phone")}`}
                     className="text-sm font-medium hover:text-primary transition-colors"
                   >
-                    +1 76489999213
+                    {t("phone")}
                   </a>
                 </div>
               </div>

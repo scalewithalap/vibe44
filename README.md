@@ -137,6 +137,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 - ✅ **HMAC-SHA256 signature verification** on every incoming webhook
 - ✅ **Replay protection** with timestamp validation
 - ✅ **Guest Checkout** — friction-free payments without prior account creation
+- ✅ **Subscription Cancellation** — AlertDialog confirmation with "Canceling" badge and period-end banner
 - ✅ **Atomic credit deduction** with PostgreSQL `FOR UPDATE` row locking
 
 ### 🎨 Glassmorphism 2.0 & Crystal UI Design System
@@ -208,17 +209,17 @@ A full-featured admin panel at `/admin` — no third-party admin tools needed:
 
 Security isn't a feature you add later — it's baked into every layer:
 
-| Security Layer               | Implementation                                | Protection Against                     |
-| :--------------------------- | :-------------------------------------------- | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 14+ tables                    | Data isolation between users/tenants   |
-| **Edge Rate Limiting**       | Upstash Redis at middleware level             | DDoS, brute force, credential stuffing |
-| **Circuit Breaker**          | Auto IP ban after 5 violations                | Persistent attackers                   |
-| **CSP Headers**              | `Content-Security-Policy` in `next.config.ts` | XSS, code injection, clickjacking      |
-| **Webhook Verification**     | HMAC-SHA256 signature validation              | Forged webhook attacks                 |
-| **Input Validation**         | Zod schemas on all API/action boundaries      | SQL injection, XSS, malformed data     |
-| **Session Management**       | Supabase Auth with auto-refresh               | Session hijacking, token expiry        |
-| **CSRF Protection**          | Double-submit cookie in `proxy.ts`            | Cross-site request forgery on all APIs |
-| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas    | Search visibility, structured data     |
+| Security Layer               | Implementation                                          | Protection Against                     |
+| :--------------------------- | :------------------------------------------------------ | :------------------------------------- |
+| **Row Level Security (RLS)** | Policies on all 14+ tables                              | Data isolation between users/tenants   |
+| **Edge Rate Limiting**       | Upstash Redis at middleware level                       | DDoS, brute force, credential stuffing |
+| **Circuit Breaker**          | Auto IP ban after 5 violations                          | Persistent attackers                   |
+| **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`           | XSS, code injection, clickjacking      |
+| **Webhook Verification**     | HMAC-SHA256 signature validation                        | Forged webhook attacks                 |
+| **Input Validation**         | Zod i18n-aware factory functions + `FloatingLabelInput` | SQL injection, XSS, malformed data     |
+| **Session Management**       | Supabase Auth with auto-refresh                         | Session hijacking, token expiry        |
+| **CSRF Protection**          | Double-submit cookie in `proxy.ts`                      | Cross-site request forgery on all APIs |
+| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas              | Search visibility, structured data     |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 

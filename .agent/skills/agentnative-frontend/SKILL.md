@@ -139,7 +139,6 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 | `faq.tsx`                  | Accordion FAQ                    |
 | `cta.tsx`                  | Call-to-action section           |
 | `system-status.tsx`        | Health dashboard (~16KB)         |
-| `footer.tsx`               | Site footer                      |
 | `contact-form.tsx`         | Contact page form                |
 | `guest-checkout-modal.tsx` | Guest checkout dialog            |
 | `clientlogos.tsx`          | Client logo showcase             |
@@ -162,7 +161,7 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 | `reset-password-form.tsx`     | New password entry form               |
 | `testimonial-carousel.tsx`    | Auth page testimonial slider          |
 
-> **FloatingLabelInput** — Auth forms (`login-form`, `signup-form`) and `guest-checkout-modal.tsx` use `FloatingLabelInput` instead of `Input` + `FormLabel`. All form validation uses i18n-aware Zod factory functions (`getXxxSchemas(t)` from `lib/validations/`).
+> **FloatingLabelInput** — All forms across the app use `FloatingLabelInput` instead of `Input` + `FormLabel` (auth, checkout, contact, onboarding, settings, projects, org, tickets, admin). Validation uses i18n-aware Zod factory functions (`getXxxSchemas(t)` from `lib/validations/`).
 
 ### Support (`components/support/`)
 
@@ -196,9 +195,43 @@ All admin pages use Glass 2.0. Shared: `page-shell.tsx` (layout), `stats-card.ts
 
 `org-switcher.tsx`, `org-settings-tabs.tsx`, `team-member-list.tsx`, `invite-member-dialog.tsx`, `create-org-dialog.tsx`, `invite-card.tsx`, `organization-dashboard.tsx`
 
+### Global (`components/global/`)
+
+| File         | Purpose                                       |
+| :----------- | :-------------------------------------------- |
+| `footer.tsx` | Site footer with newsletter subscription form |
+
+### Billing (`components/billing/`)
+
+| File                  | Purpose                                                                    |
+| :-------------------- | :------------------------------------------------------------------------- |
+| `billing-content.tsx` | Subscription management: cancel dialog, "Canceling" badge, end-date banner |
+
 ### i18n (`components/i18n/`)
 
 `locale-switcher.tsx` — Glass dropdown, cookie persistence. Gated by `config.features.i18n`.
+
+#### Locale Directory Structure
+
+```
+locales/frontend/
+├── en.ts / es.ts / fr.ts   ← Aggregator entry points (spread all sub-modules)
+├── admin/                   ← SuperAdmin, Impersonation
+├── auth/                    ← Auth (login, signup, MFA, reset)
+├── common/                  ← Common (shared UI strings)
+├── dashboard/               ← Organization, Dashboard, Checkout, Billing
+├── form/                    ← Validations (Zod error messages)
+├── legal/                   ← Legal (terms, privacy, refund)
+├── marketing/               ← Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ
+├── navigation/              ← Nav, Footer, Sidebar, Pagination, CommandPalette
+├── pages/                   ← NotFound, Error, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Docs
+├── seo/                     ← Metadata (page titles, descriptions)
+└── support/                 ← Support (tickets, chat)
+```
+
+**Adding a string:** Add the key to the correct sub-module in all 3 language files (`en.ts`, `es.ts`, `fr.ts`). Use `useTranslations("Namespace")` in client components.
+
+**Adding a language:** Follow `.agent/workflows/add-locale.md`. Create `{lang}.ts` in each sub-module + root aggregator.
 
 ---
 
@@ -432,6 +465,107 @@ export const metadata = generatePageMetadata({
 ```
 
 Voice errors → destructive toasts: "Microphone access denied", "Browser not supported", "Secure connection required"
+
+---
+
+## Code Commenting Policy
+
+Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for both human readability and AI agent context.
+
+### Layer Hierarchy
+
+| Layer                         | Format                | When to Use                                                 | AI Benefit                                       |
+| :---------------------------- | :-------------------- | :---------------------------------------------------------- | :----------------------------------------------- |
+| **L1 — File Header**          | `/** ... */` block    | Every file — component purpose, usage, `@see` refs          | Full context before AI reads any code            |
+| **L2 — Section Separator**    | `// ===...===` banner | Group related logic within a file (hooks, handlers, render) | Module boundary signals for AI                   |
+| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported component, hook, utility, type               | Direct context for inline suggestions            |
+| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious JSX logic, animation values, edge cases         | Prevents AI from removing intentional complexity |
+
+### L1 — Component Header Template
+
+````tsx
+/**
+ * =============================================================================
+ * COMPONENT NAME
+ * =============================================================================
+ *
+ * Brief description of what this component renders and WHY it exists.
+ * Mention if it's a Server Component or Client Component.
+ *
+ * USAGE:
+ * ```tsx
+ * <ComponentName variant="primary" />
+ * ```
+ *
+ * DESIGN: Glassmorphism 2.0 — bg-white/5, backdrop-blur-2xl, border-white/10
+ *
+ * @see components/ui/glow-card.tsx for the base card pattern
+ * =============================================================================
+ */
+````
+
+### L3 — Declaration Doc Examples
+
+**React Component:**
+
+```tsx
+/**
+ * Pricing card with glassmorphic surface and animated hover state.
+ *
+ * Server Component — data is fetched at build time via `PRICING_TIERS` config.
+ * Uses `GlowCard` for the prismatic border effect.
+ *
+ * @param tier - Pricing tier object from `lib/config.ts`
+ * @param isPopular - If true, adds a "Most Popular" badge and violet glow
+ * @param locale - Current locale for i18n price formatting
+ *
+ * @see lib/config.ts PRICING_TIERS for tier definitions
+ * @see components/ui/glow-card.tsx for the glow effect
+ */
+```
+
+**Custom Hook:**
+
+```tsx
+/**
+ * Manages guest chat message persistence via localStorage.
+ *
+ * Loads saved messages on mount, auto-saves on every new message.
+ * Storage key: `guest-chat-{sessionId}` — scoped to prevent cross-tab conflicts.
+ * Falls back gracefully if localStorage is unavailable (e.g., Safari private mode).
+ *
+ * @param sessionId - Unique guest session identifier
+ * @returns { messages, addMessage, clearHistory } — state + mutation helpers
+ *
+ * @example
+ * const { messages, addMessage } = useGuestChatHistory('session-123');
+ */
+```
+
+### Key Principles
+
+> [!IMPORTANT]
+>
+> 1. **WHY over WHAT** — never restate what JSX renders; explain _why_ a pattern was chosen
+> 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see` on all exported components/hooks
+> 3. **Section separators are mandatory** — group hooks, handlers, and render sections with `// ===` banners
+> 4. **File headers are mandatory** — every `.tsx` file gets an L1 header block
+> 5. **No noise comments** — never write `// render the button` or `// return JSX`
+
+### Anti-Patterns
+
+```tsx
+// ❌ Restating what JSX does (noise)
+return <Button>Submit</Button>; // Render the submit button
+
+// ❌ Magic values without context
+<m.div initial={{ opacity: 0, y: 20 }} transition={{ delay: 0.3 }}>
+
+// ✅ Explaining WHY — design decision context
+{/* Stagger delay: 0.3s offset from the hero text animation (0.1s base). */}
+{/* y: 20px matches the standard entrance distance in the motion system. */}
+<m.div initial={{ opacity: 0, y: 20 }} transition={{ delay: 0.3 }}>
+```
 
 ---
 

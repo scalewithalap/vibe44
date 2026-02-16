@@ -15,6 +15,7 @@ import Image from "next/image";
 import confetti from "canvas-confetti";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useTranslations } from "next-intl";
 
 /**
  * =============================================================================
@@ -40,6 +41,7 @@ import {
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const t = useTranslations("Onboarding");
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -134,7 +136,9 @@ export default function OnboardingPage() {
         });
 
         setTimeout(() => {
-          toast.success("Welcome aboard!");
+          toast.success(
+            t("completion.title", { name: fullName.split(" ")[0] }),
+          );
           // Use hard navigation to force server layout re-render with sidebar
           window.location.href = "/dashboard";
         }, 1500);
@@ -187,8 +191,12 @@ export default function OnboardingPage() {
         {/* Progress Bar & Stepper */}
         <div className="w-full max-w-md mb-8 space-y-4">
           <div className="flex justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            <span>Step {Math.min(step, 5)} of 5</span>
-            <span>{Math.round(progress)}% Completed</span>
+            <span>
+              {t("navigation.next")} {Math.min(step, 5)} / 5
+            </span>
+            <span>
+              {Math.round(progress)}% {t("steps.completion")}
+            </span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>
@@ -208,10 +216,10 @@ export default function OnboardingPage() {
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                    The First AI-Agent Friendly Stack!
+                    {t("welcome.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
-                    Let's set up your profile to get started with AgentNative.
+                    {t("welcome.subtitle")}
                   </p>
                 </div>
 
@@ -228,8 +236,8 @@ export default function OnboardingPage() {
                     <div className="space-y-4">
                       <FloatingLabelInput
                         id="name"
-                        label="Full Name (Required)"
-                        placeholder="Alap Putatunda"
+                        label={t("profile.nameLabel")}
+                        placeholder={t("profile.namePlaceholder")}
                         value={fullName}
                         required
                         onChange={(e) => setFullName(e.target.value)}
@@ -238,8 +246,8 @@ export default function OnboardingPage() {
 
                       <FloatingLabelInput
                         id="tagline"
-                        label="Bio in One Line (Optional)"
-                        placeholder="Full Stack Developer"
+                        label={t("profile.taglineLabel")}
+                        placeholder={t("profile.taglinePlaceholder")}
                         value={tagline}
                         onChange={(e) => setTagline(e.target.value)}
                         className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
@@ -254,7 +262,11 @@ export default function OnboardingPage() {
                   onClick={() => updateStep(2)}
                   disabled={!fullName.trim() || loading}
                 >
-                  {loading ? <Loader2 className="animate-spin" /> : "Next Step"}
+                  {loading ? (
+                    <Loader2 className="animate-spin" />
+                  ) : (
+                    t("navigation.next")
+                  )}
                 </Button>
               </m.div>
             )}
@@ -271,17 +283,17 @@ export default function OnboardingPage() {
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold text-slate-900">
-                    Tell us about yourself.
+                    {t("role.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
-                    We'll customize your experience based on your role!
+                    {t("role.subtitle")}
                   </p>
                 </div>
 
                 <div className="space-y-6">
                   <div className="space-y-3">
                     <Label className="font-semibold text-slate-700">
-                      What describes you best?
+                      {t("role.whichBestDescribes")}
                     </Label>
                     <RadioGroup
                       value={role}
@@ -301,7 +313,7 @@ export default function OnboardingPage() {
                           <RadioGroupItem value={r.id} className="sr-only" />
                           <r.icon className="h-6 w-6 opacity-80" />
                           <span className="font-semibold text-sm">
-                            {r.label}
+                            {t(`role.roles.${r.id}` as any)}
                           </span>
                         </Label>
                       ))}
@@ -310,7 +322,7 @@ export default function OnboardingPage() {
 
                   <div className="space-y-3">
                     <Label className="font-semibold text-slate-700">
-                      Experience Level
+                      {t("role.experienceLevel")}
                     </Label>
                     <RadioGroup
                       value={experienceLevel}
@@ -332,7 +344,7 @@ export default function OnboardingPage() {
                             className="sr-only"
                           />
                           <span className="font-semibold text-slate-900">
-                            {level.label}
+                            {t(`role.levels.${level.id}` as any)}
                           </span>
                         </Label>
                       ))}
@@ -347,14 +359,14 @@ export default function OnboardingPage() {
                     onClick={() => setStep(1)}
                     disabled={loading}
                   >
-                    Back
+                    {t("navigation.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg font-semibold shadow-lg shadow-primary/20"
                     onClick={() => updateStep(3)}
                     disabled={loading}
                   >
-                    Continue
+                    {t("navigation.continue")}
                   </Button>
                 </div>
               </m.div>
@@ -372,10 +384,10 @@ export default function OnboardingPage() {
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                    What are your main goals?
+                    {t("goals.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
-                    Select all that apply. This helps us prioritize features.
+                    {t("goals.subtitle")}
                   </p>
                 </div>
 
@@ -403,7 +415,7 @@ export default function OnboardingPage() {
                           <goal.icon className="h-5 w-5" />
                         </div>
                         <span className="font-semibold text-slate-900">
-                          {goal.label}
+                          {t(`goals.items.${goal.id}` as any)}
                         </span>
                       </div>
                       <Checkbox
@@ -421,14 +433,14 @@ export default function OnboardingPage() {
                     onClick={() => setStep(2)}
                     disabled={loading}
                   >
-                    Back
+                    {t("navigation.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
                     onClick={() => updateStep(4)}
                     disabled={loading || goals.length === 0}
                   >
-                    Continue
+                    {t("navigation.continue")}
                   </Button>
                 </div>
               </m.div>
@@ -446,10 +458,10 @@ export default function OnboardingPage() {
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                    How will you use AgentNative?
+                    {t("usage.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
-                    We'll tailor the workspace to your needs.
+                    {t("usage.subtitle")}
                   </p>
                 </div>
 
@@ -471,10 +483,10 @@ export default function OnboardingPage() {
                       <RadioGroupItem value={type.id} className="mt-1" />
                       <div className="space-y-1">
                         <span className="block font-bold text-slate-900 text-base">
-                          {type.label}
+                          {t(`usage.types.${type.id}.label` as any)}
                         </span>
                         <span className="block text-slate-500 leading-relaxed">
-                          {type.desc}
+                          {t(`usage.types.${type.id}.desc` as any)}
                         </span>
                       </div>
                     </Label>
@@ -488,14 +500,14 @@ export default function OnboardingPage() {
                     onClick={() => setStep(3)}
                     disabled={loading}
                   >
-                    Back
+                    {t("navigation.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
                     onClick={() => updateStep(5)}
                     disabled={loading}
                   >
-                    Complete Setup
+                    {t("navigation.complete")}
                   </Button>
                 </div>
               </m.div>
@@ -517,11 +529,10 @@ export default function OnboardingPage() {
 
                 <div className="space-y-4">
                   <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
-                    You're all set, {fullName.split(" ")[0]}!
+                    {t("completion.title", { name: fullName.split(" ")[0] })}
                   </h1>
                   <p className="text-muted-foreground text-xl max-w-md mx-auto">
-                    We've customized your workspace. Get ready to build
-                    something amazing.
+                    {t("completion.subtitle")}
                   </p>
                 </div>
 
@@ -532,7 +543,7 @@ export default function OnboardingPage() {
                   disabled={loading}
                 >
                   {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-                  Go to Dashboard
+                  {t("completion.cta")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </m.div>

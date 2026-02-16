@@ -23,11 +23,10 @@ import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Metadata");
+  const t = await getTranslations("Pricing");
   return generatePageMetadata({
-    title: t("pricingTitle"),
-    description:
-      "Simple, transparent pricing. Start free and scale as you grow.",
+    title: t("metaTitle"),
+    description: t("metaDescription"),
     keywords: ["pricing", "SaaS pricing", "subscription plans"],
   });
 }

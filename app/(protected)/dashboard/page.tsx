@@ -36,12 +36,14 @@ import {
   getActivityData,
   getRecentSales,
 } from "@/app/actions/dashboard";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // PAGE COMPONENT
 // =============================================================================
 
 export default async function DashboardPage() {
+  const t = await getTranslations("Dashboard.Overview");
   const supabase = await createClient();
   // Robust Auth Check
   let user = null;
@@ -70,11 +72,9 @@ export default async function DashboardPage() {
       {/* Page Header */}
       <div className="flex flex-col items-start justify-between mb-4">
         <h1 className="text-3xl font-bold tracking-tight font-heading">
-          Dashboard
+          {t("title")}
         </h1>
-        <p className="text-muted-foreground mt-1">
-          Overview of your business performance metrics and insights.
-        </p>
+        <p className="text-muted-foreground mt-1">{t("description")}</p>
       </div>
 
       {/* Row 1: Metrics (4 Cards) */}

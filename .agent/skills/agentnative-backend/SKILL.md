@@ -285,6 +285,10 @@ await provider.createCheckoutSession({ ... });
 
 **Billing Models:** Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, seat-based per org
 
+**Server Action `cancelSubscription()`** (`actions/billing.ts`): Auth check → validates `billingSchemas.cancelSubscription` → calls `provider.cancelSubscription()` → syncs DB with `cancel_at_period_end` status.
+
+**Checkout Success Page** (`app/(marketing)/checkout/success/page.tsx`): Glassmorphism confirmation with confetti animation and guest password-reset banner.
+
 **Webhook Idempotency** (`lib/payments/db-sync.ts`):
 
 - `processWebhookEvent(eventId, provider, handler)` — checks `webhook_logs` before processing
@@ -485,6 +489,38 @@ SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 
 ---
 
+## i18n Locale Architecture
+
+Frontend translations use `next-intl` with TypeScript catalogs. Gated by `config.features.i18n`.
+
+**Directory structure** — `locales/frontend/` uses domain sub-modules aggregated by root entry files:
+
+```
+locales/frontend/
+├── en.ts / es.ts / fr.ts   ← Aggregator entry points (spread all sub-modules)
+├── admin/                   ← SuperAdmin, Impersonation
+├── auth/                    ← Auth (login, signup, MFA, reset)
+├── common/                  ← Common (shared UI strings)
+├── dashboard/               ← Organization, Dashboard, Checkout, Billing
+├── form/                    ← Validations (Zod error messages)
+├── legal/                   ← Legal (terms, privacy, refund)
+├── marketing/               ← Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ
+├── navigation/              ← Nav, Footer, Sidebar, Pagination, CommandPalette
+├── pages/                   ← NotFound, Error, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Docs
+├── seo/                     ← Metadata (page titles, descriptions)
+└── support/                 ← Support (tickets, chat)
+```
+
+Each sub-module has `en.ts`, `es.ts`, `fr.ts` exporting a `default` object with top-level namespace keys.
+
+**Adding a new string:** Add the key to the correct sub-module in all 3 language files. Use `useTranslations("Namespace")` on client, `getTranslations("Namespace")` on server.
+
+**Adding a language:** Follow `.agent/workflows/add-locale.md`. Create `{lang}.ts` in each of the 11 sub-modules + a root aggregator `locales/frontend/{lang}.ts`.
+
+**Email templates** use separate catalogs at `locales/emails/{locale}.ts`.
+
+---
+
 ## Security Checklist (Every Feature)
 
 1. ✅ Auth check at start of every Server Action
@@ -494,6 +530,106 @@ SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 5. ✅ Rate limiting on public endpoints
 6. ✅ Generic error messages to client (never expose stack traces)
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
+
+---
+
+## Code Commenting Policy
+
+Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for both human readability and AI agent context.
+
+### Layer Hierarchy
+
+| Layer                         | Format                | When to Use                                     | AI Benefit                                       |
+| :---------------------------- | :-------------------- | :---------------------------------------------- | :----------------------------------------------- |
+| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage, `@see` refs | Full context before AI reads any code            |
+| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file       | Module boundary signals for AI                   |
+| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant  | Direct context for inline suggestions            |
+| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules   | Prevents AI from removing intentional complexity |
+
+### L1 — File Header Template
+
+````typescript
+/**
+ * =============================================================================
+ * MODULE NAME
+ * =============================================================================
+ *
+ * Brief description of what this module does and WHY it exists.
+ *
+ * USAGE:
+ * ```ts
+ * import { thing } from '@/lib/module';
+ * const result = thing();
+ * ```
+ *
+ * @see https://relevant-docs-link.com
+ * =============================================================================
+ */
+````
+
+### L3 — Declaration Doc Examples
+
+**Server Action:**
+
+```typescript
+/**
+ * Updates a user's subscription tier after successful payment.
+ *
+ * Called by payment webhook handlers after checkout completion.
+ * Validates ownership before mutating — users can only update their own profile.
+ *
+ * @param userId - The authenticated user's ID (from supabase.auth.getUser())
+ * @param tier - Target tier: 'free' | 'starter' | 'pro'
+ * @returns ActionResult with updated profile or error message
+ * @throws Never — errors are caught and returned as ActionResult
+ *
+ * @see getPaymentProvider() for checkout flow
+ * @see lib/config.ts PRICING_TIERS for tier definitions
+ */
+```
+
+**Utility function:**
+
+```typescript
+/**
+ * Generates a unique invoice number with date prefix.
+ *
+ * Format: `INV-YYYYMMDD-XXXX` where XXXX is a random alphanumeric string.
+ * Collision probability: ~1 in 1.6M per day — acceptable for our volume.
+ *
+ * @returns A unique invoice number string
+ * @example generateInvoiceNumber() // => "INV-20260215-A7K2"
+ */
+```
+
+### Key Principles
+
+> [!IMPORTANT]
+>
+> 1. **WHY over WHAT** — never restate what code does; explain _why_ it exists and _what constraints_ it operates under
+> 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see`, `@throws` on all exported declarations
+> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner (see `schema.ts`)
+> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block (see `config.ts`)
+> 5. **No noise comments** — never write `// increment counter` or `// return the result`
+
+### Anti-Patterns
+
+```typescript
+// ❌ Restating what code does (noise)
+const count = items.length; // Get the length of items
+
+// ❌ Missing context on business logic
+if (user.creditsUsed >= 1000) {
+  return;
+}
+
+// ✅ Explaining WHY — business rule context
+// Free-tier users are capped at 1,000 AI credits per billing cycle.
+// Resets monthly via cron job in trigger.dev (see tasks/reset-credits.ts).
+if (user.creditsUsed >= FREE_TIER_CREDIT_LIMIT) {
+  return;
+}
+```
 
 ---
 

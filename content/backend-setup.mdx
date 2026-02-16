@@ -428,9 +428,9 @@ AgentNative includes 10 pre-built analytics events:
 
 > 💡 **Opt-In:** i18n is gated by `config.features.i18n` in `lib/config.ts`. Set to `true` to enable the locale switcher.
 
-No environment variables required. The i18n system uses `next-intl` with TypeScript catalogs in the `locales/frontend/` directory (`en.ts`, `es.ts`, `fr.ts`).
+No environment variables required. The i18n system uses `next-intl` with TypeScript catalogs in the `locales/frontend/` directory. Locale files are split into **11 domain sub-modules** (`auth/`, `common/`, `navigation/`, `dashboard/`, `marketing/`, `pages/`, `admin/`, `legal/`, `form/`, `seo/`, `support/`), aggregated by root entry files (`en.ts`, `es.ts`, `fr.ts`).
 
-**Locale parity:** All three locale files maintain **100% key parity** — every key in `en.ts` exists in `es.ts` and `fr.ts`.
+**Locale parity:** All three languages maintain **100% key parity** across all sub-modules.
 
 **Email templates** use separate catalogs at `locales/emails/{locale}.ts`.
 

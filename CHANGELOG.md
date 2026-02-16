@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bento Grid Layouts** — 8-column responsive grid for high information density
 - **GlowCard Component** — Animated shine, mesh gradients, and colored glow effects
 - **Spring Animations** — `motion/react` with `stiffness: 50`, staggered fade-ins via LazyMotion
-- **Floating Label Inputs** — Premium animated label transitions on auth forms and guest checkout modal
+- **Floating Label Inputs** — Premium animated label transitions on all forms (auth, checkout, contact, onboarding, settings, projects, org, tickets, admin)
 
 ### 🔐 Authentication & Authorization
 
@@ -39,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Webhook Idempotency** — `webhook_logs` table with `event_id` deduplication
 - **Usage-Based Credits** — `deduct_credits()` with `FOR UPDATE` row locking
 - **Guest Checkout** — Unauthenticated purchases with post-payment account linking; `FloatingLabelInput` UI
+- **Subscription Cancellation** — AlertDialog confirmation, "Canceling" badge, period-end date banner in `billing-content.tsx`
+- **Thank-You Page** — Glassmorphism success page with confetti animation and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing for organizations ($10/seat/mo default)
 
 ### 🧠 AI & Intelligence
@@ -102,8 +104,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **3 Languages** — English, Spanish, French with `next-intl`
 - **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, and email templates
+- **Modular Locale Files** — `locales/frontend/` split into 11 domain sub-modules (`auth/`, `common/`, `navigation/`, `dashboard/`, `marketing/`, `pages/`, `admin/`, `legal/`, `form/`, `seo/`, `support/`)
 - **Add-Locale Workflow** — 6-step guide in `.agent/workflows/add-locale.md`
 - **Feature Flag Gated** — `config.features.i18n` toggle to disable entirely
+- **`Checkout` + `Billing` Namespaces** — i18n keys for guest checkout modal, success page, and billing page
 
 ### 📧 Universal Email Adapter
 
@@ -137,7 +141,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Testimonials** — Marquee animation from `lib/testimonials.ts`
 - **FAQ Accordion** — Expandable Q&A section
 - **System Status** — Public health check page
-- **Contact Form** — Server-action-powered with Zod validation
+- **Contact Form** — Server-action-powered with Zod validation (simplified — `department` field removed)
 - **Waitlist** — Email capture for pre-launch
 
 ### ⚡ Performance

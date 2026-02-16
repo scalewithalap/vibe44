@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { m } from "motion/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 import { createCheckout } from "@/app/actions/billing";
 import {
   getAvailableTiers,
@@ -31,6 +31,7 @@ export function PricingSection({
 }: PricingSectionProps) {
   const t = useTranslations("Pricing");
   const tTiers = useTranslations("Pricing.Tiers");
+  const format = useFormatter();
 
   const displayTitle = title || t("title");
   const displayDescription = description || t("description");
@@ -158,8 +159,15 @@ export function PricingSection({
             const priceInCents = annual
               ? tier.yearlyPriceInCents
               : tier.monthlyPriceInCents;
+
             const priceDisplay =
-              priceInCents === 0 ? "$0" : `$${(priceInCents / 100).toFixed(0)}`;
+              priceInCents === 0
+                ? format.number(0, { style: "currency", currency: "USD" })
+                : format.number(priceInCents / 100, {
+                    style: "currency",
+                    currency: "USD",
+                    maximumFractionDigits: 0,
+                  });
 
             const shadowColors = [
               "rgba(16, 185, 129, 0.15)",
@@ -256,7 +264,11 @@ export function PricingSection({
                 {tier.lifetimePriceInCents && (
                   <p className="text-xs text-center text-muted-foreground mt-3 font-heading">
                     {t("Section.lifetime", {
-                      price: (tier.lifetimePriceInCents / 100).toFixed(0),
+                      price: format.number(tier.lifetimePriceInCents / 100, {
+                        style: "currency",
+                        currency: "USD",
+                        maximumFractionDigits: 0,
+                      }),
                     })}
                   </p>
                 )}
