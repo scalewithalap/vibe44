@@ -21,8 +21,10 @@ import { ApplicationCard } from "@/components/dashboard/affiliate/application-ca
 import { ReferralLink } from "@/components/dashboard/affiliate/referral-link";
 import { StatsGrid } from "@/components/dashboard/affiliate/stats-grid";
 import { PayoutHistory } from "@/components/dashboard/affiliate/payout-history";
+import { getTranslations } from "next-intl/server";
 
 export default async function AffiliatePage() {
+  const t = await getTranslations("Affiliate.dashboard");
   // 1. Check status first
   const statusResult = await getAffiliateStatus();
   const isAffiliate = statusResult.success && statusResult.data?.isAffiliate;
@@ -67,11 +69,9 @@ export default async function AffiliatePage() {
     <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
       <div className="flex flex-col items-start justify-between mb-4">
         <h1 className="text-3xl font-bold tracking-tight font-heading">
-          Affiliate Dashboard
+          {t("title")}
         </h1>
-        <p className="text-muted-foreground mt-1">
-          Track your referrals and earnings
-        </p>
+        <p className="text-muted-foreground mt-1">{t("description")}</p>
       </div>
 
       {/* Referral Link */}

@@ -8,11 +8,12 @@
  * =============================================================================
  */
 
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";
 import { db } from "@/lib/db";
-import { posts } from "@/lib/db/schema";
+import { posts, profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { getUser } from "@/lib/auth/server";
 
 /**
  * =============================================================================
@@ -27,6 +28,16 @@ export default async function EditPostPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+
+  // Admin auth guard
+  const user = await getUser();
+  if (!user) redirect("/login");
+  const [profile] = await db
+    .select({ role: profiles.role })
+    .from(profiles)
+    .where(eq(profiles.id, user.id))
+    .limit(1);
+  if (profile?.role !== "super-admin") redirect("/dashboard");
 
   // Fetch post
   const [post] = await db.select().from(posts).where(eq(posts.id, id));

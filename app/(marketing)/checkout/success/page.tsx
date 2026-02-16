@@ -19,7 +19,11 @@ import { useWindowSize } from "react-use";
 import Confetti from "react-confetti";
 import { useTranslations } from "next-intl";
 
-import { getPricingTier, type PricingTierId } from "@/lib/config";
+import {
+  getPricingTier,
+  PRICING_TIERS,
+  type PricingTierId,
+} from "@/lib/config";
 
 /**
  * Checkout Success Page component.
@@ -31,7 +35,11 @@ export default function CheckoutSuccessPage() {
   const [showConfetti, setShowConfetti] = useState(true);
   const t = useTranslations("Checkout.success");
 
-  const planId = searchParams.get("plan") as PricingTierId | null;
+  const rawPlanId = searchParams.get("plan");
+  const planId =
+    rawPlanId && rawPlanId in PRICING_TIERS
+      ? (rawPlanId as PricingTierId)
+      : null;
   const isGuest = searchParams.get("guest") === "true";
 
   const plan = planId ? getPricingTier(planId) : null;

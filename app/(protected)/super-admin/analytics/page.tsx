@@ -221,7 +221,7 @@ export default function AnalyticsDashboardPage() {
                     <XAxis
                       dataKey="date"
                       tickFormatter={(value) =>
-                        new Date(value).toLocaleDateString("en-US", {
+                        new Date(value).toLocaleDateString(undefined, {
                           month: "short",
                           day: "numeric",
                         })

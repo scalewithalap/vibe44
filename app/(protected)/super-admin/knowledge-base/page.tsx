@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { profiles, knowledgeBase } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { KnowledgeBaseManager } from "@/components/super-admin/knowledge-base/knowledge-base-manager";
+import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 
@@ -28,8 +29,6 @@ export async function generateMetadata() {
     noIndex: true,
   });
 }
-
-import { AdminPageShell } from "@/components/super-admin/page-shell";
 
 export default async function KnowledgeBasePage() {
   const t = await getTranslations("SuperAdmin.knowledgeBase");

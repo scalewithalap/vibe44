@@ -12,7 +12,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -47,11 +47,11 @@ interface LegalDoc {
   updatedAt: string;
 }
 
-const DOC_TYPES: { id: LegalDocType; label: string }[] = [
-  { id: "privacy_policy", label: "Privacy Policy" },
-  { id: "terms_of_service", label: "Terms of Service" },
-  { id: "cookie_policy", label: "Cookie Policy" },
-  { id: "refund_policy", label: "Refund Policy" },
+const DOC_TYPES: LegalDocType[] = [
+  "privacy_policy",
+  "terms_of_service",
+  "cookie_policy",
+  "refund_policy",
 ];
 
 /**
@@ -79,7 +79,7 @@ export default function LegalGeneratorPage() {
   };
 
   // Fetch all documents on mount
-  useState(() => {
+  useEffect(() => {
     fetch("/api/admin/legal")
       .then((res) => res.json())
       .then((data) => {
@@ -92,7 +92,7 @@ export default function LegalGeneratorPage() {
         }
       })
       .catch((err) => console.error("Failed to load legal docs", err));
-  });
+  }, []);
 
   async function handleUpdate(content: string) {
     const doc = documents[activeTab];
@@ -176,22 +176,22 @@ export default function LegalGeneratorPage() {
         className="space-y-4"
       >
         <TabsList>
-          {DOC_TYPES.map((type) => (
-            <TabsTrigger key={type.id} value={type.id}>
-              {docLabels[type.id]}
-              {documents[type.id]?.isPublished && (
+          {DOC_TYPES.map((typeId) => (
+            <TabsTrigger key={typeId} value={typeId}>
+              {docLabels[typeId]}
+              {documents[typeId]?.isPublished && (
                 <span className="ml-2 h-2 w-2 rounded-full bg-green-500" />
               )}
             </TabsTrigger>
           ))}
         </TabsList>
 
-        {DOC_TYPES.map((type) => (
-          <TabsContent key={type.id} value={type.id} className="space-y-4">
+        {DOC_TYPES.map((typeId) => (
+          <TabsContent key={typeId} value={typeId} className="space-y-4">
             <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <div className="space-y-1">
-                  <CardTitle>{docLabels[type.id]}</CardTitle>
+                  <CardTitle>{docLabels[typeId]}</CardTitle>
                   <CardDescription>
                     {currentDoc
                       ? t("editor.lastUpdated", {
@@ -248,7 +248,7 @@ export default function LegalGeneratorPage() {
 
                       <Button variant="ghost" asChild>
                         <a
-                          href={`/api/legal/${type.id}`}
+                          href={`/api/legal/${typeId}`}
                           target="_blank"
                           rel="noreferrer"
                         >

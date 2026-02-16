@@ -15,7 +15,10 @@ import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getUser, createClient } from "@/lib/auth/server";
+import { getUser } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 
 interface TicketPageProps {
@@ -48,16 +51,16 @@ export default async function TicketPage({ params }: TicketPageProps) {
 
   const { ticket, replies } = result.data;
 
-  // Check if viewer is admin
-  // For this implementation, fetch profile role directly
-  const supabase = await createClient();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user?.id || "")
-    .single();
+  // Check if viewer is admin using Drizzle (respects ORM patterns)
+  const profileResult = user
+    ? await db
+        .select({ role: profiles.role })
+        .from(profiles)
+        .where(eq(profiles.id, user.id))
+        .limit(1)
+    : [];
 
-  const isViewerAdmin = profile?.role === "super-admin";
+  const isViewerAdmin = profileResult[0]?.role === "super-admin";
 
   return (
     <div className="flex-1 space-y-4 p-8 pt-6">

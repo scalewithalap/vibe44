@@ -144,7 +144,7 @@ function formatUptime(seconds: number): string {
 
 async function handleRefresh() {
   "use server";
-  revalidatePath("/admin/system");
+  revalidatePath("/super-admin/system");
 }
 
 async function handleResetUsage() {
@@ -153,7 +153,7 @@ async function handleResetUsage() {
   if (!result.success) {
     console.error("Failed to trigger usage reset:", result.error);
   }
-  revalidatePath("/admin/system");
+  revalidatePath("/super-admin/system");
 }
 
 // =============================================================================

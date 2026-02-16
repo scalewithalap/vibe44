@@ -347,6 +347,9 @@ const messages = {
       altAvatar: "Avatar",
     },
     Settings: {
+      title: "Settings",
+      description:
+        "Manage your personal details, subscription plan, and security preferences.",
       deleteAccount: {
         title: "Delete Account",
         description:
@@ -460,6 +463,10 @@ const messages = {
       keyNameLabel: "Key Name",
     },
     Affiliate: {
+      dashboard: {
+        title: "Affiliate Dashboard",
+        description: "Track your referrals and earnings",
+      },
       referralLink: "Your Referral Link",
       referralDesc: "Share this link to earn commissions on referrals",
       copyToast: "Link copied to clipboard!",

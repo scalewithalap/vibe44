@@ -44,6 +44,12 @@ const messages = {
     generic: "An unexpected error occurred",
     rateLimit: "Too many requests. Please try again later.",
   },
+  Error: {
+    title: "Dashboard Error",
+    description: "We couldn't load this section of your dashboard.",
+    fallback: "An unexpected error occurred.",
+    tryAgain: "Try Again",
+  },
 } as const;
 
 export default messages;

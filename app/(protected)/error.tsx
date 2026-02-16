@@ -12,6 +12,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,6 +39,8 @@ export default function ProtectedError({
     console.error("[ProtectedError]", error);
   }, [error]);
 
+  const t = useTranslations("Error");
+
   return (
     <div className="flex h-full w-full items-center justify-center p-6">
       <Card className="max-w-md border-red-100 bg-red-50/50 dark:border-red-900/20 dark:bg-red-900/10">
@@ -45,20 +48,18 @@ export default function ProtectedError({
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
             <AlertTriangle className="h-6 w-6 text-red-600 dark:text-red-400" />
           </div>
-          <CardTitle>Dashboard Error</CardTitle>
-          <CardDescription>
-            We couldn't load this section of your dashboard.
-          </CardDescription>
+          <CardTitle>{t("title")}</CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-center text-sm text-muted-foreground">
-            {error.message || "An unexpected error occurred."}
+            {error.message || t("fallback")}
           </p>
         </CardContent>
         <CardFooter>
           <Button onClick={reset} variant="outline" className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" />
-            Try Again
+            {t("tryAgain")}
           </Button>
         </CardFooter>
       </Card>

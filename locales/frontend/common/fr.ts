@@ -112,6 +112,7 @@ const messages = {
     title: "Une erreur est survenue",
     description:
       "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
+    fallback: "Une erreur inattendue s'est produite.",
     errorId: "ID d'erreur : {digest}",
     tryAgain: "Réessayer",
     home: "Accueil",

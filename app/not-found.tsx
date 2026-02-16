@@ -9,7 +9,10 @@
  * =============================================================================
  */
 
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FileQuestion, Home, ArrowLeft, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +30,7 @@ import {
  */
 export default function NotFound() {
   const t = useTranslations("NotFound");
+  const router = useRouter();
 
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4">
@@ -57,11 +61,13 @@ export default function NotFound() {
             </Link>
           </Button>
           <div className="flex w-full gap-3">
-            <Button variant="outline" className="flex-1" asChild>
-              <Link href="javascript:history.back()">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                {t("goBack")}
-              </Link>
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={() => router.back()}
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              {t("goBack")}
             </Button>
             <Button variant="outline" className="flex-1" asChild>
               <Link href="/dashboard">

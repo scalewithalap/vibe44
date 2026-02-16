@@ -20,11 +20,8 @@
  */
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
-// =============================================================================
-// IMPORTS
-// =============================================================================
-import { User, Bell, Code, Activity, Shield } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { Loader2, User, Bell, Code, Activity, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SettingsForm } from "@/components/dashboard/settings/settings-form";
 import { SettingsNotifications } from "@/components/dashboard/settings/settings-notifications";
@@ -68,6 +65,7 @@ interface Profile {
 export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const t = useTranslations("Settings");
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -114,11 +112,10 @@ export default function SettingsPage() {
       {/* HEADER */}
       <div className="flex flex-col items-start justify-between mb-4">
         <h1 className="text-3xl font-bold font-heading tracking-tight">
-          Settings
+          {t("title")}
         </h1>
         <p className="text-muted-foreground text-base max-w-2lg mt-1">
-          Manage your personal details, subscription plan, and security
-          preferences.
+          {t("description")}
         </p>
       </div>
 
