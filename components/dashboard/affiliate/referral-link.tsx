@@ -14,14 +14,14 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 interface ReferralLinkProps {
-  referralCode: string;
+  link: string;
 }
 
-export function ReferralLink({ referralCode }: ReferralLinkProps) {
+export function ReferralLink({ link }: ReferralLinkProps) {
   const t = useTranslations("Dashboard.Affiliate");
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(referralCode);
+    navigator.clipboard.writeText(link);
     toast.success(t("copyToast"));
   };
 
@@ -33,14 +33,14 @@ export function ReferralLink({ referralCode }: ReferralLinkProps) {
       </CardHeader>
       <CardContent>
         <div className="flex gap-2">
-          <Input value={referralCode} readOnly className="font-mono text-sm" />
+          <Input value={link} readOnly className="font-mono text-sm" />
           <Button onClick={copyToClipboard} variant="outline" size="icon">
             <Copy className="h-4 w-4" />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            onClick={() => window.open(referralCode, "_blank")}
+            onClick={() => window.open(link, "_blank")}
           >
             <ExternalLink className="h-4 w-4" />
           </Button>

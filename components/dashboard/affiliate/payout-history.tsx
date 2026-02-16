@@ -11,23 +11,13 @@ import {
 } from "@/components/ui/table";
 import { useTranslations } from "next-intl";
 
-// Mock data for payouts
-const PAYOUTS = [
-  {
-    id: "1",
-    amount: "50.00",
-    status: "Completed",
-    date: "2024-02-01",
-  },
-  {
-    id: "2",
-    amount: "120.00",
-    status: "Processing",
-    date: "2024-02-15",
-  },
-];
+import { type affiliatePayouts } from "@/lib/db/schema";
 
-export function PayoutHistory() {
+interface PayoutHistoryProps {
+  payouts: (typeof affiliatePayouts.$inferSelect)[];
+}
+
+export function PayoutHistory({ payouts }: PayoutHistoryProps) {
   const t = useTranslations("Dashboard.Affiliate");
   return (
     <Card className="flex flex-col h-full border-white/20 bg-white/60 dark:bg-black/60 backdrop-blur-3xl shadow-lg">
@@ -47,7 +37,7 @@ export function PayoutHistory() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {PAYOUTS.length === 0 ? (
+            {payouts.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={3}
@@ -57,13 +47,17 @@ export function PayoutHistory() {
                 </TableCell>
               </TableRow>
             ) : (
-              PAYOUTS.map((payout) => (
+              payouts.map((payout) => (
                 <TableRow
                   key={payout.id}
                   className="hover:bg-muted/50 border-border/50"
                 >
-                  <TableCell>{payout.date}</TableCell>
-                  <TableCell>{payout.amount}</TableCell>
+                  <TableCell>
+                    {payout.requestedAt
+                      ? new Date(payout.requestedAt).toLocaleDateString()
+                      : "—"}
+                  </TableCell>
+                  <TableCell>${(payout.amount / 100).toFixed(2)}</TableCell>
                   <TableCell className="text-right">
                     <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset ring-green-600/20 bg-green-50 text-green-700 dark:bg-green-900/10 dark:text-green-400">
                       {payout.status}

@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Clock, CheckCircle2, Rocket, Ban, Loader2 } from "lucide-react";
 
 interface ApplicationCardProps {
-  status: string;
+  initialStatus: string | null;
 }
 
-export function ApplicationCard({ status = "pending" }: ApplicationCardProps) {
+export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
+  const status = initialStatus ?? "none";
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("Dashboard.Affiliate.application");
 
