@@ -7,12 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] - 2026-02-15
+## [1.0.0] - 2026-02-23
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
 - **Crystal Card Surfaces** — `bg-white/50 backdrop-blur-2xl border-white/10` with iridescent shine overlays
-- **Tri-Font Typography** — Host Grotesk (headings) + DM Sans (body) + Fragment Mono (data)
+- **Tri-Font Typography** — Host Grotesk (headings) + DM Sans (body) + JetBrains Mono (data)
 - **OKLCH Color System** — Perceptually uniform color tokens for consistent rendering
 - **Bento Grid Layouts** — 8-column responsive grid for high information density
 - **GlowCard Component** — Animated shine, mesh gradients, and colored glow effects
@@ -131,7 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Nextra V4** — 19 MDX pages at `/docs` from `content/` directory
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
-- **12 Agent Workflows** — Step-by-step playbooks in `.agent/workflows/`
+- **13 Agent Workflows** — Step-by-step playbooks in `.agent/workflows/`
 
 ### 📢 Marketing Pages
 

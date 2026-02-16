@@ -1,86 +1,63 @@
 ---
-title: Getting Started
-description: Set up your AgentNative development environment in under 15 minutes.
+title: Quick Start Guide
+description: Get up and running in under 5 minutes. Create your account, explore the dashboard, and start using the platform.
 ---
 
-# Getting Started
+# Quick Start Guide
 
-Get your AgentNative project running locally in under 15 minutes.
+Welcome! This guide walks you through everything you need to get started.
 
-## Prerequisites
+## Step 1: Create Your Account
 
-- **Node.js** 20+ (LTS recommended)
-- **npm** 10+ (ships with Node.js)
-- **Git** for version control
-- A [Supabase](https://supabase.com) account (free tier works)
+1. Visit the [Sign Up](/signup) page.
+2. Enter your email and create a password — or sign up with Google, GitHub, or Discord.
+3. Check your inbox for a verification email and click the confirmation link.
+4. You'll be redirected to the onboarding flow.
 
-## 1. Clone & Install
+## Step 2: Complete Onboarding
 
-```bash
-git clone https://github.com/scalewithalap/agentnative.git
-cd agentnative
-npm install
-```
+After verifying your email, you'll be guided through a brief onboarding:
 
-## 2. Environment Setup
+1. **Set your display name** — This appears in your profile and any team interactions.
+2. **Upload an avatar** _(optional)_ — Add a profile photo or use the auto-generated one.
+3. **Choose your plan** — Select a plan that fits your needs. You can always [upgrade later](/docs/billing).
 
-Copy the example environment file:
+## Step 3: Explore the Dashboard
 
-```bash
-cp .env.example .env.local
-```
+Once onboarding is complete, you'll land on your [Dashboard](/dashboard). Here's what you'll find:
 
-> **⚠️ Never commit `.env.local`** — it's already in `.gitignore`.
+| Section          | What It Does                                          |
+| ---------------- | ----------------------------------------------------- |
+| **Dashboard**    | Overview of your activity and key metrics             |
+| **Projects**     | Create and manage your projects                       |
+| **Organization** | Team management and member invitations                |
+| **Settings**     | Profile, email preferences, and account configuration |
+| **Tickets**      | Submit and track support requests                     |
+| **Billing**      | Manage your subscription and view invoices            |
 
-### Required Variables
+## Step 4: Try Key Features
 
-| Variable                               | Example                   | Description             |
-| :------------------------------------- | :------------------------ | :---------------------- |
-| `NEXT_PUBLIC_APP_URL`                  | `http://localhost:3000`   | Your app URL            |
-| `NEXT_PUBLIC_SUPABASE_URL`             | `https://xxx.supabase.co` | Supabase project URL    |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...`      | Supabase public key     |
-| `SUPABASE_SECRET_KEY`                  | `sb_secret_...`           | Supabase secret key     |
-| `DATABASE_URL`                         | `postgresql://...`        | Transaction pooler mode |
+### 💬 AI Chat
 
-> **💡 Key Format:** New Supabase projects use `sb_publishable_` and `sb_secret_` keys. AgentNative auto-falls back to legacy `anon` and `service_role` keys.
+Click the chat icon in the bottom-right corner of any page to start an AI conversation. You can ask questions, get recommendations, or use voice input.
 
-## 3. Database Setup
+→ [Learn more about AI Chat](/docs/ai-chat)
 
-Push the Drizzle schema to your Supabase database:
+### 📁 Projects
 
-```bash
-npm run db:push
-```
+Head to **Dashboard → Projects** to create your first project. Projects are the core organizational unit of the platform.
 
-This creates all 25+ tables defined in `lib/db/schema.ts`.
+→ [Learn more about Projects](/docs/projects)
 
-> The `knowledge_base` table requires the `pgvector` extension. Verify it's enabled under **Database → Extensions** in Supabase.
+### 👥 Teams
 
-## 4. Start Development Server
+If you're on a plan that supports organizations, invite team members and assign roles from **Dashboard → Organization**.
 
-```bash
-npm run dev
-```
+→ [Learn more about Organizations](/docs/organizations)
 
-Open [http://localhost:3000](http://localhost:3000) — you should see the marketing landing page.
+## What's Next?
 
-## 5. Create Your First Account
-
-1. Click **Sign Up** and create an account.
-2. Verify the user appears in **Supabase → Authentication → Users**.
-3. Navigate to `/dashboard` — you're in.
-
-## 6. Health Check
-
-```bash
-curl http://localhost:3000/api/health
-```
-
-Returns `{ "status": "healthy" }` with all service checks when everything is wired correctly.
-
-## Next Steps
-
-- [Architecture](/docs/architecture) — Understand how the stack is structured
-- [Features](/docs/features) — Explore auth, AI, organizations, and more
-- [Payments](/docs/payments) — Configure your payment provider
-- [Deployment](/docs/deployment) — Ship to production
+- [Manage your account settings](/docs/account)
+- [Understand your billing and plan options](/docs/billing)
+- [Upload documents to the Knowledge Base](/docs/knowledge-base)
+- [Browse the FAQ](/docs/faq)

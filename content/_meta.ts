@@ -1,65 +1,49 @@
 import type { MetaRecord } from "nextra";
 
 /**
- * Root sidebar configuration for documentation.
+ * Root sidebar configuration for end-user documentation (Help Center).
  * Defines page order, titles, and navigation structure.
  *
  * @see https://nextra.site/docs/file-conventions/meta-file
  */
 const meta: MetaRecord = {
-  index: "Introduction",
+  index: "Help Center",
 
-  // --- Setup ---
-  "-- Setup": {
+  // --- Getting Started ---
+  "-- Getting Started": {
     type: "separator",
-    title: "Setup",
+    title: "Getting Started",
   },
-  "getting-started": "Getting Started",
-  "backend-setup": "Backend Setup",
-  "frontend-setup": "Frontend Setup",
-  "email-setup": "Email & SMTP",
+  "getting-started": "Quick Start Guide",
+  account: "Account & Profile",
 
-  // --- Architecture ---
-  "-- Architecture": {
+  // --- Features ---
+  "-- Features": {
     type: "separator",
-    title: "Architecture",
+    title: "Features",
   },
-  architecture: "Technical Architecture",
-  "frontend-architecture": "Frontend Architecture",
-  features: "Features",
-  seo: "SEO",
+  dashboard: "Dashboard",
+  projects: "Projects",
+  organizations: "Organizations & Teams",
+  "ai-chat": "AI Chat & Voice",
+  "knowledge-base": "Knowledge Base",
+  tickets: "Support Tickets",
 
-  // --- Integrations ---
-  "-- Integrations": {
+  // --- Billing ---
+  "-- Billing": {
     type: "separator",
-    title: "Integrations",
+    title: "Billing & Rewards",
   },
-  payments: "Payments",
-  storage: "Storage & Uploads",
-  deployment: "Deployment",
-  security: "Security",
+  billing: "Plans & Billing",
+  affiliate: "Affiliate Program",
 
-  // --- AI & Tooling ---
-  "-- AI & Tooling": {
+  // --- Resources ---
+  "-- Resources": {
     type: "separator",
-    title: "AI & Tooling",
+    title: "Resources",
   },
-  "ai-agent-readiness": "AI Agent Readiness",
-  prompts: "God Level Prompts",
-
-  // --- Reference ---
-  "-- Reference": {
-    type: "separator",
-    title: "Reference",
-  },
-  recipes: "Recipes & Tutorials",
-  "launch-checklist": "Launch Checklist",
-  qa: "QA Checklist",
-  troubleshooting: "Troubleshooting",
-  "api-reference": {
-    title: "API Reference ↗",
-    href: "/docs/api",
-  },
+  "security-and-privacy": "Security & Privacy",
+  faq: "FAQ",
 };
 
 export default meta;

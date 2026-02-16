@@ -40,7 +40,7 @@ Most SaaS boilerplates ship a landing page and a Stripe integration — then lea
 | ⚖️**Expensive legal templates**      | Legal counsel charges $2,000-5,000+ for Privacy Policies and Terms of Service. Templates from legal sites cost $200-500 and still need customization.                                                                           | **AI Legal Generator** — Gemini-powered generation of Privacy Policies, Terms of Service, and Refund Policies. Customized to your product. Version-controlled in your database.                                                        |
 | 🧠**No AI integration**              | Building an AI chat system from scratch involves prompt engineering, conversation management, context windowing, embedding pipelines, and vector search. That's 2-4 weeks of work minimum.                                      | **Built-in Gemini Chat + RAG Knowledge Base** — multi-turn conversations, `text-embedding-004` embeddings via pgvector, admin-managed knowledge base, real-time sync, and two-way voice chat via ElevenLabs. Ready on Day 1.           |
 | 🔒**Security as an afterthought**    | 43% of cyberattacks target small businesses (Verizon DBIR). A single data breach costs an average of $4.88M (IBM 2024 report). Retrofitting security is 6x more expensive than building it in from the start.                   | **Enterprise-Grade Security from Day 1** — RLS on every table, edge rate limiting with circuit breaker, HMAC-SHA256 webhook verification, CSP headers, Zod validation on all boundaries, and IP auto-banning.                          |
-| 🤖**Not optimized for AI dev tools** | AI coding assistants (Cursor, GitHub Copilot, Gemini Code Assist) hallucinate when they lack context about your codebase architecture. This leads to broken code, wrong patterns, and wasted time fixing AI-generated mistakes. | **Agent-Native Architecture** — `.agent/skills/` with authoritative SKILL.md files and `.agent/workflows/` with 14 step-by-step playbooks. AI assistants read these files first and produce code that follows your patterns perfectly. |
+| 🤖**Not optimized for AI dev tools** | AI coding assistants (Cursor, GitHub Copilot, Gemini Code Assist) hallucinate when they lack context about your codebase architecture. This leads to broken code, wrong patterns, and wasted time fixing AI-generated mistakes. | **Agent-Native Architecture** — `.agent/skills/` with authoritative SKILL.md files and `.agent/workflows/` with 13 step-by-step playbooks. AI assistants read these files first and produce code that follows your patterns perfectly. |
 
 ---
 
@@ -64,7 +64,7 @@ You build SaaS products for clients. You need a reusable, white-label foundation
 
 You have a team but want to skip the "infrastructure sprint" and go straight to feature development. You need a codebase that's well-documented enough for everyone to onboard quickly.
 
-**What you get:** AI-readable architecture docs, 14 workflow playbooks, typed everything, and an admin dashboard your non-technical co-founder can use from Day 1.
+**What you get:** AI-readable architecture docs, 13 workflow playbooks, typed everything, and an admin dashboard your non-technical co-founder can use from Day 1.
 
 ---
 
@@ -144,15 +144,15 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 
 AgentNative ships with a cohesive visual identity that makes your SaaS look like it had a dedicated design team.
 
-| Design Element          | Implementation                                                  | Why It Works                                                 |
-| :---------------------- | :-------------------------------------------------------------- | :----------------------------------------------------------- |
-| **Crystal Surfaces**    | `bg-white/5 backdrop-blur-2xl border-white/10`                  | Creates depth without heaviness — modern, premium feel       |
-| **GlowCard Component**  | Animated shine, mesh gradient, colored glow                     | Draws attention to key conversion points (pricing, CTAs)     |
-| **Spring Animations**   | `stiffness: 50`, staggered fade-ins via `motion/react`          | Feels alive and responsive, not janky or robotic             |
-| **Bento Grid Layouts**  | 8-column responsive grid system                                 | High information density without visual overload             |
-| **Tri-Font Typography** | Host Grotesk (Headings) + DM Sans (Body) + Fragment Mono (Data) | Professional typographic hierarchy that guides the eye       |
-| **Split-Screen Auth**   | `AuthBranding` left panel + form right panel                    | Social proof + brand immersion during auth reduces drop-off  |
-| **OKLCH Color System**  | Perceptually uniform color tokens                               | Colors look consistent across screens — no "muddy" gradients |
+| Design Element          | Implementation                                                   | Why It Works                                                 |
+| :---------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------- |
+| **Crystal Surfaces**    | `bg-white/5 backdrop-blur-2xl border-white/10`                   | Creates depth without heaviness — modern, premium feel       |
+| **GlowCard Component**  | Animated shine, mesh gradient, colored glow                      | Draws attention to key conversion points (pricing, CTAs)     |
+| **Spring Animations**   | `stiffness: 50`, staggered fade-ins via `motion/react`           | Feels alive and responsive, not janky or robotic             |
+| **Bento Grid Layouts**  | 8-column responsive grid system                                  | High information density without visual overload             |
+| **Tri-Font Typography** | Host Grotesk (Headings) + DM Sans (Body) + JetBrains Mono (Data) | Professional typographic hierarchy that guides the eye       |
+| **Split-Screen Auth**   | `AuthBranding` left panel + form right panel                     | Social proof + brand immersion during auth reduces drop-off  |
+| **OKLCH Color System**  | Perceptually uniform color tokens                                | Colors look consistent across screens — no "muddy" gradients |
 
 > 💡 **Design Tip:** The Glassmorphism 2.0 system is built on Tailwind v4 CSS custom properties. You can override any design token in your global CSS without touching component files.
 
@@ -194,7 +194,7 @@ Built-in referral tracking with full attribution:
 
 ### 🛡️ Admin Dashboard (Super Admin RBAC)
 
-A full-featured admin panel at `/admin` — no third-party admin tools needed:
+A full-featured admin panel at `/super-admin` — no third-party admin tools needed:
 
 - 👥 **User Management** — Search, view metrics, edit roles, view subscription status
 - 🏢 **Organization Management** — List, search, view members, and delete organizations
@@ -211,7 +211,7 @@ Security isn't a feature you add later — it's baked into every layer:
 
 | Security Layer               | Implementation                                          | Protection Against                     |
 | :--------------------------- | :------------------------------------------------------ | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 14+ tables                              | Data isolation between users/tenants   |
+| **Row Level Security (RLS)** | Policies on all 27 tables                               | Data isolation between users/tenants   |
 | **Edge Rate Limiting**       | Upstash Redis at middleware level                       | DDoS, brute force, credential stuffing |
 | **Circuit Breaker**          | Auto IP ban after 5 violations                          | Persistent attackers                   |
 | **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`           | XSS, code injection, clickjacking      |
@@ -237,12 +237,15 @@ AgentNative is designed from the ground up for **AI-assisted development**. Your
     ├── add-api-route.md        # API route creation guide
     ├── add-ui-component.md     # UI component creation guide
     ├── add-payment-provider.md # Payment provider integration
+    ├── add-email-template.md   # Email template creation
+    ├── add-locale.md           # i18n language addition
+    ├── add-oauth-provider.md   # Social auth provider setup
     ├── database-migration.md   # Database schema changes
     ├── debugging.md            # Troubleshooting guide
     ├── security-audit.md       # Security review checklist
     ├── testing.md              # Test creation guide
     ├── deploy.md               # Deployment procedures
-    └── remove-feature.md       # Safe feature removal
+    └── remove-org-feature.md   # Safe org feature removal
 ```
 
 **What this gives you:**
@@ -402,7 +405,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
   /skills                  # 🧠 Authoritative Architecture Standards
     /agentnative-backend   #    Backend SKILL.md (DB, payments, security)
     /agentnative-frontend  #    Frontend SKILL.md (design system, motion)
-  /workflows               # 📋 14 step-by-step task playbooks
+  /workflows               # 📋 13 step-by-step task playbooks
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)
@@ -420,7 +423,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /onboarding            #    Multi-step setup wizard
 
 /components
-  /ui                      # 🎨 shadcn/ui Design System (40+ components)
+  /ui                      # 🎨 shadcn/ui Design System (53+ components)
   /auth                    # 🔐 Auth Patterns (AuthBranding, SocialButtons)
   /dashboard               # 📊 Dashboard Components (charts, cards, tables)
   /marketing               # 📢 Landing Page Sections (hero, bento, CTA)
