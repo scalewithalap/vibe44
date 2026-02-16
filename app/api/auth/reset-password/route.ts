@@ -5,13 +5,17 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
+import { z } from "zod";
 import { logActivity } from "@/lib/activity";
+
+const resetPasswordSchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters"),
+});
 import {
   edgeRateLimit,
   recordViolation,
@@ -43,15 +47,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const supabase = await createServerClient();
-    const { password } = await request.json();
+    const supabase = await createClient();
+    const body = await request.json();
+    const parsed = resetPasswordSchema.safeParse(body);
 
-    if (!password || password.length < 8) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Password must be at least 8 characters" },
+        { error: parsed.error.issues[0]?.message || "Invalid password" },
         { status: 400 },
       );
     }
+
+    const { password } = parsed.data;
 
     // The user should be authenticated via the reset link
     const {

@@ -16,10 +16,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  createServerClient,
-  createServiceRoleClient,
-} from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -47,7 +45,7 @@ const DeleteDocSchema = z.object({
 // -----------------------------------------------------------------------------
 
 async function checkAdminAuth() {
-  const supabase = await createServerClient();
+  const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -352,11 +350,13 @@ export async function PATCH(request: NextRequest) {
     if (isActive !== undefined) updates.is_active = isActive;
     if (metadata !== undefined) updates.metadata = metadata;
 
+    // Create Supabase client once for both embedding and update operations
+    const supabase = await createServiceRoleClient();
+
     // Regenerate embedding if content changed or explicitly requested
     if ((content || regenerateEmbedding) && (content || title)) {
       try {
         // Get current doc if we need its content
-        const supabase = await createServiceRoleClient();
         if (!content || !title) {
           const { data: currentDoc } = await supabase
             .from("knowledge_base")
@@ -381,8 +381,7 @@ export async function PATCH(request: NextRequest) {
       }
     }
 
-    // Update document
-    const supabase = await createServiceRoleClient();
+    // Update document (reuse existing supabase client)
     const { data, error } = await supabase
       .from("knowledge_base")
       .update(updates)

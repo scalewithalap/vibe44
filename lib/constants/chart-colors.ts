@@ -5,7 +5,6 @@
  *
  * Utility module.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 

@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -29,7 +28,7 @@ import { logActivity } from "@/lib/activity";
  */
 export async function POST() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

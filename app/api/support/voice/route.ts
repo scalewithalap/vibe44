@@ -5,6 +5,10 @@
  *
  * POST /api/support/voice
  * Generates voice audio from text using ElevenLabs TTS.
+ * Rate-limited to prevent abuse of paid API credits.
+ *
+ * GET /api/support/voice
+ * Returns available voices.
  * =============================================================================
  */
 
@@ -16,6 +20,8 @@ import {
   generateVoiceStream,
   AVAILABLE_VOICES,
 } from "@/lib/ai/elevenlabs";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 // -----------------------------------------------------------------------------
 // REQUEST VALIDATION
@@ -40,6 +46,12 @@ const VoiceRequestSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Parse and validate request
     const body = await request.json();
     const parsed = VoiceRequestSchema.safeParse(body);
@@ -52,9 +64,6 @@ export async function POST(request: NextRequest) {
     }
 
     const { text, voiceId, format, stream, base64 } = parsed.data;
-
-    // Note: Voice API is accessible to both authenticated users and guests
-    // for a seamless voice chat experience
 
     // Handle streaming response
     if (stream) {
@@ -81,12 +90,6 @@ export async function POST(request: NextRequest) {
     if (base64) {
       const { audio, contentType } = await generateVoiceBase64(text, {
         voiceId,
-      });
-
-      console.log("[Voice API] Generated base64 audio:", {
-        audioLength: audio?.length,
-        contentType,
-        textLength: text.length,
       });
 
       return NextResponse.json({

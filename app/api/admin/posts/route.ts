@@ -11,20 +11,21 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { posts, profiles } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { posts } from "@/lib/db/schema";
+import { desc } from "drizzle-orm";
+import { z } from "zod";
 
-// Helper: Check if user is super-admin (platform admin)
-async function isAdmin(userId: string): Promise<boolean> {
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, userId));
-
-  return profile?.role === "super-admin";
-}
+const createPostSchema = z.object({
+  title: z.string().min(1).max(200),
+  slug: z.string().min(1).max(200),
+  content: z.string().min(1),
+  excerpt: z.string().max(500).optional().nullable(),
+  coverImage: z.url().optional().nullable(),
+  published: z.boolean().optional().default(false),
+  categoryId: z.uuid().optional().nullable(),
+});
 
 // GET /api/admin/posts - List all posts
 /**
@@ -34,16 +35,8 @@ async function isAdmin(userId: string): Promise<boolean> {
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -70,29 +63,23 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();
-    const { title, slug, content, excerpt, coverImage, published, categoryId } =
-      body;
+    const parsed = createPostSchema.safeParse(body);
 
-    if (!title || !slug || !content) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Title, slug, and content are required" },
+        { error: "Invalid request", details: parsed.error.flatten() },
         { status: 400 },
       );
     }
+
+    const { title, slug, content, excerpt, coverImage, published, categoryId } =
+      parsed.data;
 
     const [newPost] = await db
       .insert(posts)
@@ -103,7 +90,7 @@ export async function POST(request: Request) {
         excerpt,
         coverImage,
         published: published ?? false,
-        authorId: user.id,
+        authorId: admin.userId,
         categoryId: categoryId || null,
       })
       .returning();

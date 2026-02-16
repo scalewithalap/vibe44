@@ -28,8 +28,7 @@ export async function POST(request: NextRequest) {
     // Creem uses creem-signature header
     const signature =
       request.headers.get("creem-signature") ||
-      request.headers.get("webhook-signature") ||
-      "";
+      request.headers.get("webhook-signature");
 
     if (!signature) {
       return NextResponse.json(

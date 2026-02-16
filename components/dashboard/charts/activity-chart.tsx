@@ -5,7 +5,6 @@
  *
  * UI Component.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 

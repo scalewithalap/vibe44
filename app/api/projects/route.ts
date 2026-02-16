@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -35,7 +34,7 @@ const projectSchema = z.object({
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -68,7 +67,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

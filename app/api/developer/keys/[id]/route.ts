@@ -11,11 +11,18 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
+import { z } from "zod";
 import { logActivity } from "@/lib/activity";
+
+const updateKeySchema = z.object({
+  name: z.string().min(1).max(100).optional(),
+  isActive: z.boolean().optional(),
+  scopes: z.string().optional(),
+});
 
 // DELETE /api/developer/keys/[id] - Delete (revoke) API key
 /**
@@ -29,7 +36,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -77,7 +84,7 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -87,11 +94,16 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const updates: { name?: string; isActive?: boolean; scopes?: string } = {};
+    const parsed = updateKeySchema.safeParse(body);
 
-    if (typeof body.name === "string") updates.name = body.name;
-    if (typeof body.isActive === "boolean") updates.isActive = body.isActive;
-    if (typeof body.scopes === "string") updates.scopes = body.scopes;
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const updates = parsed.data;
 
     const [updated] = await db
       .update(apiKeys)

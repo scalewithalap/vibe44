@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const payload = await request.text();
 
     // Lemon Squeezy uses X-Signature header
-    const signature = request.headers.get("x-signature") || "";
+    const signature = request.headers.get("x-signature");
 
     if (!signature) {
       console.error("[Lemon Squeezy Webhook] Missing X-Signature header");

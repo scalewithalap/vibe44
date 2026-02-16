@@ -11,7 +11,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { chat, chatStream } from "@/lib/ai/gemini";
 import { getFormattedUserContext } from "@/lib/ai/context";
 import {
@@ -264,7 +264,7 @@ export async function POST(request: NextRequest) {
     } = parsed.data;
 
     // Get authenticated user (optional - guests allowed)
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

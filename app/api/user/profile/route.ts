@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -44,7 +43,7 @@ const updateProfileSchema = z.object({
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -87,7 +86,7 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -97,7 +96,16 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const updates = updateProfileSchema.parse(body);
+    const parsed = updateProfileSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid profile data", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const updates = parsed.data;
 
     const [updated] = await db
       .update(profiles)
@@ -107,12 +115,6 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json(updated);
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { error: "Invalid profile data", details: error.issues },
-        { status: 400 },
-      );
-    }
     console.error("Profile PATCH error:", error);
     return NextResponse.json(
       { error: "Failed to update profile" },

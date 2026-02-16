@@ -5,7 +5,6 @@
  *
  * Server Action.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
@@ -183,8 +182,7 @@ export async function saveOnboardingPreferences(
 ) {
   const t = await getTranslations("Auth.serverActions");
   // Validate input
-  const parsed =
-    getOnboardingSchemas().preferences.safeParse(input);
+  const parsed = getOnboardingSchemas().preferences.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: t("invalidInput") };
   }

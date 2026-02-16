@@ -5,7 +5,7 @@
  *
  * Layout component for this route.
  *
- * @see agentnative-frontend/SKILL.md for design system
+
  * =============================================================================
  */
 

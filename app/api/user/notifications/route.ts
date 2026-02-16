@@ -5,15 +5,22 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { notificationPreferences } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
+
+const updateNotificationsSchema = z.object({
+  marketingEmails: z.boolean().optional(),
+  securityEmails: z.boolean().optional(),
+  productUpdates: z.boolean().optional(),
+  weeklyDigest: z.boolean().optional(),
+});
 
 /**
  * =============================================================================
@@ -28,7 +35,7 @@ import { eq } from "drizzle-orm";
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -73,7 +80,7 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -83,46 +90,26 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const updates: Partial<{
-      marketingEmails: boolean;
-      securityEmails: boolean;
-      productUpdates: boolean;
-      weeklyDigest: boolean;
-    }> = {};
+    const parsed = updateNotificationsSchema.safeParse(body);
 
-    // Only include valid boolean fields
-    if (typeof body.marketingEmails === "boolean") {
-      updates.marketingEmails = body.marketingEmails;
-    }
-    if (typeof body.securityEmails === "boolean") {
-      updates.securityEmails = body.securityEmails;
-    }
-    if (typeof body.productUpdates === "boolean") {
-      updates.productUpdates = body.productUpdates;
-    }
-    if (typeof body.weeklyDigest === "boolean") {
-      updates.weeklyDigest = body.weeklyDigest;
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
     }
 
-    // Upsert preferences
-    const [existing] = await db
-      .select()
-      .from(notificationPreferences)
-      .where(eq(notificationPreferences.userId, user.id));
+    const updates = parsed.data;
 
-    let result;
-    if (existing) {
-      [result] = await db
-        .update(notificationPreferences)
-        .set({ ...updates, updatedAt: new Date() })
-        .where(eq(notificationPreferences.userId, user.id))
-        .returning();
-    } else {
-      [result] = await db
-        .insert(notificationPreferences)
-        .values({ userId: user.id, ...updates })
-        .returning();
-    }
+    // Atomic upsert with onConflictDoUpdate
+    const [result] = await db
+      .insert(notificationPreferences)
+      .values({ userId: user.id, ...updates })
+      .onConflictDoUpdate({
+        target: notificationPreferences.userId,
+        set: { ...updates, updatedAt: new Date() },
+      })
+      .returning();
 
     return NextResponse.json({
       marketingEmails: result.marketingEmails,

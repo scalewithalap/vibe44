@@ -115,12 +115,27 @@ async function handleVerify(response: AuthenticationResponseJSON) {
     return NextResponse.json({ error: "Passkey not found" }, { status: 400 });
   }
 
-  // Retrieve and consume a valid challenge
+  // Extract the challenge from the client's response to match the exact
+  // challenge that was issued, preventing cross-session replay attacks
+  let clientChallenge: string;
+  try {
+    const clientDataJSON = JSON.parse(
+      Buffer.from(response.response.clientDataJSON, "base64url").toString(
+        "utf-8",
+      ),
+    );
+    clientChallenge = clientDataJSON.challenge;
+  } catch {
+    return NextResponse.json({ error: "Invalid client data" }, { status: 400 });
+  }
+
+  // Retrieve the exact challenge that was issued to this client
   const [storedChallenge] = await db
     .select()
     .from(webauthnChallenges)
     .where(
       and(
+        eq(webauthnChallenges.challenge, clientChallenge),
         eq(webauthnChallenges.type, "authentication"),
         gt(webauthnChallenges.expiresAt, new Date()),
       ),

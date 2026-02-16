@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getUserInvoices } from "@/lib/invoices";
 
 /**
@@ -25,7 +24,7 @@ import { getUserInvoices } from "@/lib/invoices";
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

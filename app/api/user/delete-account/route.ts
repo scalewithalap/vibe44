@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { db } from "@/lib/db";
 import {
@@ -38,7 +37,7 @@ import { logActivity } from "@/lib/activity";
  */
 export async function DELETE(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -49,7 +48,7 @@ export async function DELETE(request: Request) {
 
     // Require email confirmation for safety
     const body = await request.json().catch(() => ({}));
-    if (body.confirmEmail && body.confirmEmail !== user.email) {
+    if (!body.confirmEmail || body.confirmEmail !== user.email) {
       return NextResponse.json(
         { error: "Email confirmation does not match" },
         { status: 400 },

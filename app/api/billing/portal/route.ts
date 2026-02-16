@@ -5,16 +5,20 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
+
+const portalSchema = z.object({
+  returnUrl: z.url().optional(),
+});
 
 /**
  * =============================================================================
@@ -29,7 +33,7 @@ import { eq } from "drizzle-orm";
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -56,7 +60,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const { returnUrl } = await request.json();
+    const body = await request.json();
+    const parsed = portalSchema.safeParse(body);
+    const returnUrl = parsed.success ? parsed.data.returnUrl : undefined;
     const provider = await getPaymentProvider();
 
     const result = await provider.createBillingPortalSession(

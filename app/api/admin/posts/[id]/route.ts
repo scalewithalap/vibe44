@@ -12,19 +12,21 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { posts, profiles } from "@/lib/db/schema";
+import { posts } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 
-// Helper: Check if user is super-admin (platform admin)
-async function isAdmin(userId: string): Promise<boolean> {
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, userId));
-  return profile?.role === "super-admin";
-}
+const updatePostSchema = z.object({
+  title: z.string().min(1).max(200).optional(),
+  slug: z.string().min(1).max(200).optional(),
+  content: z.string().min(1).optional(),
+  excerpt: z.string().max(500).optional().nullable(),
+  coverImage: z.url().optional().nullable(),
+  published: z.boolean().optional(),
+  categoryId: z.uuid().optional().nullable(),
+});
 
 // GET /api/admin/posts/[id] - Get single post
 /**
@@ -38,16 +40,8 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -79,32 +73,25 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();
-    const updates: Record<string, unknown> = {};
+    const parsed = updatePostSchema.safeParse(body);
 
-    if (body.title !== undefined) updates.title = body.title;
-    if (body.slug !== undefined) updates.slug = body.slug;
-    if (body.content !== undefined) updates.content = body.content;
-    if (body.excerpt !== undefined) updates.excerpt = body.excerpt;
-    if (body.coverImage !== undefined) updates.coverImage = body.coverImage;
-    if (body.published !== undefined) updates.published = body.published;
-    if (body.categoryId !== undefined)
-      updates.categoryId = body.categoryId || null;
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
 
-    updates.updatedAt = new Date();
+    const updates: Record<string, unknown> = {
+      ...parsed.data,
+      updatedAt: new Date(),
+    };
 
     const [updatedPost] = await db
       .update(posts)
@@ -138,16 +125,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

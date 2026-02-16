@@ -11,22 +11,35 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
 
-// GET /api/developer/keys - List user's API keys
+// =============================================================================
+// VALIDATION
+// =============================================================================
+
+const createKeySchema = z.object({
+  name: z.string().min(1, "Name is required").max(100),
+  scopes: z.string().optional().default("read"),
+  expiresInDays: z.number().int().positive().optional(),
+});
+
+// =============================================================================
+// GET - List user's API keys
+// =============================================================================
+
 /**
  * Handles GET requests for developer keys.
- * @param request - Next.js request object
  * @returns JSON response
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -67,7 +80,10 @@ export async function GET() {
   }
 }
 
-// POST /api/developer/keys - Create new API key
+// =============================================================================
+// POST - Create new API key
+// =============================================================================
+
 /**
  * Handles POST requests for developer keys.
  * @param request - Next.js request object
@@ -75,7 +91,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -84,11 +100,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { name, scopes, expiresInDays } = await request.json();
+    const body = await request.json();
+    const parsed = createKeySchema.safeParse(body);
 
-    if (!name) {
-      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
     }
+
+    const { name, scopes, expiresInDays } = parsed.data;
 
     // Limit: max 10 keys per user
     const existingCount = await db
@@ -108,7 +130,7 @@ export async function POST(request: Request) {
 
     // Calculate expiration
     let expiresAt: Date | undefined;
-    if (expiresInDays && typeof expiresInDays === "number") {
+    if (expiresInDays) {
       expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + expiresInDays);
     }

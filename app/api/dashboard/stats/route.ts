@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles, projects, subscriptions } from "@/lib/db/schema";
 import { eq, count } from "drizzle-orm";
@@ -28,7 +27,7 @@ import { eq, count } from "drizzle-orm";
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -64,28 +63,10 @@ export async function GET() {
     const [subscription] = subscriptionResult;
     const [profile] = profileResult;
 
-    // Mock chart data (in production, aggregate from real data)
-    const chartData = [
-      { name: "Jan", total: Math.floor(Math.random() * 5000) + 1000 },
-      { name: "Feb", total: Math.floor(Math.random() * 5000) + 1000 },
-      { name: "Mar", total: Math.floor(Math.random() * 5000) + 1000 },
-      { name: "Apr", total: Math.floor(Math.random() * 5000) + 1000 },
-      { name: "May", total: Math.floor(Math.random() * 5000) + 1000 },
-      { name: "Jun", total: Math.floor(Math.random() * 5000) + 1000 },
-    ];
-
     return NextResponse.json({
       projectCount: projectCount?.count || 0,
       subscription: subscription || null,
       profile: profile || null,
-      chartData,
-      // Add more mock stats
-      stats: {
-        totalRevenue: 45231.89,
-        subscriptions: 2350,
-        sales: 12234,
-        activeNow: 573,
-      },
     });
   } catch (error) {
     console.error("Dashboard stats error:", error);

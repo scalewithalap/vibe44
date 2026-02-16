@@ -32,8 +32,7 @@ export async function POST(request: NextRequest) {
     // Polar uses webhook-signature header
     const signature =
       request.headers.get("webhook-signature") ||
-      request.headers.get("x-polar-signature") ||
-      "";
+      request.headers.get("x-polar-signature");
 
     if (!signature) {
       console.error("[Polar Webhook] Missing signature header");

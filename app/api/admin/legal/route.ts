@@ -9,27 +9,23 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
-import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { verifyAdmin } from "@/lib/admin";
 import {
   generateLegalDocument,
   getAllLegalDocuments,
   getLegalDocumentsByType,
 } from "@/lib/legal-generator";
 import type { LegalDocType } from "@/lib/db/schema";
+import { z } from "zod";
 
-// Admin check helper
-async function isAdmin(userId: string): Promise<boolean> {
-  const [profile] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.id, userId))
-    .limit(1);
-
-  return profile?.role === "super-admin";
-}
+const generateLegalSchema = z.object({
+  type: z.enum([
+    "privacy_policy",
+    "terms_of_service",
+    "cookie_policy",
+    "refund_policy",
+  ]),
+});
 
 // GET /api/admin/legal - List all legal documents
 /**
@@ -39,16 +35,8 @@ async function isAdmin(userId: string): Promise<boolean> {
  */
 export async function GET(request: Request) {
   try {
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -80,37 +68,24 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   try {
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { type } = await request.json();
+    const body = await request.json();
+    const parsed = generateLegalSchema.safeParse(body);
 
-    if (
-      !type ||
-      ![
-        "privacy_policy",
-        "terms_of_service",
-        "cookie_policy",
-        "refund_policy",
-      ].includes(type)
-    ) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid document type" },
+        { error: "Invalid document type", details: parsed.error.flatten() },
         { status: 400 },
       );
     }
 
-    const document = await generateLegalDocument(type as LegalDocType);
+    const document = await generateLegalDocument(
+      parsed.data.type as LegalDocType,
+    );
 
     return NextResponse.json({
       success: true,

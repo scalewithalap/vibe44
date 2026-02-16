@@ -10,26 +10,17 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
-import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { verifyAdmin } from "@/lib/admin";
 import {
   getLegalDocumentById,
   updateLegalDocument,
   deleteLegalDocument,
 } from "@/lib/legal-generator";
+import { z } from "zod";
 
-// Admin check helper
-async function isAdmin(userId: string): Promise<boolean> {
-  const [profile] = await db
-    .select()
-    .from(profiles)
-    .where(eq(profiles.id, userId))
-    .limit(1);
-
-  return profile?.role === "super-admin";
-}
+const updateLegalSchema = z.object({
+  content: z.string().min(1, "Content is required"),
+});
 
 // GET /api/admin/legal/[id] - Get a specific document
 /**
@@ -43,16 +34,8 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -87,29 +70,22 @@ export async function PUT(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
-    const { content } = await request.json();
+    const body = await request.json();
+    const parsed = updateLegalSchema.safeParse(body);
 
-    if (!content) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Content is required" },
+        { error: parsed.error.issues[0]?.message || "Content is required" },
         { status: 400 },
       );
     }
 
-    const document = await updateLegalDocument(id, content);
+    const document = await updateLegalDocument(id, parsed.data.content);
 
     if (!document) {
       return NextResponse.json(
@@ -143,16 +119,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

@@ -13,6 +13,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { addMessage } from "@/lib/ai/conversations";
+import { z } from "zod";
+
+const replySchema = z.object({
+  content: z
+    .string()
+    .min(1, "Message content is required")
+    .transform((s) => s.trim()),
+});
 
 /**
  * Handles POST requests for admin conversations [id] reply.
@@ -32,11 +40,14 @@ export async function POST(
 
     const { id: conversationId } = await params;
     const body = await request.json();
-    const { content } = body;
+    const parsed = replySchema.safeParse(body);
 
-    if (!content || typeof content !== "string" || !content.trim()) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Message content is required" },
+        {
+          error:
+            parsed.error.issues[0]?.message || "Message content is required",
+        },
         { status: 400 },
       );
     }
@@ -45,7 +56,7 @@ export async function POST(
     const messageId = await addMessage(
       conversationId,
       "assistant",
-      content.trim(),
+      parsed.data.content,
       { isStaffReply: true, staffId: admin.id },
     );
 

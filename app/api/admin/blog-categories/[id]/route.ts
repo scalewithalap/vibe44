@@ -11,18 +11,17 @@
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { blogCategories, profiles } from "@/lib/db/schema";
+import { blogCategories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 
-async function isSuperAdmin(userId: string): Promise<boolean> {
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, userId));
-  return profile?.role === "super-admin";
-}
+const updateCategorySchema = z.object({
+  name: z.string().min(1).max(100).optional(),
+  slug: z.string().min(1).max(100).optional(),
+  icon: z.string().max(10).optional(),
+});
 
 // PATCH /api/admin/blog-categories/[id] — Update category
 /**
@@ -36,25 +35,22 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isSuperAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     const body = await request.json();
-    const updates: Record<string, unknown> = {};
+    const parsed = updateCategorySchema.safeParse(body);
 
-    if (body.name !== undefined) updates.name = body.name;
-    if (body.slug !== undefined) updates.slug = body.slug;
-    if (body.icon !== undefined) updates.icon = body.icon;
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const updates = parsed.data;
 
     const [updated] = await db
       .update(blogCategories)
@@ -91,16 +87,8 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const supabase = await createServerClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    if (!(await isSuperAdmin(user.id))) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

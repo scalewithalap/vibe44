@@ -23,7 +23,7 @@ import type {
   AuthenticatorTransportFuture,
 } from "@simplewebauthn/server";
 import { eq, and, gt } from "drizzle-orm";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges } from "@/lib/db/schema";
 
@@ -53,7 +53,7 @@ function getRpConfig() {
  */
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();

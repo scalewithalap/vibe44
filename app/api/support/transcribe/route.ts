@@ -5,12 +5,14 @@
  *
  * POST /api/support/transcribe
  * Transcribes audio to text using ElevenLabs STT.
- * Accessible by both authenticated users and guests.
+ * Rate-limited to prevent abuse of paid API credits.
  * =============================================================================
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { transcribeAudio } from "@/lib/ai/elevenlabs";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 // -----------------------------------------------------------------------------
 // POST HANDLER
@@ -23,6 +25,12 @@ import { transcribeAudio } from "@/lib/ai/elevenlabs";
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Parse multipart form data
     const formData = await request.formData();
     const audioFile = formData.get("audio") as File | null;

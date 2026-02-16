@@ -5,16 +5,21 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import { logActivity } from "@/lib/activity";
+
+const updateOnboardingSchema = z.object({
+  step: z.number().int().nonnegative().optional(),
+  completed: z.boolean().optional(),
+});
 
 /**
  * =============================================================================
@@ -29,7 +34,7 @@ import { logActivity } from "@/lib/activity";
  */
 export async function GET() {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -67,7 +72,7 @@ export async function GET() {
  */
 export async function PATCH(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -76,15 +81,25 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { step, completed } = await request.json();
+    const body = await request.json();
+    const parsed = updateOnboardingSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Invalid request", details: parsed.error.flatten() },
+        { status: 400 },
+      );
+    }
+
+    const { step, completed } = parsed.data;
 
     const updates: { onboardingStep?: number; onboardingCompleted?: boolean } =
       {};
 
-    if (typeof step === "number") {
+    if (step !== undefined) {
       updates.onboardingStep = step;
     }
-    if (typeof completed === "boolean") {
+    if (completed !== undefined) {
       updates.onboardingCompleted = completed;
     }
 

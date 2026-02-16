@@ -15,6 +15,11 @@ import {
   getConversationForAdmin,
   updateConversationStatus,
 } from "@/lib/ai/conversations";
+import { z } from "zod";
+
+const updateStatusSchema = z.object({
+  status: z.enum(["active", "resolved", "escalated"]),
+});
 
 /**
  * Handles GET requests for admin conversations [id].
@@ -71,18 +76,21 @@ export async function PATCH(
 
     const { id } = await params;
     const body = await request.json();
-    const { status } = body;
+    const parsed = updateStatusSchema.safeParse(body);
 
-    if (!status || !["active", "resolved", "escalated"].includes(status)) {
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid status. Must be: active, resolved, or escalated" },
+        {
+          error: "Invalid status. Must be: active, resolved, or escalated",
+          details: parsed.error.flatten(),
+        },
         { status: 400 },
       );
     }
 
-    await updateConversationStatus(id, status);
+    await updateConversationStatus(id, parsed.data.status);
 
-    return NextResponse.json({ success: true, status });
+    return NextResponse.json({ success: true, status: parsed.data.status });
   } catch (error) {
     console.error("[Admin Conversation Update] Error:", error);
     return NextResponse.json(

@@ -5,7 +5,6 @@
  *
  * Server Action.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 

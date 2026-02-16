@@ -52,10 +52,12 @@ export async function GET(request: NextRequest) {
 
     // Add search filter if provided
     if (search) {
+      // Escape SQL wildcard metacharacters to prevent injection
+      const sanitized = search.replace(/[%_\\]/g, "\\$&");
       query = query.where(
         or(
-          ilike(profiles.email, `%${search}%`),
-          ilike(profiles.fullName, `%${search}%`),
+          ilike(profiles.email, `%${sanitized}%`),
+          ilike(profiles.fullName, `%${sanitized}%`),
         ),
       ) as typeof query;
     }

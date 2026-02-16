@@ -5,12 +5,11 @@
  *
  * API Route handler.
  *
- * @see agentnative-frontend/SKILL.md for design system
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
-import { createServerClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/auth/server";
 import { getUserActivityLogs } from "@/lib/activity";
 
 /**
@@ -25,7 +24,7 @@ import { getUserActivityLogs } from "@/lib/activity";
  */
 export async function GET(request: Request) {
   try {
-    const supabase = await createServerClient();
+    const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -39,14 +38,24 @@ export async function GET(request: Request) {
 
     const logs = await getUserActivityLogs(user.id, limit);
 
-    // Format for frontend
-    const formatted = logs.map((log) => ({
-      id: log.id,
-      action: log.action,
-      description: log.description,
-      metadata: log.metadata ? JSON.parse(log.metadata) : null,
-      createdAt: log.createdAt,
-    }));
+    // Format for frontend — safe JSON.parse with fallback
+    const formatted = logs.map((log) => {
+      let parsedMetadata = null;
+      if (log.metadata) {
+        try {
+          parsedMetadata = JSON.parse(log.metadata);
+        } catch {
+          parsedMetadata = log.metadata;
+        }
+      }
+      return {
+        id: log.id,
+        action: log.action,
+        description: log.description,
+        metadata: parsedMetadata,
+        createdAt: log.createdAt,
+      };
+    });
 
     return NextResponse.json(formatted);
   } catch (error) {
