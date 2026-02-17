@@ -90,8 +90,8 @@ AgentNative follows a **React Server Components (RSC) + Server Actions** archite
 │   │  Auth + RLS  │     │   Providers      │     │   AI + RAG   │ │ Redis/QStash │    │
 │   └──────────────┘     └──────────────────┘     └──────────────┘ └──────────────┘    │
 │                               │                        │                             │
-│                               ├────────────────────────┘                             │
-│                               ▼                                                      │
+│                               |                        |                             │
+│                               ▼                        ▼                             │
 │                        ┌──────────────────┐     ┌──────────────┐                     │
 │                        │   Webhooks       │     │  ElevenLabs  │                     │
 │                        │  (Idempotent)    │     │  Voice (TTS) │                     │
@@ -543,4 +543,5 @@ We're here to help you ship successfully:
 
 **_Built with ❤️ by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
+
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com) | [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)
