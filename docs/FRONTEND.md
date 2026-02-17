@@ -68,15 +68,15 @@ Always use **semantic tokens**. Raw colors break dark mode.
 
 ## Component Inventory (53+ shadcn/ui)
 
-| Category   | Components                                                                               |
-| :--------- | :--------------------------------------------------------------------------------------- |
-| Forms      | Button, Input, **FloatingLabelInput**, Textarea, Select, Checkbox, Radio, Switch, Slider |
-| Display    | Card, Badge, Avatar, Skeleton, Progress, Separator, **GlowCard**                         |
-| Feedback   | Alert, AlertDialog, Dialog, Sheet, Drawer, Tooltip                                       |
-| Navigation | Tabs, Accordion, Breadcrumb, Pagination, NavigationMenu                                  |
-| Data       | Table, Calendar, Chart                                                                   |
-| Overlay    | Popover, HoverCard, ContextMenu, DropdownMenu, Command                                   |
-| Layout     | Sidebar, ScrollArea, Resizable, Collapsible                                              |
+| Category   | Components                                                                              |
+| :--------- | :-------------------------------------------------------------------------------------- |
+| Forms      | Button, Input,**FloatingLabelInput**, Textarea, Select, Checkbox, Radio, Switch, Slider |
+| Display    | Card, Badge, Avatar, Skeleton, Progress, Separator,**GlowCard**                         |
+| Feedback   | Alert, AlertDialog, Dialog, Sheet, Drawer, Tooltip                                      |
+| Navigation | Tabs, Accordion, Breadcrumb, Pagination, NavigationMenu                                 |
+| Data       | Table, Calendar, Chart                                                                  |
+| Overlay    | Popover, HoverCard, ContextMenu, DropdownMenu, Command                                  |
+| Layout     | Sidebar, ScrollArea, Resizable, Collapsible                                             |
 
 > **FloatingLabelInput** is the standard across all forms (auth, checkout, contact, settings, projects, org, tickets). Do NOT use `Input` + `FormLabel` separately.
 
@@ -221,3 +221,10 @@ Follow the [add-ui-component workflow](../.agent/workflows/add-ui-component.md):
 5. Add `aria-label` on icon buttons.
 6. Test dark mode and mobile.
 7. Use translation keys, not hardcoded strings.
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

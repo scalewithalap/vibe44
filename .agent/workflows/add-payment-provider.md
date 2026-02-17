@@ -89,6 +89,8 @@ export async function POST(request: Request) {
 }
 ```
 
+> **Important:** In your `handleWebhook()` implementation, use `mapProductNameToTier()` from `lib/payments/utils.ts` to resolve product names to tier IDs, and pass `quantity` to `syncSubscription()` when seat-count data is available in the webhook payload.
+
 ## 6. Add Price ID Environment Variables
 
 Add product/price IDs to `.env.example`:
@@ -133,6 +135,8 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Environment variables added to `.env.example`
 - [ ] Webhook route created with signature verification
 - [ ] Price ID env vars configured
+- [ ] Uses `mapProductNameToTier()` from `lib/payments/utils.ts` for tier resolution
+- [ ] Passes `quantity` to `syncSubscription()` for seat-based billing
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Documentation updated in `docs/BACKEND_SETUP.md`
 - [ ] Webhook URL documented in deployment guides

@@ -23,7 +23,6 @@ Read these files **in full, from start to finish** - do NOT skip or skim:
 ### Step 2: Cross-Reference Source of Truth
 
 After reading the SKILL files, also reference:
-
 - lib/config.ts → Pricing tiers, feature flags, app metadata
 - lib/db/schema.ts → All database table definitions
 
@@ -45,25 +44,23 @@ In your first response, briefly confirm: "I have read the backend and frontend S
 
 All UI components MUST adhere to:
 
-| Element    | Requirement                                                          |
-| ---------- | -------------------------------------------------------------------- |
-| **Cards**  | bg-white/5 backdrop-blur-2xl border border-white/10                  |
-| **Hover**  | hover:bg-white/10 transition-all duration-500                        |
-| **Fonts**  | font-heading (Host Grotesk) for titles, font-body (DM Sans) for text |
-| **Motion** | Staggered fade-in with m.div, spring physics                         |
-| **Colors** | Semantic tokens only (text-foreground, bg-background)                |
+| Element   | Requirement                                                                 |
+|-----------|-----------------------------------------------------------------------------|
+| **Cards** | bg-white/5 backdrop-blur-2xl border border-white/10                         |
+| **Hover** | hover:bg-white/10 transition-all duration-500                               |
+| **Fonts** | font-heading (Host Grotesk) for titles, font-body (DM Sans) for text        |
+| **Motion**| Staggered fade-in with m.div, spring physics                                |
+| **Colors**| Semantic tokens only (text-foreground, bg-background)                       |
 
 ## 📐 Code Pattern Standards
 
 **Server Actions:**
-
 1. Auth check (supabase.auth.getUser())
 2. Zod validation
 3. Drizzle database operation
 4. revalidatePath() for cache invalidation
 
 **Payment Operations:**
-
 1. Use getPaymentProvider() factory
 2. NEVER hardcode provider-specific logic in app code
 3. Reference lib/payments/types.ts for interface contracts
@@ -71,11 +68,8 @@ All UI components MUST adhere to:
 ## 🔄 Workflow Discovery
 
 Before implementing any feature, check if a workflow exists in .agent/workflows/:
-
 - add-feature, add-api-route, add-ui-component
-- add-payment-provider, add-email-template, add-locale, add-oauth-provider
-- database-migration, deploy
+- add-payment-provider, database-migration
 - debugging, security-audit, testing
-- remove-feature, remove-org-feature
 
 Follow existing workflows when available.

@@ -16,25 +16,25 @@
 
 All tables enforce RLS with `(select auth.uid())` binding. User A cannot access User B's data at the database layer.
 
-| Table                 | Policy Type          | Protection                      |
-| :-------------------- | :------------------- | :------------------------------ |
-| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`               |
-| `subscriptions`       | SELECT               | `auth.uid() = user_id`          |
-| `invoices`            | SELECT/INSERT        | `auth.uid() = user_id`          |
-| `organizations`       | Full CRUD            | Membership-based + `auth.uid()` |
-| `org_members`         | Full CRUD            | `auth.uid()` + role-based       |
-| `org_invitations`     | Full CRUD            | Admin role + `auth.uid()`       |
-| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`          |
-| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`          |
-| `ai_messages`         | SELECT/INSERT        | Via conversation ownership      |
-| `api_keys`            | Full CRUD            | `auth.uid() = user_id`          |
-| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`          |
-| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`          |
-| `affiliates`          | Full CRUD            | `auth.uid() = user_id`          |
-| `referrals`           | SELECT/INSERT        | Via affiliate ownership         |
-| `knowledge_base`      | SELECT (auth)        | Admin write, user read          |
-| `contact_submissions` | INSERT (public)      | Public insert, admin read       |
-| `webhook_logs`        | INSERT               | Service role only               |
+| Table                 | Policy Type          | Protection                     |
+| :-------------------- | :------------------- | :----------------------------- |
+| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`              |
+| `subscriptions`       | SELECT               | `auth.uid() = user_id`         |
+| `invoices`            | SELECT/INSERT        | `auth.uid() = user_id`         |
+| `organizations`       | Full CRUD            | Membership-based +`auth.uid()` |
+| `org_members`         | Full CRUD            | `auth.uid()` + role-based      |
+| `org_invitations`     | Full CRUD            | Admin role +`auth.uid()`       |
+| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`         |
+| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`         |
+| `ai_messages`         | SELECT/INSERT        | Via conversation ownership     |
+| `api_keys`            | Full CRUD            | `auth.uid() = user_id`         |
+| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`         |
+| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`         |
+| `affiliates`          | Full CRUD            | `auth.uid() = user_id`         |
+| `referrals`           | SELECT/INSERT        | Via affiliate ownership        |
+| `knowledge_base`      | SELECT (auth)        | Admin write, user read         |
+| `contact_submissions` | INSERT (public)      | Public insert, admin read      |
+| `webhook_logs`        | INSERT               | Service role only              |
 
 ## Route Protection
 
@@ -100,14 +100,16 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 ## Input Hardening
 
-| Control            | Implementation                                                      |
-| :----------------- | :------------------------------------------------------------------ |
-| Zod Validation     | i18n-aware factory schemas on all boundaries                        |
-| Drizzle ORM        | Parameterized queries, no raw SQL                                   |
-| Security Headers   | CSP, X-Frame-Options: DENY, nosniff, strict Referrer-Policy         |
-| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan            |
-| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access       |
-| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var |
+| Control            | Implementation                                                                      |
+| :----------------- | :---------------------------------------------------------------------------------- |
+| Zod Validation     | i18n-aware factory schemas on all boundaries                                        |
+| Drizzle ORM        | Parameterized queries, no raw SQL                                                   |
+| Security Headers   | CSP (`unsafe-eval` removed), X-Frame-Options: DENY, nosniff, strict Referrer-Policy |
+| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan                            |
+| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access                       |
+| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var                 |
+| Log Redaction      | QStash background job logs redact sensitive data (PII, secrets)                     |
+| Upload Validation  | Server-side file size enforcement in `/api/upload` (not client-controlled)          |
 
 ## AI & Storage Security
 
@@ -129,3 +131,10 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 Admin-protected paths: `/super-admin/*` (dashboard, users, organizations, contacts, tickets, knowledge base).
 
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md) · [PAYMENTS.md](./PAYMENTS.md)
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

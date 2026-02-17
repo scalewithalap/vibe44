@@ -157,3 +157,10 @@ Cleanly removes multi-tenancy if you don't need it:
 3. Remove org Server Actions.
 4. Update middleware (remove org context).
 5. Clean locale files.
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

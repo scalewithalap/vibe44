@@ -161,6 +161,25 @@ Apply to **every** new feature:
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
 8. ✅ Environment checks via `isDevMode()` / `getEnvironment()` — never raw `process.env.NODE_ENV`
 
+## Error Handling
+
+Server Actions use a standardized error wrapper from `lib/actions/error-handler.ts`:
+
+```typescript
+import { handleActionError } from "@/lib/actions/error-handler";
+
+export async function someAction(input: Input) {
+  try {
+    // ... auth, validate, mutate
+    return { success: true, data: result };
+  } catch (error) {
+    return handleActionError(error); // Returns { success: false, error: "..." }
+  }
+}
+```
+
+This ensures consistent `{ success: boolean, error?: string }` responses across all Server Actions.
+
 ## Code Commenting Standards
 
 Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
@@ -218,3 +237,10 @@ npm run type-check   # TypeScript strict check
 npm run test         # Unit tests (Vitest)
 npm run test:e2e     # E2E tests (Playwright)
 ```
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

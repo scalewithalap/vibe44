@@ -93,6 +93,7 @@ app/
     └── webhooks/         # Payment webhooks (per provider)
 
 lib/
+├── actions/              # error-handler.ts (standardized handleActionError wrapper)
 ├── activity/             # Activity logging utilities
 ├── admin/                # impersonation.ts (cookie-based context switching)
 ├── affiliate/            # Affiliate system helpers
@@ -109,7 +110,7 @@ lib/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
 ├── legal-generator/      # AI legal document generation
-├── payments/             # index.ts (factory), types.ts, db-sync.ts, providers/
+├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
 ├── qstash/               # Background job definitions (7 files)
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
@@ -299,6 +300,11 @@ await provider.createCheckoutSession({ ... });
 
 **DB Sync Utilities** (`lib/payments/db-sync.ts`):
 `savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`
+
+**Shared Utilities** (`lib/payments/utils.ts`):
+`mapProductNameToTier()` — maps provider product names/IDs to internal tier IDs. Used by all 5 providers.
+
+**Webhook Quantity Passthrough:** All providers pass `quantity` to `syncSubscription()`. When present, `syncSubscription()` auto-calls `updateOrgSeatCount()` to keep org seat limits in sync.
 
 ---
 
@@ -541,12 +547,12 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
 
 ### Layer Hierarchy
 
-| Layer                         | Format                | When to Use                                     | AI Benefit                                       |
-| :---------------------------- | :-------------------- | :---------------------------------------------- | :----------------------------------------------- |
-| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage, `@see` refs | Full context before AI reads any code            |
-| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file       | Module boundary signals for AI                   |
-| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant  | Direct context for inline suggestions            |
-| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules   | Prevents AI from removing intentional complexity |
+| Layer                         | Format                | When to Use                                    | AI Benefit                                       |
+| :---------------------------- | :-------------------- | :--------------------------------------------- | :----------------------------------------------- |
+| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage,`@see` refs | Full context before AI reads any code            |
+| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file      | Module boundary signals for AI                   |
+| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant | Direct context for inline suggestions            |
+| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules  | Prevents AI from removing intentional complexity |
 
 ### L1 — File Header Template
 
@@ -675,3 +681,10 @@ npm run type-check   # TypeScript check
 npm run test         # Unit tests
 npm run test:e2e     # Playwright E2E
 ```
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

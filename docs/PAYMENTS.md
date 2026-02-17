@@ -158,6 +158,14 @@ await processWebhookEvent(eventId, provider, async () => {
 | `convertAffiliateReferral()` | Process affiliate commission         |
 | `updateOrgSeatCount()`       | Update org seat count after purchase |
 
+> **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
+
+### Shared Utilities (`lib/payments/utils.ts`)
+
+| Function                 | Purpose                                                                                                                                               |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). Used by all 5 providers to eliminate duplicated tier-resolution logic. |
+
 ## Guest Checkout
 
 Users can purchase without creating an account:
@@ -184,3 +192,10 @@ Follow the [add-payment-provider workflow](../.agent/workflows/add-payment-provi
 3. Create `app/api/webhooks/{name}/route.ts`
 4. Add env vars to `.env.example`
 5. Add product IDs to `lib/config.ts`
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

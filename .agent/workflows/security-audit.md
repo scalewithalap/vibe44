@@ -142,6 +142,9 @@ if (!success) {
 - [ ] No secrets in client-side code (only `NEXT_PUBLIC_*`)
 - [ ] Sensitive keys in `.env.local` only
 - [ ] Production secrets in deployment platform
+- [ ] No `unsafe-eval` in Content-Security-Policy (`next.config.ts`)
+- [ ] Background job logs redact sensitive data (PII, secrets, tokens)
+- [ ] File uploads enforce server-side size limits (not client-controlled)
 
 ## 10. Security Headers
 
@@ -182,7 +185,9 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Webhook signatures verified
 - [ ] Rate limiting on public endpoints
 - [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
-- [ ] Security headers configured in `next.config.ts`
+- [ ] Security headers configured in `next.config.ts` (no `unsafe-eval` in CSP)
 - [ ] Analytics events don't contain PII or secrets
+- [ ] Background job logs redact sensitive data
+- [ ] File uploads enforce server-side size validation
 
 > 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)

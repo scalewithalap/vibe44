@@ -22,6 +22,8 @@ await sendEmail({
 | Postmark | `postmark` | Deliverability-focused, recommended default |
 | Resend   | `resend`   | Developer-friendly, React email templates   |
 
+> **Batch Limit:** Postmark's `sendBatch()` API caps at **500 emails per request**. The Postmark provider in `lib/email/providers/postmark.ts` automatically chunks larger batches and processes them sequentially to stay within limits.
+
 ## Configuration
 
 ```bash
@@ -89,3 +91,10 @@ Follow the [add-email-template workflow](../.agent/workflows/add-email-template.
 1. Define the template content in `locales/emails/{lang}.ts` (all 3 languages)
 2. Create a function in `lib/email/templates.ts` that renders the template
 3. Trigger the email from the appropriate Server Action or background task
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

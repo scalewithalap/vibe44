@@ -42,6 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Subscription Cancellation** — AlertDialog confirmation, "Canceling" badge, period-end date banner in `billing-content.tsx`
 - **Thank-You Page** — Glassmorphism success page with confetti animation and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing for organizations ($10/seat/mo default)
+- **Webhook Quantity Passthrough** — All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing
+- **Shared Tier Mapping** — `mapProductNameToTier()` extracted to `lib/payments/utils.ts`, eliminating duplicated tier-resolution logic across all 5 providers
 
 ### 🧠 AI & Intelligence
 
@@ -91,8 +93,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — HMAC-SHA256 signature validation per provider
-- **CSP Headers** — Strict `Content-Security-Policy` in middleware
+- **CSP Headers** — Strict `Content-Security-Policy` in middleware; `unsafe-eval` removed from `next.config.ts`
 - **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages via `next-intl`
+- **Log Redaction** — Sensitive data (PII, secrets) redacted in QStash background job logs (`app/api/qstash/route.ts`)
+- **Upload Validation** — Server-side file size enforcement in `app/api/upload/route.ts` (not client-controlled)
 
 ### 🔍 SEO
 
@@ -151,6 +155,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Server-Only Imports** — `@react-pdf/renderer` stays server-side (~200KB savings)
 - **Parallelized DB Queries** — `Promise.all` for independent queries
 - **N+1 Query Elimination** — Email digest refactored to 3 bulk queries + O(1) map lookups (was 3×N per-user queries)
+- **N+1 Query Elimination** — `reset-usage.ts` refactored from per-user updates to batch `inArray` operations
+- **Postmark Batch Chunking** — `sendBatch()` in `lib/email/providers/postmark.ts` chunks to max 500 emails with sequential processing
 - **Code Splitting** — Per-route splitting via App Router
 
 ### 🛠️ Developer Experience
@@ -165,6 +171,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Playwright E2E** — Tests for auth, admin, billing, checkout, orgs
 - **shadcn/ui** — 53+ component primitives (you own the code)
 - **Standardized File Headers** — ASCII headers + architecture summaries
+- **`handleActionError()` Wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses across Server Actions
 
 ### ⚡ Performance
 

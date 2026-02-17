@@ -11,7 +11,7 @@
 | Port in use           | `npx kill-port 3000`                                           |
 | TypeScript errors     | `npm run type-check`                                           |
 | DB schema out of sync | `npm run db:push`                                              |
-| Build fails           | Check env vars, `npm run build` locally                        |
+| Build fails           | Check env vars,`npm run build` locally                         |
 | Auth not working      | Verify Supabase env vars                                       |
 | Payments failing      | Check webhook secret for your provider                         |
 | AI not responding     | Verify `GEMINI_API_KEY`                                        |
@@ -62,13 +62,16 @@ The reset link `code` must be exchanged server-side. Verify:
 
 ## Database & Supabase
 
-| Problem                   | Fix                                                       |
-| :------------------------ | :-------------------------------------------------------- |
-| "relation does not exist" | `npm run db:push`                                         |
-| RLS blocking queries      | Check policies in Supabase Dashboard, verify user role    |
-| Drizzle migration errors  | `npm run db:generate` then `npm run db:push`              |
-| Connection pool exhausted | Use pooled connection string in `DATABASE_URL`            |
-| Supabase 429 errors       | Implement client-side caching, use Realtime for live data |
+| Problem                        | Fix                                                                        |
+| :----------------------------- | :------------------------------------------------------------------------- |
+| "relation does not exist"      | `npm run db:push`                                                          |
+| RLS blocking queries           | Check policies in Supabase Dashboard, verify user role                     |
+| Drizzle migration errors       | `npm run db:generate` then `npm run db:push`                               |
+| Drizzle standalone index crash | Define indexes inside `pgTable()` callback, not standalone (Drizzle #5064) |
+| Connection pool exhausted      | Use pooled connection string in `DATABASE_URL`                             |
+| Supabase 429 errors            | Implement client-side caching, use Realtime for live data                  |
+
+> **Drizzle Index Gotcha:** Standalone index definitions (e.g., `export const idx = index(...).on(table.col)`) cause `JSON.parse("undefined")` during production builds with Turbopack. Always define indexes inside the `pgTable()` callback's third argument.
 
 ## Payments
 
@@ -116,17 +119,18 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | Build failing                  | `npm run type-check`, verify env vars, check imports      |
 | Env vars not loading (Vercel)  | Set in Project Settings for correct environment, redeploy |
 | Env vars not loading (Railway) | Check Variables tab, use `railway variables` CLI          |
+| CSP errors in console          | Verify no `unsafe-eval` in `next.config.ts` CSP headers   |
 | Deployment timeouts            | Increase build timeout, remove unused packages            |
 | 500 errors in production       | Check runtime logs, verify `DATABASE_URL` and API keys    |
 
 ## Passkeys & MFA
 
-| Problem                    | Fix                                                                      |
-| :------------------------- | :----------------------------------------------------------------------- |
-| Passkey registration fails | Chrome/Edge/Firefox/Safari 14+, HTTPS required, `rpID` must match domain |
-| Challenge expired          | Complete registration within 60 seconds                                  |
-| MFA "Invalid TOTP code"    | Sync authenticator app clock (30-second windows)                         |
-| AAL2 not reached           | Call `getAuthenticatorAssuranceLevel()` to verify                        |
+| Problem                    | Fix                                                                     |
+| :------------------------- | :---------------------------------------------------------------------- |
+| Passkey registration fails | Chrome/Edge/Firefox/Safari 14+, HTTPS required,`rpID` must match domain |
+| Challenge expired          | Complete registration within 60 seconds                                 |
+| MFA "Invalid TOTP code"    | Sync authenticator app clock (30-second windows)                        |
+| AAL2 not reached           | Call `getAuthenticatorAssuranceLevel()` to verify                       |
 
 ## i18n
 
@@ -151,19 +155,19 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | Problem                  | Fix                                            |
 | :----------------------- | :--------------------------------------------- |
 | `/api/rpc/*` returns 404 | Verify `app/api/rpc/[...path]/route.ts` exists |
-| Type errors              | Regenerate types: `npm run db:push`            |
+| Type errors              | Regenerate types:`npm run db:push`             |
 | Input validation fails   | Check Zod schema matches client payload        |
 
 ## Unit Testing (Vitest)
 
-| Problem                                   | Fix                                                                                                     |
-| :---------------------------------------- | :------------------------------------------------------------------------------------------------------ |
-| `redirect` throws `NEXT_REDIRECT` in test | Mock as `vi.fn()` (don't throw), assert with `expect(redirect).toHaveBeenCalledWith(url)`               |
-| Class constructor mock fails with `new`   | Use `function()` syntax instead of arrow function: `const MyClass = function(this: unknown) { ... }`    |
-| Module mock not resolving                 | Use aliased paths (`@/lib/...`) matching `vitest.config.ts` `resolve.alias`, not relative paths         |
-| Mock state leaking between tests          | Add `vi.resetModules()` in `beforeEach` — required when using dynamic `import()` inside tests           |
-| `db.update()` / `db.query` chain errors   | Mock the full Drizzle chain: `db.update().set().where()` — each method must return the next mock object |
-| `getTranslations` signature mismatch      | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor   |
+| Problem                                   | Fix                                                                                                    |
+| :---------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `redirect` throws `NEXT_REDIRECT` in test | Mock as `vi.fn()` (don't throw), assert with `expect(redirect).toHaveBeenCalledWith(url)`              |
+| Class constructor mock fails with `new`   | Use `function()` syntax instead of arrow function: `const MyClass = function(this: unknown) { ... }`   |
+| Module mock not resolving                 | Use aliased paths (`@/lib/...`) matching `vitest.config.ts` `resolve.alias`, not relative paths        |
+| Mock state leaking between tests          | Add `vi.resetModules()` in `beforeEach` — required when using dynamic `import()` inside tests          |
+| `db.update()` / `db.query` chain errors   | Mock the full Drizzle chain:`db.update().set().where()` — each method must return the next mock object |
+| `getTranslations` signature mismatch      | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor  |
 
 **Quick diagnostic:**
 
@@ -188,3 +192,10 @@ npm test -- --reporter=verbose
 | Role change not taking effect | User must log out and log back in                         |
 
 See also: [GETTING_STARTED.md](./GETTING_STARTED.md) · [AUTHENTICATION.md](./AUTHENTICATION.md) · [DEPLOYMENT.md](./DEPLOYMENT.md)
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

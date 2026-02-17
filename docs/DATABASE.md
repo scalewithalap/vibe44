@@ -218,3 +218,10 @@ Follow the [database-migration workflow](../.agent/workflows/database-migration.
 3. Run `npm run db:push` (dev) or `npm run db:generate` (prod)
 4. Add corresponding Server Actions in `app/actions/`
 5. Add Zod validation schemas in `lib/validations/`
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

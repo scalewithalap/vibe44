@@ -206,3 +206,10 @@ getEnvironment(); // Returns raw NODE_ENV string (for Sentry, logging, etc.)
 | [DEPLOYMENT.md](./DEPLOYMENT.md)           | Vercel, Railway                      |
 | [CUSTOMIZATION.md](./CUSTOMIZATION.md)     | Branding, i18n, analytics            |
 | [WORKFLOWS.md](./WORKFLOWS.md)             | 13 agent workflows                   |
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

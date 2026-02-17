@@ -18,7 +18,7 @@ Add ALL variables from `.env.example` to Vercel → Settings → Environment Var
 
 | Variable                               | Where to Get                                                 |
 | :------------------------------------- | :----------------------------------------------------------- |
-| `NEXT_PUBLIC_APP_URL`                  | Your production domain (e.g., `https://app.yourdomain.com`)  |
+| `NEXT_PUBLIC_APP_URL`                  | Your production domain (e.g.,`https://app.yourdomain.com`)   |
 | `NEXT_PUBLIC_SUPABASE_URL`             | Supabase Dashboard → Settings → API                          |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase Dashboard → Settings → API                          |
 | `SUPABASE_SECRET_KEY`                  | Supabase Dashboard → Settings → API                          |
@@ -106,3 +106,10 @@ After deploying, verify:
 3. **Redirect URLs** — Add `https://yourdomain.com/api/auth/callback` to Supabase → Auth → URL Configuration.
 4. **Email templates** — Customize Supabase email templates (confirmation, reset, invite) to match your brand.
 5. **pgvector extension** — Enable in Supabase Dashboard → Database → Extensions if using RAG.
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)
