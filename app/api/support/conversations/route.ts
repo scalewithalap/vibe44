@@ -13,6 +13,8 @@ import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // -----------------------------------------------------------------------------
 // REQUEST VALIDATION
 // -----------------------------------------------------------------------------

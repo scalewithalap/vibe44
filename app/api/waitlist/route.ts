@@ -20,6 +20,8 @@ import {
   isRateLimitingEnabled,
 } from "@/lib/ratelimit";
 
+export const dynamic = "force-dynamic";
+
 const waitlistSchema = z.object({
   email: z.email(),
   source: z.string().optional(),

@@ -493,21 +493,21 @@ AgentNative ships with comprehensive documentation covering every aspect of the 
 
 ## ⚖️ How AgentNative Compares?
 
-| Feature                             |           AgentNative            |    ShipFast    |    Supastarter    |   LaunchFast   | DIY (from scratch) |
-| :---------------------------------- | :------------------------------: | :------------: | :---------------: | :------------: | :----------------: |
-| **Multi-Payment Provider**          |    ✅ 5 providers, swappable     | ❌ Stripe only |  ✅ 5 providers   | ❌ Stripe only |      ⏳ Weeks      |
-| **AI Chat + RAG Knowledge Base**    |       ✅ Gemini + pgvector       |       ❌       | ⚠️ Basic (AI SDK) |       ❌       |      ⏳ Weeks      |
-| **Voice Chat (TTS/STT)**            |          ✅ ElevenLabs           |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
-| **Glassmorphism Design System**     |           ✅ Complete            |    ❌ Basic    |     ❌ Basic      |    ❌ Basic    |     ⏳ Months      |
-| **AI Agent Architecture**           |     ✅ SKILL.md + Workflows      |       ❌       |   ⚠️ AI Agents    |       ❌       |         ❌         |
-| **Row Level Security**              |          ✅ All tables           |   ⚠️ Partial   |        ✅         |       ❌       |      ⏳ Days       |
-| **Multi-Tenancy / Orgs**            |           ✅ Full RBAC           |       ❌       |        ✅         |       ❌       |      ⏳ Weeks      |
-| **Affiliate System**                |           ✅ Built-in            |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
-| **AI Legal Generator**              |           ✅ Built-in            |       ❌       |        ❌         |       ❌       |         ❌         |
-| **Admin Dashboard**                 | ✅ Full-featured + Impersonation |    ⚠️ Basic    |        ✅         |       ❌       |      ⏳ Weeks      |
-| **E2E + Unit Tests + CI**           |     ✅ 9 E2E + 15 Unit + CI      |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
-| **Rate Limiting + Circuit Breaker** |         ✅ Edge + Redis          |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
-| **Seat-Based Billing**              |      ✅ Stripe-native + DB       |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
+| Feature                             |             AgentNative             |    ShipFast    |    Supastarter    |   LaunchFast   | DIY (from scratch) |
+| :---------------------------------- | :---------------------------------: | :------------: | :---------------: | :------------: | :----------------: |
+| **Multi-Payment Provider**          |      ✅ 5 providers, swappable      | ❌ Stripe only |  ✅ 5 providers   | ❌ Stripe only |      ⏳ Weeks      |
+| **AI Chat + RAG Knowledge Base**    |        ✅ Gemini + pgvector         |       ❌       | ⚠️ Basic (AI SDK) |       ❌       |      ⏳ Weeks      |
+| **Voice Chat (TTS/STT)**            |            ✅ ElevenLabs            |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
+| **Glassmorphism Design System**     |             ✅ Complete             |    ❌ Basic    |     ❌ Basic      |    ❌ Basic    |     ⏳ Months      |
+| **AI Agent Architecture**           |       ✅ SKILL.md + Workflows       |       ❌       |   ⚠️ AI Agents    |       ❌       |         ❌         |
+| **Row Level Security**              |            ✅ All tables            |   ⚠️ Partial   |        ✅         |       ❌       |      ⏳ Days       |
+| **Multi-Tenancy / Orgs**            |            ✅ Full RBAC             |       ❌       |        ✅         |       ❌       |      ⏳ Weeks      |
+| **Affiliate System**                |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
+| **AI Legal Generator**              |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |         ❌         |
+| **Admin Dashboard**                 |  ✅ Full-featured + Impersonation   |    ⚠️ Basic    |        ✅         |       ❌       |      ⏳ Weeks      |
+| **E2E + Unit Tests + CI**           | ✅ 6 E2E + 17 Unit (139 tests) + CI |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
+| **Rate Limiting + Circuit Breaker** |           ✅ Edge + Redis           |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
+| **Seat-Based Billing**              |        ✅ Stripe-native + DB        |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
 
 > 💡 **Honest Comparison:** We respect Supastarter — it's a solid kit. The difference is depth: AgentNative includes AI infrastructure (RAG pipeline, voice, legal generation), a premium design system, an affiliate engine, 9-provider analytics, and 15+ features Supastarter doesn't have. Compare for yourself at [supastarter.dev](https://supastarter.dev).
 

@@ -23,10 +23,6 @@
 // <CSRFProvider token={csrfToken}>
 //   {children}
 // </CSRFProvider>
-//
-// // In a Client Component:
-// const { csrfFetch } = useCSRF();
-// const res = await csrfFetch("/api/developer/keys/123", { method: "DELETE" });
 // ```
 // =============================================================================
 

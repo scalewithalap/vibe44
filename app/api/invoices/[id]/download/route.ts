@@ -13,6 +13,8 @@ import { createClient } from "@/lib/auth/server";
 import { getInvoiceWithUser, generateInvoicePDF } from "@/lib/invoices";
 import type { InvoiceData, InvoiceLineItem } from "@/lib/invoices";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * INVOICE DOWNLOAD API

@@ -27,6 +27,9 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "next-intl";
 
+/** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
+type DynamicT = (key: string) => string;
+
 /**
  * =============================================================================
  * ENHANCED ONBOARDING PAGE (5 STEPS)
@@ -326,7 +329,7 @@ export default function OnboardingPage() {
                           <RadioGroupItem value={r.id} className="sr-only" />
                           <r.icon className="h-6 w-6 opacity-80" />
                           <span className="font-semibold text-sm">
-                            {t(`role.roles.${r.id}` as any)}
+                            {(t as DynamicT)(`role.roles.${r.id}`)}
                           </span>
                         </Label>
                       ))}
@@ -357,7 +360,7 @@ export default function OnboardingPage() {
                             className="sr-only"
                           />
                           <span className="font-semibold text-slate-900">
-                            {t(`role.levels.${level.id}` as any)}
+                            {(t as DynamicT)(`role.levels.${level.id}`)}
                           </span>
                         </Label>
                       ))}
@@ -428,7 +431,7 @@ export default function OnboardingPage() {
                           <goal.icon className="h-5 w-5" />
                         </div>
                         <span className="font-semibold text-slate-900">
-                          {t(`goals.items.${goal.id}` as any)}
+                          {(t as DynamicT)(`goals.items.${goal.id}`)}
                         </span>
                       </div>
                       <Checkbox
@@ -496,10 +499,10 @@ export default function OnboardingPage() {
                       <RadioGroupItem value={type.id} className="mt-1" />
                       <div className="space-y-1">
                         <span className="block font-bold text-slate-900 text-base">
-                          {t(`usage.types.${type.id}.label` as any)}
+                          {(t as DynamicT)(`usage.types.${type.id}.label`)}
                         </span>
                         <span className="block text-slate-500 leading-relaxed">
-                          {t(`usage.types.${type.id}.desc` as any)}
+                          {(t as DynamicT)(`usage.types.${type.id}.desc`)}
                         </span>
                       </div>
                     </Label>

@@ -16,6 +16,8 @@ import { supportTickets, ticketReplies, profiles } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Handles GET requests for admin support tickets [id].
  * @param request - Next.js request object

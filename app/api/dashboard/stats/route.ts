@@ -14,6 +14,8 @@ import { db } from "@/lib/db";
 import { profiles, projects, subscriptions } from "@/lib/db/schema";
 import { eq, count } from "drizzle-orm";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * DASHBOARD STATS API

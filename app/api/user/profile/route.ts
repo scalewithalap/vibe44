@@ -15,6 +15,8 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const updateProfileSchema = z.object({
   fullName: z.string().min(1).max(100).optional(),
   avatarUrl: z.url().optional().nullable(),

@@ -10,6 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
+import { isDevMode } from "@/lib/config";
 
 /**
  * G E T.
@@ -35,7 +36,7 @@ export async function GET(request: Request) {
 
     if (!error) {
       const forwardedHost = request.headers.get("x-forwarded-host");
-      const isLocalEnv = process.env.NODE_ENV === "development";
+      const isLocalEnv = isDevMode();
 
       if (isLocalEnv) {
         return NextResponse.redirect(`${origin}${next}`);

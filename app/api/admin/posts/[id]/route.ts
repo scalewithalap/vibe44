@@ -19,6 +19,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 const updatePostSchema = z.object({
   title: z.string().min(1).max(200).optional(),
   slug: z.string().min(1).max(200).optional(),

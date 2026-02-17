@@ -16,6 +16,8 @@ import { addMessage } from "@/lib/ai/conversations";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 const replySchema = z.object({
   content: z
     .string()

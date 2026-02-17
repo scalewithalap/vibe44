@@ -15,6 +15,8 @@ import { db } from "@/lib/db";
 import { invoices, activityLogs } from "@/lib/db/schema";
 import { and, eq, gte, sql, count } from "drizzle-orm";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Handles GET requests for analytics overview.
  * @param request - Next.js request object

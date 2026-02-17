@@ -56,6 +56,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
 } from "../db-sync";
+import { mapProductNameToTier } from "../utils";
 
 // =============================================================================
 // LEMON SQUEEZY SETUP
@@ -159,11 +160,19 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       // Lemon Squeezy uses variantQuantities for seat-based quantity
       if (params.quantity && params.quantity > 1) {
+        // Validate priceId is a valid numeric variant ID before conversion
+        const variantId = Number(params.priceId);
+        if (Number.isNaN(variantId)) {
+          throw new Error(
+            `Invalid priceId "${params.priceId}": must be a numeric Lemon Squeezy variant ID`,
+          );
+        }
+
         checkoutOptions.checkoutData = {
           ...checkoutOptions.checkoutData,
           variantQuantities: [
             {
-              variantId: Number(params.priceId),
+              variantId,
               quantity: params.quantity,
             },
           ],
@@ -464,6 +473,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       trialEnd: attrs.trial_ends_at
         ? new Date(String(attrs.trial_ends_at))
         : undefined,
+      quantity: attrs.quantity ? Number(attrs.quantity) : undefined,
     });
 
     // Save customer ID to profile
@@ -502,6 +512,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
           ? new Date(String(attrs.renews_at))
           : undefined,
         cancelAtPeriodEnd: attrs.cancelled === true,
+        quantity: attrs.quantity ? Number(attrs.quantity) : undefined,
       });
     }
 
@@ -538,6 +549,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
           ? new Date(String(attrs.ends_at))
           : undefined,
         cancelAtPeriodEnd: true,
+        quantity: attrs.quantity ? Number(attrs.quantity) : undefined,
       });
     }
 
@@ -652,6 +664,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         customerId,
         status: "past_due",
         priceId: String(attrs.variant_id),
+        quantity: attrs.quantity ? Number(attrs.quantity) : undefined,
       });
     }
 
@@ -706,22 +719,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       // 2. Determine the tier to grant based on variant/product
       const variantId = String(attrs.variant_id || "");
-      const productName = String(attrs.product_name || "").toLowerCase();
 
       // Map product/variant to subscription tier
-      let tierToGrant = "starter"; // Default tier for one-time purchases
-      if (
-        productName.includes("pro") ||
-        productName.includes("premium") ||
-        productName.includes("lifetime")
-      ) {
-        tierToGrant = "pro";
-      } else if (
-        productName.includes("agency") ||
-        productName.includes("enterprise")
-      ) {
-        tierToGrant = "agency";
-      }
+      const tierToGrant = mapProductNameToTier(
+        String(attrs.product_name || ""),
+      );
 
       // 3. Update user's profile with the granted tier
       const { db } = await import("@/lib/db");

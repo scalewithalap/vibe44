@@ -161,63 +161,102 @@ export class PostmarkProvider implements EmailProvider {
    * Maximum 500 emails per batch.
    */
   async sendBatch(emails: SendEmailOptions[]): Promise<EmailResult[]> {
+    const POSTMARK_BATCH_LIMIT = 500;
+    const RENDER_CONCURRENCY = 10;
+
     try {
       const config = getEmailConfig();
+      const allResults: EmailResult[] = [];
 
-      // Build batch request
-      const batchEmails = await Promise.all(
-        emails.map(async (options) => {
-          const htmlContent =
-            options.html || (await this.renderReactToHtml(options.react));
-          const from =
-            options.from || `${config.fromName} <${config.fromEmail}>`;
+      // Chunk emails into groups of 500 (Postmark API limit)
+      for (let i = 0; i < emails.length; i += POSTMARK_BATCH_LIMIT) {
+        const chunk = emails.slice(i, i + POSTMARK_BATCH_LIMIT);
 
-          return {
-            From: from,
-            To: Array.isArray(options.to) ? options.to.join(",") : options.to,
-            Subject: options.subject,
-            HtmlBody: htmlContent,
-            TextBody: options.text,
-            ReplyTo: options.replyTo || config.replyToEmail,
-            Tag: options.tags?.[0]?.value,
-            MessageStream: "outbound",
-          };
-        }),
-      );
+        // Render React templates with controlled concurrency
+        const batchEmails: Array<{
+          From: string;
+          To: string;
+          Subject: string;
+          HtmlBody: string;
+          TextBody?: string;
+          ReplyTo?: string;
+          Tag?: string;
+          MessageStream: string;
+        }> = [];
 
-      const response = await fetch(this.batchApiUrl, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          "X-Postmark-Server-Token": config.apiKey,
-        },
-        body: JSON.stringify(batchEmails),
-      });
+        for (let j = 0; j < chunk.length; j += RENDER_CONCURRENCY) {
+          const renderSlice = chunk.slice(j, j + RENDER_CONCURRENCY);
+          const rendered = await Promise.all(
+            renderSlice.map(async (options) => {
+              const htmlContent =
+                options.html ||
+                (await this.renderReactToHtml(options.react)) ||
+                "";
+              const from =
+                options.from || `${config.fromName} <${config.fromEmail}>`;
 
-      const data = await response.json();
+              return {
+                From: from,
+                To: Array.isArray(options.to)
+                  ? options.to.join(",")
+                  : options.to,
+                Subject: options.subject,
+                HtmlBody: htmlContent,
+                TextBody: options.text,
+                ReplyTo: options.replyTo || config.replyToEmail,
+                Tag: options.tags?.[0]?.value,
+                MessageStream: "outbound",
+              };
+            }),
+          );
+          batchEmails.push(...rendered);
+        }
 
-      if (!response.ok) {
-        console.error("[PostmarkProvider] Batch send error:", data);
-        return emails.map(() => ({
-          success: false,
-          error: data.Message || "Batch send failed",
-        }));
+        const response = await fetch(this.batchApiUrl, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            "X-Postmark-Server-Token": config.apiKey,
+          },
+          body: JSON.stringify(batchEmails),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("[PostmarkProvider] Batch send error:", data);
+          allResults.push(
+            ...chunk.map(() => ({
+              success: false as const,
+              error: data.Message || "Batch send failed",
+            })),
+          );
+          continue;
+        }
+
+        // Map results
+        allResults.push(
+          ...data.map(
+            (result: {
+              ErrorCode: number;
+              MessageID: string;
+              Message: string;
+            }) => {
+              if (result.ErrorCode === 0) {
+                return { success: true as const, id: result.MessageID };
+              }
+              return { success: false as const, error: result.Message };
+            },
+          ),
+        );
       }
 
-      // Map results
-      return data.map(
-        (result: { ErrorCode: number; MessageID: string; Message: string }) => {
-          if (result.ErrorCode === 0) {
-            return { success: true, id: result.MessageID };
-          }
-          return { success: false, error: result.Message };
-        },
-      );
+      return allResults;
     } catch (error) {
       console.error("[PostmarkProvider] Batch unexpected error:", error);
       return emails.map(() => ({
-        success: false,
+        success: false as const,
         error: error instanceof Error ? error.message : "Batch send failed",
       }));
     }

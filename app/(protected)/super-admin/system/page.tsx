@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { revalidatePath } from "next/cache";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { getEnvironment } from "@/lib/config";
 
 // Force dynamic rendering since getSystemHealthAction() uses authentication cookies
 /**
@@ -295,7 +296,7 @@ export default async function AdminSystemPage() {
               <dt className="text-muted-foreground">
                 {t("systemInfo.environment")}
               </dt>
-              <dd className="font-mono">{process.env.NODE_ENV}</dd>
+              <dd className="font-mono">{getEnvironment()}</dd>
             </div>
           </dl>
         </CardContent>

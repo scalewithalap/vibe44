@@ -150,16 +150,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dynamic Imports** — Recharts and PDF generation loaded on-demand
 - **Server-Only Imports** — `@react-pdf/renderer` stays server-side (~200KB savings)
 - **Parallelized DB Queries** — `Promise.all` for independent queries
+- **N+1 Query Elimination** — Email digest refactored to 3 bulk queries + O(1) map lookups (was 3×N per-user queries)
 - **Code Splitting** — Per-route splitting via App Router
 
 ### 🛠️ Developer Experience
 
 - **TypeScript Strict Mode** — Zero `any` types across the codebase
+- **`DynamicT` Type Alias** — Narrower function type `(key: string) => string` replaces all `as any` casts on dynamic i18n translation keys (11 instances, 6 files)
+- **`isDevMode()` / `getEnvironment()` Consolidation** — All `process.env.NODE_ENV` checks centralized in `lib/config.ts`. No other file accesses `NODE_ENV` directly.
+- **API Route Constants** — `lib/constants/api-routes.ts` centralizes ~30 client-side API fetch URLs into typed constants
+- **Org Auth Helpers** — `isOrgAdmin()` / `isOrgMember()` extracted to `lib/auth/org-auth.ts` for reuse across actions
 - **Drizzle ORM** — Type-safe SQL with schema inference
 - **Zod Validation** — i18n-aware factory functions with `ReturnType` type inference
 - **Playwright E2E** — Tests for auth, admin, billing, checkout, orgs
 - **shadcn/ui** — 53+ component primitives (you own the code)
 - **Standardized File Headers** — ASCII headers + architecture summaries
+
+### ⚡ Performance
+
+- **N+1 Query Elimination** — `lib/trigger/email-digest.ts` refactored from 3 queries × N users to 3 bulk queries + O(1) map lookups via `inArray` + `groupBy`
+
+### 🔒 Security Hardening
+
+- **QStash Dev Bypass** — Requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var + warning log; no longer implicitly skips verification in dev mode
+
+### 🧪 Testing & Quality Assurance
+
+- **Unit Test Suite (Vitest)** — 18 test files, 151 tests, all passing. Tests import real application code with external dependencies mocked at module boundaries.
+- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covering create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields.
+- **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion.
+- **Key Mocking Patterns Established:**
+  - `redirect` from `next/navigation` mocked as `vi.fn()` (not thrown) — assert via `toHaveBeenCalledWith`
+  - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` syntax for `new` compatibility
+  - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`
+  - `db.query` chain fully mocked: `db.update().set().where()`
+  - `getTranslations` mocked as async function returning a sync translation accessor
+  - `vi.resetModules()` in `beforeEach` for tests using dynamic `import()`
 
 ---
 
@@ -185,7 +211,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | Forms           | React Hook Form                               | Latest  |
 | Rate Limiting   | Upstash Redis                                 | Latest  |
 | Background Jobs | Upstash QStash                                | Latest  |
-| Testing         | Playwright                                    | Latest  |
+| Testing         | Vitest (Unit) + Playwright (E2E)              | Latest  |
 | API Docs        | OpenAPI 3.0.3 + Scalar                        | Latest  |
 
 ---

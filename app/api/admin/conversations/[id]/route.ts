@@ -18,6 +18,8 @@ import {
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 const updateStatusSchema = z.object({
   status: z.enum(["active", "resolved", "escalated"]),
 });

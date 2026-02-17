@@ -19,6 +19,8 @@ import type { LegalDocType } from "@/lib/db/schema";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 const generateLegalSchema = z.object({
   type: z.enum([
     "privacy_policy",

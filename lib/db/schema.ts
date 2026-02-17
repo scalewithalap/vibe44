@@ -49,45 +49,52 @@ import { relations } from "drizzle-orm";
  *
  * @see Initial migration creates the trigger
  */
-export const profiles = pgTable("profiles", {
-  // Primary key - matches auth.users.id
-  id: uuid("id").primaryKey(),
+export const profiles = pgTable(
+  "profiles",
+  {
+    // Primary key - matches auth.users.id
+    id: uuid("id").primaryKey(),
 
-  // Basic info
-  email: text("email").notNull(),
-  fullName: text("full_name"),
-  avatarUrl: text("avatar_url"),
-  tagline: text("tagline"), // Bio / short tagline
+    // Basic info
+    email: text("email").notNull(),
+    fullName: text("full_name"),
+    avatarUrl: text("avatar_url"),
+    tagline: text("tagline"), // Bio / short tagline
 
-  // Subscription info (linked to payment provider)
-  subscriptionTier: text("subscription_tier").default("free"),
-  subscriptionId: text("subscription_id"),
-  customerId: text("customer_id"),
-  subscriptionStatus: text("subscription_status"),
+    // Subscription info (linked to payment provider)
+    subscriptionTier: text("subscription_tier").default("free"),
+    subscriptionId: text("subscription_id"),
+    customerId: text("customer_id"),
+    subscriptionStatus: text("subscription_status"),
 
-  // Role-based access control
-  role: text("role").default("user"), // 'user', 'admin' (org), or 'super-admin' (platform)
+    // Role-based access control
+    role: text("role").default("user"), // 'user', 'admin' (org), or 'super-admin' (platform)
 
-  // Onboarding
-  onboardingCompleted: boolean("onboarding_completed").default(false),
-  onboardingStep: integer("onboarding_step").default(0),
-  experienceLevel: text("experience_level"), // 'beginner' | 'intermediate' | 'expert'
-  goals: jsonb("goals").$type<string[]>(), // Array of selected goals
-  productUsage: text("product_usage"), // 'personal' | 'freelance' | 'startup' | 'enterprise'
+    // Onboarding
+    onboardingCompleted: boolean("onboarding_completed").default(false),
+    onboardingStep: integer("onboarding_step").default(0),
+    experienceLevel: text("experience_level"), // 'beginner' | 'intermediate' | 'expert'
+    goals: jsonb("goals").$type<string[]>(), // Array of selected goals
+    productUsage: text("product_usage"), // 'personal' | 'freelance' | 'startup' | 'enterprise'
 
-  // Active organization context (for multi-tenant)
-  activeOrgId: uuid("active_org_id"),
+    // Active organization context (for multi-tenant)
+    activeOrgId: uuid("active_org_id"),
 
-  // Usage-based billing tracking
-  creditsUsed: integer("credits_used").default(0),
-  lastCreditsResetAt: timestamp("last_credits_reset_at", {
-    withTimezone: true,
-  }),
+    // Usage-based billing tracking
+    creditsUsed: integer("credits_used").default(0),
+    lastCreditsResetAt: timestamp("last_credits_reset_at", {
+      withTimezone: true,
+    }),
 
-  // Timestamps
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
-});
+    // Timestamps
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    // Index on customer_id for payment webhook lookups (db-sync.ts)
+    index("profiles_customer_id_idx").on(table.customerId),
+  ],
+);
 
 /**
  * Profile type inferred from the schema.

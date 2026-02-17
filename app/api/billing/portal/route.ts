@@ -17,6 +17,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 const portalSchema = z.object({
   returnUrl: z.url().optional(),
 });

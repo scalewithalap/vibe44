@@ -18,6 +18,8 @@ import {
 } from "@/lib/legal-generator";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const updateLegalSchema = z.object({
   content: z.string().min(1, "Content is required"),
 });

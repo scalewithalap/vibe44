@@ -19,6 +19,8 @@ import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
 
+export const dynamic = "force-dynamic";
+
 // =============================================================================
 // VALIDATION
 // =============================================================================

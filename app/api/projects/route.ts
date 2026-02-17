@@ -15,6 +15,8 @@ import { projects } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const projectSchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().max(500).optional(),

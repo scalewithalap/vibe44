@@ -24,6 +24,8 @@ import {
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * USER ACCOUNT DELETION API

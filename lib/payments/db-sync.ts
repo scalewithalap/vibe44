@@ -29,7 +29,7 @@ import type {
   SubscriptionStatus,
   PurchaseRecord,
 } from "./types";
-import { PRICING_TIERS, type PricingTierId } from "@/lib/config";
+import { PRICING_TIERS, isDevMode, type PricingTierId } from "@/lib/config";
 
 // =============================================================================
 // TYPES
@@ -50,6 +50,8 @@ export interface SyncSubscriptionData {
   cancelAtPeriodEnd?: boolean;
   trialStart?: Date;
   trialEnd?: Date;
+  /** Seat quantity from the payment provider (for seat-based billing) */
+  quantity?: number;
 }
 
 /**
@@ -88,6 +90,7 @@ export async function syncSubscriptionToDb(
     cancelAtPeriodEnd,
     trialStart,
     trialEnd,
+    quantity,
   } = data;
 
   // Check if subscription already exists
@@ -138,6 +141,18 @@ export async function syncSubscriptionToDb(
     customerId,
     subscriptionStatus: status,
   });
+
+  // Update org seat count if quantity is provided (seat-based billing)
+  if (quantity !== undefined && quantity > 0 && userId) {
+    const userOrgs = await db.query.organizations.findMany({
+      where: eq(organizations.ownerId, userId),
+      columns: { id: true },
+    });
+
+    for (const org of userOrgs) {
+      await updateOrgSeatCount(org.id, quantity);
+    }
+  }
 }
 
 /**
@@ -351,7 +366,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
   }
 
   // Log warning for unmapped price IDs in development
-  if (process.env.NODE_ENV === "development") {
+  if (isDevMode()) {
     console.warn(
       `[mapPriceIdToTier] Unknown price ID: ${priceId}. ` +
         `Ensure it's configured in PRICING_TIERS (lib/config.ts).`,

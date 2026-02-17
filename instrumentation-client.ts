@@ -3,15 +3,16 @@
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
 
 import * as Sentry from "@sentry/nextjs";
+import { isDevMode, getEnvironment } from "@/lib/config";
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
   // Adjust trace sampling for production vs development
-  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.2 : 1.0,
+  tracesSampleRate: !isDevMode() ? 0.2 : 1.0,
 
   // Set the environment
-  environment: process.env.NODE_ENV,
+  environment: getEnvironment(),
 
   // Enable logs to be sent to Sentry
   enableLogs: true,

@@ -22,6 +22,8 @@ const updateNotificationsSchema = z.object({
   weeklyDigest: z.boolean().optional(),
 });
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * USER NOTIFICATIONS API

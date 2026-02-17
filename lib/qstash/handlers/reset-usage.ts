@@ -25,7 +25,7 @@
 
 import { db } from "@/lib/db";
 import { profiles, subscriptions } from "@/lib/db/schema";
-import { eq, and, lte, isNull, or } from "drizzle-orm";
+import { eq, and, lte, isNull, or, inArray } from "drizzle-orm";
 import { isUsageBasedBillingEnabled } from "@/lib/billing/usage";
 
 // =============================================================================
@@ -95,26 +95,23 @@ export async function handleResetUsage(
 
     stats.checked = usersToReset.length;
 
-    // Reset credits for each user
-    for (const user of usersToReset) {
-      try {
-        await db
-          .update(profiles)
-          .set({
-            creditsUsed: 0,
-            lastCreditsResetAt: now,
-          })
-          .where(eq(profiles.id, user.userId));
+    // Batch reset credits for all eligible users in a single query
+    const userIds = usersToReset.map((u) => u.userId);
 
-        stats.reset++;
+    if (userIds.length > 0) {
+      await db
+        .update(profiles)
+        .set({
+          creditsUsed: 0,
+          lastCreditsResetAt: now,
+        })
+        .where(inArray(profiles.id, userIds));
 
+      stats.reset = userIds.length;
+
+      for (const user of usersToReset) {
         console.log(
           `[ResetUsage] Reset credits for user ${user.userId} (tier: ${user.subscriptionTier})`,
-        );
-      } catch (error) {
-        console.error(
-          `[ResetUsage] Failed to reset user ${user.userId}:`,
-          error,
         );
       }
     }

@@ -35,6 +35,8 @@ import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // -----------------------------------------------------------------------------
 // CONSTANTS
 // -----------------------------------------------------------------------------

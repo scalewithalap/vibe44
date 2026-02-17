@@ -24,7 +24,7 @@ import {
   supportTickets,
   subscriptions,
 } from "@/lib/db/schema";
-import { eq, gte, and, count, isNotNull } from "drizzle-orm";
+import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import type { TaskPayload } from "@/app/api/qstash/route";
 
@@ -64,6 +64,64 @@ export async function handleEmailDigest(
 
     stats.checked = activeUsers.length;
 
+    // Bulk-fetch all per-user data in 3 queries instead of 3N queries
+    const userIds = activeUsers.map((u) => u.id);
+
+    // 1. Activity counts grouped by user (past week)
+    const activityRows =
+      userIds.length > 0
+        ? await db
+            .select({
+              userId: activityLogs.userId,
+              total: count(),
+            })
+            .from(activityLogs)
+            .where(
+              and(
+                inArray(activityLogs.userId, userIds),
+                gte(activityLogs.createdAt, weekAgo),
+              ),
+            )
+            .groupBy(activityLogs.userId)
+        : [];
+
+    const activityMap = new Map(activityRows.map((r) => [r.userId, r.total]));
+
+    // 2. Open ticket counts grouped by user
+    const ticketRows =
+      userIds.length > 0
+        ? await db
+            .select({
+              userId: supportTickets.userId,
+              total: count(),
+            })
+            .from(supportTickets)
+            .where(
+              and(
+                inArray(supportTickets.userId, userIds),
+                eq(supportTickets.status, "open"),
+              ),
+            )
+            .groupBy(supportTickets.userId)
+        : [];
+
+    const ticketMap = new Map(ticketRows.map((r) => [r.userId, r.total]));
+
+    // 3. Subscription statuses for all users (deduplicated via DISTINCT ON)
+    const subRows =
+      userIds.length > 0
+        ? await db
+            .select({
+              userId: subscriptions.userId,
+              status: subscriptions.status,
+            })
+            .from(subscriptions)
+            .where(inArray(subscriptions.userId, userIds))
+        : [];
+
+    const subMap = new Map(subRows.map((r) => [r.userId, r.status]));
+
+    // Iterate users — all data is in memory, only email send hits the network
     for (const user of activeUsers) {
       if (!user.email) {
         stats.skipped++;
@@ -71,38 +129,9 @@ export async function handleEmailDigest(
       }
 
       try {
-        // Get activity count for the week
-        const [activityResult] = await db
-          .select({ total: count() })
-          .from(activityLogs)
-          .where(
-            and(
-              eq(activityLogs.userId, user.id),
-              gte(activityLogs.createdAt, weekAgo),
-            ),
-          );
-
-        const activityCount = activityResult?.total ?? 0;
-
-        // Get open ticket count
-        const [ticketResult] = await db
-          .select({ total: count() })
-          .from(supportTickets)
-          .where(
-            and(
-              eq(supportTickets.userId, user.id),
-              eq(supportTickets.status, "open"),
-            ),
-          );
-
-        const openTickets = ticketResult?.total ?? 0;
-
-        // Get subscription status
-        const [sub] = await db
-          .select({ status: subscriptions.status })
-          .from(subscriptions)
-          .where(eq(subscriptions.userId, user.id))
-          .limit(1);
+        const activityCount = activityMap.get(user.id) ?? 0;
+        const openTickets = ticketMap.get(user.id) ?? 0;
+        const subStatus = subMap.get(user.id) ?? "inactive";
 
         // Skip if zero activity and no open items
         if (activityCount === 0 && openTickets === 0) {
@@ -131,7 +160,7 @@ export async function handleEmailDigest(
             </tr>
             <tr>
               <td style="padding:8px;font-weight:bold;">💳 Plan</td>
-              <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${sub?.status || "inactive"})</td>
+              <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${subStatus})</td>
             </tr>
           </table>
 

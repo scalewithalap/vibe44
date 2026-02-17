@@ -121,7 +121,7 @@ lib/
 ├── trigger/              # Trigger.dev background tasks (5 files)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
-├── config.ts             # Pricing tiers, feature flags, billing config
+├── config.ts             # Pricing tiers, feature flags, billing config, isDevMode(), getEnvironment()
 └── utils.ts              # General utilities
 
 proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
@@ -138,6 +138,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | Webhooks                       | **API Route** (`app/api/webhooks/`)  | External services POST to HTTP endpoints       |
 | File uploads, streaming        | **API Route**                        | Need raw request body / ReadableStream         |
 | WebAuthn ceremonies            | **API Route**                        | Challenge-response protocol needs HTTP         |
+
+> ⚠️ **Build Requirement:** Any API route that calls `getTranslations()` from `next-intl/server` **must** export `export const dynamic = "force-dynamic"`. Without this, Next.js attempts static prerendering at build time — which fails because there is no request context to resolve the locale.
 
 ### Server Action Template
 
@@ -630,6 +632,35 @@ if (user.creditsUsed >= FREE_TIER_CREDIT_LIMIT) {
   return;
 }
 ```
+
+---
+
+## Unit Testing
+
+Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live in `tests/unit/`.
+
+**Principle:** _"Mock boundaries, test real code."_ Import the actual function under test. Mock only its external dependencies (`@/lib/db`, `@/lib/supabase/server`, `@/lib/payments`, `next/navigation`, etc.) at the module level using `vi.mock`.
+
+**Test Inventory (18 files, 151 tests):**
+
+| Category    | Files                                                              | Count |
+| :---------- | :----------------------------------------------------------------- | :---- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `passkeys.test.ts`              | 3     |
+| API Routes  | `routes.test.ts`                                                   | 1     |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`            | 2     |
+| Services    | `ai`, `api-keys`, `email`, `organization`, `qstash`, `seat-limits` | 6     |
+| Validations | `project-schemas.test.ts`                                          | 1     |
+| Hooks       | `useDebounce`, `useLocalStorage`, `useMobile`, `useToast`          | 4     |
+| Utilities   | `utils.test.ts`                                                    | 1     |
+
+**Critical Mocking Rules:**
+
+1. **`redirect`** — Mock as `vi.fn()` (never throw). Assert via `expect(redirect).toHaveBeenCalledWith(url)`.
+2. **Class constructors** — Use `function()` syntax: `const GoogleGenAI = function(this: unknown) { ... }`. Arrow functions cannot be `new`'d.
+3. **Module paths** — Always use aliased paths (`@/lib/email/providers/postmark`) matching `vitest.config.ts`.
+4. **Drizzle chains** — Mock the full chain: `db.update().set().where()`.
+5. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key: string) => key)`.
+6. **Dynamic imports** — Add `vi.resetModules()` in `beforeEach`.
 
 ---
 

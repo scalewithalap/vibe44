@@ -112,6 +112,8 @@ Check env vars are loaded:
 npx dotenv-cli -e .env.local -- node -e "console.log(process.env.VARIABLE_NAME)"
 ```
 
+> **⚠️ Important:** Never check `process.env.NODE_ENV` directly in application code. Use `isDevMode()` or `getEnvironment()` from `@/lib/config`.
+
 ## 6. Reset Development State
 
 ### Clear Next.js Cache

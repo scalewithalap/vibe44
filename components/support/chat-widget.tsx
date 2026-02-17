@@ -24,6 +24,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAiConversation } from "@/app/actions/support-tickets";
 import { toast } from "sonner";
+import { API_ROUTES } from "@/lib/constants/api-routes";
 import { useTranslations } from "next-intl";
 
 // -----------------------------------------------------------------------------
@@ -588,7 +589,7 @@ export function ChatWidget() {
       const formData = new FormData();
       formData.append("audio", audioBlob, "recording.webm");
 
-      const response = await fetch("/api/support/transcribe", {
+      const response = await fetch(API_ROUTES.SUPPORT_TRANSCRIBE, {
         method: "POST",
         body: formData,
       });
@@ -668,7 +669,7 @@ export function ChatWidget() {
       }
 
       // Send to AI chat API
-      const response = await fetch("/api/support/chat", {
+      const response = await fetch(API_ROUTES.SUPPORT_CHAT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(requestBody),
@@ -721,7 +722,6 @@ export function ChatWidget() {
             (m) => m.role === "agent" && m.content === data.response,
           );
           if (responseAlreadyExists) {
-            console.log("[ChatWidget] Duplicate response detected, skipping");
             return prev;
           }
 
@@ -845,7 +845,7 @@ export function ChatWidget() {
       setIsGeneratingAudio(true);
 
       // Fetch binary audio directly for Web Audio API
-      const response = await fetch("/api/support/voice", {
+      const response = await fetch(API_ROUTES.SUPPORT_VOICE, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

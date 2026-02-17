@@ -15,6 +15,8 @@ import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * BILLING SUBSCRIPTION API

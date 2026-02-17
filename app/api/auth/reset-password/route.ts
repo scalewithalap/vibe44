@@ -21,6 +21,8 @@ import {
   isRateLimitingEnabled,
 } from "@/lib/ratelimit";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * AUTH RESET PASSWORD API

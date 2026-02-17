@@ -19,6 +19,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPaymentProviderByType } from "@/lib/payments";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Handles POST requests for webhooks polar.
  * @param request - Next.js request object

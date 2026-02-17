@@ -37,6 +37,7 @@
 
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
+import { isDevMode } from "@/lib/config";
 
 // =============================================================================
 // TYPES
@@ -343,7 +344,7 @@ export async function edgeRateLimit(ip: string): Promise<RateLimitResult> {
  */
 export function isRateLimitingEnabled(): boolean {
   // Check for dev mode first (NODE_ENV is auto-set by Next.js)
-  if (process.env.NODE_ENV === "development") {
+  if (isDevMode()) {
     return false;
   }
   return !!(

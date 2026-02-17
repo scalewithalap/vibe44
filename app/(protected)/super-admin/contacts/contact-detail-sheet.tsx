@@ -44,6 +44,9 @@ import { toast } from "sonner";
 import { Calendar, Mail, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+
+/** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
+type DynamicT = (key: string) => string;
 import { Button } from "@/components/ui/button";
 
 interface ContactDetailSheetProps {
@@ -88,7 +91,7 @@ export function ContactDetailSheet({
     if (contact) {
       form.reset({
         id: contact.id,
-        status: contact.status as any,
+        status: contact.status as UpdateContactStatusInput["status"],
         adminNotes: contact.adminNotes || "",
       });
     }
@@ -135,7 +138,7 @@ export function ContactDetailSheet({
                       : "secondary"
                 }
               >
-                {t(`sheet.statuses.${contact.status}` as any)}
+                {(t as DynamicT)(`sheet.statuses.${contact.status}`)}
               </Badge>
             </div>
           </SheetHeader>

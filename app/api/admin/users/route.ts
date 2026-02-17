@@ -17,6 +17,8 @@ import { profiles } from "@/lib/db/schema";
 import { ilike, or, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Handles GET requests for admin users.
  * @param request - Next.js request object

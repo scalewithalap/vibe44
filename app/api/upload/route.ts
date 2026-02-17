@@ -12,6 +12,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { config } from "@/lib/config";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * FILE UPLOAD API — Presigned URL Generator
@@ -96,10 +98,17 @@ export async function POST(request: Request) {
     }
 
     // Validate file size
+    // NOTE: fileSize is client-reported and CANNOT be trusted for security.
+    // Supabase Storage bucket-level file size limits are the true server-side
+    // enforcement. This check provides fast client feedback only.
     const maxSize =
       bucket === "avatars"
         ? config.storage.maxAvatarSizeBytes
         : config.storage.maxFileSizeBytes;
+
+    if (!Number.isInteger(fileSize) || fileSize <= 0) {
+      return NextResponse.json({ error: "Invalid file size" }, { status: 400 });
+    }
 
     if (fileSize > maxSize) {
       const maxMB = Math.round(maxSize / (1024 * 1024));

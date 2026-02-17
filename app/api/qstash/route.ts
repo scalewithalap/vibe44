@@ -12,12 +12,15 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { isDevMode } from "@/lib/config";
 import { parseVerifiedBody, isReceiverConfigured } from "@/lib/qstash/receiver";
 import { handleTrialExpiring } from "@/lib/qstash/handlers/trial-expiring";
 import { handleCleanupSessions } from "@/lib/qstash/handlers/cleanup-sessions";
 import { handleSubscriptionReminder } from "@/lib/qstash/handlers/subscription-reminder";
 import { handleResetUsage } from "@/lib/qstash/handlers/reset-usage";
 import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
+
+export const dynamic = "force-dynamic";
 
 // =============================================================================
 // TYPES
@@ -61,8 +64,12 @@ export async function POST(request: NextRequest) {
   // Check if QStash is configured
   if (!isReceiverConfigured()) {
     console.warn("[QStash] Receiver not configured - skipping verification");
-    // In development, allow unverified requests for testing
-    if (process.env.NODE_ENV === "development") {
+    // In development, allow unverified requests ONLY if explicitly opted in
+    if (isDevMode() && process.env.QSTASH_ALLOW_DEV_BYPASS === "true") {
+      console.warn(
+        "[QStash] ⚠️ DEV BYPASS ACTIVE — signature verification skipped. " +
+          "Disable by removing QSTASH_ALLOW_DEV_BYPASS from .env",
+      );
       try {
         const body = (await request.json()) as TaskPayload;
         return processTask(body);
@@ -119,7 +126,7 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
   try {
     console.log(`[QStash] Processing task: ${type}`);
     const result = await handler(payload);
-    console.log(`[QStash] Task ${type} completed:`, result);
+    console.log(`[QStash] Task ${type} completed: success=${result.success}`);
 
     return NextResponse.json({
       success: result.success,

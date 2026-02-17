@@ -290,16 +290,6 @@ export const config = {
     /** Tier to grant during trial */
     trialTier: "pro" as PricingTierId,
   },
-
-  /**
-   * Development mode configuration.
-   * Uses NODE_ENV which is automatically set by Next.js.
-   * When 'development', bypasses rate limiting, caching, and other production protections.
-   */
-  dev: {
-    /** Whether development mode is enabled */
-    isDevMode: process.env.NODE_ENV === "development",
-  },
 } as const;
 
 // =============================================================================
@@ -596,6 +586,14 @@ export function getPriceId(
  */
 export function isDevMode(): boolean {
   return process.env.NODE_ENV === "development";
+}
+
+/**
+ * Returns the current NODE_ENV string value.
+ * Use this instead of accessing `process.env.NODE_ENV` directly.
+ */
+export function getEnvironment(): string {
+  return process.env.NODE_ENV ?? "development";
 }
 
 /**

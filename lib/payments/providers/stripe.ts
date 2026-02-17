@@ -46,6 +46,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
 } from "../db-sync";
+import { mapProductNameToTier } from "../utils";
 
 // =============================================================================
 // STRIPE CLIENT
@@ -405,6 +406,7 @@ export class StripeProvider implements PaymentProvider {
         trialEnd: subscription.trial_end
           ? new Date(subscription.trial_end * 1000)
           : undefined,
+        quantity: subscription.items.data[0]?.quantity ?? undefined,
       });
 
       // Convert affiliate referral for subscription first payment
@@ -455,21 +457,8 @@ export class StripeProvider implements PaymentProvider {
     const firstItem = lineItems.data[0];
 
     // Determine tier from product name or metadata
-    let tierToGrant = "starter";
     const productName = (firstItem?.description || "").toLowerCase();
-
-    if (
-      productName.includes("pro") ||
-      productName.includes("premium") ||
-      productName.includes("lifetime")
-    ) {
-      tierToGrant = "pro";
-    } else if (
-      productName.includes("agency") ||
-      productName.includes("enterprise")
-    ) {
-      tierToGrant = "agency";
-    }
+    const tierToGrant = mapProductNameToTier(productName);
 
     // Update user profile
     const { db } = await import("@/lib/db");
@@ -571,6 +560,7 @@ export class StripeProvider implements PaymentProvider {
       trialEnd: subscription.trial_end
         ? new Date(subscription.trial_end * 1000)
         : undefined,
+      quantity: subscription.items.data[0]?.quantity ?? undefined,
     });
 
     return {
@@ -605,6 +595,7 @@ export class StripeProvider implements PaymentProvider {
         currentPeriodEnd: subscription.items.data[0]?.current_period_end
           ? new Date(subscription.items.data[0].current_period_end * 1000)
           : undefined,
+        quantity: subscription.items.data[0]?.quantity ?? undefined,
       });
     }
 
@@ -702,6 +693,7 @@ export class StripeProvider implements PaymentProvider {
           customerId,
           status: "past_due",
           priceId,
+          quantity: lineItem?.quantity ?? undefined,
         });
       }
     }

@@ -52,6 +52,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
 } from "../db-sync";
+import { mapProductNameToTier } from "../utils";
 
 // =============================================================================
 // POLAR CLIENT
@@ -358,21 +359,7 @@ export class PolarProvider implements PaymentProvider {
         await saveCustomerId(userId, customerId);
 
         // Determine tier from product name
-        let tierToGrant = "starter";
-        const productNameLower = (productName || "").toLowerCase();
-
-        if (
-          productNameLower.includes("pro") ||
-          productNameLower.includes("premium") ||
-          productNameLower.includes("lifetime")
-        ) {
-          tierToGrant = "pro";
-        } else if (
-          productNameLower.includes("agency") ||
-          productNameLower.includes("enterprise")
-        ) {
-          tierToGrant = "agency";
-        }
+        const tierToGrant = mapProductNameToTier(productName || "");
 
         // Update user profile with tier
         const { db } = await import("@/lib/db");
@@ -480,6 +467,7 @@ export class PolarProvider implements PaymentProvider {
           ? new Date(currentPeriodEnd)
           : undefined,
         cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
       });
     }
 
@@ -525,6 +513,7 @@ export class PolarProvider implements PaymentProvider {
           ? new Date(currentPeriodEnd)
           : undefined,
         cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
       });
     }
 
@@ -562,6 +551,7 @@ export class PolarProvider implements PaymentProvider {
         currentPeriodEnd: currentPeriodEnd
           ? new Date(currentPeriodEnd)
           : undefined,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
       });
     }
 

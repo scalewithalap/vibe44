@@ -16,6 +16,8 @@ import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { config } from "@/lib/config";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * USER AVATAR API (Presigned URL Pattern)

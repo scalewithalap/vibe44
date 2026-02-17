@@ -27,7 +27,7 @@
  */
 
 import { cookies } from "next/headers";
-import { IMPERSONATION_MAX_AGE_SECONDS } from "@/lib/config";
+import { IMPERSONATION_MAX_AGE_SECONDS, isDevMode } from "@/lib/config";
 
 // =============================================================================
 // CONSTANTS
@@ -95,7 +95,7 @@ export async function setImpersonationCookie(
   const cookieStore = await cookies();
   cookieStore.set(IMPERSONATION_COOKIE_NAME, JSON.stringify(payload), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: !isDevMode(),
     sameSite: "strict",
     maxAge: IMPERSONATION_MAX_AGE_SECONDS,
     path: "/",

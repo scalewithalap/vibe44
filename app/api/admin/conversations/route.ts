@@ -15,6 +15,8 @@ import { verifyAdmin } from "@/lib/admin";
 import { getAllConversations } from "@/lib/ai/conversations";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * Handles GET requests for admin conversations.
  * @param request - Next.js request object

@@ -17,6 +17,8 @@ import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * BILLING CANCEL SUBSCRIPTION API

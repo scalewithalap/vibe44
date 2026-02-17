@@ -18,6 +18,8 @@ import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 
+export const dynamic = "force-dynamic";
+
 const updateKeySchema = z.object({
   name: z.string().min(1).max(100).optional(),
   isActive: z.boolean().optional(),

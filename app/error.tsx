@@ -16,6 +16,7 @@ import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { isDevMode } from "@/lib/config";
 import { AlertTriangle, RefreshCw, Home, Bug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,7 +69,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
 
         <CardContent className="space-y-4">
           {/* Error details (development only) */}
-          {process.env.NODE_ENV === "development" && (
+          {isDevMode() && (
             <div className="rounded-lg bg-muted/50 p-4 border border-white/10">
               <p className="text-sm font-medium text-foreground">
                 {error.name}: {error.message}

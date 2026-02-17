@@ -11,6 +11,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getInvitationByToken } from "@/app/actions/organization";
 
+export const dynamic = "force-dynamic";
+
 /**
  * =============================================================================
  * INVITATION DETAIL API

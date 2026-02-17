@@ -56,6 +56,9 @@ import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { AdminStatsCard } from "@/components/super-admin/stats-card";
 import { useTranslations } from "next-intl";
 
+/** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
+type DynamicT = (key: string) => string;
+
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -109,7 +112,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <Badge variant={variants[status] || "secondary"} className="gap-1">
       {icons[status]}
-      {t(status as any)}
+      {(t as DynamicT)(status)}
     </Badge>
   );
 }

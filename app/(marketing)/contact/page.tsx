@@ -95,7 +95,7 @@ export default async function ContactPage() {
                     </svg>
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    {t(`services.${i}` as any)}
+                    {(t as (key: string) => string)(`services.${i}`)}
                   </span>
                 </li>
               ))}

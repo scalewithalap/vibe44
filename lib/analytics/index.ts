@@ -39,6 +39,7 @@
 
 import type { AnalyticsAdapter, AnalyticsProvider, EventParams } from "./types";
 import { DEFAULT_ANALYTICS_PROVIDER } from "./types";
+import { isDevMode } from "@/lib/config";
 
 // =============================================================================
 // ADAPTER REGISTRY
@@ -177,7 +178,7 @@ export function trackEvent(eventName: string, params?: EventParams): void {
   try {
     getAnalyticsAdapter().trackEvent(eventName, params);
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
+    if (isDevMode()) {
       console.error("[Analytics] Failed to track event:", error);
     }
   }
@@ -299,7 +300,7 @@ export function identifyUser(
   try {
     getAnalyticsAdapter().identify(userId, traits);
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
+    if (isDevMode()) {
       console.error("[Analytics] Failed to identify user:", error);
     }
   }
@@ -313,7 +314,7 @@ export function resetAnalytics(): void {
   try {
     getAnalyticsAdapter().reset();
   } catch (error) {
-    if (process.env.NODE_ENV === "development") {
+    if (isDevMode()) {
       console.error("[Analytics] Failed to reset:", error);
     }
   }

@@ -401,6 +401,7 @@ export class DodoProvider implements PaymentProvider {
       currentPeriodEnd: data.current_period_end
         ? new Date(data.current_period_end as string)
         : undefined,
+      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
     });
 
     if (userId) {
@@ -447,6 +448,7 @@ export class DodoProvider implements PaymentProvider {
       currentPeriodEnd: data.current_period_end
         ? new Date(data.current_period_end as string)
         : undefined,
+      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
     });
 
     if (userId) {
@@ -491,6 +493,7 @@ export class DodoProvider implements PaymentProvider {
       currentPeriodEnd: data.current_period_end
         ? new Date(data.current_period_end as string)
         : undefined,
+      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
     });
 
     if (userId) {
@@ -534,6 +537,7 @@ export class DodoProvider implements PaymentProvider {
       currentPeriodEnd: data.current_period_end
         ? new Date(data.current_period_end as string)
         : undefined,
+      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
     });
 
     return {

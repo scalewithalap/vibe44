@@ -28,6 +28,8 @@ import { passkeys, webauthnChallenges, profiles } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // =============================================================================
 // CONFIG
 // =============================================================================

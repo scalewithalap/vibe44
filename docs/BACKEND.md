@@ -159,6 +159,7 @@ Apply to **every** new feature:
 5. ✅ Rate limiting on public endpoints
 6. ✅ Generic error messages to client (never expose stack traces)
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
+8. ✅ Environment checks via `isDevMode()` / `getEnvironment()` — never raw `process.env.NODE_ENV`
 
 ## Code Commenting Standards
 
@@ -176,6 +177,35 @@ Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
 - **WHY over WHAT** — never restate code, explain constraints
 - **TSDoc tags** — `@param`, `@returns`, `@example`, `@see`, `@throws`
 - **No noise** — never `// increment counter` or `// return result`
+
+## Unit Test Architecture
+
+Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in `tests/unit/` and import real application code — external dependencies are mocked at module boundaries.
+
+**Test Inventory (18 files, 151 tests):**
+
+| Category    | Files                                                              | Count |
+| :---------- | :----------------------------------------------------------------- | :---- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `passkeys.test.ts`              | 3     |
+| API Routes  | `routes.test.ts`                                                   | 1     |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`            | 2     |
+| Services    | `ai`, `api-keys`, `email`, `organization`, `qstash`, `seat-limits` | 6     |
+| Validations | `project-schemas.test.ts`                                          | 1     |
+| Hooks       | `useDebounce`, `useLocalStorage`, `useMobile`, `useToast`          | 4     |
+| Utilities   | `utils.test.ts`                                                    | 1     |
+
+**Critical Mocking Patterns:**
+
+| Pattern              | Implementation                                                                       | Why                                                                    |
+| :------------------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
+| `redirect` (Next.js) | `vi.mock("next/navigation", () => ({ redirect: vi.fn() }))`                          | `redirect` must NOT throw in tests — assert via `toHaveBeenCalledWith` |
+| Class Constructors   | `const GoogleGenAI = function(this: unknown) { ... }`                                | Arrow functions cannot be used with `new` — use `function()` syntax    |
+| Module Paths         | `vi.mock("@/lib/email/providers/postmark", ...)`                                     | Must use aliased paths matching `vitest.config.ts` `resolve.alias`     |
+| DB Query Chains      | `mockDbUpdate.mockReturnValue({ set: vi.fn().mockReturnValue({ where: vi.fn() }) })` | Drizzle chains require the full `update().set().where()` mock          |
+| `getTranslations`    | `vi.fn().mockImplementation(async () => (key: string) => key)`                       | Returns async function that resolves to a sync accessor                |
+| Mock State           | `vi.resetModules()` in `beforeEach`                                                  | Required for tests using dynamic `import()` to get fresh mocks         |
+
+**Principle:** _"Mock boundaries, test real code."_ Never mock the function under test — mock its external dependencies (`db`, `supabase`, `payments`, etc.) and verify the real logic.
 
 ## Development Commands
 

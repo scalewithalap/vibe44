@@ -264,27 +264,6 @@ export async function checkUsageLimit(
 }
 
 /**
- * @deprecated Use `deductCredits()` instead for atomic operations.
- *
- * This function is kept for backwards compatibility but is NOT safe
- * for production use due to race conditions.
- */
-export async function recordUsage(
-  userId: string,
-  credits: number = 1,
-  action: string = "api_call",
-): Promise<void> {
-  console.warn(
-    "[BILLING] recordUsage() is deprecated. Use deductCredits() for atomic operations.",
-  );
-
-  const result = await deductCredits(userId, credits, action);
-  if (!result.success) {
-    console.error("[BILLING] recordUsage failed:", result.error);
-  }
-}
-
-/**
  * Get usage statistics for a user.
  */
 export async function getUsageStats(userId: string): Promise<UsageStats> {

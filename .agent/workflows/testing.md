@@ -29,7 +29,7 @@ Fixes auto-fixable issues:
 npm run lint -- --fix
 ```
 
-## 3. Unit Tests
+## 3. Unit Tests (Vitest)
 
 // turbo
 Run all tests:
@@ -42,7 +42,7 @@ npm test
 Run specific test file:
 
 ```bash
-npm test -- path/to/test.test.ts
+npm test -- tests/unit/actions/billing.test.ts
 ```
 
 // turbo
@@ -72,33 +72,86 @@ npx playwright test --ui
 Run specific test:
 
 ```bash
-npx playwright test tests/auth.spec.ts
+npx playwright test tests/e2e/auth.spec.ts
 ```
 
-## 5. Writing Tests
+## 5. Test Inventory
+
+### Unit Tests (`tests/unit/`) — 18 files, 151 tests
+
+| Category    | Files                                                              | Dir            |
+| ----------- | ------------------------------------------------------------------ | -------------- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `passkeys.test.ts`              | `actions/`     |
+| API Routes  | `routes.test.ts`                                                   | `api/`         |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`            | `payments/`    |
+| Services    | `ai`, `api-keys`, `email`, `organization`, `qstash`, `seat-limits` | `services/`    |
+| Validations | `project-schemas.test.ts`                                          | `validations/` |
+| Hooks       | `useDebounce`, `useLocalStorage`, `useMobile`, `useToast`          | `hooks/`       |
+| Utilities   | `utils.test.ts`                                                    | `lib/`         |
+
+### E2E Tests (`tests/e2e/`) — 6 files
+
+| File                       | Coverage                                       |
+| -------------------------- | ---------------------------------------------- |
+| `admin.spec.ts`            | Admin access control (7 routes), API endpoints |
+| `auth.spec.ts`             | Login, signup, magic link flows                |
+| `billing.spec.ts`          | Subscription, credits, checkout redirect       |
+| `checkout.spec.ts`         | Payment flow, success/cancel states            |
+| `org-invite.spec.ts`       | Team invitations, member management            |
+| `account-deletion.spec.ts` | Account removal, data cleanup                  |
+
+## 6. Writing Unit Tests
+
+### Principle: "Mock Boundaries, Test Real Code"
+
+Import the actual function under test. Mock only its external dependencies at the module level.
 
 ### Unit Test Template
 
-Location: `__tests__/[feature].test.ts`
+Location: `tests/unit/[category]/[feature].test.ts`
 
 ```typescript
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 
-describe("FeatureName", () => {
-  it("should do something", () => {
-    const result = functionToTest();
-    expect(result).toBe(expectedValue);
+// Mock external dependencies at module level
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: vi.fn(async () => ({
+    auth: {
+      getUser: vi.fn().mockResolvedValue({
+        data: { user: { id: "user_123", email: "test@example.com" } },
+        error: null,
+      }),
+    },
+  })),
+}));
+
+vi.mock("@/lib/db", () => ({
+  db: {
+    query: { tableName: { findFirst: vi.fn() } },
+    insert: vi.fn(),
+    update: vi.fn(),
+    select: vi.fn(),
+  },
+}));
+
+// Import the REAL function under test (after vi.mock declarations)
+import { myFunction } from "@/app/actions/my-feature";
+
+describe("myFunction", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
-  it("should handle edge case", () => {
-    expect(() => functionToTest(invalidInput)).toThrow();
+  it("should perform the expected operation", async () => {
+    const result = await myFunction({ input: "test" });
+    expect(result).toEqual({ success: true });
   });
 });
 ```
 
 ### E2E Test Template
 
-Location: `tests/[feature].spec.ts`
+Location: `tests/e2e/[feature].spec.ts`
 
 ```typescript
 import { test, expect } from "@playwright/test";
@@ -112,7 +165,83 @@ test.describe("Feature Name", () => {
 });
 ```
 
-## 6. Pre-Commit Checklist
+## 7. Critical Mocking Patterns
+
+### Mock `redirect` (Next.js)
+
+```typescript
+// ✅ CORRECT — mock as vi.fn(), assert with toHaveBeenCalledWith
+import { redirect } from "next/navigation";
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+// In test:
+await createCheckout({ tierId: "pro", interval: "month" });
+expect(redirect).toHaveBeenCalledWith(
+  "https://checkout.stripe.com/session_123",
+);
+
+// ❌ WRONG — do NOT throw NEXT_REDIRECT. The try-catch in actions will swallow it.
+```
+
+### Mock Class Constructors
+
+```typescript
+// ✅ CORRECT — use function() syntax (can be called with `new`)
+vi.mock("@google/genai", () => {
+  const GoogleGenAI = function (this: unknown) {
+    return { models: { generateContent: vi.fn() } };
+  };
+  return { GoogleGenAI };
+});
+
+// ❌ WRONG — arrow functions cannot be used as constructors
+vi.mock("@google/genai", () => ({
+  GoogleGenAI: () => ({ ... }), // TypeError: cannot be invoked with new
+}));
+```
+
+### Mock Drizzle ORM Chains
+
+```typescript
+// Mock the full chain: db.update().set().where()
+function setupUpdateMock() {
+  const mockWhere = vi.fn().mockResolvedValue([]);
+  const mockSet = vi.fn().mockReturnValue({ where: mockWhere });
+  mockDbUpdate.mockReturnValue({ set: mockSet });
+  return { mockSet, mockWhere };
+}
+```
+
+### Mock `getTranslations` (next-intl)
+
+```typescript
+vi.mock("next-intl/server", () => ({
+  getTranslations: vi.fn().mockImplementation(async () => {
+    return (key: string) => key; // async fn → sync accessor
+  }),
+}));
+```
+
+### Mock Module Paths
+
+```typescript
+// ✅ CORRECT — use aliased paths matching vitest.config.ts
+vi.mock("@/lib/email/providers/postmark", () => ({ ... }));
+
+// ❌ WRONG — relative paths won't resolve in vi.mock
+vi.mock("./providers/postmark", () => ({ ... }));
+```
+
+### Handle Dynamic Imports
+
+```typescript
+// When the code under test uses dynamic import():
+beforeEach(() => {
+  vi.resetModules(); // Ensures fresh mock bindings per test
+});
+```
+
+## 8. Pre-Commit Checklist
 
 // turbo
 
@@ -120,7 +249,7 @@ test.describe("Feature Name", () => {
 npx tsc --noEmit && npm run lint && npm test
 ```
 
-## 7. Coverage Report
+## 9. Coverage Report
 
 // turbo
 
@@ -128,76 +257,24 @@ npx tsc --noEmit && npm run lint && npm test
 npm test -- --coverage
 ```
 
-## Test Categories
-
-| Category          | Location         | Purpose                  |
-| ----------------- | ---------------- | ------------------------ |
-| Unit Tests        | `__tests__/`     | Function/component logic |
-| Integration Tests | `__tests__/`     | Service interactions     |
-| E2E Tests         | `tests/e2e/`     | Full user flows          |
-| API Tests         | `__tests__/api/` | Route handler testing    |
-
-### E2E Test Files (`tests/e2e/`)
-
-| File                       | Coverage                                       |
-| -------------------------- | ---------------------------------------------- |
-| `admin.spec.ts`            | Admin access control (7 routes), API endpoints |
-| `auth.spec.ts`             | Login, signup, magic link flows                |
-| `billing.spec.ts`          | Subscription, credits, checkout redirect       |
-| `checkout.spec.ts`         | Payment flow, success/cancel states            |
-| `org-invite.spec.ts`       | Team invitations, member management            |
-| `account-deletion.spec.ts` | Account removal, data cleanup                  |
-
-## Mocking
-
-### Mock Supabase
-
-```typescript
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn(() => ({
-    auth: {
-      getUser: vi.fn().mockResolvedValue({
-        data: { user: { id: "test-user-id" } },
-        error: null,
-      }),
-    },
-  })),
-}));
-```
-
-### Mock Payment Provider
-
-```typescript
-vi.mock("@/lib/payments", () => ({
-  getPaymentProvider: vi.fn().mockResolvedValue({
-    createCheckoutSession: vi.fn().mockResolvedValue({
-      success: true,
-      url: "https://checkout.example.com",
-    }),
-  }),
-}));
-```
-
-## Quality Gates
+## 10. Quality Gates
 
 Before merging:
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass
+- [ ] All unit tests pass (18 files, 151 tests)
 - [ ] Critical E2E flows pass
 - [ ] No console errors in browser
 
-### Mock Analytics
+## 11. Adding Tests for New Features
 
-```typescript
-vi.mock("@/lib/analytics", () => ({
-  trackEvent: vi.fn(),
-  trackSignup: vi.fn(),
-  trackCheckout: vi.fn(),
-  trackPurchase: vi.fn(),
-  trackFeature: vi.fn(),
-}));
-```
+When implementing a new Server Action, API route, or service module:
 
-> 📖 **Reference Docs:** [QA_STEPS.md](../../docs/QA_STEPS.md) · [FRONTEND_SETUP.md](../../docs/FRONTEND_SETUP.md) (Build & Verification)
+1. Create `tests/unit/[category]/[feature].test.ts`
+2. Mock external deps at module level (`vi.mock`)
+3. Import the real function after mocks
+4. Test happy path, auth failure, validation error, and edge cases
+5. Run `npm test` to verify all tests pass
+
+> 📖 **Reference Docs:** [BACKEND.md](../../docs/BACKEND.md) · [QA_STEPS.md](../../docs/QA_STEPS.md) · [TROUBLESHOOTING_GUIDE.md](../../docs/TROUBLESHOOTING_GUIDE.md)

@@ -25,6 +25,8 @@ import {
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // Request validation schema
 const checkoutSchema = z.object({
   tierId: z.enum(["free", "starter", "pro"]),

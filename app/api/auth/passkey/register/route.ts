@@ -29,6 +29,8 @@ import { passkeys, webauthnChallenges } from "@/lib/db/schema";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 
+export const dynamic = "force-dynamic";
+
 // =============================================================================
 // CONFIG
 // =============================================================================
@@ -139,7 +141,7 @@ async function handleVerify(
   userId: string,
   response: RegistrationResponseJSON,
   friendlyName: string | undefined, // Fixed type
-  tAuth: any, // Typed as any to avoid complex translation types, or use specific type
+  tAuth: (key: string) => string,
 ) {
   const { rpID, origin } = getRpConfig();
 

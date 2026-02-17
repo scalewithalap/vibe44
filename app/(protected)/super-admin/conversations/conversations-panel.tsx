@@ -264,7 +264,7 @@ export function ConversationsPanel() {
   );
 }
 
-function formatTimeAgo(date: Date, t: any): string {
+function formatTimeAgo(date: Date, t: (key: string) => string): string {
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);

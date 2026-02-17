@@ -27,6 +27,7 @@
 
 import { createHmac, timingSafeEqual, randomBytes } from "crypto";
 import { cookies } from "next/headers";
+import { isDevMode } from "@/lib/config";
 
 // =============================================================================
 // CONSTANTS
@@ -50,7 +51,7 @@ const CSRF_COOKIE_NAME = "__csrf_token";
 function getCSRFSecret(): string {
   const secret = process.env.CSRF_SECRET || process.env.NEXTAUTH_SECRET;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
+    if (!isDevMode()) {
       throw new Error(
         "[CSRF] CSRF_SECRET is required in production. Set CSRF_SECRET or NEXTAUTH_SECRET environment variable.",
       );
@@ -91,7 +92,7 @@ export async function generateCSRFToken(userId: string): Promise<string> {
   const cookieStore = await cookies();
   cookieStore.set(CSRF_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: !isDevMode(),
     sameSite: "strict",
     maxAge: CSRF_TOKEN_TTL,
     path: "/",

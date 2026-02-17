@@ -50,6 +50,9 @@ import {
 } from "@/app/actions/admin";
 import { useTranslations } from "next-intl";
 
+/** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
+type DynamicT = (key: string) => string;
+
 type Application = {
   id: string;
   userId: string;
@@ -575,7 +578,7 @@ export function AdminAffiliateClient({
                                     : "outline"
                             }
                           >
-                            {t(`status.${app.status}` as any)}
+                            {(t as DynamicT)(`status.${app.status}`)}
                           </Badge>
                         </TableCell>
                         <TableCell className="font-body text-sm">

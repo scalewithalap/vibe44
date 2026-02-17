@@ -100,12 +100,14 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 ## Input Hardening
 
-| Control          | Implementation                                              |
-| :--------------- | :---------------------------------------------------------- |
-| Zod Validation   | i18n-aware factory schemas on all boundaries                |
-| Drizzle ORM      | Parameterized queries, no raw SQL                           |
-| Security Headers | CSP, X-Frame-Options: DENY, nosniff, strict Referrer-Policy |
-| Rate Limiting    | Edge-first (before auth), sliding window, tiered by plan    |
+| Control            | Implementation                                                      |
+| :----------------- | :------------------------------------------------------------------ |
+| Zod Validation     | i18n-aware factory schemas on all boundaries                        |
+| Drizzle ORM        | Parameterized queries, no raw SQL                                   |
+| Security Headers   | CSP, X-Frame-Options: DENY, nosniff, strict Referrer-Policy         |
+| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan            |
+| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access       |
+| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var |
 
 ## AI & Storage Security
 

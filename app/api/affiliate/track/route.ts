@@ -11,6 +11,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { trackReferralClick } from "@/lib/affiliate/internal";
+import { isDevMode } from "@/lib/config";
+
+export const dynamic = "force-dynamic";
 
 /**
  * Validates and sanitizes redirect URLs to prevent open redirect attacks.
@@ -78,7 +81,7 @@ export async function GET(request: NextRequest) {
     // Set cookie for 30 days
     cookieStore.set("affiliate_ref", code, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: !isDevMode(),
       sameSite: "lax",
       maxAge: 30 * 24 * 60 * 60, // 30 days
       path: "/",
@@ -86,7 +89,7 @@ export async function GET(request: NextRequest) {
 
     cookieStore.set("referral_id", result.data.referralId, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: !isDevMode(),
       sameSite: "lax",
       maxAge: 30 * 24 * 60 * 60, // 30 days
       path: "/",

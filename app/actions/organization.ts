@@ -11,7 +11,8 @@
 "use server";
 
 import { z } from "zod";
-import { captureError } from "@/lib/system/sentry";
+import { handleActionError } from "@/lib/actions/error-handler";
+import { isOrgAdmin, isOrgMember } from "@/lib/auth/org-auth";
 
 /**
  * =============================================================================
@@ -124,36 +125,6 @@ function getMaxMembersForTier(tier: string): number {
   return pricingTier?.limits?.teamMembers ?? 1;
 }
 
-/**
- * Check if user is an org admin.
- */
-async function isOrgAdmin(orgId: string, userId: string): Promise<boolean> {
-  const [membership] = await db
-    .select({ id: orgMembers.id })
-    .from(orgMembers)
-    .where(
-      and(
-        eq(orgMembers.orgId, orgId),
-        eq(orgMembers.userId, userId),
-        eq(orgMembers.role, "admin"),
-      ),
-    )
-    .limit(1);
-  return !!membership;
-}
-
-/**
- * Check if user is an org member (any role).
- */
-async function isOrgMember(orgId: string, userId: string): Promise<boolean> {
-  const [membership] = await db
-    .select({ id: orgMembers.id })
-    .from(orgMembers)
-    .where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.userId, userId)))
-    .limit(1);
-  return !!membership;
-}
-
 // -----------------------------------------------------------------------------
 // CREATE ORGANIZATION
 // -----------------------------------------------------------------------------
@@ -244,9 +215,7 @@ export async function createOrganization(
     revalidatePath("/dashboard");
     return { success: true, data: { orgId: org.id, slug: org.slug } };
   } catch (error) {
-    captureError(error, "createOrganization");
-    console.error("[createOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "createOrganization", tCommon("generic"));
   }
 }
 
@@ -298,9 +267,7 @@ export async function updateOrganization(
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "updateOrganization");
-    console.error("[updateOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "updateOrganization", tCommon("generic"));
   }
 }
 
@@ -360,9 +327,7 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "deleteOrganization");
-    console.error("[deleteOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "deleteOrganization", tCommon("generic"));
   }
 }
 
@@ -403,9 +368,7 @@ export async function getOrganization(
 
     return { success: true, data: org };
   } catch (error) {
-    captureError(error, "getOrganization");
-    console.error("[getOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getOrganization", tCommon("generic"));
   }
 }
 
@@ -478,10 +441,8 @@ export async function getUserOrganizations(): Promise<
 
     return { success: true, data: orgs };
   } catch (error) {
-    captureError(error, "getUserOrganizations");
-    console.error("[getUserOrganizations] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getUserOrganizations", tCommon("generic"));
   }
 }
 
@@ -520,9 +481,11 @@ export async function switchActiveOrganization(
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "switchActiveOrganization");
-    console.error("[switchActiveOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(
+      error,
+      "switchActiveOrganization",
+      tCommon("generic"),
+    );
   }
 }
 
@@ -591,9 +554,7 @@ export async function getOrgMembers(orgId: string): Promise<
 
     return { success: true, data: result };
   } catch (error) {
-    captureError(error, "getOrgMembers");
-    console.error("[getOrgMembers] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getOrgMembers", tCommon("generic"));
   }
 }
 
@@ -661,9 +622,7 @@ export async function updateMemberRole(
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "updateMemberRole");
-    console.error("[updateMemberRole] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "updateMemberRole", tCommon("generic"));
   }
 }
 
@@ -727,9 +686,7 @@ export async function removeMember(
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "removeMember");
-    console.error("[removeMember] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "removeMember", tCommon("generic"));
   }
 }
 
@@ -783,9 +740,7 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "leaveOrganization");
-    console.error("[leaveOrganization] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "leaveOrganization", tCommon("generic"));
   }
 }
 
@@ -953,9 +908,11 @@ export async function createInvitation(
     revalidatePath("/dashboard");
     return { success: true, data: { invitationId: invitation.id } };
   } catch (error) {
-    captureError(error, "createInvitation");
-    console.error("[createInvitation] Error:", error);
-    return { success: false, error: tInvite("invite.inviteFailed") };
+    return handleActionError(
+      error,
+      "createInvitation",
+      tInvite("invite.inviteFailed"),
+    );
   }
 }
 
@@ -1019,9 +976,7 @@ export async function getOrgInvitations(orgId: string): Promise<
 
     return { success: true, data: result };
   } catch (error) {
-    captureError(error, "getOrgInvitations");
-    console.error("[getOrgInvitations] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getOrgInvitations", tCommon("generic"));
   }
 }
 
@@ -1065,9 +1020,7 @@ export async function revokeInvitation(
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "revokeInvitation");
-    console.error("[revokeInvitation] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "revokeInvitation", tCommon("generic"));
   }
 }
 
@@ -1133,9 +1086,7 @@ export async function getInvitationByToken(token: string): Promise<
       },
     };
   } catch (error) {
-    captureError(error, "getInvitationByToken");
-    console.error("[getInvitationByToken] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getInvitationByToken", tCommon("generic"));
   }
 }
 
@@ -1275,9 +1226,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     revalidatePath("/dashboard");
     return { success: true };
   } catch (error) {
-    captureError(error, "acceptInvitation");
-    console.error("[acceptInvitation] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "acceptInvitation", tCommon("generic"));
   }
 }
 
@@ -1354,8 +1303,6 @@ export async function getActiveOrgContext(): Promise<
       },
     };
   } catch (error) {
-    captureError(error, "getActiveOrgContext");
-    console.error("[getActiveOrgContext] Error:", error);
-    return { success: false, error: tCommon("generic") };
+    return handleActionError(error, "getActiveOrgContext", tCommon("generic"));
   }
 }

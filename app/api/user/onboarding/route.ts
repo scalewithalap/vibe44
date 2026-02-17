@@ -16,6 +16,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 
+export const dynamic = "force-dynamic";
+
 const updateOnboardingSchema = z.object({
   step: z.number().int().nonnegative().optional(),
   completed: z.boolean().optional(),

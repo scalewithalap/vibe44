@@ -12,8 +12,6 @@
 
 import * as React from "react";
 import { Rocket } from "lucide-react";
-// import { ThemeToggle } from "@/components/theme-toggle"; // Disabled: See docs for re-enablement
-
 import { NavMain } from "@/components/dashboard/layout/nav-main";
 import { NavAdmin } from "@/components/super-admin/layout/nav-admin";
 import { NavUser } from "@/components/dashboard/layout/nav-user";

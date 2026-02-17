@@ -15,6 +15,8 @@ import {
   unpublishLegalDocument,
 } from "@/lib/legal-generator";
 
+export const dynamic = "force-dynamic";
+
 // POST /api/admin/legal/[id]/publish - Publish a document
 /**
  * Handles POST requests for admin legal [id] publish.

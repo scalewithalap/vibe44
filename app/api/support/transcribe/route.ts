@@ -15,6 +15,8 @@ import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 
+export const dynamic = "force-dynamic";
+
 // -----------------------------------------------------------------------------
 // POST HANDLER
 // -----------------------------------------------------------------------------

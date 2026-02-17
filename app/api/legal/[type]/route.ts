@@ -13,6 +13,8 @@ import { NextResponse } from "next/server";
 import { getPublishedLegalDocument } from "@/lib/legal-generator";
 import type { LegalDocType } from "@/lib/db/schema";
 
+export const dynamic = "force-dynamic";
+
 const VALID_TYPES: LegalDocType[] = [
   "privacy_policy",
   "terms_of_service",

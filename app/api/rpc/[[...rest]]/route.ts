@@ -16,6 +16,8 @@ import { RPCHandler } from "@orpc/server/fetch";
 import { onError } from "@orpc/server";
 import { router } from "@/lib/rpc/router";
 
+export const dynamic = "force-dynamic";
+
 // Create the handler with the router + error logging
 const handler = new RPCHandler(router, {
   interceptors: [

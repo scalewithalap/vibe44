@@ -154,6 +154,30 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | Type errors              | Regenerate types: `npm run db:push`            |
 | Input validation fails   | Check Zod schema matches client payload        |
 
+## Unit Testing (Vitest)
+
+| Problem                                   | Fix                                                                                                     |
+| :---------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| `redirect` throws `NEXT_REDIRECT` in test | Mock as `vi.fn()` (don't throw), assert with `expect(redirect).toHaveBeenCalledWith(url)`               |
+| Class constructor mock fails with `new`   | Use `function()` syntax instead of arrow function: `const MyClass = function(this: unknown) { ... }`    |
+| Module mock not resolving                 | Use aliased paths (`@/lib/...`) matching `vitest.config.ts` `resolve.alias`, not relative paths         |
+| Mock state leaking between tests          | Add `vi.resetModules()` in `beforeEach` — required when using dynamic `import()` inside tests           |
+| `db.update()` / `db.query` chain errors   | Mock the full Drizzle chain: `db.update().set().where()` — each method must return the next mock object |
+| `getTranslations` signature mismatch      | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor   |
+
+**Quick diagnostic:**
+
+```bash
+# Run all unit tests
+npm test
+
+# Run a single file
+npm test -- tests/unit/actions/billing.test.ts
+
+# Run with verbose output
+npm test -- --reporter=verbose
+```
+
 ## Super Admin
 
 | Problem                       | Fix                                                       |

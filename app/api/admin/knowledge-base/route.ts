@@ -24,6 +24,8 @@ import { eq } from "drizzle-orm";
 import { generateEmbedding } from "@/lib/ai/embeddings";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // -----------------------------------------------------------------------------
 // VALIDATION
 // -----------------------------------------------------------------------------

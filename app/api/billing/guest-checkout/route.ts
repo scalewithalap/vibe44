@@ -38,6 +38,8 @@ import { sendPasswordResetEmail } from "@/lib/email";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 
+export const dynamic = "force-dynamic";
+
 // =============================================================================
 // ROUTE HANDLER
 // =============================================================================

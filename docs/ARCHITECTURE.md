@@ -177,7 +177,7 @@ API Route (app/api/webhooks/*.ts)
 All app-wide settings live in `lib/config.ts`:
 
 ```typescript
-import { config } from "@/lib/config";
+import { config, isDevMode, getEnvironment } from "@/lib/config";
 
 config.app.name; // App name (used in branding, emails, SEO)
 config.app.description; // Meta description
@@ -185,6 +185,10 @@ config.features.organizations; // Toggle org/team features
 config.features.i18n; // Toggle internationalization
 config.billing.trialDays; // Free trial length
 PRICING_TIERS; // Plan definitions (free/starter/pro)
+
+// Environment helpers — NEVER access process.env.NODE_ENV directly
+isDevMode(); // true when NODE_ENV === "development"
+getEnvironment(); // Returns raw NODE_ENV string (for Sentry, logging, etc.)
 ```
 
 ## Related Docs
