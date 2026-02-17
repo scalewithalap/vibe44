@@ -117,7 +117,7 @@ export function PricingSection({
     <section className="py-24 relative overflow-hidden" id="pricing">
       <div className="absolute inset-0 -z-10">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
       </div>
 
       <div className="container px-4">
@@ -200,7 +200,7 @@ export function PricingSection({
                   "relative rounded-3xl p-8 flex flex-col backdrop-blur-3xl transition-all duration-300",
                   isPopular
                     ? "bg-linear-to-b from-white/80 to-white/60 border-2 border-primary/30 scale-105 z-10"
-                    : "bg-white/60 border border-white/80 dark:bg-black/40 hover:bg-white/70",
+                    : "bg-white/60 border border-white/80 dark:bg-background/40 hover:bg-white/70",
                 )}
                 style={{
                   boxShadow: `0 8px 32px -8px ${shadowColors[index] || shadowColors[0]}`,
@@ -256,7 +256,7 @@ export function PricingSection({
                     "group relative w-full h-12 rounded-full font-medium text-md shadow-lg transition-all overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
                     isPopular
                       ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-primary/25"
-                      : "bg-black text-white hover:bg-primary/90 hover:text-white hover:shadow-xl",
+                      : "bg-foreground text-background hover:bg-primary/90 hover:text-primary-foreground hover:shadow-xl",
                   )}
                 >
                   <span className="relative z-20 flex items-center justify-center gap-2">

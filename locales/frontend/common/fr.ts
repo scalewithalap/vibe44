@@ -39,7 +39,7 @@ const messages = {
     readMore: "Lire la suite",
     comingSoon: "Bientôt disponible",
     or: "ou",
-    logoAlt: "Logo AgentNative",
+    logoAlt: "Logo {app_name}",
   },
   serverErrors: {
     unauthorized: "Non autorisé",

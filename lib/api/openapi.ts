@@ -1,7 +1,7 @@
 /**
  * OpenAPI 3.0.3 Specification
  *
- * Defines the public API schema for AgentNative.
+ * Defines the public API schema for this application.
  * Used by Scalar API Reference for interactive documentation.
  */
 

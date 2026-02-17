@@ -32,14 +32,14 @@ const messages = {
     },
     chat: {
       title: "Agent de Support IA",
-      subtitle: "Demandez-moi n'importe quoi sur AgentNative",
+      subtitle: "Demandez-moi n'importe quoi sur {app_name}",
       placeholder: "Tapez votre message...",
       thinking: "L'agent réfléchit...",
-      poweredBy: "Propulsé par AgentNative AI",
+      poweredBy: "Propulsé par {app_name} AI",
       welcomeUser: "Bonjour {name} ! Comment puis-je vous aider aujourd'hui ?",
       welcomeUserGeneric: "Bonjour ! Comment puis-je vous aider aujourd'hui ?",
       welcomeGuest:
-        "Bonjour ! Je suis le bot de support AgentNative. Comment puis-je vous assister ?",
+        "Bonjour ! Je suis le bot de support {app_name}. Comment puis-je vous assister ?",
       suggested: {
         pricing: "Comment fonctionne la tarification ?",
         features: "Quelles fonctionnalités sont incluses ?",

@@ -104,7 +104,7 @@ lib/
 ├── auth/                 # Auth helpers & session utilities
 ├── billing/              # Billing logic & credit helpers
 ├── blog/                 # Blog post utilities
-├── constants/            # App-wide constants
+├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
 ├── db/                   # index.ts (Drizzle client), schema.ts (27 tables)
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
@@ -515,7 +515,7 @@ locales/frontend/
 ├── marketing/               ← Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ
 ├── navigation/              ← Nav, Footer, Sidebar, Pagination, CommandPalette
 ├── pages/                   ← NotFound, Error, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Docs
-├── seo/                     ← Metadata (page titles, descriptions)
+├── auth/header/             ← Auth page titles, descriptions (AuthHeader namespace)
 └── support/                 ← Support (tickets, chat)
 ```
 

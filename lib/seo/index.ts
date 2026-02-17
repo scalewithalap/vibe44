@@ -36,6 +36,7 @@ export const siteConfig = {
   url: config.app.url,
   ogImage: config.app.seo.ogImage,
   twitterHandle: config.app.seo.twitterHandle,
+  keywords: config.app.seo.keywords,
   creator: config.app.author.name,
 };
 
@@ -97,7 +98,7 @@ export function generatePageMetadata(options: PageMetadataOptions): Metadata {
   return {
     title,
     description,
-    keywords: ["SaaS", "boilerplate", "Next.js", "indie hacker", ...keywords],
+    keywords: [...siteConfig.keywords, ...keywords],
     authors: [{ name: siteConfig.creator }],
     creator: siteConfig.creator,
     metadataBase: new URL(siteConfig.url),

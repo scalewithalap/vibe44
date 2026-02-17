@@ -225,7 +225,7 @@ locales/frontend/
 ├── marketing/               ← Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ
 ├── navigation/              ← Nav, Footer, Sidebar, Pagination, CommandPalette
 ├── pages/                   ← NotFound, Error, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Docs
-├── seo/                     ← Metadata (page titles, descriptions)
+├── auth/header/             ← Auth page titles, descriptions (AuthHeader namespace)
 └── support/                 ← Support (tickets, chat)
 ```
 

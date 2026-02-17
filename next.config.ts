@@ -87,7 +87,12 @@ const nextConfig: NextConfig = {
           // Permissions Policy (disable unnecessary features)
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
+            value: "camera=(), microphone=(self), geolocation=(self)",
+          },
+          // HSTS — enforce HTTPS for 2 years, include subdomains, eligible for preload list
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains; preload",
           },
         ],
       },

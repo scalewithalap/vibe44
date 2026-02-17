@@ -102,7 +102,7 @@ locales/frontend/
 ├── marketing/                ← Hero, LandingPage, Features, Pricing, FAQ
 ├── navigation/               ← Nav, Footer, Sidebar, Pagination
 ├── pages/                    ← NotFound, Error, ApiDocs, SystemStatus
-├── seo/                      ← Page titles, descriptions
+├── auth/header/              ← Auth page titles, descriptions (AuthHeader namespace)
 └── support/                  ← Support (tickets, chat)
 ```
 

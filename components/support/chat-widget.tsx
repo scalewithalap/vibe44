@@ -25,13 +25,15 @@ import { createClient } from "@/lib/supabase/client";
 import { deleteAiConversation } from "@/app/actions/support-tickets";
 import { toast } from "sonner";
 import { API_ROUTES } from "@/lib/constants/api-routes";
+import { STORAGE_KEYS } from "@/lib/constants/storage";
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 // -----------------------------------------------------------------------------
 // GUEST CHAT LOCALSTORAGE KEYS & TYPES
 // -----------------------------------------------------------------------------
-const GUEST_SESSION_KEY = "chat_guest_session";
-const GUEST_CONVERSATION_KEY = "chat_guest_conversation";
+const GUEST_SESSION_KEY = STORAGE_KEYS.CHAT_GUEST_SESSION;
+const GUEST_CONVERSATION_KEY = STORAGE_KEYS.CHAT_GUEST_CONVERSATION;
 
 interface GuestConversation {
   id: string;
@@ -320,7 +322,7 @@ export function ChatWidget() {
           role: "agent",
           content: firstName
             ? t("welcomeUser", { name: firstName })
-            : t("welcomeGuest"),
+            : t("welcomeGuest", { app_name: config.app.name }),
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -352,7 +354,7 @@ export function ChatWidget() {
           {
             id: "welcome",
             role: "agent",
-            content: t("welcomeGuest"),
+            content: t("welcomeGuest", { app_name: config.app.name }),
             timestamp: "",
           },
           ...guestConv.messages,
@@ -366,7 +368,7 @@ export function ChatWidget() {
         {
           id: "welcome",
           role: "agent",
-          content: t("welcomeGuest"),
+          content: t("welcomeGuest", { app_name: config.app.name }),
           timestamp: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -690,7 +692,10 @@ export function ChatWidget() {
       if (data.guestSessionId && !guestSessionId) {
         setGuestSessionId(data.guestSessionId);
         if (typeof window !== "undefined") {
-          localStorage.setItem("chat_guest_session", data.guestSessionId);
+          localStorage.setItem(
+            STORAGE_KEYS.CHAT_GUEST_SESSION,
+            data.guestSessionId,
+          );
         }
       }
 

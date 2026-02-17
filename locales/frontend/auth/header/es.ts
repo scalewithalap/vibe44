@@ -1,23 +1,20 @@
 /**
  * =============================================================================
- * FRONTEND LOCALE — SEO Metadata (es)
+ * FRONTEND LOCALE — Auth Page Head Titles (es)
  * =============================================================================
  *
- * This module contains global metadata strings used for SEO tags:
- * - Open Graph titles and descriptions
- * - Twitter card data
- * - Default page titles
+ * HTML <title> and meta-description strings for authentication pages.
+ * Consumed by `getTranslations("AuthHeader")` in each auth page's
+ * `generateMetadata()` export.
  *
- * @module locales/frontend/seo/es
+ * IMPORTANT: All 3 locale files (en, es, fr) MUST have 100% key parity.
+ *
+ * @module locales/frontend/auth/header/es
  * =============================================================================
  */
 
 const messages = {
-  Metadata: {
-    homeTitle: "La plataforma empresarial para crear SaaS con Agentes de IA",
-    pricingTitle: "Precios",
-    blogTitle: "Blog",
-    contactTitle: "Contáctanos",
+  AuthHeader: {
     loginTitle: "Iniciar sesión",
     loginDesc: "Inicie sesión en su cuenta",
     signupTitle: "Registrarse",

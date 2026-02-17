@@ -15,6 +15,7 @@ import { ArrowRight, MessageCircle, Search, Trash2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 interface ChatHomeProps {
   onStartNewChat: () => void;
@@ -185,8 +186,10 @@ export function ChatHome({
       {/* Footer */}
       <div className="p-4 border-t flex items-center justify-center border-border/40 bg-muted/20">
         <p className="text-xs text-muted-foreground">
-          <span>{t("poweredBy")} </span>
-          <span className="font-semibold text-foreground">AgentNative</span>
+          <span>{t("poweredBy", { app_name: config.app.name })} </span>
+          <span className="font-semibold text-foreground">
+            {config.app.name}
+          </span>
         </p>
       </div>
     </div>

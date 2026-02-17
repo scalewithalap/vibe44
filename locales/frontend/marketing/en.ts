@@ -275,7 +275,7 @@ const messages = {
       "5": {
         question: "What's included in the starter stack?",
         answer:
-          "You get a fully configured Next.js 14 app with Auth (Supabase), Database (Drizzle), Payments (Stripe/Lemon Squeezy), Email Marketing, and a full Marketing/Dashboard UI library.",
+          "You get a fully configured Next.js 16 app with Auth (Supabase), Database (Drizzle), Payments (Stripe/Lemon Squeezy), Email Marketing, and a full Marketing/Dashboard UI library.",
       },
       "6": {
         question: "Do I need to know TypeScript?",

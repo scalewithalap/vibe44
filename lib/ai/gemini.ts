@@ -9,6 +9,7 @@
  */
 
 import { GoogleGenAI, Content } from "@google/genai";
+import { config } from "../config";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -43,7 +44,7 @@ function getClient(): GoogleGenAI {
 // SYSTEM PROMPT
 // -----------------------------------------------------------------------------
 
-const SUPPORT_SYSTEM_PROMPT = `You are a helpful, friendly, and professional customer support agent for "AgentNative" - a SaaS boilerplate product.
+const SUPPORT_SYSTEM_PROMPT = `You are a helpful, friendly, and professional customer support agent for "${config.app.name}" - a SaaS boilerplate product.
 
 Your responsibilities:
 1. Answer questions about the product, features, and pricing

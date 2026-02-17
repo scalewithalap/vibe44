@@ -34,6 +34,7 @@ import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 /**
  * @component AppSidebar
@@ -73,7 +74,7 @@ export function AppSidebar({
                 <div className="flex items-center justify-center">
                   <Image
                     src="/logo.png"
-                    alt={tCommon("logoAlt")}
+                    alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={200}
                     height={200}
                     className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300"

@@ -47,14 +47,13 @@ const messages = {
     },
     chat: {
       title: "AI Support Agent",
-      subtitle: "Ask me anything about AgentNative",
+      subtitle: "Ask me anything about {app_name}",
       placeholder: "Type your message...",
       thinking: "Agent is thinking...",
-      poweredBy: "Powered by AgentNative AI",
+      poweredBy: "Powered by {app_name} AI",
       welcomeUser: "Hi {name}! How can I help you today?",
       welcomeUserGeneric: "Hi! How can I help you today?",
-      welcomeGuest:
-        "Hi! I'm the AgentNative support bot. How can I assist you?",
+      welcomeGuest: "Hi! I'm the {app_name} support bot. How can I assist you?",
       suggested: {
         pricing: "How does pricing work?",
         features: "What features are included?",

@@ -18,7 +18,7 @@ import { generatePageMetadata } from "@/lib/seo";
  * Generate Metadata.
  */
 export async function generateMetadata() {
-  const t = await getTranslations("Metadata");
+  const t = await getTranslations("AuthHeader");
   return generatePageMetadata({
     title: t("signupTitle"),
     description: t("signupDesc"),

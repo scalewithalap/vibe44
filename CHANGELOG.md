@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to **AgentNative SaaS Starter** will be documented in this file.
+All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -42,8 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Subscription Cancellation** — AlertDialog confirmation, "Canceling" badge, period-end date banner in `billing-content.tsx`
 - **Thank-You Page** — Glassmorphism success page with confetti animation and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing for organizations ($10/seat/mo default)
-- **Webhook Quantity Passthrough** — All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing
-- **Shared Tier Mapping** — `mapProductNameToTier()` extracted to `lib/payments/utils.ts`, eliminating duplicated tier-resolution logic across all 5 providers
+- **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing
+- **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers
 
 ### 🧠 AI & Intelligence
 
@@ -93,14 +93,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — HMAC-SHA256 signature validation per provider
-- **CSP Headers** — Strict `Content-Security-Policy` in middleware; `unsafe-eval` removed from `next.config.ts`
+- **CSP Headers** — Strict `Content-Security-Policy` in middleware; no `unsafe-eval` in `next.config.ts`
+- **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages via `next-intl`
 - **Log Redaction** — Sensitive data (PII, secrets) redacted in QStash background job logs (`app/api/qstash/route.ts`)
 - **Upload Validation** — Server-side file size enforcement in `app/api/upload/route.ts` (not client-controlled)
+- **QStash Dev Bypass** — Requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var + warning log; never implicitly skips verification
 
 ### 🔍 SEO
 
-- **`generatePageMetadata()`** — Centralized metadata helper for all 25+ pages
+- **`generatePageMetadata()`** — Centralized metadata helper for all 25+ pages; keywords sourced from `config.app.seo.keywords`
 - **JSON-LD Schemas** — `<JsonLd>` component for Organization, WebSite, Product, FAQ
 - **Automated SEO** — `sitemap.ts`, `robots.ts`, OpenGraph images, Twitter cards
 
@@ -108,7 +110,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **3 Languages** — English, Spanish, French with `next-intl`
 - **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, and email templates
-- **Modular Locale Files** — `locales/frontend/` split into 11 domain sub-modules (`auth/`, `common/`, `navigation/`, `dashboard/`, `marketing/`, `pages/`, `admin/`, `legal/`, `form/`, `seo/`, `support/`)
+- **Modular Locale Files** — `locales/frontend/` split into 11 domain sub-modules (`auth/`, `common/`, `navigation/`, `dashboard/`, `marketing/`, `pages/`, `admin/`, `legal/`, `form/`, `auth/header/`, `support/`)
+- **Auth Header Metadata** — `locales/frontend/auth/header/` provides auth page `<title>`/`<meta>` strings via `AuthHeader` namespace; 100% key parity across en/es/fr
 - **Add-Locale Workflow** — 6-step guide in `.agent/workflows/add-locale.md`
 - **Feature Flag Gated** — `config.features.i18n` toggle to disable entirely
 - **`Checkout` + `Billing` Namespaces** — i18n keys for guest checkout modal, success page, and billing page
@@ -118,6 +121,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **2 Providers** — Postmark / Resend via `EMAIL_PROVIDER` env var
 - **6 React Email Templates** — Welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
 - **i18n Content** — `getEmailContent(locale)` with TypeScript catalogs per locale
+- **Batch Processing** — Postmark `sendBatch()` in `lib/email/providers/postmark.ts` chunks to max 500 emails with sequential processing
 
 ### 📡 Real-Time Broadcast
 
@@ -145,7 +149,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Testimonials** — Marquee animation from `lib/testimonials.ts`
 - **FAQ Accordion** — Expandable Q&A section
 - **System Status** — Public health check page
-- **Contact Form** — Server-action-powered with Zod validation (simplified — `department` field removed)
+- **Contact Form** — Server-action-powered with Zod validation
 - **Waitlist** — Email capture for pre-launch
 
 ### ⚡ Performance
@@ -154,39 +158,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dynamic Imports** — Recharts and PDF generation loaded on-demand
 - **Server-Only Imports** — `@react-pdf/renderer` stays server-side (~200KB savings)
 - **Parallelized DB Queries** — `Promise.all` for independent queries
-- **N+1 Query Elimination** — Email digest refactored to 3 bulk queries + O(1) map lookups (was 3×N per-user queries)
-- **N+1 Query Elimination** — `reset-usage.ts` refactored from per-user updates to batch `inArray` operations
-- **Postmark Batch Chunking** — `sendBatch()` in `lib/email/providers/postmark.ts` chunks to max 500 emails with sequential processing
+- **Bulk Email Digest** — 3 bulk queries + O(1) map lookups via `inArray` + `groupBy` (no per-user queries)
+- **Batch Usage Reset** — `reset-usage.ts` uses batch `inArray` operations (no per-user updates)
+- **Postmark Batch Chunking** — `sendBatch()` auto-chunks at 500 emails with sequential processing
 - **Code Splitting** — Per-route splitting via App Router
 
 ### 🛠️ Developer Experience
 
 - **TypeScript Strict Mode** — Zero `any` types across the codebase
-- **`DynamicT` Type Alias** — Narrower function type `(key: string) => string` replaces all `as any` casts on dynamic i18n translation keys (11 instances, 6 files)
-- **`isDevMode()` / `getEnvironment()` Consolidation** — All `process.env.NODE_ENV` checks centralized in `lib/config.ts`. No other file accesses `NODE_ENV` directly.
+- **`DynamicT` Type Alias** — Narrower function type `(key: string) => string` for dynamic i18n translation keys (11 instances, 6 files)
+- **`isDevMode()` / `getEnvironment()`** — All `process.env.NODE_ENV` checks centralized in `lib/config.ts`; no other file accesses `NODE_ENV` directly
 - **API Route Constants** — `lib/constants/api-routes.ts` centralizes ~30 client-side API fetch URLs into typed constants
-- **Org Auth Helpers** — `isOrgAdmin()` / `isOrgMember()` extracted to `lib/auth/org-auth.ts` for reuse across actions
+- **Storage Key Constants** — `lib/constants/storage.ts` centralizes all `localStorage`/`sessionStorage` keys (`STORAGE_KEYS.THEME`, `STORAGE_KEYS.CHAT_GUEST_SESSION`, `STORAGE_KEYS.CHAT_GUEST_CONVERSATION`)
+- **SEO Keywords** — `generatePageMetadata()` sources keywords from `config.app.seo.keywords`; single source of truth
+- **Org Auth Helpers** — `isOrgAdmin()` / `isOrgMember()` in `lib/auth/org-auth.ts` for reuse across actions
 - **Drizzle ORM** — Type-safe SQL with schema inference
 - **Zod Validation** — i18n-aware factory functions with `ReturnType` type inference
-- **Playwright E2E** — Tests for auth, admin, billing, checkout, orgs
-- **shadcn/ui** — 53+ component primitives (you own the code)
-- **Standardized File Headers** — ASCII headers + architecture summaries
 - **`handleActionError()` Wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses across Server Actions
-
-### ⚡ Performance
-
-- **N+1 Query Elimination** — `lib/trigger/email-digest.ts` refactored from 3 queries × N users to 3 bulk queries + O(1) map lookups via `inArray` + `groupBy`
-
-### 🔒 Security Hardening
-
-- **QStash Dev Bypass** — Requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var + warning log; no longer implicitly skips verification in dev mode
+- **Standardized File Headers** — ASCII headers + architecture summaries
+- **shadcn/ui** — 53+ component primitives (you own the code)
 
 ### 🧪 Testing & Quality Assurance
 
-- **Unit Test Suite (Vitest)** — 18 test files, 151 tests, all passing. Tests import real application code with external dependencies mocked at module boundaries.
-- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covering create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields.
-- **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion.
-- **Key Mocking Patterns Established:**
+- **Unit Test Suite (Vitest)** — 18 test files, 151 tests, all passing; real application code with external dependencies mocked at module boundaries
+- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covering create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
+- **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
+- **Key Mocking Patterns:**
   - `redirect` from `next/navigation` mocked as `vi.fn()` (not thrown) — assert via `toHaveBeenCalledWith`
   - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` syntax for `new` compatibility
   - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`

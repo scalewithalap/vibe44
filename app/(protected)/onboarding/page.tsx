@@ -26,6 +26,7 @@ import confetti from "canvas-confetti";
 import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 /** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
 type DynamicT = (key: string) => string;
@@ -195,7 +196,7 @@ export default function OnboardingPage() {
       <header className="flex w-full items-center justify-center mt-10">
         <Image
           src="/logo.png"
-          alt={t("welcome.logoAlt")}
+          alt={t("welcome.logoAlt", { app_name: config.app.name })}
           width={200}
           height={200}
           className="w-32 object-contain"
@@ -235,7 +236,7 @@ export default function OnboardingPage() {
                     {t("welcome.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
-                    {t("welcome.subtitle")}
+                    {t("welcome.subtitle", { app_name: config.app.name })}
                   </p>
                 </div>
 
@@ -474,7 +475,7 @@ export default function OnboardingPage() {
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-                    {t("usage.title")}
+                    {t("usage.title", { app_name: config.app.name })}
                   </h1>
                   <p className="text-muted-foreground text-lg">
                     {t("usage.subtitle")}

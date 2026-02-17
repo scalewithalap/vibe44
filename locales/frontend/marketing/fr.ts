@@ -264,7 +264,7 @@ const messages = {
       "5": {
         question: "Que comprend le stack de démarrage ?",
         answer:
-          "Vous obtenez une app Next.js 14 entièrement configurée avec Authentification (Supabase), Base de Données (Drizzle), Paiements (Stripe/Lemon Squeezy), Marketing par email et une bibliothèque complète d'UI Marketing/Tableau de bord.",
+          "Vous obtenez une app Next.js 16 entièrement configurée avec Authentification (Supabase), Base de Données (Drizzle), Paiements (Stripe/Lemon Squeezy), Marketing par email et une bibliothèque complète d'UI Marketing/Tableau de bord.",
       },
       "6": {
         question: "Dois-je connaître TypeScript ?",

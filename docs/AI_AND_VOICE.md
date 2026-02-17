@@ -116,7 +116,7 @@ User clicks microphone → Browser captures audio via MediaRecorder API
 
 ### Guest Access
 
-Voice features work for **unauthenticated guests**. Guest conversations are stored in `localStorage` on the client side and persist across sessions.
+Voice features work for **unauthenticated guests**. Guest conversations are stored in `localStorage` on the client side and persist across sessions. Storage keys are centralized in `lib/constants/storage.ts` — use `STORAGE_KEYS.CHAT_GUEST_SESSION` and `STORAGE_KEYS.CHAT_GUEST_CONVERSATION` instead of hardcoded strings.
 
 ## AI Credits
 

@@ -4,11 +4,12 @@
  * =============================================================================
  *
  * Layout component for this route.
-*
-* =============================================================================
+ *
+ * =============================================================================
  */
 
 import type { Metadata } from "next";
+import nextDynamic from "next/dynamic";
 import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { NextIntlClientProvider } from "next-intl";
@@ -16,9 +17,16 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { AnalyticsProvider } from "@/components/analytics/provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
-import { ChatWidget } from "@/components/support/chat-widget";
 import { config } from "@/lib/config";
 import "./globals.css";
+
+// Lazy-load ChatWidget — purely client-side (localStorage, voice, Realtime).
+// Defers ~38KB+ out of the critical initial bundle for faster TTI.
+const ChatWidget = nextDynamic(
+  () =>
+    import("@/components/support/chat-widget").then((mod) => mod.ChatWidget),
+  { ssr: false },
+);
 
 // =============================================================================
 // FONTS

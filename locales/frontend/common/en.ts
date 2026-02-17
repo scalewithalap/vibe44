@@ -34,7 +34,7 @@ const messages = {
     readMore: "Read More",
     comingSoon: "Coming Soon",
     or: "or",
-    logoAlt: "AgentNative Logo",
+    logoAlt: "{app_name} Logo",
   },
   serverErrors: {
     unauthorized: "Unauthorized",

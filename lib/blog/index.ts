@@ -18,6 +18,7 @@
 import { db } from "@/lib/db/drizzle";
 import { posts, profiles, blogCategories } from "@/lib/db/schema";
 import { eq, desc, and, asc } from "drizzle-orm";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // TYPES
@@ -106,7 +107,7 @@ function mapRowToBlogPost(
     title: row.title,
     description: row.excerpt || row.metaDescription || "",
     date: row.publishedAt?.toISOString() || new Date().toISOString(),
-    author: authorName || "AgentNative Team",
+    author: authorName || config.app.shortName + " Team",
     readingTime: calculateReadingTime(row.content),
     category: row.categorySlug,
     categoryName: row.categoryName,

@@ -22,7 +22,7 @@ import marketing from "./marketing/es";
 import navigation from "./navigation/es";
 import pages from "./pages/es";
 import projects from "./projects/es";
-import seo from "./seo/es";
+import authHead from "./auth/header/es";
 import support from "./support/es";
 
 const messages = {
@@ -37,7 +37,7 @@ const messages = {
   ...navigation,
   ...pages,
   ...projects,
-  ...seo,
+  ...authHead,
   ...support,
 } as const;
 

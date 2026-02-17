@@ -30,7 +30,7 @@ import { useTranslations } from "next-intl";
  * API Documentation Page
  *
  * Renders the OpenAPI documentation using Scalar's modern API Reference.
- * Wrapped in a Glassmorphic container for visual consistency with the AgentNative design system.
+ * Wrapped in a Glassmorphic container for visual consistency with the default design system.
  */
 export default function ApiDocsPage() {
   const t = useTranslations("ApiDocs");
