@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🎫 Support System
 
 - **AI Chat Widget** — 24/7 automated support on every page with guest access
+- **Lazy-Loaded Widget** — `chat-widget-lazy.tsx` wraps `ChatWidget` with `next/dynamic` (`ssr: false`), deferring ~38KB+ out of the initial bundle
 - **Supabase Realtime** — Live message sync between user widget and admin panel
 - **Ticket System** — Full CRUD with status, priority, category, and admin assignment
 - **Human Escalation** — AI-to-ticket workflow with conversation context

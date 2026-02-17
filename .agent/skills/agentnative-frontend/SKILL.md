@@ -165,17 +165,18 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 
 ### Support (`components/support/`)
 
-| File                                    | Purpose                         |
-| :-------------------------------------- | :------------------------------ |
-| `chat-widget.tsx`                       | AI chat floating widget (~38KB) |
-| `chat-home.tsx`                         | Conversation list               |
-| `chat-messages.tsx`                     | Message list with avatars       |
-| `chat-input.tsx`                        | Message input component         |
-| `chat-search.tsx`                       | Conversation search             |
-| `voice-player.tsx`                      | TTS audio player                |
-| `ticket-list.tsx` / `ticket-detail.tsx` | Support ticket views            |
-| `ticket-reply-form.tsx`                 | Ticket reply input              |
-| `create-ticket-dialog.tsx`              | New ticket dialog               |
+| File                                    | Purpose                                                                                 |
+| :-------------------------------------- | :-------------------------------------------------------------------------------------- |
+| `chat-widget.tsx`                       | AI chat floating widget (~38KB)                                                         |
+| `chat-widget-lazy.tsx`                  | `next/dynamic` SSR-off wrapper (`LazyChatWidget`) — defers widget out of initial bundle |
+| `chat-home.tsx`                         | Conversation list                                                                       |
+| `chat-messages.tsx`                     | Message list with avatars                                                               |
+| `chat-input.tsx`                        | Message input component                                                                 |
+| `chat-search.tsx`                       | Conversation search                                                                     |
+| `voice-player.tsx`                      | TTS audio player                                                                        |
+| `ticket-list.tsx` / `ticket-detail.tsx` | Support ticket views                                                                    |
+| `ticket-reply-form.tsx`                 | Ticket reply input                                                                      |
+| `create-ticket-dialog.tsx`              | New ticket dialog                                                                       |
 
 ### Admin (`components/super-admin/`)
 

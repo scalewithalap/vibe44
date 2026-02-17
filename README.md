@@ -77,24 +77,24 @@ AgentNative follows a **React Server Components (RSC) + Server Actions** archite
 │                              AGENTNATIVE ARCHITECTURE                                │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                      │
-│   ┌──────────────┐     ┌──────────────────┐     ┌──────────────────┐                │
-│   │   Browser     │────→│  Next.js 16       │────→│   Supabase       │                │
-│   │   (React 19)  │     │  (App Router)     │     │   (PostgreSQL)   │                │
-│   └──────────────┘     └──────────────────┘     └──────────────────┘                │
-│          │                      │                         │                           │
+│   ┌──────────────┐     ┌──────────────────┐     ┌──────────────────┐                 │
+│   │   Browser    │────→│  Next.js 16      │────→│   Supabase       │                 │
+│   │   (React 19) │     │  (App Router)    │     │   (PostgreSQL)   │                 │
+│   └──────────────┘     └──────────────────┘     └──────────────────┘                 │
+│          │                      │                         │                          │
 │          │                      ├─────────────────────────┼──────────────┐           │
 │          │                      │                         │              │           │
 │          ▼                      ▼                         ▼              ▼           │
-│   ┌──────────────┐     ┌──────────────────┐     ┌──────────────┐ ┌──────────────┐   │
-│   │  Supabase     │     │   Payment         │     │   Gemini     │ │   Upstash    │   │
-│   │  Auth + RLS   │     │   Providers       │     │   AI + RAG   │ │ Redis/QStash │   │
-│   └──────────────┘     └──────────────────┘     └──────────────┘ └──────────────┘   │
+│   ┌──────────────┐     ┌──────────────────┐     ┌──────────────┐ ┌──────────────┐    │
+│   │  Supabase    │     │   Payment        │     │   Gemini     │ │   Upstash    │    │
+│   │  Auth + RLS  │     │   Providers      │     │   AI + RAG   │ │ Redis/QStash │    │
+│   └──────────────┘     └──────────────────┘     └──────────────┘ └──────────────┘    │
 │                               │                        │                             │
 │                               ├────────────────────────┘                             │
 │                               ▼                                                      │
 │                        ┌──────────────────┐     ┌──────────────┐                     │
-│                        │   Webhooks        │     │  ElevenLabs  │                     │
-│                        │  (Idempotent)     │     │  Voice (TTS) │                     │
+│                        │   Webhooks       │     │  ElevenLabs  │                     │
+│                        │  (Idempotent)    │     │  Voice (TTS) │                     │
 │                        └──────────────────┘     └──────────────┘                     │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -209,17 +209,17 @@ A full-featured admin panel at `/super-admin` — no third-party admin tools nee
 
 Security isn't a feature you add later — it's baked into every layer:
 
-| Security Layer               | Implementation                                          | Protection Against                     |
-| :--------------------------- | :------------------------------------------------------ | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 27 tables                               | Data isolation between users/tenants   |
-| **Edge Rate Limiting**       | Upstash Redis at middleware level                       | DDoS, brute force, credential stuffing |
-| **Circuit Breaker**          | Auto IP ban after 5 violations                          | Persistent attackers                   |
-| **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`           | XSS, code injection, clickjacking      |
-| **Webhook Verification**     | HMAC-SHA256 signature validation                        | Forged webhook attacks                 |
-| **Input Validation**         | Zod i18n-aware factory functions + `FloatingLabelInput` | SQL injection, XSS, malformed data     |
-| **Session Management**       | Supabase Auth with auto-refresh                         | Session hijacking, token expiry        |
-| **CSRF Protection**          | Double-submit cookie in `proxy.ts`                      | Cross-site request forgery on all APIs |
-| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas              | Search visibility, structured data     |
+| Security Layer               | Implementation                                         | Protection Against                     |
+| :--------------------------- | :----------------------------------------------------- | :------------------------------------- |
+| **Row Level Security (RLS)** | Policies on all 27 tables                              | Data isolation between users/tenants   |
+| **Edge Rate Limiting**       | Upstash Redis at middleware level                      | DDoS, brute force, credential stuffing |
+| **Circuit Breaker**          | Auto IP ban after 5 violations                         | Persistent attackers                   |
+| **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`          | XSS, code injection, clickjacking      |
+| **Webhook Verification**     | HMAC-SHA256 signature validation                       | Forged webhook attacks                 |
+| **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput` | SQL injection, XSS, malformed data     |
+| **Session Management**       | Supabase Auth with auto-refresh                        | Session hijacking, token expiry        |
+| **CSRF Protection**          | Double-submit cookie in `proxy.ts`                     | Cross-site request forgery on all APIs |
+| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas             | Search visibility, structured data     |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 
@@ -543,5 +543,4 @@ We're here to help you ship successfully:
 
 **_Built with ❤️ by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
-[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com) | [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

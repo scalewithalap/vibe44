@@ -132,13 +132,14 @@ Credit deduction uses `deduct_credits()` SQL function with `FOR UPDATE` row lock
 
 ## Frontend Components
 
-| Component           | Purpose                         |
-| :------------------ | :------------------------------ |
-| `chat-widget.tsx`   | Floating AI chat widget (~38KB) |
-| `chat-home.tsx`     | Conversation list               |
-| `chat-messages.tsx` | Message list with avatars       |
-| `chat-input.tsx`    | Message input field             |
-| `voice-player.tsx`  | TTS audio player/visualizer     |
+| Component              | Purpose                                                                                 |
+| :--------------------- | :-------------------------------------------------------------------------------------- |
+| `chat-widget.tsx`      | Floating AI chat widget (~38KB)                                                         |
+| `chat-widget-lazy.tsx` | `next/dynamic` SSR-off wrapper (`LazyChatWidget`) — defers widget out of initial bundle |
+| `chat-home.tsx`        | Conversation list                                                                       |
+| `chat-messages.tsx`    | Message list with avatars                                                               |
+| `chat-input.tsx`       | Message input field                                                                     |
+| `voice-player.tsx`     | TTS audio player/visualizer                                                             |
 
 ### Voice Recording UI Pattern
 
