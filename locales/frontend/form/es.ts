@@ -52,8 +52,8 @@ const messages = {
     usernameMax: "El nombre de usuario no debe tener más de 30 caracteres",
     bioMin: "La biografía debe tener al menos 4 caracteres",
     bioMax: "La biografía no debe tener más de 160 caracteres",
-    urlInvalid: "Por favor introduce una URL válida",
-    nameMax: "El nombre debe tener menos de 32 caracteres",
+    urlInvalid: "Por favor, introduce una URL válida",
+    passwordMin: "La contraseña debe tener al menos 8 caracteres",
   },
 } as const;
 

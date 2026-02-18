@@ -27,6 +27,11 @@ export const billing = {
     onlyOwnerManageSeats:
       "Seul le propriétaire de l'organisation peut gérer les sièges",
     seatUpdateError: "Échec de la mise à jour des sièges",
+    noSubscriptionMessage:
+      "Vous devez vous abonner à un plan avant d'accéder au portail de facturation.",
+    userExistsError:
+      "Un compte avec cet email existe déjà. Veuillez vous connecter d'abord.",
+    accountCreateError: "Échec de la création du compte. Veuillez réessayer.",
   },
 } as const;
 

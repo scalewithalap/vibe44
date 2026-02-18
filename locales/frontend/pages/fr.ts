@@ -85,17 +85,7 @@ const messages = {
     title: "Invitation Invalide",
     description: "Ce lien d'invitation est invalide ou a expiré.",
   },
-  Error: {
-    title: "Quelque chose s'est mal passé",
-    description:
-      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
-    errorId: "ID d'Erreur : {digest}",
-    tryAgain: "Réessayer",
-    home: "Accueil",
-    report: "Signaler",
-    message:
-      "Essayez d'actualiser la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
-  },
+
   Contact: {
     title: "Contactez-nous",
     metaTitle: "Contactez-nous | {company}",
@@ -209,6 +199,17 @@ const messages = {
     productivity: "Productivité",
     searchPlaceholder: "Rechercher des articles...",
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
+  },
+  Error: {
+    title: "Quelque chose s'est mal passé",
+    description:
+      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
+    errorId: "ID d'Erreur : {digest}",
+    tryAgain: "Réessayer",
+    home: "Accueil",
+    report: "Signaler",
+    message:
+      "Essayez d'actualiser la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
   },
 } as const;
 

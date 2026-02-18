@@ -167,10 +167,7 @@ const messages = {
       },
     },
   },
-  Invite: {
-    title: "Invitation invalide",
-    description: "Ce lien d'invitation est invalide ou a expiré.",
-  },
+
   serverActions: {
     notAuthenticated: "Non authentifié",
     mfaEnrollError: "Échec du démarrage de l'inscription MFA",
@@ -194,6 +191,16 @@ const messages = {
     onboardingCompleteError: "Échec de l'achèvement de l'intégration",
     onboardingSkipError: "Échec du passage de l'intégration",
     preferencesSaveError: "Échec de l'enregistrement des préférences",
+    invalidResetLink: "Lien de réinitialisation invalide ou expiré",
+    resetPasswordFailed: "Échec de la réinitialisation du mot de passe",
+    invalidPhase: "Phase invalide",
+    invalidClientData: "Données client invalides",
+    challengeExpired: "Défi expiré ou introuvable",
+    authVerificationFailed: "Échec de la vérification de l'authentification",
+    regVerificationFailed: "Échec de la vérification de l'inscription",
+    sessionCreateError: "Échec de la création de la session",
+    tokenCreateError: "Échec de la création du jeton de session",
+    internalServerError: "Erreur interne du serveur",
   },
 } as const;
 

@@ -25,10 +25,7 @@ const messages = {
     signIn: "Iniciar Sesión",
     signUp: "Registrarse",
     orContinueWith: "O continuar con",
-    impersonationTitle: "Suplantar Usuario",
-    impersonationDesc: "Ingresa el correo del usuario a suplantar",
-    stopImpersonation: "Detener Suplantación",
-    impersonating: "Suplantando a",
+
     signInWithGoogle: "Google",
     signInWithGithub: "GitHub",
     dontHaveAccount: "¿No tienes cuenta?",
@@ -61,11 +58,87 @@ const messages = {
       signUpFailed: "Error al registrarse. Por favor intenta de nuevo.",
       generic: "Ocurrió un error inesperado",
     },
+
+    /** Auth Branding */
+    shipNextSaaS: "Lanza tu próximo SaaS",
+    minutesWithAI: "en minutos con IA.",
+    joinHighGrowth:
+      "Únete a desarrolladores de alto crecimiento construyendo la próxima generación de apps inteligentes.",
+    launchBigIdea: "Lanza tu próxima",
+    ideaToday: "gran idea hoy.",
+    shipFaster:
+      "Todo lo que necesitas para lanzar apps con IA en días, no meses.",
+    dontWorry: "No te preocupes,",
+    gotYou: "te cubrimos.",
+    verifyIdentity:
+      "Nos pasa a los mejores. Verificaremos tu identidad y volverás a construir en segundos.",
+
+    /** OAuth */
+    signUpWith: "Registrarse con",
+    loginWith: "Iniciar sesión con",
+
+    /** MFA */
+    mfaTitle: "Verificación en dos pasos",
+    mfaDesc:
+      "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
+    mfaVerify: "Verificar",
+    mfaVerifying: "Verificando...",
+    mfaSuccess: "¡Verificación exitosa!",
+    mfaInvalid: "Código inválido. Inténtalo de nuevo.",
+    mfaUseDifferent: "Usar otro método de inicio de sesión",
+
+    /** Password Strength */
+    strengthTitle: "Fortaleza de contraseña",
+    strengthWeak: "Débil",
+    strengthFair: "Normal",
+    strengthGood: "Buena",
+    strengthStrong: "Fuerte",
+
+    /** Branding Panel 2 */
+    brandingTitle: "No te preocupes,",
+    brandingHighlight: "te cubrimos.",
+    brandingDesc:
+      "Nos pasa a los mejores. Verificaremos tu identidad y volverás a construir en segundos.",
+
+    passkeyFailed: "Falló el inicio de sesión con llave de acceso",
+    failedConnect: "Error al conectar con {provider}.",
+    passkeyOptionsFailed: "Error al obtener opciones de autenticación",
+    passkeyVerifyFailed: "Error de verificación de autenticación",
+
+    Testimonials: {
+      "0": {
+        author: "Sarah Chen",
+        role: "Product Lead at TechFlow",
+        body: "This starter kit saved us weeks of development time. The auth layouts and dashboard components are production-ready out of the box.",
+      },
+      "1": {
+        author: "Michael Ross",
+        role: "Frontend Lead at Designify",
+        body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
+      },
+      "2": {
+        author: "Jessica Wu",
+        role: "Founder at ScaleAI",
+        body: "Finally, a Next.js starter that actually includes everything you need. The auth and payment integrations are flawless.",
+      },
+      "3": {
+        author: "David Park",
+        role: "CTO at DevScale",
+        body: "The API integration was seamless. We migrated our entire user base in under 4 hours. It's rare to see this level of code quality.",
+      },
+      "4": {
+        author: "Elena Rodriguez",
+        role: "Indie Hacker",
+        body: "Best investment for my SaaS. The styling system alone is worth the price. I launched two projects in a single weekend.",
+      },
+      "5": {
+        author: "James Wilson",
+        role: "Senior Dev at EnterpriseInc",
+        body: "Code quality is top-notch. Fully typed, clean architecture, and easy to extend. It's now our in-house standard starter.",
+      },
+    },
   },
-  Impersonation: {
-    banner: "Actualmente estás suplantando a {email}",
-    stop: "Detener Suplantación",
-  },
+
   serverActions: {
     notAuthenticated: "No autenticado",
     mfaEnrollError: "Error al iniciar inscripción MFA",
@@ -88,6 +161,16 @@ const messages = {
     onboardingCompleteError: "Error al completar integración",
     onboardingSkipError: "Error al omitir integración",
     preferencesSaveError: "Error al guardar preferencias",
+    invalidResetLink: "Enlace de restablecimiento inválido o caducado",
+    resetPasswordFailed: "Error al restablecer contraseña",
+    invalidPhase: "Fase inválida",
+    invalidClientData: "Datos de cliente inválidos",
+    challengeExpired: "Desafío caducado o no encontrado",
+    authVerificationFailed: "Error en verificación de autenticación",
+    regVerificationFailed: "Error en verificación de registro",
+    sessionCreateError: "Error al crear sesión",
+    tokenCreateError: "Error al crear token de sesión",
+    internalServerError: "Error interno del servidor",
   },
 } as const;
 

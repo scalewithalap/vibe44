@@ -25,6 +25,12 @@ export const billing = {
     onlyOwnerManageSeats:
       "Solo el propietario de la organización puede gestionar los asientos",
     seatUpdateError: "Error al actualizar asientos",
+    noSubscriptionMessage:
+      "Necesitas suscribirte a un plan antes de acceder al portal de facturación.",
+    userExistsError:
+      "Ya existe una cuenta con este correo electrónico. Por favor, inicia sesión primero.",
+    accountCreateError:
+      "Error al crear la cuenta. Por favor, inténtalo de nuevo.",
   },
 } as const;
 
