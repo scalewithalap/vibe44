@@ -142,20 +142,24 @@ if (!success) {
 - [ ] No secrets in client-side code (only `NEXT_PUBLIC_*`)
 - [ ] Sensitive keys in `.env.local` only
 - [ ] Production secrets in deployment platform
-- [ ] No `unsafe-eval` in Content-Security-Policy (`next.config.ts`)
+- [ ] No `unsafe-eval` in Content-Security-Policy (CSP is nonce-based in `proxy.ts` with `'strict-dynamic'`)
 - [ ] Background job logs redact sensitive data (PII, secrets, tokens)
 - [ ] File uploads enforce server-side size limits (not client-controlled)
 
 ## 10. Security Headers
 
-Verify in `next.config.ts`:
+Verify in `proxy.ts` (nonce-based CSP is generated dynamically per request):
 
 ```typescript
+// CSP is generated in proxy.ts middleware with a per-request nonce
+// Verify the following directives are present:
+// script-src: 'nonce-${nonce}' 'strict-dynamic'
+// style-src: 'unsafe-inline' (required by Recharts/next-themes)
+// Other headers set in next.config.ts:
 headers: [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Content-Security-Policy", value: "..." },
 ];
 ```
 
@@ -185,7 +189,7 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Webhook signatures verified
 - [ ] Rate limiting on public endpoints
 - [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
-- [ ] Security headers configured in `next.config.ts` (no `unsafe-eval` in CSP)
+- [ ] Nonce-based CSP configured in `proxy.ts` (no `unsafe-eval` in production)
 - [ ] Analytics events don't contain PII or secrets
 - [ ] Background job logs redact sensitive data
 - [ ] File uploads enforce server-side size validation

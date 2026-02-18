@@ -77,17 +77,17 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 18 files, 151 tests
+### Unit Tests (`tests/unit/`) — 30 files, 291 tests
 
-| Category    | Files                                                              | Dir            |
-| ----------- | ------------------------------------------------------------------ | -------------- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `passkeys.test.ts`              | `actions/`     |
-| API Routes  | `routes.test.ts`                                                   | `api/`         |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`            | `payments/`    |
-| Services    | `ai`, `api-keys`, `email`, `organization`, `qstash`, `seat-limits` | `services/`    |
-| Validations | `project-schemas.test.ts`                                          | `validations/` |
-| Hooks       | `useDebounce`, `useLocalStorage`, `useMobile`, `useToast`          | `hooks/`       |
-| Utilities   | `utils.test.ts`                                                    | `lib/`         |
+| Category    | Files                                                                                                                                                                                                                           | Dir                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                            | `actions/`                |
+| API Routes  | `routes.test.ts`                                                                                                                                                                                                                | `api/`                    |
+| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                 | `auth/`                   |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts` | `payments/`               |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`                                                                                                            | `services/`               |
+| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                  | `validations/` & `utils/` |
+| Utilities   | `utils.test.ts`, `config-pricing.test.ts`                                                                                                                                                                                       | `utils/`                  |
 
 ### E2E Tests (`tests/e2e/`) — 6 files
 
@@ -263,7 +263,7 @@ Before merging:
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (18 files, 151 tests)
+- [ ] All unit tests pass (30 files, 291 tests)
 - [ ] Critical E2E flows pass
 - [ ] No console errors in browser
 

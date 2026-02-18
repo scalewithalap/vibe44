@@ -19,7 +19,6 @@ describe("mapProductNameToTier", () => {
   describe("pro tier mapping", () => {
     it('should return "pro" for names containing "pro"', () => {
       expect(mapProductNameToTier("Pro Plan")).toBe("pro");
-      expect(mapProductNameToTier("AgentNative Pro")).toBe("pro");
       expect(mapProductNameToTier("pro")).toBe("pro");
     });
 

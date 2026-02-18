@@ -214,7 +214,7 @@ Security isn't a feature you add later — it's baked into every layer:
 | **Row Level Security (RLS)** | Policies on all 28 tables                              | Data isolation between users/tenants   |
 | **Edge Rate Limiting**       | Upstash Redis at middleware level                      | DDoS, brute force, credential stuffing |
 | **Circuit Breaker**          | Auto IP ban after 5 violations                         | Persistent attackers                   |
-| **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`          | XSS, code injection, clickjacking      |
+| **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'` | XSS, code injection, clickjacking      |
 | **Webhook Verification**     | HMAC-SHA256 signature validation                       | Forged webhook attacks                 |
 | **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput` | SQL injection, XSS, malformed data     |
 | **Session Management**       | Supabase Auth with auto-refresh                        | Session hijacking, token expiry        |

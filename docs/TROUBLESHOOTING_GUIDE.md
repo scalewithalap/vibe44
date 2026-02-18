@@ -114,14 +114,14 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## Build & Deployment
 
-| Problem                        | Fix                                                       |
-| :----------------------------- | :-------------------------------------------------------- |
-| Build failing                  | `npm run type-check`, verify env vars, check imports      |
-| Env vars not loading (Vercel)  | Set in Project Settings for correct environment, redeploy |
-| Env vars not loading (Railway) | Check Variables tab, use `railway variables` CLI          |
-| CSP errors in console          | Verify no `unsafe-eval` in `next.config.ts` CSP headers   |
-| Deployment timeouts            | Increase build timeout, remove unused packages            |
-| 500 errors in production       | Check runtime logs, verify `DATABASE_URL` and API keys    |
+| Problem                        | Fix                                                                      |
+| :----------------------------- | :----------------------------------------------------------------------- |
+| Build failing                  | `npm run type-check`, verify env vars, check imports                     |
+| Env vars not loading (Vercel)  | Set in Project Settings for correct environment, redeploy                |
+| Env vars not loading (Railway) | Check Variables tab, use `railway variables` CLI                         |
+| CSP errors in console          | Verify nonce-based CSP in `proxy.ts`; check `'strict-dynamic'` directive |
+| Deployment timeouts            | Increase build timeout, remove unused packages                           |
+| 500 errors in production       | Check runtime logs, verify `DATABASE_URL` and API keys                   |
 
 ## Passkeys & MFA
 

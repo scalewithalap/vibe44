@@ -201,17 +201,18 @@ Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
 
 Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in `tests/unit/` and import real application code — external dependencies are mocked at module boundaries.
 
-**Test Inventory (18 files, 151 tests):**
+**Test Inventory (30 files, 291 tests):**
 
-| Category    | Files                                                              | Count |
-| :---------- | :----------------------------------------------------------------- | :---- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `passkeys.test.ts`              | 3     |
-| API Routes  | `routes.test.ts`                                                   | 1     |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`            | 2     |
-| Services    | `ai`, `api-keys`, `email`, `organization`, `qstash`, `seat-limits` | 6     |
-| Validations | `project-schemas.test.ts`                                          | 1     |
-| Hooks       | `useDebounce`, `useLocalStorage`, `useMobile`, `useToast`          | 4     |
-| Utilities   | `utils.test.ts`                                                    | 1     |
+| Category    | Files                                                                                                                                                                                                                           | Count |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                            | 4     |
+| API Routes  | `routes.test.ts`                                                                                                                                                                                                                | 1     |
+| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                 | 3     |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts` | 8     |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`                                                                                                            | 9     |
+| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                  | 3     |
+| Hooks       | —                                                                                                                                                                                                                               | 0     |
+| Utilities   | `utils.test.ts`, `config-pricing.test.ts`                                                                                                                                                                                       | 2     |
 
 **Critical Mocking Patterns:**
 

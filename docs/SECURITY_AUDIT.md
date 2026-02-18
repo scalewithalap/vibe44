@@ -96,20 +96,20 @@ Middleware chain: `public → authMiddleware → adminMiddleware`
 | Dodo          | HMAC-SHA256 | `/api/webhooks/dodo`          |
 | Creem         | HMAC-SHA256 | `/api/webhooks/creem`         |
 
-All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and replay protection.
+All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and replay protection. Webhook logic is centralized in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling.
 
 ## Input Hardening
 
-| Control            | Implementation                                                                      |
-| :----------------- | :---------------------------------------------------------------------------------- |
-| Zod Validation     | i18n-aware factory schemas on all boundaries                                        |
-| Drizzle ORM        | Parameterized queries, no raw SQL                                                   |
-| Security Headers   | CSP (`unsafe-eval` removed), X-Frame-Options: DENY, nosniff, strict Referrer-Policy |
-| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan                            |
-| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access                       |
-| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var                 |
-| Log Redaction      | QStash background job logs redact sensitive data (PII, secrets)                     |
-| Upload Validation  | Server-side file size enforcement in `/api/upload` (not client-controlled)          |
+| Control            | Implementation                                                                                              |
+| :----------------- | :---------------------------------------------------------------------------------------------------------- |
+| Zod Validation     | i18n-aware factory schemas on all boundaries                                                                |
+| Drizzle ORM        | Parameterized queries, no raw SQL                                                                           |
+| Security Headers   | Nonce-based CSP via `proxy.ts` (`'strict-dynamic'`), X-Frame-Options: DENY, nosniff, strict Referrer-Policy |
+| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan                                                    |
+| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access                                               |
+| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var                                         |
+| Log Redaction      | QStash background job logs redact sensitive data (PII, secrets)                                             |
+| Upload Validation  | Server-side file size enforcement in `/api/upload` (not client-controlled)                                  |
 
 ## AI & Storage Security
 

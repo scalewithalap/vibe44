@@ -1422,7 +1422,7 @@ You are preparing the AgentNative codebase for production scale. Execute each se
 
 ### Phase 4: Security Hardening
 
-1. **CSP Headers:** Verify Content-Security-Policy in next.config.ts
+1. **CSP Headers:** Verify nonce-based Content-Security-Policy in proxy.ts (per-request nonce, `'strict-dynamic'`)
 2. **CORS:** Lock down allowed origins
 3. **Rate limits:** Tune per-tier limits in proxy.ts
 4. **IP Banning:** Verify circuit breaker threshold (default: 5 violations)

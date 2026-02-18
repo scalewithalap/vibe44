@@ -94,7 +94,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — HMAC-SHA256 signature validation per provider
-- **CSP Headers** — Strict `Content-Security-Policy` in middleware; no `unsafe-eval` in `next.config.ts`
+- **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` retained for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
+- **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling
+- **Structured Audit Logging** — Billing actions use `logActivity()` for churn tracking and audit trails instead of raw `console.log`
+- **Currency Formatting** — `formatCompactCurrency()` utility in `lib/utils.ts` standardizes monetary display across billing and dashboard components
+- **Localized Error Messages** — Admin API routes use `next-intl` keys for error strings; errors report via `Sentry.captureException`
+- **Translation Keys** — Category-related server action keys present in all three locale files (`en.ts`, `es.ts`, `fr.ts`)
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages via `next-intl`
 - **Log Redaction** — Sensitive data (PII, secrets) redacted in QStash background job logs (`app/api/qstash/route.ts`)
@@ -181,7 +186,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🧪 Testing & Quality Assurance
 
-- **Unit Test Suite (Vitest)** — 18 test files, 151 tests, all passing; real application code with external dependencies mocked at module boundaries
+- **Unit Test Suite (Vitest)** — 30 test files, 291 tests, all passing; real application code with external dependencies mocked at module boundaries
 - **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covering create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
 - **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
 - **Key Mocking Patterns:**
