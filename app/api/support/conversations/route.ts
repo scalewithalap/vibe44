@@ -31,6 +31,7 @@ const CreateConversationSchema = z.object({
  * GET - List user's support conversations
  */
 export async function GET(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
   try {
     const supabase = await createClient();
     const {
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required" },
+        { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
       );
     }
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.error("[Conversations] Error:", error);
       return NextResponse.json(
-        { error: "Failed to fetch conversations" },
+        { error: tSupport("serverActions.fetchConversationsError") },
         { status: 500 },
       );
     }
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[Conversations] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch conversations" },
+      { error: tSupport("serverActions.fetchConversationsError") },
       { status: 500 },
     );
   }
@@ -115,14 +116,17 @@ export async function GET(request: NextRequest) {
  * POST - Create new conversation
  */
 export async function POST(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
   try {
-    const tSupport = await getTranslations("Support");
     const body = await request.json();
     const parsed = CreateConversationSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        {
+          error: tSupport("serverActions.invalidRequest"),
+          details: parsed.error.flatten(),
+        },
         { status: 400 },
       );
     }
@@ -160,7 +164,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Conversations] Error:", error);
     return NextResponse.json(
-      { error: "Failed to create conversation" }, // Fallback: tSupport("serverActions.createConversationError")
+      { error: tSupport("serverActions.createConversationError") },
       { status: 500 },
     );
   }

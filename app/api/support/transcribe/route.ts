@@ -27,6 +27,7 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
   try {
     // Rate limit to prevent abuse of paid ElevenLabs API credits
     const rateLimitResult = await checkRateLimit(request, "free");
@@ -34,7 +35,6 @@ export async function POST(request: NextRequest) {
       return createRateLimitResponse(rateLimitResult);
     }
 
-    const tSupport = await getTranslations("Support");
     const formData = await request.formData();
     const file = formData.get("file") as File;
 
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Transcribe] Error:", error);
     return NextResponse.json(
-      { error: "Failed to transcribe audio" }, // Fallback: tSupport("serverActions.transcriptionFailed")
+      { error: tSupport("serverActions.transcriptionFailed") },
       { status: 500 },
     );
   }

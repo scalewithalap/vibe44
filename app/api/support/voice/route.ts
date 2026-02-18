@@ -22,6 +22,7 @@ import {
 } from "@/lib/ai/elevenlabs";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,7 @@ const VoiceRequestSchema = z.object({
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
   try {
     // Rate limit to prevent abuse of paid ElevenLabs API credits
     const rateLimitResult = await checkRateLimit(request, "free");
@@ -60,7 +62,10 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        {
+          error: tSupport("serverActions.invalidRequest"),
+          details: parsed.error.flatten(),
+        },
         { status: 400 },
       );
     }
@@ -75,7 +80,7 @@ export async function POST(request: NextRequest) {
 
       if (!audioStream) {
         return NextResponse.json(
-          { error: "Failed to generate voice stream" },
+          { error: tSupport("serverActions.voiceStreamError") },
           { status: 500 },
         );
       }
@@ -115,7 +120,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("[Voice] Error:", error);
     return NextResponse.json(
-      { error: "Failed to generate voice" },
+      { error: tSupport("serverActions.voiceGenerationError") },
       { status: 500 },
     );
   }

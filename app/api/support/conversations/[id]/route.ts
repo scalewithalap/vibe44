@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ interface RouteParams {
  * GET - Get conversation with all messages
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
+  const tSupport = await getTranslations("Support");
   try {
     const { id } = await params;
 
@@ -46,7 +48,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required" },
+        { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
       );
     }
@@ -78,13 +80,13 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (error) {
       if (error.code === "PGRST116") {
         return NextResponse.json(
-          { error: "Conversation not found" },
+          { error: tSupport("serverActions.conversationNotFound") },
           { status: 404 },
         );
       }
       console.error("[Conversation] Error:", error);
       return NextResponse.json(
-        { error: "Failed to fetch conversation" },
+        { error: tSupport("serverActions.loadConversationError") },
         { status: 500 },
       );
     }
@@ -116,7 +118,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error("[Conversation] Error:", error);
     return NextResponse.json(
-      { error: "Failed to fetch conversation" },
+      { error: tSupport("serverActions.loadConversationError") },
       { status: 500 },
     );
   }
@@ -126,6 +128,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  * PATCH - Update conversation
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
+  const tSupport = await getTranslations("Support");
   try {
     const { id } = await params;
     const body = await request.json();
@@ -133,7 +136,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        {
+          error: tSupport("serverActions.invalidRequest"),
+          details: parsed.error.flatten(),
+        },
         { status: 400 },
       );
     }
@@ -145,7 +151,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required" },
+        { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
       );
     }
@@ -161,13 +167,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (error) {
       if (error.code === "PGRST116") {
         return NextResponse.json(
-          { error: "Conversation not found" },
+          { error: tSupport("serverActions.conversationNotFound") },
           { status: 404 },
         );
       }
       console.error("[Conversation] Error:", error);
       return NextResponse.json(
-        { error: "Failed to update conversation" },
+        { error: tSupport("serverActions.updateConversationError") },
         { status: 500 },
       );
     }
@@ -176,7 +182,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error("[Conversation] Error:", error);
     return NextResponse.json(
-      { error: "Failed to update conversation" },
+      { error: tSupport("serverActions.updateConversationError") },
       { status: 500 },
     );
   }
@@ -186,6 +192,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  * DELETE - Delete conversation
  */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
+  const tSupport = await getTranslations("Support");
   try {
     const { id } = await params;
 
@@ -196,7 +203,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     if (!user) {
       return NextResponse.json(
-        { error: "Authentication required" },
+        { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
       );
     }
@@ -210,7 +217,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
     if (error) {
       console.error("[Conversation] Error:", error);
       return NextResponse.json(
-        { error: "Failed to delete conversation" },
+        { error: tSupport("serverActions.deleteConversationError") },
         { status: 500 },
       );
     }
@@ -219,7 +226,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error("[Conversation] Error:", error);
     return NextResponse.json(
-      { error: "Failed to delete conversation" },
+      { error: tSupport("serverActions.deleteConversationError") },
       { status: 500 },
     );
   }

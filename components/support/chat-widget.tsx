@@ -117,7 +117,7 @@ export function ChatWidget() {
   >([]);
   const [userName, setUserName] = React.useState<string | null>(null);
   const t = useTranslations("Support.Chat");
-  const tError = useTranslations("Support.Errors");
+  const tError = useTranslations("Support.chat.error");
 
   // Format date as relative string
   const formatRelativeDate = (date: Date): string => {

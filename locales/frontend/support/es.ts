@@ -17,6 +17,17 @@ const messages = {
         "Documentación detallada, soporte de la comunidad y asistencia de IA/Humana.",
       searchPlaceholder: "Buscar ayuda...",
     },
+    search: {
+      placeholder: "Buscar artículos de ayuda...",
+      noResults: 'No se encontraron artículos para "{query}"',
+      popularTopics: "Temas Populares",
+      topics: {
+        gettingStarted: "Primeros Pasos",
+        api: "API",
+        billing: "Facturación",
+        account: "Cuenta",
+      },
+    },
     commonQueries: {
       title: "Preguntas Frecuentes",
       billing: "Facturación y Suscripciones",
@@ -102,6 +113,14 @@ const messages = {
       guest: {
         preview: "Conversación de invitado",
       },
+      statusLabel: {
+        active: "Activo",
+        resolved: "Resuelto",
+        pending: "Pendiente",
+        open: "Abierto",
+      },
+      defaultTitle: "Conversación con IA",
+      toggleChat: "Alternar chat",
     },
     faq: {
       title: "Preguntas Frecuentes",
@@ -192,6 +211,34 @@ const messages = {
       chatSubject: "Chat de Soporte",
       chatDescription: "Conversación de chat iniciada desde el widget",
       loadConversationError: "Error al cargar conversación",
+      processMessageError: "Error al procesar mensaje",
+      noAudioFile: "No se proporcionó archivo de audio",
+      invalidAudioFormat:
+        "Formato de audio inválido. Soportados: webm, mp3, wav, ogg, m4a",
+      audioTooLarge: "Archivo de audio demasiado grande. Máximo 10MB.",
+      transcriptionError:
+        "No se pudo transcribir el audio. Inténtalo de nuevo.",
+      transcriptionFailed: "Error en la transcripción de audio",
+      voiceGenerationError: "Error al generar voz",
+      voiceStreamError: "Error al generar flujo de voz",
+      createConversationError: "Error al crear conversación",
+      fetchConversationsError: "Error al obtener conversaciones",
+      invalidRequest: "Solicitud inválida",
+      updateConversationError: "Error al actualizar conversación",
+    },
+    chatResponses: {
+      escalationSuccess:
+        "Te he conectado con nuestro equipo de soporte humano. Un agente de soporte responderá en breve. ¡Gracias por tu paciencia!",
+      escalationOffline:
+        "Nuestro equipo de soporte está actualmente fuera de línea. Nuestro horario oficial es de 9:00 AM - 6:00 PM IST (lunes a viernes).\n\nSin embargo, puedo crear un ticket de soporte ahora mismo. Describe tu problema o pregunta en detalle y nuestro equipo responderá tan pronto como estén en línea. Alternativamente, envíanos un email a {email}.",
+      escalationDeclined:
+        "¡No hay problema! Estoy encantado de seguir ayudándote. ¿En qué más puedo asistirte?",
+      confirmationQuestion:
+        "¿Te gustaría que te conecte con un agente de soporte humano? Pueden ayudar con problemas más complejos. Solo responde 'sí' o 'no'.",
+      offlineTicketMessage:
+        "Nuestro equipo de soporte está actualmente fuera de línea. Nuestro horario oficial es de 9:00 AM - 6:00 PM IST (lunes a viernes). Sin embargo, puedo crear un ticket de soporte ahora mismo. Describe tu problema o pregunta en detalle y nuestro equipo responderá tan pronto como estén en línea. Alternativamente, envíanos un email a {email}",
+      ticketConfirmation:
+        "¡Tu ticket de soporte ha sido creado exitosamente! 🎫\n\nNuestro equipo de soporte revisará tu solicitud y te enviará un email a {email} lo antes posible durante el horario laboral (9:00 AM - 6:00 PM IST, lunes a viernes).\n\n¿Hay algo más en lo que pueda ayudarte mientras tanto?",
     },
   },
 } as const;

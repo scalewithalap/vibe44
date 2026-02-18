@@ -7,7 +7,7 @@
 
 ## Executive Summary
 
-AgentNative is not a template — it's a **production-grade SaaS operating system** priced at a fraction of its engineering value ($197 vs. $8,800+ equivalent build cost). The market it enters ($200–$400 Next.js boilerplates) sells commodity landing page kits. AgentNative sells **480 hours of saved engineering time**, a **Universal Payment Adapter** across 5 providers, **AI chat + voice infrastructure**, a **published OWASP security audit**, and the only architecture in the market scored **100/100 for AI agent readability**.
+AgentNative is not a template — it's a **production-grade SaaS starter kit** priced at a fraction of its engineering value ($197 vs. $8,800+ equivalent build cost). The market it enters ($200–$400 Next.js boilerplates) sells commodity landing page kits. AgentNative sells **480 hours of saved engineering time**, a **Universal Payment Adapter** across 5 providers, **AI chat + voice infrastructure**, a **published OWASP security audit**, and the only architecture in the market scored **100/100 for AI agent readability**.
 
 The $10K target requires ~30 total sales across 3 tiers in 7 days (4.3/day). This report provides the exact pricing analysis, revenue model, and day-by-day execution plan to get there.
 
@@ -17,41 +17,41 @@ The $10K target requires ~30 total sales across 3 tiers in 7 days (4.3/day). Thi
 
 ### 1.1 Current Tier Structure (Source: [README.md](file:///c:/Users/alapp/Desktop/agentnative-dev/README.md#L226-L254))
 
-|                       | **Starter**       | ⭐ **Growth** (Best-Seller)    | **Agency Partner**             |
-| :-------------------- | :---------------- | :----------------------------- | :----------------------------- |
+|                       | **Starter**       | ⭐**Growth** (Best-Seller)     | **Agency Partner**             |
+| :-------------------- | :---------------- | :----------------------------- | :----------------------------- | --- |
 | **Price**             | **$197** ~~$405~~ | **$597** ~~$1,225~~ (Save 51%) | **$997** ~~$2,045~~ (Save 51%) |
 | **Developer Seats**   | 1                 | 5                              | 12                             |
 | **Deployed Projects** | Unlimited         | Unlimited                      | Unlimited                      |
-| **Cost / Developer**  | $197              | **$119** (save 40%)            | **$83** (save 58%)             |
-| **Cost / Hour Saved** | $0.41             | **$0.25**                      | **$0.17**                      |
+| **Cost / Developer**  | $197              | **$119** (save 40%)            | **$83** (save 58%)             |     |
+| **Cost / Hour Saved** | $0.41             | **$0.25**                      | **$0.17**                      |     |
 | **Support**           | Standard (6 mo)   | Priority (9 mo)                | Priority (12 mo)               |
 | **Dedicated RM**      | ❌                | ❌                             | ✅                             |
 | **Ideal Buyer**       | Solo founders     | Small teams & freelancers      | Dev shops & agencies           |
 
 ### 1.2 Pricing Strengths
 
-| Strength                        | Why It Works                                                                                                                                                                                                            |
-| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Sub-$200 Entry**              | $197 sits below the psychological "$200 threshold." Developers impulse-buy at this price. ShipFast ($199) sits just above it — $2 of perceived advantage.                                                               |
-| **51% Discount Framing**        | Strikethrough prices ($405 → $197, $1,225 → $597, $2,045 → $997) anchor value perception without requiring coupons or promo codes. The deal _feels_ permanent but urgent.                                               |
-| **Cost-Per-Seat Upsell**        | The $119/dev (Growth) and $83/dev (Agency) framing makes multi-seat tiers the rational economic choice for anyone with a team. This is the primary upsell lever.                                                        |
-| **$8,800+ Equivalent Value**    | The README's component value table (Enterprise Auth $500, Payment Adapter $2,000, AI Chat + RAG $1,500, Voice $800, Admin + CMS $1,000, Security Audit $3,000) anchors the real engineering cost. $197 = **97.8% off**. |
-| **No-Refund Digital Product** | One-time purchase, instant repo access. No refunds after delivery. The 51% launch discount and $8,800+ value stack reduce purchase hesitation. |
+| Strength                      | Why It Works                                                                                                                                                                                                            |
+| :---------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| **Sub-$200 Entry**            | $197 sits below the psychological "$200 threshold." Developers impulse-buy at this price. ShipFast ($199) sits just above it — $2 of perceived advantage.                                                               |     |
+| **51% Discount Framing**      | Strikethrough prices ($405 → $197, $1,225 → $597, $2,045 → $997) anchor value perception without requiring coupons or promo codes. The deal*feels* permanent but urgent.                                                |
+| **Cost-Per-Seat Upsell**      | The $119/dev (Growth) and $83/dev (Agency) framing makes multi-seat tiers the rational economic choice for anyone with a team. This is the primary upsell lever.                                                        |
+| **$8,800+ Equivalent Value**  | The README's component value table (Enterprise Auth $500, Payment Adapter $2,000, AI Chat + RAG $1,500, Voice $800, Admin + CMS $1,000, Security Audit $3,000) anchors the real engineering cost. $197 = **97.8% off**. |     |
+| **No-Refund Digital Product** | One-time purchase, instant repo access. No refunds after delivery. The 51% launch discount and $8,800+ value stack reduce purchase hesitation.                                                                          |
 
 ### 1.3 Pricing Risks
 
-| Risk                             | Assessment                                                                                                                 | Mitigation                                                                                                                                   |
-| :------------------------------- | :------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Starter too cheap**            | At $197, you need 51 Starter-only sales to hit $10K. Volume-dependent.                                                     | Push Growth/Agency tier hard. Every Growth sale = 3× a Starter.                                                                              |
-| **No monthly/annual option**     | One-time LTD means no recurring revenue post-launch.                                                                       | Intentional tradeoff — LTDs convert better on launch. Add subscription add-ons later (priority support, premium features).                   |
-| **Discount fatigue**             | "51% off" without a deadline creates no urgency. Buyers wait.                                                              | Introduce a hard deadline: "Launch pricing ends [DATE]. Price increases to $329/$797/$1,297."                                                |
-| **Agency tier under-positioned** | $997 for 12 seats is generous. Agencies doing $5K–$15K/project won't blink — but the _framing_ must make the ROI explicit. | Double down on the "Agency Arbitrage" framing from the README: "1 client project = 5× the license cost. 11 remaining seats are pure profit." |
+| Risk                             | Assessment                                                                                                                | Mitigation                                                                                                                                   |
+| :------------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Starter too cheap**            | At $197, you need 51 Starter-only sales to hit $10K. Volume-dependent.                                                    | Push Growth/Agency tier hard. Every Growth sale = 3× a Starter.                                                                              |
+| **No monthly/annual option**     | One-time LTD means no recurring revenue post-launch.                                                                      | Intentional tradeoff — LTDs convert better on launch. Add subscription add-ons later (priority support, premium features).                   |
+| **Discount fatigue**             | "51% off" without a deadline creates no urgency. Buyers wait.                                                             | Introduce a hard deadline: "Launch pricing ends [DATE]. Price increases to $329/$797/$1,297."                                                |
+| **Agency tier under-positioned** | $997 for 12 seats is generous. Agencies doing $5K–$15K/project won't blink — but the*framing* must make the ROI explicit. | Double down on the "Agency Arbitrage" framing from the README: "1 client project = 5× the license cost. 11 remaining seats are pure profit." |
 
 ### 1.4 Competitive Battlefield (Source: [README.md](file:///c:/Users/alapp/Desktop/agentnative-dev/README.md#L562-L580))
 
-| Feature                             | **AgentNative** ($197)  | **ShipFast** ($199) | **MakerKit** ($299) | **Supastarter** ($349) | **LaunchFast** |
-| :---------------------------------- | :---------------------- | :------------------ | :------------------ | :--------------------- | :------------- |
-| **Payment Providers**               | ✅ **5** (swappable)    | ❌ Stripe only      | 1                   | ✅ 5                   | ❌ Stripe only |
+| Feature                             | **AgentNative** ($197)  | **ShipFast** ($199) | **MakerKit** ($299) | **Supastarter** ($349) | **LaunchFast** |     |     |
+| :---------------------------------- | :---------------------- | :------------------ | :------------------ | :--------------------- | :------------- | --- | --- |
+| **Payment Providers**               | ✅**5** (swappable)     | ❌ Stripe only      | 1                   | ✅ 5                   | ❌ Stripe only |
 | **AI Chat + RAG**                   | ✅ Gemini + pgvector    | ❌                  | ❌                  | ⚠️ Basic (AI SDK)      | ❌             |
 | **Voice (TTS/STT)**                 | ✅ ElevenLabs           | ❌                  | ❌                  | ❌                     | ❌             |
 | **AI Agent Readiness**              | **100/100**             | 0/100               | Partial             | Partial                | ❌             |
@@ -74,8 +74,8 @@ The $10K target requires ~30 total sales across 3 tiers in 7 days (4.3/day). Thi
 
 ### 2.1 Unit Economics (3 Scenarios)
 
-| Scenario         | Starter ($197)     | Growth ($597)      | Agency ($997)     | **Total Revenue** | **Total Units** |
-| :--------------- | :----------------- | :----------------- | :---------------- | :---------------- | :-------------- |
+| Scenario         | Starter ($197)     | Growth ($597)      | Agency ($997)     | **Total Revenue** | **Total Units** |     |
+| :--------------- | :----------------- | :----------------- | :---------------- | :---------------- | :-------------- | --- |
 | **Conservative** | 25 × $197 = $4,925 | 5 × $597 = $2,985  | 2 × $997 = $1,994 | **$9,904**        | 32              |
 | **Target**       | 20 × $197 = $3,940 | 7 × $597 = $4,179  | 3 × $997 = $2,991 | **$11,110**       | 30              |
 | **Aggressive**   | 15 × $197 = $2,955 | 10 × $597 = $5,970 | 5 × $997 = $4,985 | **$13,910**       | 30              |
@@ -101,10 +101,10 @@ The $10K target requires ~30 total sales across 3 tiers in 7 days (4.3/day). Thi
 ### 2.3 Payment Processing Fees
 
 | Provider                       | Fee Structure    | Net on $10K |
-| :----------------------------- | :--------------- | :---------- |
-| **Stripe**                     | 2.9% + $0.30/txn | ~$9,680     |
+| :----------------------------- | :--------------- | :---------- | --- |
+| **Stripe**                     | 2.9% + $0.30/txn | ~$9,680     |     |
 | **Polar** (Merchant of Record) | 4%               | ~$9,600     |
-| **Lemon Squeezy** (MoR)        | 5% + $0.50/txn   | ~$9,470     |
+| **Lemon Squeezy** (MoR)        | 5% + $0.50/txn   | ~$9,470     |     |
 
 **Recommendation:** Use **Stripe** for maximum net revenue, or **Polar** if you want MoR tax handling out of the box.
 
@@ -141,15 +141,15 @@ Complete these before Day 1 or the 7-day plan fails:
 | :------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1 (Hook)       | "I spent 480 hours building the infrastructure most SaaS founders never finish. Then I packaged it as a product."                                                                   |
 | 2 (Problem)    | "Here's the dirty secret about SaaS boilerplates: AI coding assistants can't read them. Cursor, Copilot, Gemini — they all hallucinate on spaghetti code."                          |
-| 3 (Solution)   | "AgentNative: 100/100 Machine Readability. AI agents onboard in 60 seconds. `.agent/skills/` + `.agent/workflows/` = zero hallucinations."                                          |
+| 3 (Solution)   | "AgentNative: 100/100 Machine Readability. AI agents onboard in 60 seconds.`.agent/skills/` + `.agent/workflows/` = zero hallucinations."                                           |
 | 4 (Payment)    | "5 payment providers. One universal interface. Switch from Stripe to Polar by changing one env variable. Zero code changes."                                                        |
 | 5 (Security)   | "28 database tables. RLS on every single one. Published OWASP security audit with zero critical vulnerabilities. Enterprise-grade from Day 1."                                      |
-| 6 (AI)         | "Built-in Gemini AI chat with RAG knowledge base. ElevenLabs voice — TTS and STT. Your users can literally _talk_ to your SaaS. Out of the box."                                    |
+| 6 (AI)         | "Built-in Gemini AI chat with RAG knowledge base. ElevenLabs voice — TTS and STT. Your users can literally*talk* to your SaaS. Out of the box."                                     |
 | 7 (Legal)      | "AI Legal Generator. Privacy Policy. Terms of Service. Refund Policy. Version-controlled in your DB. Saves you $2K–$5K in legal fees."                                              |
 | 8 (Tests)      | "200+ tests. 9 E2E suites. 25 unit test files. CI pipeline. Because shipping untested code to production is not a flex."                                                            |
 | 9 (Comparison) | "ShipFast: $199 for Stripe + a landing page. AgentNative: $197 for 5 payment providers, AI chat + voice, multi-tenancy, admin panel, affiliate system, security audit. You decide." |
 | 10 (Value)     | "The equivalent market value of what's inside: $8,800+. Enterprise auth ($500), Payment Adapter ($2K), AI+RAG ($1.5K), Voice ($800), Admin ($1K), Security Audit ($3K)."            |
-| 11 (Price)     | "$197. One-time. Unlimited projects. Own the code forever. This is not a template. It's a Senior Engineer in a box." |
+| 11 (Price)     | "$197. One-time. Unlimited projects. Own the code forever. This is not a template. It's a Senior Engineer in a box."                                                                |
 | 12 (CTA)       | "Launch pricing won't last. Link → [URL]. $197 Starter / $597 Growth (5 seats, $119/dev) / $997 Agency (12 seats, $83/dev)."                                                        |
 
 **9:00 AM — Send waitlist email blast #1.** Subject: "AgentNative is live — early-bird pricing inside."
@@ -294,13 +294,13 @@ This is the **highest-leverage day**. Shift from volume (Starter) to value (Grow
 ## 5. Objection Handling Matrix
 
 | Objection                                  | Kill-Shot Response                                                                                                                                                                                                                                                                                    |
-| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | "Why not ShipFast?"                        | "ShipFast is $199 for Stripe and a landing page. AgentNative is $197 for 5 payment providers, AI chat + voice, RBAC multi-tenancy, admin panel + impersonation, affiliate system, 200+ tests, and a published OWASP audit. ShipFast gives you a head start. AgentNative gives you a production SaaS." |
 | "I can build this myself."                 | "You absolutely can. It'll take 480 hours. At $30/hr, that's $14,400 in opportunity cost. At $50/hr, it's $24,000. Or $197 and you're shipping tonight."                                                                                                                                              |
-| "$197 is a lot for code."                  | "It's $0.41 per hour saved. The equivalent market value is $8,800+ if you bought each component separately: Enterprise Auth ($500), Payment Adapter ($2K), AI + RAG ($1.5K), Voice ($800), Admin + CMS ($1K), Security Audit ($3K). You're getting 97.8% off."                                        |
+| "$197 is a lot for code."                  | "It's $0.41 per hour saved. The equivalent market value is $8,800+ if you bought each component separately: Enterprise Auth ($500), Payment Adapter ($2K), AI + RAG ($1.5K), Voice ($800), Admin + CMS ($1K), Security Audit ($3K). You're getting 97.8% off."                                        |     |
 | "What if AI makes boilerplates obsolete?"  | "AI doesn't replace architecture — it accelerates it. AgentNative is the only boilerplate scored 100/100 by AI agents. Better AI + better architecture = faster shipping. You're future-proofing, not buying legacy."                                                                                 |
 | "Supastarter has 5 payment providers too." | "True. They also charge $349 — $152 more. But they don't have Voice AI, Affiliate System, AI Legal Generator, Rate Limiting + Circuit Breaker, E2E + Unit Tests (200+), or a published OWASP security audit. Same providers, half the features."                                                      |
-| "No monthly option?"                       | "By design. Boilerplate is a _tool_, not a _service_. Pay once, own forever, ship unlimited. No monthly tax on your revenue. And if it doesn't save you 100 hours, you get every dollar back within 14 days."                                                                                         |
+| "No monthly option?"                       | "By design. Boilerplate is a*tool*, not a _service_. Pay once, own forever, ship unlimited. No monthly tax on your revenue. And if it doesn't save you 100 hours, you get every dollar back within 14 days."                                                                                          |
 
 ---
 

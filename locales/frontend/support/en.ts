@@ -221,6 +221,7 @@ const messages = {
       conversationNotFound: "Conversation not found",
       escalateError: "Failed to escalate conversation",
       deleteConversationError: "Failed to delete conversation",
+      updateConversationError: "Failed to update conversation",
       chatSubject: "Support Chat",
       chatDescription: "Chat conversation started from widget",
       loadConversationError: "Failed to load conversation",
