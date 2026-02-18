@@ -58,7 +58,7 @@ You have a SaaS idea and limited time. You need production infrastructure on Day
 
 You build SaaS products for clients. You need a reusable, white-label foundation that reduces each project from 3 months to 3 weeks.
 
-**What you get:** One license per deployed product. Rebrand via `lib/config.ts` in 5 minutes. Swap payment providers per client. Deploy to Vercel or Railway with a single click.
+**What you get:** Unlimited deployed products with a single license (limited by Developer Seats). Rebrand via `lib/config.ts` in 5 minutes. Swap payment providers per client. Deploy to Vercel or Railway with a single click.
 
 ### 👥 Small Teams (2-5 Devs)
 
@@ -94,7 +94,7 @@ AgentNative follows a **React Server Components (RSC) + Server Actions** archite
 │                               ▼                        ▼                             │
 │                        ┌──────────────────┐     ┌──────────────┐                     │
 │                        │   Webhooks       │     │  ElevenLabs  │                     │
-│                        │  (Idempotent)    │     │  Voice (TTS) │                     │
+│                        │  (Idempotent)    │     │  Voice (TTS/STT) │                 │
 │                        └──────────────────┘     └──────────────┘                     │
 │                                                                                      │
 └──────────────────────────────────────────────────────────────────────────────────────┘
@@ -211,7 +211,7 @@ Security isn't a feature you add later — it's baked into every layer:
 
 | Security Layer               | Implementation                                         | Protection Against                     |
 | :--------------------------- | :----------------------------------------------------- | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 27 tables                              | Data isolation between users/tenants   |
+| **Row Level Security (RLS)** | Policies on all 28 tables                              | Data isolation between users/tenants   |
 | **Edge Rate Limiting**       | Upstash Redis at middleware level                      | DDoS, brute force, credential stuffing |
 | **Circuit Breaker**          | Auto IP ban after 5 violations                         | Persistent attackers                   |
 | **CSP Headers**              | `Content-Security-Policy` in `next.config.ts`          | XSS, code injection, clickjacking      |
@@ -223,9 +223,61 @@ Security isn't a feature you add later — it's baked into every layer:
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 
+### 💸 Pricing & Licensing (One-Time Payment — No Subscriptions, Ever)
+
+AgentNative is a **one-time purchase**. No monthly fees. No per-seat SaaS tax. Pay once, own the source code forever, and deploy unlimited projects.
+
+|                            | **Starter**                       | ⭐**Growth** _(MOST POPULAR)_     | **Agency Partner**                |
+| :------------------------- | :-------------------------------- | :-------------------------------- | :-------------------------------- |
+| **Price**                  | **$197** ~~$405~~                 | **$597** ~~$1,225~~               | **$997** ~~$2,045~~               |
+|                            |                                   | **Save 51%**                      | **Save 51%**                      |
+| **Developer Seats**        | 1 Developer                       | 5 Developers                      | 12 Developers                     |
+| **Deployed Projects**      | **UNLIMITED**                     | **UNLIMITED**                     | **UNLIMITED**                     |
+| **Full Source Code**       | ✅                                | ✅                                | ✅                                |
+| **Lifetime Updates**       | ✅                                | ✅                                | ✅                                |
+| **Commercial Rights**      | ✅                                | ✅                                | ✅                                |
+| **Payment Providers (5)**  | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem |
+| **AI Chat + RAG + Voice**  | ✅                                | ✅                                | ✅                                |
+| **Admin Panel + Blog CMS** | ✅                                | ✅                                | ✅                                |
+| **Multi-Tenancy (RBAC)**   | ✅                                | ✅                                | ✅                                |
+| **Affiliate System**       | ✅                                | ✅                                | ✅                                |
+| **Security Audit (OWASP)** | ✅                                | ✅                                | ✅                                |
+| **Playwright E2E Tests**   | ✅                                | ✅                                | ✅                                |
+| **Email Support**          | Standard (6 Months)               | **Priority (9 Months)**           | **Priority (12 Months)**          |
+| **Private Community**      | ✅                                | ✅                                | ✅                                |
+| **Dedicated RM**           | ❌                                | ❌                                | ✅                                |
+| **White-Label Rights**     | ✅                                | ✅                                | ✅                                |
+| **Cost per Developer**     | $197                              | **$119** _(save 40%)_             | **$83** _(save 58%)_              |
+| **Cost per Hour Saved**    | $0.41                             | **$0.25**                         | **$0.17**                         |
+| **Ideal For**              | Solo Founders                     | Small Teams & Freelancers         | Dev Shops & Agencies              |
+
+### Why Growth is the Best-Seller?
+
+> At **$119/developer**, Growth gives your entire team a reusable SaaS foundation for every project. 5 developers × 480 hours saved = **2,400 hours recovered** — that's **$0.25/hour**. No boilerplate on the market comes close to that ROI.
+
+### 💰 The Agency Arbitrage
+
+> Sell just **one** client project for $5,000, and you've covered the license cost **5x over**. The remaining **11 developer seats** are pure profit capacity. At $83/seat, 12 seats × $8,000 avg monthly output × 3 weeks saved = **$288,000/year in recovered capacity**.
+
+> 💡 **What is a "Seat"?** A seat is required for any developer who accesses, edits, or views the uncompiled source code. End users of your deployed apps do NOT require seats.
+
+### 💎 Technology Stack Value (Why $197 is a Steal?)
+
+If you built this stack yourself, you would pay for these enterprise modules separately. We include them all.
+
+| Component                        | Equivalent Market Value | Why?                                                                       |
+| :------------------------------- | :---------------------- | :------------------------------------------------------------------------- |
+| **Enterprise Auth (RBAC)**       | **$500+**               | Multi-tenancy, roles, invitations, and session management pre-configured.  |
+| **Universal Payment Adapter**    | **$2,000+**             | A unified interface for 5 providers. Months of engineering time saved.     |
+| **AI Chat + RAG Pipeline**       | **$1,500+**             | Vector embeddings, retrieval, and chat UI with optimistic updates.         |
+| **ElevenLabs Voice Integration** | **$800+**               | Real-time text-to-speech and speech-to-text with visualizing audio waves.  |
+| **Admin Dashboard & CMS**        | **$1,000+**             | Full CRUD for users, tickets, and content. Not just a database viewer.     |
+| **Security Audit (OWASP)**       | **$3,000+**             | A published PDF audit you can show to enterprise customers to close deals. |
+| **Total Value**                  | **$8,800+**             | **You pay: $197** (Starter) — that's **97.8% off**                         |
+
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 
-AgentNative is designed from the ground up for **AI-assisted development**. Your AI coding assistant (Cursor, GitHub Copilot, Windsurf, Gemini Code Assist) reads the `.agent/` directory and immediately understands your entire architecture:
+AgentNative is designed from the ground up for **AI-assisted development**. Your AI coding assistant (Cursor, Trae, GitHub Copilot, Windsurf, Gemini CLI, Claude Code, Google Antigravity, OpenAI Codex, Jules, OpenCode, GLM-5, etc.) reads the `.agent/` directory and immediately understands your entire architecture:
 
 ```
 .agent/
@@ -409,7 +461,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)
-  /api                     # 🌐 API Routes (18 directories)
+  /api                     # 🌐 API Routes (19 directories)
     /webhooks              #    Payment webhook handlers
     /admin                 #    Admin-only endpoints
     /billing               #    Checkout, portal, subscription
@@ -423,7 +475,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /onboarding            #    Multi-step setup wizard
 
 /components
-  /ui                      # 🎨 shadcn/ui Design System (53+ components)
+  /ui                      # 🎨 shadcn/ui Design System (55+ components)
   /auth                    # 🔐 Auth Patterns (AuthBranding, SocialButtons)
   /dashboard               # 📊 Dashboard Components (charts, cards, tables)
   /marketing               # 📢 Landing Page Sections (hero, bento, CTA)
@@ -433,7 +485,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem implementations
     /types.ts              #    PaymentProvider interface contract
   /ai                      # 🧠 Gemini Client, prompts, RAG utilities
-  /db                      # 🗄️ Drizzle Schema (25+ tables), migrations
+  /db                      # 🗄️ Drizzle Schema (28 tables), migrations
   /email                   # 📧 Email Adapter (Postmark/Resend) + templates
   /config.ts               # ⚙️ Central configuration (brand, pricing, features)
   /realtime                # 📡 Supabase Realtime broadcast utilities
@@ -457,57 +509,56 @@ AgentNative ships with comprehensive documentation covering every aspect of the 
 
 ### 🏁 Getting Started
 
-| Document                                                               | Description                                                    |
-| :--------------------------------------------------------------------- | :------------------------------------------------------------- |
-| [GETTING_STARTED.md](GETTING_STARTED.md)                               | Local development setup (zero-to-localhost in 5 mins)          |
-| [docs/BACKEND_SETUP.md](docs/BACKEND_SETUP.md)                         | Complete backend configuration (Supabase, payments, email, AI) |
-| [docs/FRONTEND_SETUP.md](docs/FRONTEND_SETUP.md)                       | Frontend development workflow and configuration                |
-| [docs/SUPABASE_SMTP_EMAIL_SETUP.md](docs/SUPABASE_SMTP_EMAIL_SETUP.md) | Custom SMTP setup for Supabase Auth emails                     |
+| Document                                 | Description                                                    |
+| :--------------------------------------- | :------------------------------------------------------------- |
+| [GETTING_STARTED.md](GETTING_STARTED.md) | Local development setup (zero-to-localhost in 5 mins)          |
+| [docs/BACKEND.md](docs/BACKEND.md)       | Complete backend configuration (Supabase, payments, email, AI) |
+| [docs/FRONTEND.md](docs/FRONTEND.md)     | Frontend development workflow and configuration                |
+| [docs/EMAIL.md](docs/EMAIL.md)           | Custom SMTP and Email setup                                    |
 
 ### 🏗️ Architecture & Design
 
-| Document                                                                 | Description                                         |
-| :----------------------------------------------------------------------- | :-------------------------------------------------- |
-| [docs/TECHNICAL_ARCHITECTURE.md](docs/TECHNICAL_ARCHITECTURE.md)         | Complete system architecture, data flows, ERD       |
-| [docs/FRONTEND_ARCHITECTURE.md](docs/FRONTEND_ARCHITECTURE.md)           | RSC model, component hierarchy, animation engine    |
-| [docs/PAYMENT_ARCHITECTURE_AUDIT.md](docs/PAYMENT_ARCHITECTURE_AUDIT.md) | Payment system security audit and architecture      |
-| [docs/AI_AGENT_READINESS.md](docs/AI_AGENT_READINESS.md)                 | AI agent integration and machine readability report |
+| Document                                                 | Description                                         |
+| :------------------------------------------------------- | :-------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)             | Complete system architecture, data flows, ERD       |
+| [docs/PAYMENTS.md](docs/PAYMENTS.md)                     | Payment system architecture and audit               |
+| [docs/AI_AGENT_READINESS.md](docs/AI_AGENT_READINESS.md) | AI agent integration and machine readability report |
+| [docs/DATABASE.md](docs/DATABASE.md)                     | Database schema and conventions                     |
 
 ### 🔒 Security & Quality
 
 | Document                                               | Description                                                    |
 | :----------------------------------------------------- | :------------------------------------------------------------- |
 | [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md)       | Full security transparency report (passed — no critical vulns) |
-| [docs/QA_STEPS.md](docs/QA_STEPS.md)                   | 12-section pre-flight QA checklist                             |
+| [docs/WORKFLOWS.md](docs/WORKFLOWS.md)                 | Guide to using the .agent/workflows system                     |
 | [docs/GOD_LEVEL_PROMPTS.md](docs/GOD_LEVEL_PROMPTS.md) | AI assistant prompt library for development                    |
 
 ### 🚀 Deployment & Operations
 
-| Document                                                                       | Description                                     |
-| :----------------------------------------------------------------------------- | :---------------------------------------------- |
-| [docs/deployment/VERCEL_DEPLOYMENT.md](docs/deployment/VERCEL_DEPLOYMENT.md)   | Deploy to Vercel (recommended for Next.js)      |
-| [docs/deployment/RAILWAY_DEPLOYMENT.md](docs/deployment/RAILWAY_DEPLOYMENT.md) | Deploy to Railway (container-based alternative) |
-| [docs/TROUBLESHOOTING_GUIDE.md](docs/TROUBLESHOOTING_GUIDE.md)                 | Common issues and debugging guide               |
+| Document                                                       | Description                               |
+| :------------------------------------------------------------- | :---------------------------------------- |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                       | Deploy to Vercel (recommended) or Railway |
+| [docs/TROUBLESHOOTING_GUIDE.md](docs/TROUBLESHOOTING_GUIDE.md) | Common issues and debugging guide         |
 
 ---
 
 ## ⚖️ How AgentNative Compares?
 
-| Feature                             |             AgentNative             |    ShipFast    |    Supastarter    |   LaunchFast   | DIY (from scratch) |
-| :---------------------------------- | :---------------------------------: | :------------: | :---------------: | :------------: | :----------------: |
-| **Multi-Payment Provider**          |      ✅ 5 providers, swappable      | ❌ Stripe only |  ✅ 5 providers   | ❌ Stripe only |      ⏳ Weeks      |
-| **AI Chat + RAG Knowledge Base**    |        ✅ Gemini + pgvector         |       ❌       | ⚠️ Basic (AI SDK) |       ❌       |      ⏳ Weeks      |
-| **Voice Chat (TTS/STT)**            |            ✅ ElevenLabs            |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
-| **Glassmorphism Design System**     |             ✅ Complete             |    ❌ Basic    |     ❌ Basic      |    ❌ Basic    |     ⏳ Months      |
-| **AI Agent Architecture**           |       ✅ SKILL.md + Workflows       |       ❌       |   ⚠️ AI Agents    |       ❌       |         ❌         |
-| **Row Level Security**              |            ✅ All tables            |   ⚠️ Partial   |        ✅         |       ❌       |      ⏳ Days       |
-| **Multi-Tenancy / Orgs**            |            ✅ Full RBAC             |       ❌       |        ✅         |       ❌       |      ⏳ Weeks      |
-| **Affiliate System**                |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
-| **AI Legal Generator**              |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |         ❌         |
-| **Admin Dashboard**                 |  ✅ Full-featured + Impersonation   |    ⚠️ Basic    |        ✅         |       ❌       |      ⏳ Weeks      |
-| **E2E + Unit Tests + CI**           | ✅ 6 E2E + 17 Unit (139 tests) + CI |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
-| **Rate Limiting + Circuit Breaker** |           ✅ Edge + Redis           |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
-| **Seat-Based Billing**              |        ✅ Stripe-native + DB        |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
+| Feature                             |             AgentNative              |    ShipFast    |    Supastarter    |   LaunchFast   | DIY (from scratch) |
+| :---------------------------------- | :----------------------------------: | :------------: | :---------------: | :------------: | :----------------: |
+| **Multi-Payment Provider**          |      ✅ 5 providers, swappable       | ❌ Stripe only |  ✅ 5 providers   | ❌ Stripe only |      ⏳ Weeks      |
+| **AI Chat + RAG Knowledge Base**    |         ✅ Gemini + pgvector         |       ❌       | ⚠️ Basic (AI SDK) |       ❌       |      ⏳ Weeks      |
+| **Voice Chat (TTS/STT)**            |            ✅ ElevenLabs             |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
+| **Glassmorphism Design System**     |             ✅ Complete              |    ❌ Basic    |     ❌ Basic      |    ❌ Basic    |     ⏳ Months      |
+| **AI Agent Architecture**           |       ✅ SKILL.md + Workflows        |       ❌       |   ⚠️ AI Agents    |       ❌       |         ❌         |
+| **Row Level Security**              |            ✅ All tables             |   ⚠️ Partial   |        ✅         |       ❌       |      ⏳ Days       |
+| **Multi-Tenancy / Orgs**            |             ✅ Full RBAC             |       ❌       |        ✅         |       ❌       |      ⏳ Weeks      |
+| **Affiliate System**                |             ✅ Built-in              |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
+| **AI Legal Generator**              |             ✅ Built-in              |       ❌       |        ❌         |       ❌       |         ❌         |
+| **Admin Dashboard**                 |   ✅ Full-featured + Impersonation   |    ⚠️ Basic    |        ✅         |       ❌       |      ⏳ Weeks      |
+| **E2E + Unit Tests + CI**           | ✅ 9 E2E + 25 Unit (200+ tests) + CI |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
+| **Rate Limiting + Circuit Breaker** |           ✅ Edge + Redis            |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
+| **Seat-Based Billing**              |        ✅ Stripe-native + DB         |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
 
 > 💡 **Honest Comparison:** We respect Supastarter — it's a solid kit. The difference is depth: AgentNative includes AI infrastructure (RAG pipeline, voice, legal generation), a premium design system, an affiliate engine, 9-provider analytics, and 15+ features Supastarter doesn't have. Compare for yourself at [supastarter.dev](https://supastarter.dev).
 
@@ -517,14 +568,14 @@ AgentNative ships with comprehensive documentation covering every aspect of the 
 
 This project is licensed under a **Commercial Source Code License**.
 
-| ✅ You Can                       | ❌ You Cannot                          |
-| :------------------------------- | :------------------------------------- |
-| Build & sell your SaaS product   | Resell the source code as-is           |
-| Modify the code for your project | Redistribute as a template/boilerplate |
-| Deploy to any hosting platform   | Share access with unlicensed parties   |
-| Use AI tools to modify the code  | Claim authorship of the original code  |
+| ✅ You Can                               | ❌ You Cannot                          |
+| :--------------------------------------- | :------------------------------------- |
+| Build & sell **unlimited** SaaS products | Resell the source code as-is           |
+| Modify the code for your projects        | Redistribute as a template/boilerplate |
+| Deploy to any hosting platform           | Share access with unlicensed parties   |
+| Use AI tools to modify the code          | Claim authorship of the original code  |
 
-> **One License = One Deployed Product.** Each distinct SaaS application requires its own license. See [LICENSE.md](LICENSE.md) for complete terms.
+> **Seat-Based Licensing.** You may deploy unlimited projects. The constraint is the number of **Developer Seats** (individuals accessing the source code), determined by your tier. See [LICENSE.md](LICENSE.md) for complete terms.
 
 ---
 

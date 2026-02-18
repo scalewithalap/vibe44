@@ -73,6 +73,8 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  generator: `${config.app.shortName} ${config.app.version}`,
+  applicationName: config.app.name,
 };
 
 // =============================================================================

@@ -47,7 +47,7 @@ export const config = {
     /** Marketing tagline */
     tagline: "Ship your SaaS in days, not months.",
     /** Current version */
-    version: "2.0",
+    version: "1.0.0",
     /** Base URL (keep as env var for deployment flexibility) */
     url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     /** Support email */
