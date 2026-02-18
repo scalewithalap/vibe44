@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 /**
  * @component NavAdmin
@@ -147,12 +148,12 @@ export function NavAdmin() {
               asChild
               isActive={pathname === item.url}
             >
-              <a href={item.url}>
+              <Link href={item.url}>
                 <item.icon />
                 <span className="group-data-[collapsible=icon]:hidden">
                   {item.name}
                 </span>
-              </a>
+              </Link>
             </SidebarMenuButton>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

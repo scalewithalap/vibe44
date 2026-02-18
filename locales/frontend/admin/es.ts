@@ -606,6 +606,11 @@ const messages = {
     unknownProvider: "Proveedor desconocido: {provider}",
     retryError: "Reintento fallido",
     retryWebhookError: "Error al reintentar webhook",
+    fetchCategoriesError: "Error al obtener categorías",
+    createCategoryError: "Error al crear categoría",
+    categoryNotFound: "Categoría no encontrada",
+    updateCategoryError: "Error al actualizar categoría",
+    deleteCategoryError: "Error al eliminar categoría",
   },
 } as const;
 

@@ -13,6 +13,7 @@ import { createClient } from "@/lib/auth/server";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { getAuthSchemas } from "@/lib/validations";
+import { getClientIp } from "@/lib/utils";
 
 import {
   edgeRateLimit,
@@ -41,8 +42,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limiting: Strict limits to prevent brute force on password reset
     if (isRateLimitingEnabled()) {
-      const ip =
-        request.headers.get("x-forwarded-for")?.split(",")[0] ?? "127.0.0.1";
+      const ip = getClientIp(request);
       const result = await edgeRateLimit(ip);
       if (!result.success) {
         await recordViolation(ip);

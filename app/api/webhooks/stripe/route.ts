@@ -17,64 +17,15 @@
  * =============================================================================
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { getPaymentProviderByType } from "@/lib/payments";
+import { NextRequest } from "next/server";
+import { handleProviderWebhook } from "@/lib/payments/webhook-handler";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Handles POST requests for webhooks stripe.
- * @param request - Next.js request object
- * @returns JSON response
- */
 export async function POST(request: NextRequest) {
-  try {
-    // Get the raw body as text (required for signature verification)
-    const payload = await request.text();
-
-    // Get Stripe signature header
-    const signature = request.headers.get("stripe-signature");
-
-    if (!signature) {
-      console.error("[Stripe Webhook] Missing stripe-signature header");
-      return NextResponse.json(
-        { error: "Missing signature header" },
-        { status: 400 },
-      );
-    }
-
-    // Get Stripe provider and handle webhook
-    const provider = await getPaymentProviderByType("stripe");
-    const result = await provider.handleWebhook(payload, signature);
-
-    if (!result.success) {
-      console.error("[Stripe Webhook] Processing failed:", result.error);
-      return NextResponse.json({ error: result.error }, { status: 400 });
-    }
-
-    console.log(
-      `[Stripe Webhook] Processed event: ${result.eventType ?? "unknown"}`,
-    );
-
-    return NextResponse.json({
-      received: true,
-      eventType: result.eventType,
-    });
-  } catch (error) {
-    console.error("[Stripe Webhook] Unexpected error:", error);
-    return NextResponse.json(
-      { error: "Webhook handler failed" },
-      { status: 500 },
-    );
-  }
-}
-
-// Stripe sends POST requests only
-/**
- * Handles GET requests for webhooks stripe.
- * @param request - Next.js request object
- * @returns JSON response
- */
-export async function GET() {
-  return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+  return handleProviderWebhook(request, {
+    providerType: "stripe",
+    signatureHeaders: ["stripe-signature"],
+    label: "Stripe",
+  });
 }

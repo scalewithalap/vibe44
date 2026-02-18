@@ -235,6 +235,11 @@ const messages = {
     unknownProvider: "Fournisseur inconnu : {provider}",
     retryError: "Nouvelle tentative échouée",
     retryWebhookError: "Échec de la nouvelle tentative du webhook",
+    fetchCategoriesError: "Échec de la récupération des catégories",
+    createCategoryError: "Échec de la création de la catégorie",
+    categoryNotFound: "Catégorie introuvable",
+    updateCategoryError: "Échec de la mise à jour de la catégorie",
+    deleteCategoryError: "Échec de la suppression de la catégorie",
   },
   posts: {
     title: "Articles de Blog",

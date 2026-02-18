@@ -10,6 +10,7 @@
 
 import type { Metadata } from "next";
 import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import { ThemeProvider } from "next-themes";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -101,6 +102,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const locale = await getLocale();
   const messages = await getMessages();
 
@@ -111,7 +113,7 @@ export default async function RootLayout({
       className={`${hostGrotesk.variable} ${dmSans.variable} ${fragmentMono.variable}`}
     >
       <head>
-        <AnalyticsProvider />
+        <AnalyticsProvider nonce={nonce} />
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
         {/*
@@ -126,6 +128,7 @@ export default async function RootLayout({
           attribute="class"
           defaultTheme="light"
           forcedTheme="light"
+          nonce={nonce}
           disableTransitionOnChange
           storageKey="theme"
         >

@@ -12,6 +12,7 @@
 
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
+import { logActivity } from "@/lib/activity";
 
 /**
  * =============================================================================
@@ -271,9 +272,14 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
       })
       .where(eq(subscriptions.providerSubscriptionId, profile.subscriptionId));
 
-    // Log cancellation reason (optional - could store in activity_logs)
+    // Log cancellation reason to activity_logs for churn analysis
     if (reason || feedback) {
-      console.log(`[Cancel] User ${user.id}: ${reason} - ${feedback}`);
+      void logActivity({
+        userId: user.id,
+        action: "subscription_cancelled",
+        description: `Reason: ${reason || "none"} | Feedback: ${feedback || "none"}`,
+        metadata: { reason, feedback },
+      });
     }
 
     return { success: true };

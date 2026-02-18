@@ -22,7 +22,7 @@
 
 import { db } from "@/lib/db";
 import { aiConversations, aiMessages, profiles } from "@/lib/db/schema";
-import { eq, desc, and, sql, inArray } from "drizzle-orm";
+import { eq, desc, and, sql } from "drizzle-orm";
 
 // =============================================================================
 // TYPES
@@ -264,31 +264,25 @@ export async function getAllConversations(options?: {
     .from(aiConversations)
     .where(whereClause);
 
-  // Get last user message for each conversation
+  // Get last user message for each conversation using DISTINCT ON (1 row per conversation)
   const conversationIds = conversations.map((c) => c.id);
   const lastUserMessages: Record<string, string> = {};
 
   if (conversationIds.length > 0) {
-    // Use a subquery to get the last user message per conversation
-    const lastMessages = await db
-      .select({
-        conversationId: aiMessages.conversationId,
-        content: aiMessages.content,
-      })
-      .from(aiMessages)
-      .where(
-        and(
-          inArray(aiMessages.conversationId, conversationIds),
-          eq(aiMessages.role, "user"),
-        ),
-      )
-      .orderBy(desc(aiMessages.createdAt));
+    const lastMessages = await db.execute<{
+      conversation_id: string;
+      content: string;
+    }>(sql`
+      SELECT DISTINCT ON (conversation_id)
+        conversation_id, content
+      FROM ai_messages
+      WHERE conversation_id = ANY(${conversationIds})
+        AND role = 'user'
+      ORDER BY conversation_id, created_at DESC
+    `);
 
-    // Group by conversation and take the first (most recent) for each
     for (const msg of lastMessages) {
-      if (!lastUserMessages[msg.conversationId]) {
-        lastUserMessages[msg.conversationId] = msg.content;
-      }
+      lastUserMessages[msg.conversation_id] = msg.content;
     }
   }
 

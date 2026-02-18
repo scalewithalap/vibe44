@@ -28,6 +28,7 @@ import {
   type SubscriptionTier,
 } from "@/lib/ratelimit";
 import { db } from "@/lib/db";
+import { getClientIp } from "@/lib/utils";
 import { profiles, supportTickets, aiConversations } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { searchKnowledgeBase, formatDocsAsContext } from "@/lib/ai/embeddings";
@@ -275,8 +276,7 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     const isGuest = !user;
-    const clientIP =
-      request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
+    const clientIP = getClientIp(request, "unknown");
 
     // Rate limiting
     if (isRateLimitingEnabled()) {

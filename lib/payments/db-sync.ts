@@ -149,9 +149,9 @@ export async function syncSubscriptionToDb(
       columns: { id: true },
     });
 
-    for (const org of userOrgs) {
-      await updateOrgSeatCount(org.id, quantity);
-    }
+    await Promise.all(
+      userOrgs.map((org) => updateOrgSeatCount(org.id, quantity)),
+    );
   }
 }
 

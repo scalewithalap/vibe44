@@ -10,6 +10,8 @@
 
 "use server";
 
+import { formatCompactCurrency } from "@/lib/utils";
+
 /**
  * =============================================================================
  * SHARED DASHBOARD DATA ACTIONS
@@ -386,7 +388,7 @@ export async function getRevenueData(): Promise<RevenueData> {
     }
 
     return {
-      total: formatCurrency(curr),
+      total: formatCompactCurrency(curr),
       change: `${change.toFixed(1)}%`,
       trend: change >= 0 ? "up" : "down",
       data: dailyRevenue.map((d) => ({
@@ -399,13 +401,4 @@ export async function getRevenueData(): Promise<RevenueData> {
       ? MOCK_REVENUE
       : { total: "$0", change: "0%", trend: "up", data: [] };
   }
-}
-
-// =============================================================================
-// UTILITY FUNCTIONS
-// =============================================================================
-function formatCurrency(value: number): string {
-  if (value >= 1000000) return `$${(value / 1000000).toFixed(1)}M`;
-  if (value >= 1000) return `$${(value / 1000).toFixed(1)}K`;
-  return `$${value.toFixed(0)}`;
 }

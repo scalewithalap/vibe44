@@ -16,6 +16,8 @@ import { db } from "@/lib/db";
 import { blogCategories } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -37,9 +39,14 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const body = await request.json();
@@ -47,7 +54,7 @@ export async function PATCH(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -62,14 +69,14 @@ export async function PATCH(
 
     if (!updated) {
       return NextResponse.json(
-        { error: "Category not found" },
+        { error: tAdmin("categoryNotFound") },
         { status: 404 },
       );
     }
 
     return NextResponse.json(updated);
   } catch (error) {
-    console.error("Blog category PATCH error:", error);
+    captureError(error, "blogCategoryPatch");
     return NextResponse.json(
       { error: "Failed to update category" },
       { status: 500 },
@@ -89,9 +96,14 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
+    const tAdmin = await getTranslations("Admin.serverActions");
+
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json(
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
+      );
     }
 
     const [deleted] = await db
@@ -101,14 +113,14 @@ export async function DELETE(
 
     if (!deleted) {
       return NextResponse.json(
-        { error: "Category not found" },
+        { error: tAdmin("categoryNotFound") },
         { status: 404 },
       );
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Blog category DELETE error:", error);
+    captureError(error, "blogCategoryDelete");
     return NextResponse.json(
       { error: "Failed to delete category" },
       { status: 500 },

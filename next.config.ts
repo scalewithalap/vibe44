@@ -61,21 +61,8 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          // Content Security Policy - Primary defense against XSS
-          {
-            key: "Content-Security-Policy",
-            value: [
-              "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'", // TODO: Replace 'unsafe-inline' with nonce-based CSP via middleware
-              "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "font-src 'self' https://fonts.gstatic.com",
-              "img-src 'self' data: blob: https:",
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.upstash.io https://*.sentry.io https://*.ingest.sentry.io",
-              "frame-ancestors 'none'",
-              "base-uri 'self'",
-              "form-action 'self'",
-            ].join("; "),
-          },
+          // NOTE: Content-Security-Policy is set dynamically in proxy.ts
+          // middleware with a per-request nonce (see proxy.ts).
           // Prevent clickjacking attacks
           { key: "X-Frame-Options", value: "DENY" },
           // Prevent MIME sniffing

@@ -131,6 +131,12 @@ const ADMIN_FORBIDDEN_REDIRECT = "/dashboard";
 // =============================================================================
 
 export async function proxy(request: NextRequest) {
+  // ---------------------------------------------------------------------------
+  // 0a. CSP Nonce Generation (per-request)
+  // ---------------------------------------------------------------------------
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const isDev = process.env.NODE_ENV === "development";
+
   const { pathname } = request.nextUrl;
 
   // ---------------------------------------------------------------------------
@@ -246,19 +252,23 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   const isAdminRoute = ADMIN_ROUTES.some((route) => pathname.startsWith(route));
 
-  // Use direct Supabase client for edge-compatible query
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+  // Only fetch profile when the route actually needs it (admin gating, org context, impersonation)
+  const needsProfileData =
+    isAdminRoute ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/settings") ||
+    pathname.startsWith("/billing");
 
-  const supabase = createClient(supabaseUrl, supabaseKey);
-
-  // Fetch profile for role and org context (single query for efficiency)
   let profile: { role: string | null; active_org_id: string | null } | null =
     null;
 
-  if (user) {
+  if (user && needsProfileData) {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const supabaseKey =
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
     const { data } = await supabase
       .from("profiles")
       .select("role, active_org_id")
@@ -374,7 +384,25 @@ export async function proxy(request: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
-  // 9. Continue with the request (session cookies updated)
+  // 9. Content Security Policy (dynamic, nonce-based)
+  // ---------------------------------------------------------------------------
+  const cspHeaderValue = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.upstash.io https://*.sentry.io https://*.ingest.sentry.io",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+
+  supabaseResponse.headers.set("Content-Security-Policy", cspHeaderValue);
+  supabaseResponse.headers.set("x-nonce", nonce);
+
+  // ---------------------------------------------------------------------------
+  // 10. Continue with the request (session cookies updated)
   // ---------------------------------------------------------------------------
   return supabaseResponse;
 }

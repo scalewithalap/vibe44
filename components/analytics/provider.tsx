@@ -28,7 +28,7 @@ import { Analytics as VercelAnalyticsComponent } from "@vercel/analytics/next";
  * Renders the analytics provider's SDK script tag.
  * Reads config from the adapter's getScriptProps() method.
  */
-function AnalyticsScript() {
+function AnalyticsScript({ nonce }: { nonce?: string }) {
   const adapter = getAnalyticsAdapter();
   const scriptConfig: AnalyticsScriptConfig | null = adapter.getScriptProps();
 
@@ -40,6 +40,7 @@ function AnalyticsScript() {
       <Script
         src={scriptConfig.src}
         strategy={scriptConfig.strategy}
+        nonce={nonce}
         {...(scriptConfig.dataAttributes ?? {})}
       />
 
@@ -48,6 +49,7 @@ function AnalyticsScript() {
         <Script
           id={`analytics-init-${adapter.name}`}
           strategy="afterInteractive"
+          nonce={nonce}
           dangerouslySetInnerHTML={{ __html: scriptConfig.inlineScript }}
         />
       )}
@@ -107,12 +109,14 @@ function AnalyticsPageTracker() {
  */
 export function AnalyticsProvider({
   children,
+  nonce,
 }: {
   children?: React.ReactNode;
+  nonce?: string;
 }) {
   return (
     <>
-      <AnalyticsScript />
+      <AnalyticsScript nonce={nonce} />
       <Suspense fallback={null}>
         <AnalyticsPageTracker />
       </Suspense>

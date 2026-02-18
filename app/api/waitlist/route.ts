@@ -19,6 +19,7 @@ import {
   createRateLimitResponse,
   isRateLimitingEnabled,
 } from "@/lib/ratelimit";
+import { getClientIp } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -36,8 +37,7 @@ export async function POST(request: NextRequest) {
   try {
     // Rate limiting: 5 signups per minute per IP to prevent spam
     if (isRateLimitingEnabled()) {
-      const ip =
-        request.headers.get("x-forwarded-for")?.split(",")[0] ?? "127.0.0.1";
+      const ip = getClientIp(request);
       const result = await edgeRateLimit(ip);
       if (!result.success) {
         await recordViolation(ip);

@@ -744,22 +744,28 @@ export type NewAiConversation = typeof aiConversations.$inferInsert;
 /**
  * Individual messages within AI conversations.
  */
-export const aiMessages = pgTable("ai_messages", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  conversationId: uuid("conversation_id")
-    .notNull()
-    .references(() => aiConversations.id, { onDelete: "cascade" }),
+export const aiMessages = pgTable(
+  "ai_messages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => aiConversations.id, { onDelete: "cascade" }),
 
-  // Message content
-  role: text("role").notNull(), // 'user' or 'assistant'
-  content: text("content").notNull(),
+    // Message content
+    role: text("role").notNull(), // 'user' or 'assistant'
+    content: text("content").notNull(),
 
-  // Optional metadata
-  metadata: text("metadata"), // JSON string for extra data (tokens used, model, etc.)
+    // Optional metadata
+    metadata: text("metadata"), // JSON string for extra data (tokens used, model, etc.)
 
-  // Timestamp
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-});
+    // Timestamp
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [
+    index("ai_messages_conversation_id_idx").on(table.conversationId),
+  ],
+);
 
 /**
  * Ai Message type definition.
@@ -957,22 +963,26 @@ export type TicketCategory =
 /**
  * Replies/messages within support tickets.
  */
-export const ticketReplies = pgTable("ticket_replies", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  ticketId: uuid("ticket_id")
-    .notNull()
-    .references(() => supportTickets.id, { onDelete: "cascade" }),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => profiles.id, { onDelete: "cascade" }),
+export const ticketReplies = pgTable(
+  "ticket_replies",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ticketId: uuid("ticket_id")
+      .notNull()
+      .references(() => supportTickets.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => profiles.id, { onDelete: "cascade" }),
 
-  // Reply content
-  content: text("content").notNull(),
-  isInternal: boolean("is_internal").default(false), // Admin-only notes
+    // Reply content
+    content: text("content").notNull(),
+    isInternal: boolean("is_internal").default(false), // Admin-only notes
 
-  // Timestamp
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
-});
+    // Timestamp
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  },
+  (table) => [index("ticket_replies_ticket_id_idx").on(table.ticketId)],
+);
 
 /**
  * Ticket Reply type definition.

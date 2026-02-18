@@ -7,7 +7,8 @@
  *
  * EXPORTS:
  * - `cn` - Tailwind CSS class name merger (clsx + tailwind-merge)
- * - `formatCurrency` - USD currency formatter
+ * - `formatCurrency` - USD currency formatter (full precision)
+ * - `formatCompactCurrency` - Compact currency formatter (K/M suffixes)
  *
  * =============================================================================
  */
@@ -49,4 +50,107 @@ export function formatCurrency(
     style: "currency",
     currency,
   }).format(amount);
+}
+
+/**
+ * Formats a number as compact currency (e.g., $1.2K, $3.5M).
+ * Suitable for dashboard metrics and charts where space is limited.
+ *
+ * @param value - The numeric amount to format
+ * @returns Compact formatted string (e.g., "$1.2K", "$3.5M")
+ *
+ * @example
+ * formatCompactCurrency(1500)    // "$1.5K"
+ * formatCompactCurrency(2500000) // "$2.5M"
+ * formatCompactCurrency(500)     // "$500"
+ */
+export function formatCompactCurrency(value: number): string {
+  if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
+  if (value >= 1_000) return `$${(value / 1_000).toFixed(1)}K`;
+  return `$${value.toFixed(0)}`;
+}
+
+/**
+ * =============================================================================
+ * CLIENT IP UTILITY
+ * =============================================================================
+ *
+ * Extracts the client IP from request headers with proxy-aware validation.
+ * Centralizes the logic for all rate-limiting and audit-logging call sites.
+ *
+ * SECURITY:
+ * - Validates IP format (IPv4 + IPv6) to reject spoofed garbage values
+ * - Trims whitespace from forwarded headers
+ * - Falls back to a safe default ("127.0.0.1") when no valid IP is found
+ *
+ * DEPLOYMENT:
+ * - Vercel/Railway set x-forwarded-for automatically at the edge
+ * - The LAST entry in x-forwarded-for is the most trustworthy (set by the
+ *   nearest trusted reverse proxy), but Vercel/Cloudflare guarantee the
+ *   first entry is the real client IP in their managed infrastructure.
+ * - For self-hosted setups behind nginx, configure `proxy_set_header
+ *   X-Real-IP $remote_addr;` and this utility will prefer x-real-ip.
+ *
+ * @module lib/utils/client-ip
+ * =============================================================================
+ */
+
+import type { NextRequest } from "next/server";
+
+// IPv4: 1.2.3.4
+// IPv6: ::1, fe80::1, 2001:db8::1, etc.
+const IPV4_REGEX = /^\d{1,3}(\.\d{1,3}){3}$/;
+const IPV6_REGEX = /^[0-9a-fA-F:]+$/;
+
+/**
+ * Validates that a string looks like a plausible IP address.
+ * Rejects strings containing HTML, scripts, or other injection payloads.
+ */
+function isValidIp(ip: string): boolean {
+  const trimmed = ip.trim();
+  if (trimmed.length === 0 || trimmed.length > 45) return false; // Max IPv6 length
+  return IPV4_REGEX.test(trimmed) || IPV6_REGEX.test(trimmed);
+}
+
+/**
+ * Extract the client IP address from a Next.js request.
+ *
+ * Priority order:
+ * 1. `x-real-ip` header (set by Vercel Edge / nginx / reverse proxies)
+ * 2. `x-forwarded-for` header (first entry, set by CDN/load balancer)
+ * 3. Fallback: "127.0.0.1"
+ *
+ * All extracted values are validated against IP format regex to prevent
+ * header spoofing with malicious payloads.
+ *
+ * @example
+ * ```ts
+ * import { getClientIp } from "@/lib/utils/client-ip";
+ *
+ * export async function POST(request: NextRequest) {
+ *   const ip = getClientIp(request);
+ *   const result = await edgeRateLimit(ip);
+ * }
+ * ```
+ */
+export function getClientIp(
+  request: NextRequest,
+  fallback: string = "127.0.0.1",
+): string {
+  // 1. x-real-ip (most trustworthy single-value header from reverse proxy)
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp && isValidIp(realIp)) {
+    return realIp.trim();
+  }
+
+  // 3. x-forwarded-for (first entry = client IP in managed infra)
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const firstIp = forwardedFor.split(",")[0]?.trim();
+    if (firstIp && isValidIp(firstIp)) {
+      return firstIp;
+    }
+  }
+
+  return fallback;
 }

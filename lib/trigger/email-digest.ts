@@ -106,69 +106,99 @@ export const emailDigestTask = schedules.task({
 
     const subMap = new Map(subRows.map((r) => [r.userId, r.status]));
 
-    // ── Send digests ───────────────────────────────────────────────────────
+    // ── Build digest payloads ──────────────────────────────────────────────
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+
+    interface DigestPayload {
+      userId: string;
+      email: string;
+      subject: string;
+      html: string;
+    }
+
+    const payloads: DigestPayload[] = [];
+
     for (const user of activeUsers) {
       if (!user.email) {
         stats.skipped++;
         continue;
       }
 
-      try {
-        const activityCount = activityMap.get(user.id) ?? 0;
-        const openTickets = ticketMap.get(user.id) ?? 0;
-        const subStatus = subMap.get(user.id) ?? "inactive";
+      const activityCount = activityMap.get(user.id) ?? 0;
+      const openTickets = ticketMap.get(user.id) ?? 0;
+      const subStatus = subMap.get(user.id) ?? "inactive";
 
-        // Skip digest if user had zero activity and no open items
-        if (activityCount === 0 && openTickets === 0) {
-          stats.skipped++;
-          continue;
+      // Skip digest if user had zero activity and no open items
+      if (activityCount === 0 && openTickets === 0) {
+        stats.skipped++;
+        continue;
+      }
+
+      const html = `
+        <h1>Your Weekly Digest</h1>
+        <p>Hi ${user.fullName || "there"}, here's your activity summary for the past week:</p>
+        
+        <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:8px;font-weight:bold;">📊 Activity Events</td>
+            <td style="padding:8px;text-align:right;">${activityCount}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:8px;font-weight:bold;">🎫 Open Tickets</td>
+            <td style="padding:8px;text-align:right;">${openTickets}</td>
+          </tr>
+          <tr style="border-bottom:1px solid #eee;">
+            <td style="padding:8px;font-weight:bold;">📈 Credits Used</td>
+            <td style="padding:8px;text-align:right;">${user.creditsUsed ?? 0}</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;font-weight:bold;">💳 Plan</td>
+            <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${subStatus})</td>
+          </tr>
+        </table>
+
+        <p style="margin-top:24px;">
+          <a href="${baseUrl}/dashboard" style="display:inline-block;padding:12px 24px;background:#6366f1;color:#fff;text-decoration:none;border-radius:8px;">
+            View Dashboard →
+          </a>
+        </p>
+      `;
+
+      payloads.push({
+        userId: user.id,
+        email: user.email,
+        subject: `Your Weekly Summary — ${activityCount} events this week`,
+        html,
+      });
+    }
+
+    // ── Send digests in parallel batches ─────────────────────────────────
+    const BATCH_SIZE = 25;
+
+    for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
+      const batch = payloads.slice(i, i + BATCH_SIZE);
+
+      const results = await Promise.allSettled(
+        batch.map((payload) =>
+          sendEmail({
+            to: payload.email,
+            subject: payload.subject,
+            html: payload.html,
+          }),
+        ),
+      );
+
+      for (let j = 0; j < results.length; j++) {
+        const result = results[j];
+        if (result.status === "fulfilled") {
+          stats.sent++;
+        } else {
+          stats.errors++;
+          logger.error("Failed to send digest", {
+            userId: batch[j].userId,
+            error: String(result.reason),
+          });
         }
-
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-        const html = `
-          <h1>Your Weekly Digest</h1>
-          <p>Hi ${user.fullName || "there"}, here's your activity summary for the past week:</p>
-          
-          <table style="width:100%;border-collapse:collapse;margin:16px 0;">
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:bold;">📊 Activity Events</td>
-              <td style="padding:8px;text-align:right;">${activityCount}</td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:bold;">🎫 Open Tickets</td>
-              <td style="padding:8px;text-align:right;">${openTickets}</td>
-            </tr>
-            <tr style="border-bottom:1px solid #eee;">
-              <td style="padding:8px;font-weight:bold;">📈 Credits Used</td>
-              <td style="padding:8px;text-align:right;">${user.creditsUsed ?? 0}</td>
-            </tr>
-            <tr>
-              <td style="padding:8px;font-weight:bold;">💳 Plan</td>
-              <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${subStatus})</td>
-            </tr>
-          </table>
-
-          <p style="margin-top:24px;">
-            <a href="${baseUrl}/dashboard" style="display:inline-block;padding:12px 24px;background:#6366f1;color:#fff;text-decoration:none;border-radius:8px;">
-              View Dashboard →
-            </a>
-          </p>
-        `;
-
-        await sendEmail({
-          to: user.email,
-          subject: `Your Weekly Summary — ${activityCount} events this week`,
-          html,
-        });
-
-        stats.sent++;
-      } catch (error) {
-        stats.errors++;
-        logger.error("Failed to send digest", {
-          userId: user.id,
-          error: String(error),
-        });
       }
     }
 

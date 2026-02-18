@@ -121,27 +121,35 @@ export async function handleEmailDigest(
 
     const subMap = new Map(subRows.map((r) => [r.userId, r.status]));
 
-    // Iterate users — all data is in memory, only email send hits the network
+    // Build email payloads (CPU-only, no I/O)
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    interface EmailPayload {
+      to: string;
+      subject: string;
+      html: string;
+      userId: string;
+    }
+    const emailPayloads: EmailPayload[] = [];
+
     for (const user of activeUsers) {
       if (!user.email) {
         stats.skipped++;
         continue;
       }
 
-      try {
-        const activityCount = activityMap.get(user.id) ?? 0;
-        const openTickets = ticketMap.get(user.id) ?? 0;
-        const subStatus = subMap.get(user.id) ?? "inactive";
+      const activityCount = activityMap.get(user.id) ?? 0;
+      const openTickets = ticketMap.get(user.id) ?? 0;
+      const subStatus = subMap.get(user.id) ?? "inactive";
 
-        // Skip if zero activity and no open items
-        if (activityCount === 0 && openTickets === 0) {
-          stats.skipped++;
-          continue;
-        }
+      if (activityCount === 0 && openTickets === 0) {
+        stats.skipped++;
+        continue;
+      }
 
-        const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
-
-        const html = `
+      emailPayloads.push({
+        to: user.email,
+        subject: `Your Weekly Summary — ${activityCount} events this week`,
+        html: `
           <h1>Your Weekly Digest</h1>
           <p>Hi ${user.fullName || "there"}, here's your activity summary for the past week:</p>
           
@@ -169,18 +177,35 @@ export async function handleEmailDigest(
               View Dashboard →
             </a>
           </p>
-        `;
+        `,
+        userId: user.id,
+      });
+    }
 
-        await sendEmail({
-          to: user.email,
-          subject: `Your Weekly Summary — ${activityCount} events this week`,
-          html,
-        });
+    // Send in parallel batches of 10 (avoids overwhelming email provider)
+    const BATCH_SIZE = 10;
+    for (let i = 0; i < emailPayloads.length; i += BATCH_SIZE) {
+      const batch = emailPayloads.slice(i, i + BATCH_SIZE);
+      const results = await Promise.allSettled(
+        batch.map((payload) =>
+          sendEmail({
+            to: payload.to,
+            subject: payload.subject,
+            html: payload.html,
+          }),
+        ),
+      );
 
-        stats.sent++;
-      } catch (error) {
-        stats.errors++;
-        console.error(`[EmailDigest] Failed for user ${user.id}:`, error);
+      for (let j = 0; j < results.length; j++) {
+        if (results[j].status === "fulfilled") {
+          stats.sent++;
+        } else {
+          stats.errors++;
+          console.error(
+            `[EmailDigest] Failed for user ${batch[j].userId}:`,
+            (results[j] as PromiseRejectedResult).reason,
+          );
+        }
       }
     }
 

@@ -7,6 +7,9 @@
  * Script: https://www.googletagmanager.com/gtag/js
  * Env: NEXT_PUBLIC_GA_MEASUREMENT_ID
  *
+ * SECURITY: Validates measurement ID format before inline script interpolation
+ * to prevent XSS via compromised environment variables.
+ *
  * @see https://developers.google.com/analytics/devguides/collection/ga4
  * @module lib/analytics/providers/google
  */
@@ -18,6 +21,12 @@ import type {
 } from "../types";
 
 /**
+ * GA Measurement IDs follow the pattern: G-XXXXXXXXXX or UA-XXXXXXX-X.
+ * Validating format prevents script injection via compromised env vars.
+ */
+const MEASUREMENT_ID_REGEX = /^(G-[A-Z0-9]{6,12}|UA-\d{4,10}-\d{1,4})$/;
+
+/**
  * GoogleAnalyticsAdapter class.
  */
 export class GoogleAnalyticsAdapter implements AnalyticsAdapter {
@@ -26,14 +35,15 @@ export class GoogleAnalyticsAdapter implements AnalyticsAdapter {
   private readonly measurementId: string;
 
   constructor() {
-    this.measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+    const raw = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+    this.measurementId = MEASUREMENT_ID_REGEX.test(raw) ? raw : "";
   }
 
   getScriptProps(): AnalyticsScriptConfig | null {
     if (!this.measurementId) return null;
 
     return {
-      src: `https://www.googletagmanager.com/gtag/js?id=${this.measurementId}`,
+      src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(this.measurementId)}`,
       strategy: "afterInteractive",
       inlineScript: [
         "window.dataLayer=window.dataLayer||[];",

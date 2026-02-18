@@ -16,66 +16,15 @@
  * =============================================================================
  */
 
-import { NextRequest, NextResponse } from "next/server";
-import { getPaymentProviderByType } from "@/lib/payments";
+import { NextRequest } from "next/server";
+import { handleProviderWebhook } from "@/lib/payments/webhook-handler";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Handles POST requests for webhooks polar.
- * @param request - Next.js request object
- * @returns JSON response
- */
 export async function POST(request: NextRequest) {
-  try {
-    // Get the raw body as text (required for signature verification)
-    const payload = await request.text();
-
-    // Polar uses webhook-signature header
-    const signature =
-      request.headers.get("webhook-signature") ||
-      request.headers.get("x-polar-signature");
-
-    if (!signature) {
-      console.error("[Polar Webhook] Missing signature header");
-      return NextResponse.json(
-        { error: "Missing signature header" },
-        { status: 400 },
-      );
-    }
-
-    // Get Polar provider and handle webhook
-    const provider = await getPaymentProviderByType("polar");
-    const result = await provider.handleWebhook(payload, signature);
-
-    if (!result.success) {
-      console.error("[Polar Webhook] Processing failed:", result.error);
-      return NextResponse.json({ error: result.error }, { status: 400 });
-    }
-
-    console.log(
-      `[Polar Webhook] Processed event: ${result.eventType ?? "unknown"}`,
-    );
-
-    return NextResponse.json({
-      received: true,
-      eventType: result.eventType,
-    });
-  } catch (error) {
-    console.error("[Polar Webhook] Unexpected error:", error);
-    return NextResponse.json(
-      { error: "Webhook handler failed" },
-      { status: 500 },
-    );
-  }
-}
-
-// Polar sends POST requests only
-/**
- * Handles GET requests for webhooks polar.
- * @param request - Next.js request object
- * @returns JSON response
- */
-export async function GET() {
-  return NextResponse.json({ error: "Method not allowed" }, { status: 405 });
+  return handleProviderWebhook(request, {
+    providerType: "polar",
+    signatureHeaders: ["webhook-signature", "x-polar-signature"],
+    label: "Polar",
+  });
 }

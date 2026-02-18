@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { trackReferralClick } from "@/lib/affiliate/internal";
 import { isDevMode } from "@/lib/config";
+import { getClientIp } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -56,10 +57,7 @@ export async function GET(request: NextRequest) {
   }
 
   // Get tracking info
-  const ipAddress =
-    request.headers.get("x-forwarded-for")?.split(",")[0] ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ipAddress = getClientIp(request, "unknown");
   const userAgent = request.headers.get("user-agent") || undefined;
   const landingPage = request.nextUrl.pathname;
 
