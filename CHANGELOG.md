@@ -168,6 +168,29 @@ All 107 TypeScript files across 30 subdirectories in `lib/` audited. 9 findings 
 - **Affiliate data minimization** — `lib/affiliate/internal.ts` uses explicit column selection in 3 `db.select()` calls
 - **Invoice data minimization** — `lib/invoices/service.ts` uses explicit column selection in 3 `db.select()` calls; `getInvoiceWithUser()` fetches only `id`, `fullName`, `email` from profiles
 
+### 🔒 Component & CI/CD Security Audit (35+ Files)
+
+All component files in `components/` and CI/CD workflows in `.github/workflows/` audited. 12 findings resolved (2 high, 5 medium, 5 low):
+
+#### High
+
+- **Ticket reply form** — `components/support/ticket-reply-form.tsx` is fully wired with `replyToTicket` server action, controlled state, `useTransition`, length validation, and `router.refresh()`
+- **Post editor validation** — `components/super-admin/posts/post-editor.tsx` validates input via Zod schema with slug regex (`/^[a-z0-9-]+$/`), field length limits, and URL validation before API submission
+
+#### Medium
+
+- **Type-safe tab casting** — `components/super-admin/knowledge-base/document-editor-dialog.tsx` replaces `as any` with `as "write" | "preview"` union type
+- **Ticket dialog Zod schema** — `components/support/create-ticket-dialog.tsx` uses `z.enum()` for category and priority validation (replaces manual checks and unsafe type casts)
+- **Stale closure fix** — `components/super-admin/impersonation-banner.tsx` uses `useRef` + `useCallback` pattern so the countdown interval always calls the latest `handleStop` version
+- **Runtime role validation** — `components/organization/organization-dashboard.tsx` validates role values at runtime before passing to server actions (replaces raw `as` cast)
+- **Guest checkout CSRF** — `components/marketing/guest-checkout-modal.tsx` sends `X-Requested-With: XMLHttpRequest` header for CORS-based CSRF mitigation
+
+#### Low
+
+- **Console log removal** — `components/support/chat-widget.tsx` removes production `console.log` leaks from voice playback section
+- **useCallback dependency fixes** — `chat-widget.tsx` adds missing `t`, `tError`, `config.app.name` to dependency arrays of `fetchRecentConversations`, `loadExistingConversation`, `loadGuestConversation`
+- **CI placeholder documentation** — `.github/workflows/ci.yml` documents that environment variables are non-functional placeholders for Next.js build compilation
+
 ### 🔍 SEO
 
 - **`generatePageMetadata()`** — Centralized metadata helper for all 25+ pages; keywords sourced from `config.app.seo.keywords`

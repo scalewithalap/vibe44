@@ -105,16 +105,22 @@ export function OrganizationDashboard({
       m.email.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  const validAssignableRoles = ["admin", "member"] as const;
+  type AssignableRole = (typeof validAssignableRoles)[number];
+
+  const isAssignableRole = (role: string): role is AssignableRole =>
+    (validAssignableRoles as readonly string[]).includes(role);
+
   const handleRoleChange = async (memberId: string, newRole: MemberRole) => {
     if (newRole === "owner") {
       toast.error(t("toasts.ownerRoleError"));
       return;
     }
-    const result = await updateMemberRole(
-      orgId,
-      memberId,
-      newRole as "admin" | "member",
-    );
+    if (!isAssignableRole(newRole)) {
+      toast.error(t("toasts.roleUpdateFailed"));
+      return;
+    }
+    const result = await updateMemberRole(orgId, memberId, newRole);
     if (!result.success) {
       toast.error(result.error || t("toasts.roleUpdateFailed"));
       return;
@@ -144,11 +150,11 @@ export function OrganizationDashboard({
   };
 
   const handleInvite = async (email: string, role: string) => {
-    const result = await createInvitation(
-      orgId,
-      email,
-      role as "admin" | "member",
-    );
+    if (!isAssignableRole(role)) {
+      toast.error(t("toasts.inviteFailed"));
+      return;
+    }
+    const result = await createInvitation(orgId, email, role);
     if (!result.success) {
       toast.error(result.error || t("toasts.inviteFailed"));
       throw new Error(result.error);

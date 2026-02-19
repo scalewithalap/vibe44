@@ -201,6 +201,13 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Service-role clients have env guards (fail-fast if key missing)
 - [ ] Counter updates use atomic SQL expressions (no read-increment-write)
 - [ ] AI prompts exclude PII (no `userId`/`email` sent to third-party providers)
+- [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures (`t`, `config`, state)
+- [ ] No `as any` type casts in components — use union types or runtime guards
+- [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
+- [ ] Form components use Zod + `react-hook-form` for validation (no manual string checks)
+- [ ] `useEffect` intervals/subscriptions use `useRef` for callback stability (no stale closures)
+- [ ] No production `console.log` in component files (gate behind `isDevMode()` or remove)
+- [ ] CI workflow env vars are documented as non-functional placeholders
 
 ## 11. Error Response Sanitization
 

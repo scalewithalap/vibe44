@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/select";
 import { Plus, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { z } from "zod";
 import { createTicket } from "@/app/actions/support-tickets";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -54,29 +55,36 @@ export function CreateTicketDialog() {
   const [category, setCategory] = useState<string>("general");
   const [priority, setPriority] = useState<string>("normal");
 
+  const ticketFormSchema = z.object({
+    subject: z.string().min(1, "Subject is required").max(200),
+    description: z.string().min(1, "Description is required").max(5000),
+    category: z.enum([
+      "general",
+      "billing",
+      "technical",
+      "feature_request",
+      "bug",
+    ]),
+    priority: z.enum(["low", "normal", "high", "urgent"]),
+  });
+
   const handleSubmit = async () => {
-    if (!subject.trim()) {
-      toast.error(t("validation.subjectRequired"));
-      return;
-    }
-    if (!description.trim()) {
-      toast.error(t("validation.descriptionRequired"));
+    const parsed = ticketFormSchema.safeParse({
+      subject: subject.trim(),
+      description: description.trim(),
+      category,
+      priority,
+    });
+
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0];
+      toast.error(firstError?.message || t("validation.subjectRequired"));
       return;
     }
 
     setLoading(true);
     try {
-      const result = await createTicket({
-        subject,
-        description,
-        category: category as
-          | "general"
-          | "billing"
-          | "technical"
-          | "feature_request"
-          | "bug",
-        priority: priority as "low" | "normal" | "high" | "urgent",
-      });
+      const result = await createTicket(parsed.data);
 
       if (result.success) {
         toast.success(t("success"));

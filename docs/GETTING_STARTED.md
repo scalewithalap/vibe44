@@ -119,6 +119,16 @@ npm run test         # Run unit tests (Vitest)
 npm run test:e2e     # Run E2E tests (Playwright)
 ```
 
+## 7. Remove Mock Data (When Ready)
+
+AgentNative includes demo data so the dashboard looks populated out of the box. When you have real data in your database, you can disable it:
+
+**Quick toggle** — set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`. The dashboard will show real data (or empty states) instead of demo values.
+
+**Full removal** — follow the `/remove-mock-data` workflow for step-by-step instructions to delete the mock data file and clean up all 6 consumer files.
+
+> **Note:** Mock data only appears when your database tables are empty. Once you create real invoices, activity logs, and subscriptions, the dashboard automatically displays your data.
+
 ## What's Next?
 
 | If You Want To...            | Read...                                |
@@ -128,6 +138,7 @@ npm run test:e2e     # Run E2E tests (Playwright)
 | Set up payments              | [PAYMENTS.md](./PAYMENTS.md)           |
 | Configure email              | [EMAIL.md](./EMAIL.md)                 |
 | Deploy to production         | [DEPLOYMENT.md](./DEPLOYMENT.md)       |
+| Remove demo/mock data        | Workflow: `/remove-mock-data`          |
 | Add a new feature            | [WORKFLOWS.md](./WORKFLOWS.md)         |
 
 ---

@@ -155,6 +155,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 4. **Guard env vars in factory clients** — `createServiceRoleClient()` must throw if `SUPABASE_SERVICE_ROLE_KEY` is missing. Never use non-null assertion `!` on critical env vars.
 > 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` instead of read-increment-write. Prevents TOCTOU race conditions under concurrent requests.
 > 6. **Never send PII to AI providers** — `formatContextForAI()` must exclude `userId` and `email` from prompts. Use display name and plan tier only.
+> 7. **Validate component form inputs with Zod** — Never use `as any` casts or unvalidated `FormData`. Use `z.enum()` for categorical fields (priority, category) and Zod schemas with `react-hook-form` for all client-side forms.
 >
 > **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
 
@@ -571,6 +572,9 @@ Each sub-module has `en.ts`, `es.ts`, `fr.ts` exporting a `default` object with 
 5. ✅ Rate limiting on public endpoints
 6. ✅ Generic error messages to client (never expose stack traces)
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
+8. ✅ No `as any` in components — use union types or `z.enum()` runtime guards
+9. ✅ `useCallback`/`useEffect` deps include all referenced closures (`t`, `config`, state)
+10. ✅ Client-side `fetch()` to mutating endpoints includes CSRF header (`X-Requested-With`)
 
 ---
 

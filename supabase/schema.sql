@@ -55,7 +55,12 @@ USING ((select auth.uid()) = id);
 
 CREATE POLICY "Users can update own profile"
 ON profiles FOR UPDATE
-USING ((select auth.uid()) = id);
+USING ((select auth.uid()) = id)
+WITH CHECK (
+  -- SECURITY: Prevent role self-escalation (S3 audit fix)
+  -- Users cannot change their own role via direct UPDATE
+  role IS NOT DISTINCT FROM (SELECT p.role FROM profiles p WHERE p.id = (SELECT auth.uid()))
+);
 
 CREATE POLICY "Users can insert own profile"
 ON profiles FOR INSERT
@@ -108,6 +113,16 @@ ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Users can view own subscriptions"
 ON subscriptions FOR SELECT
 USING ((select auth.uid()) = user_id);
+
+-- SECURITY: Service-role only INSERT/UPDATE for subscriptions (S4 audit fix)
+-- Subscriptions are managed by payment webhooks via service_role client
+CREATE POLICY "Service role can insert subscriptions"
+ON subscriptions FOR INSERT
+WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+CREATE POLICY "Service role can update subscriptions"
+ON subscriptions FOR UPDATE
+USING ((SELECT auth.role()) = 'service_role');
 
 CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
@@ -924,11 +939,12 @@ CREATE POLICY "referrals_select_policy"
     OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
   );
 
+-- SECURITY: Restrict referral creation to service_role only (S5 audit fix)
+-- Referrals are created server-side during click tracking, not by end users
 CREATE POLICY "referrals_insert_policy"
   ON referrals FOR INSERT
   WITH CHECK (
     (SELECT auth.role()) = 'service_role'
-    OR (SELECT auth.role()) = 'authenticated'
   );
 
 CREATE POLICY "referrals_update_policy"
@@ -967,6 +983,11 @@ CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_affiliate_id ON affiliate_payouts(affiliate_id);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_status ON affiliate_payouts(status);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_processed_by ON affiliate_payouts(processed_by);
+
+-- AUDIT FIX S7: Missing updated_at triggers for affiliate tables
+CREATE TRIGGER affiliates_updated_at
+  BEFORE UPDATE ON affiliates
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
 
 -- =============================================================================
 -- PURCHASES TABLE (ONE-TIME PAYMENTS)
@@ -1166,6 +1187,15 @@ CREATE INDEX IF NOT EXISTS idx_org_invitations_status ON org_invitations(status)
 CREATE INDEX IF NOT EXISTS idx_org_invitations_invited_by ON org_invitations(invited_by);
 CREATE INDEX IF NOT EXISTS idx_profiles_active_org_id ON profiles(active_org_id);
 
+-- AUDIT FIX S7: Missing updated_at triggers for organization tables
+CREATE TRIGGER organizations_updated_at
+  BEFORE UPDATE ON organizations
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TRIGGER subscriptions_updated_at
+  BEFORE UPDATE ON subscriptions
+  FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
 -- =============================================================================
 -- API USAGE LOGS TABLE
 -- =============================================================================
@@ -1310,6 +1340,15 @@ DECLARE
   v_remaining INTEGER;
   v_new_credits_used INTEGER;
 BEGIN
+  -- SECURITY: Prevent IDOR — caller can only deduct their own credits (S1 audit fix)
+  IF p_user_id != (SELECT auth.uid()) THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'UNAUTHORIZED',
+      'message', 'You can only deduct credits from your own account'
+    );
+  END IF;
+
   -- Acquire exclusive lock on the user's profile row
   SELECT 
     COALESCE(subscription_tier, 'free'),

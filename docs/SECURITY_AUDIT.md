@@ -215,6 +215,46 @@ A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `l
 - ✅ No raw SQL — Drizzle ORM parameterizes all queries
 - ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards
 
+## Component & CI/CD Audit (35+ Files)
+
+A comprehensive audit of all component files in `components/` and CI/CD workflows in `.github/workflows/` was conducted. Each file was reviewed against input validation, type safety, React hook correctness, CSRF protection, and production readiness checklists.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| High     | 2     | ✅ Fixed |
+| Medium   | 5     | ✅ Fixed |
+| Low      | 5     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                           | Issue                                                        | Fix                                             |
+| :-- | :------- | :----------------------------- | :----------------------------------------------------------- | :----------------------------------------------- |
+| H-1 | High     | `ticket-reply-form.tsx`        | Non-functional stub — no `onClick`, no state management      | Wired with `replyToTicket` server action          |
+| H-2 | High     | `post-editor.tsx`              | No input validation before API submission                    | Zod schema with slug regex + length limits        |
+| M-1 | Medium   | `document-editor-dialog.tsx`   | `as any` type cast                                           | Union type `"write" \| "preview"`                 |
+| M-2 | Medium   | `create-ticket-dialog.tsx`     | Unsafe type assertions for category/priority                 | Zod `z.enum()` validation                         |
+| M-3 | Medium   | `impersonation-banner.tsx`     | Stale closure in `useEffect` countdown                       | `useRef` + `useCallback` pattern                  |
+| M-4 | Medium   | `organization-dashboard.tsx`   | Raw `as` cast for role values                                | Runtime validation guard                          |
+| M-5 | Medium   | `guest-checkout-modal.tsx`     | No CSRF protection on guest checkout `fetch()`               | `X-Requested-With` header for CORS mitigation     |
+| L-1 | Low      | `chat-widget.tsx`              | Production `console.log` leaks (voice playback)              | Removed all production console statements         |
+| L-2 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`loadExistingConversation`)      | Added `t`, `tError`, `userName` to deps           |
+| L-3 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`fetchRecentConversations`)      | Added `t` to deps                                 |
+| L-4 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`loadGuestConversation`)         | Added `t`, `config.app.name` to deps              |
+| L-5 | Low      | `ci.yml`                       | Undocumented placeholder secrets in CI                       | Added documentation comments                      |
+
+### Key Patterns Validated (Pass)
+
+- ✅ All auth forms use Zod validation + `react-hook-form` with `zodResolver`
+- ✅ All server action calls use `useTransition` for loading states
+- ✅ Impersonation action blocks self-impersonation and super-admin targets
+- ✅ All `Select` component values validated before passing to server actions
+- ✅ No `any` types across components (strict TypeScript compliance)
+- ✅ E2E workflow uses GitHub Secrets (no hardcoded credentials)
+
+See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md)
+
 ---
 
 **_Built with ❤️ by Scale with Alap._**

@@ -164,7 +164,18 @@ describe("updateSession", () => {
     vi.mocked(createServerClient).mockImplementationOnce(((
       _url: string,
       _key: string,
-      opts: any,
+      opts: {
+        cookies: {
+          getAll: () => Array<{ name: string; value: string }>;
+          setAll: (
+            cookies: Array<{
+              name: string;
+              value: string;
+              options?: Record<string, unknown>;
+            }>,
+          ) => void;
+        };
+      },
     ) => {
       opts.cookies.setAll([
         {
@@ -185,7 +196,7 @@ describe("updateSession", () => {
           }),
         },
       };
-    }) as any);
+    }) as Parameters<typeof createServerClient>[2] extends infer T ? (...args: [string, string, T]) => ReturnType<typeof createServerClient> : never);
 
     const request = createMockRequest();
     await updateSession(request as Parameters<typeof updateSession>[0]);

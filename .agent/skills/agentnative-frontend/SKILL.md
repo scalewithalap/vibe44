@@ -580,3 +580,7 @@ return <Button>Submit</Button>; // Render the submit button
 - [ ] Responsive: Tested on mobile viewport?
 - [ ] Dark Mode: Tested both themes?
 - [ ] i18n: Translation keys, not hardcoded strings?
+- [ ] Type Safety: No `as any` — use union types or runtime guards?
+- [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
+- [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-Requested-With`?
+- [ ] No production `console.log` — gate behind `isDevMode()`?

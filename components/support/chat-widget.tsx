@@ -193,7 +193,7 @@ export function ChatWidget() {
     } catch {
       // Silently fail
     }
-  }, []);
+  }, [t, formatRelativeDate]);
 
   // Load recent conversations when widget opens
   React.useEffect(() => {
@@ -334,7 +334,7 @@ export function ChatWidget() {
       setError(tError("connectFailed"));
     }
     setIsLoading(false);
-  }, [userName]);
+  }, [userName, t, tError]);
 
   // Load guest conversation from localStorage
   const loadGuestConversation = React.useCallback(() => {
@@ -377,7 +377,7 @@ export function ChatWidget() {
       ]);
     }
     setIsLoading(false);
-  }, []);
+  }, [t]);
 
   // Persist guest messages to localStorage whenever they change
   React.useEffect(() => {
@@ -869,11 +869,6 @@ export function ChatWidget() {
 
       // Get binary data
       const arrayBuffer = await response.arrayBuffer();
-      console.log(
-        "[Voice] Received audio buffer:",
-        arrayBuffer.byteLength,
-        "bytes",
-      );
 
       // Use Web Audio API for more reliable playback
       const AudioContextClass =
@@ -884,24 +879,17 @@ export function ChatWidget() {
 
       try {
         const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-        console.log("[Voice] Decoded audio:", {
-          duration: audioBuffer.duration,
-          sampleRate: audioBuffer.sampleRate,
-          channels: audioBuffer.numberOfChannels,
-        });
 
         const source = audioContext.createBufferSource();
         source.buffer = audioBuffer;
         source.connect(audioContext.destination);
 
         source.onended = () => {
-          console.log("[Voice] Audio playback ended");
           setSpeakingMessageId(null);
           audioContext.close();
         };
 
         source.start(0);
-        console.log("[Voice] Audio playing via Web Audio API");
       } catch (decodeError) {
         console.error("[Voice] Audio decode error:", decodeError);
         audioContext.close();

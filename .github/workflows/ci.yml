@@ -75,7 +75,10 @@ jobs:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
       SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
-      # Dummy env vars required for build compilation (not called at build time)
+      # ⚠️ PLACEHOLDER ENV VARS — These are non-functional dummy values required
+      # solely for Next.js static compilation in CI. They are NEVER used for real
+      # API calls, database connections, or payment processing.
+      # Environment variables required for build compilation (not called at build time)
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
       NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder

@@ -250,7 +250,7 @@ export function DocumentEditorDialog({
                       <FormLabel>{t("editor.contentLabel")}</FormLabel>
                       <Tabs
                         value={activeTab}
-                        onValueChange={(v) => setActiveTab(v as any)}
+                        onValueChange={(v) => setActiveTab(v as "write" | "preview")}
                         className="w-40"
                       >
                         <TabsList className="grid w-full grid-cols-2 h-7 bg-white/5">

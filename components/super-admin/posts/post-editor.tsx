@@ -48,6 +48,32 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { z } from "zod";
+
+const postSchema = z.object({
+  title: z.string().min(1, "Title is required").max(200, "Title too long"),
+  slug: z
+    .string()
+    .min(1, "Slug is required")
+    .max(200, "Slug too long")
+    .regex(
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+      "Slug must be lowercase alphanumeric with hyphens (e.g. my-post-title)",
+    ),
+  content: z
+    .string()
+    .min(1, "Content is required")
+    .max(50000, "Content too long"),
+  excerpt: z.string().max(500, "Excerpt too long").optional().default(""),
+  coverImage: z
+    .string()
+    .url("Cover image must be a valid URL")
+    .or(z.literal(""))
+    .optional()
+    .default(""),
+  published: z.boolean(),
+  categoryId: z.string().nullable(),
+});
 
 /**
  * Serialized post data with ISO date strings instead of Date objects.
@@ -125,8 +151,19 @@ export function AdminPostEditor({
   }, [post]);
 
   const handleSave = async (shouldPublish: boolean) => {
-    if (!title || !slug || !content) {
-      toast.error(t("validationError"));
+    const parsed = postSchema.safeParse({
+      title,
+      slug,
+      content,
+      excerpt,
+      coverImage,
+      published: shouldPublish,
+      categoryId: categoryId || null,
+    });
+
+    if (!parsed.success) {
+      const firstError = parsed.error.issues[0];
+      toast.error(firstError?.message || t("validationError"));
       return;
     }
 
@@ -139,15 +176,7 @@ export function AdminPostEditor({
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          slug,
-          content,
-          excerpt,
-          coverImage,
-          published: shouldPublish,
-          categoryId: categoryId || null,
-        }),
+        body: JSON.stringify(parsed.data),
       });
 
       if (!res.ok) {

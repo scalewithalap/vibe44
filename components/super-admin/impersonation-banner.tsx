@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect, useCallback, useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2, AlertTriangle, Clock } from "lucide-react";
 import { stopImpersonationAction } from "@/app/actions/impersonation";
@@ -33,8 +33,9 @@ export function ImpersonationBanner({
   const t = useTranslations("Impersonation");
   const [isPending, startTransition] = useTransition();
   const [timeLeft, setTimeLeft] = useState(remainingMs);
+  const handleStopRef = useRef<() => void>(() => {});
 
-  const handleStop = () => {
+  const handleStop = useCallback(() => {
     startTransition(async () => {
       const result = await stopImpersonationAction();
       if (result.success) {
@@ -45,18 +46,23 @@ export function ImpersonationBanner({
         toast.error(t("stopError"));
       }
     });
-  };
+  }, [startTransition, t]);
 
-  // Countdown timer
+  // Keep ref in sync with latest handleStop
   useEffect(() => {
-    if (timeLeft <= 0) return;
+    handleStopRef.current = handleStop;
+  }, [handleStop]);
+
+  // Countdown timer — uses ref to avoid stale closure and interval recreation
+  useEffect(() => {
+    if (remainingMs <= 0) return;
 
     const interval = setInterval(() => {
       setTimeLeft((prev) => {
         const next = prev - 1000;
         if (next <= 0) {
           clearInterval(interval);
-          handleStop(); // Auto-stop on expiry
+          handleStopRef.current(); // Auto-stop on expiry via ref
           return 0;
         }
         return next;
@@ -64,7 +70,7 @@ export function ImpersonationBanner({
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [timeLeft]);
+  }, [remainingMs]);
 
   // Format time as MM:SS
   const minutes = Math.floor(timeLeft / 60000);

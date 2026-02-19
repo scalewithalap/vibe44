@@ -111,11 +111,14 @@ vi.mock("@/lib/payments", () => ({
   getPaymentProviderType: vi.fn().mockReturnValue("stripe"),
 }));
 
-// Mock validations
+// Mock validations — controllable safeParse for testing validation rejection
+const mockCheckoutSafeParse = vi.fn(
+  (input: unknown) => ({ success: true, data: input }) as { success: boolean; data?: unknown; error?: { flatten: () => { fieldErrors: Record<string, string[]> } } },
+);
 vi.mock("@/lib/validations", () => ({
   billingSchemas: {
     checkout: {
-      safeParse: (input: unknown) => ({ success: true, data: input }),
+      safeParse: (input: unknown) => mockCheckoutSafeParse(input),
     },
     cancelSubscription: {
       safeParse: (input: unknown) => ({ success: true, data: input || {} }),
@@ -159,6 +162,11 @@ describe("Billing Actions", () => {
         where: vi.fn().mockResolvedValue([]),
       }),
     });
+
+    // Reset safeParse to default (success) behavior
+    mockCheckoutSafeParse.mockImplementation(
+      (input: unknown) => ({ success: true as const, data: input }),
+    );
   });
 
   // ---------------------------------------------------------------------------
@@ -235,6 +243,34 @@ describe("Billing Actions", () => {
           mode: "payment",
         }),
       );
+    });
+
+    it("should reject invalid checkout input when validation fails", async () => {
+      mockCheckoutSafeParse.mockReturnValueOnce({
+        success: false,
+        error: {
+          flatten: () => ({
+            fieldErrors: {
+              tierId: ["Invalid tier"],
+              interval: ["Invalid interval"],
+            },
+          }),
+        },
+      });
+
+      const { createCheckout } = await import("@/app/actions/billing");
+      const result = await createCheckout({
+        tierId: "invalid_tier" as "pro",
+        interval: "invalid" as "month",
+      });
+
+      expect(result).toEqual(
+        expect.objectContaining({
+          success: false,
+        }),
+      );
+      // Payment provider should never be called on validation failure
+      expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
     });
   });
 

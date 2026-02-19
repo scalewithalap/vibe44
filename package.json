@@ -102,7 +102,6 @@
     "zod": "^4.3.6"
   },
   "overrides": {
-    "ajv": ">=8.18.0",
     "minimatch": ">=10.2.1",
     "engine.io": {
       "cookie": "^0.7.2"
