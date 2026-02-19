@@ -203,7 +203,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                           size="icon"
                           className="h-8 w-8 p-0"
                         >
-                          <span className="sr-only">Open menu</span>
+                          <span className="sr-only">{t("table.openMenu")}</span>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -244,7 +244,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {t("table.impersonateConfirmDesc", {
-                email: selectedUser?.email || "this user",
+                email: selectedUser?.email || t("table.thisUser"),
               })}
             </AlertDialogDescription>
           </AlertDialogHeader>

@@ -83,7 +83,10 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error("Password reset error:", error);
-      return NextResponse.json({ error: error.message }, { status: 400 });
+      return NextResponse.json(
+        { error: tAuth("resetFailed") },
+        { status: 400 },
+      );
     }
 
     // Log activity

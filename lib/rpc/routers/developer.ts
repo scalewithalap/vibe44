@@ -15,6 +15,7 @@ import { apiKeys } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -66,6 +67,7 @@ export const listKeys = protectedProcedure.handler(async ({ context }) => {
 export const createKey = protectedProcedure
   .input(CreateKeySchema)
   .handler(async ({ input, context }) => {
+    const t = await getTranslations("Common.serverErrors");
     // Limit: max 10 keys per user
     const existing = await db
       .select({ id: apiKeys.id })
@@ -74,7 +76,7 @@ export const createKey = protectedProcedure
 
     if (existing.length >= 10) {
       throw new ORPCError("BAD_REQUEST", {
-        message: "Maximum 10 API keys allowed",
+        message: t("apiKeyLimit"),
       });
     }
 
@@ -121,6 +123,7 @@ export const createKey = protectedProcedure
 export const revokeKey = protectedProcedure
   .input(RevokeKeySchema)
   .handler(async ({ input, context }) => {
+    const t = await getTranslations("Common.serverErrors");
     const [deleted] = await db
       .delete(apiKeys)
       .where(
@@ -130,7 +133,7 @@ export const revokeKey = protectedProcedure
 
     if (!deleted) {
       throw new ORPCError("NOT_FOUND", {
-        message: "API key not found",
+        message: t("apiKeyNotFound"),
       });
     }
 

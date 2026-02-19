@@ -8,19 +8,20 @@ description: Security audit checklist for code review
 
 ### Server Actions
 
-Every server action must verify authentication:
+Every server action must verify authentication using centralized utilities:
 
 ```typescript
-const supabase = await createClient();
-const {
-  data: { user },
-  error,
-} = await supabase.auth.getUser();
+// Standard user auth — use requireUser() (throws if unauthed)
+import { requireUser } from "@/lib/auth/server";
+const user = await requireUser();
 
-if (error || !user) {
-  return { success: false, error: "Unauthorized" };
-}
+// Admin auth — use verifyAdmin() (returns null if not admin)
+import { verifyAdmin } from "@/lib/admin";
+const admin = await verifyAdmin();
+if (!admin) return { success: false, error: "Unauthorized" };
 ```
+
+> ⚠️ **NEVER** use inline `createClient()` + `getUser()` in server actions. Always use `requireUser()` or `getUser()` from `@/lib/auth/server`.
 
 ### API Routes
 
@@ -193,5 +194,46 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Analytics events don't contain PII or secrets
 - [ ] Background job logs redact sensitive data
 - [ ] File uploads enforce server-side size validation
+- [ ] Error responses use generic/translated messages — never expose raw `error.message`
+- [ ] Query parameters validated (Zod enum) before passing to Drizzle ORM
+- [ ] Database queries select only required columns — never `select()` without explicit fields
+- [ ] Admin API routes use centralized `verifyAdmin()` — no local auth functions
+
+## 11. Error Response Sanitization
+
+Never return raw `error.message` to clients. Internal error details (DB errors, rate limit info, stack traces) must not leak:
+
+```typescript
+// ❌ Dangerous — leaks internal details
+return NextResponse.json({ error: error.message }, { status: 500 });
+
+// ✅ Safe — generic translated error
+const t = await getTranslations("Common");
+return NextResponse.json({ error: t("serverError") }, { status: 500 });
+```
+
+Routes that previously leaked errors were fixed in the API Route Audit:
+
+- `auth/reset-password` (Supabase auth error)
+- `admin/legal/[id]` (delete operation error)
+- `qstash` (background task handler error)
+
+## 12. Query Parameter Validation
+
+All query parameters passed to Drizzle `eq()` must be validated:
+
+```typescript
+// ❌ Dangerous — unvalidated string passed to Drizzle
+const status = searchParams.get("status");
+if (status) conditions.push(eq(tickets.status, status));
+
+// ✅ Safe — Zod enum validation first
+const statusSchema = z
+  .enum(["open", "in_progress", "resolved", "closed"])
+  .optional();
+const parsed = statusSchema.safeParse(searchParams.get("status"));
+if (!parsed.success)
+  return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+```
 
 > 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)

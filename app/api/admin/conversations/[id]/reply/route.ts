@@ -65,7 +65,7 @@ export async function POST(
       conversationId,
       "assistant",
       parsed.data.content,
-      { isStaffReply: true, staffId: admin.id },
+      { isStaffReply: true, authorId: admin.userId },
     );
 
     return NextResponse.json({

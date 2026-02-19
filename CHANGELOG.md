@@ -51,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **RAG Pipeline** — `text-embedding-004` + pgvector (768 dimensions) for grounded answers
 - **Knowledge Base** — Admin-managed documents with vector embeddings
 - **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`) + STT (`scribe_v1`) with Web Audio API
-- **Lazy Conversation Creation** — DB record created on first message, not widget open
+- **Lazy Conversation Creation** — DB record is created on first message, not widget open
 - **Guest Voice Access** — No authentication required for voice features
 
 ### 🎫 Support System
@@ -94,7 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — HMAC-SHA256 signature validation per provider
-- **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` retained for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
+- **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
 - **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling
 - **Structured Audit Logging** — Billing actions use `logActivity()` for churn tracking and audit trails instead of raw `console.log`
 - **Currency Formatting** — `formatCompactCurrency()` utility in `lib/utils.ts` standardizes monetary display across billing and dashboard components
@@ -102,9 +102,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Translation Keys** — Category-related server action keys present in all three locale files (`en.ts`, `es.ts`, `fr.ts`)
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages via `next-intl`
-- **Log Redaction** — Sensitive data (PII, secrets) redacted in QStash background job logs (`app/api/qstash/route.ts`)
+- **UUID Parameter Validation** — Zod UUID validation on API route parameters (e.g., `projects/[id]`) rejects malformed IDs with 400 instead of 500
+- **Centralized Admin Verification** — Single `verifyAdmin()` in `lib/admin` serves all Server Actions and API routes
+- **Log Redaction** — Sensitive data (PII, secrets) is redacted in QStash background job logs (`app/api/qstash/route.ts`)
 - **Upload Validation** — Server-side file size enforcement in `app/api/upload/route.ts` (not client-controlled)
 - **QStash Dev Bypass** — Requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var + warning log; never implicitly skips verification
+- **Error Response Sanitization** — All API routes return generic/translated errors; raw `error.message` is never exposed to clients
+- **Query Parameter Hardening** — Zod enum validation on all query parameters before passing to Drizzle `eq()` (e.g., `status`, `priority`, `type`)
+- **Data Minimization** — API endpoints select only required columns from `profiles`; `.select()` without explicit fields is prohibited on user-facing endpoints
+- **Guest Checkout Rate Limiting** — `checkRateLimit()` + `createRateLimitResponse()` on `/api/billing/guest-checkout` prevents spam account creation
+
+### 🔧 Server Action Architecture
+
+- **Shared `ActionResult` type** — `lib/types/action-result.ts` is the single canonical response type for all 15 server action files
+- **Centralized admin auth** — `contact.ts`, `waitlist.ts`, `impersonation.ts` use `verifyAdmin()` from `lib/admin` (no local implementations)
+- **Enhanced `verifyAdmin`** — Returns `{ userId, email, role }` for full audit logging
+- **Inline auth deduplication** — All server actions use `requireUser()` / `getUser()` from `lib/auth/server` (no inline `createClient()` + `getUser()` blocks)
+- **Standardized activity logging** — All actions use `logActivity()` from `lib/activity` (no inline `db.insert(activityLogs)`)
+- **Extended `ActivityAction` type** — Includes `onboarding_skipped` and `onboarding_preferences_saved` in `lib/activity/index.ts`
+- **`retryWebhookAction` helpers** — `WEBHOOK_SIGNATURE_HEADERS` registry + `normalizeProviderType()` + `extractSignature()` in `admin.ts`
+- **`dashboard.ts` centralized auth** — Uses `requireUser()` for all 4 data-fetching functions (no local `requireAuth`)
+- **`handleActionError()` wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses
+
+### 🔒 API Route Security Audit (58 Routes)
+
+All 58 API route files in `app/api/` are audited and hardened. 10 findings resolved:
+
+#### Critical
+
+- **Passkey authentication** — WebAuthn verification flow in `app/api/auth/passkey/authenticate/route.ts` is fully reachable (misplaced brace that caused dead code is corrected)
+
+#### High
+
+- **Admin conversation replies** — `app/api/admin/conversations/[id]/reply/route.ts` uses `admin.userId` (the correct `verifyAdmin()` return property)
+- **Guest checkout rate limiting** — `app/api/billing/guest-checkout/route.ts` is rate-limited via `checkRateLimit()` to prevent spam account creation
+- **Password reset error handling** — `app/api/auth/reset-password/route.ts` returns generic translated errors via `tAuth("resetFailed")` (no raw Supabase error leaks)
+
+#### Medium
+
+- **Admin query parameter validation** — `app/api/admin/support-tickets/route.ts` validates `status` and `priority` via Zod enum before passing to Drizzle
+- **Legal document type validation** — `app/api/admin/legal/route.ts` validates `type` against `VALID_TYPES` with 400 response for invalid values
+- **Dashboard data minimization** — `app/api/dashboard/stats/route.ts` selects only `fullName`, `avatarUrl`, `role`, `subscriptionTier` from profiles
+- **QStash error sanitization** — `app/api/qstash/route.ts` returns generic errors in webhook responses (no internal details)
+
+#### Low
+
+- **Admin legal error handling** — `app/api/admin/legal/[id]/route.ts` returns generic translated errors in 500 responses
+- **Knowledge base centralized auth** — `app/api/admin/knowledge-base/route.ts` uses `verifyAdmin()` from `@/lib/admin` across all 4 HTTP handlers
 
 ### 🔍 SEO
 
@@ -161,7 +205,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### ⚡ Performance
 
 - **LazyMotion** — ~85KB bundle reduction for motion features
-- **Dynamic Imports** — Recharts and PDF generation loaded on-demand
+- **Dynamic Imports** — Recharts and PDF generation load on-demand
 - **Server-Only Imports** — `@react-pdf/renderer` stays server-side (~200KB savings)
 - **Parallelized DB Queries** — `Promise.all` for independent queries
 - **Bulk Email Digest** — 3 bulk queries + O(1) map lookups via `inArray` + `groupBy` (no per-user queries)
@@ -173,7 +217,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **TypeScript Strict Mode** — Zero `any` types across the codebase
 - **`DynamicT` Type Alias** — Narrower function type `(key: string) => string` for dynamic i18n translation keys (11 instances, 6 files)
-- **`isDevMode()` / `getEnvironment()`** — All `process.env.NODE_ENV` checks centralized in `lib/config.ts`; no other file accesses `NODE_ENV` directly
+- **`isDevMode()` / `getEnvironment()`** — All `process.env.NODE_ENV` checks centralize in `lib/config.ts`; no other file accesses `NODE_ENV` directly
 - **API Route Constants** — `lib/constants/api-routes.ts` centralizes ~30 client-side API fetch URLs into typed constants
 - **Storage Key Constants** — `lib/constants/storage.ts` centralizes all `localStorage`/`sessionStorage` keys (`STORAGE_KEYS.THEME`, `STORAGE_KEYS.CHAT_GUEST_SESSION`, `STORAGE_KEYS.CHAT_GUEST_CONVERSATION`)
 - **SEO Keywords** — `generatePageMetadata()` sources keywords from `config.app.seo.keywords`; single source of truth
@@ -187,15 +231,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🧪 Testing & Quality Assurance
 
 - **Unit Test Suite (Vitest)** — 30 test files, 291 tests, all passing; real application code with external dependencies mocked at module boundaries
-- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covering create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
+- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covers create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
+- **Admin Schema Tests** — `tests/unit/utils/admin-schemas.test.ts` verifies `getAdminSchemas()` factory (updateUserRole, generateLegalDoc, publishLegalDoc) in `lib/validations/index.ts`
 - **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
 - **Key Mocking Patterns:**
-  - `redirect` from `next/navigation` mocked as `vi.fn()` (not thrown) — assert via `toHaveBeenCalledWith`
+  - `redirect` from `next/navigation` is mocked as `vi.fn()` (not thrown) — assert via `toHaveBeenCalledWith`
   - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` syntax for `new` compatibility
   - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`
-  - `db.query` chain fully mocked: `db.update().set().where()`
-  - `getTranslations` mocked as async function returning a sync translation accessor
-  - `vi.resetModules()` in `beforeEach` for tests using dynamic `import()`
+  - `db.query` chain is fully mocked: `db.update().set().where()`
+  - `getTranslations` is mocked as async function returning a sync translation accessor
+  - `vi.resetModules()` runs in `beforeEach` for tests using dynamic `import()`
 
 ---
 
@@ -220,7 +265,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | Validation      | Zod                                           | Latest  |
 | Forms           | React Hook Form                               | Latest  |
 | Rate Limiting   | Upstash Redis                                 | Latest  |
-| Background Jobs | Upstash QStash                                | Latest  |
+| Background Jobs | Upstash QStash + Trigger.dev                  | Latest  |
 | Testing         | Vitest (Unit) + Playwright (E2E)              | Latest  |
 | API Docs        | OpenAPI 3.0.3 + Scalar                        | Latest  |
 

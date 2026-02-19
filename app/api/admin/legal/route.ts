@@ -49,7 +49,28 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const type = searchParams.get("type") as LegalDocType | null;
+    const typeParam = searchParams.get("type");
+
+    // Validate type against known legal document types
+    const VALID_TYPES: LegalDocType[] = [
+      "privacy_policy",
+      "terms_of_service",
+      "cookie_policy",
+      "refund_policy",
+    ];
+    const type: LegalDocType | null =
+      typeParam && VALID_TYPES.includes(typeParam as LegalDocType)
+        ? (typeParam as LegalDocType)
+        : typeParam
+          ? null
+          : null;
+
+    if (typeParam && !VALID_TYPES.includes(typeParam as LegalDocType)) {
+      return NextResponse.json(
+        { error: "Invalid document type" },
+        { status: 400 },
+      );
+    }
 
     let documents;
     if (type) {

@@ -21,6 +21,7 @@ import {
   FolderOpen,
   LucideIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export type KnowledgeCategory =
   | "general"
@@ -52,12 +53,13 @@ export function CategoryFilter({
   onSelectCategory,
   counts,
 }: CategoryFilterProps) {
+  const t = useTranslations("SuperAdmin.knowledgeBase");
   const totalCount = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
     <div className="flex flex-col gap-2 w-full md:w-64 shrink-0">
       <h3 className="text-sm font-heading font-bold text-muted-foreground uppercase tracking-wider mb-2 px-2">
-        Categories
+        {t("filter.title")}
       </h3>
 
       <div className="flex flex-col gap-1">
@@ -73,7 +75,7 @@ export function CategoryFilter({
         >
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4" />
-            <span>All Documents</span>
+            <span>{t("filter.allDocuments")}</span>
           </div>
           <Badge variant="secondary" className="bg-white/10 text-xs">
             {totalCount}
@@ -94,7 +96,7 @@ export function CategoryFilter({
           >
             <div className="flex items-center gap-2">
               <category.icon className="w-4 h-4" />
-              <span>{category.label}</span>
+              <span>{t(`categories.${category.id}`)}</span>
             </div>
             {counts[category.id] > 0 && (
               <Badge variant="secondary" className="bg-white/10 text-xs">

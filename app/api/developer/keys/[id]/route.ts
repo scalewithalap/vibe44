@@ -16,6 +16,7 @@ import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 import { logActivity } from "@/lib/activity";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const supabase = await createClient();
@@ -44,7 +46,7 @@ export async function DELETE(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Ensure user owns this key
@@ -54,7 +56,7 @@ export async function DELETE(
       .returning();
 
     if (!deleted) {
-      return NextResponse.json({ error: "API key not found" }, { status: 404 });
+      return NextResponse.json({ error: t("apiKeyNotFound") }, { status: 404 });
     }
 
     // Log activity
@@ -67,10 +69,7 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("API key DELETE error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete API key" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }
 
@@ -84,6 +83,7 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const supabase = await createClient();
@@ -92,7 +92,7 @@ export async function PATCH(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -100,7 +100,7 @@ export async function PATCH(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: t("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -114,7 +114,7 @@ export async function PATCH(
       .returning();
 
     if (!updated) {
-      return NextResponse.json({ error: "API key not found" }, { status: 404 });
+      return NextResponse.json({ error: t("apiKeyNotFound") }, { status: 404 });
     }
 
     return NextResponse.json({
@@ -127,9 +127,6 @@ export async function PATCH(
     });
   } catch (error) {
     console.error("API key PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update API key" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

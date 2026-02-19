@@ -15,6 +15,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { config } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function POST(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -43,13 +45,13 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json().catch(() => null);
     if (!body || typeof body.contentType !== "string") {
       return NextResponse.json(
-        { error: "Invalid request. Required: { contentType }" },
+        { error: t("invalidRequest") + ". Required: { contentType }" },
         { status: 400 },
       );
     }
@@ -67,7 +69,9 @@ export async function POST(request: Request) {
     ) {
       return NextResponse.json(
         {
-          error: `Invalid file type. Allowed: ${config.storage.allowedImageTypes.join(", ")}`,
+          error: t("invalidFile", {
+            types: config.storage.allowedImageTypes.join(", "),
+          }),
         },
         { status: 400 },
       );
@@ -79,7 +83,7 @@ export async function POST(request: Request) {
         config.storage.maxAvatarSizeBytes / (1024 * 1024),
       );
       return NextResponse.json(
-        { error: `File too large. Maximum ${maxMB}MB for avatars.` },
+        { error: t("fileTooLarge", { max: maxMB }) },
         { status: 400 },
       );
     }
@@ -95,7 +99,7 @@ export async function POST(request: Request) {
     if (error || !data) {
       console.error("Avatar presigned URL error:", error);
       return NextResponse.json(
-        { error: "Failed to generate upload URL" },
+        { error: t("generateUrlFailed") },
         { status: 500 },
       );
     }
@@ -112,10 +116,7 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Avatar POST error:", error);
-    return NextResponse.json(
-      { error: "Failed to process avatar upload" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("uploadFailed") }, { status: 500 });
   }
 }
 
@@ -126,6 +127,7 @@ export async function POST(request: Request) {
  * @returns JSON response
  */
 export async function PATCH(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -133,13 +135,13 @@ export async function PATCH(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json().catch(() => null);
     if (!body || typeof body.publicUrl !== "string") {
       return NextResponse.json(
-        { error: "Invalid request. Required: { publicUrl }" },
+        { error: t("invalidRequest") + ". Required: { publicUrl }" },
         { status: 400 },
       );
     }
@@ -163,10 +165,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ avatarUrl });
   } catch (error) {
     console.error("Avatar PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update avatar" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
 
@@ -177,6 +176,7 @@ export async function PATCH(request: Request) {
  * @returns JSON response
  */
 export async function DELETE() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -184,7 +184,7 @@ export async function DELETE() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Remove from storage (ignore errors if file doesn't exist)
@@ -205,9 +205,6 @@ export async function DELETE() {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Avatar delete error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete avatar" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }

@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Bell, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 interface SupportNotification {
   conversationId: string;
@@ -52,6 +53,7 @@ function playNotificationSound() {
 export function AdminSupportNotifications() {
   const router = useRouter();
   const supabase = createClient();
+  const t = useTranslations("SuperAdmin.notifications");
 
   React.useEffect(() => {
     const channel = supabase
@@ -64,14 +66,14 @@ export function AdminSupportNotifications() {
 
         // Show toast with action
         toast.custom(
-          (t) => (
+          (id) => (
             <div className="flex items-start gap-3 w-full max-w-md bg-background/95 backdrop-blur-xl border border-amber-500/30 rounded-lg p-4 shadow-lg">
               <div className="shrink-0 p-2 rounded-full bg-amber-500/20">
                 <Bell className="h-5 w-5 text-amber-500" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-foreground">
-                  New Support Request
+                  {t("newSupportRequest")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {notification.userName} ({notification.userEmail})
@@ -88,19 +90,19 @@ export function AdminSupportNotifications() {
                       router.push(
                         `/super-admin/conversations?id=${notification.conversationId}`,
                       );
-                      toast.dismiss(t);
+                      toast.dismiss(id);
                     }}
                   >
                     <MessageCircle className="h-3 w-3" />
-                    View
+                    {t("view")}
                   </Button>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="h-7 text-xs"
-                    onClick={() => toast.dismiss(t)}
+                    onClick={() => toast.dismiss(id)}
                   >
-                    Dismiss
+                    {t("dismiss")}
                   </Button>
                 </div>
               </div>
@@ -120,11 +122,14 @@ export function AdminSupportNotifications() {
 
         // Show simpler toast for follow-up messages
         toast.info(
-          `New message from ${notification.userName}: "${notification.messagePreview.slice(0, 50)}..."`,
+          t("newMessage", {
+            name: notification.userName,
+            preview: notification.messagePreview.slice(0, 50),
+          }),
           {
             duration: 5000,
             action: {
-              label: "View",
+              label: t("view"),
               onClick: () =>
                 router.push(
                   `/super-admin/conversations?id=${notification.conversationId}`,
@@ -139,7 +144,7 @@ export function AdminSupportNotifications() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [supabase, router]);
+  }, [supabase, router, t]);
 
   // This component renders nothing - it's just for the subscription
   return null;

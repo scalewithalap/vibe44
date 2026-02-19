@@ -15,7 +15,13 @@ import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { supportTickets, profiles } from "@/lib/db/schema";
 import { eq, desc, and } from "drizzle-orm";
+import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+
+const statusSchema = z
+  .enum(["open", "in_progress", "waiting", "resolved", "closed"])
+  .optional();
+const prioritySchema = z.enum(["low", "normal", "high", "urgent"]).optional();
 
 export const dynamic = "force-dynamic";
 
@@ -39,10 +45,28 @@ export async function GET(request: NextRequest) {
 
     // Parse query params
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status");
-    const priority = searchParams.get("priority");
+    const statusRaw = searchParams.get("status") || undefined;
+    const priorityRaw = searchParams.get("priority") || undefined;
     const limit = parseInt(searchParams.get("limit") || "50", 10);
     const offset = parseInt(searchParams.get("offset") || "0", 10);
+
+    // Validate enum values
+    const statusParsed = statusSchema.safeParse(statusRaw);
+    if (!statusParsed.success && statusRaw) {
+      return NextResponse.json(
+        { error: "Invalid status filter" },
+        { status: 400 },
+      );
+    }
+    const priorityParsed = prioritySchema.safeParse(priorityRaw);
+    if (!priorityParsed.success && priorityRaw) {
+      return NextResponse.json(
+        { error: "Invalid priority filter" },
+        { status: 400 },
+      );
+    }
+    const status = statusParsed.data;
+    const priority = priorityParsed.data;
 
     // Build base query with JOIN to avoid N+1
     const baseQuery = db

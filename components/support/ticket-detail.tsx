@@ -242,7 +242,9 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
                 </span>
                 <div className="flex items-center gap-2">
                   <Avatar className="h-5 w-5">
-                    <AvatarFallback className="text-[10px]">UN</AvatarFallback>
+                    <AvatarFallback className="text-[10px]">
+                      {t("detail.unassignedInitials")}
+                    </AvatarFallback>
                   </Avatar>
                   <span>{t("detail.unassigned")}</span>
                 </div>

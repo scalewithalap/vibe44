@@ -158,6 +158,7 @@ const messages = {
         opened: "Abierto {date}",
         assignee: "Asignado a",
         unassigned: "Sin asignar",
+        unassignedInitials: "SA",
         unknown: "Desconocido",
         user: "Usuario",
         supportAgent: "Agente de Soporte",

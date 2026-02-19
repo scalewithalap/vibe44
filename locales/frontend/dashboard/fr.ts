@@ -492,6 +492,15 @@ const messages = {
       referralDesc: "Partagez ce lien pour gagner des commissions.",
       copyToast: "Lien copié dans le presse-papiers !",
       payoutHistory: "Historique des Paiements",
+      stats: {
+        totalClicks: "Total Clics",
+        conversions: "Conversions",
+        conversionRate: "{rate}% taux de conversion",
+        totalEarnings: "Gains Totaux",
+        pendingEarnings: "Gains en Attente",
+        readyForPayout: "Prêt pour paiement",
+        minPayout: "Min ${amount} pour paiement",
+      },
       payoutDesc: "Historique de vos paiements de commission",
       payoutEmpty:
         "Pas encore de paiements. Commencez à parrainer pour gagner des commissions !",

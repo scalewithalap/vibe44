@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 interface DocumentCardProps {
   doc: KnowledgeBaseDoc;
@@ -57,6 +58,7 @@ export function DocumentCard({
   onDelete,
   onToggleActive,
 }: DocumentCardProps) {
+  const t = useTranslations("SuperAdmin.knowledgeBase");
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
@@ -84,7 +86,7 @@ export function DocumentCard({
           )}
           variant="outline"
         >
-          {doc.category}
+          {t(`categories.${doc.category || "general"}`)}
         </Badge>
 
         <DropdownMenu>
@@ -101,18 +103,18 @@ export function DocumentCard({
             align="end"
             className="w-48 backdrop-blur-xl bg-black/80 border-white/10"
           >
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("card.actions")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onEdit(doc)}>
-              <Edit3 className="w-4 h-4 mr-2" /> Edit
+              <Edit3 className="w-4 h-4 mr-2" /> {t("card.edit")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onToggleActive(doc)}>
               {doc.isActive ? (
                 <>
-                  <PowerOff className="w-4 h-4 mr-2" /> Deactivate
+                  <PowerOff className="w-4 h-4 mr-2" /> {t("card.deactivate")}
                 </>
               ) : (
                 <>
-                  <Power className="w-4 h-4 mr-2" /> Activate
+                  <Power className="w-4 h-4 mr-2" /> {t("card.activate")}
                 </>
               )}
             </DropdownMenuItem>
@@ -121,7 +123,7 @@ export function DocumentCard({
               onClick={() => onDelete(doc)}
               className="text-red-500 focus:text-red-500 focus:bg-red-500/10"
             >
-              <Trash2 className="w-4 h-4 mr-2" /> Delete
+              <Trash2 className="w-4 h-4 mr-2" /> {t("card.delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -132,7 +134,7 @@ export function DocumentCard({
         <div className="flex items-center gap-2 mb-2">
           {!doc.isActive && (
             <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
-              INACTIVE
+              {t("card.inactiveBadge")}
             </Badge>
           )}
           <h3 className="font-heading font-bold text-lg leading-tight text-foreground">
@@ -148,12 +150,16 @@ export function DocumentCard({
       <div className="flex items-center justify-between text-xs text-muted-foreground mt-auto pt-3 border-t border-white/5">
         <div className="flex items-center gap-1.5">
           <FileText className="w-3 h-3" />
-          <span>{doc.content.length} chars</span>
+          <span>{t("card.chars", { count: doc.content.length })}</span>
         </div>
         <span>
           {doc.updatedAt
-            ? `Updated ${formatDistanceToNow(new Date(doc.updatedAt), { addSuffix: true })}`
-            : "Just now"}
+            ? t("card.updatedPrefix", {
+                time: formatDistanceToNow(new Date(doc.updatedAt), {
+                  addSuffix: true,
+                }),
+              })
+            : t("card.justNow")}
         </span>
       </div>
     </m.div>

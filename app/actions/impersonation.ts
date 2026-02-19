@@ -25,7 +25,6 @@
  * =============================================================================
  */
 
-import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles, activityLogs } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -39,14 +38,12 @@ import {
 } from "@/lib/admin/impersonation";
 import { getTranslations } from "next-intl/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
+import { verifyAdmin } from "@/lib/admin";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // =============================================================================
 // TYPES
 // =============================================================================
-
-type ActionResult<T = void> =
-  | { success: true; data: T }
-  | { success: false; error: string };
 
 interface ImpersonatedUserProfile {
   id: string;
@@ -58,38 +55,6 @@ interface ImpersonatedUserProfile {
   role: string | null;
   onboardingCompleted: boolean | null;
   createdAt: Date | null;
-}
-
-// =============================================================================
-// HELPER: VERIFY SUPER-ADMIN
-// =============================================================================
-
-async function verifySuperAdmin(): Promise<
-  | { success: true; userId: string; email: string }
-  | { success: false; error: string }
-> {
-  const t = await getTranslations("Admin");
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return { success: false, error: t("serverActions.authRequired") };
-  }
-
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
-
-  if (profile?.role !== "super-admin") {
-    return { success: false, error: t("Impersonation.superAdminRequired") };
-  }
-
-  return { success: true, userId: user.id, email: user.email ?? "" };
 }
 
 // =============================================================================
@@ -113,9 +78,9 @@ export async function startImpersonationAction(
   const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
-    const adminCheck = await verifySuperAdmin();
-    if (!adminCheck.success) {
-      return adminCheck;
+    const adminCheck = await verifyAdmin();
+    if (!adminCheck) {
+      return { success: false, error: t("superAdminRequired") };
     }
 
     // 2. Check no existing impersonation session
@@ -213,11 +178,11 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
   const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify the caller is still authenticated
-    const adminCheck = await verifySuperAdmin();
-    if (!adminCheck.success) {
+    const adminCheck = await verifyAdmin();
+    if (!adminCheck) {
       // Even if auth fails, clear the cookie for safety
       await clearImpersonationCookie();
-      return adminCheck;
+      return { success: false, error: t("superAdminRequired") };
     }
 
     // 2. Read current impersonation context
@@ -286,9 +251,9 @@ export async function getImpersonatedUserProfile(): Promise<
   const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
-    const adminCheck = await verifySuperAdmin();
-    if (!adminCheck.success) {
-      return adminCheck;
+    const adminCheck = await verifyAdmin();
+    if (!adminCheck) {
+      return { success: false, error: t("superAdminRequired") };
     }
 
     // 2. Get impersonation context
@@ -380,9 +345,9 @@ export async function getImpersonatedAuthUser(): Promise<
   const t = await getTranslations("Admin.Impersonation");
   try {
     // 1. Verify super-admin
-    const adminCheck = await verifySuperAdmin();
-    if (!adminCheck.success) {
-      return adminCheck;
+    const adminCheck = await verifyAdmin();
+    if (!adminCheck) {
+      return { success: false, error: t("superAdminRequired") };
     }
 
     // 2. Get impersonation context

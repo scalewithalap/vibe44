@@ -19,6 +19,7 @@ import { handleCleanupSessions } from "@/lib/qstash/handlers/cleanup-sessions";
 import { handleSubscriptionReminder } from "@/lib/qstash/handlers/subscription-reminder";
 import { handleResetUsage } from "@/lib/qstash/handlers/reset-usage";
 import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,7 @@ const handlers: Record<string, TaskHandler> = {
  * Signature verification is performed automatically.
  */
 export async function POST(request: NextRequest) {
+  const t = await getTranslations("Common.serverErrors");
   // Check if QStash is configured
   if (!isReceiverConfigured()) {
     console.warn("[QStash] Receiver not configured - skipping verification");
@@ -74,14 +76,11 @@ export async function POST(request: NextRequest) {
         const body = (await request.json()) as TaskPayload;
         return processTask(body);
       } catch {
-        return NextResponse.json(
-          { error: "Invalid JSON payload" },
-          { status: 400 },
-        );
+        return NextResponse.json({ error: t("invalidJson") }, { status: 400 });
       }
     }
     return NextResponse.json(
-      { error: "QStash receiver not configured" },
+      { error: t("receiverNotConfigured") },
       { status: 500 },
     );
   }
@@ -90,10 +89,7 @@ export async function POST(request: NextRequest) {
   const result = await parseVerifiedBody<TaskPayload>(request);
 
   if (!result) {
-    return NextResponse.json(
-      { error: "Unauthorized - Invalid signature" },
-      { status: 401 },
-    );
+    return NextResponse.json({ error: t("invalidSignature") }, { status: 401 });
   }
 
   return processTask(result.body);
@@ -104,13 +100,11 @@ export async function POST(request: NextRequest) {
 // =============================================================================
 
 async function processTask(payload: TaskPayload): Promise<NextResponse> {
+  const t = await getTranslations("Common.serverErrors");
   const { type } = payload;
 
   if (!type) {
-    return NextResponse.json(
-      { error: "Missing task type in payload" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: t("missingTaskType") }, { status: 400 });
   }
 
   const handler = handlers[type];
@@ -118,7 +112,7 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
   if (!handler) {
     console.warn(`[QStash] Unknown task type: ${type}`);
     return NextResponse.json(
-      { error: `Unknown task type: ${type}` },
+      { error: t("unknownTaskType", { type }) },
       { status: 400 },
     );
   }
@@ -138,9 +132,8 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
 
     return NextResponse.json(
       {
-        error: "Task execution failed",
+        error: t("taskFailed"),
         type,
-        message: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 },
     );

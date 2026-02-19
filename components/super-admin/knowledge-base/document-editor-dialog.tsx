@@ -185,15 +185,27 @@ export function DocumentEditorDialog({
                       >
                         <FormControl>
                           <SelectTrigger className="bg-white/5 border-white/10">
-                            <SelectValue placeholder="Select one" />
+                            <SelectValue
+                              placeholder={t("editor.selectPlaceholder")}
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="bg-slate-900 border-white/10">
-                          <SelectItem value="general">General</SelectItem>
-                          <SelectItem value="faq">FAQ</SelectItem>
-                          <SelectItem value="product">Product</SelectItem>
-                          <SelectItem value="billing">Billing</SelectItem>
-                          <SelectItem value="technical">Technical</SelectItem>
+                          <SelectItem value="general">
+                            {t("categories.general")}
+                          </SelectItem>
+                          <SelectItem value="faq">
+                            {t("categories.faq")}
+                          </SelectItem>
+                          <SelectItem value="product">
+                            {t("categories.product")}
+                          </SelectItem>
+                          <SelectItem value="billing">
+                            {t("categories.billing")}
+                          </SelectItem>
+                          <SelectItem value="technical">
+                            {t("categories.technical")}
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -217,7 +229,9 @@ export function DocumentEditorDialog({
                             className="data-[state=checked]:bg-primary"
                           />
                           <Label className="text-xs text-muted-foreground font-normal">
-                            {field.value ? "Visible" : "Hidden"}
+                            {field.value
+                              ? t("editor.visible")
+                              : t("editor.hidden")}
                           </Label>
                         </div>
                       </FormControl>
@@ -262,7 +276,7 @@ export function DocumentEditorDialog({
                       <div className="relative flex-1 rounded-md border border-white/10 bg-white/5 min-h-[300px]">
                         {activeTab === "write" ? (
                           <Textarea
-                            placeholder="Supports **markdown**, lists, headings, etc."
+                            placeholder={t("editor.contentPlaceholder")}
                             className="absolute inset-0 w-full h-full resize-none bg-transparent border-0 focus-visible:ring-0 p-4 font-mono text-sm leading-relaxed"
                             {...field}
                           />
@@ -307,7 +321,7 @@ export function DocumentEditorDialog({
                   {isSaving ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
+                      {t("editor.saving")}
                     </>
                   ) : (
                     <>

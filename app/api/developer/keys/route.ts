@@ -18,6 +18,7 @@ import { eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ const createKeySchema = z.object({
  * @returns JSON response
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -47,7 +49,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const keys = await db
@@ -75,10 +77,7 @@ export async function GET() {
     return NextResponse.json(formatted);
   } catch (error) {
     console.error("API keys GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch API keys" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
@@ -92,6 +91,7 @@ export async function GET() {
  * @returns JSON response
  */
 export async function POST(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -107,7 +107,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: t("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -171,9 +171,6 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("API keys POST error:", error);
-    return NextResponse.json(
-      { error: "Failed to create API key" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("createFailed") }, { status: 500 });
   }
 }

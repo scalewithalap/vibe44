@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { notificationPreferences } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 const updateNotificationsSchema = z.object({
   marketingEmails: z.boolean().optional(),
@@ -36,6 +37,7 @@ export const dynamic = "force-dynamic";
  * =============================================================================
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -43,7 +45,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     let [prefs] = await db
@@ -66,11 +68,9 @@ export async function GET() {
       weeklyDigest: prefs.weeklyDigest,
     });
   } catch (error) {
+    const t = await getTranslations("Common.serverErrors");
     console.error("Notification prefs GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch preferences" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
@@ -81,6 +81,7 @@ export async function GET() {
  * @returns JSON response
  */
 export async function PATCH(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -88,7 +89,7 @@ export async function PATCH(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -96,7 +97,7 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: t("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -120,10 +121,8 @@ export async function PATCH(request: Request) {
       weeklyDigest: result.weeklyDigest,
     });
   } catch (error) {
+    const t = await getTranslations("Common.serverErrors");
     console.error("Notification prefs PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update preferences" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

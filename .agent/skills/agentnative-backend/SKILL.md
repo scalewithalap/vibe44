@@ -94,8 +94,9 @@ app/
 
 lib/
 ├── actions/              # error-handler.ts (standardized handleActionError wrapper)
-├── activity/             # Activity logging utilities
-├── admin/                # impersonation.ts (cookie-based context switching)
+├── activity/             # logActivity() — centralized audit logging (never inline db.insert)
+├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
+├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
 ├── ai/                   # gemini.ts, embeddings.ts, elevenlabs.ts, conversations.ts, context.ts, index.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
@@ -111,7 +112,8 @@ lib/
 ├── invoices/             # PDF generation & invoice logic
 ├── legal-generator/      # AI legal document generation
 ├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
-├── qstash/               # Background job definitions (7 files)
+├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/)
+├── trigger/              # Trigger.dev background jobs (index.ts, handlers/)
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
 ├── rpc/                  # server.ts, router.ts, client.ts, routers/
@@ -142,35 +144,63 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **Build Requirement:** Any API route that calls `getTranslations()` from `next-intl/server` **must** export `export const dynamic = "force-dynamic"`. Without this, Next.js attempts static prerendering at build time — which fails because there is no request context to resolve the locale.
 
+### API Route Security Rules
+
+> [!IMPORTANT]
+> **Three rules discovered during the 58-route security audit:**
+>
+> 1. **Never return raw `error.message`** — always use generic/translated errors. Internal details (DB errors, rate limit info) must not leak to clients.
+> 2. **Validate all query parameters with Zod** before passing to Drizzle `eq()`. Unvalidated strings bypass type safety and can cause unexpected query behavior.
+> 3. **Select only required columns** — never use `.select()` without explicit fields on user-facing endpoints. Over-exposure of `profiles` data was found in `/api/dashboard/stats`.
+>
+> **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
+
+### Centralized Server Action Utilities
+
+> ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
+
+| Utility           | Import                      | Purpose                                                       |
+| :---------------- | :-------------------------- | :------------------------------------------------------------ |
+| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                |
+| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                        |
+| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                |
+| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`      |
+| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)` |
+
 ### Server Action Template
 
 ```typescript
 "use server";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getProjectSchemas, type CreateProjectInput } from "@/lib/validations";
+import { logActivity } from "@/lib/activity";
+import type { ActionResult } from "@/lib/types/action-result";
 
-export async function createResource(input: CreateProjectInput) {
-  // 1. Auth
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+export async function createResource(
+  input: CreateProjectInput,
+): Promise<ActionResult<{ id: string }>> {
+  // 1. Auth — use centralized requireUser (throws if unauthed)
+  const user = await requireUser();
   // 2. Validate (i18n-aware factory)
   const t = await getTranslations("Validations");
   const schemas = getProjectSchemas(t);
   const parsed = schemas.create.safeParse(input);
-  if (!parsed.success) throw new Error(parsed.error.message);
+  if (!parsed.success) return { success: false, error: parsed.error.message };
   // 3. DB operation
   const result = await db
     .insert(resources)
     .values({ userId: user.id, name: parsed.data.title })
     .returning();
-  // 4. Revalidate
+  // 4. Activity log + Revalidate
+  await logActivity({
+    userId: user.id,
+    action: "profile_update",
+    description: "Created resource",
+  });
   revalidatePath("/dashboard");
-  return { success: true, data: result[0] };
+  return { success: true, data: { id: result[0].id } };
 }
 ```
 

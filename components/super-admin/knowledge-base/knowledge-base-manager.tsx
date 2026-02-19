@@ -158,7 +158,7 @@ export function KnowledgeBaseManager({
   };
 
   const handleDelete = async (doc: KnowledgeBaseDoc) => {
-    if (!confirm("Are you sure you want to delete this document?")) return;
+    if (!confirm(t("deleteConfirmAlert"))) return;
 
     try {
       const res = await csrfFetch(`/api/admin/knowledge-base?id=${doc.id}`, {

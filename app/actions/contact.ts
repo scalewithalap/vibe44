@@ -23,29 +23,21 @@
  */
 
 import { db } from "@/lib/db";
-import { contactSubmissions, profiles } from "@/lib/db/schema";
+import { contactSubmissions } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { headers, cookies } from "next/headers";
-import { createServerClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { sendContactNotificationEmail } from "@/lib/email";
 import { getContactSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
+import { verifyAdmin } from "@/lib/admin";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
 // TYPES
 // -----------------------------------------------------------------------------
-
-/**
- * Standard response format for server actions.
- */
-interface ActionResult<T = undefined> {
-  success: boolean;
-  error?: string;
-  data?: T;
-}
 
 /**
  * Represents a contact form submission.
@@ -158,37 +150,6 @@ export async function submitContactForm(input: {
 }
 
 // -----------------------------------------------------------------------------
-// HELPERS: ADMIN AUTH CHECK
-// -----------------------------------------------------------------------------
-
-async function requireAdmin(): Promise<
-  { authorized: true; userId: string } | { authorized: false; error: string }
-> {
-  const t = await getTranslations("Common.serverErrors");
-  const supabase = await createServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { authorized: false, error: t("unauthorized") };
-  }
-
-  // Check for super-admin role
-  const profile = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
-
-  if (profile[0]?.role !== "super-admin") {
-    return { authorized: false, error: t("forbidden") };
-  }
-
-  return { authorized: true, userId: user.id };
-}
-
-// -----------------------------------------------------------------------------
 // GET CONTACT SUBMISSIONS (ADMIN)
 // -----------------------------------------------------------------------------
 
@@ -200,9 +161,10 @@ export async function getContactSubmissions(): Promise<
   ActionResult<{ submissions: ContactSubmissionEntry[]; totalCount: number }>
 > {
   try {
-    const auth = await requireAdmin();
-    if (!auth.authorized) {
-      return { success: false, error: auth.error };
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
     }
 
     const [submissions, countResult] = await Promise.all([
@@ -240,9 +202,10 @@ export async function getContactSubmissionById(
   id: string,
 ): Promise<ActionResult<ContactSubmissionEntry>> {
   try {
-    const auth = await requireAdmin();
-    if (!auth.authorized) {
-      return { success: false, error: auth.error };
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
     }
 
     const [submission] = await db
@@ -288,9 +251,10 @@ export async function updateContactSubmission(input: {
   adminNotes?: string | null;
 }): Promise<ActionResult> {
   try {
-    const auth = await requireAdmin();
-    if (!auth.authorized) {
-      return { success: false, error: auth.error };
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
     }
 
     const t = await getTranslations("Validations");
@@ -338,9 +302,10 @@ export async function deleteContactSubmission(
   id: string,
 ): Promise<ActionResult> {
   try {
-    const auth = await requireAdmin();
-    if (!auth.authorized) {
-      return { success: false, error: auth.error };
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
     }
 
     await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));
@@ -365,9 +330,10 @@ export async function deleteContactSubmission(
  */
 export async function getNewContactCount(): Promise<ActionResult<number>> {
   try {
-    const auth = await requireAdmin();
-    if (!auth.authorized) {
-      return { success: false, error: auth.error };
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
     }
 
     const result = await db

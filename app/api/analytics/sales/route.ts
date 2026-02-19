@@ -14,6 +14,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { invoices, profiles } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,8 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
+  const tTime = await getTranslations("Common.Time");
   try {
     const supabase = await createClient();
     const {
@@ -30,7 +33,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Get user profile to check if admin
@@ -72,22 +75,19 @@ export async function GET() {
           : inv.status === "pending"
             ? "Processing"
             : "Failed",
-      date: formatRelativeTime(inv.createdAt),
+      date: formatRelativeTime(inv.createdAt, tTime),
       avatarUrl: inv.userAvatar,
     }));
 
     return NextResponse.json({ sales });
   } catch (error) {
     console.error("[Analytics Sales] Error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch sales" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
-function formatRelativeTime(date: Date | null): string {
-  if (!date) return "Unknown";
+function formatRelativeTime(date: Date | null, t: any): string {
+  if (!date) return t("unknown");
 
   const now = new Date();
   const diff = now.getTime() - new Date(date).getTime();
@@ -95,9 +95,9 @@ function formatRelativeTime(date: Date | null): string {
   const hours = Math.floor(diff / 3600000);
   const days = Math.floor(diff / 86400000);
 
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
-  if (days < 7) return `${days} day${days > 1 ? "s" : ""} ago`;
+  if (minutes < 1) return t("justNow");
+  if (minutes < 60) return t("minutesAgo", { count: minutes });
+  if (hours < 24) return t("hoursAgo", { count: hours });
+  if (days < 7) return t("daysAgo", { count: days });
   return new Date(date).toLocaleDateString();
 }

@@ -251,7 +251,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                           <FloatingLabelInput
                             id="email"
                             label={t("otherInfo.email")}
-                            placeholder="m@example.com"
+                            placeholder={t("otherInfo.emailPlaceholder")}
                             {...field}
                             disabled
                             className="bg-black/5 dark:bg-white/5 border-transparent text-muted-foreground cursor-not-allowed font-body h-12"

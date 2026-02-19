@@ -201,6 +201,25 @@ app/
 | `(auth)/layout.tsx`           | Centered card layout                     |
 | `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
 
+## Dashboard Features
+
+### Activity Log
+
+Users can view a chronological audit trail of their account actions in **Dashboard → Settings → Activity** tab. The `ActivityLogsCard` component (`components/dashboard/settings/activity-logs-card.tsx`) renders entries from the `activity_logs` database table.
+
+Tracked events include: logins, profile updates, billing changes, project CRUD, API key operations, and support ticket submissions.
+
+### Analytics Charts
+
+The main dashboard and the dedicated Analytics page (`/dashboard/analytics`) display interactive Recharts visualizations:
+
+| Component      | File                                             | Data                    |
+| :------------- | :----------------------------------------------- | :---------------------- |
+| Activity Chart | `components/dashboard/charts/activity-chart.tsx` | User activity over time |
+| Revenue Chart  | Dynamically imported                             | Revenue metrics         |
+
+Charts are dynamically imported to keep the initial bundle small (~200KB savings).
+
 ## Accessibility (WCAG AA)
 
 | Category       | Standard                               |

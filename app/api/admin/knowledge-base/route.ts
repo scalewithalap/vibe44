@@ -16,11 +16,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { createClient } from "@/lib/auth/server";
+import { verifyAdmin } from "@/lib/admin";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { db } from "@/lib/db";
-import { profiles } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
 import { generateEmbedding } from "@/lib/ai/embeddings";
 import { getTranslations } from "next-intl/server";
 
@@ -43,37 +40,7 @@ const DeleteDocSchema = z.object({
   id: z.uuid(),
 });
 
-// -----------------------------------------------------------------------------
-// AUTH CHECK
-// -----------------------------------------------------------------------------
-
-async function checkAdminAuth(tAdmin: any) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: tAdmin("unauthorized"), status: 401, user: null };
-  }
-
-  // Check admin role
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
-
-  if (profile?.role !== "super-admin") {
-    return {
-      error: tAdmin("adminRequired"),
-      status: 403,
-      user: null,
-    };
-  }
-
-  return { error: null, status: 200, user };
-}
+// (Admin auth handled by centralized verifyAdmin() from @/lib/admin)
 
 // -----------------------------------------------------------------------------
 // GET - List documents
@@ -88,11 +55,11 @@ export async function GET(request: NextRequest) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
 
-    const authResult = await checkAdminAuth(tAdmin);
-    if (authResult.error) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status },
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
       );
     }
 
@@ -161,11 +128,11 @@ export async function POST(request: NextRequest) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
 
-    const authResult = await checkAdminAuth(tAdmin);
-    if (authResult.error) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status },
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
       );
     }
 
@@ -203,7 +170,7 @@ export async function POST(request: NextRequest) {
         category,
         metadata: metadata || {},
         embedding,
-        created_by: authResult.user!.id,
+        created_by: admin.userId,
         is_active: true,
       })
       .select("id, title, category, created_at")
@@ -244,11 +211,11 @@ export async function DELETE(request: NextRequest) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
 
-    const authResult = await checkAdminAuth(tAdmin);
-    if (authResult.error) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status },
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
       );
     }
 
@@ -321,11 +288,11 @@ export async function PATCH(request: NextRequest) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
 
-    const authResult = await checkAdminAuth(tAdmin);
-    if (authResult.error) {
+    const admin = await verifyAdmin();
+    if (!admin) {
       return NextResponse.json(
-        { error: authResult.error },
-        { status: authResult.status },
+        { error: tAdmin("adminRequired") },
+        { status: 403 },
       );
     }
 

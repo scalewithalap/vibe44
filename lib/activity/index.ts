@@ -30,6 +30,8 @@ export type ActivityAction =
   | "organization_deleted"
   | "invitation_sent"
   | "onboarding_completed"
+  | "onboarding_skipped"
+  | "onboarding_preferences_saved"
   | "guest_checkout_initiated";
 
 interface LogActivityParams {

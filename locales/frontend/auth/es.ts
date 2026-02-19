@@ -31,6 +31,8 @@ const messages = {
     dontHaveAccount: "¿No tienes cuenta?",
     haveAccount: "¿Ya tienes cuenta?",
     resetPassword: "Restablecer Contraseña",
+    resetPasswordDescription: "Introduce tu nueva contraseña",
+    logoAlt: "Logotipo de {app_name}",
     resetPasswordDesc:
       "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña",
     sendResetLink: "Enviar enlace",
@@ -50,7 +52,7 @@ const messages = {
     verificationSent: "Correo de verificación enviado",
     magicLinkSent: "Enlace mágico enviado a tu correo",
     errors: {
-      invalidEmail: "Correo electrónico inválido",
+      validEmail: "Correo electrónico inválido",
       passwordMinLength: "La contraseña debe tener al menos 8 caracteres",
       passwordsDoNotMatch: "Las contraseñas no coinciden",
       signInFailed:
@@ -58,6 +60,39 @@ const messages = {
       signUpFailed: "Error al registrarse. Por favor intenta de nuevo.",
       generic: "Ocurrió un error inesperado",
     },
+
+    welcomeBack: "Bienvenido de nuevo",
+    enterCredentials:
+      "Introduce tus credenciales para acceder a tu espacio de trabajo.",
+    signInEmail: "Iniciar sesión con Email y Contraseña",
+    signInMagic: "Iniciar sesión con Magic Link",
+    signInPasskey: "Iniciar sesión con Passkey",
+    checkEmailMagic: "¡Revisa tu correo para el enlace mágico!",
+    magicLinkError:
+      "Por favor introduce un correo válido para el inicio de sesión con enlace mágico.",
+    createAccount: "Crear Cuenta",
+    creatingAccount: "Creando Cuenta...",
+    checkEmailConfirm: "¡Revisa tu correo para confirmar tu cuenta!",
+    logInHere: "Inicia sesión aquí",
+    claimAccess: "Reclama tu acceso",
+    getStartedFree:
+      "Comienza con tu cuenta gratuita. No se requiere tarjeta de crédito.",
+    yourFullName: "Tu Nombre Completo",
+    yourEmail: "Tu Email",
+    createPassword: "Crear una Contraseña",
+    confirmYourPassword: "Confirma tu Contraseña",
+    bySigningUp: "Al registrarte, aceptas nuestros",
+    terms: "Términos de Servicio",
+    privacy: "Política de Privacidad",
+    and: "y",
+    nameLength: "El nombre debe tener al menos 2 caracteres.",
+    acceptTerms: "Debes aceptar los términos y condiciones.",
+    passwordLength: "La contraseña debe tener al menos 8 caracteres.",
+    passwordsNoMatch: "Las contraseñas no coinciden",
+    rememberMe: "Recuérdame",
+    noAccount: "¿No tienes cuenta?",
+    hasAccount: "¿Ya tienes cuenta?",
+    signupButton: "Registrarse",
 
     /** Auth Branding */
     shipNextSaaS: "Lanza tu próximo SaaS",

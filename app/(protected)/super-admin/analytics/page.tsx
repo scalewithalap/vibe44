@@ -95,9 +95,9 @@ export default function AnalyticsDashboardPage() {
       try {
         const result = await getApiUsageStatsAction();
         if (result.success) {
-          setStats(result.data);
+          setStats(result.data!);
         } else {
-          setError(result.error);
+          setError(result.error!);
         }
       } catch {
         setError(t("table.loadError"));

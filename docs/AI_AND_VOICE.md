@@ -130,6 +130,23 @@ AI usage is tracked via the `credits_used` column on the `profiles` table.
 
 Credit deduction uses `deduct_credits()` SQL function with `FOR UPDATE` row lock to prevent race conditions. Credits reset monthly via the `reset-usage` Trigger.dev cron job.
 
+## Guest Chat Persistence
+
+Unauthenticated (guest) visitors get a fully functional chat experience with client-side persistence via `localStorage`.
+
+| Key                  | Purpose                                                          |
+| :------------------- | :--------------------------------------------------------------- |
+| `guest_conversation` | Stores the full message array (`{ role, content, timestamp }[]`) |
+| `guest_session_id`   | Unique session identifier for the guest                          |
+
+**Lifecycle:**
+
+1. Guest opens the chat widget → messages are saved to `localStorage` after every exchange.
+2. Guest closes the tab and returns → `loadGuestConversation()` restores the history.
+3. Guest clears the chat → `clearGuestConversation()` removes both keys.
+
+> **Note:** Guest conversations are client-only. They are NOT persisted to the database and are not migrated to a user account upon signup. Once `localStorage` is cleared (browser data wipe, incognito close), the history is lost.
+
 ## Frontend Components
 
 | Component              | Purpose                                                                                 |

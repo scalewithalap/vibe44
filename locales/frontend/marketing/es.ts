@@ -150,7 +150,7 @@ const messages = {
     metaTitle: "Contáctanos",
     metaDescription:
       "Ponte en contacto con nuestro equipo para soporte, ventas o consultas generales.",
-    phone: "+1 76489999213",
+    phone: "+19876543210",
   },
   Pricing: {
     metaTitle: "Precios",

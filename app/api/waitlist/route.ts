@@ -20,6 +20,7 @@ import {
   isRateLimitingEnabled,
 } from "@/lib/ratelimit";
 import { getClientIp } from "@/lib/utils";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ const waitlistSchema = z.object({
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     // Rate limiting: 5 signups per minute per IP to prevent spam
     if (isRateLimitingEnabled()) {
@@ -56,24 +58,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: t("invalidEmail") }, { status: 400 });
     }
 
     // Handle unique constraint violation
     if (error instanceof Error && error.message.includes("unique constraint")) {
       return NextResponse.json(
-        { error: "Email already registered" },
+        { error: t("emailRegistered") },
         { status: 409 },
       );
     }
 
     console.error("Waitlist error:", error);
-    return NextResponse.json(
-      { error: "Something went wrong" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("generic") }, { status: 500 });
   }
 }

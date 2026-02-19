@@ -13,6 +13,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles, projects, subscriptions } from "@/lib/db/schema";
 import { eq, count } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export const dynamic = "force-dynamic";
  * =============================================================================
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -35,7 +37,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Execute independent queries in parallel for reduced latency
@@ -57,8 +59,16 @@ export async function GET() {
           .where(eq(subscriptions.userId, user.id))
           .limit(1),
 
-        // Get profile
-        db.select().from(profiles).where(eq(profiles.id, user.id)),
+        // Get profile (select only dashboard-relevant fields)
+        db
+          .select({
+            fullName: profiles.fullName,
+            avatarUrl: profiles.avatarUrl,
+            role: profiles.role,
+            subscriptionTier: profiles.subscriptionTier,
+          })
+          .from(profiles)
+          .where(eq(profiles.id, user.id)),
       ]);
 
     const [projectCount] = projectCountResult;
@@ -72,9 +82,6 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Dashboard stats error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch stats" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

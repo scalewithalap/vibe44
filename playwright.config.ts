@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { config } from "./lib/config";
 
 /**
  * Playwright E2E Test Configuration
@@ -15,7 +16,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 
 // Base URL from environment (same source as lib/config.ts)
-const baseURL = process.env.NEXT_PUBLIC_APP_URL;
+const baseURL = config.app.url;
 
 export default defineConfig({
   testDir: "./tests/e2e",

@@ -60,7 +60,10 @@ export const publicProcedure = base;
 // AUTH MIDDLEWARE
 // -----------------------------------------------------------------------------
 
+import { getTranslations } from "next-intl/server";
+
 const authMiddleware = base.middleware(async ({ next }) => {
+  const t = await getTranslations("Common.serverErrors");
   const supabase = await createServerClient();
   const {
     data: { user },
@@ -68,7 +71,7 @@ const authMiddleware = base.middleware(async ({ next }) => {
 
   if (!user) {
     throw new ORPCError("UNAUTHORIZED", {
-      message: "Authentication required",
+      message: t("unauthorized"),
     });
   }
 
@@ -102,12 +105,13 @@ export const protectedProcedure = base.use(authMiddleware);
 // -----------------------------------------------------------------------------
 
 const adminMiddleware = base.middleware(async ({ context, next }) => {
+  const t = await getTranslations("Common.serverErrors");
   // Auth middleware already ran → context.user is guaranteed
   const ctx = context as { user: AuthenticatedUser };
 
   if (ctx.user.role !== "super-admin") {
     throw new ORPCError("FORBIDDEN", {
-      message: "Admin access required",
+      message: t("adminRequired"),
     });
   }
 

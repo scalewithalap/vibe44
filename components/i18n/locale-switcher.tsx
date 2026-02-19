@@ -26,7 +26,7 @@
  * =============================================================================
  */
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { Globe } from "lucide-react";
@@ -52,6 +52,7 @@ export function LocaleSwitcher() {
   const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const t = useTranslations("Common");
 
   function setLocale(newLocale: string) {
     persistLocale(newLocale);
@@ -72,7 +73,7 @@ export function LocaleSwitcher() {
             "hover:bg-white/10 transition-all duration-300",
             isPending && "opacity-50 pointer-events-none",
           )}
-          aria-label="Change language"
+          aria-label={t("changeLanguage")}
         >
           <Globe className="h-4 w-4" />
           <span className="hidden sm:inline">

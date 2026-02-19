@@ -14,8 +14,11 @@ import { db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
+
+const uuidSchema = z.uuid();
 
 const updateProjectSchema = z.object({
   title: z.string().min(1).max(100).optional(),
@@ -38,15 +41,23 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
+
+    // Validate UUID format
+    const parsed = uuidSchema.safeParse(id);
+    if (!parsed.success) {
+      return NextResponse.json({ error: t("invalidInput") }, { status: 400 });
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     await db
@@ -56,10 +67,7 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Projects DELETE error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete project" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }
 
@@ -73,15 +81,23 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
+
+    // Validate UUID format
+    const parsed = uuidSchema.safeParse(id);
+    if (!parsed.success) {
+      return NextResponse.json({ error: t("invalidInput") }, { status: 400 });
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -94,21 +110,18 @@ export async function PATCH(
       .returning();
 
     if (!updated) {
-      return NextResponse.json({ error: "Project not found" }, { status: 404 });
+      return NextResponse.json({ error: t("notFound") }, { status: 404 });
     }
 
     return NextResponse.json(updated);
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid update data", details: error.issues },
+        { error: t("invalidInput"), details: error.issues },
         { status: 400 },
       );
     }
     console.error("Projects PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update project" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

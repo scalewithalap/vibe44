@@ -32,6 +32,7 @@ import {
 } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -45,19 +46,6 @@ const requestPayoutSchema = z.object({
   paymentMethod: z.string().min(1, "Payment method is required").max(50),
   paymentDetails: z.string().min(1, "Payment details are required").max(500),
 });
-
-// -----------------------------------------------------------------------------
-// TYPES
-// -----------------------------------------------------------------------------
-
-/**
- * Standard response format for server actions.
- */
-export interface ActionResult<T = void> {
-  success: boolean;
-  error?: string;
-  data?: T;
-}
 
 // -----------------------------------------------------------------------------
 // APPLY FOR AFFILIATE

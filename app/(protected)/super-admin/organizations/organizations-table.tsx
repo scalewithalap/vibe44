@@ -76,7 +76,8 @@ import { useTranslations } from "next-intl";
  * Organizations Table component.
  */
 export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
-  const t = useTranslations("SuperAdmin.organizations.table");
+  const t = useTranslations("SuperAdmin.organizations");
+  const tCommon = useTranslations("Common");
   const [orgs, setOrgs] = useState<Organization[]>(initialOrgs);
   const [searchQuery, setSearchQuery] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -93,7 +94,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
 
   const handleCopyId = (id: string) => {
     navigator.clipboard.writeText(id);
-    toast.success(t("idCopied"));
+    toast.success(t("table.idCopied"));
   };
 
   const handleDelete = async () => {
@@ -104,12 +105,12 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
       const result = await adminDeleteOrganization(orgToDelete);
       if (result.success) {
         setOrgs((prev) => prev.filter((o) => o.id !== orgToDelete));
-        toast.success(t("deleteSuccess"));
+        toast.success(t("table.deleteSuccess"));
       } else {
-        toast.error(result.error || t("deleteError"));
+        toast.error(result.error || t("table.deleteError"));
       }
     } catch {
-      toast.error(t("deleteError"));
+      toast.error(t("table.deleteError"));
     } finally {
       setIsDeleting(false);
       setOrgToDelete(null);
@@ -123,9 +124,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={useTranslations("SuperAdmin.organizations")(
-              "searchPlaceholder",
-            )}
+            placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 bg-white/5 border-white/10 focus-visible:ring-indigo-500"
@@ -138,12 +137,12 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-white/10">
-              <TableHead>{t("organization")}</TableHead>
-              <TableHead>{t("owner")}</TableHead>
-              <TableHead>{t("subscription")}</TableHead>
-              <TableHead>{t("members")}</TableHead>
-              <TableHead>{t("created")}</TableHead>
-              <TableHead className="text-right">{t("actions")}</TableHead>
+              <TableHead>{t("table.organization")}</TableHead>
+              <TableHead>{t("table.owner")}</TableHead>
+              <TableHead>{t("table.subscription")}</TableHead>
+              <TableHead>{t("table.members")}</TableHead>
+              <TableHead>{t("table.created")}</TableHead>
+              <TableHead className="text-right">{t("table.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -153,7 +152,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                   colSpan={6}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  {t("empty")}
+                  {t("table.empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -181,7 +180,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                   <TableCell>
                     <div className="flex flex-col">
                       <span className="text-sm">
-                        {org.ownerName || t("unknown")}
+                        {org.ownerName || t("table.unknown")}
                       </span>
                       <span className="text-xs text-muted-foreground">
                         {org.ownerEmail}
@@ -208,7 +207,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                       {org.memberCount}
                       {org.seatCount && org.seatCount > 1 && (
                         <span className="text-xs text-muted-foreground ml-1">
-                          ({org.seatCount} {t("seats")})
+                          ({org.seatCount} {t("table.seats")})
                         </span>
                       )}
                     </div>
@@ -218,7 +217,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                       <Calendar className="h-3 w-3" />
                       {org.createdAt
                         ? new Date(org.createdAt).toLocaleDateString()
-                        : t("na")}
+                        : t("table.na")}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
@@ -229,28 +228,30 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                           size="icon"
                           className="h-8 w-8 p-0"
                         >
-                          <span className="sr-only">Open menu</span>
+                          <span className="sr-only">{tCommon("openMenu")}</span>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuLabel>{t("actions")}</DropdownMenuLabel>
+                        <DropdownMenuLabel>
+                          {t("table.actions")}
+                        </DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleCopyId(org.id)}>
                           <Copy className="mr-2 h-4 w-4" />
-                          {t("copyId")}
+                          {t("table.copyId")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setSelectedOrgId(org.id)}
                         >
                           <Eye className="mr-2 h-4 w-4" />
-                          {t("viewDetails")}
+                          {t("table.viewDetails")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setOrgToDelete(org.id)}
                           className="text-destructive focus:text-destructive"
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          {t("delete")}
+                          {t("table.delete")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -268,19 +269,19 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogTitle>{t("table.deleteConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("deleteConfirmDesc")}
+              {t("table.deleteConfirmDesc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>{t("table.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={isDeleting}
             >
-              {isDeleting ? t("deleting") : t("delete")}
+              {isDeleting ? t("table.deleting") : t("table.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

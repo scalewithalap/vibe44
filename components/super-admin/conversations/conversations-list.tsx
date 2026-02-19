@@ -17,6 +17,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 // =============================================================================
 // TYPES
@@ -78,17 +79,20 @@ export function ConversationsList({
   onSelectConversation,
   selectedId,
 }: ConversationsListProps) {
+  const t = useTranslations("SuperAdmin");
   const openCount = conversations.filter((c) => c.status === "open").length;
 
   return (
     <div className="flex flex-col h-[600px] rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
       <div className="p-4 border-b border-white/10 flex justify-between items-center">
-        <h3 className="font-bold font-heading">Inbox</h3>
+        <h3 className="font-bold font-heading">
+          {t("conversations.inboxTitle")}
+        </h3>
         <Badge
           variant="secondary"
           className="bg-primary/10 text-primary hover:bg-primary/20"
         >
-          {openCount} Open
+          {t("conversations.openStatus", { count: openCount })}
         </Badge>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto">
@@ -109,7 +113,7 @@ export function ConversationsList({
             ))
           ) : conversations.length === 0 ? (
             <div className="p-6 text-center text-sm text-muted-foreground">
-              No conversations yet.
+              {t("conversations.emptyInbox")}
             </div>
           ) : (
             conversations.map((chat) => (

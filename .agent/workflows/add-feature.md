@@ -44,42 +44,45 @@ Template (4-step pattern: auth → validate → execute → revalidate):
 ```typescript
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { logActivity } from "@/lib/activity";
+import type { ActionResult } from "@/lib/types/action-result";
 
 const inputSchema = z.object({
   // Define input validation
 });
 
-export async function featureAction(input: z.infer<typeof inputSchema>) {
-  // 1. Auth check
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return { success: false, error: "Unauthorized" };
-  }
+export async function featureAction(
+  input: z.infer<typeof inputSchema>,
+): Promise<ActionResult> {
+  // 1. Auth check — use centralized requireUser (throws if unauthed)
+  const user = await requireUser();
 
   // 2. Zod validation
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.flatten() };
+    return { success: false, error: parsed.error.flatten().toString() };
   }
 
   // 3. Drizzle database operation
   // ... your logic here
 
-  // 4. Cache invalidation
+  // 4. Activity log + Cache invalidation
+  await logActivity({
+    userId: user.id,
+    action: "profile_update",
+    description: "Feature action",
+  });
   revalidatePath("/dashboard");
 
   return { success: true };
 }
 ```
+
+> ⚠️ **MANDATORY:** Never define `ActionResult` locally — import from `@/lib/types/action-result`. Never use inline `createClient()` auth — use `requireUser()` or `getUser()` from `@/lib/auth/server`. For admin actions, use `verifyAdmin()` from `@/lib/admin`.
 
 ## 4. Create UI Components
 

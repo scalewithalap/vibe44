@@ -21,6 +21,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Check, X, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 interface InviteCardProps {
   token: string;
@@ -86,10 +87,10 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
               {t("loginPrompt")}
               <div className="flex gap-2 mt-4">
                 <Button className="flex-1" asChild>
-                  <a href={`/login?next=/invite/${token}`}>{t("login")}</a>
+                  <Link href={`/login?next=/invite/${token}`}>{t("login")}</Link>
                 </Button>
                 <Button variant="outline" className="flex-1" asChild>
-                  <a href={`/signup?next=/invite/${token}`}>{t("signup")}</a>
+                  <Link href={`/signup?next=/invite/${token}`}>{t("signup")}</Link>
                 </Button>
               </div>
             </div>

@@ -29,6 +29,7 @@ import { Loader2, Check, ExternalLink, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import Link from "next/link";
 
 type LegalDocType =
   | "privacy_policy"
@@ -247,14 +248,14 @@ export default function LegalGeneratorPage() {
                       </Button>
 
                       <Button variant="ghost" asChild>
-                        <a
+                        <Link
                           href={`/api/legal/${typeId}`}
                           target="_blank"
                           rel="noreferrer"
                         >
                           <ExternalLink className="h-4 w-4 mr-2" />
                           {t("editor.viewApi")}
-                        </a>
+                        </Link>
                       </Button>
                     </>
                   )}

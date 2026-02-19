@@ -47,12 +47,13 @@ export async function getCurrentUserRole(): Promise<UserRole | null> {
 }
 
 /**
- * Verify the current user is an admin.
- * Returns the user ID if admin, null otherwise.
+ * Verify the current user is a super-admin.
+ * Returns user metadata if admin, null otherwise.
  */
 export async function verifyAdmin(): Promise<{
   id: unknown;
   userId: string;
+  email: string;
   role: UserRole;
 } | null> {
   try {
@@ -64,7 +65,7 @@ export async function verifyAdmin(): Promise<{
     if (!user) return null;
 
     const [profile] = await db
-      .select({ id: profiles.id, role: profiles.role })
+      .select({ id: profiles.id, role: profiles.role, email: profiles.email })
       .from(profiles)
       .where(eq(profiles.id, user.id));
 
@@ -72,7 +73,12 @@ export async function verifyAdmin(): Promise<{
 
     if (role !== "super-admin") return null;
 
-    return { id: profile.id, userId: user.id, role };
+    return {
+      id: profile.id,
+      userId: user.id,
+      email: profile.email ?? user.email ?? "",
+      role,
+    };
   } catch {
     return null;
   }

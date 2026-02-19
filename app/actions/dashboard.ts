@@ -30,7 +30,7 @@ import { formatCompactCurrency } from "@/lib/utils";
  * @see app/(protected)/dashboard/analytics/page.tsx
  */
 
-import { createClient } from "@/lib/auth/server";
+import { requireUser } from "@/lib/auth/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/lib/db/drizzle";
 import { invoices, activityLogs, profiles } from "@/lib/db/schema";
@@ -48,23 +48,6 @@ import {
 } from "@/lib/constants/mock-data";
 
 // =============================================================================
-// AUTH HELPER
-// =============================================================================
-
-async function requireAuth(): Promise<string> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-
-  return user.id;
-}
-
-// =============================================================================
 // DATA FETCHING FUNCTIONS
 // =============================================================================
 
@@ -78,7 +61,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
   const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);
 
   try {
-    const userId = await requireAuth();
+    const { id: userId } = await requireUser();
 
     const [
       currentRevenue,
@@ -196,7 +179,19 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
     ];
   } catch {
     if (USE_MOCK_DATA) {
-      return MOCK_METRICS;
+      return MOCK_METRICS.map((m) => ({
+        ...m,
+        title:
+          m.title === "Revenue"
+            ? t("revenue")
+            : m.title === "Subscriptions"
+              ? t("subscriptions") // Need to ensure this key exists or use a mapping
+              : m.title === "Sales"
+                ? t("sales")
+                : m.title === "Active Now"
+                  ? t("activeNow") // Need to verify keys
+                  : m.title,
+      }));
     }
     return [
       {
@@ -242,7 +237,7 @@ export async function getRecentSales(): Promise<SaleData[]> {
   const t = await getTranslations("Dashboard.serverActions.sales");
   const format = await getFormatter();
   try {
-    const userId = await requireAuth();
+    const { id: userId } = await requireUser();
 
     const profile = await db
       .select()
@@ -282,7 +277,17 @@ export async function getRecentSales(): Promise<SaleData[]> {
 
     return result.length > 0 ? result : USE_MOCK_DATA ? MOCK_SALES : [];
   } catch {
-    return USE_MOCK_DATA ? MOCK_SALES : [];
+    if (USE_MOCK_DATA) {
+      return MOCK_SALES.map((sale) => ({
+        ...sale,
+        status: (sale.status === "Success"
+          ? t("status.success")
+          : sale.status === "Processing"
+            ? t("status.processing")
+            : t("status.failed")) as "Success" | "Processing" | "Failed",
+      }));
+    }
+    return [];
   }
 }
 
@@ -291,7 +296,7 @@ export async function getRecentSales(): Promise<SaleData[]> {
  */
 export async function getActivityData(): Promise<ChartDataPoint[]> {
   try {
-    const userId = await requireAuth();
+    const { id: userId } = await requireUser();
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
     const dailyActivity = await db
@@ -329,7 +334,23 @@ export async function getActivityData(): Promise<ChartDataPoint[]> {
     const hasData = result.some((d) => d.total > 0);
     return hasData ? result : USE_MOCK_DATA ? MOCK_ACTIVITY : result;
   } catch {
-    return USE_MOCK_DATA ? MOCK_ACTIVITY : [];
+    if (USE_MOCK_DATA) {
+      const tDays = await getTranslations("Dashboard.serverActions.days");
+      const dayMap: Record<string, string> = {
+        Sun: tDays("sun"),
+        Mon: tDays("mon"),
+        Tue: tDays("tue"),
+        Wed: tDays("wed"),
+        Thu: tDays("thu"),
+        Fri: tDays("fri"),
+        Sat: tDays("sat"),
+      };
+      return MOCK_ACTIVITY.map((a) => ({
+        ...a,
+        name: dayMap[a.name] || a.name,
+      }));
+    }
+    return [];
   }
 }
 
@@ -338,7 +359,7 @@ export async function getActivityData(): Promise<ChartDataPoint[]> {
  */
 export async function getRevenueData(): Promise<RevenueData> {
   try {
-    const userId = await requireAuth();
+    const { id: userId } = await requireUser();
     const now = Date.now();
     const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
     const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);

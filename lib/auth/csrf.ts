@@ -28,6 +28,7 @@
 import { createHmac, timingSafeEqual, randomBytes } from "crypto";
 import { cookies } from "next/headers";
 import { isDevMode } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 // =============================================================================
 // CONSTANTS
@@ -232,10 +233,11 @@ export async function checkCSRF(
   const isValid = await validateCSRFDouble(headerToken || "", userId);
 
   if (!isValid) {
+    const t = await getTranslations("Common.serverErrors");
     return new Response(
       JSON.stringify({
-        error: "Invalid CSRF token",
-        message: "Please refresh the page and try again.",
+        error: t("csrfInvalid"),
+        message: t("csrfRefresh"),
       }),
       {
         status: 403,

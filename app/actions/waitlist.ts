@@ -20,11 +20,12 @@
  */
 
 import { z } from "zod";
-import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { waitlistSubscribers, profiles } from "@/lib/db/schema";
+import { waitlistSubscribers } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { verifyAdmin } from "@/lib/admin";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -36,49 +37,12 @@ const addToWaitlistSchema = z.object({
 });
 
 const removeFromWaitlistSchema = z.object({
-  id: z.string().uuid("Invalid ID format"),
+  id: z.uuid("Invalid ID format"),
 });
-
-// -----------------------------------------------------------------------------
-// AUTH HELPERS
-// -----------------------------------------------------------------------------
-
-async function requireAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    const t = await getTranslations("Common.serverErrors");
-    throw new Error(t("unauthorized"));
-  }
-
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, user.id));
-
-  if (!profile || profile.role !== "super-admin") {
-    const t = await getTranslations("Common.serverErrors");
-    throw new Error(t("forbidden"));
-  }
-
-  return user;
-}
 
 // -----------------------------------------------------------------------------
 // TYPES
 // -----------------------------------------------------------------------------
-
-/**
- * Standard response format for server actions.
- */
-interface ActionResult<T = undefined> {
-  success: boolean;
-  error?: string;
-  data?: T;
-}
 
 /**
  * Represents a waitlist subscriber.
@@ -151,7 +115,11 @@ export async function addToWaitlist(
  */
 export async function getWaitlist(): Promise<ActionResult<WaitlistEntry[]>> {
   try {
-    await requireAdmin();
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
+    }
 
     const entries = await db
       .select()
@@ -175,7 +143,11 @@ export async function getWaitlist(): Promise<ActionResult<WaitlistEntry[]>> {
  */
 export async function getWaitlistCount(): Promise<ActionResult<number>> {
   try {
-    await requireAdmin();
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
+    }
 
     const result = await db
       .select({ count: sql<number>`count(*)` })
@@ -198,7 +170,11 @@ export async function getWaitlistCount(): Promise<ActionResult<number>> {
  */
 export async function removeFromWaitlist(id: string): Promise<ActionResult> {
   try {
-    await requireAdmin();
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
+    }
 
     const parsed = removeFromWaitlistSchema.safeParse({ id });
     if (!parsed.success) {

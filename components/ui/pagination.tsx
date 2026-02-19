@@ -29,12 +29,14 @@ import {
 
 import { cn } from "@/lib/utils";
 import { buttonVariants, type Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
+  const t = useTranslations("Common");
   return (
     <nav
       role="navigation"
-      aria-label="pagination"
+      aria-label={t("pagination")}
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -86,8 +88,6 @@ function PaginationLink({
     />
   );
 }
-
-import { useTranslations } from "next-intl";
 
 function PaginationPrevious({
   className,

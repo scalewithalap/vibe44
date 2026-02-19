@@ -21,7 +21,7 @@
  * =============================================================================
  */
 
-import { createClient } from "@/lib/auth/server";
+import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import {
   profiles,
@@ -34,6 +34,7 @@ import {
 import { eq, and, gt, lt, or, desc, count, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // =============================================================================
 // CONSTANTS
@@ -42,43 +43,19 @@ import { getTranslations } from "next-intl/server";
 /** QStash API endpoint for message publishing */
 const QSTASH_PUBLISH_URL = "https://qstash.upstash.io/v2/publish";
 
-// =============================================================================
-// TYPES
-// =============================================================================
-
-type ActionResult<T = void> =
-  | { success: true; data: T }
-  | { success: false; error: string };
-
-// =============================================================================
-// HELPER: VERIFY ADMIN
-// =============================================================================
-
-async function verifyAdmin(): Promise<
+/**
+ * Thin wrapper that adapts the shared verifyAdmin (returns null)
+ * to the ActionResult pattern used by this file's server actions.
+ */
+async function requireAdmin(): Promise<
   { success: true; userId: string } | { success: false; error: string }
 > {
   const t = await getTranslations("Admin.serverActions");
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
-
-  if (authError || !user) {
-    return { success: false, error: t("authRequired") };
-  }
-
-  const [profile] = await db
-    .select({ role: profiles.role })
-    .from(profiles)
-    .where(eq(profiles.id, user.id))
-    .limit(1);
-
-  if (profile?.role !== "super-admin") {
+  const admin = await verifyAdmin();
+  if (!admin) {
     return { success: false, error: t("adminRequired") };
   }
-
-  return { success: true, userId: user.id };
+  return { success: true, userId: admin.userId };
 }
 
 // =============================================================================
@@ -108,7 +85,7 @@ export async function getUsers(
   }>
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -216,7 +193,7 @@ export async function getOrganizations(): Promise<
   }>
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -281,7 +258,7 @@ export async function adminDeleteOrganization(
 ): Promise<ActionResult> {
   const t = await getTranslations("Admin.serverActions");
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -338,7 +315,7 @@ export async function getAffiliateApplications(): Promise<
   >
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -386,7 +363,7 @@ export async function approveAffiliate(
 ): Promise<ActionResult> {
   const t = await getTranslations("Admin.serverActions");
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -436,7 +413,7 @@ export async function rejectAffiliate(
   reason?: string,
 ): Promise<ActionResult> {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -479,7 +456,7 @@ export async function getAffiliatePendingPayouts(): Promise<
   >
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -526,7 +503,7 @@ export async function processAffiliatePayout(
   transactionId?: string,
 ): Promise<ActionResult> {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -572,7 +549,7 @@ export async function getSystemHealthAction(): Promise<
   }>
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -602,7 +579,7 @@ export async function triggerUsageResetAction(): Promise<
 > {
   const t = await getTranslations("Admin.serverActions");
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return adminCheck;
     }
@@ -679,7 +656,7 @@ export async function getApiUsageStatsAction(options?: {
   }>
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return { success: false, error: adminCheck.error };
     }
@@ -731,7 +708,7 @@ export async function getWebhookLogsAction(options?: {
   >
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return { success: false, error: adminCheck.error };
     }
@@ -771,7 +748,7 @@ export async function getWebhookStatsAction(): Promise<
   }>
 > {
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return { success: false, error: adminCheck.error };
     }
@@ -789,6 +766,63 @@ export async function getWebhookStatsAction(): Promise<
 }
 
 // =============================================================================
+// WEBHOOK RETRY HELPERS
+// =============================================================================
+
+/**
+ * Signature header names per provider, mirroring the webhook route configs.
+ * Used by retryWebhookAction to extract the correct signature from stored headers.
+ */
+const WEBHOOK_SIGNATURE_HEADERS: Record<string, readonly string[]> = {
+  stripe: ["stripe-signature"],
+  polar: ["webhook-signature", "x-polar-signature"],
+  "lemon-squeezy": ["x-signature"],
+  lemonsqueezy: ["x-signature"],
+  dodo: ["webhook-signature"],
+  creem: ["creem-signature", "webhook-signature"],
+};
+
+/**
+ * Normalizes stored provider name to canonical PaymentProviderType.
+ * Returns null for unknown providers.
+ */
+function normalizeProviderType(
+  raw: string,
+): "stripe" | "polar" | "lemon-squeezy" | "dodo" | "creem" | null {
+  const map: Record<
+    string,
+    "stripe" | "polar" | "lemon-squeezy" | "dodo" | "creem"
+  > = {
+    stripe: "stripe",
+    polar: "polar",
+    lemonsqueezy: "lemon-squeezy",
+    "lemon-squeezy": "lemon-squeezy",
+    dodo: "dodo",
+    creem: "creem",
+  };
+  return map[raw] ?? null;
+}
+
+/**
+ * Extracts the first matching signature from stored webhook headers.
+ */
+function extractSignature(
+  storedHeaders: string | null,
+  provider: string,
+): string {
+  if (!storedHeaders) return "";
+  const headers = JSON.parse(storedHeaders) as Record<string, string>;
+  const candidates =
+    WEBHOOK_SIGNATURE_HEADERS[provider] ??
+    WEBHOOK_SIGNATURE_HEADERS[normalizeProviderType(provider) ?? ""] ??
+    [];
+  for (const key of candidates) {
+    if (headers[key]) return headers[key];
+  }
+  return "";
+}
+
+// =============================================================================
 // RETRY WEBHOOK (ADMIN)
 // =============================================================================
 
@@ -800,7 +834,7 @@ export async function retryWebhookAction(
 ): Promise<ActionResult<{ newStatus: string }>> {
   const t = await getTranslations("Admin.serverActions");
   try {
-    const adminCheck = await verifyAdmin();
+    const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
       return { success: false, error: adminCheck.error };
     }
@@ -812,7 +846,6 @@ export async function retryWebhookAction(
       markWebhookFailed,
     } = await import("@/lib/webhooks/logs");
 
-    // Get the webhook log
     const webhookLog = await getWebhookLogById(webhookLogId);
     if (!webhookLog) {
       return { success: false, error: t("webhookNotFound") };
@@ -822,60 +855,34 @@ export async function retryWebhookAction(
       return { success: false, error: t("retryFailedOnly") };
     }
 
-    // Mark as processing for retry
-    await resetWebhookForRetry(webhookLogId);
-
-    // Replay the webhook to the appropriate handler
-    const startTime = Date.now();
-    try {
-      const { getPaymentProviderByType } = await import("@/lib/payments");
-
-      // Map stored provider names to PaymentProviderType
-      const providerTypeMap: Record<
-        string,
-        "stripe" | "polar" | "lemon-squeezy"
-      > = {
-        stripe: "stripe",
-        polar: "polar",
-        lemonsqueezy: "lemon-squeezy",
-        "lemon-squeezy": "lemon-squeezy",
-      };
-
-      const providerType = providerTypeMap[webhookLog.provider];
-      if (!providerType) {
-        await markWebhookFailed(
-          webhookLogId,
-          t("unknownProvider", { provider: webhookLog.provider }),
-        );
-        return { success: true, data: { newStatus: "failed" } };
-      }
-
-      const provider = await getPaymentProviderByType(providerType);
-
-      // Re-process the webhook
-      const result = await provider.handleWebhook(
-        webhookLog.payload || "{}",
-        webhookLog.headers
-          ? JSON.parse(webhookLog.headers)["stripe-signature"] ||
-              JSON.parse(webhookLog.headers)["x-polar-signature"] ||
-              JSON.parse(webhookLog.headers)["x-signature"] ||
-              ""
-          : "",
+    const providerType = normalizeProviderType(webhookLog.provider);
+    if (!providerType) {
+      await markWebhookFailed(
+        webhookLogId,
+        t("unknownProvider", { provider: webhookLog.provider }),
       );
-
-      if (result.success) {
-        await markWebhookSuccess(webhookLogId, Date.now() - startTime);
-        return { success: true, data: { newStatus: "success" } };
-      } else {
-        await markWebhookFailed(webhookLogId, result.error || t("retryError"));
-        return { success: true, data: { newStatus: "failed" } };
-      }
-    } catch (retryError) {
-      const errorMessage =
-        retryError instanceof Error ? retryError.message : t("retryError");
-      await markWebhookFailed(webhookLogId, errorMessage);
       return { success: true, data: { newStatus: "failed" } };
     }
+
+    await resetWebhookForRetry(webhookLogId);
+
+    const startTime = Date.now();
+    const { getPaymentProviderByType } = await import("@/lib/payments");
+    const provider = await getPaymentProviderByType(providerType);
+    const signature = extractSignature(webhookLog.headers, webhookLog.provider);
+
+    const result = await provider.handleWebhook(
+      webhookLog.payload || "{}",
+      signature,
+    );
+
+    if (result.success) {
+      await markWebhookSuccess(webhookLogId, Date.now() - startTime);
+      return { success: true, data: { newStatus: "success" } };
+    }
+
+    await markWebhookFailed(webhookLogId, result.error || t("retryError"));
+    return { success: true, data: { newStatus: "failed" } };
   } catch (error) {
     console.error("[retryWebhookAction] Error:", error);
     return { success: false, error: t("retryWebhookError") };

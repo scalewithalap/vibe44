@@ -2,30 +2,42 @@
 
 > Server Actions, API routes, validation patterns, security checklist, and code commenting standards.
 
+## Centralized Server Action Utilities
+
+> ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
+
+| Utility           | Import                      | Purpose                                                       |
+| :---------------- | :-------------------------- | :------------------------------------------------------------ |
+| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                |
+| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                        |
+| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                |
+| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`      |
+| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)` |
+
 ## Server Action Template
 
 Every Server Action follows the same 4-step pattern:
 
 ```typescript
 "use server";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/server";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getProjectSchemas, type CreateProjectInput } from "@/lib/validations";
+import { logActivity } from "@/lib/activity";
+import type { ActionResult } from "@/lib/types/action-result";
 
-export async function createResource(input: CreateProjectInput) {
-  // 1. Auth — always derive user from server session
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Unauthorized");
+export async function createResource(
+  input: CreateProjectInput,
+): Promise<ActionResult<{ id: string }>> {
+  // 1. Auth — use centralized requireUser (throws if unauthed)
+  const user = await requireUser();
 
   // 2. Validate — i18n-aware Zod schemas
   const t = await getTranslations("Validations");
   const schemas = getProjectSchemas(t);
   const parsed = schemas.create.safeParse(input);
-  if (!parsed.success) throw new Error(parsed.error.message);
+  if (!parsed.success) return { success: false, error: parsed.error.message };
 
   // 3. DB operation — Drizzle query
   const result = await db
@@ -33,9 +45,14 @@ export async function createResource(input: CreateProjectInput) {
     .values({ userId: user.id, name: parsed.data.title })
     .returning();
 
-  // 4. Revalidate — bust Next.js cache
+  // 4. Activity log + Revalidate — bust Next.js cache
+  await logActivity({
+    userId: user.id,
+    action: "profile_update",
+    description: "Created resource",
+  });
   revalidatePath("/dashboard");
-  return { success: true, data: result[0] };
+  return { success: true, data: { id: result[0].id } };
 }
 ```
 
@@ -82,6 +99,20 @@ export async function createResource(input: CreateProjectInput) {
 | `user/`                | Profile, avatar, activity                              |
 | `waitlist/`            | Waitlist signup                                        |
 | `webhooks/`            | Payment webhooks (per provider)                        |
+
+### API Route Security Rules
+
+Rules enforced across all 58 routes (validated via security audit):
+
+| Rule                        | Pattern                                                                    | Example                                       |
+| :-------------------------- | :------------------------------------------------------------------------- | :-------------------------------------------- |
+| No raw error leaks          | Return generic/translated errors, never `error.message`                    | `tAuth("resetFailed")`                        |
+| Validate query params       | Zod enum before passing to Drizzle `eq()`                                  | `z.enum(["open","closed"]).safeParse(status)` |
+| Explicit field selection    | Never `.select()` without column list on user endpoints                    | `.select({ fullName: profiles.fullName })`    |
+| Centralized admin auth      | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }` | Never access `.id`, use `.userId`             |
+| Rate limit public endpoints | `checkRateLimit()` on unauthenticated routes                               | guest-checkout, waitlist, voice               |
+
+> 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (10 findings, all resolved).
 
 ## Validation Architecture
 

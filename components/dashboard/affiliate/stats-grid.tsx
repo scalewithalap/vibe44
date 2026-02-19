@@ -10,6 +10,7 @@
 
 import { DollarSign, MousePointer, Users, TrendingUp } from "lucide-react";
 import { GlowCard } from "@/components/ui/glow-card";
+import { useTranslations } from "next-intl";
 
 interface StatsGridProps {
   stats: {
@@ -25,6 +26,7 @@ interface StatsGridProps {
  * Stats Grid component.
  */
 export function StatsGrid({ stats }: StatsGridProps) {
+  const t = useTranslations("Dashboard.Affiliate");
   return (
     <div className="grid gap-6 md:grid-cols-4">
       {/* TOTAL CLICKS (Blue) */}
@@ -33,7 +35,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
           <div className="flex justify-between items-start">
             <div className="flex flex-col space-y-1">
               <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                Total Clicks
+                {t("stats.totalClicks")}
               </span>
               <div className="text-3xl font-bold text-slate-900 tracking-tight font-heading">
                 {stats?.totalClicks?.toLocaleString() ?? 0}
@@ -55,7 +57,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
           <div className="flex justify-between items-start">
             <div className="flex flex-col space-y-1">
               <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                Conversions
+                {t("stats.conversions")}
               </span>
               <div className="text-3xl font-bold text-slate-900 tracking-tight font-heading">
                 {stats?.totalConversions ?? 0}
@@ -66,7 +68,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
             </div>
           </div>
           <div className="text-xs font-medium text-slate-500">
-            {stats?.conversionRate ?? 0}% conversion rate
+            {t("stats.conversionRate", { rate: stats?.conversionRate ?? 0 })}
           </div>
         </div>
       </GlowCard>
@@ -77,7 +79,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
           <div className="flex justify-between items-start">
             <div className="flex flex-col space-y-1">
               <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                Total Earnings
+                {t("stats.totalEarnings")}
               </span>
               <div className="text-3xl font-bold text-slate-900 tracking-tight font-heading">
                 ${((stats?.totalEarnings ?? 0) / 100).toFixed(2)}
@@ -99,7 +101,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
           <div className="flex justify-between items-start">
             <div className="flex flex-col space-y-1">
               <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
-                Pending Earnings
+                {t("stats.pendingEarnings")}
               </span>
               <div className="text-3xl font-bold text-slate-900 tracking-tight font-heading">
                 ${((stats?.pendingEarnings ?? 0) / 100).toFixed(2)}
@@ -111,8 +113,8 @@ export function StatsGrid({ stats }: StatsGridProps) {
           </div>
           <div className="text-xs font-medium text-slate-500">
             {(stats?.pendingEarnings ?? 0) >= 5000
-              ? "Ready for payout"
-              : "Min $50 for payout"}
+              ? t("stats.readyForPayout")
+              : t("stats.minPayout", { amount: 50 })}
           </div>
         </div>
       </GlowCard>

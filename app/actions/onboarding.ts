@@ -20,9 +20,9 @@
  */
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/auth/server";
+import { requireUser, getUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { profiles, activityLogs } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import {
   getOnboardingSchemas,
@@ -30,6 +30,7 @@ import {
   type OnboardingPreferencesInput,
 } from "@/lib/validations";
 import { getTranslations } from "next-intl/server";
+import { logActivity } from "@/lib/activity";
 
 // -----------------------------------------------------------------------------
 // COMPLETE STEP
@@ -49,14 +50,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
   const { step } = parsed.data;
 
   // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
+  const user = await requireUser();
 
   try {
     // Update onboarding step
@@ -88,14 +82,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
 export async function completeOnboarding() {
   const t = await getTranslations("Auth.serverActions");
   // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
+  const user = await requireUser();
 
   try {
     // Mark onboarding complete
@@ -108,7 +95,7 @@ export async function completeOnboarding() {
       .where(eq(profiles.id, user.id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "onboarding_completed",
       description: "User completed onboarding",
@@ -134,14 +121,7 @@ export async function completeOnboarding() {
 export async function skipOnboarding(reason?: string) {
   const t = await getTranslations("Auth.serverActions");
   // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
+  const user = await requireUser();
 
   try {
     // Mark as complete (skipped)
@@ -154,7 +134,7 @@ export async function skipOnboarding(reason?: string) {
       .where(eq(profiles.id, user.id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "onboarding_skipped",
       description: reason || "User skipped onboarding",
@@ -188,22 +168,15 @@ export async function saveOnboardingPreferences(
   }
 
   // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
+  const user = await requireUser();
 
   try {
-    // Store preferences in activity log (could be a dedicated preferences table)
-    await db.insert(activityLogs).values({
+    // Store preferences in activity log
+    await logActivity({
       userId: user.id,
       action: "onboarding_preferences_saved",
       description: "User saved onboarding preferences",
-      metadata: JSON.stringify(parsed.data),
+      metadata: parsed.data as unknown as Record<string, unknown>,
     });
 
     return { success: true };
@@ -222,10 +195,7 @@ export async function saveOnboardingPreferences(
  */
 export async function getOnboardingStatus() {
   // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getUser();
 
   if (!user) {
     return null;

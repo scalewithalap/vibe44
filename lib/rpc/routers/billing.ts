@@ -19,6 +19,7 @@ import {
   type PricingTierId,
   type BillingInterval,
 } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -44,6 +45,7 @@ const PortalInputSchema = z.object({
  */
 export const getSubscription = protectedProcedure.handler(
   async ({ context }) => {
+    const t = await getTranslations("Common.serverErrors");
     const [profile] = await db
       .select({
         subscriptionTier: profiles.subscriptionTier,
@@ -55,7 +57,7 @@ export const getSubscription = protectedProcedure.handler(
       .where(eq(profiles.id, context.user.id));
 
     if (!profile) {
-      throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+      throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
     }
 
     let subscription = null;
@@ -82,9 +84,11 @@ export const getSubscription = protectedProcedure.handler(
 export const createCheckout = protectedProcedure
   .input(CheckoutInputSchema)
   .handler(async ({ input, context }) => {
+    const t = await getTranslations("Common.serverErrors");
+
     if (input.tierId === "free") {
       throw new ORPCError("BAD_REQUEST", {
-        message: "Cannot create checkout for free tier",
+        message: t("checkoutFreeTier"),
       });
     }
 
@@ -94,7 +98,7 @@ export const createCheckout = protectedProcedure
       .where(eq(profiles.id, context.user.id));
 
     if (!profile) {
-      throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+      throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
     }
 
     const providerType = getPaymentProviderType();
@@ -106,7 +110,7 @@ export const createCheckout = protectedProcedure
 
     if (!priceId) {
       throw new ORPCError("BAD_REQUEST", {
-        message: `Price not configured for ${input.tierId} ${input.interval} on ${providerType}`,
+        message: `${t("priceNotConfigured")} (${input.tierId} ${input.interval} ${providerType})`,
       });
     }
 
@@ -128,7 +132,7 @@ export const createCheckout = protectedProcedure
 
     if (!result.success) {
       throw new ORPCError("INTERNAL_SERVER_ERROR", {
-        message: result.error || "Failed to create checkout session",
+        message: result.error || t("checkoutCreateFailed"),
       });
     }
 
@@ -144,6 +148,7 @@ export const createCheckout = protectedProcedure
 export const createPortal = protectedProcedure
   .input(PortalInputSchema)
   .handler(async ({ input, context }) => {
+    const t = await getTranslations("Common.serverErrors");
     const [profile] = await db
       .select({ customerId: profiles.customerId })
       .from(profiles)
@@ -151,7 +156,7 @@ export const createPortal = protectedProcedure
 
     if (!profile?.customerId) {
       throw new ORPCError("BAD_REQUEST", {
-        message: "No subscription found",
+        message: t("noSubscription"),
       });
     }
 
@@ -164,7 +169,7 @@ export const createPortal = protectedProcedure
 
     if (!result.success) {
       throw new ORPCError("INTERNAL_SERVER_ERROR", {
-        message: result.error || "Failed to create portal",
+        message: result.error || t("portalCreateFailed"),
       });
     }
 
@@ -175,6 +180,7 @@ export const createPortal = protectedProcedure
  * Get Usage.
  */
 export const getUsage = protectedProcedure.handler(async ({ context }) => {
+  const t = await getTranslations("Common.serverErrors");
   const [profile] = await db
     .select({
       subscriptionTier: profiles.subscriptionTier,
@@ -184,7 +190,7 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
     .where(eq(profiles.id, context.user.id));
 
   if (!profile) {
-    throw new ORPCError("NOT_FOUND", { message: "Profile not found" });
+    throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
   }
 
   const used = profile.creditsUsed ?? 0;

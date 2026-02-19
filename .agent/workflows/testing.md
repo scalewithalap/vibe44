@@ -86,7 +86,7 @@ npx playwright test tests/e2e/auth.spec.ts
 | Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                 | `auth/`                   |
 | Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts` | `payments/`               |
 | Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`                                                                                                            | `services/`               |
-| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                  | `validations/` & `utils/` |
+| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`, `admin-schemas.test.ts`                                                                                                                         | `validations/` & `utils/` |
 | Utilities   | `utils.test.ts`, `config-pricing.test.ts`                                                                                                                                                                                       | `utils/`                  |
 
 ### E2E Tests (`tests/e2e/`) — 6 files

@@ -15,6 +15,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ const updateOnboardingSchema = z.object({
  * =============================================================================
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -42,7 +44,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const [profile] = await db
@@ -59,10 +61,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Onboarding GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch onboarding status" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
@@ -73,6 +72,7 @@ export async function GET() {
  * @returns JSON response
  */
 export async function PATCH(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -80,7 +80,7 @@ export async function PATCH(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -88,7 +88,7 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: t("invalidRequest"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -122,9 +122,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Onboarding PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update onboarding" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

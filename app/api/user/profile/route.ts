@@ -14,6 +14,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ const updateProfileSchema = z.object({
  * =============================================================================
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -60,7 +62,7 @@ export async function GET() {
       .where(eq(profiles.id, user.id));
 
     if (!profile) {
-      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
+      return NextResponse.json({ error: t("userNotFound") }, { status: 404 });
     }
 
     // Get auth provider - check identities first (for OAuth), then app_metadata
@@ -73,10 +75,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Profile GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch profile" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
@@ -87,6 +86,7 @@ export async function GET() {
  * @returns JSON response
  */
 export async function PATCH(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -94,7 +94,7 @@ export async function PATCH(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const body = await request.json();
@@ -102,7 +102,7 @@ export async function PATCH(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Invalid profile data", details: parsed.error.flatten() },
+        { error: t("invalidInput"), details: parsed.error.flatten() },
         { status: 400 },
       );
     }
@@ -118,9 +118,6 @@ export async function PATCH(request: Request) {
     return NextResponse.json(updated);
   } catch (error) {
     console.error("Profile PATCH error:", error);
-    return NextResponse.json(
-      { error: "Failed to update profile" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

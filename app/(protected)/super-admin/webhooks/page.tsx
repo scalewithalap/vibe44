@@ -261,13 +261,13 @@ export default function WebhookLogsPage() {
       ]);
 
       if (logsResult.success) {
-        setLogs(logsResult.data);
+        setLogs(logsResult.data!);
       } else {
-        setError(logsResult.error);
+        setError(logsResult.error!);
       }
 
       if (statsResult.success) {
-        setStats(statsResult.data);
+        setStats(statsResult.data!);
       }
     } catch {
       setError(t("loadError"));
@@ -358,9 +358,13 @@ export default function WebhookLogsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("filters.allProviders")}</SelectItem>
-                <SelectItem value="stripe">Stripe</SelectItem>
-                <SelectItem value="polar">Polar</SelectItem>
-                <SelectItem value="lemonsqueezy">Lemon Squeezy</SelectItem>
+                <SelectItem value="stripe">{t("providers.stripe")}</SelectItem>
+                <SelectItem value="polar">{t("providers.polar")}</SelectItem>
+                <SelectItem value="lemonsqueezy">
+                  {t("providers.lemonsqueezy")}
+                </SelectItem>
+                <SelectItem value="creem">{t("providers.creem")}</SelectItem>
+                <SelectItem value="dodo">{t("providers.dodo")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

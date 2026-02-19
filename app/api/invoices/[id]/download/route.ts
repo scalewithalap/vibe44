@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getInvoiceWithUser, generateInvoicePDF } from "@/lib/invoices";
 import type { InvoiceData, InvoiceLineItem } from "@/lib/invoices";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const supabase = await createClient();
@@ -37,19 +39,22 @@ export async function GET(
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Get invoice with user data
     const result = await getInvoiceWithUser(id);
 
     if (!result || !result.invoice) {
-      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
+      return NextResponse.json(
+        { error: t("invoiceNotFound") },
+        { status: 404 },
+      );
     }
 
     // Verify ownership
     if (result.invoice.userId !== user.id) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const { invoice } = result;
@@ -103,7 +108,7 @@ export async function GET(
   } catch (error) {
     console.error("Invoice download error:", error);
     return NextResponse.json(
-      { error: "Failed to generate invoice PDF" },
+      { error: t("generatePdfFailed") },
       { status: 500 },
     );
   }

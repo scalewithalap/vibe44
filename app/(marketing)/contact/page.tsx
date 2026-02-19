@@ -22,6 +22,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { config } from "@/lib/config";
 import type { Metadata } from "next";
 import { generatePageMetadata } from "@/lib/seo";
+import Link from "next/link";
 
 // =============================================================================
 // METADATA
@@ -114,12 +115,12 @@ export default async function ContactPage() {
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
-                  <a
+                  <Link
                     href={`mailto:${config.app.supportEmail}`}
                     className="text-sm font-medium hover:text-primary transition-colors"
                   >
                     {config.app.supportEmail}
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -129,12 +130,12 @@ export default async function ContactPage() {
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
-                  <a
+                  <Link
                     href={`tel:${t("phone")}`}
                     className="text-sm font-medium hover:text-primary transition-colors"
                   >
                     {t("phone")}
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>

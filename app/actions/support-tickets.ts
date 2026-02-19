@@ -50,14 +50,7 @@ import type {
   EscalateTicketInput,
 } from "@/lib/validations";
 import { getTranslations } from "next-intl/server";
-
-// =============================================================================
-// TYPES
-// =============================================================================
-
-type ActionResult<T = void> =
-  | { success: true; data: T }
-  | { success: false; error: string };
+import type { ActionResult } from "@/lib/types/action-result";
 
 // =============================================================================
 // CREATE TICKET

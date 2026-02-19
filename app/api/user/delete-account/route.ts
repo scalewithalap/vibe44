@@ -23,6 +23,7 @@ import {
 } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export const dynamic = "force-dynamic";
  * =============================================================================
  */
 export async function DELETE(request: Request) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -45,16 +47,13 @@ export async function DELETE(request: Request) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Require email confirmation for safety
     const body = await request.json().catch(() => ({}));
     if (!body.confirmEmail || body.confirmEmail !== user.email) {
-      return NextResponse.json(
-        { error: "Email confirmation does not match" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: t("emailMismatch") }, { status: 400 });
     }
 
     // Log deletion activity before deleting
@@ -111,9 +110,6 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Account deletion error:", error);
-    return NextResponse.json(
-      { error: "Failed to delete account" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }

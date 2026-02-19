@@ -213,7 +213,7 @@ export function AdminPostEditor({
               label={t("slugLabel")}
               value={slug}
               onChange={(e) => setSlug(e.target.value)}
-              placeholder="post-url-slug"
+              placeholder={t("slugPlaceholder")}
               className="font-mono text-sm bg-white/5 border-white/10 h-12"
             />
           </div>
@@ -236,23 +236,23 @@ export function AdminPostEditor({
             label={t("coverImageLabel")}
             value={coverImage}
             onChange={(e) => setCoverImage(e.target.value)}
-            placeholder="https://..."
+            placeholder={t("coverImagePlaceholder")}
             className="bg-white/5 border-white/10 h-12"
           />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="category">Category</Label>
+            <Label htmlFor="category">{t("categoryLabel")}</Label>
             <Select
               value={categoryId}
               onValueChange={(val) => setCategoryId(val === "none" ? "" : val)}
             >
               <SelectTrigger className="bg-white/5 border-white/10">
-                <SelectValue placeholder="Select a category" />
+                <SelectValue placeholder={t("categoryPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">No Category</SelectItem>
+                <SelectItem value="none">{t("noCategory")}</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat.id} value={cat.id}>
                     {cat.icon} {cat.name}
@@ -270,7 +270,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Bold"
+              title={t("toolbar.bold")}
             >
               <Bold className="h-4 w-4" />
             </Button>
@@ -278,7 +278,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Italic"
+              title={t("toolbar.italic")}
             >
               <Italic className="h-4 w-4" />
             </Button>
@@ -290,7 +290,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Unordered List"
+              title={t("toolbar.unorderedList")}
             >
               <List className="h-4 w-4" />
             </Button>
@@ -298,7 +298,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Ordered List"
+              title={t("toolbar.orderedList")}
             >
               <ListOrdered className="h-4 w-4" />
             </Button>
@@ -310,7 +310,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Link"
+              title={t("toolbar.link")}
             >
               <LinkIcon className="h-4 w-4" />
             </Button>
@@ -318,7 +318,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Image"
+              title={t("toolbar.image")}
             >
               <ImageIcon className="h-4 w-4" />
             </Button>
@@ -326,7 +326,7 @@ export function AdminPostEditor({
               variant="ghost"
               size="icon-xs"
               className="h-8 w-8 hover:bg-white/10"
-              title="Code Block"
+              title={t("toolbar.codeBlock")}
             >
               <Code className="h-4 w-4" />
             </Button>

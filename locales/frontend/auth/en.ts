@@ -24,6 +24,7 @@ const messages = {
     forgotPasswordDescription: "We'll send you a reset link",
     resetPasswordTitle: "Reset password",
     resetPasswordDescription: "Enter your new password",
+    logoAlt: "{app_name} Logo",
 
     /** Form labels and placeholders */
     emailLabel: "Email",
@@ -128,8 +129,10 @@ const messages = {
       "It happens to the best of us. We'll verify your identity and get you back to building in seconds.",
 
     /** OAuth buttons */
+    signUpWithProvider: "Sign up with {provider}",
+    loginWithProvider: "Sign in with {provider}",
     signUpWith: "Sign up with",
-    loginWith: "Sign in with",
+    loginWith: "Log in with",
 
     /** Passkey */
     passkeyFailed: "Passkey sign in failed",

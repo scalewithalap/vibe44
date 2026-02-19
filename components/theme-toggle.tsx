@@ -13,6 +13,7 @@
 import * as React from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { m, AnimatePresence } from "motion/react";
 
@@ -21,6 +22,7 @@ import { m, AnimatePresence } from "motion/react";
  */
 export function ThemeToggle() {
   const { setTheme, theme } = useTheme();
+  const t = useTranslations("Common");
   const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
@@ -35,7 +37,7 @@ export function ThemeToggle() {
         className="w-10 h-10 rounded-full opacity-50 cursor-wait"
       >
         <Sun className="h-5 w-5" />
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only">{t("toggleTheme")}</span>
       </Button>
     );
   }
@@ -65,7 +67,7 @@ export function ThemeToggle() {
           )}
         </m.div>
       </AnimatePresence>
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">{t("toggleTheme")}</span>
 
       {/* Glossy effect overlay */}
       <div className="absolute inset-0 rounded-full bg-linear-to-tr from-white/0 via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />

@@ -130,6 +130,52 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 Admin-protected paths: `/super-admin/*` (dashboard, users, organizations, contacts, tickets, knowledge base).
 
+## API Route Audit (58 Routes)
+
+A comprehensive audit of all 58 API route files in `app/api/` was conducted. Each route was reviewed against authentication, authorization, input validation, error handling, and rate limiting checklists.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Critical | 1     | ✅ Fixed |
+| High     | 3     | ✅ Fixed |
+| Medium   | 4     | ✅ Fixed |
+| Low      | 2     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                                      | Issue                                                  | Fix                               |
+| :-- | :------- | :---------------------------------------- | :----------------------------------------------------- | :-------------------------------- |
+| C-1 | Critical | `auth/passkey/authenticate/route.ts`      | Misplaced brace made WebAuthn verification unreachable | Corrected brace placement         |
+| H-1 | High     | `admin/conversations/[id]/reply/route.ts` | `admin.id` → should be `admin.userId`                  | Fixed property access             |
+| H-2 | High     | `billing/guest-checkout/route.ts`         | No rate limiting on account creation                   | Added `checkRateLimit()`          |
+| H-3 | High     | `auth/reset-password/route.ts`            | Raw `error.message` leaked to client                   | Generic translated error          |
+| M-1 | Medium   | `admin/support-tickets/route.ts`          | Unvalidated query params passed to Drizzle             | Added Zod enum validation         |
+| M-2 | Medium   | `admin/legal/route.ts`                    | Unsafe type cast on `type` param                       | Validation against `VALID_TYPES`  |
+| M-3 | Medium   | `dashboard/stats/route.ts`                | Full profile row returned                              | Explicit field selection          |
+| M-4 | Medium   | `qstash/route.ts`                         | Raw error in webhook response                          | Removed internal details          |
+| L-1 | Low      | `admin/legal/[id]/route.ts`               | Raw error in 500 response                              | Generic translated error          |
+| L-2 | Low      | `admin/knowledge-base/route.ts`           | Local auth instead of `verifyAdmin()`                  | Refactored to centralized utility |
+
+### Audit Scope
+
+All 19 API route groups reviewed:
+
+- `admin/` (blog-categories, conversations, knowledge-base, legal, posts, support-tickets, users)
+- `affiliate/`, `analytics/`, `auth/`, `billing/`, `dashboard/`, `health/`
+- `notifications/`, `projects/`, `qstash/`, `support/`, `upload/`, `webhooks/`
+
+### Key Patterns Validated (Pass)
+
+- ✅ All admin routes use `verifyAdmin()` from `@/lib/admin`
+- ✅ All user routes derive identity from `supabase.auth.getUser()` (no client trust)
+- ✅ All webhook routes verify signatures via HMAC-SHA256
+- ✅ All mutations validate input via Zod schemas
+- ✅ No raw SQL — Drizzle ORM parameterizes all queries
+- ✅ Public endpoints rate-limited: waitlist, guest-checkout, support/voice, contact
+- ✅ Error responses use generic/translated messages (no internal leaks)
+
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md) · [PAYMENTS.md](./PAYMENTS.md)
 
 ---

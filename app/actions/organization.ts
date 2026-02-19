@@ -39,13 +39,14 @@ import { sendEmail } from "@/lib/email";
 import { getPricingTier, config, type PricingTierId } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
 import crypto from "crypto";
+import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
 // -----------------------------------------------------------------------------
 
-const orgIdSchema = z.string().uuid("Invalid organization ID");
-const memberIdSchema = z.string().uuid("Invalid member ID");
+const orgIdSchema = z.uuid("Invalid organization ID");
+const memberIdSchema = z.uuid("Invalid member ID");
 
 const createOrgSchema = z.object({
   name: z
@@ -75,19 +76,6 @@ const updateMemberRoleSchema = z.object({
   memberId: memberIdSchema,
   newRole: z.enum(["admin", "member"]),
 });
-
-// -----------------------------------------------------------------------------
-// TYPES
-// -----------------------------------------------------------------------------
-
-/**
- * Standard response format for server actions.
- */
-export interface ActionResult<T = void> {
-  success: boolean;
-  error?: string;
-  data?: T;
-}
 
 /**
  * User role within an organization.

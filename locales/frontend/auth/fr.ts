@@ -22,6 +22,7 @@ const messages = {
       "Nous vous enverrons un lien de réinitialisation",
     resetPasswordTitle: "Réinitialiser le mot de passe",
     resetPasswordDescription: "Entrez votre nouveau mot de passe",
+    logoAlt: "Logo {app_name}",
     emailLabel: "Email",
     emailPlaceholder: "vous@exemple.com",
     passwordLabel: "Mot de passe",

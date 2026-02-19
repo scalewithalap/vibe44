@@ -488,6 +488,15 @@ const messages = {
       referralDesc: "Comparte este enlace para ganar comisiones.",
       copyToast: "¡Enlace copiado al portapapeles!",
       payoutHistory: "Historial de Pagos",
+      stats: {
+        totalClicks: "Total Clics",
+        conversions: "Conversiones",
+        conversionRate: "{rate}% tasa de conversión",
+        totalEarnings: "Ganancias Totales",
+        pendingEarnings: "Ganancias Pendientes",
+        readyForPayout: "Listo para pago",
+        minPayout: "Min ${amount} para pago",
+      },
       payoutDesc: "Historial de pagos de comisiones",
       payoutEmpty:
         "Aún no hay pagos. ¡Empieza a referir para ganar comisiones!",

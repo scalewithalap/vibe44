@@ -27,7 +27,7 @@ import { captureError } from "@/lib/system/sentry";
  */
 
 import { eq, and } from "drizzle-orm";
-import { createClient } from "@/lib/auth/server";
+import { requireUser, getUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { passkeys } from "@/lib/db/schema";
 import { getTranslations } from "next-intl/server";
@@ -59,10 +59,7 @@ interface ActionResult {
  */
 export async function listPasskeys(): Promise<PasskeyInfo[]> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getUser();
 
     if (!user) return [];
 
@@ -106,14 +103,7 @@ export async function renamePasskey(
 ): Promise<ActionResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return { success: false, error: t("notAuthenticated") };
-    }
+    const user = await requireUser();
 
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 100) {
@@ -148,14 +138,7 @@ export async function renamePasskey(
 export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
   const t = await getTranslations("Auth.serverActions");
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return { success: false, error: t("notAuthenticated") };
-    }
+    const user = await requireUser();
 
     const result = await db
       .delete(passkeys)

@@ -45,10 +45,10 @@ export default async function AdminOrganizationsPage() {
     <AdminPageShell
       title={t("title")}
       description={t("descriptionWithCount", {
-        count: result.data.organizations.length,
+        count: result.data!.organizations.length,
       })}
     >
-      <OrganizationsTable initialOrgs={result.data.organizations} />
+      <OrganizationsTable initialOrgs={result.data!.organizations} />
     </AdminPageShell>
   );
 }

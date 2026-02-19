@@ -18,5 +18,5 @@ export default defineConfig({
       randomize: true,
     },
   },
-  dirs: ["./lib/trigger"],
+  dirs: ["./lib/trigger/handlers"],
 });

@@ -17,6 +17,7 @@ import {
   deleteLegalDocument,
 } from "@/lib/legal-generator";
 import { z } from "zod";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -34,18 +35,19 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const document = await getLegalDocumentById(id);
 
     if (!document) {
       return NextResponse.json(
-        { error: "Document not found" },
+        { error: t("documentNotFound") },
         { status: 404 },
       );
     }
@@ -53,10 +55,7 @@ export async function GET(
     return NextResponse.json(document);
   } catch (error) {
     console.error("Legal document GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch document" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 
@@ -70,11 +69,12 @@ export async function PUT(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const body = await request.json();
@@ -102,10 +102,7 @@ export async function PUT(
     });
   } catch (error) {
     console.error("Legal document PUT error:", error);
-    return NextResponse.json(
-      { error: "Failed to update document" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
 
@@ -119,11 +116,12 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     await deleteLegalDocument(id);
@@ -133,8 +131,7 @@ export async function DELETE(
     console.error("Legal document DELETE error:", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error ? error.message : "Failed to delete document",
+        error: t("deleteFailed"),
       },
       { status: 500 },
     );

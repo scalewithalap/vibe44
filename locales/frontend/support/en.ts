@@ -160,6 +160,7 @@ const messages = {
         opened: "Opened {date}",
         assignee: "Assignee",
         unassigned: "Unassigned",
+        unassignedInitials: "UN",
         unknown: "Unknown",
         user: "User",
         supportAgent: "Support Agent",
@@ -167,7 +168,6 @@ const messages = {
         replyPlaceholder: "Type your reply...",
         sendReply: "Send Reply",
         internalNote: "Internal Note",
-        replySuccess: "Reply added successfully",
       },
       statusLabel: {
         open: "Open",

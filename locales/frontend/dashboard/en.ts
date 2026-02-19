@@ -485,6 +485,15 @@ const messages = {
       referralDesc: "Share this link to earn commissions on referrals",
       copyToast: "Link copied to clipboard!",
       payoutHistory: "Payout History",
+      stats: {
+        totalClicks: "Total Clicks",
+        conversions: "Conversions",
+        conversionRate: "{rate}% conversion rate",
+        totalEarnings: "Total Earnings",
+        pendingEarnings: "Pending Earnings",
+        readyForPayout: "Ready for payout",
+        minPayout: "Min ${amount} for payout",
+      },
       payoutDesc: "Your commission payment history",
       payoutEmpty: "No payouts yet. Start referring to earn commissions!",
       table: {

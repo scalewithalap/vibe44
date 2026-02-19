@@ -42,9 +42,11 @@ app/
 └── api/                  # API routes (19 route groups)
 
 lib/
+├── activity/             # logActivity() — centralized audit logging
+├── admin/                # verifyAdmin() + impersonation helpers
 ├── ai/                   # Gemini AI, embeddings, ElevenLabs, conversations
 ├── analytics/            # Universal analytics adapter (9 providers)
-├── auth/                 # Auth helpers & session utilities
+├── auth/                 # requireUser(), getUser() — centralized auth helpers
 ├── billing/              # Credit helpers & billing logic
 ├── config.ts             # ⭐ Central config: pricing, features, branding
 ├── db/
@@ -53,11 +55,14 @@ lib/
 ├── email/                # Universal email adapter (2 providers)
 ├── i18n/                 # Locale routing & request config
 ├── payments/             # Universal payment adapter (5 providers)
+├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/)
 ├── ratelimit/            # Tier-based rate limits + circuit breaker
 ├── rpc/                  # oRPC type-safe API layer
 ├── seo/                  # Metadata generators & JSON-LD schemas
 ├── supabase/             # Client + Server + Service Role clients
 ├── storage/              # File upload (presigned URLs)
+├── trigger/              # Trigger.dev background jobs (index.ts, handlers/)
+├── types/                # action-result.ts — shared ActionResult<T> type
 ├── validations/          # Shared Zod schemas (i18n-aware factories)
 └── utils.ts              # General utilities
 

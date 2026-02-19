@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getUserInvoices } from "@/lib/invoices";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export const dynamic = "force-dynamic";
  * =============================================================================
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -32,7 +34,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     const invoices = await getUserInvoices(user.id);
@@ -52,9 +54,6 @@ export async function GET() {
     return NextResponse.json(formatted);
   } catch (error) {
     console.error("Invoices GET error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch invoices" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

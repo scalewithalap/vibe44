@@ -36,7 +36,7 @@ export default async function AdminUsersPage() {
 
   return (
     <AdminPageShell title={t("title")} description={t("description")}>
-      <UsersTable initialUsers={result.data.users} />
+      <UsersTable initialUsers={result.data!.users} />
     </AdminPageShell>
   );
 }

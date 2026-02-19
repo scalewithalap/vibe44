@@ -11,6 +11,7 @@ import { z } from "zod";
 import { publicProcedure } from "../server";
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -37,13 +38,17 @@ const HealthResponseSchema = z.object({
 
 type DependencyStatus = z.infer<typeof DependencyStatusSchema>;
 
+type HealthTranslator = Awaited<
+  ReturnType<typeof getTranslations<"SuperAdmin.system.statusMessages">>
+>;
+
 // -----------------------------------------------------------------------------
-// DEPENDENCY CHECKS (reused from app/api/health/route.ts)
+// DEPENDENCY CHECKS
 // -----------------------------------------------------------------------------
 
 const serverStartTime = Date.now();
 
-async function checkDatabase(): Promise<DependencyStatus> {
+async function checkDatabase(t: HealthTranslator): Promise<DependencyStatus> {
   const start = Date.now();
   try {
     await db.execute(sql`SELECT 1`);
@@ -52,12 +57,13 @@ async function checkDatabase(): Promise<DependencyStatus> {
     return {
       status: "unhealthy",
       latencyMs: Date.now() - start,
-      message: error instanceof Error ? error.message : "Database unreachable",
+      message:
+        error instanceof Error ? error.message : t("databaseUnreachable"),
     };
   }
 }
 
-async function checkRedis(): Promise<DependencyStatus> {
+async function checkRedis(t: HealthTranslator): Promise<DependencyStatus> {
   const start = Date.now();
   if (
     !process.env.UPSTASH_REDIS_REST_URL ||
@@ -65,7 +71,7 @@ async function checkRedis(): Promise<DependencyStatus> {
   ) {
     return {
       status: "degraded",
-      message: "Redis not configured (rate limiting disabled)",
+      message: t("redisNotConfigured"),
     };
   }
   try {
@@ -79,18 +85,20 @@ async function checkRedis(): Promise<DependencyStatus> {
       : {
           status: "degraded",
           latencyMs: Date.now() - start,
-          message: `Redis returned ${res.status}`,
+          message: t("redisStatus", { status: res.status }),
         };
   } catch (error) {
     return {
       status: "degraded",
       latencyMs: Date.now() - start,
-      message: error instanceof Error ? error.message : "Redis unreachable",
+      message: error instanceof Error ? error.message : t("redisUnreachable"),
     };
   }
 }
 
-async function checkPaymentProvider(): Promise<DependencyStatus> {
+async function checkPaymentProvider(
+  t: HealthTranslator,
+): Promise<DependencyStatus> {
   const provider = process.env.PAYMENT_PROVIDER || "stripe";
   const requiredEnvVars: Record<string, string[]> = {
     stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
@@ -102,17 +110,20 @@ async function checkPaymentProvider(): Promise<DependencyStatus> {
   if (missing.length > 0) {
     return {
       status: "unhealthy",
-      message: `Missing env vars: ${missing.join(", ")}`,
+      message: t("missingEnvVars", { vars: missing.join(", ") }),
     };
   }
-  return { status: "healthy", message: `Provider: ${provider}` };
+  return {
+    status: "healthy",
+    message: t("providerActive", { provider }),
+  };
 }
 
-async function checkQStash(): Promise<DependencyStatus> {
+async function checkQStash(t: HealthTranslator): Promise<DependencyStatus> {
   if (!process.env.QSTASH_TOKEN) {
     return {
       status: "degraded",
-      message: "QStash not configured (cron jobs disabled)",
+      message: t("qstashNotConfigured"),
     };
   }
   if (
@@ -121,7 +132,7 @@ async function checkQStash(): Promise<DependencyStatus> {
   ) {
     return {
       status: "degraded",
-      message: "QStash signing keys not configured",
+      message: t("qstashKeysMissing"),
     };
   }
   return { status: "healthy" };
@@ -137,11 +148,13 @@ async function checkQStash(): Promise<DependencyStatus> {
 export const get = publicProcedure
   .output(HealthResponseSchema)
   .handler(async () => {
+    const t = await getTranslations("SuperAdmin.system.statusMessages");
+
     const [database, redis, paymentProvider, qstash] = await Promise.all([
-      checkDatabase(),
-      checkRedis(),
-      checkPaymentProvider(),
-      checkQStash(),
+      checkDatabase(t),
+      checkRedis(t),
+      checkPaymentProvider(t),
+      checkQStash(t),
     ]);
 
     const dependencies = { database, redis, paymentProvider, qstash };

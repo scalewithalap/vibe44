@@ -16,6 +16,7 @@ import { m } from "motion/react";
 import { TestimonialCarousel } from "@/components/auth/testimonial-carousel";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 interface AuthBrandingProps {
   /**
@@ -56,6 +57,8 @@ export function AuthBranding({
   gradientClass = "bg-linear-to-bl from-indigo-900 via-purple-800 to-violet-900",
   className,
 }: AuthBrandingProps) {
+  const t = useTranslations("Auth");
+
   return (
     <div className={cn("relative hidden w-0 flex-1 lg:block", className)}>
       {/* Dynamic Background Container */}
@@ -92,7 +95,7 @@ export function AuthBranding({
           <Link href="/" className="mb-4 relative h-15">
             <Image
               src="/logo-white.png"
-              alt="Logo"
+              alt={t("logoAlt", { app_name: "AgentNative" })}
               width={200}
               height={200}
               className="h-full w-auto object-contain"

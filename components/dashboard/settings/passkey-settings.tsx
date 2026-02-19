@@ -343,14 +343,14 @@ export function PasskeySettings() {
                   <button
                     onClick={() => startRename(passkey)}
                     className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
-                    title="Rename"
+                    title={t("list.renameTitle")}
                   >
                     <Pencil className="size-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(passkey)}
                     className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
-                    title="Delete"
+                    title={t("list.deleteTitle")}
                   >
                     <Trash2 className="size-3.5" />
                   </button>

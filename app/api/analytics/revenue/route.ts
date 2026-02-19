@@ -14,6 +14,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { invoices } from "@/lib/db/schema";
 import { and, eq, gte, sql } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function GET() {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -30,7 +32,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // Time ranges
@@ -101,10 +103,7 @@ export async function GET() {
     });
   } catch (error) {
     console.error("[Analytics Revenue] Error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch revenue" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
 

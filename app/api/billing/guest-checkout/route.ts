@@ -37,6 +37,8 @@ import { logActivity } from "@/lib/activity";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +53,12 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit to prevent mass account creation spam
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tBilling = await getTranslations("billing.serverActions");
     const tForm = await getTranslations("Validations");
 

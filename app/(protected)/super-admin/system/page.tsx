@@ -165,7 +165,8 @@ export default async function AdminSystemPage() {
   const t = await getTranslations("SuperAdmin.system");
   const result = await getSystemHealthAction();
 
-  if (!result.success) {
+  if (!result.success || !result.data) {
+    const errorMessage = !result.success ? result.error : t("failedFetch");
     return (
       <AdminPageShell title={t("title")} description={t("description")}>
         <Card className="border-destructive/50 bg-destructive/10 backdrop-blur-xl">
@@ -173,7 +174,7 @@ export default async function AdminSystemPage() {
             <div className="flex items-center gap-2 text-destructive">
               <XCircle className="h-5 w-5" />
               <span>
-                {t("error")} {result.error}
+                {t("error")} {errorMessage}
               </span>
             </div>
           </CardContent>
@@ -183,9 +184,6 @@ export default async function AdminSystemPage() {
   }
 
   const health = result.data;
-
-  // Since dependency titles are likely standard names (Database, Redis, etc), I might leave them as is or map them if we want strict localization. For now I'll use common names or mapped keys if I added them.
-  // I added: database, redis, paymentProvider, qstash, overallHealth...
 
   return (
     <AdminPageShell

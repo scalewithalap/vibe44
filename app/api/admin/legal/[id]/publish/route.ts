@@ -14,6 +14,7 @@ import {
   publishLegalDocument,
   unpublishLegalDocument,
 } from "@/lib/legal-generator";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +28,12 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const document = await publishLegalDocument(id);
@@ -44,8 +46,7 @@ export async function POST(
     console.error("Legal document publish error:", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error ? error.message : "Failed to publish document",
+        error: error instanceof Error ? error.message : t("publishFailed"),
       },
       { status: 500 },
     );
@@ -62,11 +63,12 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
     const document = await unpublishLegalDocument(id);
@@ -77,9 +79,6 @@ export async function DELETE(
     });
   } catch (error) {
     console.error("Legal document unpublish error:", error);
-    return NextResponse.json(
-      { error: "Failed to unpublish document" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: t("unpublishFailed") }, { status: 500 });
   }
 }
