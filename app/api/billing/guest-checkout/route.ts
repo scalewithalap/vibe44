@@ -32,6 +32,7 @@ import {
   getPriceId,
   type PricingTierId,
   type BillingInterval,
+  config,
 } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
 import { sendPasswordResetEmail } from "@/lib/email";
@@ -178,7 +179,7 @@ export async function POST(request: NextRequest) {
     // -------------------------------------------------------------------------
     // 6. Build success/cancel URLs
     // -------------------------------------------------------------------------
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 

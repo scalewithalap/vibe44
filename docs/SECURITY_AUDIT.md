@@ -178,6 +178,43 @@ All 19 API route groups reviewed:
 
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md) · [PAYMENTS.md](./PAYMENTS.md)
 
+## Lib Module Audit (107 Files)
+
+A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `lib/` was conducted. Each module was reviewed against data exposure, type safety, PII leakage, and atomic operation checklists.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Critical | 0     | —        |
+| High     | 0     | —        |
+| Medium   | 3     | ✅ Fixed |
+| Low      | 6     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                    | Issue                                                    | Fix                                    |
+| :-- | :------- | :---------------------- | :------------------------------------------------------- | :------------------------------------- |
+| M-1 | Medium   | `api-keys/index.ts`     | `db.select()` overfetched `keyHash` and sensitive fields | Explicit column selection              |
+| M-2 | Medium   | `api-keys/index.ts`     | Non-atomic `usageCount` increment (TOCTOU race)          | Atomic `sql\`COALESCE(..., 0) + 1\``   |
+| M-3 | Medium   | `supabase/server.ts`    | No env guard for `SUPABASE_SERVICE_ROLE_KEY`             | Fail-fast check with descriptive error |
+| L-1 | Low      | `admin/index.ts`        | `verifyAdmin()` returned `id: unknown`                   | Changed to `id: string`                |
+| L-2 | Low      | `payments/db-sync.ts`   | Production `console.log` leaked PII                      | Gated behind `isDevMode()`             |
+| L-3 | Low      | `ai/context.ts`         | `userId` and `email` sent to AI provider in prompt       | Removed PII from AI prompt             |
+| L-4 | Low      | `affiliate/internal.ts` | 3 `db.select()` calls without column specification       | Explicit column selection              |
+| L-5 | Low      | `invoices/service.ts`   | `getInvoice()` / `getUserInvoices()` overfetched columns | Explicit column selection              |
+| L-6 | Low      | `invoices/service.ts`   | `getInvoiceWithUser()` joined entire `profiles` table    | Select only `id`, `fullName`, `email`  |
+
+### Key Patterns Validated (Pass)
+
+- ✅ All auth modules use HMAC, timing-safe comparison, double-submit cookies
+- ✅ All payment webhooks verify signatures + idempotency via `webhook_logs`
+- ✅ Rate limiting uses Redis sliding window + circuit breaker + IP banning
+- ✅ All validations use centralized Zod schema factories with i18n
+- ✅ Credit system uses atomic deduction via `SELECT FOR UPDATE`
+- ✅ No raw SQL — Drizzle ORM parameterizes all queries
+- ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards
+
 ---
 
 **_Built with ❤️ by Scale with Alap._**

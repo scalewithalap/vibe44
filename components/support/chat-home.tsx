@@ -40,7 +40,7 @@ export function ChatHome({
   userName,
   recentConversations,
 }: ChatHomeProps) {
-  const t = useTranslations("Support.Chat");
+  const t = useTranslations("Support.chat");
   // Get first name from full name
   const firstName = userName?.split(" ")[0];
   return (
@@ -186,9 +186,9 @@ export function ChatHome({
       {/* Footer */}
       <div className="p-4 border-t flex items-center justify-center border-border/40 bg-muted/20">
         <p className="text-xs text-muted-foreground">
-          <span>{t("poweredBy", { app_name: config.app.name })} </span>
+          <span>{t("poweredBy")} </span>
           <span className="font-semibold text-foreground">
-            {config.app.name}
+            {config.app.shortName}
           </span>
         </p>
       </div>

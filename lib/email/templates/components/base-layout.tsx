@@ -7,6 +7,7 @@
  * @module lib/email/templates/components/base-layout
  */
 
+import { config } from "@/lib/config";
 import {
   Body,
   Container,
@@ -45,9 +46,9 @@ interface BaseLayoutProps {
  */
 export function BaseLayout({ previewText, children }: BaseLayoutProps) {
   // Get branding from environment or use defaults
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://example.com";
-  const supportEmail = process.env.EMAIL_REPLY_TO || "support@example.com";
+  const appName = config.app.name;
+  const appUrl = config.app.url;
+  const supportEmail = config.email.replyTo;
 
   return (
     <Html lang="en">

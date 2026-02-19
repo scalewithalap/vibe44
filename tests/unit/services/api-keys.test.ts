@@ -46,6 +46,14 @@ vi.mock("@/lib/db/schema", () => ({
 vi.mock("drizzle-orm", () => ({
   eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
   and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
+  sql: Object.assign(
+    (strings: TemplateStringsArray, ...values: unknown[]) => ({
+      type: "sql",
+      strings: Array.from(strings),
+      values,
+    }),
+    { raw: vi.fn() },
+  ),
 }));
 
 // =============================================================================
@@ -239,7 +247,7 @@ describe("API Keys Service", () => {
       expect(mockDbUpdate).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({
-          usageCount: 4,
+          usageCount: expect.objectContaining({ type: "sql" }),
         }),
       );
     });

@@ -16,6 +16,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { config } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
 
     const result = await provider.createBillingPortalSession(
       profile.customerId,
-      returnUrl || `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings`,
+      returnUrl || `${config.app.url}/dashboard/settings`,
     );
 
     if (!result.success) {

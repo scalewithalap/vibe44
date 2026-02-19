@@ -36,8 +36,8 @@ setup("authenticate", async ({ page }) => {
     await page.goto("/login");
     await page.waitForSelector("form", { timeout: 10000 });
 
-    await page.getByPlaceholder(/mail address/i).fill(testEmail);
-    await page.getByPlaceholder(/password/i).fill(testPassword);
+    await page.locator("#email").fill(testEmail);
+    await page.locator("#password").fill(testPassword);
     await page.getByRole("button", { name: /log in/i }).click();
 
     // Wait for redirect to dashboard

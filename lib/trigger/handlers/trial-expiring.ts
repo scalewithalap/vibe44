@@ -27,6 +27,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendTrialExpiringEmail } from "@/lib/email";
+import { config } from "@/lib/config";
 
 const TrialExpiringPayload = z.object({
   userId: z.string().min(1),
@@ -61,7 +62,7 @@ export const trialExpiringTask = task({
       return { success: false, reason: "no_email" };
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
 
     await sendTrialExpiringEmail({
       to: user.email,

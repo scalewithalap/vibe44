@@ -34,7 +34,7 @@ test.describe("Billing Flow", () => {
 
     // Check login form exists (billing portal test requires auth)
     // Use placeholder-based selector since labels include asterisks
-    await expect(page.getByPlaceholder(/mail address/i)).toBeVisible();
+    await expect(page.locator("#email")).toBeVisible();
 
     // The actual billing portal test would require authentication
     // This test validates the login prerequisite exists

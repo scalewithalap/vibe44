@@ -29,7 +29,7 @@
 import { createHash, randomBytes } from "crypto";
 import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, sql } from "drizzle-orm";
 
 /**
  * Prefix for all API keys. Makes keys easily identifiable and allows
@@ -117,7 +117,13 @@ export async function validateApiKey(
   const keyPrefix = key.substring(0, 12);
 
   const [apiKey] = await db
-    .select()
+    .select({
+      id: apiKeys.id,
+      userId: apiKeys.userId,
+      scopes: apiKeys.scopes,
+      expiresAt: apiKeys.expiresAt,
+      usageCount: apiKeys.usageCount,
+    })
     .from(apiKeys)
     .where(
       and(
@@ -139,7 +145,7 @@ export async function validateApiKey(
     .update(apiKeys)
     .set({
       lastUsedAt: new Date(),
-      usageCount: (apiKey.usageCount || 0) + 1,
+      usageCount: sql`COALESCE(${apiKeys.usageCount}, 0) + 1`,
     })
     .where(eq(apiKeys.id, apiKey.id));
 

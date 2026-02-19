@@ -491,10 +491,12 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
     })
     .returning({ id: purchases.id });
 
-  console.log(
-    `[db-sync] Saved purchase ${purchase.id} for user ${data.userId} ` +
-      `(tier: ${data.tierGranted}, amount: ${data.amount}, provider: ${data.provider})`,
-  );
+  if (isDevMode()) {
+    console.log(
+      `[db-sync] Saved purchase ${purchase.id} for user ${data.userId} ` +
+        `(tier: ${data.tierGranted}, amount: ${data.amount}, provider: ${data.provider})`,
+    );
+  }
 
   return purchase.id;
 }
@@ -561,5 +563,7 @@ export async function updateOrgSeatCount(
     })
     .where(eq(organizations.id, orgId));
 
-  console.log(`[db-sync] Updated org ${orgId} seat count to ${newSeatCount}`);
+  if (isDevMode()) {
+    console.log(`[db-sync] Updated org ${orgId} seat count to ${newSeatCount}`);
+  }
 }

@@ -33,6 +33,7 @@ import {
 import { eq, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
+import { config } from "@/lib/config";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -414,7 +415,7 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
       return { success: false, error: tDash("notApproved") };
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const link = `${baseUrl}?ref=${affiliate.code}`;
 
     return { success: true, data: link };

@@ -13,6 +13,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { isDevMode } from "@/lib/config";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,9 +52,21 @@ export default function ProtectedError({
           <CardTitle>{t("title")}</CardTitle>
           <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          {isDevMode() && (
+            <div className="rounded-lg bg-muted/50 p-4 border border-white/10">
+              <p className="text-sm font-medium text-foreground">
+                {error.name}: {error.message}
+              </p>
+              {error.digest && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("summary")}: {error.digest}
+                </p>
+              )}
+            </div>
+          )}
           <p className="text-center text-sm text-muted-foreground">
-            {error.message || t("fallback")}
+            {t("fallback")}
           </p>
         </CardContent>
         <CardFooter>

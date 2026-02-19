@@ -48,7 +48,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   const formatDate = (date: Date | null) => {
     if (!date) return "-";
-    return new Intl.DateTimeFormat("en-US", {
+    return new Intl.DateTimeFormat(undefined, {
       month: "short",
       day: "numeric",
       hour: "2-digit",
@@ -59,13 +59,13 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const handleCopyEmail = (email: string, e: React.MouseEvent) => {
     e.stopPropagation();
     navigator.clipboard.writeText(email);
-    toast.success("Email copied!");
+    toast.success(t("emailCopied"));
   };
 
   const handleCopyAll = () => {
     const emails = entries.map((e) => e.email).join("\n");
     navigator.clipboard.writeText(emails);
-    toast.success(`Copied ${entries.length} emails`);
+    toast.success(t("copiedEmails", { count: entries.length }));
   };
 
   const handleDelete = async (id: string, e: React.MouseEvent) => {

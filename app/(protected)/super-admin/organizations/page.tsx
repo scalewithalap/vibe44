@@ -33,7 +33,7 @@ export default async function AdminOrganizationsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
-              <span>{`Failed to fetch organizations: ${result.error}`}</span>
+              <span>{t("fetchError")}</span>
             </div>
           </CardContent>
         </Card>

@@ -35,6 +35,7 @@ import { eq, and, gt, lt, or, desc, count, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // CONSTANTS
@@ -585,7 +586,7 @@ export async function triggerUsageResetAction(): Promise<
     }
 
     // Check if QStash is configured
-    if (!process.env.QSTASH_TOKEN || !process.env.NEXT_PUBLIC_APP_URL) {
+    if (!process.env.QSTASH_TOKEN) {
       return {
         success: false,
         error: t("qstashNotConfigured"),
@@ -601,7 +602,7 @@ export async function triggerUsageResetAction(): Promise<
         "Upstash-Forward-Content-Type": "application/json",
       },
       body: JSON.stringify({
-        url: `${process.env.NEXT_PUBLIC_APP_URL}/api/qstash`,
+        url: `${config.app.url}/api/qstash`,
         body: JSON.stringify({ type: "reset-usage" }),
       }),
     });

@@ -124,10 +124,12 @@ export function AdminAffiliateClient({
 
     setProcessingIds((prev) => new Set(prev).add(approvingId));
     try {
-      const result = await approveAffiliate(
-        approvingId,
-        parseInt(commissionRate),
-      );
+      const parsed = parseInt(commissionRate, 10);
+      if (isNaN(parsed) || parsed < 0 || parsed > 100) {
+        toast.error(t("applications.toast.invalidRate"));
+        return;
+      }
+      const result = await approveAffiliate(approvingId, parsed);
       if (result.success) {
         toast.success(t("applications.toast.approved"));
         setApplications((prev) =>

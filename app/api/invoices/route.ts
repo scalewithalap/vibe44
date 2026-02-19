@@ -47,7 +47,7 @@ export async function GET() {
       currency: inv.currency,
       status: inv.status,
       description: inv.description,
-      invoiceDate: inv.invoiceDate,
+      invoiceDate: inv.createdAt,
       paidAt: inv.paidAt,
     }));
 

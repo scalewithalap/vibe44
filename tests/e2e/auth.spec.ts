@@ -9,6 +9,8 @@ import { test, expect } from "@playwright/test";
 test.describe("Authentication", () => {
   test("login page loads correctly", async ({ page }) => {
     await page.goto("/login");
+    // Wait for client component hydration (FloatingLabelInput renders after React hydration + motion frame)
+    await page.waitForSelector("#email", { timeout: 15000 });
 
     // Expect login form elements to be visible
     // Heading is "Welcome back !" in login-form.tsx
@@ -16,8 +18,8 @@ test.describe("Authentication", () => {
       page.getByRole("heading", { name: /welcome back/i }),
     ).toBeVisible();
     // Labels include asterisks, so use partial text matching
-    await expect(page.getByPlaceholder(/mail address/i)).toBeVisible();
-    await expect(page.getByPlaceholder(/password/i)).toBeVisible();
+    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.locator("#password")).toBeVisible();
     await expect(page.getByRole("button", { name: /log in/i })).toBeVisible();
   });
 
@@ -27,9 +29,9 @@ test.describe("Authentication", () => {
     // Expect signup form elements to be visible
     // Heading is "Create an account" in signup-form.tsx
     await expect(
-      page.getByRole("heading", { name: /create an account/i }),
+      page.getByRole("heading", { name: /claim your access/i }),
     ).toBeVisible();
-    await expect(page.getByPlaceholder(/mail address/i)).toBeVisible();
+    await expect(page.locator("#email")).toBeVisible();
   });
 
   test("unauthenticated user redirects from dashboard to login", async ({
@@ -43,10 +45,11 @@ test.describe("Authentication", () => {
 
   test("login form shows error for invalid credentials", async ({ page }) => {
     await page.goto("/login");
+    await page.waitForSelector("#email", { timeout: 15000 });
 
     // Fill in invalid credentials using placeholders
-    await page.getByPlaceholder(/mail address/i).fill("invalid@example.com");
-    await page.getByPlaceholder(/password/i).fill("wrongpassword123");
+    await page.locator("#email").fill("invalid@example.com");
+    await page.locator("#password").fill("wrongpassword123");
 
     // Submit form
     await page.getByRole("button", { name: /log in/i }).click();

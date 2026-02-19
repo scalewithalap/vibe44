@@ -36,6 +36,7 @@ import {
   getPricingTier,
   type PricingTierId,
   type BillingInterval,
+  config,
 } from "@/lib/config";
 import {
   billingSchemas,
@@ -112,7 +113,7 @@ export async function createCheckout(input: CheckoutInput) {
     }
 
     // Build URLs
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const finalSuccessUrl =
       successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
     const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
@@ -196,7 +197,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     }
 
     // Build return URL
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const finalReturnUrl = returnUrl || `${baseUrl}/billing`;
 
     // Create portal session

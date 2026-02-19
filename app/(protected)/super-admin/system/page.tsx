@@ -166,7 +166,7 @@ export default async function AdminSystemPage() {
   const result = await getSystemHealthAction();
 
   if (!result.success || !result.data) {
-    const errorMessage = !result.success ? result.error : t("failedFetch");
+    const errorMessage = t("failedFetch");
     return (
       <AdminPageShell title={t("title")} description={t("description")}>
         <Card className="border-destructive/50 bg-destructive/10 backdrop-blur-xl">

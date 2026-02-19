@@ -150,6 +150,24 @@ All 58 API route files in `app/api/` are audited and hardened. 10 findings resol
 - **Admin legal error handling** — `app/api/admin/legal/[id]/route.ts` returns generic translated errors in 500 responses
 - **Knowledge base centralized auth** — `app/api/admin/knowledge-base/route.ts` uses `verifyAdmin()` from `@/lib/admin` across all 4 HTTP handlers
 
+### 🔒 Lib Module Security Audit (107 Files)
+
+All 107 TypeScript files across 30 subdirectories in `lib/` audited. 9 findings resolved (3 medium, 6 low):
+
+#### Medium
+
+- **API key data minimization** — `lib/api-keys/index.ts` `validateApiKey()` uses explicit column selection (prevents `keyHash` overfetch)
+- **Atomic usage counter** — `lib/api-keys/index.ts` uses `sql\`COALESCE(..., 0) + 1\`` instead of read-increment-write (fixes TOCTOU race)
+- **Service role env guard** — `lib/supabase/server.ts` `createServiceRoleClient()` throws descriptive error if `SUPABASE_SERVICE_ROLE_KEY` is missing (fail-fast)
+
+#### Low
+
+- **Admin type safety** — `lib/admin/index.ts` `verifyAdmin()` returns `id: string` instead of `id: unknown`
+- **Production log gating** — `lib/payments/db-sync.ts` gates PII-containing `console.log` calls behind `isDevMode()`
+- **AI prompt PII removal** — `lib/ai/context.ts` `formatContextForAI()` no longer sends `userId` or `email` to third-party AI providers
+- **Affiliate data minimization** — `lib/affiliate/internal.ts` uses explicit column selection in 3 `db.select()` calls
+- **Invoice data minimization** — `lib/invoices/service.ts` uses explicit column selection in 3 `db.select()` calls; `getInvoiceWithUser()` fetches only `id`, `fullName`, `email` from profiles
+
 ### 🔍 SEO
 
 - **`generatePageMetadata()`** — Centralized metadata helper for all 25+ pages; keywords sourced from `config.app.seo.keywords`
@@ -235,12 +253,14 @@ All 58 API route files in `app/api/` are audited and hardened. 10 findings resol
 - **Admin Schema Tests** — `tests/unit/utils/admin-schemas.test.ts` verifies `getAdminSchemas()` factory (updateUserRole, generateLegalDoc, publishLegalDoc) in `lib/validations/index.ts`
 - **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
 - **Key Mocking Patterns:**
-  - `redirect` from `next/navigation` is mocked as `vi.fn()` (not thrown) — assert via `toHaveBeenCalledWith`
+  - `redirect` from `next/navigation` uses a stable `mockRedirect` wrapper function — assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`
+  - `drizzle-orm` mock includes `sql` tagged-template for atomic SQL expressions (e.g., `COALESCE` usage counters)
+  - Auth mock exports `requireUser`, `getUser`, and `createClient` directly — matches `@/lib/auth/server` exports
   - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` syntax for `new` compatibility
   - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`
   - `db.query` chain is fully mocked: `db.update().set().where()`
   - `getTranslations` is mocked as async function returning a sync translation accessor
-  - `vi.resetModules()` runs in `beforeEach` for tests using dynamic `import()`
+  - `vi.resetModules()` is avoided — invalidates top-level mock references; use wrapper functions for stable mock access instead
 
 ---
 

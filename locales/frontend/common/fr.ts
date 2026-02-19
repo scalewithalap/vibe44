@@ -107,6 +107,7 @@ const messages = {
     description:
       "Nous n'avons pas pu charger cette section de votre tableau de bord.",
     fallback: "Une erreur inattendue s'est produite.",
+    summary: "Résumé",
     tryAgain: "Réessayer",
   },
 } as const;

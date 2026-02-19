@@ -26,6 +26,7 @@
  */
 
 import { Client } from "@upstash/qstash";
+import { config } from "../config";
 
 // =============================================================================
 // TYPES
@@ -103,7 +104,7 @@ export function isQStashEnabled(): boolean {
  * Get the full URL for an API endpoint.
  */
 function getEndpointUrl(endpoint: string): string {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+  const baseUrl = config.app.url;
   return endpoint.startsWith("http") ? endpoint : `${baseUrl}${endpoint}`;
 }
 

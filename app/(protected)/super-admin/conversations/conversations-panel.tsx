@@ -16,6 +16,7 @@ import { ConversationViewer } from "@/components/super-admin/conversations/conve
 import { MessageSquare } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
+import { toast } from "sonner";
 
 interface Conversation {
   id: string;
@@ -119,6 +120,13 @@ export function ConversationsPanel() {
   // Fetch conversation detail
   const fetchConversationDetail = useCallback(
     async (id: string) => {
+      // Validate UUID format before making API call
+      const uuidRegex =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(id)) {
+        toast.error(t("invalidId"));
+        return;
+      }
       try {
         const res = await fetch(`/api/admin/conversations/${id}`);
         if (res.ok) {

@@ -16,7 +16,7 @@ import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { isDevMode } from "@/lib/config";
+import { isDevMode, config } from "@/lib/config";
 import { AlertTriangle, RefreshCw, Home, Bug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -101,7 +101,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
               </Link>
             </Button>
             <Button variant="outline" className="flex-1" asChild>
-              <Link href="mailto:support@example.com">
+              <Link href={`mailto:${config.app.supportEmail}`}>
                 <Bug className="mr-2 h-4 w-4" />
                 {t("report")}
               </Link>

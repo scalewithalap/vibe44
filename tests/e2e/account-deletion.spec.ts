@@ -27,10 +27,12 @@ test.describe("Account Deletion - Public", () => {
   test("login page has required form elements", async ({ page }) => {
     // Verify login infrastructure exists (prerequisite for account deletion)
     await page.goto("/login");
+    // Wait for client component hydration
+    await page.waitForSelector("#email", { timeout: 15000 });
 
     // Check login form elements
-    await expect(page.getByPlaceholder(/mail address/i)).toBeVisible();
-    await expect(page.getByPlaceholder(/password/i)).toBeVisible();
+    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.locator("#password")).toBeVisible();
     await expect(page.getByRole("button", { name: /log in/i })).toBeVisible();
   });
 });

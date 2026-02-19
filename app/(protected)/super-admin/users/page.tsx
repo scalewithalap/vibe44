@@ -28,7 +28,7 @@ export default async function AdminUsersPage() {
     return (
       <AdminPageShell title={t("title")} description={t("description")}>
         <div className="rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-destructive">
-          <span>{`${t("fetchError")}: ${result.error}`}</span>
+          <span>{t("fetchError")}</span>
         </div>
       </AdminPageShell>
     );

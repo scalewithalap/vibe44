@@ -39,7 +39,7 @@ export function ChatInput({
 }: ChatInputProps) {
   const [value, setValue] = React.useState("");
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
-  const t = useTranslations("Support.Chat");
+  const t = useTranslations("Support.chat");
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();

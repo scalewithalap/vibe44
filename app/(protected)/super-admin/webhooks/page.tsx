@@ -263,7 +263,7 @@ export default function WebhookLogsPage() {
       if (logsResult.success) {
         setLogs(logsResult.data!);
       } else {
-        setError(logsResult.error!);
+        setError(t("loadError"));
       }
 
       if (statsResult.success) {

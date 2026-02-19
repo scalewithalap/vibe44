@@ -134,22 +134,22 @@ export default async function RootLayout({
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
             <MotionProvider>{children}</MotionProvider>
-          </NextIntlClientProvider>
 
-          {/* Toast notifications */}
-          <Toaster
-            position="bottom-right"
-            toastOptions={{
-              duration: 4000,
-              classNames: {
-                toast: "group border-border bg-background text-foreground",
-                description: "text-muted-foreground",
-                actionButton: "bg-primary text-primary-foreground",
-                cancelButton: "bg-muted text-muted-foreground",
-              },
-            }}
-          />
-          <ChatWidget />
+            {/* Toast notifications */}
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                duration: 4000,
+                classNames: {
+                  toast: "group border-border bg-background text-foreground",
+                  description: "text-muted-foreground",
+                  actionButton: "bg-primary text-primary-foreground",
+                  cancelButton: "bg-muted text-muted-foreground",
+                },
+              }}
+            />
+            <ChatWidget />
+          </NextIntlClientProvider>
         </ThemeProvider>
       </body>
     </html>

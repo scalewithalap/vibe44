@@ -21,6 +21,7 @@ import {
   getPriceId,
   type PricingTierId,
   type BillingInterval,
+  config,
 } from "@/lib/config";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
     }
 
     // 6. Build success/cancel URLs
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const finalSuccessUrl =
       successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
     const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;

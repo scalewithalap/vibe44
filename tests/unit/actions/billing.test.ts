@@ -10,7 +10,6 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { redirect } from "next/navigation";
 
 // =============================================================================
 // MOCK SETUP
@@ -33,9 +32,10 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-// Mock redirect — do NOT throw (billing.ts try-catch would catch it)
+// Mock redirect — non-throwing mock (vi.resetModules() removal keeps reference stable)
+const mockRedirect = vi.fn();
 vi.mock("next/navigation", () => ({
-  redirect: vi.fn(),
+  redirect: (...args: unknown[]) => mockRedirect(...(args as [string])),
 }));
 
 // Mock next-intl
@@ -46,6 +46,11 @@ vi.mock("next-intl/server", () => ({
 // Mock Sentry
 vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
+}));
+
+// Mock activity logging
+vi.mock("@/lib/activity", () => ({
+  logActivity: vi.fn(),
 }));
 
 // Mock Supabase
@@ -84,6 +89,13 @@ vi.mock("drizzle-orm", () => ({
   eq: vi.fn(),
 }));
 
+// Mock config — also mock app url via config
+vi.mock("@/lib/config", () => ({
+  getPriceId: vi.fn().mockReturnValue("price_test_123"),
+  getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
+  PRICING_TIERS: {},
+  config: { app: { url: "https://test.com" } },
+}));
 // Mock payment provider
 const mockCreateCheckoutSession = vi.fn();
 const mockCancelSubscription = vi.fn();
@@ -97,13 +109,6 @@ vi.mock("@/lib/payments", () => ({
       mockCreateBillingPortalSession(...args),
   }),
   getPaymentProviderType: vi.fn().mockReturnValue("stripe"),
-}));
-
-// Mock config
-vi.mock("@/lib/config", () => ({
-  getPriceId: vi.fn().mockReturnValue("price_test_123"),
-  getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
-  PRICING_TIERS: {},
 }));
 
 // Mock validations
@@ -128,7 +133,6 @@ vi.mock("@/lib/validations", () => ({
 describe("Billing Actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.resetModules();
 
     // Default: authenticated user
     mockGetUser.mockResolvedValue({
@@ -201,7 +205,7 @@ describe("Billing Actions", () => {
       await createCheckout({ tierId: "pro", interval: "month" });
 
       // Verify redirect was called with the checkout URL
-      expect(redirect).toHaveBeenCalledWith(
+      expect(mockRedirect).toHaveBeenCalledWith(
         "https://checkout.stripe.com/session_123",
       );
 
@@ -224,7 +228,7 @@ describe("Billing Actions", () => {
 
       await createCheckout({ tierId: "pro", interval: "one_time" });
 
-      expect(redirect).toHaveBeenCalled();
+      expect(mockRedirect).toHaveBeenCalled();
 
       expect(mockCreateCheckoutSession).toHaveBeenCalledWith(
         expect.objectContaining({

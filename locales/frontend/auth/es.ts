@@ -14,23 +14,26 @@
 const messages = {
   Auth: {
     loginTitle: "Bienvenido de nuevo",
-    loginDesc: "Introduce tu correo para acceder a tu cuenta",
-    registerTitle: "Crear una cuenta",
-    registerDesc: "Introduce tus datos para comenzar",
+    loginDescription: "Introduce tu correo para acceder a tu cuenta",
+    signupTitle: "Crear una cuenta",
+    signupDescription: "Introduce tus datos para comenzar",
     emailLabel: "Correo Electrónico",
     passwordLabel: "Contraseña",
     emailPlaceholder: "nombre@ejemplo.com",
     passwordPlaceholder: "••••••••",
+    forgotPasswordTitle: "¿Olvidaste tu contraseña?",
+    forgotPasswordDescription: "Te enviaremos un enlace de recuperación",
     forgotPassword: "¿Olvidaste tu contraseña?",
-    signIn: "Iniciar Sesión",
-    signUp: "Registrarse",
+    loginButton: "Iniciar Sesión",
     orContinueWith: "O continuar con",
 
-    signInWithGoogle: "Google",
-    signInWithGithub: "GitHub",
-    dontHaveAccount: "¿No tienes cuenta?",
-    haveAccount: "¿Ya tienes cuenta?",
-    resetPassword: "Restablecer Contraseña",
+    google: "Google",
+    github: "GitHub",
+    discord: "Discord",
+
+    noAccount: "¿No tienes cuenta?",
+    hasAccount: "¿Ya tienes cuenta?",
+    resetPasswordTitle: "Restablecer Contraseña",
     resetPasswordDescription: "Introduce tu nueva contraseña",
     logoAlt: "Logotipo de {app_name}",
     resetPasswordDesc:
@@ -51,15 +54,18 @@ const messages = {
     resendVerification: "Reenviar correo de verificación",
     verificationSent: "Correo de verificación enviado",
     magicLinkSent: "Enlace mágico enviado a tu correo",
-    errors: {
-      validEmail: "Correo electrónico inválido",
-      passwordMinLength: "La contraseña debe tener al menos 8 caracteres",
-      passwordsDoNotMatch: "Las contraseñas no coinciden",
-      signInFailed:
-        "Error al iniciar sesión. Por favor verifica tus credenciales.",
-      signUpFailed: "Error al registrarse. Por favor intenta de nuevo.",
-      generic: "Ocurrió un error inesperado",
-    },
+
+    validEmail: "Correo electrónico inválido",
+    passwordMinLength: "La contraseña debe tener al menos 8 caracteres",
+    passwordsDoNotMatch: "Las contraseñas no coinciden",
+
+    // Auth failures
+    signInFailed:
+      "Error al iniciar sesión. Por favor verifica tus credenciales.",
+    signUpFailed: "Error al registrarse. Por favor intenta de nuevo.",
+    generic: "Ocurrió un error inesperado",
+    sessionExpired:
+      "Tu sesión ha expirado. Por favor solicita un nuevo enlace.",
 
     welcomeBack: "Bienvenido de nuevo",
     enterCredentials:
@@ -90,8 +96,6 @@ const messages = {
     passwordLength: "La contraseña debe tener al menos 8 caracteres.",
     passwordsNoMatch: "Las contraseñas no coinciden",
     rememberMe: "Recuérdame",
-    noAccount: "¿No tienes cuenta?",
-    hasAccount: "¿Ya tienes cuenta?",
     signupButton: "Registrarse",
 
     /** Auth Branding */

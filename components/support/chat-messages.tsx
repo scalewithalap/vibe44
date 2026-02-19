@@ -43,7 +43,7 @@ export function ChatMessages({
   isGeneratingAudio,
 }: ChatMessagesProps) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
-  const t = useTranslations("Support.Chat");
+  const t = useTranslations("Support.chat");
 
   // Auto-scroll to bottom when new messages arrive
   React.useEffect(() => {

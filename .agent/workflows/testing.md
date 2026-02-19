@@ -170,17 +170,20 @@ test.describe("Feature Name", () => {
 ### Mock `redirect` (Next.js)
 
 ```typescript
-// ✅ CORRECT — mock as vi.fn(), assert with toHaveBeenCalledWith
-import { redirect } from "next/navigation";
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+// ✅ CORRECT — use a stable wrapper function, assert with mockRedirect
+const mockRedirect = vi.fn();
+vi.mock("next/navigation", () => ({
+  redirect: (...args: unknown[]) => mockRedirect(...(args as [string])),
+}));
 
 // In test:
 await createCheckout({ tierId: "pro", interval: "month" });
-expect(redirect).toHaveBeenCalledWith(
+expect(mockRedirect).toHaveBeenCalledWith(
   "https://checkout.stripe.com/session_123",
 );
 
 // ❌ WRONG — do NOT throw NEXT_REDIRECT. The try-catch in actions will swallow it.
+// ❌ WRONG — do NOT import `redirect` directly. Use the mockRedirect wrapper reference.
 ```
 
 ### Mock Class Constructors
@@ -232,12 +235,60 @@ vi.mock("@/lib/email/providers/postmark", () => ({ ... }));
 vi.mock("./providers/postmark", () => ({ ... }));
 ```
 
-### Handle Dynamic Imports
+### Mock `drizzle-orm` `sql` Tagged Template
 
 ```typescript
-// When the code under test uses dynamic import():
+// ✅ CORRECT — mock sql as tagged template function for atomic updates
+vi.mock("drizzle-orm", () => ({
+  eq: vi.fn((...args: unknown[]) => ({ type: "eq", args })),
+  and: vi.fn((...args: unknown[]) => ({ type: "and", args })),
+  sql: Object.assign(
+    (strings: TemplateStringsArray, ...values: unknown[]) => ({
+      type: "sql",
+      strings: Array.from(strings),
+      values,
+    }),
+    { raw: vi.fn() },
+  ),
+}));
+
+// Assert SQL expressions by checking type:
+expect(updateArgs.usageCount).toEqual(expect.objectContaining({ type: "sql" }));
+```
+
+### Mock Auth (`requireUser`/`getUser`)
+
+```typescript
+// ✅ CORRECT — export all functions that the source imports
+const mockGetUser = vi.fn();
+const mockRequireUser = vi.fn();
+vi.mock("@/lib/auth/server", () => ({
+  getUser: (...args: unknown[]) => mockGetUser(...args),
+  requireUser: (...args: unknown[]) => mockRequireUser(...args),
+  createClient: vi.fn().mockResolvedValue({
+    auth: { getUser: () => mockGetUser() },
+  }),
+}));
+
+// ❌ WRONG — only exporting createClient when source imports requireUser/getUser directly
+```
+
+### Avoid `vi.resetModules()`
+
+```typescript
+// ❌ WRONG — vi.resetModules() invalidates top-level mock references
 beforeEach(() => {
-  vi.resetModules(); // Ensures fresh mock bindings per test
+  vi.resetModules(); // This breaks mock references!
+});
+
+// ✅ CORRECT — use wrapper functions for stable mock access
+const mockFn = vi.fn();
+vi.mock("module", () => ({
+  fn: (...args: unknown[]) => mockFn(...args), // stable reference
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks(); // Only clear call counts, not references
 });
 ```
 

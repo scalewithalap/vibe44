@@ -88,8 +88,8 @@ test.describe("Admin Page Structure", () => {
 
     // Admin users would log in through the same login page
     // Use placeholder-based selectors since labels include asterisks
-    await expect(page.getByPlaceholder(/mail address/i)).toBeVisible();
-    await expect(page.getByPlaceholder(/password/i)).toBeVisible();
+    await expect(page.locator("#email")).toBeVisible();
+    await expect(page.locator("#password")).toBeVisible();
   });
 });
 

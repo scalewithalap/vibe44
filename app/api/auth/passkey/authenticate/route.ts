@@ -27,6 +27,7 @@ import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges, profiles } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
+import { config } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +36,7 @@ export const dynamic = "force-dynamic";
 // =============================================================================
 
 function getRpConfig() {
-  const url = new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
-  );
+  const url = new URL(config.app.url);
   return {
     rpID: url.hostname,
     origin: url.origin,

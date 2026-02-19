@@ -18,6 +18,7 @@ import {
   getPriceId,
   type PricingTierId,
   type BillingInterval,
+  config,
 } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
 
@@ -114,7 +115,7 @@ export const createCheckout = protectedProcedure
       });
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     const successUrl =
       input.successUrl || `${baseUrl}/dashboard?checkout=success`;
     const cancelUrl =
@@ -164,7 +165,7 @@ export const createPortal = protectedProcedure
     const result = await provider.createBillingPortalSession(
       profile.customerId,
       input.returnUrl ||
-        `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/settings`,
+        `${config.app.url}/dashboard/settings`,
     );
 
     if (!result.success) {

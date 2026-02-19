@@ -65,7 +65,21 @@ export async function createInvoice(params: CreateInvoiceParams) {
  */
 export async function getInvoice(invoiceId: string) {
   const [invoice] = await db
-    .select()
+    .select({
+      id: invoices.id,
+      userId: invoices.userId,
+      invoiceNumber: invoices.invoiceNumber,
+      amount: invoices.amount,
+      currency: invoices.currency,
+      status: invoices.status,
+      description: invoices.description,
+      lineItems: invoices.lineItems,
+      billingName: invoices.billingName,
+      billingEmail: invoices.billingEmail,
+      billingAddress: invoices.billingAddress,
+      paidAt: invoices.paidAt,
+      createdAt: invoices.createdAt,
+    })
     .from(invoices)
     .where(eq(invoices.id, invoiceId));
 
@@ -77,7 +91,16 @@ export async function getInvoice(invoiceId: string) {
  */
 export async function getUserInvoices(userId: string) {
   return db
-    .select()
+    .select({
+      id: invoices.id,
+      invoiceNumber: invoices.invoiceNumber,
+      amount: invoices.amount,
+      currency: invoices.currency,
+      status: invoices.status,
+      description: invoices.description,
+      paidAt: invoices.paidAt,
+      createdAt: invoices.createdAt,
+    })
     .from(invoices)
     .where(eq(invoices.userId, userId))
     .orderBy(desc(invoices.createdAt));
@@ -90,7 +113,11 @@ export async function getInvoiceWithUser(invoiceId: string) {
   const [result] = await db
     .select({
       invoice: invoices,
-      user: profiles,
+      user: {
+        id: profiles.id,
+        fullName: profiles.fullName,
+        email: profiles.email,
+      },
     })
     .from(invoices)
     .leftJoin(profiles, eq(invoices.userId, profiles.id))

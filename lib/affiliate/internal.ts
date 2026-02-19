@@ -43,7 +43,11 @@ export async function trackReferralClick(
   try {
     // Find affiliate by code
     const [affiliate] = await db
-      .select()
+      .select({
+        id: affiliates.id,
+        userId: affiliates.userId,
+        commissionRate: affiliates.commissionRate,
+      })
       .from(affiliates)
       .where(and(eq(affiliates.code, code), eq(affiliates.status, "approved")));
 
@@ -98,7 +102,11 @@ export async function convertReferral(
   try {
     return await db.transaction(async (tx) => {
       const [referral] = await tx
-        .select()
+        .select({
+          id: referrals.id,
+          affiliateId: referrals.affiliateId,
+          status: referrals.status,
+        })
         .from(referrals)
         .where(eq(referrals.id, referralId));
 
@@ -112,7 +120,10 @@ export async function convertReferral(
 
       // Get affiliate for commission rate
       const [affiliate] = await tx
-        .select()
+        .select({
+          id: affiliates.id,
+          commissionRate: affiliates.commissionRate,
+        })
         .from(affiliates)
         .where(eq(affiliates.id, referral.affiliateId));
 

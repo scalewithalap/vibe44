@@ -40,9 +40,12 @@ vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
 }));
 
-// Mock Supabase client
+// Mock auth server — passkeys.ts imports requireUser/getUser directly
 const mockGetUser = vi.fn();
+const mockRequireUser = vi.fn();
 vi.mock("@/lib/auth/server", () => ({
+  getUser: (...args: unknown[]) => mockGetUser(...args),
+  requireUser: (...args: unknown[]) => mockRequireUser(...args),
   createClient: vi.fn().mockResolvedValue({
     auth: {
       getUser: () => mockGetUser(),
@@ -98,10 +101,7 @@ describe("Passkeys Actions", () => {
 
   describe("listPasskeys", () => {
     it("should return empty array when unauthenticated", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: null },
-        error: null,
-      });
+      mockGetUser.mockResolvedValue(null);
 
       const { listPasskeys } = await import("@/app/actions/passkeys");
       const result = await listPasskeys();
@@ -112,8 +112,8 @@ describe("Passkeys Actions", () => {
     it("should return mapped passkey data for authenticated user", async () => {
       const now = new Date("2024-01-15T12:00:00Z");
       mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123", email: "test@example.com" } },
-        error: null,
+        id: "user_123",
+        email: "test@example.com",
       });
 
       mockDbSelect.mockReturnValue({
@@ -152,22 +152,16 @@ describe("Passkeys Actions", () => {
 
   describe("renamePasskey", () => {
     it("should reject unauthenticated users", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: null },
-        error: null,
-      });
+      mockRequireUser.mockRejectedValue(new Error("Authentication required"));
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
       const result = await renamePasskey("pk_1", "New Name");
 
-      expect(result).toEqual({ success: false, error: "notAuthenticated" });
+      expect(result).toEqual({ success: false, error: "passkeyRenameError" });
     });
 
     it("should reject names exceeding 100 characters", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
       const longName = "A".repeat(101);
@@ -177,10 +171,7 @@ describe("Passkeys Actions", () => {
     });
 
     it("should reject empty names", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
       const result = await renamePasskey("pk_1", "   ");
@@ -189,10 +180,7 @@ describe("Passkeys Actions", () => {
     });
 
     it("should rename passkey on success", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       mockDbUpdate.mockReturnValue({
         set: vi.fn().mockReturnValue({
@@ -209,10 +197,7 @@ describe("Passkeys Actions", () => {
     });
 
     it("should return error when passkey not found", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       mockDbUpdate.mockReturnValue({
         set: vi.fn().mockReturnValue({
@@ -235,22 +220,16 @@ describe("Passkeys Actions", () => {
 
   describe("deletePasskey", () => {
     it("should reject unauthenticated users", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: null },
-        error: null,
-      });
+      mockRequireUser.mockRejectedValue(new Error("Authentication required"));
 
       const { deletePasskey } = await import("@/app/actions/passkeys");
       const result = await deletePasskey("pk_1");
 
-      expect(result).toEqual({ success: false, error: "notAuthenticated" });
+      expect(result).toEqual({ success: false, error: "passkeyDeleteError" });
     });
 
     it("should delete passkey on success", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       mockDbDelete.mockReturnValue({
         where: vi.fn().mockReturnValue({
@@ -265,10 +244,7 @@ describe("Passkeys Actions", () => {
     });
 
     it("should return error when passkey not found or not owned", async () => {
-      mockGetUser.mockResolvedValue({
-        data: { user: { id: "user_123" } },
-        error: null,
-      });
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       mockDbDelete.mockReturnValue({
         where: vi.fn().mockReturnValue({

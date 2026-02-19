@@ -27,6 +27,7 @@ import {
 import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import type { TaskPayload } from "@/app/api/qstash/route";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // HANDLER
@@ -122,7 +123,7 @@ export async function handleEmailDigest(
     const subMap = new Map(subRows.map((r) => [r.userId, r.status]));
 
     // Build email payloads (CPU-only, no I/O)
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
     interface EmailPayload {
       to: string;
       subject: string;

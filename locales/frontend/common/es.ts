@@ -104,6 +104,7 @@ const messages = {
     title: "Error en el Panel",
     description: "No pudimos cargar esta sección de tu panel.",
     fallback: "Ocurrió un error inesperado.",
+    summary: "Resumen",
     tryAgain: "Intentar de Nuevo",
   },
 } as const;

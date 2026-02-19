@@ -51,7 +51,7 @@ export async function getCurrentUserRole(): Promise<UserRole | null> {
  * Returns user metadata if admin, null otherwise.
  */
 export async function verifyAdmin(): Promise<{
-  id: unknown;
+  id: string;
   userId: string;
   email: string;
   role: UserRole;

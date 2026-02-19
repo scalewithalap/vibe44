@@ -101,6 +101,7 @@ const messages = {
     title: "Dashboard Error",
     description: "We couldn't load this section of your dashboard.",
     fallback: "An unexpected error occurred.",
+    summary: "Digest",
     tryAgain: "Try Again",
   },
 } as const;

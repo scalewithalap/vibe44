@@ -152,6 +152,9 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 1. **Never return raw `error.message`** — always use generic/translated errors. Internal details (DB errors, rate limit info) must not leak to clients.
 > 2. **Validate all query parameters with Zod** before passing to Drizzle `eq()`. Unvalidated strings bypass type safety and can cause unexpected query behavior.
 > 3. **Select only required columns** — never use `.select()` without explicit fields on user-facing endpoints. Over-exposure of `profiles` data was found in `/api/dashboard/stats`.
+> 4. **Guard env vars in factory clients** — `createServiceRoleClient()` must throw if `SUPABASE_SERVICE_ROLE_KEY` is missing. Never use non-null assertion `!` on critical env vars.
+> 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` instead of read-increment-write. Prevents TOCTOU race conditions under concurrent requests.
+> 6. **Never send PII to AI providers** — `formatContextForAI()` must exclude `userId` and `email` from prompts. Use display name and plan tier only.
 >
 > **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
 
@@ -692,12 +695,14 @@ Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live
 
 **Critical Mocking Rules:**
 
-1. **`redirect`** — Mock as `vi.fn()` (never throw). Assert via `expect(redirect).toHaveBeenCalledWith(url)`.
+1. **`redirect`** — Use a stable wrapper: `const mockRedirect = vi.fn(); vi.mock("next/navigation", () => ({ redirect: (...args) => mockRedirect(...args) }))`. Assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`.
 2. **Class constructors** — Use `function()` syntax: `const GoogleGenAI = function(this: unknown) { ... }`. Arrow functions cannot be `new`'d.
 3. **Module paths** — Always use aliased paths (`@/lib/email/providers/postmark`) matching `vitest.config.ts`.
 4. **Drizzle chains** — Mock the full chain: `db.update().set().where()`.
-5. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key: string) => key)`.
-6. **Dynamic imports** — Add `vi.resetModules()` in `beforeEach`.
+5. **`drizzle-orm` `sql`** — Include `sql` tagged-template mock: `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`.
+6. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key: string) => key)`.
+7. **Auth mocking** — Export `requireUser`, `getUser`, and `createClient` from `@/lib/auth/server` mock to match actual module exports.
+8. **`vi.resetModules()` — AVOID.** It invalidates top-level mock references. Use wrapper functions for stable mock access.
 
 ---
 

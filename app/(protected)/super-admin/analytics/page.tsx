@@ -97,7 +97,7 @@ export default function AnalyticsDashboardPage() {
         if (result.success) {
           setStats(result.data!);
         } else {
-          setError(result.error!);
+          setError(t("table.loadError"));
         }
       } catch {
         setError(t("table.loadError"));

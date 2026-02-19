@@ -22,6 +22,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendTrialExpiringEmail } from "@/lib/email";
 import type { TaskPayload } from "@/app/api/qstash/route";
+import { config } from "@/lib/config";
 
 // =============================================================================
 // HANDLER
@@ -58,7 +59,7 @@ export async function handleTrialExpiring(
     }
 
     // Get base URL for upgrade link
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    const baseUrl = config.app.url;
 
     // Send trial expiring email
     await sendTrialExpiringEmail({

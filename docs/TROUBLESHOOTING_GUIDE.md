@@ -160,14 +160,16 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## Unit Testing (Vitest)
 
-| Problem                                   | Fix                                                                                                    |
-| :---------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `redirect` throws `NEXT_REDIRECT` in test | Mock as `vi.fn()` (don't throw), assert with `expect(redirect).toHaveBeenCalledWith(url)`              |
-| Class constructor mock fails with `new`   | Use `function()` syntax instead of arrow function: `const MyClass = function(this: unknown) { ... }`   |
-| Module mock not resolving                 | Use aliased paths (`@/lib/...`) matching `vitest.config.ts` `resolve.alias`, not relative paths        |
-| Mock state leaking between tests          | Add `vi.resetModules()` in `beforeEach` — required when using dynamic `import()` inside tests          |
-| `db.update()` / `db.query` chain errors   | Mock the full Drizzle chain:`db.update().set().where()` — each method must return the next mock object |
-| `getTranslations` signature mismatch      | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor  |
+| Problem                                        | Fix                                                                                                                                         |
+| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| `redirect` throws `NEXT_REDIRECT` in test      | Use stable wrapper: `const mockRedirect = vi.fn()` + `vi.mock("next/navigation", () => ({ redirect: (...args) => mockRedirect(...args) }))` |
+| Class constructor mock fails with `new`        | Use `function()` syntax instead of arrow function: `const MyClass = function(this: unknown) { ... }`                                        |
+| Module mock not resolving                      | Use aliased paths (`@/lib/...`) matching `vitest.config.ts` `resolve.alias`, not relative paths                                             |
+| Mock reference stale after `vi.resetModules()` | **Don't use `vi.resetModules()`** — it invalidates top-level mock references. Use wrapper functions instead                                 |
+| `db.update()` / `db.query` chain errors        | Mock the full Drizzle chain:`db.update().set().where()` — each method must return the next mock object                                      |
+| `getTranslations` signature mismatch           | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor                                       |
+| `drizzle-orm` `sql` not mocked                 | Add `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`                                      |
+| Auth mocks missing `requireUser`/`getUser`     | Export all three (`requireUser`, `getUser`, `createClient`) from `@/lib/auth/server` mock                                                   |
 
 **Quick diagnostic:**
 

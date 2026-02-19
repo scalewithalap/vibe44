@@ -45,7 +45,7 @@ export default async function KnowledgeBasePage() {
 
   // 2. Admin Role Check
   const [profile] = await db
-    .select()
+    .select({ role: profiles.role })
     .from(profiles)
     .where(eq(profiles.id, user.id))
     .limit(1);

@@ -36,9 +36,9 @@ export const dynamic = "force-dynamic";
 // =============================================================================
 
 function getRpConfig() {
-  const url = new URL(process.env.NEXT_PUBLIC_APP_URL ?? config.app.url);
+  const url = new URL(config.app.url);
   return {
-    rpName: process.env.NEXT_PUBLIC_APP_NAME ?? config.app.shortName,
+    rpName: config.app.shortName,
     rpID: url.hostname,
     origin: url.origin,
   };

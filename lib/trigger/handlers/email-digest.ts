@@ -20,6 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
+import { config } from "@/lib/config";
 
 /**
  * Email Digest Task.
@@ -106,8 +107,8 @@ export const emailDigestTask = schedules.task({
 
     const subMap = new Map(subRows.map((r) => [r.userId, r.status]));
 
-    // ── Build digest payloads ──────────────────────────────────────────────
-    const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
+    // Build digest payloads
+    const baseUrl = config.app.url;
 
     interface DigestPayload {
       userId: string;

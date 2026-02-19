@@ -198,6 +198,9 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Query parameters validated (Zod enum) before passing to Drizzle ORM
 - [ ] Database queries select only required columns — never `select()` without explicit fields
 - [ ] Admin API routes use centralized `verifyAdmin()` — no local auth functions
+- [ ] Service-role clients have env guards (fail-fast if key missing)
+- [ ] Counter updates use atomic SQL expressions (no read-increment-write)
+- [ ] AI prompts exclude PII (no `userId`/`email` sent to third-party providers)
 
 ## 11. Error Response Sanitization
 

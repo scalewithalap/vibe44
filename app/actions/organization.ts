@@ -863,7 +863,7 @@ export async function createInvitation(
     // Get translations for emails (already fetched as tInvite)
 
     // Send invitation email
-    const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite/${token}`;
+    const inviteUrl = `${config.app.url}/invite/${token}`;
 
     await sendEmail({
       to: email,

@@ -247,14 +247,16 @@ Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in 
 
 **Critical Mocking Patterns:**
 
-| Pattern              | Implementation                                                                       | Why                                                                    |
-| :------------------- | :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
-| `redirect` (Next.js) | `vi.mock("next/navigation", () => ({ redirect: vi.fn() }))`                          | `redirect` must NOT throw in tests — assert via `toHaveBeenCalledWith` |
-| Class Constructors   | `const GoogleGenAI = function(this: unknown) { ... }`                                | Arrow functions cannot be used with `new` — use `function()` syntax    |
-| Module Paths         | `vi.mock("@/lib/email/providers/postmark", ...)`                                     | Must use aliased paths matching `vitest.config.ts` `resolve.alias`     |
-| DB Query Chains      | `mockDbUpdate.mockReturnValue({ set: vi.fn().mockReturnValue({ where: vi.fn() }) })` | Drizzle chains require the full `update().set().where()` mock          |
-| `getTranslations`    | `vi.fn().mockImplementation(async () => (key: string) => key)`                       | Returns async function that resolves to a sync accessor                |
-| Mock State           | `vi.resetModules()` in `beforeEach`                                                  | Required for tests using dynamic `import()` to get fresh mocks         |
+| Pattern              | Implementation                                                                                               | Why                                                                 |
+| :------------------- | :----------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
+| `redirect` (Next.js) | Stable wrapper: `const mockRedirect = vi.fn(); vi.mock(...)` with `redirect: (...args) => mockRedirect(...)` | Assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`         |
+| Class Constructors   | `const GoogleGenAI = function(this: unknown) { ... }`                                                        | Arrow functions cannot be used with `new` — use `function()` syntax |
+| Module Paths         | `vi.mock("@/lib/email/providers/postmark", ...)`                                                             | Must use aliased paths matching `vitest.config.ts` `resolve.alias`  |
+| DB Query Chains      | `mockDbUpdate.mockReturnValue({ set: vi.fn().mockReturnValue({ where: vi.fn() }) })`                         | Drizzle chains require the full `update().set().where()` mock       |
+| `drizzle-orm` `sql`  | `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`           | Required for atomic SQL expressions (e.g., `COALESCE` counters)     |
+| `getTranslations`    | `vi.fn().mockImplementation(async () => (key: string) => key)`                                               | Returns async function that resolves to a sync accessor             |
+| Auth Mocking         | Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock                                | Must match actual module exports — actions import these directly    |
+| `vi.resetModules()`  | **AVOID** — invalidates top-level mock references                                                            | Use wrapper functions for stable mock access instead                |
 
 **Principle:** _"Mock boundaries, test real code."_ Never mock the function under test — mock its external dependencies (`db`, `supabase`, `payments`, etc.) and verify the real logic.
 
