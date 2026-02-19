@@ -42,7 +42,7 @@ const messages = {
     noAccount: "Don't have an account?",
     hasAccount: "Already have an account?",
     loginButton: "Sign In",
-    signupButton: "Sign Up",
+    signupButton: "Create one now",
     resetButton: "Send Reset Link",
     newPasswordButton: "Set New Password",
     orContinueWith: "Or continue with",
@@ -64,9 +64,9 @@ const messages = {
     /** Login form */
     welcomeBack: "Welcome back",
     enterCredentials: "Enter your credentials to access your workspace.",
-    signInEmail: "Sign In with Email & Password",
-    signInMagic: "Sign In with Magic Link",
-    signInPasskey: "Sign In with Passkey",
+    signInEmail: "Sign-in with Email & Password",
+    signInMagic: "Sign-in with Magic Link",
+    signInPasskey: "Sign-in with Passkey",
     checkEmailMagic: "Check your email for the magic link!",
     magicLinkError: "Please enter a valid email for magic link sign in.",
 
