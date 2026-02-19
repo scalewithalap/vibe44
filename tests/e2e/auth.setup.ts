@@ -38,7 +38,7 @@ setup("authenticate", async ({ page }) => {
 
     await page.locator("#email").fill(testEmail);
     await page.locator("#password").fill(testPassword);
-    await page.getByRole("button", { name: /log in/i }).click();
+    await page.getByRole("button", { name: /sign in with email/i }).click();
 
     // Wait for redirect to dashboard
     try {

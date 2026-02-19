@@ -33,7 +33,9 @@ test.describe("Account Deletion - Public", () => {
     // Check login form elements
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
-    await expect(page.getByRole("button", { name: /log in/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /sign in with email/i }),
+    ).toBeVisible();
   });
 });
 

@@ -20,7 +20,9 @@ test.describe("Authentication", () => {
     // Labels include asterisks, so use partial text matching
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
-    await expect(page.getByRole("button", { name: /log in/i })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /sign in with email/i }),
+    ).toBeVisible();
   });
 
   test("signup page loads correctly", async ({ page }) => {
@@ -52,7 +54,7 @@ test.describe("Authentication", () => {
     await page.locator("#password").fill("wrongpassword123");
 
     // Submit form
-    await page.getByRole("button", { name: /log in/i }).click();
+    await page.getByRole("button", { name: /sign in with email/i }).click();
 
     // Wait for error toast or stay on login page (Supabase returns "Invalid login credentials")
     // The user should NOT be redirected to dashboard with invalid credentials
