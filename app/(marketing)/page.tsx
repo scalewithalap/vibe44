@@ -103,6 +103,18 @@ export default async function LandingPage() {
       title: tPain("painUi"),
       description: tPain("painUiDesc"),
     },
+    {
+      title: tPain("painEmail"),
+      description: tPain("painEmailDesc"),
+    },
+    {
+      title: tPain("painJobs"),
+      description: tPain("painJobsDesc"),
+    },
+    {
+      title: tPain("painAnalytics"),
+      description: tPain("painAnalyticsDesc"),
+    },
   ];
 
   const comparisonFeatures = [
@@ -151,10 +163,12 @@ export default async function LandingPage() {
       <BentoGrid />
 
       <Problem
-        pill={t("problemPill")}
+        pill={t("problemPill", { company: config.app.shortName })}
         title={t("problemTitle")}
         description={t("problemDescription")}
         problems={painPoints}
+        hoverHint={t("problemHoverHint")}
+        terminalLogLabel={t("problemTerminalLog")}
       />
 
       {/* Developer Experience Section */}

@@ -37,59 +37,107 @@ const messages = {
       analyticsTitle: "Built-In Affiliate Engine",
       analyticsDesc:
         "Referral click tracking, conversion attribution, and payout management.",
+      analyticsSub0: "Rewardful & Tolt ready",
+      analyticsSub1: "Auto-added tracking scripts",
+      analyticsSub2: "Conversion attributions",
       edgeTitle: "Universal Payment Adapter",
       edgeDesc:
         "Swap between Stripe, Polar, Lemon Squeezy, Dodo, and Creem instantly.",
+      edgeSub0: "5+ Providers Supported",
+      edgeSub1: "Checkout & Portal UIs",
+      edgeSub2: "Automated webhook handling",
       authTitle: "Enterprise Security",
       authDesc:
         "RLS, Zod validation, rate limiting, and circuit breakers out of the box.",
+      authSub0: "Supabase authentication",
+      authSub1: "Server-side Zod validation",
+      authSub2: "Upstash rate limiting",
       dbTitle: "Multi-Tenancy & RBAC",
       dbDesc:
         "Secure B2B organizational roles and permissions baked into the database.",
+      dbSub0: "Team invitations",
+      dbSub1: "Role-Based Access Control",
+      dbSub2: "Row Level Security (RLS)",
       apiTitle: "Glassmorphism 2.0 UI",
       apiDesc:
         "Premium crystal surfaces, spring physics, and OKLCH color tokens.",
+      apiSub0: "50+ shadcn/ui components",
+      apiSub1: "Framer Motion physics",
+      apiSub2: "Dark/Light mode native",
       emailAdapterTitle: "Universal Email Adapter",
       emailAdapterDesc:
         "Hot-swap between Postmark and Resend with beautifully responsive React Email templates.",
+      emailAdapterSub0: "Resend & Postmark support",
+      emailAdapterSub1: "React Email templates",
+      emailAdapterSub2: "Auto-rendered plain text",
       analyticsAdapterTitle: "9+ Analytics Providers",
       analyticsAdapterDesc:
         "Plug in DataFast, PostHog, Plausible, GA4, or Vercel Analytics instantly via env vars.",
+      analyticsAdapterSub0: "9 providers built-in",
+      analyticsAdapterSub1: "One config flip to swap",
+      analyticsAdapterSub2: "Event tracking ready",
       voiceAiTitle: "ElevenLabs Voice AI",
       voiceAiDesc:
         "Two-way voice conversations with TTS/STT and real-time Web Audio API streaming.",
+      voiceAiSub0: "ElevenLabs TTS/STT",
+      voiceAiSub1: "Web Audio API streaming",
+      voiceAiSub2: "Guest access limits",
       developerApiTitle: "Developer API & Webhooks",
       developerApiDesc:
         "API key management, usage tracking, and OpenAPI 3.0 docs powered by Scalar.",
+      developerApiSub0: "Scalar OpenAPI Docs",
+      developerApiSub1: "Unkey API key mgmt",
+      developerApiSub2: "Endpoint rate limits",
       backgroundJobsTitle: "Serverless Background Jobs",
       backgroundJobsDesc:
         "At-least-once delivery, retries, and scheduling powered by Upstash QStash.",
+      backgroundJobsSub0: "Upstash QStash queues",
+      backgroundJobsSub1: "Automatic retries",
+      backgroundJobsSub2: "Serverless execution",
       localizationTitle: "Built-in i18n (3 Languages)",
       localizationDesc:
         "Localized marketing, auth, and emails in English, Spanish, and French out of the box.",
+      localizationSub0: "3 Languages built-in",
+      localizationSub1: "next-intl middleware",
+      localizationSub2: "SEO localized routing",
       cmsTitle: "Content Management",
       cmsDesc: "Built-in blog (SEO ready) and documentation system using MDX.",
+      cmsSub0: "MDX compilation",
+      cmsSub1: "SEO meta generation",
+      cmsSub2: "Category filtering",
       scheduleTitle: "Smart Scheduling",
       scheduleDesc: "Effortlessly integrate calendars and bookings.",
+      scheduleSub0: "Cal.com integration",
+      scheduleSub1: "Booking webhooks",
+      scheduleSub2: "Timezone support",
       builtInChatTitle: "Built-in AI Chat",
       builtInChatDesc:
         "Gemini-powered chat with RAG knowledge base & voice integration.",
+      builtInChatSub0: "Gemini 2.0 streaming",
+      builtInChatSub1: "RAG vector embeddings",
+      builtInChatSub2: "Markdown UI rendering",
       agentArchitectureTitle: "Agent-Native Architecture",
       agentArchitectureDesc:
         "Built for AI coding agents with complete SKILL.md & workflow docs.",
+      agentArchitectureSub0: "Comprehensive SKILL.md",
+      agentArchitectureSub1: "Pre-written workflows",
+      agentArchitectureSub2: "Cursor & Windsurf ready",
       aiLegalTitle: "AI Legal Generator",
       aiLegalDesc: "Generate localized Privacy Policies and Terms in seconds.",
+      aiLegalSub0: "Instant policy generation",
+      aiLegalSub1: "LLM data clause included",
+      aiLegalSub2: "Auto-translated to EN/ES/FR",
     },
 
     /** Problem/pain-point section */
-    problemPill: "What problems does it solve?",
+    problemPill: "What problems does {company} solve?",
     problemTitle:
       "The only Next.js boilerplate engineered specifically for AI.",
     problemDescription:
       "You spend 80% of your time building the same core infrastructure for every project. It's time to break the cycle and focus on what matters.",
     painHallucination: "AI Agent Hallucinations",
     painHallucinationDesc:
-      "Coding agents (Cursor, Windsurf) fail and hallucinate because they lack architectural context of your monolithic codebase.",
+      "AI coding agents (Cursor, Windsurf, Google Antigravity, GitHub Copilot, etc.) fail and hallucinate because they lack architectural context of your monolithic codebase.",
     painChat: "Complex RAG & Chat Infra",
     painChatDesc:
       "Building multi-turn memory, vector embeddings, streaming UI, and two-way voice from scratch takes 4+ weeks minimum.",
@@ -105,6 +153,17 @@ const messages = {
     painUi: "Generic & Dated UIs",
     painUiDesc:
       "Users judge your AI wrapper in 50ms. A standard Bootstrap UI signals 'cheap side project' instead of a 'premium AI tool'.",
+    painEmail: "Email Deliverability Hell",
+    painEmailDesc:
+      "Wasting weeks battling spam filters and building responsive HTML emails from scratch instead of using guaranteed delivery adapters.",
+    painJobs: "Unreliable Background Jobs",
+    painJobsDesc:
+      "AI inference timeouts, failing cron jobs, and missing webhooks because you didn't set up a proper serverless queueing architecture.",
+    painAnalytics: "Data & BI Blindspots",
+    painAnalyticsDesc:
+      "Launching blindly and losing your competitive edge because you forgot to wire up event tracking and user telemetry.",
+    problemHoverHint: "Hover over problems to reveal server trauma logs.",
+    problemTerminalLog: "fatal_error_log",
 
     /** Developer experience section */
     devPill: "Developer Experience",

@@ -18,6 +18,10 @@ import {
   ShieldAlert,
   Scale,
   Layers,
+  Mail,
+  Timer,
+  PieChart,
+  TerminalSquare,
 } from "lucide-react";
 
 interface PainPoint {
@@ -42,94 +46,214 @@ interface ProblemProps {
   title: string;
   description: string;
   problems: PainPoint[];
+  hoverHint: string;
+  terminalLogLabel: string;
 }
 
-const ICONS = [Bot, Database, CreditCard, ShieldAlert, Scale, Layers];
+const ICONS = [
+  Bot,
+  Database,
+  CreditCard,
+  ShieldAlert,
+  Scale,
+  Layers,
+  Mail,
+  Timer,
+  PieChart,
+];
+
+const TERMINAL_LOGS = [
+  "> cursor apply ./core.ts\n[FATAL] Context memory exceeded.\n[ERROR] Hallucinated module '@/old'.\n[WARN] Rolling back...", // 0 Hallucination
+  "> next dev\n[ERROR] Vector mismatch (1536 != 1024).\n[FATAL] WebAudio Context forcefully suspended.", // 1 Chat
+  "> npm run sync\n[ERROR] Customer cus_123 not found.\n[WARN] Hardcoded payment webhook tied directly to DB schema.", // 2 Vendor
+  "> supabase auth\n[FATAL] Unauthorized access to org 'acme'.\n[ERROR] Row Level Security (RLS) policy bypassed by anon user.", // 3 Security
+  "> deploy prod\n[WARN] GDPR violation: missing cookie consent.\n[FATAL] Liability cap clause undefined.", // 4 Legal
+  "> npm run build\n[WARN] css collision detected.\n[ERROR] Accessibility audit failed: Contrast ratio 3.1:1 on CTA.", // 5 Design
+  "> send-email\n[ERROR] SMTP 550 5.7.1 Message rejected as spam.\n[WARN] DKIM signature invalid.", // 6 Email
+  "> trigger invoke\n[FATAL] Edge function exceeded 10s execution timeout.\n[WARN] Cron job failed silently.", // 7 Jobs
+  "> posthog cap\n[WARN] API key missing in prod environment.\n[ERROR] 85% of traffic missing attribution tags. Data lost.", // 8 Analytics
+];
 
 /**
  * Problem component.
  */
-export function Problem({ pill, title, description, problems }: ProblemProps) {
+export function Problem({
+  pill,
+  title,
+  description,
+  problems,
+  hoverHint,
+  terminalLogLabel,
+}: ProblemProps) {
+  // Map our problems to include their original index so we can fetch the correct terminal log and icon
+  // regardless of how we slice or dice the arrays for the bi-directional animation.
+  const problemObjects = problems.map((p, i) => ({ ...p, originalIndex: i }));
+
+  const track1Items = [...problemObjects];
+  const track2Items = [...problemObjects].reverse();
+
   return (
-    <section className="py-24 bg-background relative overflow-hidden">
-      <div className="container mx-auto px-4">
-        <div className="max-w-4xl mx-auto text-center mb-12 flex flex-col items-center">
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-sm font-medium mb-6 shadow-xl shadow-destructive/5"
+    <section className="py-24 bg-destructive/5 dark:bg-destructive/10 relative overflow-hidden">
+      <div className="container mx-auto px-4 max-w-7xl">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+          {/* Left Column */}
+          <div className="relative z-20 flex flex-col text-left items-start h-auto pb-10 lg:pb-0">
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white backdrop-blur-md text-sm font-medium mb-5 shadow-xl shadow-destructive/5"
+            >
+              <TerminalSquare className="w-4 h-4 text-destructive" />
+              <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+                {pill}
+              </span>
+            </m.div>
+
+            <m.h2
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="font-heading max-w-xl text-4xl md:text-5xl lg:text-5xl font-bold tracking-tight mb-6 pb-2 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
+            >
+              {title}
+            </m.h2>
+            <m.p
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="font-body text-xl text-muted-foreground leading-relaxed max-w-lg mb-8"
+            >
+              {description}
+            </m.p>
+
+            <m.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="hidden lg:flex items-center gap-3 px-6 py-4 rounded-2xl bg-white/5 backdrop-blur border border-border/50 shadow-sm"
+            >
+              <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+              <span className="text-sm font-mono text-muted-foreground">
+                {hoverHint}
+              </span>
+            </m.div>
+          </div>
+
+          {/* Right Column - Bi-Directional Infinite Scrolling Grids */}
+          <div
+            className="relative h-[600px] sm:h-[750px] overflow-hidden rounded-4xl antialiased grid grid-cols-1 md:grid-cols-2 gap-4 -mt-10 lg:mt-0"
+            style={{
+              maskImage:
+                "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
+              WebkitMaskImage:
+                "linear-gradient(to bottom, transparent, black 15%, black 85%, transparent)",
+            }}
           >
-            <ShieldAlert className="w-4 h-4 text-destructive" />
-            <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              {pill}
-            </span>
-          </m.div>
+            {/* Track 1 - Scrolling UP */}
+            <div className="flex flex-col gap-4 animate-infinite-scroll-y hover:paused pt-20">
+              {[...track1Items, ...track1Items, ...track1Items].map(
+                (problem, index) => {
+                  const Icon = ICONS[problem.originalIndex % ICONS.length];
+                  return (
+                    <ProblemCard
+                      key={`t1-${index}`}
+                      icon={Icon}
+                      title={problem.title}
+                      description={problem.description}
+                      log={TERMINAL_LOGS[problem.originalIndex]}
+                      terminalLogLabel={terminalLogLabel}
+                    />
+                  );
+                },
+              )}
+            </div>
 
-          <m.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-heading max-w-3xl text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-3 pb-2 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
-          >
-            {title}
-          </m.h2>
-          <m.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="font-body text-xl text-muted-foreground leading-tight mx-auto"
-          >
-            {description}
-          </m.p>
-        </div>
-
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl mx-auto">
-          {problems.map((problem, index) => {
-            const Icon = ICONS[index % ICONS.length];
-
-            return (
-              <m.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{
-                  duration: 0.6,
-                  delay: index * 0.1,
-                  ease: [0.21, 0.47, 0.32, 0.98],
-                }}
-                className="relative group p-8 rounded-3xl bg-white/5 backdrop-blur-2xl border transition-all duration-500 border-border/80 hover:border-border/80 dark:border-white/10 dark:hover:border-white/20 hover:bg-white/10 hover:shadow-2xl hover:-translate-y-1 overflow-hidden"
-              >
-                {/* Background gradient on hover */}
-                <div className="absolute inset-0 bg-linear-to-br from-cyan-500/1 via-cyan-500/5 to-transparent opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-700 z-10" />
-
-                {/* Decorative background ambient light */}
-                <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-cyan-500/5 rounded-full blur-[3rem] -z-10 group-hover:bg-cyan-500/10 transition-colors duration-700 group-hover:scale-150" />
-
-                <div className="relative z-20 flex flex-col h-full gap-6">
-                  {/* The Icon Container */}
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-500 shadow-sm shadow-primary/5">
-                    <Icon className="w-7 h-7" />
-                  </div>
-
-                  <div className="mt-auto group-hover:translate-x-1 transition-transform duration-500">
-                    <h3 className="font-heading font-bold text-foreground text-xl mb-3">
-                      {problem.title}
-                    </h3>
-                    <p className="font-body text-muted-foreground leading-relaxed">
-                      {problem.description}
-                    </p>
-                  </div>
-                </div>
-              </m.div>
-            );
-          })}
+            {/* Track 2 - Scrolling DOWN (Reversed) */}
+            <div
+              className="hidden md:flex flex-col gap-4 animate-infinite-scroll-y hover:paused pt-20"
+              style={{
+                animationDirection: "reverse",
+                animationDuration: "60s",
+              }}
+            >
+              {[...track2Items, ...track2Items, ...track2Items].map(
+                (problem, index) => {
+                  const Icon = ICONS[problem.originalIndex % ICONS.length];
+                  return (
+                    <ProblemCard
+                      key={`t2-${index}`}
+                      icon={Icon}
+                      title={problem.title}
+                      description={problem.description}
+                      log={TERMINAL_LOGS[problem.originalIndex]}
+                      terminalLogLabel={terminalLogLabel}
+                    />
+                  );
+                },
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+// Separated component to manage internal hover state and visual isolation
+function ProblemCard({
+  icon: Icon,
+  title,
+  description,
+  log,
+  terminalLogLabel,
+}: {
+  icon: any;
+  title: string;
+  description: string;
+  log: string;
+  terminalLogLabel: string;
+}) {
+  return (
+    <div className="relative w-full shrink-0 rounded-4xl bg-card shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-border/50 dark:border-white/5 hover:border-black/10 dark:hover:border-white/10 transition-all duration-500 overflow-hidden group cursor-pointer">
+      <div className="relative w-full h-full p-6 lg:p-8 flex flex-col gap-6">
+        {/* Front Content (Sets the card height dynamically based on content) */}
+        <div className="transition-all duration-500 flex flex-col gap-4 w-full h-full group-hover:opacity-0 group-hover:scale-95 group-hover:pointer-events-none origin-bottom">
+          <div className="w-12 h-12 rounded-full bg-destructive/10 border border-destructive/20 flex items-center justify-center text-destructive shadow-sm shadow-destructive/5 shrink-0 group-hover:scale-110 transition-transform duration-500">
+            <Icon className="w-5 h-5" />
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="font-heading font-bold text-foreground text-xl lg:text-2xl leading-tight">
+              {title}
+            </h3>
+            <p className="font-body text-muted-foreground leading-snug text-[16px]">
+              {description}
+            </p>
+          </div>
+        </div>
+
+        {/* Back Content (Terminal Logs) */}
+        <div className="absolute inset-0 transition-all duration-500 p-6 lg:p-8 flex flex-col justify-center bg-zinc-950/95 backdrop-blur-3xl text-red-400 font-mono opacity-0 scale-105 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto origin-center z-10 border-t border-red-500/10 shadow-[inset_0_0_50px_rgba(239,68,68,0.05)]">
+          <div className="flex items-center gap-2 mb-4 shrink-0">
+            <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+            <div className="w-2.5 h-2.5 rounded-full bg-green-500" />
+            <span className="text-[10px] uppercase tracking-widest text-zinc-500 ml-2">
+              {terminalLogLabel}
+            </span>
+          </div>
+          <pre className="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed overflow-y-auto">
+            {log}
+          </pre>
+
+          {/* Subtle scanline overlay for aesthetic */}
+          <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.25)_50%)] bg-size-[100%_4px] pointer-events-none opacity-20" />
+        </div>
+      </div>
+    </div>
   );
 }

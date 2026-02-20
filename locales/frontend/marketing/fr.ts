@@ -38,49 +38,97 @@ const messages = {
       analyticsTitle: "Moteur d'Affiliation Intégré",
       analyticsDesc:
         "Suivi des clics, attribution des conversions et gestion des paiements natifs.",
+      analyticsSub0: "Prêt pour Rewardful & Tolt",
+      analyticsSub1: "Scripts de suivi intégrés",
+      analyticsSub2: "Attribution des conversions",
       edgeTitle: "Adaptateur de Paiement Universel",
       edgeDesc:
         "Basculez entre Stripe, Polar, Lemon Squeezy, Dodo et Creem instantanément.",
+      edgeSub0: "5+ fournisseurs acceptés",
+      edgeSub1: "Expériences de paiement fluides",
+      edgeSub2: "Gestion auto des webhooks",
       authTitle: "Sécurité d'Entreprise",
       authDesc:
         "RLS, validation Zod, limitation de débit et disjoncteurs intégrés.",
+      authSub0: "Authentification Supabase",
+      authSub1: "Validation Zod côté serveur",
+      authSub2: "Limitation de débit Upstash",
       dbTitle: "Multi-Locataires et RBAC",
       dbDesc:
         "Rôles et autorisations d'organisations B2B intégrés à la base de données.",
+      dbSub0: "Invitations d'équipe",
+      dbSub1: "Contrôle d'accès basé sur les rôles",
+      dbSub2: "Sécurité au niveau des lignes (RLS)",
       apiTitle: "Interface Glassmorphism 2.0",
       apiDesc:
         "Surfaces de cristal premium, animations à ressort et tokens de couleur OKLCH.",
+      apiSub0: "50+ composants shadcn/ui",
+      apiSub1: "Physique Framer Motion",
+      apiSub2: "Mode sombre/clair natif",
       emailAdapterTitle: "Adaptateur d'Email Universel",
       emailAdapterDesc:
         "Basculez entre Postmark et Resend avec des modèles React Email responsifs.",
+      emailAdapterSub0: "Support Resend & Postmark",
+      emailAdapterSub1: "Modèles React Email",
+      emailAdapterSub2: "Texte brut généré automatiquement",
       analyticsAdapterTitle: "9+ Fournisseurs d'Analyse",
       analyticsAdapterDesc:
         "Connectez DataFast, PostHog, Plausible ou GA4 instantanément via les variables d'environnement.",
+      analyticsAdapterSub0: "9 fournisseurs intégrés",
+      analyticsAdapterSub1: "Changement en un clic",
+      analyticsAdapterSub2: "Prêt pour le suivi des événements",
       voiceAiTitle: "IA Vocale ElevenLabs",
       voiceAiDesc:
         "Conversations vocales bidirectionnelles avec TTS/STT et flux Web Audio API en temps réel.",
+      voiceAiSub0: "ElevenLabs TTS/STT",
+      voiceAiSub1: "Streaming API Web Audio",
+      voiceAiSub2: "Limites d'accès invités",
       developerApiTitle: "API Développeur & Webhooks",
       developerApiDesc:
         "Gestion des clés API, suivi de l'utilisation et documentation OpenAPI 3.0 avec Scalar.",
+      developerApiSub0: "Docs OpenAPI Scalar",
+      developerApiSub1: "Gestion API Unkey",
+      developerApiSub2: "Limites des points d'accès",
       backgroundJobsTitle: "Tâches de Fond Serverless",
       backgroundJobsDesc:
         "Livraison garantie, tentatives répétées et planification via Upstash QStash.",
+      backgroundJobsSub0: "Files d'attente Upstash QStash",
+      backgroundJobsSub1: "Réessais automatiques",
+      backgroundJobsSub2: "Exécution Serverless",
       localizationTitle: "i18n Intégré (3 Langues)",
       localizationDesc:
         "Marketing, authentification et e-mails localisés en anglais, espagnol et français.",
-      cmsTitle: "Gestion de Contenu",
-      cmsDesc: "Système de blog et documentation intégré utilisant MDX.",
+      localizationSub0: "3 Langues intégrées",
+      localizationSub1: "Middleware next-intl",
+      localizationSub2: "Routage SEO localisé",
+      cmsTitle: "Gestion de Contenido",
+      cmsDesc: "Sistema de blog y documentación integrado usando MDX.",
+      cmsSub0: "Compilation MDX",
+      cmsSub1: "Génération Meta SEO",
+      cmsSub2: "Filtrage par catégories",
       scheduleTitle: "Planification Intelligente",
       scheduleDesc: "Intégrez calendriers et réservations sans effort.",
+      scheduleSub0: "Intégration Cal.com",
+      scheduleSub1: "Webhooks de réservation",
+      scheduleSub2: "Support des fuseaux horaires",
       builtInChatTitle: "Chat IA Intégré",
       builtInChatDesc:
         "Chat propulsé par Gemini avec base de connaissances RAG et voix.",
+      builtInChatSub0: "Streaming Gemini 2.0",
+      builtInChatSub1: "Embeddings vectoriels RAG",
+      builtInChatSub2: "Rendu complet Markdown",
       agentArchitectureTitle: "Architecture Native Agent",
       agentArchitectureDesc:
         "Conçue pour les assistants de code IA avec la documentation SKILL.md complète.",
+      agentArchitectureSub0: "SKILL.md complet",
+      agentArchitectureSub1: "Workflows pré-écrits",
+      agentArchitectureSub2: "Prêt pour Cursor & Windsurf",
       aiLegalTitle: "Générateur Légal IA",
       aiLegalDesc:
         "Générez des politiques de confidentialité et des conditions localisées en quelques secondes.",
+      aiLegalSub0: "Génération instantanée",
+      aiLegalSub1: "Clause LLM incluse",
+      aiLegalSub2: "Automatiquement traduit",
     },
     /** Problem/pain-point section */
     problemPill: "Quels problèmes résout-il ?",
@@ -89,7 +137,7 @@ const messages = {
       "Vous passez 80 % de votre temps à construire la même infrastructure pour chaque projet. Il est temps de briser ce cycle et de vous concentrer sur l'essentiel.",
     painHallucination: "Hallucinations de l'Agent IA",
     painHallucinationDesc:
-      "Les agents de code (Cursor, Windsurf) échouent car ils manquent de contexte architectural de votre code.",
+      "Les agents de code (Cursor, Windsurf, Google Antigravity, GitHub Copilot, etc.) échouent car ils manquent de contexte architectural de votre code.",
     painChat: "Infrastructure RAG et Chat Complexe",
     painChatDesc:
       "Construire la mémoire, les embeddings vectoriels, l'UI en temps réel et la voix de zéro prend plus de 4 semaines.",
@@ -105,6 +153,18 @@ const messages = {
     painUi: "Interfaces Génériques et Obsolètes",
     painUiDesc:
       "Les utilisateurs jugent votre outil IA en 50ms. Une UI standard crie « projet secondaire bon marché ».",
+    painEmail: "Enfer de la Délivrabilité des E-mails",
+    painEmailDesc:
+      "Gaspiller des semaines contre les filtres anti-spam et à créer des e-mails HTML responsifs au lieu d'utiliser des adaptateurs de livraison garantis.",
+    painJobs: "Tâches de Fond Non Fiables",
+    painJobsDesc:
+      "Délais d'inférence IA, tâches cron défaillantes et webhooks perdus faute d'avoir mis en place une véritable architecture de files d'attente serverless.",
+    painAnalytics: "Angles Morts en Données et BI",
+    painAnalyticsDesc:
+      "Lancer à l'aveugle et perdre votre avantage concurrentiel parce que vous avez oublié de configurer le suivi des événements et la télémétrie utilisateur.",
+    problemHoverHint:
+      "Survolez les problèmes pour révéler les journaux d'erreurs du serveur.",
+    problemTerminalLog: "journal_erreur_fatale",
 
     /** Developer experience section */
     devPill: "Expérience Développeur",

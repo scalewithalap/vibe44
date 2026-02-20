@@ -282,6 +282,17 @@
     }
   }
 
+  --animate-infinite-scroll-y: infinite-scroll-y 50s linear infinite;
+
+  @keyframes infinite-scroll-y {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-33.333%);
+    }
+  }
+
   @keyframes shimmer {
     0% {
       transform: translateX(-150%) skewX(-15deg);
