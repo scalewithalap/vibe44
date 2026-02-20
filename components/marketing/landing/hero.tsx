@@ -1,13 +1,3 @@
-/**
- * =============================================================================
- * HERO
- * =============================================================================
- *
- * UI Component.
- *
- * =============================================================================
- */
-
 "use client";
 
 import * as React from "react";
@@ -32,37 +22,33 @@ import { useTranslations } from "next-intl";
  * @prop {object} primaryCta - Configuration for the main call-to-action button.
  * @prop {boolean} showMockup - Whether to show the 3D mockup (default: false).
  */
+import { config } from "@/lib/config";
+
 interface HeroProps {
-  pill?: string;
-  title: React.ReactNode;
-  description: string;
-  primaryCta: {
-    text: string;
-    href: string;
-  };
-  showMockup?: boolean;
-  mockupImage?: string;
-  trustedBy?: string;
   children?: React.ReactNode;
 }
 
 /**
  * Hero component.
  */
-export function Hero({
-  pill,
-  title,
-  description,
-  primaryCta,
-  showMockup = false,
-  mockupImage = "/dashboard-preview.png",
-  trustedBy,
-  children,
-}: HeroProps) {
-  const t = useTranslations("Hero"); // Assuming we reuse Hero namespace or new keys if needed. But wait, this component is used in page.tsx which passes props.
-  // Actually, I should use t for internal strings like alt texts
-  // But wait, page.tsx passes EVERYTHING except alt texts.
-  // So I can use t("altUser") etc. if I import useTranslations.
+export function Hero({ children }: HeroProps) {
+  const tHero = useTranslations("Hero");
+  const t = useTranslations("Hero");
+
+  const pill = tHero("pill", { company: config.app.shortName });
+  const title = (
+    <>
+      {tHero("title")} <br />
+      <span className="block font-heading italic text-primary font-semibold mt-2">
+        {tHero("titleHighlight")}
+      </span>
+    </>
+  );
+  const description = tHero("description", { company: config.app.shortName });
+  const primaryCta = { text: tHero("primaryCta"), href: "/signup" };
+  const trustedBy = tHero("trustedBy");
+  const showMockup = false;
+  const mockupImage = "/dashboard-preview.png";
 
   return (
     <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-24 md:pt-32 pb-12">

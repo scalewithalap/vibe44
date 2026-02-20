@@ -11,15 +11,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { config } from "@/lib/config";
-import { Send, Sparkles } from "lucide-react";
+import { ArrowRight, Send, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-
-/**
- * @component Footer
- * @description Premium site-wide footer with high-contrast dark theme, newsletter signup, and 4-column layout.
- */
+import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 
 /**
@@ -47,118 +44,222 @@ const Icons = {
 
 export function Footer() {
   const t = useTranslations("Footer");
+  const tLanding = useTranslations("LandingPage");
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background text-foreground border-t border-border pt-16 pb-8 relative overflow-hidden">
-      {/* Background Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-64 bg-primary/5 blur-[100px] rounded-full pointer-events-none" />
+    <footer className="bg-background text-foreground border-t border-slate-200/50 w-full relative z-10">
+      {/* 
+        =============================================================================
+        MERGED CTA SECTION
+        =============================================================================
+       */}
+      <div className="pt-24 pb-20 w-full px-4 overflow-hidden relative">
+        <div className="absolute inset-0 bg-linear-to-b from-white to-slate-50/50 pointer-events-none" />
 
-      <div className="container px-4 relative z-10">
+        {/* Massive rounded CTA container */}
+        <div className="max-w-7xl mx-auto bg-slate-950 text-white rounded-[2.5rem] md:rounded-[3rem] px-6 py-16 md:py-24 relative overflow-hidden flex flex-col items-center justify-center text-center isolate shadow-2xl">
+          {/* Subtle glowing orbs */}
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -z-10" />
+          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[120px] -z-10" />
+
+          <m.span
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm font-medium text-white/90 backdrop-blur-md"
+          >
+            <span className="flex h-2 w-2 rounded-full bg-primary" />
+            {tLanding("ctaPill")}
+          </m.span>
+
+          <m.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="font-heading text-4xl md:text-5xl lg:text-7xl font-bold tracking-tight mb-8 max-w-4xl text-balance"
+          >
+            {tLanding("ctaTitle")}
+          </m.h2>
+
+          <m.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="text-lg md:text-xl text-white/70 max-w-2xl mx-auto mb-12 text-balance leading-relaxed"
+          >
+            {tLanding("ctaDescription")}
+          </m.p>
+
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+            className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto"
+          >
+            <Link
+              href="/signup"
+              className="inline-flex h-14 w-full sm:w-auto items-center justify-center rounded-full bg-white px-10 text-base font-semibold text-slate-950 transition-all hover:bg-slate-100 hover:scale-105 active:scale-95 shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+            >
+              {tLanding("ctaCta")}
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </m.div>
+
+          {/* Social Proof beneath CTA button */}
+          <m.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.6, duration: 1 }}
+            className="mt-10 flex items-center justify-center gap-2 text-sm font-medium text-white/50"
+          >
+            <Check className="w-4 h-4 text-primary" />{" "}
+            {tLanding("noCreditCard")}
+          </m.div>
+        </div>
+      </div>
+
+      {/* 
+        =============================================================================
+        FOOTER LINKS GRID
+        =============================================================================
+       */}
+      <div className="container px-4 relative z-10 max-w-7xl mx-auto pb-8 pt-8 md:pt-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
           {/* Brand Column (4 cols) */}
-          <div className="lg:col-span-4 space-y-6">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary/20 group-hover:scale-105 transition-all duration-300">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <span className="text-2xl font-bold font-heading tracking-tight text-foreground group-hover:text-primary/80 transition-colors">
-                {config.app.name}
-              </span>
+          <m.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="lg:col-span-4 space-y-6"
+          >
+            <Link href="/" className="flex items-center gap-3 group">
+              <Image
+                src="/logo.png"
+                alt={`${config.app.shortName} logo`}
+                width={100}
+                height={100}
+                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
+              />
             </Link>
-            <p className="text-muted-foreground text-sm leading-relaxed max-w-sm">
+            <p className="text-slate-500 text-sm leading-relaxed max-w-sm">
               {t("description")}
             </p>
-            <div className="flex gap-4 pt-2">
+            <div className="flex gap-3 pt-2">
               <SocialLink
                 href={config.app.social.x}
                 icon={<Icons.X className="w-4 h-4" />}
+                ariaLabel="Follow us on X"
               />
               <SocialLink
                 href={config.app.social.github}
                 icon={<Icons.GitHub className="w-5 h-5" />}
+                ariaLabel="Check our GitHub"
               />
               <SocialLink
                 href={config.app.social.linkedin || "#"}
                 icon={<Icons.LinkedIn className="w-5 h-5" />}
+                ariaLabel="Connect on LinkedIn"
               />
             </div>
-          </div>
+          </m.div>
 
           {/* Links Columns (2 cols each) */}
-          <div className="lg:col-span-2">
-            <h4 className="font-semibold text-foreground mb-6">
+          <m.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1 }}
+            className="lg:col-span-2 space-y-6"
+          >
+            <h4 className="font-semibold text-slate-900 tracking-tight">
               {t("product")}
             </h4>
-            <ul className="space-y-3 text-sm text-muted-foreground">
+            <ul className="space-y-4 text-sm">
               <FooterLink href="#features">{t("features")}</FooterLink>
               <FooterLink href="/pricing">{t("pricing")}</FooterLink>
               <FooterLink href="/changelog">{t("changelog")}</FooterLink>
               <FooterLink href="/docs">{t("docs")}</FooterLink>
             </ul>
-          </div>
+          </m.div>
 
-          <div className="lg:col-span-2">
-            <h4 className="font-semibold text-foreground mb-6">
+          <m.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="lg:col-span-2 space-y-6"
+          >
+            <h4 className="font-semibold text-slate-900 tracking-tight">
               {t("company")}
             </h4>
-            <ul className="space-y-3 text-sm text-muted-foreground">
+            <ul className="space-y-4 text-sm">
               <FooterLink href="/about">{t("about")}</FooterLink>
               <FooterLink href="/blog">{t("blog")}</FooterLink>
               <FooterLink href="/careers">{t("careers")}</FooterLink>
               <FooterLink href="/contact">{t("contact")}</FooterLink>
             </ul>
-          </div>
+          </m.div>
 
           {/* Newsletter Column (4 cols) */}
-          <div className="lg:col-span-4">
-            <h4 className="font-semibold text-foreground mb-6">
+          <m.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 }}
+            className="lg:col-span-4 bg-slate-50 border border-slate-100 p-8 rounded-3xl shadow-sm"
+          >
+            <h4 className="font-semibold text-slate-900 mb-3 tracking-tight">
               {t("newsletterTitle")}
             </h4>
-            <p className="text-sm text-muted-foreground mb-4">
+            <p className="text-sm text-slate-500 mb-6 leading-relaxed">
               {t("newsletterDesc")}
             </p>
-            <form className="flex gap-2" onSubmit={(e) => e.preventDefault()}>
+            <form className="flex gap-3" onSubmit={(e) => e.preventDefault()}>
               <FloatingLabelInput
                 type="email"
                 id="newsletter-email"
                 label={t("emailPlaceholder")}
-                className="bg-white/5 border-border text-foreground focus-visible:ring-primary/50 focus-visible:border-primary rounded-lg h-12"
+                className="bg-white border-slate-200 text-slate-900 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm"
               />
               <Button
                 size="icon"
-                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shrink-0"
+                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl shrink-0 h-12 w-12 shadow-sm transition-transform active:scale-95"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-5 h-5" />
               </Button>
             </form>
-          </div>
+          </m.div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
-          <p>
+        <div className="border-t border-slate-200/60 pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500">
+          <p className="font-medium">
             {t("copyright", {
               year: currentYear,
               company: config.app.name,
             })}
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2">
             <Link
               href="/privacy"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-slate-900 transition-colors"
             >
               {t("privacy")}
             </Link>
             <Link
               href="/terms"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-slate-900 transition-colors"
             >
               {t("terms")}
             </Link>
             <Link
               href="/cookies"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-slate-900 transition-colors"
             >
               {t("cookies")}
             </Link>
@@ -169,11 +270,20 @@ export function Footer() {
   );
 }
 
-function SocialLink({ href, icon }: { href: string; icon: React.ReactNode }) {
+function SocialLink({
+  href,
+  icon,
+  ariaLabel,
+}: {
+  href: string;
+  icon: React.ReactNode;
+  ariaLabel?: string;
+}) {
   return (
     <Link
       href={href}
-      className="text-muted-foreground hover:text-foreground hover:bg-white/10 p-2 rounded-full transition-all duration-300"
+      aria-label={ariaLabel}
+      className="text-slate-400 bg-slate-50 border border-slate-100 hover:border-slate-200 hover:text-slate-900 hover:bg-white hover:shadow-sm h-10 w-10 flex items-center justify-center rounded-full transition-all duration-300"
     >
       {icon}
     </Link>
@@ -191,7 +301,7 @@ function FooterLink({
     <li>
       <Link
         href={href}
-        className="hover:text-primary transition-colors duration-200"
+        className="text-slate-500 hover:text-primary hover:translate-x-1 inline-block transition-all duration-300"
       >
         {children}
       </Link>

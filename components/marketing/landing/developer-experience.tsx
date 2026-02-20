@@ -21,6 +21,7 @@
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { useTranslations } from "next-intl";
+import { SectionHeader } from "@/components/marketing/common/section-header";
 import {
   ShieldCheck,
   Layers,
@@ -109,40 +110,12 @@ export function DeveloperExperience() {
 
       <div className="container mx-auto px-4 flex flex-col justify-center items-center relative z-10 w-full">
         {/* Header */}
-        <div className="text-center max-w-4xl mb-12 flex flex-col items-center">
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-sm font-medium mb-6 shadow-xl shadow-destructive/5"
-          >
-            <Code2 className="w-4 h-4 text-primary" />
-            <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              {t("devPill")}
-            </span>
-          </m.div>
-
-          <m.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="font-heading max-w-3xl text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-3 pb-2 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
-          >
-            {t("devTitle")}
-          </m.h2>
-
-          <m.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="font-body text-xl text-muted-foreground leading-tight"
-          >
-            {t("devDescription", { company: config.app.shortName })}
-          </m.p>
-        </div>
+        <SectionHeader
+          icon={Code2}
+          pill={t("devPill")}
+          title={t("devTitle")}
+          description={t("devDescription", { company: config.app.shortName })}
+        />
 
         {/* Feature Grid: Massive Stacked Panels */}
         <div className="flex flex-col gap-8 w-full max-w-7xl">

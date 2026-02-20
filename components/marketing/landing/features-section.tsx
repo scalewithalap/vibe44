@@ -14,6 +14,7 @@
 import { cn } from "@/lib/utils";
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
+import { SectionHeader } from "@/components/marketing/common/section-header";
 import {
   ShieldCheck,
   Sparkles,
@@ -57,36 +58,33 @@ function BentoGridItem({
   return (
     <div
       className={cn(
-        "group/bento py-4 lg:py-8 px-2 relative overflow-hidden flex flex-col gap-4",
-        "bg-white/5 backdrop-blur-2xl transition-all duration-500",
-        "lg:flex-row lg:items-stretch", // Stretch items so both columns have identical max-height
+        "group/bento py-16 relative flex flex-col gap-6",
+        "lg:flex-row lg:items-center justify-between",
         className,
       )}
     >
-      <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-0 pointer-events-none group-hover/bento:opacity-100 transition-opacity duration-500 z-10" />
-
       <div
         className={cn(
-          "relative z-20 flex flex-col justify-center gap-3 flex-1 lg:w-5/12",
+          "relative z-20 flex flex-col justify-center gap-4 flex-1 lg:w-5/12",
           !isEven ? "lg:order-2" : "",
         )}
       >
-        <div className="group-hover/bento:translate-x-1 transition duration-500">
-          <div className="font-heading font-bold text-foreground text-3xl lg:text-4xl tracking-tight mb-2">
+        <div className="group-hover/bento:translate-x-2 transition-transform duration-700 ease-out">
+          <div className="font-heading font-bold text-foreground text-4xl lg:text-5xl tracking-tight mb-4">
             {title}
           </div>
-          <div className="font-body text-muted-foreground text-md lg:text-lg leading-relaxed mb-5">
+          <div className="font-body text-muted-foreground text-lg lg:text-xl leading-relaxed mb-8 max-w-xl">
             {description}
           </div>
 
           {subFeatures && subFeatures.length > 0 && (
-            <ul className="space-y-3 font-body text-sm font-medium text-foreground/90 mt-4">
+            <ul className="space-y-4 font-body text-sm font-medium text-foreground/90 mt-2">
               {subFeatures.map((feature, idx) => (
-                <li key={idx} className="flex items-start gap-3">
-                  <div className="mt-0.5 w-5 h-5 rounded-full bg-green-600/10 flex items-center justify-center shrink-0 border border-green-600/20">
-                    <Check className="w-3 h-3 text-green-600" />
+                <li key={idx} className="flex items-center gap-4">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+                    <Check className="w-3.5 h-3.5 text-primary" />
                   </div>
-                  <span className="font-body font-medium text-[16px]">
+                  <span className="font-body font-medium text-[17px] text-foreground/80">
                     {feature}
                   </span>
                 </li>
@@ -98,11 +96,11 @@ function BentoGridItem({
 
       <div
         className={cn(
-          "relative z-10 flex-1 lg:w-7/12 flex flex-col items-stretch justify-center h-full min-h-[280px]",
-          !isEven ? "lg:order-1 lg:mr-8" : "lg:ml-8",
+          "relative z-10 flex-1 lg:w-6/12 flex flex-col items-center justify-center w-full",
+          !isEven ? "lg:order-1 lg:mr-16" : "lg:ml-16",
         )}
       >
-        <div className="w-full h-full flex flex-col items-stretch justify-center">
+        <div className="w-full flex flex-col items-center justify-center">
           {header}
         </div>
       </div>
@@ -115,31 +113,34 @@ function BentoGridItem({
 // -----------------------------------------------------------------------------
 
 const AffiliateHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col gap-6 shadow-2xl relative overflow-hidden backdrop-blur-md justify-center">
-    <div className="flex items-center justify-between">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground font-medium">
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col gap-8 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden justify-center group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
+    <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-emerald-400 to-teal-400" />
+    <div className="flex items-center justify-between z-10">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm text-slate-500 font-medium uppercase tracking-wider">
           Total Revenue
         </span>
-        <span className="text-xl font-heading font-bold">$12,450.00</span>
+        <span className="text-4xl font-heading font-bold text-slate-900 tracking-tight">
+          $12,450.00
+        </span>
       </div>
-      <div className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20 flex items-center gap-1 group-hover/bento:bg-emerald-500/20 transition-colors">
-        <DollarSign className="w-3 h-3" />
-        +14%
+      <div className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold border border-emerald-100 flex items-center gap-1.5 group-hover/bento:bg-emerald-100 transition-colors">
+        <DollarSign className="w-3.5 h-3.5" />
+        +14.5%
       </div>
     </div>
-    <div className="flex items-end gap-2 h-24 pb-2">
+    <div className="flex items-end gap-3 h-32 pb-2 z-10">
       {[40, 60, 30, 80, 50, 90, 70].map((h, i) => (
         <m.div
           key={i}
           initial={{ height: "0%" }}
           whileInView={{ height: `${h}%` }}
           viewport={{ once: true }}
-          transition={{ delay: i * 0.1, duration: 0.5 }}
-          className="flex-1 bg-emerald-500/20 hover:bg-emerald-500/50 transition-colors rounded-t-sm relative group/bar"
+          transition={{ delay: i * 0.1, duration: 0.7, ease: "easeOut" }}
+          className="flex-1 bg-emerald-100 hover:bg-emerald-200 transition-colors rounded-t-md relative group/bar"
         >
           {h >= 80 && (
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 opacity-0 group-hover/bento:opacity-100 transition-opacity w-1 h-1 rounded-full bg-emerald-500" />
+            <div className="absolute -top-4 left-1/2 -translate-x-1/2 opacity-0 group-hover/bento:opacity-100 transition-opacity w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)]" />
           )}
         </m.div>
       ))}
@@ -148,69 +149,99 @@ const AffiliateHeader = () => (
 );
 
 const SecurityHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col gap-4 justify-center shadow-2xl backdrop-blur-md overflow-hidden relative group-hover/bento:border-rose-500/20 transition-colors">
-    <div className="absolute -right-10 -top-10 w-32 h-32 bg-rose-500/10 blur-xl rounded-full" />
-    <div className="flex items-center gap-3 pb-3 border-b border-white/5 relative z-10">
-      <div className="w-8 h-8 rounded-full bg-rose-500/20 flex items-center justify-center border border-rose-500/20 shrink-0">
-        <ShieldCheck className="w-4 h-4 text-rose-500" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col gap-6 justify-center shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
+    <div className="absolute -right-20 -top-20 w-64 h-64 bg-rose-50 blur-3xl rounded-full" />
+    <div className="flex flex-col gap-2 relative z-10 mb-2">
+      <span className="text-slate-900 font-heading font-bold text-2xl tracking-tight">
+        Security Audit
+      </span>
+      <span className="text-slate-500 text-sm">
+        Real-time threat monitoring active
+      </span>
+    </div>
+
+    <div className="flex items-center gap-4 pb-4 border-b border-slate-100 relative z-10 group/item">
+      <div className="w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center border border-rose-100 shrink-0 group-hover/item:scale-110 transition-transform">
+        <ShieldCheck className="w-6 h-6 text-rose-500" />
       </div>
-      <div className="flex flex-col gap-1.5 flex-1">
-        <div className="w-24 h-2 rounded bg-foreground/80" />
-        <div className="w-32 h-1.5 rounded bg-muted-foreground/50" />
+      <div className="flex flex-col gap-2 flex-1">
+        <div className="w-32 h-2.5 rounded-full bg-slate-800" />
+        <div className="w-40 h-2 rounded-full bg-slate-200" />
       </div>
-      <div className="ml-auto w-8 h-4 rounded-full bg-rose-500 flex items-center p-0.5 justify-end shadow-xs">
-        <div className="w-3 h-3 rounded-full bg-background" />
+      <div className="ml-auto w-12 h-6 rounded-full bg-rose-500 flex items-center p-1 justify-end shadow-[0_4px_10px_rgba(244,63,94,0.3)]">
+        <div className="w-4 h-4 rounded-full bg-white shadow-sm" />
       </div>
     </div>
-    <div className="flex items-center gap-3 pt-2 relative z-10 opacity-60">
-      <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center border border-white/10 shrink-0">
-        <div className="w-3 h-3 rounded-full border-2 border-muted-foreground" />
+
+    <div className="flex items-center gap-4 pt-2 relative z-10 opacity-50 grayscale group-hover/bento:opacity-100 group-hover/bento:grayscale-0 transition-all duration-500">
+      <div className="w-12 h-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200 shrink-0">
+        <div className="w-5 h-5 rounded-full border-2 border-slate-400" />
       </div>
-      <div className="flex flex-col gap-1.5 flex-1">
-        <div className="w-20 h-2 rounded bg-foreground/60" />
-        <div className="w-28 h-1.5 rounded bg-muted-foreground/40" />
+      <div className="flex flex-col gap-2 flex-1">
+        <div className="w-24 h-2.5 rounded-full bg-slate-700" />
+        <div className="w-36 h-2 rounded-full bg-slate-200" />
       </div>
     </div>
   </div>
 );
 
 const AdminHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col justify-center gap-6 shadow-2xl backdrop-blur-md overflow-hidden relative">
-    <div className="flex items-center gap-2">
-      <div className="px-3 py-1.5 bg-blue-500/10 text-blue-500 rounded-md text-[10px] font-bold border border-blue-500/20 flex items-center gap-1.5">
-        <Settings className="w-3 h-3" /> Manage Users
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col justify-center gap-8 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
+    <div className="flex items-center gap-3">
+      <div className="px-4 py-2 bg-blue-50 text-blue-600 rounded-lg text-xs font-bold border border-blue-100 flex items-center gap-2 shadow-sm">
+        <Settings className="w-4 h-4" /> Manage Users
       </div>
-      <div className="px-3 py-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:bg-white/5 transition-colors cursor-pointer">
+      <div className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-50 transition-colors cursor-pointer">
         Organizations
       </div>
-      <div className="px-3 py-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:bg-white/5 transition-colors cursor-pointer hidden md:flex">
+      <div className="px-4 py-2 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-50 transition-colors cursor-pointer hidden sm:flex">
         Audit Logs
       </div>
     </div>
 
-    <div className="flex flex-col gap-2 w-full">
+    <div className="flex flex-col gap-3 w-full relative z-10">
       {[
-        { name: "Admin", role: "Super Admin", color: "text-blue-500" },
-        { name: "User", role: "Member", color: "text-slate-400" },
-        { name: "Guest", role: "Viewer", color: "text-slate-500" },
+        {
+          name: "Admin",
+          role: "Super Admin",
+          color: "text-blue-600",
+          bg: "bg-blue-50",
+          line: "bg-blue-600",
+        },
+        {
+          name: "User",
+          role: "Member",
+          color: "text-slate-600",
+          bg: "bg-slate-100",
+          line: "bg-transparent",
+        },
+        {
+          name: "Guest",
+          role: "Viewer",
+          color: "text-slate-500",
+          bg: "bg-slate-50",
+          line: "bg-transparent",
+        },
       ].map((user, i) => (
         <div
           key={i}
-          className="flex items-center justify-between p-2.5 rounded-lg bg-white/5 border border-white/5 group relative overflow-hidden"
+          className="flex items-center justify-between p-4 rounded-xl bg-white border border-slate-200 group relative overflow-hidden shadow-sm hover:shadow-md transition-shadow cursor-pointer"
         >
-          <div className="absolute top-0 left-0 w-1 h-full bg-white/10 group-hover:bg-blue-500 transition-colors" />
-          <div className="flex items-center gap-3 pl-2">
+          <div
+            className={`absolute top-0 left-0 w-1.5 h-full ${user.line} group-hover:bg-blue-500 transition-colors`}
+          />
+          <div className="flex items-center gap-4 pl-3">
             <div
-              className={`w-6 h-6 rounded-full bg-white/5 flex items-center justify-center`}
+              className={`w-10 h-10 rounded-full ${user.bg} flex items-center justify-center border border-black/5`}
             >
-              <Users className={`w-3 h-3 ${user.color}`} />
+              <Users className={`w-5 h-5 ${user.color}`} />
             </div>
-            <div className="flex flex-col gap-1.5">
-              <div className="w-16 h-1.5 rounded bg-foreground/80" />
-              <div className="w-24 h-1.5 rounded bg-muted-foreground/50" />
+            <div className="flex flex-col gap-2">
+              <div className="w-20 h-2.5 rounded-full bg-slate-800" />
+              <div className="w-32 h-2 rounded-full bg-slate-300" />
             </div>
           </div>
-          <div className="px-2 py-0.5 rounded bg-white/5 text-[9px] font-medium border border-white/10 text-muted-foreground">
+          <div className="px-3 py-1 rounded bg-slate-100 text-[11px] font-bold text-slate-600 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
             {user.role}
           </div>
         </div>
@@ -220,32 +251,34 @@ const AdminHeader = () => (
 );
 
 const PaymentsHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-6 flex-col justify-center gap-8 shadow-2xl backdrop-blur-md relative overflow-hidden group-hover/bento:border-cyan-500/20 transition-colors">
-    <div className="absolute -left-10 -top-10 w-40 h-40 bg-cyan-500/10 blur-2xl rounded-full pointer-events-none" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col justify-center gap-10 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
+    <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-50 blur-3xl rounded-full pointer-events-none" />
 
     <div className="flex justify-between items-start relative z-10 w-full">
-      <div className="flex flex-col gap-1">
-        <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-bold tracking-wider text-cyan-600 uppercase">
           Pro Plan
         </span>
         <div className="flex items-end gap-1">
-          <span className="text-2xl font-heading font-bold tracking-tight text-foreground">
+          <span className="text-5xl font-heading font-bold tracking-tight text-slate-900">
             $49
           </span>
-          <span className="text-xs text-muted-foreground mb-1">/ mo</span>
+          <span className="text-sm text-slate-500 mb-1.5 font-medium">
+            / month
+          </span>
         </div>
       </div>
-      <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center border border-cyan-500/20 shadow-xs">
-        <CreditCard className="w-5 h-5 text-cyan-500" />
+      <div className="w-14 h-14 rounded-2xl bg-cyan-50 flex items-center justify-center border border-cyan-100 shadow-sm group-hover/bento:scale-110 transition-transform">
+        <CreditCard className="w-7 h-7 text-cyan-500" />
       </div>
     </div>
 
     <div className="space-y-4 w-full relative z-10">
-      <div className="w-full h-10 rounded-lg bg-white/5 border border-white/10 flex items-center px-4">
-        <div className="w-3 h-3 rounded-full border-2 border-cyan-500 mr-3" />
-        <div className="w-16 h-1.5 rounded bg-foreground/60" />
+      <div className="w-full h-14 rounded-xl bg-slate-50 border border-slate-200 flex items-center px-5 shadow-inner">
+        <div className="w-4 h-4 rounded-full border-2 border-cyan-500 mr-4 shadow-[0_0_10px_rgba(6,182,212,0.3)]" />
+        <div className="w-32 h-2.5 rounded-full bg-slate-800" />
       </div>
-      <div className="w-full h-10 rounded-lg bg-cyan-500 text-white flex items-center justify-center text-xs font-bold shadow-[0_0_20px_rgba(6,182,212,0.3)] hover:bg-cyan-400 transition-colors cursor-pointer group-hover/bento:shadow-[0_0_30px_rgba(6,182,212,0.4)]">
+      <div className="w-full h-14 rounded-xl bg-cyan-500 text-white flex items-center justify-center text-sm font-bold shadow-[0_10px_20px_rgba(6,182,212,0.3)] hover:bg-cyan-400 transition-colors cursor-pointer group-hover/bento:shadow-[0_15px_30px_rgba(6,182,212,0.4)]">
         Subscribe Now
       </div>
     </div>
@@ -253,10 +286,10 @@ const PaymentsHeader = () => (
 );
 
 const RBACHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col shadow-2xl backdrop-blur-md overflow-hidden relative justify-center items-center group-hover/bento:border-violet-500/20 transition-colors">
-    <div className="absolute inset-0 bg-violet-500/5" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative justify-center items-center group-hover/bento:-translate-y-2 transition-all duration-700 ease-out overflow-hidden">
+    <div className="absolute inset-0 bg-violet-50/50" />
     <svg
-      className="absolute inset-0 w-full h-full opacity-20 text-violet-500/50"
+      className="absolute inset-0 w-full h-full opacity-30 text-violet-200"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
     >
@@ -269,26 +302,26 @@ const RBACHeader = () => (
       />
     </svg>
 
-    <div className="relative z-10 w-full max-w-[200px] flex flex-col gap-4">
+    <div className="relative z-10 w-full max-w-[240px] flex flex-col gap-6">
       <div className="w-full flex justify-center">
-        <div className="w-14 h-14 rounded-2xl bg-violet-500/20 border border-violet-500/30 flex items-center justify-center shadow-lg backdrop-blur-md group-hover/bento:scale-110 transition-transform">
-          <Users className="w-7 h-7 text-violet-500" />
+        <div className="w-20 h-20 rounded-4xl bg-white border border-violet-100 flex items-center justify-center shadow-[0_10px_30px_rgba(139,92,246,0.15)] group-hover/bento:scale-110 transition-transform duration-500">
+          <Users className="w-10 h-10 text-violet-500" />
         </div>
       </div>
       <div className="flex justify-between w-full">
-        <div className="flex flex-col items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-background border border-border flex items-center justify-center shadow-lg group-hover/bento:-translate-x-2 transition-transform">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-14 h-14 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-lg group-hover/bento:-translate-x-3 group-hover/bento:-translate-y-2 transition-transform duration-500">
+            <ShieldCheck className="w-6 h-6 text-emerald-500" />
           </div>
-          <div className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 text-[9px] font-bold border border-emerald-500/20">
+          <div className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[11px] font-bold border border-emerald-100">
             Manager
           </div>
         </div>
-        <div className="flex flex-col items-center gap-2 mt-4">
-          <div className="w-10 h-10 rounded-full bg-background border border-border flex items-center justify-center shadow-lg group-hover/bento:translate-x-2 transition-transform">
-            <div className="w-4 h-4 rounded-full border-2 border-slate-500" />
+        <div className="flex flex-col items-center gap-3 mt-6">
+          <div className="w-14 h-14 rounded-full bg-white border border-slate-200 flex items-center justify-center shadow-lg group-hover/bento:translate-x-3 group-hover/bento:translate-y-2 transition-transform duration-500">
+            <div className="w-6 h-6 rounded-full border-[3px] border-slate-400" />
           </div>
-          <div className="px-2 py-0.5 rounded bg-white/5 text-slate-400 text-[9px] font-bold border border-white/10">
+          <div className="px-3 py-1 rounded-full bg-slate-50 text-slate-500 text-[11px] font-bold border border-slate-200">
             Guest
           </div>
         </div>
@@ -298,19 +331,19 @@ const RBACHeader = () => (
 );
 
 const DesignHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5 group-hover/bento:bg-muted/30 transition-colors duration-500">
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden group-hover/bento:bg-slate-100 transition-colors duration-700">
     <div
-      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border border-fuchsia-500/20 animate-ping opacity-20"
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-fuchsia-200 animate-ping opacity-60"
       style={{ animationDuration: "3s" }}
     />
     <div
-      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-40 h-40 rounded-full border border-fuchsia-500/10 animate-ping opacity-10"
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-fuchsia-100 animate-ping opacity-40"
       style={{ animationDuration: "3s", animationDelay: "1s" }}
     />
 
-    <div className="w-14 h-14 bg-background/50 backdrop-blur-3xl rounded-xl border border-white/20 shadow-xl flex items-center justify-center z-20 group-hover/bento:-translate-y-2 group-hover/bento:translate-x-2 transition-transform duration-500 relative">
-      <Layers className="w-6 h-6 text-fuchsia-500" />
-      <div className="absolute -inset-2 bg-fuchsia-500/10 rounded-xl -z-10 group-hover/bento:translate-y-4 group-hover/bento:-translate-x-4 transition-transform duration-500 border border-fuchsia-500/20 blur-[1px]" />
+    <div className="w-20 h-20 bg-white rounded-3xl border border-slate-200 shadow-[0_20px_40px_-15px_rgba(217,70,239,0.15)] flex items-center justify-center z-20 group-hover/bento:-translate-y-4 group-hover/bento:translate-x-4 transition-transform duration-700 relative">
+      <Layers className="w-10 h-10 text-fuchsia-500" />
+      <div className="absolute -inset-3 bg-fuchsia-50 rounded-[1.8rem] -z-10 group-hover/bento:translate-y-6 group-hover/bento:-translate-x-6 transition-transform duration-700 border border-fuchsia-100" />
     </div>
   </div>
 );
@@ -320,23 +353,23 @@ const DesignHeader = () => (
 // -----------------------------------------------------------------------------
 
 const ChatHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col justify-center shadow-2xl backdrop-blur-md overflow-hidden relative group-hover/bento:border-primary/20 transition-colors">
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col justify-center shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
     <div className="absolute inset-0 bg-primary/5 blur-3xl opacity-50 pointer-events-none" />
-    <div className="flex flex-col gap-4 relative z-10 w-full">
-      <div className="self-start flex items-end gap-2 w-[90%] md:w-[80%]">
-        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center shrink-0 border border-primary/30">
-          <Bot className="w-4 h-4 text-primary" />
+    <div className="flex flex-col gap-6 relative z-10 w-full max-w-sm mx-auto">
+      <div className="self-start flex items-end gap-3 w-[90%] md:w-[85%]">
+        <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20 shadow-sm">
+          <Bot className="w-5 h-5 text-primary" />
         </div>
-        <div className="bg-white/5 border border-white/10 shadow-sm rounded-2xl rounded-bl-sm p-3.5 w-full backdrop-blur-md">
-          <div className="w-1/3 h-2 rounded bg-foreground/80 mb-2.5" />
-          <div className="w-3/4 h-1.5 rounded bg-muted-foreground/50 mb-2" />
-          <div className="w-1/2 h-1.5 rounded bg-muted-foreground/50" />
+        <div className="bg-slate-50 border border-slate-200 shadow-sm rounded-3xl rounded-bl-sm p-4 w-full">
+          <div className="w-1/3 h-2.5 rounded-full bg-slate-800 mb-3" />
+          <div className="w-3/4 h-2 rounded-full bg-slate-300 mb-2.5" />
+          <div className="w-1/2 h-2 rounded-full bg-slate-300" />
         </div>
       </div>
-      <div className="self-end flex items-end gap-2 w-[85%] md:w-[75%]">
-        <div className="bg-primary/90 border border-primary shadow-lg rounded-2xl rounded-br-sm p-3.5 w-full text-primary-foreground backdrop-blur-md group-hover/bento:-translate-y-1 transition-transform">
-          <div className="w-1/2 h-2 rounded bg-primary-foreground mb-2.5" />
-          <div className="w-2/3 h-1.5 rounded bg-primary-foreground/70" />
+      <div className="self-end flex items-end gap-3 w-[85%] md:w-[75%]">
+        <div className="bg-primary border border-primary/90 shadow-[0_10px_20px_rgba(var(--primary),0.3)] rounded-3xl rounded-br-sm p-4 w-full text-primary-foreground group-hover/bento:-translate-y-2 transition-transform duration-500">
+          <div className="w-1/2 h-2.5 rounded-full bg-white mb-3" />
+          <div className="w-2/3 h-2 rounded-full bg-white/70" />
         </div>
       </div>
     </div>
@@ -344,42 +377,43 @@ const ChatHeader = () => (
 );
 
 const AgentHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col items-center justify-center shadow-2xl backdrop-blur-md overflow-hidden relative group-hover/bento:border-fuchsia-500/20 transition-colors">
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 flex-col items-center justify-center shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
     <div
-      className="absolute inset-0 opacity-[0.1]"
+      className="absolute inset-0 opacity-10"
       style={{
         backgroundImage:
-          "radial-gradient(circle at 1px 1px, var(--foreground) 1px, transparent 0)",
-        backgroundSize: "16px 16px",
+          "radial-gradient(circle at 2px 2px, #94a3b8 1px, transparent 0)",
+        backgroundSize: "24px 24px",
       }}
     />
-    <div className="relative z-10 w-full max-w-[280px] flex items-center justify-between group-hover/bento:scale-105 transition-transform duration-500">
-      <div className="w-20 h-24 bg-background border border-border rounded-lg flex flex-col items-center justify-center relative shadow-lg -rotate-6">
-        <FileCode2 className="w-6 h-6 text-foreground/70 mb-2" />
-        <div className="w-8 h-1 rounded flex gap-1 mb-1">
-          <div className="w-1/2 h-full bg-muted" />
-          <div className="w-1/2 h-full bg-muted/50" />
+    <div className="relative z-10 w-full max-w-sm flex items-center justify-between group-hover/bento:scale-105 transition-transform duration-700 ease-out">
+      <div className="w-24 h-28 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center relative shadow-lg -rotate-6 group-hover/bento:-rotate-12 transition-transform duration-500">
+        <FileCode2 className="w-8 h-8 text-slate-400 mb-3" />
+        <div className="w-10 h-1.5 rounded-full flex gap-1 mb-1">
+          <div className="w-1/2 h-full bg-slate-200" />
+          <div className="w-1/2 h-full bg-slate-100" />
         </div>
-        <div className="absolute -bottom-2 px-1.5 py-0.5 bg-background border border-border text-[8px] font-mono rounded shadow-sm text-fuchsia-500">
+        <div className="absolute -bottom-3 px-2 py-1 bg-white border border-slate-200 text-[9px] font-mono rounded-md shadow-sm text-fuchsia-600 font-bold">
           prompt.md
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center relative mx-2">
-        <div className="absolute w-full h-px bg-fuchsia-500/20" />
-        <div className="absolute w-full h-px bg-fuchsia-500/40 animate-[pulse_2s_ease-in-out_infinite]" />
-        <div className="w-12 h-12 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/30 flex items-center justify-center z-10 shadow-[0_0_15px_rgba(217,70,239,0.2)] backdrop-blur-md">
-          <Cpu className="w-5 h-5 text-fuchsia-500" />
+      <div className="flex-1 flex items-center justify-center relative mx-4">
+        <div className="absolute w-full h-0.5 bg-fuchsia-100" />
+        <div className="absolute w-full h-0.5 bg-fuchsia-300 animate-[pulse_2s_ease-in-out_infinite]" />
+        <div className="w-14 h-14 rounded-full bg-white border border-fuchsia-100 flex items-center justify-center z-10 shadow-[0_10px_20px_rgba(217,70,239,0.15)] relative">
+          <div className="absolute inset-0 rounded-full border border-fuchsia-400 animate-ping opacity-20 duration-1000" />
+          <Cpu className="w-6 h-6 text-fuchsia-500" />
         </div>
       </div>
 
-      <div className="w-20 h-24 bg-background border border-border rounded-lg flex flex-col items-center justify-center relative shadow-lg rotate-6">
-        <FileCode2 className="w-6 h-6 text-fuchsia-500/70 mb-2" />
-        <div className="w-8 h-1 rounded flex gap-1 mb-1">
-          <div className="w-3/4 h-full bg-fuchsia-500/50" />
-          <div className="w-1/4 h-full bg-fuchsia-500/20" />
+      <div className="w-24 h-28 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center relative shadow-lg rotate-6 group-hover/bento:rotate-12 transition-transform duration-500">
+        <FileCode2 className="w-8 h-8 text-fuchsia-500 mb-3" />
+        <div className="w-10 h-1.5 rounded-full flex gap-1 mb-1">
+          <div className="w-3/4 h-full bg-fuchsia-400" />
+          <div className="w-1/4 h-full bg-fuchsia-100" />
         </div>
-        <div className="absolute -bottom-2 px-1.5 py-0.5 bg-background border border-border text-[8px] font-mono rounded shadow-sm text-fuchsia-500">
+        <div className="absolute -bottom-3 px-2 py-1 bg-white border border-slate-200 text-[9px] font-mono rounded-md shadow-sm text-fuchsia-600 font-bold">
           component.tsx
         </div>
       </div>
@@ -388,61 +422,67 @@ const AgentHeader = () => (
 );
 
 const LegalHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
-    <div className="w-32 h-40 bg-background border border-border shadow-xl rounded-lg p-3 relative z-10 group-hover/bento:-translate-y-2 transition-transform duration-500 overflow-hidden flex flex-col items-center">
-      <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center mb-3 shrink-0">
-        <Scale className="w-5 h-5 text-amber-500" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden group-hover/bento:-translate-y-2 transition-all duration-700 ease-out">
+    <div className="absolute top-0 right-0 w-32 h-32 bg-amber-100 blur-3xl rounded-full" />
+    <div className="w-40 h-56 bg-white border border-slate-200 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.1)] rounded-2xl p-5 relative z-10 group-hover/bento:-translate-y-4 transition-transform duration-700 ease-out overflow-hidden flex flex-col items-center">
+      <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center mb-4 shrink-0 border border-amber-100 shadow-sm">
+        <Scale className="w-6 h-6 text-amber-500" />
       </div>
-      <div className="w-3/4 h-1.5 rounded-full bg-foreground/40 mb-2" />
-      <div className="w-full h-1 rounded-full bg-muted mb-1.5" />
-      <div className="w-5/6 h-1 rounded-full bg-muted mb-1.5" />
-      <div className="w-full h-1 rounded-full bg-muted mb-1.5" />
+      <div className="w-3/4 h-2 rounded-full bg-slate-800 mb-3" />
+      <div className="w-full h-1.5 rounded-full bg-slate-200 mb-2" />
+      <div className="w-5/6 h-1.5 rounded-full bg-slate-200 mb-2" />
+      <div className="w-full h-1.5 rounded-full bg-slate-200 mb-2" />
 
       <m.div
         animate={{ opacity: [0, 1] }}
-        transition={{ duration: 1, repeat: Infinity, repeatType: "reverse" }}
-        className="w-16 h-1.5 rounded-full bg-amber-500/40 mt-2 self-start"
+        transition={{
+          duration: 1.5,
+          repeat: Infinity,
+          repeatType: "reverse",
+          ease: "easeInOut",
+        }}
+        className="w-20 h-2 rounded-full bg-amber-400 mt-2 self-start shadow-[0_0_10px_rgba(251,191,36,0.5)]"
       />
-      <div className="absolute bottom-0 left-0 w-full h-1.5 bg-amber-500" />
+      <div className="absolute bottom-0 left-0 w-full h-2 bg-linear-to-r from-amber-400 to-orange-400" />
     </div>
   </div>
 );
 
 const EmailHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
-    <div className="w-24 h-16 bg-background border border-border rounded-lg shadow-md absolute top-1/2 left-1/2 -translate-x-[60%] -translate-y-[60%] -rotate-6 z-10 flex items-center justify-center group-hover/bento:-translate-x-[70%] group-hover/bento:-translate-y-[70%] group-hover/bento:-rotate-12 transition-transform duration-500">
-      <Mail className="w-6 h-6 text-sky-500/50" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out">
+    <div className="w-32 h-20 bg-slate-50 border border-slate-200 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.05)] absolute top-1/2 left-1/2 -translate-x-[60%] -translate-y-[60%] -rotate-6 z-10 flex items-center justify-center group-hover/bento:-translate-x-[75%] group-hover/bento:-translate-y-[70%] group-hover/bento:-rotate-12 transition-transform duration-700 ease-out">
+      <Mail className="w-8 h-8 text-sky-200" />
     </div>
-    <div className="w-24 h-16 bg-background border border-sky-500/30 rounded-lg shadow-xl absolute top-1/2 left-1/2 -translate-x-[40%] -translate-y-[40%] rotate-6 z-20 flex flex-col items-center justify-center group-hover/bento:-translate-x-[30%] group-hover/bento:-translate-y-[30%] group-hover/bento:rotate-12 transition-transform duration-500 backdrop-blur-md">
-      <Mail className="w-6 h-6 text-sky-500 mb-1" />
-      <div className="w-8 h-1 bg-muted rounded-full" />
+    <div className="w-32 h-20 bg-white border border-sky-100 rounded-xl shadow-[0_20px_40px_-10px_rgba(14,165,233,0.15)] absolute top-1/2 left-1/2 -translate-x-[40%] -translate-y-[40%] rotate-6 z-20 flex flex-col items-center justify-center group-hover/bento:-translate-x-[25%] group-hover/bento:-translate-y-[30%] group-hover/bento:rotate-12 transition-transform duration-700 ease-out">
+      <Mail className="w-8 h-8 text-sky-500 mb-2" />
+      <div className="w-10 h-1.5 bg-slate-200 rounded-full" />
     </div>
   </div>
 );
 
 const AnalyticsAdapterHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--primary-foreground)_0%,transparent_100%)] opacity-5" />
-    <div className="relative w-24 h-24 rounded-full border-[6px] border-muted flex items-center justify-center z-10 group-hover/bento:scale-110 transition-transform duration-500">
-      <div className="absolute inset-0 rounded-full border-[6px] border-orange-500 border-r-transparent border-b-transparent -rotate-45" />
-      <PieChart className="w-8 h-8 text-orange-500" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out">
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,#f1f5f9_0%,transparent_100%)] opacity-50" />
+    <div className="relative w-32 h-32 rounded-full border-8 border-white shadow-[0_10px_30px_rgba(0,0,0,0.05)] flex items-center justify-center z-10 group-hover/bento:scale-110 transition-transform duration-700 ease-out bg-white/50 backdrop-blur-sm">
+      <div className="absolute inset-0 rounded-full border-8 border-orange-400 border-r-transparent border-b-transparent -rotate-45 drop-shadow-[0_0_10px_rgba(251,146,60,0.5)]" />
+      <PieChart className="w-10 h-10 text-orange-500" />
     </div>
-    <div className="absolute top-4 right-1/4 w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
-    <div className="absolute bottom-6 left-1/4 w-2 h-2 bg-orange-500/50 rounded-full" />
+    <div className="absolute top-1/4 right-1/4 w-4 h-4 bg-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.6)] rounded-full animate-pulse" />
+    <div className="absolute bottom-1/4 left-1/4 w-3 h-3 bg-orange-300 shadow-[0_0_10px_rgba(253,186,116,0.6)] rounded-full" />
   </div>
 );
 
 const VoiceHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-5 flex-col items-center justify-center shadow-2xl backdrop-blur-md overflow-hidden relative group-hover/bento:border-cyan-500/20 transition-colors">
-    <div className="absolute -top-10 -right-10 w-40 h-40 bg-cyan-500/10 blur-3xl rounded-full" />
-    <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center relative z-10 shadow-[0_0_30px_rgba(6,182,212,0.15)] mb-6 group-hover/bento:scale-110 transition-transform">
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-8 flex-col items-center justify-center shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out">
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-cyan-50 blur-3xl rounded-full" />
+    <div className="w-20 h-20 rounded-full bg-cyan-50 border border-cyan-100 flex items-center justify-center relative z-10 shadow-[0_10px_30px_rgba(6,182,212,0.15)] mb-8 group-hover/bento:scale-110 transition-transform duration-500">
       <div
-        className="absolute w-[150%] h-[150%] rounded-full border border-cyan-500/20 animate-ping opacity-20"
+        className="absolute w-[180%] h-[180%] rounded-full border border-cyan-200 animate-ping opacity-60"
         style={{ animationDuration: "3s" }}
       />
-      <Mic className="w-6 h-6 text-cyan-500" />
+      <Mic className="w-8 h-8 text-cyan-500" />
     </div>
-    <div className="flex items-end gap-1.5 z-10 h-10 px-8 py-2 bg-background border border-border rounded-full shadow-sm">
+    <div className="flex items-end gap-2.5 z-10 h-14 px-8 py-3 bg-white border border-slate-200 rounded-full shadow-[0_10px_20px_rgba(0,0,0,0.05)]">
       {[40, 70, 40, 100, 50, 80, 40, 90, 30].map((h, i) => (
         <m.div
           key={i}
@@ -453,7 +493,7 @@ const VoiceHeader = () => (
             delay: i * 0.1,
             ease: "easeInOut",
           }}
-          className="w-1.5 rounded-full bg-cyan-500"
+          className="w-2 rounded-full bg-cyan-400"
         />
       ))}
     </div>
@@ -461,58 +501,58 @@ const VoiceHeader = () => (
 );
 
 const ApiDocsHeader = () => (
-  <div className="flex w-full h-full min-h-[220px] rounded-xl bg-background/50 border border-white/10 p-4 flex-col justify-center items-center shadow-2xl backdrop-blur-md overflow-hidden relative group-hover/bento:border-teal-500/20 transition-colors">
-    <div className="w-[95%] h-auto bg-[#0d1117] rounded-lg border border-white/10 shadow-2xl flex flex-col relative z-10 overflow-hidden font-mono group-hover/bento:scale-105 transition-transform duration-500">
-      <div className="h-7 w-full border-b border-white/5 flex items-center px-4 gap-2 bg-white/5">
-        <div className="w-2.5 h-2.5 rounded-full bg-slate-700 hover:bg-rose-500 transition-colors" />
-        <div className="w-2.5 h-2.5 rounded-full bg-slate-700 hover:bg-amber-500 transition-colors" />
-        <div className="w-2.5 h-2.5 rounded-full bg-slate-700 hover:bg-emerald-500 transition-colors" />
+  <div className="flex w-full min-h-[320px] rounded-4xl bg-white border border-slate-200/60 p-6 flex-col justify-center items-center shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] overflow-hidden relative group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out">
+    <div className="w-[95%] max-w-sm h-auto bg-slate-900 rounded-2xl border border-slate-800 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25)] flex flex-col relative z-10 overflow-hidden font-mono group-hover/bento:scale-105 transition-transform duration-700 ease-out">
+      <div className="h-10 w-full border-b border-slate-800 flex items-center px-4 gap-2 bg-slate-950/50">
+        <div className="w-3 h-3 rounded-full bg-slate-700 hover:bg-rose-500 transition-colors" />
+        <div className="w-3 h-3 rounded-full bg-slate-700 hover:bg-amber-500 transition-colors" />
+        <div className="w-3 h-3 rounded-full bg-slate-700 hover:bg-emerald-500 transition-colors" />
       </div>
-      <div className="p-4 flex flex-col gap-2.5 text-[11px] leading-relaxed">
-        <div className="flex gap-3 items-center">
-          <span className="text-teal-400 font-bold">POST</span>
-          <span className="text-white/80">/v1/checkout/session</span>
+      <div className="p-6 flex flex-col gap-4 text-xs md:text-sm leading-relaxed text-slate-300">
+        <div className="flex gap-4 items-center">
+          <span className="text-teal-400 font-bold tracking-widest">POST</span>
+          <span className="text-slate-100">/v1/checkout/session</span>
         </div>
-        <div className="text-white/40 font-mono">
-          <span className="text-rose-300">Authorization</span>: Bearer
+        <div className="text-slate-500 font-mono mt-2">
+          <span className="text-rose-400">Authorization</span>: Bearer
           sk_test_...
         </div>
-        <div className="text-emerald-300 mt-2 bg-emerald-500/10 p-2 rounded border border-emerald-500/20">
-          <span className="text-white/50">200 OK</span>
-          <br />
-          "url": "https://pay..."
+        <div className="text-emerald-300 mt-4 bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
+          <span className="text-slate-400 block mb-2">200 OK</span>
+          "url": "https://pay.agentnative.com/..."
         </div>
       </div>
     </div>
-    <Webhook className="absolute bottom-4 right-4 w-6 h-6 text-teal-500/10 pointer-events-none" />
+    <Webhook className="absolute bottom-6 right-6 w-12 h-12 text-teal-50 pointer-events-none" />
   </div>
 );
 
 const JobsHeader = () => (
-  <div className="flex flex-col w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
-    <div className="relative w-20 h-20 bg-background border border-border rounded-full shadow-lg flex items-center justify-center z-10 group-hover/bento:rotate-180 transition-transform duration-700">
-      <Timer className="w-8 h-8 text-rose-500" />
-      <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-background" />
+  <div className="flex flex-col w-full min-h-[420px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+    <div className="relative w-28 h-28 bg-white border border-rose-100 rounded-full shadow-[0_15px_30px_rgba(244,63,94,0.15)] flex items-center justify-center z-10 group-hover/bento:rotate-180 transition-transform duration-1000 ease-in-out">
+      <Timer className="w-12 h-12 text-rose-500" />
+      <div className="absolute 0 top-0 -right-2 w-6 h-6 rounded-full bg-rose-500 border-[3px] border-white shadow-sm" />
     </div>
-    <div className="absolute w-[180%] h-[180%] border border-rose-500/10 rounded-full border-dashed animate-[spin_10s_linear_infinite]" />
-    <div className="absolute w-[140%] h-[140%] border border-rose-500/20 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
+    <div className="absolute w-[180%] h-[180%] border-2 border-rose-200/40 rounded-full border-dashed animate-[spin_15s_linear_infinite]" />
+    <div className="absolute w-[140%] h-[140%] border-2 border-rose-100 rounded-full animate-[spin_20s_linear_infinite_reverse]" />
+    <div className="absolute w-full h-full border border-rose-50 rounded-full animate-[spin_10s_linear_infinite]" />
   </div>
 );
 
 const I18nHeader = () => (
-  <div className="flex flex-col w-full h-full min-h-[220px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+  <div className="flex flex-col w-full min-h-[320px] rounded-4xl bg-slate-50 border border-slate-200/60 p-8 items-center justify-center relative overflow-hidden group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
     <Globe
-      className="w-16 h-16 text-indigo-500/20 absolute z-0 group-hover/bento:scale-150 transition-transform duration-700"
+      className="w-48 h-48 text-indigo-50 absolute z-0 group-hover/bento:scale-150 transition-transform duration-1000 ease-out -right-10 -bottom-10"
       strokeWidth={1}
     />
-    <div className="flex gap-3 relative z-10">
-      <div className="w-12 h-12 rounded-xl bg-background border border-border shadow-md flex items-center justify-center text-sm font-bold text-foreground group-hover/bento:-translate-y-2 group-hover/bento:-rotate-6 transition-transform duration-500">
+    <div className="flex gap-4 relative z-10 items-center justify-center w-full">
+      <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-[0_10px_20px_rgba(0,0,0,0.05)] flex items-center justify-center text-lg font-bold text-slate-400 group-hover/bento:-translate-y-4 group-hover/bento:-rotate-6 transition-transform duration-500">
         EN
       </div>
-      <div className="w-12 h-12 rounded-xl bg-indigo-500 text-white shadow-xl flex items-center justify-center text-sm font-bold group-hover/bento:-translate-y-4 transition-transform duration-500 scale-110">
+      <div className="w-20 h-20 rounded-3xl bg-indigo-500 text-white shadow-[0_15px_30px_rgba(99,102,241,0.3)] flex items-center justify-center text-2xl font-black group-hover/bento:-translate-y-6 transition-transform duration-500 scale-110 z-20 border border-indigo-400">
         ES
       </div>
-      <div className="w-12 h-12 rounded-xl bg-background border border-border shadow-md flex items-center justify-center text-sm font-bold text-foreground group-hover/bento:-translate-y-2 group-hover/bento:rotate-6 transition-transform duration-500">
+      <div className="w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-[0_10px_20px_rgba(0,0,0,0.05)] flex items-center justify-center text-lg font-bold text-slate-400 group-hover/bento:-translate-y-4 group-hover/bento:rotate-6 transition-transform duration-500">
         FR
       </div>
     </div>
@@ -523,7 +563,7 @@ const I18nHeader = () => (
 // MAIN COMPONENT
 // -----------------------------------------------------------------------------
 
-export function BentoGrid() {
+export function FeaturesSection() {
   const t = useTranslations("LandingPage");
   const tItems = useTranslations("LandingPage.BentoItems");
 
@@ -687,40 +727,23 @@ export function BentoGrid() {
   ];
 
   return (
-    <section className="py-24 relative overflow-hidden" id="features">
+    <section
+      className="py-24 relative overflow-hidden bg-slate-50/30 dark:bg-transparent"
+      id="features"
+    >
+      {/* Subtle Gradient Background */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-primary/2.5 dark:bg-primary/10 blur-[120px] rounded-full z-0 pointer-events-none" />
+
+      {/* Subtle Grid Background */}
+      <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#f1f5f9_1px,transparent_1px),linear-gradient(to_bottom,#f1f5f9_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-size-[3rem_3rem] mask-[radial-gradient(ellipse_80%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
+
       <div className="container mx-auto px-4 flex flex-col items-center justify-center relative z-10 w-full">
-        <div className="text-center max-w-4xl mb-12 flex flex-col items-center">
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md text-sm font-medium mb-6 shadow-xl shadow-primary/5"
-          >
-            <Sparkles className="w-4 h-4 text-primary" />
-            <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
-              {t("bentoPill", { company: config.app.shortName })}
-            </span>
-          </m.div>
-          <m.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-heading max-w-3xl text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight pb-2 mb-3 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
-          >
-            {t("bentoTitle")}
-          </m.h2>
-          <m.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="font-body text-xl text-muted-foreground leading-tight mx-auto"
-          >
-            {t("bentoDescription")}
-          </m.p>
-        </div>
+        <SectionHeader
+          icon={Sparkles}
+          pill={t("bentoPill", { company: config.app.shortName })}
+          title={t("bentoTitle")}
+          description={t("bentoDescription")}
+        />
 
         <div className="mt-16 w-full max-w-7xl relative z-10">
           <div className="flex flex-col w-full">

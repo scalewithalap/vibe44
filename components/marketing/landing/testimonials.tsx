@@ -1,27 +1,9 @@
-/**
- * =============================================================================
- * TESTIMONIALS
- * =============================================================================
- *
- * UI Component.
- *
- * =============================================================================
- */
-
 "use client";
 
 import Image from "next/image";
 import { m } from "motion/react";
-import { Star } from "lucide-react";
+import { Star, MessageSquareQuote } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-interface Testimonial {
-  name: string;
-  role: string;
-  avatar: string;
-  content: string;
-  rating: number;
-}
 
 /**
  * @component TestimonialsGrid
@@ -35,29 +17,44 @@ interface Testimonial {
  * @prop {string} description - Section subtext
  * @prop {Testimonial[]} testimonials - Array of testimonial objects
  */
-interface TestimonialsGridProps {
-  title: string;
-  description: string;
-  testimonials: Testimonial[];
-}
+const TESTIMONIAL_AVATARS = [
+  "https://i.pravatar.cc/150?u=sarah",
+  "https://i.pravatar.cc/150?u=michael",
+  "https://i.pravatar.cc/150?u=elena",
+  "https://i.pravatar.cc/150?u=jack",
+  "https://i.pravatar.cc/150?u=jill",
+  "https://i.pravatar.cc/150?u=alap",
+  "https://i.pravatar.cc/150?u=jane",
+  "https://i.pravatar.cc/150?u=jenny",
+  "https://i.pravatar.cc/150?u=james",
+];
+
+import { useTranslations } from "next-intl";
+import { SectionHeader } from "@/components/marketing/common/section-header";
 
 /**
  * Testimonials Grid component.
  */
-export function TestimonialsGrid({
-  title,
-  description,
-  testimonials,
-}: TestimonialsGridProps) {
+export function TestimonialsGrid() {
+  const t = useTranslations("LandingPage");
+
+  const testimonials = TESTIMONIAL_AVATARS.map((avatar, i) => ({
+    name: t(`items.${i}.author`),
+    role: t(`items.${i}.role`),
+    avatar: avatar,
+    content: t(`items.${i}.body`),
+    rating: 5,
+  }));
+
   return (
-    <section className="py-24 bg-background">
+    <section className="py-24 bg-background max-w-7xl mx-auto">
       <div className="container px-4">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-            {title}
-          </h2>
-          <p className="text-lg text-muted-foreground">{description}</p>
-        </div>
+        <SectionHeader
+          icon={MessageSquareQuote}
+          pill={t("testimonialsPill")}
+          title={t("testimonialsTitle")}
+          description={t("testimonialsDescription")}
+        />
 
         <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
           {testimonials.map((testimonial, index) => (
@@ -67,28 +64,34 @@ export function TestimonialsGrid({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="break-inside-avoid rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6 shadow-xl hover:bg-white/10 transition-all duration-500 relative overflow-hidden group"
+              className={cn(
+                "break-inside-avoid rounded-3xl border border-slate-200/60 bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-500 relative overflow-hidden group",
+                index % 3 === 0
+                  ? "hover:-rotate-2"
+                  : index % 3 === 2
+                    ? "hover:rotate-2"
+                    : "hover:-translate-y-2",
+              )}
             >
-              <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="relative z-10">
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "w-4 h-4 fill-primary text-primary",
-                        i >= testimonial.rating &&
-                          "fill-muted text-muted-foreground/20",
-                      )}
-                    />
-                  ))}
+              <div className="relative z-10 flex flex-col h-full">
+                <div className="flex justify-between items-start mb-4">
+                  <div className="font-heading font-black text-xl text-foreground/80 tracking-tight">
+                    {testimonial.name.split(" ")[0].toUpperCase()}
+                  </div>
+                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-50 rounded-full border border-slate-100">
+                    <span className="font-bold text-xs text-foreground">
+                      {testimonial.rating}.0
+                    </span>
+                    <Star className="w-3 h-3 fill-primary text-primary" />
+                  </div>
                 </div>
-                <p className="text-foreground leading-relaxed mb-6 font-body">
+
+                <p className="text-foreground leading-relaxed mb-6 font-body text-sm md:text-base flex-1">
                   "{testimonial.content}"
                 </p>
-                <div className="flex items-center gap-3">
-                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-muted">
-                    {/* Placeholder Logic */}
+
+                <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100/60">
+                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-slate-100">
                     <Image
                       src={testimonial.avatar}
                       alt={testimonial.name}
@@ -97,8 +100,10 @@ export function TestimonialsGrid({
                     />
                   </div>
                   <div>
-                    <div className="font-bold text-sm">{testimonial.name}</div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="font-bold text-sm text-foreground">
+                      {testimonial.name}
+                    </div>
+                    <div className="text-xs text-muted-foreground font-mono">
                       {testimonial.role}
                     </div>
                   </div>

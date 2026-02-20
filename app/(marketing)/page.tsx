@@ -20,12 +20,11 @@ import type { Metadata } from "next";
 import { DeveloperExperience } from "@/components/marketing/landing/developer-experience";
 import { Hero } from "@/components/marketing/landing/hero";
 import { LogoTicker } from "@/components/marketing/landing/clientlogos";
-import { BentoGrid } from "@/components/marketing/landing/features-section";
+import { FeaturesSection } from "@/components/marketing/landing/features-section";
 import { PricingSection } from "@/components/marketing/common/pricing-section";
-import { Problem } from "@/components/marketing/landing/problems-section";
-import { Comparison } from "@/components/marketing/landing/comparison";
+import { ProblemsSection } from "@/components/marketing/landing/problems-section";
+import { ComparisonSection } from "@/components/marketing/landing/comparison-section";
 import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
-import { CTA } from "@/components/marketing/landing/cta";
 import { RoiCalculator } from "@/components/marketing/landing/roi-calculator";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
@@ -58,100 +57,14 @@ const logos = [
   { src: "/clients/logos/logo-6.png", alt: "Goldline" },
 ];
 
-import { getTranslations } from "next-intl/server";
-
-const TESTIMONIAL_AVATARS = [
-  "https://i.pravatar.cc/150?u=sarah",
-  "https://i.pravatar.cc/150?u=michael",
-  "https://i.pravatar.cc/150?u=elena",
-  "https://i.pravatar.cc/150?u=jack",
-  "https://i.pravatar.cc/150?u=jill",
-  "https://i.pravatar.cc/150?u=alap",
-  "https://i.pravatar.cc/150?u=jane",
-  "https://i.pravatar.cc/150?u=jenny",
-  "https://i.pravatar.cc/150?u=james",
-];
-
-export default async function LandingPage() {
-  const t = await getTranslations("LandingPage");
-  const tHero = await getTranslations("Hero");
-  const tFeatures = await getTranslations("Features");
-  const tPain = await getTranslations("LandingPage");
-
-  const painPoints = [
-    {
-      title: tPain("painHallucination"),
-      description: tPain("painHallucinationDesc"),
-    },
-    {
-      title: tPain("painChat"),
-      description: tPain("painChatDesc"),
-    },
-    {
-      title: tPain("painVendor"),
-      description: tPain("painVendorDesc"),
-    },
-    {
-      title: tPain("painSecurity"),
-      description: tPain("painSecurityDesc"),
-    },
-    {
-      title: tPain("painLegal"),
-      description: tPain("painLegalDesc"),
-    },
-    {
-      title: tPain("painUi"),
-      description: tPain("painUiDesc"),
-    },
-    {
-      title: tPain("painEmail"),
-      description: tPain("painEmailDesc"),
-    },
-    {
-      title: tPain("painJobs"),
-      description: tPain("painJobsDesc"),
-    },
-    {
-      title: tPain("painAnalytics"),
-      description: tPain("painAnalyticsDesc"),
-    },
-  ];
-
-  const comparisonFeatures = [
-    { name: tFeatures("nextjs"), product: true, competitor: true },
-    { name: tFeatures("auth"), product: true, competitor: false },
-    { name: tFeatures("payments"), product: true, competitor: false },
-    { name: tFeatures("database"), product: true, competitor: false },
-    { name: tFeatures("marketing"), product: true, competitor: false },
-    { name: tFeatures("updates"), product: true, competitor: false },
-  ];
-
-  const testimonials = TESTIMONIAL_AVATARS.map((avatar, i) => ({
-    name: t(`items.${i}.author`),
-    role: t(`items.${i}.role`),
-    avatar: avatar,
-    content: t(`items.${i}.body`),
-    rating: 5,
-  }));
-
+export default function LandingPage() {
   return (
     <>
+      {/* JsonLd */}
       <JsonLd data={generateOrganizationSchema()} />
-      <Hero
-        pill={tHero("pill", { company: config.app.shortName })}
-        title={
-          <>
-            {tHero("title")} <br />
-            <span className="block font-heading italic text-primary font-semibold mt-2">
-              {tHero("titleHighlight")}
-            </span>
-          </>
-        }
-        description={tHero("description", { company: config.app.shortName })}
-        primaryCta={{ text: tHero("primaryCta"), href: "/signup" }}
-        showMockup={false}
-        trustedBy={tHero("trustedBy")}
-      >
+
+      {/* Hero Section */}
+      <Hero>
         <LogoTicker
           logos={logos}
           title=""
@@ -159,68 +72,28 @@ export default async function LandingPage() {
         />
       </Hero>
 
-      {/* BentoGrid handles its own internal translations */}
-      <BentoGrid />
+      {/* Features Section */}
+      <FeaturesSection />
 
-      <Problem
-        pill={t("problemPill", { company: config.app.shortName })}
-        title={t("problemTitle")}
-        description={t("problemDescription")}
-        problems={painPoints}
-        hoverHint={t("problemHoverHint")}
-        terminalLogLabel={t("problemTerminalLog")}
-      />
+      {/* Problems Section */}
+      <ProblemsSection />
 
       {/* Developer Experience Section */}
       <DeveloperExperience />
 
+      {/* Comparison Section */}
+      <ComparisonSection />
+
+      {/* Testimonials Section */}
+      <TestimonialsGrid />
+
       {/* ROI Calculator */}
-      <section className="py-24 bg-muted/30 relative overflow-hidden">
-        {/* Decorative background blur */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-20 right-20 w-72 h-72 bg-indigo-500/5 rounded-full blur-3xl" />
-        </div>
+      <RoiCalculator />
 
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-4">
-              {t("roiTitle")}
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              {t("roiDescription")}
-            </p>
-          </div>
-          <RoiCalculator />
-        </div>
-      </section>
-
-      <div className="flex items-center justify-center mx-auto px-4 relative z-10">
-        <Comparison
-          title={t("comparisonTitle")}
-          description={t("comparisonDescription")}
-          productName={config.app.name}
-          competitorName={t("comparisonCompetitor")}
-          features={comparisonFeatures}
-        />
-      </div>
-
+      {/* Pricing Section */}
       <div id="pricing">
         <PricingSection />
       </div>
-
-      <TestimonialsGrid
-        title={t("testimonialsTitle")}
-        description={t("testimonialsDescription")}
-        testimonials={testimonials}
-      />
-
-      <CTA
-        title={t("ctaTitle")}
-        description={t("ctaDescription")}
-        ctaText={t("ctaCta")}
-        ctaHref="/signup"
-      />
     </>
   );
 }

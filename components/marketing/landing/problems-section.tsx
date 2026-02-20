@@ -24,11 +24,6 @@ import {
   TerminalSquare,
 } from "lucide-react";
 
-interface PainPoint {
-  title: string;
-  description: string;
-}
-
 /**
  * @component Problem
  * @description Visualizes the key pain points or problems the product solves. Uses a stunning 3x2 grid of glass cards.
@@ -41,50 +36,57 @@ interface PainPoint {
  * @prop {string} description - Section subtext
  * @prop {PainPoint[]} problems - Array of exactly 6 pain point objects
  */
-interface ProblemProps {
-  pill: string;
-  title: string;
-  description: string;
-  problems: PainPoint[];
-  hoverHint: string;
-  terminalLogLabel: string;
-}
-
-const ICONS = [
-  Bot,
-  Database,
-  CreditCard,
-  ShieldAlert,
-  Scale,
-  Layers,
-  Mail,
-  Timer,
-  PieChart,
-];
-
-const TERMINAL_LOGS = [
-  "> cursor apply ./core.ts\n[FATAL] Context memory exceeded.\n[ERROR] Hallucinated module '@/old'.\n[WARN] Rolling back...", // 0 Hallucination
-  "> next dev\n[ERROR] Vector mismatch (1536 != 1024).\n[FATAL] WebAudio Context forcefully suspended.", // 1 Chat
-  "> npm run sync\n[ERROR] Customer cus_123 not found.\n[WARN] Hardcoded payment webhook tied directly to DB schema.", // 2 Vendor
-  "> supabase auth\n[FATAL] Unauthorized access to org 'acme'.\n[ERROR] Row Level Security (RLS) policy bypassed by anon user.", // 3 Security
-  "> deploy prod\n[WARN] GDPR violation: missing cookie consent.\n[FATAL] Liability cap clause undefined.", // 4 Legal
-  "> npm run build\n[WARN] css collision detected.\n[ERROR] Accessibility audit failed: Contrast ratio 3.1:1 on CTA.", // 5 Design
-  "> send-email\n[ERROR] SMTP 550 5.7.1 Message rejected as spam.\n[WARN] DKIM signature invalid.", // 6 Email
-  "> trigger invoke\n[FATAL] Edge function exceeded 10s execution timeout.\n[WARN] Cron job failed silently.", // 7 Jobs
-  "> posthog cap\n[WARN] API key missing in prod environment.\n[ERROR] 85% of traffic missing attribution tags. Data lost.", // 8 Analytics
-];
+import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 /**
- * Problem component.
+ * Problems Section component.
  */
-export function Problem({
-  pill,
-  title,
-  description,
-  problems,
-  hoverHint,
-  terminalLogLabel,
-}: ProblemProps) {
+export function ProblemsSection() {
+  const t = useTranslations("LandingPage");
+
+  const pill = t("problemPill", { company: config.app.shortName });
+  const title = t("problemTitle");
+  const description = t("problemDescription");
+  const hoverHint = t("problemHoverHint");
+  const terminalLogLabel = t("problemTerminalLog");
+
+  const problems = [
+    { title: t("painHallucination"), description: t("painHallucinationDesc") },
+    { title: t("painChat"), description: t("painChatDesc") },
+    { title: t("painVendor"), description: t("painVendorDesc") },
+    { title: t("painSecurity"), description: t("painSecurityDesc") },
+    { title: t("painLegal"), description: t("painLegalDesc") },
+    { title: t("painUi"), description: t("painUiDesc") },
+    { title: t("painEmail"), description: t("painEmailDesc") },
+    { title: t("painJobs"), description: t("painJobsDesc") },
+    { title: t("painAnalytics"), description: t("painAnalyticsDesc") },
+  ];
+
+  const ICONS = [
+    Bot,
+    Database,
+    CreditCard,
+    ShieldAlert,
+    Scale,
+    Layers,
+    Mail,
+    Timer,
+    PieChart,
+  ];
+
+  const TERMINAL_LOGS = [
+    "> cursor apply ./core.ts\n[FATAL] Context memory exceeded.\n[ERROR] Hallucinated module '@/old'.\n[WARN] Rolling back...", // 0 Hallucination
+    "> next dev\n[ERROR] Vector mismatch (1536 != 1024).\n[FATAL] WebAudio Context forcefully suspended.", // 1 Chat
+    "> npm run sync\n[ERROR] Customer cus_123 not found.\n[WARN] Hardcoded payment webhook tied directly to DB schema.", // 2 Vendor
+    "> supabase auth\n[FATAL] Unauthorized access to org 'acme'.\n[ERROR] Row Level Security (RLS) policy bypassed by anon user.", // 3 Security
+    "> deploy prod\n[WARN] GDPR violation: missing cookie consent.\n[FATAL] Liability cap clause undefined.", // 4 Legal
+    "> npm run build\n[WARN] css collision detected.\n[ERROR] Accessibility audit failed: Contrast ratio 3.1:1 on CTA.", // 5 Design
+    "> send-email\n[ERROR] SMTP 550 5.7.1 Message rejected as spam.\n[WARN] DKIM signature invalid.", // 6 Email
+    "> trigger invoke\n[FATAL] Edge function exceeded 10s execution timeout.\n[WARN] Cron job failed silently.", // 7 Jobs
+    "> posthog cap\n[WARN] API key missing in prod environment.\n[ERROR] 85% of traffic missing attribution tags. Data lost.", // 8 Analytics
+  ];
+
   // Map our problems to include their original index so we can fetch the correct terminal log and icon
   // regardless of how we slice or dice the arrays for the bi-directional animation.
   const problemObjects = problems.map((p, i) => ({ ...p, originalIndex: i }));

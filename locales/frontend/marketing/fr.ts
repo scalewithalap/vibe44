@@ -196,6 +196,7 @@ const messages = {
     comparisonDescription:
       "Pourquoi le construire vous-même quand vous pouvez commencer à la ligne d'arrivée ?",
     comparisonCompetitor: "Partir de zéro",
+    testimonialsPill: "Témoignages",
     testimonialsTitle: "Aimé par les Fondateurs",
     testimonialsDescription: "Voici ce que les gens disent du stack.",
     items: {
@@ -245,10 +246,12 @@ const messages = {
         role: "Ingénieur Logiciel, Google",
       },
     },
-    ctaTitle: "Prêt à lancer ?",
+    ctaPill: "Commencez dès aujourd'hui",
+    ctaTitle: "Prêt à construire votre prochain agent IA ?",
     ctaDescription:
-      "Obtenez un accès à vie au modèle configuré et commencez à construire aujourd'hui.",
-    ctaCta: "Commencer maintenant",
+      "Rejoignez des milliers de développeurs qui construisent l'avenir de l'IA. Lancez votre application en quelques minutes, pas en quelques mois.",
+    ctaCta: "Commencez à construire gratuitement",
+    noCreditCard: "Aucune carte de crédit requise.",
   },
   Waitlist: {
     success: "Vous avez été ajouté à la liste d'attente !",
@@ -305,6 +308,9 @@ const messages = {
       ctaPaid: "Commencer",
       processing: "Traitement...",
       savePercent: "Économisez {percent}%",
+      unavailable: "Non disponible",
+      buyLifetime: "Acheter à Vie",
+      lifetimeAccess: "✦ Paiement unique · Accès à vie",
     },
     Tiers: {
       free: {
@@ -344,15 +350,131 @@ const messages = {
     },
   },
   Roi: {
-    hoursLabel: "Heures Économisées (par projet)",
-    hoursDesc: "Estimez combien de temps le modèle vous fait gagner.",
-    rateLabel: "Taux Horaire ($)",
-    rateDesc: "Votre taux de facturation moyen.",
+    calculatorPill: "Calculateur de ROI",
+    // Tabs
+    tabDeveloper: "Développeur / Solo",
+    tabAgency: "Agence / Indépendant",
+    // Inputs — Developer tab
+    rateLabel: "Votre Taux Horaire",
+    rateDesc: "Votre coût horaire effectif moyen, frais généraux inclus.",
+    devLabel: "Taille de l'Équipe",
+    devSingular: "développeur",
+    devPlural: "développeurs",
+    devDesc: "Nombre de développeurs qui travailleront sur ce code.",
+    featuresLabel: "Fonctionnalités créées de zéro",
+    featuresDesc:
+      "Désactivez les fonctionnalités que vous avez déjà. Les heures sont basées sur des estimations réalistes de l'industrie.",
+    // Feature toggle labels
+    feature_auth: "Authentification et RBAC",
+    feature_payments: "Paiements Universels",
+    feature_ai: "Chat IA + RAG",
+    feature_ui: "Système de Design",
+    feature_security: "Audit de Sécurité",
+    feature_admin: "Panneau d'Administration",
+    feature_affiliate: "Moteur d'Affiliation",
+    feature_i18n: "i18n (3 Langues)",
+    feature_legal: "Générateur Légal",
+    // Inputs — Agency tab
+    projectsLabel: "Projets Clients / An",
+    projectSingular: "projet",
+    projectPlural: "projets",
+    projectsDesc: "Combien de SaaS clients livrez-vous par an ?",
+    projectRateLabel: "Revenu par Projet",
+    projectRateDesc: "Votre facturation moyenne par livraison SaaS complète.",
+    agencyContextTitle: "Pourquoi les calculs de l'Agence fonctionnent",
+    agencyContext0:
+      "Projets déployés illimités — une licence couvre tous les clients.",
+    agencyContext1:
+      "3 semaines par projet × taux journalier = marge de profit pur.",
+    agencyContext2:
+      "Rebranding en 5 min via lib/config.ts. Lancement immédiat.",
+    // Results
+    roiLabel: "Votre ROI Net",
+    roiSavedDesc: "valeur estimée du retour sur investissement",
+    roiMultiple: "retour sur investissement",
+    // Breakdown cards
+    hoursLabel: "Heures Économisées",
+    hoursSubLabel: "temps de développement récupéré",
+    costPerHourLabel: "Coût par Heure",
+    costPerHourSubLabel: "AgentNative vs interne",
+    devValueLabel: "Valeur Dev",
+    devValueSubLabel: "heures × équipe × taux",
+    legalLabel: "Frais Juridiques",
+    legalSubLabel: "vs 2k$-5k$ avocat (clic pr activer)",
+    revenueLabel: "Revenus Totaux",
+    revenueSubLabel: "des projets clients",
+    licenceCostLabel: "Coût de la Licence",
+    licenceCostSubLabel: "paiement unique, sans abo",
+    disclaimer:
+      "Les estimations sont à titre illustratif. Varient selon la complexité.",
+    // Legacy keys (kept for backward compat)
     totalLabel: "Valeur Totale",
     totalSavedDesc: "économisé par projet",
   },
   Comparison: {
+    pill: "Comparaison des Fonctionnalités",
     featureHeader: "Fonctionnalité",
+    legendFull: "Support complet",
+    legendPartial: "Partiel / limité",
+    legendNone: "Non disponible",
+    dataNote:
+      "Données issues des sites officiels des concurrents. Vérifiées en fév. 2026. ⊖ = support partiel ou limité.",
+    // Categories
+    categoryPayments: "Paiements & Facturation",
+    categoryAI: "IA & Intelligence",
+    categorySecurity: "Auth & Sécurité",
+    categoryDX: "Expérience Développeur",
+    categoryLicensing: "Licences",
+    // Payment features
+    feature_paymentProviders: "Multi-prestataires (5 fournisseurs)",
+    note_paymentProviders:
+      "{company} : Stripe, Polar, Lemon Squeezy, Dodo, Creem. ShipFast : Stripe + LS. MakerKit : principalement Stripe.",
+    feature_swapViaEnvVar: "Changement de prestataire en 1 ligne via env var",
+    feature_webhookSecurity: "Vérification webhook HMAC-SHA256",
+    feature_guestCheckout: "Paiement invité (sans compte requis)",
+    // AI features
+    feature_aiChat: "Chat IA intégré (streaming LLM)",
+    note_aiChat:
+      "{company} : Gemini 2.5 Flash Lite, streaming. ShipFast : aucun. Supastarter/MakerKit : intégration AI SDK basique.",
+    feature_ragPipeline: "Base de connaissances RAG (recherche vectorielle)",
+    feature_voiceChat: "Chat vocal (TTS/STT, ElevenLabs)",
+    note_voiceChat:
+      "{company} utilise ElevenLabs + Web Audio API. Aucun concurrent ne l'inclut nativement.",
+    feature_aiLegal: "Générateur de documents légaux par IA",
+    feature_agentArchitecture: "Architecture native agents IA (docs SKILL.md)",
+    note_agentArchitecture:
+      "MakerKit a un serveur MCP. {company} a un SKILL.md complet + 13 playbooks de workflows.",
+    // Security features
+    feature_multiTenancy: "Multi-tenant & Organisations (RBAC)",
+    feature_rls: "Sécurité Row Level sur toutes les tables",
+    feature_rateLimiting: "Limitation de taux edge + circuit breaker",
+    note_rateLimiting:
+      "{company} utilise Upstash Redis au niveau middleware. Supastarter a une limitation basique.",
+    feature_securityAudit: "Audit de sécurité publié (OWASP)",
+    // DX features
+    feature_e2eTests: "Tests E2E (Playwright)",
+    feature_i18n: "Internationalisation (3+ langues)",
+    feature_adminPanel: "Panneau d'administration complet",
+    feature_affiliateSystem: "Système d'affiliation et parrainage intégré",
+    feature_analyticsAdapter:
+      "Adaptateur analytics multi-prestataires (9 fournisseurs)",
+    note_analyticsAdapter:
+      "{company} : 9 fournisseurs via 1 env var. Autres : généralement 1-2 fournisseurs.",
+    // Licensing features
+    feature_oneTimePurchase: "Achat unique (sans abonnement)",
+    feature_unlimitedProjects: "Projets déployés illimités",
+    // Legacy fallback
+    notePaymentProviders:
+      "{company} : 5 fournisseurs, échangeables via 1 env var.",
+    noteAiChat:
+      "Supastarter & MakerKit : AI SDK basique, sans RAG ni streaming intégré.",
+    noteVoiceChat: "Seul {company} inclut ElevenLabs TTS/STT nativement.",
+    noteRateLimiting:
+      "Seul {company} a une limitation de taux edge avec Upstash Redis et circuit breaker.",
+    noteAgentArchitecture:
+      "MakerKit a un serveur MCP. {company} a SKILL.md + 13 playbooks de workflows éprouvés.",
+    noteAnalyticsAdapter:
+      "9 fournisseurs (DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Mixpanel, Vercel, Vemetric) — échangeables via env var.",
   },
   FAQ: {
     title: "Questions Fréquentes",
