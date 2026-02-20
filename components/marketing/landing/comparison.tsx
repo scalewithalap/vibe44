@@ -80,14 +80,14 @@ export function Comparison({
           <p className="text-lg text-muted-foreground">{description}</p>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          <table className="w-full text-left border-collapse">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl">
+          <table className="w-full text-left border-collapse relative z-10">
             <thead>
-              <tr className="border-b border-border bg-muted/30">
-                <th className="p-6 font-medium text-muted-foreground w-1/2">
+              <tr className="border-b border-white/10 bg-white/5">
+                <th className="p-6 font-medium text-muted-foreground w-1/2 font-heading">
                   {t("featureHeader")}
                 </th>
-                <th className="p-6 font-bold text-foreground text-center w-1/4">
+                <th className="p-6 font-bold text-foreground text-center w-1/4 font-heading">
                   {productName}
                 </th>
                 <th className="p-6 font-medium text-muted-foreground text-center w-1/4">
@@ -95,13 +95,13 @@ export function Comparison({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-white/10">
               {features.map((feature, index) => (
-                <tr key={index} className="hover:bg-muted/10 transition-colors">
-                  <td className="p-6 font-medium text-foreground">
+                <tr key={index} className="hover:bg-white/5 transition-colors">
+                  <td className="p-6 font-medium text-foreground font-body">
                     {feature.name}
                   </td>
-                  <td className="p-6 text-center bg-primary/5">
+                  <td className="p-6 text-center bg-primary/10">
                     <div className="flex justify-center">
                       {feature.product ? (
                         <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center">

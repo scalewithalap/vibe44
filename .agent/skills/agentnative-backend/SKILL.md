@@ -16,7 +16,7 @@ description: Backend architecture, schema, patterns, and security for AI agent c
 > 2. Importing payment SDKs directly instead of using `getPaymentProvider()` factory
 > 3. Trusting client-provided `userId` instead of deriving from `supabase.auth.getUser()`
 > 4. Using `createClient()` in webhooks — webhooks have no user context, use `createServiceRoleClient()`
-> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys
+> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys. **Every** new component, page, or section requires corresponding locale keys in all locale files (example: `en.ts`, `es.ts`, `fr.ts`).
 >
 > **Supabase Client Matrix:**
 >
@@ -484,7 +484,18 @@ locales/emails/{en,es,fr}.ts    # Email content
 ```
 
 > [!CAUTION]
-> **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All 3 locale files must have 100% key parity at all times.
+> **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All locale files must have 100% key parity at all times.
+
+> [!IMPORTANT]
+> **i18n is Mandatory for Every New File.** When creating a new component, page, section, server action error message, or any user-facing text:
+>
+> 1. **Identify the namespace** — find the correct sub-module in `locales/frontend/` (e.g., `dashboard/`, `marketing/`, `support/`)
+> 2. **Add keys to ALL available locale files** in the sub-module. Missing a language = broken build.
+> 3. **Use translation hooks** — `useTranslations("Namespace")` in client components, `getTranslations("Namespace")` in server components/actions
+> 4. **Never hardcode** — no raw strings like `"Submit"`, `"Loading..."`, `"Error occurred"`. Use `t("submit")`, `t("loading")`, `t("error")`.
+> 5. **Validation messages** — use i18n-aware Zod factories (`getXxxSchemas(t)`) so error messages are translated
+>
+> **Failure to maintain i18n parity across all locale files is a blocking bug.**
 
 ---
 

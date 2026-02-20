@@ -14,8 +14,8 @@
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getAllPosts, getAllCategories } from "@/lib/blog";
-import { BlogHero } from "@/components/marketing/blog-hero";
-import { BlogSearch } from "@/components/marketing/blog-search";
+import { BlogHero } from "@/components/marketing/blog/blog-hero";
+import { BlogSearch } from "@/components/marketing/blog/blog-search";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 

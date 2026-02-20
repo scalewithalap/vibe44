@@ -30,7 +30,7 @@ interface CodeBrowserProps {
  * @prop {string} className - Optional className
  */
 export function CodeBrowser({
-  title = "Untitled",
+  title = "Code Browser",
   children,
   className,
 }: CodeBrowserProps) {
@@ -48,7 +48,7 @@ export function CodeBrowser({
           <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
           <div className="w-3 h-3 rounded-full bg-green-500/80" />
         </div>
-        <div className="text-xs font-mono text-muted-foreground/50 select-none flex-1 text-center pr-12">
+        <div className="text-xs font-mono text-zinc-300 select-none flex-1 text-center pr-12">
           {title}
         </div>
       </div>

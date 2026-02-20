@@ -17,7 +17,7 @@
 // IMPORTS
 // =============================================================================
 import { getTranslations } from "next-intl/server";
-import { ContactForm } from "@/components/marketing/contact-form";
+import { ContactForm } from "@/components/marketing/contact/contact-form";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { config } from "@/lib/config";
 import type { Metadata } from "next";

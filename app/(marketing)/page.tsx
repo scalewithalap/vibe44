@@ -17,22 +17,16 @@
 // IMPORTS
 // =============================================================================
 import type { Metadata } from "next";
-import { Code } from "lucide-react";
-import { Hero } from "@/components/marketing/hero";
-import { LogoTicker } from "@/components/marketing/clientlogos";
-import { BentoGrid } from "@/components/marketing/bento-grid";
-import { PricingSection } from "@/components/marketing/pricing-section";
-import { Problem } from "@/components/marketing/problem";
-import { Comparison } from "@/components/marketing/comparison";
-import { TestimonialsGrid } from "@/components/marketing/testimonials";
-import { CTA } from "@/components/marketing/cta";
+import { DeveloperExperience } from "@/components/marketing/landing/developer-experience";
+import { Hero } from "@/components/marketing/landing/hero";
+import { LogoTicker } from "@/components/marketing/landing/clientlogos";
+import { BentoGrid } from "@/components/marketing/landing/features-section";
+import { PricingSection } from "@/components/marketing/landing/pricing-section";
+import { Problem } from "@/components/marketing/landing/problems-section";
+import { Comparison } from "@/components/marketing/landing/comparison";
+import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
+import { CTA } from "@/components/marketing/landing/cta";
 import { RoiCalculator } from "@/components/marketing/unique/roi-calculator";
-import {
-  CodeBrowser,
-  CodeBlock,
-} from "@/components/marketing/unique/code-browser";
-import { SpotlightCard } from "@/components/marketing/unique/spotlight-card";
-import { ButtonLead } from "@/components/marketing/interactive";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -86,16 +80,28 @@ export default async function LandingPage() {
 
   const painPoints = [
     {
-      title: tPain("painIntegration"),
-      description: tPain("painIntegrationDesc"),
+      title: tPain("painFoundation"),
+      description: tPain("painFoundationDesc"),
     },
     {
       title: tPain("painDesign"),
       description: tPain("painDesignDesc"),
     },
     {
+      title: tPain("painIntegration"),
+      description: tPain("painIntegrationDesc"),
+    },
+    {
       title: tPain("painSecurity"),
       description: tPain("painSecurityDesc"),
+    },
+    {
+      title: tPain("painLocalization"),
+      description: tPain("painLocalizationDesc"),
+    },
+    {
+      title: tPain("painPerformance"),
+      description: tPain("painPerformanceDesc"),
     },
   ];
 
@@ -145,54 +151,14 @@ export default async function LandingPage() {
       <BentoGrid />
 
       <Problem
+        pill={t("problemPill")}
         title={t("problemTitle")}
         description={t("problemDescription")}
         problems={painPoints}
       />
 
       {/* Developer Experience Section */}
-      <section className="py-24 bg-background">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-6">
-                {t("devTitle")}
-              </h2>
-              <p className="text-lg text-muted-foreground mb-8">
-                {t("devDescription")}
-              </p>
-
-              <SpotlightCard className="p-8 mb-8 bg-muted/30 border-primary/20 backdrop-blur-md">
-                <h3 className="font-bold text-xl mb-2 flex items-center gap-2">
-                  <Code className="h-5 w-5 text-primary" />
-                  {t("devTypeSafe")}
-                </h3>
-                <p className="text-muted-foreground">{t("devTypeSafeDesc")}</p>
-              </SpotlightCard>
-
-              <ButtonLead>{t("waitlistCta")}</ButtonLead>
-            </div>
-            <div className="lg:pl-10">
-              <CodeBrowser title="db/schema.ts">
-                <CodeBlock
-                  code={`import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-
-/**
- * Users.
- */
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  email: text("email").notNull().unique(),
-  name: text("name"),
-  plan: text("plan").default("free"),
-  createdAt: timestamp("created_at").defaultNow(),
-});`}
-                />
-              </CodeBrowser>
-            </div>
-          </div>
-        </div>
-      </section>
+      <DeveloperExperience />
 
       {/* ROI Calculator */}
       <section className="py-24 bg-muted/30 relative overflow-hidden">

@@ -28,44 +28,89 @@ const messages = {
     altUser: "Utilisateur",
   },
   LandingPage: {
-    bentoTitle: "Tout ce dont vous avez besoin",
-    bentoDescription: "Un kit complet pour les applications SaaS modernes.",
+    /** Bento grid section heading */
+    bentoPill: "Pourquoi choisir {company} ?",
+    bentoTitle:
+      "Lancez 10x plus vite avec une infrastructure native pour les agents IA.",
+    bentoDescription:
+      "Tout ce dont vous avez besoin pour construire, faire évoluer et sécuriser votre SaaS IA. Arrêtez d'assembler des composants et commencez à dominer votre marché.",
     BentoItems: {
-      analyticsTitle: "Tableau de Bord Analytique",
+      analyticsTitle: "Moteur d'Affiliation Intégré",
       analyticsDesc:
-        "Informations en temps réel sur le comportement des utilisateurs et les revenus.",
-      edgeTitle: "Réseau Edge Global",
-      edgeDesc: "Déployez votre application dans +100 régions en un clic.",
-      authTitle: "Authentification Sécurisée",
-      authDesc: "Sécurité d'entreprise avec support SSO et MFA.",
-      dbTitle: "Gestion de Base de Données",
-      dbDesc: "ORM typé avec migrations et sauvegardes automatiques.",
-      apiTitle: "API Instantanée",
+        "Suivi des clics, attribution des conversions et gestion des paiements natifs.",
+      edgeTitle: "Adaptateur de Paiement Universel",
+      edgeDesc:
+        "Basculez entre Stripe, Polar, Lemon Squeezy, Dodo et Creem instantanément.",
+      authTitle: "Sécurité d'Entreprise",
+      authDesc:
+        "RLS, validation Zod, limitation de débit et disjoncteurs intégrés.",
+      dbTitle: "Multi-Locataires et RBAC",
+      dbDesc:
+        "Rôles et autorisations d'organisations B2B intégrés à la base de données.",
+      apiTitle: "Interface Glassmorphism 2.0",
       apiDesc:
-        "Endpoints API générés automatiquement pour tous vos modèles de données.",
+        "Surfaces de cristal premium, animations à ressort et tokens de couleur OKLCH.",
       cmsTitle: "Gestion de Contenu",
       cmsDesc: "Système de blog et documentation intégré utilisant MDX.",
       scheduleTitle: "Planification Intelligente",
       scheduleDesc: "Intégrez calendriers et réservations sans effort.",
+      builtInChatTitle: "Chat IA Intégré",
+      builtInChatDesc:
+        "Chat propulsé par Gemini avec base de connaissances RAG et voix.",
+      agentArchitectureTitle: "Architecture Native Agent",
+      agentArchitectureDesc:
+        "Conçue pour les assistants de code IA avec la documentation SKILL.md complète.",
+      aiLegalTitle: "Générateur Légal IA",
+      aiLegalDesc:
+        "Générez des politiques de confidentialité et des conditions localisées en quelques secondes.",
     },
-    problemTitle: "Arrêtez de réinventer la roue",
+    /** Problem/pain-point section */
+    problemPill: "Quels problèmes résout-il ?",
+    problemTitle: "Le seul boilerplate Next.js conçu spécifiquement pour l'IA.",
     problemDescription:
-      "Vous construisez les mêmes 10 fonctionnalités pour chaque projet. Ça suffit.",
-    painIntegration: "Enfer des intégrations",
-    painIntegrationDesc:
-      "Des semaines à lutter avec les webhooks Stripe, l'auth Supabase et les fournisseurs d'email au lieu de construire votre produit.",
-    painDesign: "Fatigue de conception",
+      "Vous passez 80 % de votre temps à construire la même infrastructure pour chaque projet. Il est temps de briser ce cycle et de vous concentrer sur l'essentiel.",
+    painFoundation: "Reconstruire les fondations",
+    painFoundationDesc:
+      "Gaspiller des mois sur l'authentification, les paiements et les bases de données au lieu de votre produit principal.",
+    painDesign: "Chaos du système de design et UI",
     painDesignDesc:
-      "Des heures à ajuster les variables CSS et les configurations de mode sombre pour finir avec un site médiocre.",
-    painSecurity: "Anxiété de sécurité",
+      "Lutter pour créer une interface utilisateur accessible, réactive et premium à partir de zéro.",
+    painIntegration: "Enfer de l'intégration API",
+    painIntegrationDesc:
+      "Connecter Stripe, Resend, Supabase et les modèles d'IA encore et encore pour chaque nouveau projet.",
+    painSecurity: "Risques de sécurité et d'authentification",
     painSecurityDesc:
-      "S'inquiéter des politiques RLS, de la protection des routes API et des sauvegardes BD.",
-    devTitle: "Les développeurs l'adorent",
+      "Naviguer dans les politiques RLS, le MFA et le contrôle d'accès basé sur les rôles (RBAC).",
+    painLocalization: "Cauchemar de localisation",
+    painLocalizationDesc:
+      "Concevoir un routage i18n mondial et maintenir des systèmes de traduction complexes.",
+    painPerformance: "Goulots d'étranglement des performances",
+    painPerformanceDesc:
+      "Chercher des scores parfaits, optimiser le cache SSR et configurer le déploiement edge manuellement.",
+
+    /** Developer experience section */
+    devPill: "Expérience Développeur",
+    devTitle: "Conçu pour les Développeurs 10x",
     devDescription:
-      "Code propre et typé, un plaisir à utiliser. Pas d'abstractions cachées.",
-    devTypeSafe: "Base de données typée",
-    devTypeSafeDesc:
-      "Nous utilisons Drizzle ORM pour une sécurité de type complète de la base de données au frontend.",
+      "{company} offre une architecture d'élite, prête pour la production. Pas de boîtes noires, pas de verrouillage. Juste du code Next.js évolutif et typé.",
+    devFeature1Title: "Typage Fort de Bout en Bout",
+    devFeature1Desc:
+      "Expérimentez une justesse mathématiquement prouvée avec un TypeScript strict et Drizzle ORM. Nous bannissons les types 'any', garantissant une synchronisation parfaite du schéma de votre base de données avec vos composants frontend. Détectez les erreurs à la compilation, pas en production, et refactorisez avec une confiance absolue.",
+    devFeature2Title: "Adaptateurs Universels",
+    devFeature2Desc:
+      "Ne soyez jamais enfermé dans un seul écosystème. Notre architecture d'Adaptateurs Universels vous permet de basculer instantanément entre Stripe, Lemon Squeezy, Polar, Dodo Payments et Creem en modifiant une seule variable d'environnement. Pérennisez vos sources de revenus sans toucher à la logique métier centrale.",
+    devFeature3Title: "Infrastructure d'Agents",
+    devFeature3Desc:
+      "Déployez des capacités d'IA profondément intégrées dès le premier jour. Nous fournissons des pipelines RAG prêts pour la production, des systèmes de mémoire sophistiqués et une intégration native avec Google Gemini. Arrêtez de vous battre avec le code de base de l'IA et commencez à créer des flux de travail autonomes et intelligents qui offrent une vraie valeur.",
+    devFeature4Title: "RBAC Entreprise et Multi-Locataires",
+    devFeature4Desc:
+      "Conçu pour l'échelle B2B. Lancez-vous avec des organisations sécurisées, des invitations d'équipe et un contrôle d'accès basé sur les rôles (RBAC). La sécurité au niveau des lignes (RLS) de Supabase garantit une isolation absolue des données.",
+    devFeature5Title: "Défenses Edge et Limite de Taux",
+    devFeature5Desc:
+      "Dormez sur vos deux oreilles pendant que les middlewares natifs edge bloquent les attaques avant qu'elles n'atteignent votre serveur. Upstash Redis alimente nos limiteurs de taux à fenêtre glissante, bannissant automatiquement les adresses IP après des violations répétées.",
+    devFeature6Title: "Moteur d'Affiliation Intégré",
+    devFeature6Desc:
+      "Transformez vos utilisateurs en moteur de croissance. Lancez-vous avec un système d'affiliation entièrement intégré qui suit les codes uniques, l'attribution des conversions et la gestion des paiements dès le départ. Augmentez votre MRR organiquement.",
     waitlistCta: "Rejoindre la liste d'attente",
     roiTitle: "Calculez votre ROI",
     roiDescription: "Découvrez combien de temps et d'argent vous économisez.",

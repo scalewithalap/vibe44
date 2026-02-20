@@ -26,7 +26,7 @@ import {
 } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
-import { GuestCheckoutModal } from "@/components/marketing/guest-checkout-modal";
+import { GuestCheckoutModal } from "@/components/marketing/interactive/guest-checkout-modal";
 
 interface PricingSectionProps {
   title?: string;
@@ -197,15 +197,17 @@ export function PricingSection({
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -4 }}
                 className={cn(
-                  "relative rounded-3xl p-8 flex flex-col backdrop-blur-3xl transition-all duration-300",
+                  "relative rounded-3xl p-8 flex flex-col backdrop-blur-2xl transition-all duration-500 overflow-hidden",
                   isPopular
-                    ? "bg-linear-to-b from-white/80 to-white/60 border-2 border-primary/30 scale-105 z-10"
-                    : "bg-white/60 border border-white/80 dark:bg-background/40 hover:bg-white/70",
+                    ? "bg-white/10 border-2 border-primary/50 scale-105 z-10"
+                    : "bg-white/5 border border-white/10 hover:bg-white/10",
                 )}
                 style={{
                   boxShadow: `0 8px 32px -8px ${shadowColors[index] || shadowColors[0]}`,
                 }}
               >
+                <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-0 pointer-events-none hover:opacity-100 transition-opacity duration-500" />
+
                 {isPopular && (
                   <div className="absolute -top-4 left-0 right-0 flex justify-center">
                     <div className="bg-linear-to-r from-primary to-violet-600 text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg flex items-center gap-1.5 font-mono">

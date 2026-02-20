@@ -17,6 +17,8 @@ description: The authoritative design system for AgentNative's frontend. Enforce
 > 3. Using `font-sans` — use `font-heading` / `font-body` / `font-mono`
 > 4. Hardcoding app name — use `config.app.name` from `lib/config.ts`
 > 5. Adding `"use client"` to data-fetch-only components — keep as RSC
+>
+> **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Creating user-facing text without updating all locale files (example: `en.ts`, `es.ts`, `fr.ts`) is a blocking bug.
 
 ---
 
@@ -402,6 +404,18 @@ const t = await getTranslations("Dashboard");
 
 > [!CAUTION]
 > **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All 3 locale files must maintain 100% key parity. Email templates use `getEmailContent(locale)`.
+
+> [!IMPORTANT]
+> **Mandatory i18n Workflow for New Components/Pages:**
+>
+> 1. **Identify the namespace** — find the correct sub-module in `locales/frontend/` (e.g., `dashboard/`, `marketing/`, `support/`). Create a new sub-module if none fits.
+> 2. **Add keys to ALL available locale files** in the sub-module. Missing a language = broken build.
+> 3. **Use translation hooks** — `useTranslations("Namespace")` in client components, `getTranslations("Namespace")` in server components.
+> 4. **Never hardcode** — no raw strings like `"Submit"`, `"Loading..."`, `"No data"`. Use `t("submit")`, `t("loading")`, `t("noData")`.
+> 5. **Form validation** — use i18n-aware Zod factories (`getXxxSchemas(t)`) so error messages are translated.
+> 6. **Verify parity** — after adding keys, confirm all locale files have the same key set.
+>
+> **This applies to: components, pages, sections, modals, toasts, error messages, empty states, tooltips, and button labels.**
 
 ---
 

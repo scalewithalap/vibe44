@@ -67,37 +67,40 @@ export function TestimonialsGrid({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
-              className="break-inside-avoid rounded-2xl border border-border bg-card p-6 shadow-sm hover:shadow-md transition-shadow"
+              className="break-inside-avoid rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6 shadow-xl hover:bg-white/10 transition-all duration-500 relative overflow-hidden group"
             >
-              <div className="flex items-center gap-1 mb-4">
-                {[...Array(5)].map((_, i) => (
-                  <Star
-                    key={i}
-                    className={cn(
-                      "w-4 h-4 fill-primary text-primary",
-                      i >= testimonial.rating &&
-                        "fill-muted text-muted-foreground/20",
-                    )}
-                  />
-                ))}
-              </div>
-              <p className="text-foreground leading-relaxed mb-6 font-body">
-                "{testimonial.content}"
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="relative h-10 w-10 overflow-hidden rounded-full bg-muted">
-                  {/* Placeholder Logic */}
-                  <Image
-                    src={testimonial.avatar}
-                    alt={testimonial.name}
-                    fill
-                    className="object-cover"
-                  />
+              <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-1 mb-4">
+                  {[...Array(5)].map((_, i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        "w-4 h-4 fill-primary text-primary",
+                        i >= testimonial.rating &&
+                          "fill-muted text-muted-foreground/20",
+                      )}
+                    />
+                  ))}
                 </div>
-                <div>
-                  <div className="font-bold text-sm">{testimonial.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {testimonial.role}
+                <p className="text-foreground leading-relaxed mb-6 font-body">
+                  "{testimonial.content}"
+                </p>
+                <div className="flex items-center gap-3">
+                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-muted">
+                    {/* Placeholder Logic */}
+                    <Image
+                      src={testimonial.avatar}
+                      alt={testimonial.name}
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div>
+                    <div className="font-bold text-sm">{testimonial.name}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {testimonial.role}
+                    </div>
                   </div>
                 </div>
               </div>

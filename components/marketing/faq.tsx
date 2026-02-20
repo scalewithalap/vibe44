@@ -86,7 +86,7 @@ export function FAQ({
           <p className="text-lg text-muted-foreground">{displayDescription}</p>
         </div>
 
-        <div className="rounded-2xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm p-8">
+        <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl p-8 transition-all duration-500 hover:bg-white/10">
           <Accordion type="single" collapsible className="w-full">
             {displayItems.map((faq, index) => (
               <AccordionItem

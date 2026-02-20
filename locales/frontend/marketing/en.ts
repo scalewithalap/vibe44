@@ -29,46 +29,88 @@ const messages = {
   },
   LandingPage: {
     /** Bento grid section heading */
-    bentoTitle: "Everything you need",
-    bentoDescription: "A complete toolkit for modern SaaS applications.",
+    bentoPill: "Why choose {company}?",
+    bentoTitle: "Ship 10x Faster with AI-Agent Native Infrastructure.",
+    bentoDescription:
+      "Everything you need to build, scale, and secure your AI SaaS. Stop assembling components and start dominating your market.",
     BentoItems: {
-      analyticsTitle: "Analytics Dashboard",
-      analyticsDesc: "Real-time insights into user behavior and revenue.",
-      edgeTitle: "Global Edge Network",
-      edgeDesc: "Deploy your app to 100+ regions with a single click.",
-      authTitle: "Secure Authentication",
-      authDesc: "Enterprise-grade security with SSO and MFA support.",
-      dbTitle: "Database Management",
-      dbDesc: "Type-safe ORM with automated migrations and backups.",
-      apiTitle: "Instant API",
-      apiDesc: "Auto-generated API endpoints for all your data models.",
+      analyticsTitle: "Built-In Affiliate Engine",
+      analyticsDesc:
+        "Referral click tracking, conversion attribution, and payout management.",
+      edgeTitle: "Universal Payment Adapter",
+      edgeDesc:
+        "Swap between Stripe, Polar, Lemon Squeezy, Dodo, and Creem instantly.",
+      authTitle: "Enterprise Security",
+      authDesc:
+        "RLS, Zod validation, rate limiting, and circuit breakers out of the box.",
+      dbTitle: "Multi-Tenancy & RBAC",
+      dbDesc:
+        "Secure B2B organizational roles and permissions baked into the database.",
+      apiTitle: "Glassmorphism 2.0 UI",
+      apiDesc:
+        "Premium crystal surfaces, spring physics, and OKLCH color tokens.",
       cmsTitle: "Content Management",
-      cmsDesc: "Built-in blog and documentation system using MDX.",
+      cmsDesc: "Built-in blog (SEO ready) and documentation system using MDX.",
       scheduleTitle: "Smart Scheduling",
       scheduleDesc: "Effortlessly integrate calendars and bookings.",
+      builtInChatTitle: "Built-in AI Chat",
+      builtInChatDesc:
+        "Gemini-powered chat with RAG knowledge base & voice integration.",
+      agentArchitectureTitle: "Agent-Native Architecture",
+      agentArchitectureDesc:
+        "Built for AI coding agents with complete SKILL.md & workflow docs.",
+      aiLegalTitle: "AI Legal Generator",
+      aiLegalDesc: "Generate localized Privacy Policies and Terms in seconds.",
     },
 
     /** Problem/pain-point section */
-    problemTitle: "Stop Reinventing the Wheel",
+    problemPill: "What problems does it solve?",
+    problemTitle:
+      "The only Next.js boilerplate engineered specifically for AI.",
     problemDescription:
-      "You're building the same 10 features for every project. Enough.",
-    painIntegration: "Integration Hell",
-    painIntegrationDesc:
-      "Weeks fighting Stripe webhooks, Supabase auth, and email providers instead of building your product.",
-    painDesign: "Design Fatigue",
+      "You spend 80% of your time building the same core infrastructure for every project. It's time to break the cycle and focus on what matters.",
+    painFoundation: "Rebuilding the Foundation",
+    painFoundationDesc:
+      "Wasting months on boilerplate auth, payments, and databases instead of building your core product.",
+    painDesign: "UI & Design System Chaos",
     painDesignDesc:
-      "Hours tweaking CSS variables and dark mode configs only to end up with a mediocre-looking site.",
-    painSecurity: "Security Anxiety",
+      "Struggling to build an accessible, responsive, and premium user interface from scratch.",
+    painIntegration: "API Integration Hell",
+    painIntegrationDesc:
+      "Connecting Stripe, Resend, Supabase, and AI models over and over again for every new project.",
+    painSecurity: "Security & Auth Risks",
     painSecurityDesc:
-      "Worrying about RLS policies, API route protection, and database backups while trying to ship.",
+      "Navigating RLS policies, zero-trust security paths, MFA, and organization-level RBAC.",
+    painLocalization: "Localization Nightmare",
+    painLocalizationDesc:
+      "Architecting global i18n routing, language detection, and maintaining translation systems.",
+    painPerformance: "Performance Bottlenecks",
+    painPerformanceDesc:
+      "Chasing 100/100 Web Vitals, optimizing SSR caching, and configuring edge deployment manually.",
 
     /** Developer experience section */
-    devTitle: "Developers Love It",
+    devPill: "Developer Experience",
+    devTitle: "Engineered for 10x Developers",
     devDescription:
-      "Clean, type-safe code that's a joy to work with. No hidden abstractions.",
-    devTypeSafe: "Type-Safe Database",
-    devTypeSafeDesc:
-      "We use Drizzle ORM for full type safety from the database to the frontend.",
+      "{company} provides an elite, production-ready architecture. No black boxes, no lock-in. Just scalable, type-safe Next.js code.",
+    devFeature1Title: "End-to-End Type Safety",
+    devFeature1Desc:
+      "Experience mathematically proven correctness with strict TypeScript and Drizzle ORM. We banish 'any' types, ensuring your database schema flawlessly syncs with your frontend components. Catch errors at compile-time, not in production, and refactor with absolute confidence.",
+    devFeature2Title: "Universal Adapters",
+    devFeature2Desc:
+      "Never get locked into a single ecosystem. Our Universal Adapter architecture lets you instantly hot-swap between Stripe, Lemon Squeezy, Polar, Dodo Payments, and Creem with a single environment variable change. Future-proof your revenue streams without touching core business logic.",
+    devFeature3Title: "Agentic Infrastructure",
+    devFeature3Desc:
+      "Deploy deeply integrated AI capabilities on day one. We provide production-ready RAG pipelines, sophisticated memory systems, and native Google Gemini integration. Stop wrestling with fundamental AI boilerplate and start building autonomous, intelligent workflows that deliver real value.",
+    devFeature4Title: "Enterprise RBAC & Multi-Tenancy",
+    devFeature4Desc:
+      "Built for B2B scale. Launch with secure organizations, team invitations, and granular Role-Based Access Control (RBAC). Supabase Row Level Security (RLS) guarantees absolute data isolation between tenants, so your enterprise customers never worry about compliance.",
+    devFeature5Title: "Edge Defenses & Rate Limiting",
+    devFeature5Desc:
+      "Sleep soundly while edge-native middlewares block attacks before they hit your server. Upstash Redis powers our sliding-window rate limiters, auto-banning IPs after repeated violations. Complete protection against DDoS, credential stuffing, and brute force vectors.",
+    devFeature6Title: "Built-in Affiliate Engine",
+    devFeature6Desc:
+      "Turn your users into your growth engine. Launch with a fully-integrated affiliate system tracking unique codes, conversion attribution, and payout management out-of-the-box. Grow your MRR organically without paying for expensive third-party referral software.",
     waitlistCta: "Join the Waitlist",
 
     /** ROI calculator promo */
