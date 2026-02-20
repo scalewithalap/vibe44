@@ -26,6 +26,12 @@ import {
   Layers,
   Settings,
   DollarSign,
+  Mail,
+  PieChart,
+  Mic,
+  Webhook,
+  Timer,
+  Globe,
 } from "lucide-react";
 import { config } from "@/lib/config";
 
@@ -330,6 +336,106 @@ const LegalHeader = () => (
   </div>
 );
 
+const EmailHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+    <div className="w-24 h-16 bg-background border border-border rounded-lg shadow-md absolute top-1/2 left-1/2 -translate-x-[60%] -translate-y-[60%] -rotate-6 z-10 flex items-center justify-center group-hover/bento:-translate-x-[70%] group-hover/bento:-translate-y-[70%] group-hover/bento:-rotate-12 transition-transform duration-500">
+      <Mail className="w-6 h-6 text-sky-500/50" />
+    </div>
+    <div className="w-24 h-16 bg-background border border-sky-500/30 rounded-lg shadow-xl absolute top-1/2 left-1/2 -translate-x-[40%] -translate-y-[40%] rotate-6 z-20 flex flex-col items-center justify-center group-hover/bento:-translate-x-[30%] group-hover/bento:-translate-y-[30%] group-hover/bento:rotate-12 transition-transform duration-500 backdrop-blur-md">
+      <Mail className="w-6 h-6 text-sky-500 mb-1" />
+      <div className="w-8 h-1 bg-muted rounded-full" />
+    </div>
+  </div>
+);
+
+const AnalyticsAdapterHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--primary-foreground)_0%,transparent_100%)] opacity-5" />
+    <div className="relative w-24 h-24 rounded-full border-[6px] border-muted flex items-center justify-center z-10 group-hover/bento:scale-110 transition-transform duration-500">
+      <div className="absolute inset-0 rounded-full border-[6px] border-orange-500 border-r-transparent border-b-transparent -rotate-45" />
+      <PieChart className="w-8 h-8 text-orange-500" />
+    </div>
+    <div className="absolute top-4 right-1/4 w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
+    <div className="absolute bottom-6 left-1/4 w-2 h-2 bg-orange-500/50 rounded-full" />
+  </div>
+);
+
+const VoiceHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+    <div className="flex items-center gap-1.5 z-10 group-hover/bento:gap-2.5 transition-all duration-500 opacity-80 h-16">
+      {[40, 70, 40, 100, 50, 80, 40].map((h, i) => (
+        <m.div
+          key={i}
+          animate={{ height: [`${h * 0.5}%`, `${h}%`, `${h * 0.5}%`] }}
+          transition={{
+            duration: 1.5,
+            repeat: Infinity,
+            delay: i * 0.1,
+            ease: "easeInOut",
+          }}
+          className="w-2 rounded-full bg-cyan-500"
+          style={{ height: `${h}%` }}
+        />
+      ))}
+    </div>
+    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl -z-10" />
+    <Mic className="absolute bottom-4 right-4 w-5 h-5 text-cyan-500/50" />
+  </div>
+);
+
+const ApiDocsHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5 group-hover/bento:bg-teal-500/5 transition-colors">
+    <div className="w-[90%] h-32 bg-[#0d1117] rounded-lg border border-white/10 shadow-xl overflow-hidden flex flex-col relative z-10 group-hover/bento:scale-105 transition-transform duration-500">
+      <div className="h-6 w-full border-b border-white/5 flex items-center px-3 gap-1.5 bg-white/5">
+        <div className="w-2 h-2 rounded-full bg-rose-500/50" />
+        <div className="w-2 h-2 rounded-full bg-amber-500/50" />
+        <div className="w-2 h-2 rounded-full bg-emerald-500/50" />
+      </div>
+      <div className="p-3 flex flex-col gap-2 font-mono text-[10px]">
+        <div className="flex gap-2">
+          <span className="text-teal-400">POST</span>
+          <span className="text-white/70">/v1/checkout</span>
+        </div>
+        <div className="text-white/40">{"{"}</div>
+        <div className="text-emerald-300 ml-4">"productId": "prod_123"</div>
+        <div className="text-white/40">{"}"}</div>
+      </div>
+    </div>
+    <Webhook className="absolute bottom-2 right-2 w-6 h-6 text-teal-500/20" />
+  </div>
+);
+
+const JobsHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+    <div className="relative w-20 h-20 bg-background border border-border rounded-full shadow-lg flex items-center justify-center z-10 group-hover/bento:rotate-180 transition-transform duration-700">
+      <Timer className="w-8 h-8 text-rose-500" />
+      <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-background" />
+    </div>
+    <div className="absolute w-[180%] h-[180%] border border-rose-500/10 rounded-full border-dashed animate-[spin_10s_linear_infinite]" />
+    <div className="absolute w-[140%] h-[140%] border border-rose-500/20 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
+  </div>
+);
+
+const I18nHeader = () => (
+  <div className="flex flex-1 w-full h-[180px] rounded-2xl bg-[#030712]/5 dark:bg-white/5 p-4 items-center justify-center relative overflow-hidden border border-black/5 dark:border-white/5">
+    <Globe
+      className="w-16 h-16 text-indigo-500/20 absolute z-0 group-hover/bento:scale-150 transition-transform duration-700"
+      strokeWidth={1}
+    />
+    <div className="flex gap-3 relative z-10">
+      <div className="w-12 h-12 rounded-xl bg-background border border-border shadow-md flex items-center justify-center text-sm font-bold text-foreground group-hover/bento:-translate-y-2 group-hover/bento:-rotate-6 transition-transform duration-500">
+        EN
+      </div>
+      <div className="w-12 h-12 rounded-xl bg-indigo-500 text-white shadow-xl flex items-center justify-center text-sm font-bold group-hover/bento:-translate-y-4 transition-transform duration-500 scale-110">
+        ES
+      </div>
+      <div className="w-12 h-12 rounded-xl bg-background border border-border shadow-md flex items-center justify-center text-sm font-bold text-foreground group-hover/bento:-translate-y-2 group-hover/bento:rotate-6 transition-transform duration-500">
+        FR
+      </div>
+    </div>
+  </div>
+);
+
 // -----------------------------------------------------------------------------
 // MAIN COMPONENT
 // -----------------------------------------------------------------------------
@@ -409,6 +515,54 @@ export function BentoGrid() {
       header: <RBACHeader />,
       background: (
         <div className="absolute -top-10 -right-10 w-64 h-64 bg-violet-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-violet-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("emailAdapterTitle"),
+      description: tItems("emailAdapterDesc"),
+      header: <EmailHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-sky-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("analyticsAdapterTitle"),
+      description: tItems("analyticsAdapterDesc"),
+      header: <AnalyticsAdapterHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-orange-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("voiceAiTitle"),
+      description: tItems("voiceAiDesc"),
+      header: <VoiceHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-cyan-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("developerApiTitle"),
+      description: tItems("developerApiDesc"),
+      header: <ApiDocsHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-teal-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("backgroundJobsTitle"),
+      description: tItems("backgroundJobsDesc"),
+      header: <JobsHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-rose-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
+      ),
+    },
+    {
+      title: tItems("localizationTitle"),
+      description: tItems("localizationDesc"),
+      header: <I18nHeader />,
+      background: (
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -z-10 group-hover/bento:bg-indigo-500/20 transition-colors duration-500 group-hover/bento:scale-150" />
       ),
     },
   ];

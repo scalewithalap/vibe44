@@ -21,12 +21,12 @@ import { DeveloperExperience } from "@/components/marketing/landing/developer-ex
 import { Hero } from "@/components/marketing/landing/hero";
 import { LogoTicker } from "@/components/marketing/landing/clientlogos";
 import { BentoGrid } from "@/components/marketing/landing/features-section";
-import { PricingSection } from "@/components/marketing/landing/pricing-section";
+import { PricingSection } from "@/components/marketing/common/pricing-section";
 import { Problem } from "@/components/marketing/landing/problems-section";
 import { Comparison } from "@/components/marketing/landing/comparison";
 import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
 import { CTA } from "@/components/marketing/landing/cta";
-import { RoiCalculator } from "@/components/marketing/unique/roi-calculator";
+import { RoiCalculator } from "@/components/marketing/landing/roi-calculator";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -80,28 +80,28 @@ export default async function LandingPage() {
 
   const painPoints = [
     {
-      title: tPain("painFoundation"),
-      description: tPain("painFoundationDesc"),
+      title: tPain("painHallucination"),
+      description: tPain("painHallucinationDesc"),
     },
     {
-      title: tPain("painDesign"),
-      description: tPain("painDesignDesc"),
+      title: tPain("painChat"),
+      description: tPain("painChatDesc"),
     },
     {
-      title: tPain("painIntegration"),
-      description: tPain("painIntegrationDesc"),
+      title: tPain("painVendor"),
+      description: tPain("painVendorDesc"),
     },
     {
       title: tPain("painSecurity"),
       description: tPain("painSecurityDesc"),
     },
     {
-      title: tPain("painLocalization"),
-      description: tPain("painLocalizationDesc"),
+      title: tPain("painLegal"),
+      description: tPain("painLegalDesc"),
     },
     {
-      title: tPain("painPerformance"),
-      description: tPain("painPerformanceDesc"),
+      title: tPain("painUi"),
+      description: tPain("painUiDesc"),
     },
   ];
 

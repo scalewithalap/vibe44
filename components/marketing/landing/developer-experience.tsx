@@ -35,7 +35,7 @@ import { config } from "@/lib/config";
 import {
   CodeBrowser,
   CodeBlock,
-} from "@/components/marketing/unique/code-browser";
+} from "@/components/marketing/common/code-browser";
 
 // --- Subcomponents for Live Code ---
 

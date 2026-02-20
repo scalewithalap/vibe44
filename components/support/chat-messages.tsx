@@ -181,7 +181,7 @@ function SpeakButton({
   isLoading: boolean;
   onClick: () => void;
 }) {
-  const t = useTranslations("Support.Chat");
+  const t = useTranslations("Support.chat");
   return (
     <button
       onClick={(e) => {

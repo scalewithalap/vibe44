@@ -49,6 +49,24 @@ const messages = {
       apiTitle: "Glassmorphism 2.0 UI",
       apiDesc:
         "Premium crystal surfaces, spring physics, and OKLCH color tokens.",
+      emailAdapterTitle: "Universal Email Adapter",
+      emailAdapterDesc:
+        "Hot-swap between Postmark and Resend with beautifully responsive React Email templates.",
+      analyticsAdapterTitle: "9+ Analytics Providers",
+      analyticsAdapterDesc:
+        "Plug in DataFast, PostHog, Plausible, GA4, or Vercel Analytics instantly via env vars.",
+      voiceAiTitle: "ElevenLabs Voice AI",
+      voiceAiDesc:
+        "Two-way voice conversations with TTS/STT and real-time Web Audio API streaming.",
+      developerApiTitle: "Developer API & Webhooks",
+      developerApiDesc:
+        "API key management, usage tracking, and OpenAPI 3.0 docs powered by Scalar.",
+      backgroundJobsTitle: "Serverless Background Jobs",
+      backgroundJobsDesc:
+        "At-least-once delivery, retries, and scheduling powered by Upstash QStash.",
+      localizationTitle: "Built-in i18n (3 Languages)",
+      localizationDesc:
+        "Localized marketing, auth, and emails in English, Spanish, and French out of the box.",
       cmsTitle: "Content Management",
       cmsDesc: "Built-in blog (SEO ready) and documentation system using MDX.",
       scheduleTitle: "Smart Scheduling",
@@ -69,24 +87,24 @@ const messages = {
       "The only Next.js boilerplate engineered specifically for AI.",
     problemDescription:
       "You spend 80% of your time building the same core infrastructure for every project. It's time to break the cycle and focus on what matters.",
-    painFoundation: "Rebuilding the Foundation",
-    painFoundationDesc:
-      "Wasting months on boilerplate auth, payments, and databases instead of building your core product.",
-    painDesign: "UI & Design System Chaos",
-    painDesignDesc:
-      "Struggling to build an accessible, responsive, and premium user interface from scratch.",
-    painIntegration: "API Integration Hell",
-    painIntegrationDesc:
-      "Connecting Stripe, Resend, Supabase, and AI models over and over again for every new project.",
-    painSecurity: "Security & Auth Risks",
+    painHallucination: "AI Agent Hallucinations",
+    painHallucinationDesc:
+      "Coding agents (Cursor, Windsurf) fail and hallucinate because they lack architectural context of your monolithic codebase.",
+    painChat: "Complex RAG & Chat Infra",
+    painChatDesc:
+      "Building multi-turn memory, vector embeddings, streaming UI, and two-way voice from scratch takes 4+ weeks minimum.",
+    painVendor: "Payment Vendor Lock-In",
+    painVendorDesc:
+      "Migrating off Stripe to Lemon Squeezy or Polar takes 40+ engineering hours and risks breaking your entire billing flow.",
+    painSecurity: "Retrofitting Security",
     painSecurityDesc:
-      "Navigating RLS policies, zero-trust security paths, MFA, and organization-level RBAC.",
-    painLocalization: "Localization Nightmare",
-    painLocalizationDesc:
-      "Architecting global i18n routing, language detection, and maintaining translation systems.",
-    painPerformance: "Performance Bottlenecks",
-    painPerformanceDesc:
-      "Chasing 100/100 Web Vitals, optimizing SSR caching, and configuring edge deployment manually.",
+      "43% of attacks target startups. Retrofitting RLS, rate limiting, and organization-level RBAC later is 6x more expensive.",
+    painLegal: "Expensive Legal Templates",
+    painLegalDesc:
+      "Lawyers charge $2,000+ for SaaS policies, and cheap static templates don't cover specific LLM and AI data usage rights.",
+    painUi: "Generic & Dated UIs",
+    painUiDesc:
+      "Users judge your AI wrapper in 50ms. A standard Bootstrap UI signals 'cheap side project' instead of a 'premium AI tool'.",
 
     /** Developer experience section */
     devPill: "Developer Experience",

@@ -12,12 +12,12 @@
 
 import { m } from "motion/react";
 import {
-  Blocks,
-  Waypoints,
+  Bot,
+  Database,
+  CreditCard,
   ShieldAlert,
-  PaintbrushIcon,
-  Globe,
-  Gauge,
+  Scale,
+  Layers,
 } from "lucide-react";
 
 interface PainPoint {
@@ -44,7 +44,7 @@ interface ProblemProps {
   problems: PainPoint[];
 }
 
-const ICONS = [Blocks, PaintbrushIcon, Waypoints, ShieldAlert, Globe, Gauge];
+const ICONS = [Bot, Database, CreditCard, ShieldAlert, Scale, Layers];
 
 /**
  * Problem component.

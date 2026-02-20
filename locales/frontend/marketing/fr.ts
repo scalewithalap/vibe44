@@ -50,6 +50,24 @@ const messages = {
       apiTitle: "Interface Glassmorphism 2.0",
       apiDesc:
         "Surfaces de cristal premium, animations à ressort et tokens de couleur OKLCH.",
+      emailAdapterTitle: "Adaptateur d'Email Universel",
+      emailAdapterDesc:
+        "Basculez entre Postmark et Resend avec des modèles React Email responsifs.",
+      analyticsAdapterTitle: "9+ Fournisseurs d'Analyse",
+      analyticsAdapterDesc:
+        "Connectez DataFast, PostHog, Plausible ou GA4 instantanément via les variables d'environnement.",
+      voiceAiTitle: "IA Vocale ElevenLabs",
+      voiceAiDesc:
+        "Conversations vocales bidirectionnelles avec TTS/STT et flux Web Audio API en temps réel.",
+      developerApiTitle: "API Développeur & Webhooks",
+      developerApiDesc:
+        "Gestion des clés API, suivi de l'utilisation et documentation OpenAPI 3.0 avec Scalar.",
+      backgroundJobsTitle: "Tâches de Fond Serverless",
+      backgroundJobsDesc:
+        "Livraison garantie, tentatives répétées et planification via Upstash QStash.",
+      localizationTitle: "i18n Intégré (3 Langues)",
+      localizationDesc:
+        "Marketing, authentification et e-mails localisés en anglais, espagnol et français.",
       cmsTitle: "Gestion de Contenu",
       cmsDesc: "Système de blog et documentation intégré utilisant MDX.",
       scheduleTitle: "Planification Intelligente",
@@ -69,24 +87,24 @@ const messages = {
     problemTitle: "Le seul boilerplate Next.js conçu spécifiquement pour l'IA.",
     problemDescription:
       "Vous passez 80 % de votre temps à construire la même infrastructure pour chaque projet. Il est temps de briser ce cycle et de vous concentrer sur l'essentiel.",
-    painFoundation: "Reconstruire les fondations",
-    painFoundationDesc:
-      "Gaspiller des mois sur l'authentification, les paiements et les bases de données au lieu de votre produit principal.",
-    painDesign: "Chaos du système de design et UI",
-    painDesignDesc:
-      "Lutter pour créer une interface utilisateur accessible, réactive et premium à partir de zéro.",
-    painIntegration: "Enfer de l'intégration API",
-    painIntegrationDesc:
-      "Connecter Stripe, Resend, Supabase et les modèles d'IA encore et encore pour chaque nouveau projet.",
-    painSecurity: "Risques de sécurité et d'authentification",
+    painHallucination: "Hallucinations de l'Agent IA",
+    painHallucinationDesc:
+      "Les agents de code (Cursor, Windsurf) échouent car ils manquent de contexte architectural de votre code.",
+    painChat: "Infrastructure RAG et Chat Complexe",
+    painChatDesc:
+      "Construire la mémoire, les embeddings vectoriels, l'UI en temps réel et la voix de zéro prend plus de 4 semaines.",
+    painVendor: "Dépendance au Fournisseur de Paiement",
+    painVendorDesc:
+      "Migrer de Stripe vers Lemon Squeezy ou Polar prend plus de 40 heures et risque d'interrompre vos paiements.",
+    painSecurity: "Modernisation de la Sécurité",
     painSecurityDesc:
-      "Naviguer dans les politiques RLS, le MFA et le contrôle d'accès basé sur les rôles (RBAC).",
-    painLocalization: "Cauchemar de localisation",
-    painLocalizationDesc:
-      "Concevoir un routage i18n mondial et maintenir des systèmes de traduction complexes.",
-    painPerformance: "Goulots d'étranglement des performances",
-    painPerformanceDesc:
-      "Chercher des scores parfaits, optimiser le cache SSR et configurer le déploiement edge manuellement.",
+      "43 % des attaques ciblent les startups. Implémenter le RLS et le RBAC plus tard coûte 6 fois plus cher.",
+    painLegal: "Modèles Juridiques Coûteux",
+    painLegalDesc:
+      "Les avocats facturent plus de 2 000 $ pour les politiques, et les modèles bon marché ne couvrent pas l'IA.",
+    painUi: "Interfaces Génériques et Obsolètes",
+    painUiDesc:
+      "Les utilisateurs jugent votre outil IA en 50ms. Une UI standard crie « projet secondaire bon marché ».",
 
     /** Developer experience section */
     devPill: "Expérience Développeur",
