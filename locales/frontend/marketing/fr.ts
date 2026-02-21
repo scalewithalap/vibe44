@@ -480,57 +480,59 @@ const messages = {
   FAQ: {
     title: "Questions Fréquentes",
     description:
-      "Tout ce que vous devez savoir sur la facturation et les abonnements.",
+      "Tout ce que vous devez savoir sur le produit avant d'acheter.",
     items: {
       "0": {
-        question: "Puis-je annuler à tout moment ?",
+        question: "S'agit-il d'un abonnement ou d'un paiement unique ?",
         answer:
-          "Oui, vous pouvez annuler votre abonnement à tout moment. Nous rembourserons même votre dernier paiement si vous n'êtes pas satisfait dans les 14 jours.",
+          "AgentNative est strictement un achat unique. Il n'y a pas de frais mensuels récurrents, pas de taxes SaaS cachées, et vous possédez le code source complet pour toujours.",
       },
       "1": {
-        question: "Proposez-vous un essai gratuit ?",
+        question:
+          "Quels fournisseurs de paiement sont pris en charge prêts à l'emploi ?",
         answer:
-          "Oui, nous proposons un essai gratuit de {days} jours pour le plan Pro. Aucune carte de crédit requise pour commencer.",
+          "Nous incluons un Adaptateur de Paiement Universel connecté nativement à Stripe, Polar, Lemon Squeezy, Dodo Payments et Creem. Vous pouvez passer de l'un à l'autre instantanément en modifiant une seule variable d'environnement.",
       },
       "2": {
-        question: "Quelles méthodes de paiement acceptez-vous ?",
+        question: "Inclut-il des intégrations d'IA ?",
         answer:
-          "Nous acceptons toutes les principales cartes de crédit, PayPal et Apple Pay via Stripe.",
+          "Oui, une quantité massive. Il inclut Gemini 2.5 Flash Lite pour le chat multi-tours, un pipeline RAG alimenté par pgvector pour les bases de connaissances, et le chat vocal en temps réel TTS/STT d'ElevenLabs intégré.",
       },
       "3": {
-        question: "Puis-je changer de plan plus tard ?",
+        question: "Le code est-il optimisé pour les assistants de code d'IA ?",
         answer:
-          "Absolument ! Vous pouvez mettre à niveau ou rétrograder votre plan à tout moment depuis votre tableau de bord.",
+          "Il est conçu dès le départ pour être 'Natif aux Agents' avec un score de lisibilité par machine de 100/100. Vous obtenez des documents SKILL.md faisant autorité et 13 guides de flux de travail étape par étape éprouvés pour que Cursor, Trae, Copilot, etc., puissent lire et exécuter sans hallucination.",
       },
       "4": {
-        question: "Proposez-vous des offres à vie ?",
+        question: "Combien de développeurs peuvent utiliser la licence ?",
         answer:
-          "Oui ! Nous proposons des options d'achat unique à vie pour certains plans. Consultez les cartes de tarifs pour la disponibilité.",
+          "Notre licence est basée sur des sièges de développeurs (1 pour Starter, 5 pour Growth, 12 pour Agency). Un 'siège de développeur' n'est requis que pour une personne qui lit/modifie activement le code source brut. Votre nombre d'utilisateurs finaux est absolument illimité.",
       },
       "5": {
-        question: "Que comprend le stack de démarrage ?",
+        question:
+          "Puis-je l'utiliser pour le travail client ou plusieurs produits SaaS ?",
         answer:
-          "Vous obtenez une app Next.js 16 entièrement configurée avec Authentification (Supabase), Base de Données (Drizzle), Paiements (Stripe/Lemon Squeezy), Marketing par email et une bibliothèque complète d'UI Marketing/Tableau de bord.",
+          "Oui ! La Licence Commerciale de Code Source vous permet explicitement de créer et de déployer un nombre illimité de produits commerciaux pour toujours. La seule restriction est que vous ne pouvez pas revendre le code source du modèle lui-même.",
       },
       "6": {
-        question: "Dois-je connaître TypeScript ?",
+        question: "Quelle est la pile technologique de base ?",
         answer:
-          "Oui, tout le projet est écrit en TypeScript pour la sécurité de type et une meilleure expérience de développement. Si vous connaissez React, apprendre TS avec ce stack est très intuitif.",
+          "AgentNative fonctionne avec Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis et framer-motion.",
       },
       "7": {
-        question: "Puis-je utiliser ceci pour des projets illimités ?",
+        question: "Fournissez-vous des mises à jour ?",
         answer:
-          "Oui ! Une fois que vous avez acheté le modèle, vous pouvez l'utiliser pour autant de projets personnels ou commerciaux que vous le souhaitez. Il n'y a pas de frais récurrents pour nous.",
+          "Oui. Avec votre achat unique, vous recevez des mises à jour à vie. Nous publions continuellement des ajouts de fonctionnalités, des mises à niveau de la pile technique et des guides de migration détaillés.",
       },
       "8": {
-        question: "Comment déployer ceci ?",
+        question: "Est-ce sécurisé et prêt pour la production ?",
         answer:
-          "Nous recommandons Vercel pour le frontend/edge functions et Supabase pour la base de données. Le stack est livré avec un guide de déploiement pour être en ligne en moins de 5 minutes.",
+          "Absolument. Il a passé un audit de sécurité OWASP complet avec zéro vulnérabilité. Nous appliquons la Sécurité au Niveau des Lignes (RLS) sur les 28 tables, utilisons la Limitation de Débit Edge avec des disjoncteurs stricts, des en-têtes de Politique de Sécurité du Contenu et des webhooks authentifiés HMAC-SHA256.",
       },
       "9": {
-        question: "Est-ce mis à jour régulièrement ?",
+        question: "Dois-je connaître TypeScript ?",
         answer:
-          "Oui, vous bénéficiez de mises à jour à vie. Lorsque nous publions de nouvelles fonctionnalités ou mettons à jour vers des versions plus récentes de Next.js, vous aurez accès au journal des modifications et aux guides de migration.",
+          "Oui, la base de code impose strictement TypeScript 5 pour une sécurité de type absolue. Si vous connaissez React/JavaScript, la transition vers TS avec cette pile bien structurée est très intuitive.",
       },
     },
   },

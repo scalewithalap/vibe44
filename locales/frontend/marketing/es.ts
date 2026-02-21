@@ -483,57 +483,59 @@ const messages = {
   FAQ: {
     title: "Preguntas Frecuentes",
     description:
-      "Todo lo que necesitas saber sobre facturación y suscripciones.",
+      "Todo lo que necesitas saber sobre el producto antes de comprar.",
     items: {
       "0": {
-        question: "¿Puedo cancelar en cualquier momento?",
+        question: "¿Es una suscripción o un pago único?",
         answer:
-          "Sí, puedes cancelar tu suscripción en cualquier momento. Incluso reembolsaremos tu último pago si no estás satisfecho dentro de los 14 días.",
+          "AgentNative es estrictamente una compra única. No hay cuotas mensuales recurrentes, ni impuestos ocultos de SaaS, y eres dueño del código fuente completo para siempre.",
       },
       "1": {
-        question: "¿Ofrecen una prueba gratuita?",
+        question:
+          "¿Qué proveedores de pago son compatibles desde el principio?",
         answer:
-          "Sí, ofrecemos una prueba gratuita de {days} días para el plan Pro. No se requiere tarjeta de crédito para empezar.",
+          "Incluimos un Adaptador de Pagos Universal conectado nativamente a Stripe, Polar, Lemon Squeezy, Dodo Payments y Creem. Puedes cambiar entre ellos al instante modificando una sola variable de entorno.",
       },
       "2": {
-        question: "¿Qué métodos de pago aceptan?",
+        question: "¿Incluye integraciones de IA?",
         answer:
-          "Aceptamos todas las tarjetas de crédito principales, PayPal y Apple Pay vía Stripe.",
+          "Sí, una gran cantidad. Incluye Gemini 2.5 Flash Lite para chat multi-turno, un pipeline RAG impulsado por pgvector para bases de conocimiento, y chat de voz en tiempo real TTS/STT de ElevenLabs integrado.",
       },
       "3": {
-        question: "¿Puedo mejorar mi plan después?",
+        question: "¿El código está optimizado para asistentes de código de IA?",
         answer:
-          "¡Absolutamente! Puedes mejorar o reducir tu plan en cualquier momento desde tu panel.",
+          "Está diseñado desde cero para ser 'Nativo de Agentes' con una puntuación de legibilidad por máquina de 100/100. Obtienes documentos SKILL.md autorizados y 13 libros de jugadas paso a paso probados para que Cursor, Trae, Copilot, etc., lean y ejecuten sin alucinaciones.",
       },
       "4": {
-        question: "¿Ofrecen ofertas de por vida?",
+        question: "¿Cuántos desarrolladores pueden usar la licencia?",
         answer:
-          "¡Sí! Ofrecemos opciones de compra única de por vida para planes selectos. Revisa las tarjetas de precios para disponibilidad.",
+          "Nuestra licencia se basa en asientos para desarrolladores (1 para Starter, 5 para Growth, 12 para Agency). Solo se requiere un 'asiento de desarrollador' para alguien que lea/edite activamente el código fuente. Tu recuento de usuarios finales es absolutamente ilimitado.",
       },
       "5": {
-        question: "¿Qué incluye el stack inicial?",
+        question:
+          "¿Puedo usar esto para el trabajo de clientes o múltiples productos SaaS?",
         answer:
-          "Obtienes una app Next.js 16 completamente configurada con Autenticación (Supabase), Base de Datos (Drizzle), Pagos (Stripe/Lemon Squeezy), Marketing por correo y una librería completa de UI de Marketing/Panel.",
+          "¡Sí! La Licencia Comercial de Código Fuente te permite explícitamente construir y desplegar un número ilimitado de productos comerciales para siempre. La única restricción es que no puedes revender el código fuente de la plantilla en sí.",
       },
       "6": {
-        question: "¿Necesito saber TypeScript?",
+        question: "¿Cuál es el stack tecnológico principal?",
         answer:
-          "Sí, todo el proyecto está escrito en TypeScript para seguridad de tipos y mejor experiencia de desarrollo. Si sabes React, aprender TS con este stack es muy intuitivo.",
+          "AgentNative funciona con Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis y framer-motion.",
       },
       "7": {
-        question: "¿Puedo usar esto para proyectos ilimitados?",
+        question: "¿Proporcionan actualizaciones?",
         answer:
-          "¡Sí! Una vez compras la plantilla, puedes usarla para tantos proyectos personales o comerciales como quieras. No hay tarifas recurrentes para nosotros.",
+          "Sí. Con tu compra única, recibes actualizaciones de por vida. Continuamente lanzamos adiciones de características, actualizaciones del stack y guías de migración detalladas.",
       },
       "8": {
-        question: "¿Cómo despliego esto?",
+        question: "¿Es seguro y está listo para producción?",
         answer:
-          "Recomendamos Vercel para el frontend/edge funciones y Supabase para la base de datos. El stack viene con una guía de despliegue para estar en vivo en menos de 5 minutos.",
+          "Absolutamente. Pasó una auditoría de seguridad completa de OWASP con cero vulnerabilidades. Aplicamos Seguridad a Nivel de Fila (RLS) en las 28 tablas, usamos Limitación de Tasa en el Borde (Edge) con cortocircuitos estrictos, encabezados de Política de Seguridad de Contenido y webhooks autenticados con HMAC-SHA256.",
       },
       "9": {
-        question: "¿Se actualiza regularmente?",
+        question: "¿Necesito saber TypeScript?",
         answer:
-          "Sí, obtienes actualizaciones de por vida. Cuando lanzamos nuevas funciones o actualizamos a versiones más nuevas de Next.js, tendrás acceso al historial de cambios y guías de migración.",
+          "Sí, el código base impone estrictamente TypeScript 5 para una seguridad de tipo absoluta. Si conoces React/JavaScript, la transición a TS con este stack bien estructurado es muy intuitiva.",
       },
     },
   },

@@ -16,17 +16,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import Image from "next/image";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
+import { AnimatedText } from "@/components/ui/animated-text";
 import { config } from "@/lib/config";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
@@ -64,6 +59,7 @@ const NAV_KEYS = [
 export function Header() {
   const t = useTranslations("Nav");
   const [isOpen, setIsOpen] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -81,8 +77,8 @@ export function Header() {
   }
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-50 px-4 py-4 md:px-8 w-full">
-      <div className="flex items-center justify-between max-w-7xl mx-auto w-full">
+    <header className="absolute top-0 left-0 right-0 z-50 py-3 w-full">
+      <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full px-4 md:px-8">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
           <Link
@@ -102,40 +98,58 @@ export function Header() {
 
         {/* 2. Center: Floating Nav Pill (Desktop Only) */}
         <div className="hidden lg:flex items-center justify-center z-20">
-          <nav className="flex items-center justify-center space-x-1 bg-white dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-4 py-1.5 shadow-sm">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground pl-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body outline-none">
-                {t("home")}
-                <ChevronDown className="h-4 w-4" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                className="w-64 p-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl"
-                onCloseAutoFocus={(e) => e.preventDefault()}
-              >
-                {HOME_DROPDOWN_KEYS.map((item) => (
-                  <DropdownMenuItem
-                    key={item.key}
-                    onSelect={() => router.push(item.href)}
-                    className="rounded-xl cursor-pointer w-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2"
+          <nav className="flex items-center justify-center bg-white dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-4 py-1.5 shadow-sm">
+            <div
+              className="relative"
+              onMouseEnter={() => setIsDropdownOpen(true)}
+              onMouseLeave={() => setIsDropdownOpen(false)}
+            >
+              <button className="group flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body outline-none pointer-events-auto">
+                <AnimatedText text={t("home")} />
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <m.div
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute top-full -left-3.5 pt-3.5 w-64"
                   >
-                    {t(item.key)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+                    <div className="p-2 rounded-xl bg-white dark:bg-slate-900 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl overflow-hidden pointer-events-auto">
+                      {HOME_DROPDOWN_KEYS.map((item) => (
+                        <button
+                          key={item.key}
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            router.push(item.href);
+                          }}
+                          className="group flex items-center w-full text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2 rounded-lg"
+                        >
+                          <span>{t(item.key)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </m.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             {NAV_KEYS.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className="text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body"
+                className="group flex items-center text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body"
               >
-                {t(item.key)}
+                <AnimatedText text={t(item.key)} className="py-0.5" />
               </Link>
             ))}
             {config.features.i18n && (
-              <div className="hidden md:block">
+              <div className="hidden md:flex items-center">
                 <LocaleSwitcher />
               </div>
             )}
@@ -167,7 +181,7 @@ export function Header() {
 
               <Button
                 asChild
-                className="group w-28 relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
+                className="group min-w-28 w-auto px-6 relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
               >
                 <Link href="/signup" className="flex items-center">
                   <span>{t("createAccount")}</span>
@@ -203,7 +217,7 @@ export function Header() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="px-4 py-2 opacity-50 text-xs font-bold uppercase tracking-wider">
+              <div className="px-4 py-1.5 opacity-50 text-xs font-bold uppercase tracking-wider">
                 {t("home")}
               </div>
               {HOME_DROPDOWN_KEYS.map((item) => (
@@ -211,7 +225,7 @@ export function Header() {
                   key={item.key}
                   href={item.href}
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-2.5 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
+                  className="px-4 py-1.5.5 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
                 >
                   {t(item.key)}
                 </Link>

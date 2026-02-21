@@ -483,57 +483,58 @@ const messages = {
   },
   FAQ: {
     title: "Frequently Asked Questions",
-    description: "Everything you need to know about billing and subscriptions.",
+    description:
+      "Everything you need to know about the product before purchasing.",
     items: {
       "0": {
-        question: "Can I cancel anytime?",
+        question: "Is this a subscription or a one-time payment?",
         answer:
-          "Yes, you can cancel your subscription at any time. We'll even refund your last payment if you're not satisfied within 14 days.",
+          "AgentNative is a strictly one-time purchase. There are no recurring monthly fees, no hidden SaaS taxes, and you own the full source code forever.",
       },
       "1": {
-        question: "Do you offer a free trial?",
+        question: "What payment providers are supported out of the box?",
         answer:
-          "Yes, we offer a {days}-day free trial for the Pro plan. No credit card required to get started.",
+          "We include a Universal Payment Adapter natively wired to Stripe, Polar, Lemon Squeezy, Dodo Payments, and Creem. You can swap between them instantly by changing a single environment variable.",
       },
       "2": {
-        question: "What payment methods do you accept?",
+        question: "Does it include AI integrations?",
         answer:
-          "We accept all major credit cards, PayPal, and Apple Pay through Stripe.",
+          "Yes, a massive amount. It includes Gemini 2.5 Flash Lite for multi-turn chat, a pgvector-powered RAG pipeline for knowledge bases, and built-in ElevenLabs real-time TTS/STT voice chat.",
       },
       "3": {
-        question: "Can I upgrade my plan later?",
+        question: "Is the codebase optimized for AI coding assistants?",
         answer:
-          "Absolutely! You can upgrade or downgrade your plan at any time from your dashboard.",
+          "It's designed from the ground up to be 'Agent-Native' with a 100/100 machine readability score. You get authoritative SKILL.md docs and 13 proven step-by-step workflow playbooks for Cursor, Trae, Copilot, etc., to read and execute without hallucinating.",
       },
       "4": {
-        question: "Do you offer lifetime deals?",
+        question: "How many developers can use the license?",
         answer:
-          "Yes! We offer one-time lifetime purchase options for select plans. Check the pricing cards for availability.",
+          "Our licensing is seat-based for developers (1 for Starter, 5 for Growth, 12 for Agency). A 'developer seat' is only required for someone actively reading/editing the raw source code. Your end-user count is absolutely unlimited.",
       },
       "5": {
-        question: "What's included in the starter stack?",
+        question: "Can I use this for client work or multiple SaaS products?",
         answer:
-          "You get a fully configured Next.js 16 app with Auth (Supabase), Database (Drizzle), Payments (Stripe/Lemon Squeezy), Email Marketing, and a full Marketing/Dashboard UI library.",
+          "Yes! The Commercial Source Code License explicitly allows you to build and deploy an unlimited number of commercial products forever. The only restriction is you cannot resell the boilerplate source code itself.",
       },
       "6": {
-        question: "Do I need to know TypeScript?",
+        question: "What is the core technology stack?",
         answer:
-          "Yes, the entire project is written in TypeScript for type safety and better developer experience. If you know React, picking up TS with this stack is very intuitive.",
+          "AgentNative runs on Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis, and framer-motion.",
       },
       "7": {
-        question: "Can I use this for unlimited projects?",
+        question: "Do you provide updates?",
         answer:
-          "Yes! Once you purchase the template, you can use it for as many personal or commercial projects as you like. There are no recurring fees to us.",
+          "Yes. With your one-time purchase, you receive lifetime updates. We continuously release feature additions, stack upgrades, and detailed migration guides.",
       },
       "8": {
-        question: "How do I deploy this?",
+        question: "Is it secure and production-ready?",
         answer:
-          "We recommend Vercel for the frontend/edge functions and Supabase for the database. The stack comes with a deployment guide to go live in under 5 minutes.",
+          "Absolutely. It passed a full OWASP security audit with zero vulnerabilities. We enforce Row Level Security (RLS) on all 28 tables, use Edge Rate Limiting with strict circuit breakers, Content Security Policy headers, and HMAC-SHA256 authenticated webhooks.",
       },
       "9": {
-        question: "Is this regularly updated?",
+        question: "Do I need to know TypeScript?",
         answer:
-          "Yes, you get lifetime updates. When we release new features or update to newer versions of Next.js, you'll have access to the changelog and migration guides.",
+          "Yes, the codebase strictly enforces TypeScript 5 for absolute absolute type safety. If you know React/JavaScript, transitioning to TS with this well-structured stack is highly intuitive.",
       },
     },
   },

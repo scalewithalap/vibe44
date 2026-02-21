@@ -58,7 +58,7 @@ function BentoGridItem({
   return (
     <div
       className={cn(
-        "group/bento py-16 relative flex flex-col gap-6",
+        "group/bento py-12 relative flex flex-col",
         "lg:flex-row lg:items-center justify-between",
         className,
       )}
@@ -745,7 +745,7 @@ export function FeaturesSection() {
           description={t("bentoDescription")}
         />
 
-        <div className="mt-16 w-full max-w-7xl relative z-10">
+        <div className="w-full max-w-7xl relative z-10">
           <div className="flex flex-col w-full">
             {items
               .filter((item) => !item.className?.includes("hidden"))

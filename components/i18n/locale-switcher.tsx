@@ -1,13 +1,3 @@
-/**
- * =============================================================================
- * LOCALE SWITCHER
- * =============================================================================
- *
- * UI Component.
- *
- * =============================================================================
- */
-
 "use client";
 
 /**
@@ -28,17 +18,12 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Globe } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { m, AnimatePresence } from "motion/react";
 import { config } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { AnimatedText } from "@/components/ui/animated-text";
 
 /** Persist locale preference to cookie (extracted for React Compiler compat) */
 function persistLocale(locale: string): void {
@@ -52,6 +37,7 @@ export function LocaleSwitcher() {
   const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const t = useTranslations("Common");
 
   function setLocale(newLocale: string) {
@@ -62,44 +48,59 @@ export function LocaleSwitcher() {
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className={cn(
-            "px-3 text-[15px] font-semibold bg-white text-slate-700 dark:text-slate-200",
-            isPending && "opacity-50 pointer-events-none",
-          )}
-          aria-label={t("changeLanguage")}
-        >
-          <Globe className="h-4 w-4" />
-          <span className="hidden sm:inline">
-            {config.i18n.localeNames[locale] ?? locale.toUpperCase()}
-          </span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
+    <div
+      className="relative"
+      onMouseEnter={() => setIsDropdownOpen(true)}
+      onMouseLeave={() => setIsDropdownOpen(false)}
+    >
+      <button
         className={cn(
-          "min-w-[140px]",
-          "bg-background/80 backdrop-blur-2xl border border-white/10",
+          "group flex items-center gap-1.5 px-4 py-1.5 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground transition-colors duration-200 pointer-events-auto font-body",
+          isPending && "opacity-50 pointer-events-none",
         )}
+        aria-label={t("changeLanguage")}
       >
-        {config.i18n.locales.map((loc) => (
-          <DropdownMenuItem
-            key={loc}
-            onClick={() => setLocale(loc)}
-            className={cn(
-              "cursor-pointer transition-colors duration-200",
-              "hover:bg-white/10",
-              loc === locale && "font-semibold text-primary",
-            )}
+        <Globe className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
+        <AnimatedText
+          text={config.i18n.localeNames[locale] ?? locale.toUpperCase()}
+          className="hidden sm:inline-flex"
+        />
+      </button>
+
+      <AnimatePresence>
+        {isDropdownOpen && (
+          <m.div
+            initial={{ opacity: 0, y: 10, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.95 }}
+            transition={{ duration: 0.15 }}
+            className="absolute top-full -right-3.5 pt-3.5 min-w-[120px]"
           >
-            {config.i18n.localeNames[loc] ?? loc}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+            <div className="p-2 rounded-xl bg-white dark:bg-slate-900 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl overflow-hidden pointer-events-auto flex flex-col gap-1">
+              {config.i18n.locales.map((loc) => (
+                <button
+                  key={loc}
+                  onClick={() => {
+                    setIsDropdownOpen(false);
+                    setLocale(loc);
+                  }}
+                  className={cn(
+                    "group w-full text-left text-sm font-medium px-3 py-1.5 rounded-lg transition-colors duration-200",
+                    loc === locale
+                      ? "bg-slate-100 dark:bg-slate-800 text-foreground"
+                      : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800",
+                  )}
+                >
+                  <AnimatedText
+                    text={config.i18n.localeNames[loc] ?? loc}
+                    active={loc === locale}
+                  />
+                </button>
+              ))}
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

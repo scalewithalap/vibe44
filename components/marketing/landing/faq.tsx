@@ -85,9 +85,27 @@ export function FAQ({
     },
     {
       question: t("items.4.question"),
-      answer: config.features.lifetimePurchases
-        ? t("items.4.answer")
-        : t("items.4_monthly.answer"),
+      answer: t("items.4.answer"),
+    },
+    {
+      question: t("items.5.question"),
+      answer: t("items.5.answer"),
+    },
+    {
+      question: t("items.6.question"),
+      answer: t("items.6.answer"),
+    },
+    {
+      question: t("items.7.question"),
+      answer: t("items.7.answer"),
+    },
+    {
+      question: t("items.8.question"),
+      answer: t("items.8.answer"),
+    },
+    {
+      question: t("items.9.question"),
+      answer: t("items.9.answer"),
     },
   ];
   return (

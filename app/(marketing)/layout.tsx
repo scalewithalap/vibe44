@@ -19,6 +19,7 @@
 // =============================================================================
 import { Header } from "@/components/global/header";
 import { Footer } from "@/components/global/footer";
+import { BackToTop } from "@/components/ui/back-to-top";
 
 // =============================================================================
 // LAYOUT COMPONENT
@@ -57,6 +58,9 @@ export default function MarketingLayout({
 
       {/* Footer */}
       <Footer />
+
+      {/* Global Marketing Amenities */}
+      <BackToTop />
     </div>
   );
 }
