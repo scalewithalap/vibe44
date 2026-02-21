@@ -74,6 +74,7 @@ interface UsersTableProps {
  */
 export function UsersTable({ initialUsers }: UsersTableProps) {
   const t = useTranslations("SuperAdmin.users");
+    const tCommon = useTranslations("Common");
   const router = useRouter();
   const [users] = useState<User[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
@@ -132,10 +133,10 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-white/10">
-              <TableHead>{t("table.user")}</TableHead>
+              <TableHead>{tCommon("Labels.user")}</TableHead>
               <TableHead>{t("table.subscription")}</TableHead>
               <TableHead>{t("table.joined")}</TableHead>
-              <TableHead className="text-right">{t("table.actions")}</TableHead>
+              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -184,7 +185,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                             : "border-white/20 bg-white/5 text-muted-foreground"
                       }`}
                     >
-                      {user.subscriptionTier || t("table.free")}
+                      {user.subscriptionTier || tCommon("Roles.free")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -203,13 +204,13 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                           size="icon"
                           className="h-8 w-8 p-0"
                         >
-                          <span className="sr-only">{t("table.openMenu")}</span>
+                          <span className="sr-only">{tCommon("openMenu")}</span>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>
-                          {t("table.actions")}
+                          {tCommon("Labels.actions")}
                         </DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleCopyId(user.id)}>
                           <Copy className="mr-2 h-4 w-4" />
@@ -250,7 +251,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isPending}>
-              {t("table.cancel")}
+              {tCommon("cancel")}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {

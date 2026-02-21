@@ -475,10 +475,20 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /onboarding            #    Multi-step setup wizard
 
 /components
+  /analytics               # 📈 Analytics Tracking Providers
+  /auth                    # 🔐 Auth Patterns (login, signup, magic-link)
+  /billing                 # 💳 Checkout and Subscription UIs
+  /blog                    # 📝 Blog Layout & Cards
+  /dashboard               # 📊 Authenticated Dashboard Views
+  /global                  # 🌍 Cross-Layout Components (Footer, etc)
+  /i18n                    # 🌐 Locale Switcher UI
+  /marketing               # 📢 Public Pages (landing, bento, hero, interactive)
+  /organization            # 🏢 Organization Management UIs
+  /providers               # 🔌 Global Context Providers
+  /seo                     # 🔍 Metadata & JSON-LD Scripts
+  /super-admin             # 🛡️ God-Mode Admin Panel UIs
+  /support                 # 💬 Live Chat Widget & Tickets
   /ui                      # 🎨 shadcn/ui Design System (55+ components)
-  /auth                    # 🔐 Auth Patterns (AuthBranding, SocialButtons)
-  /dashboard               # 📊 Dashboard Components (charts, cards, tables)
-  /marketing               # 📢 Landing Page Sections (hero, bento, CTA)
 
 /lib
   /payments                # 💳 Universal Payment Adapter

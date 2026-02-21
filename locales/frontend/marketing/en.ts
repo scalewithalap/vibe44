@@ -25,7 +25,6 @@ const messages = {
       "Stop fighting integrations. {company} gives you pre-built auth, payments, and UI to ship AI agents at full speed.",
     primaryCta: "Start Building",
     trustedBy: "Trusted by 500+ Founders",
-    altUser: "User",
   },
   LandingPage: {
     /** Bento grid section heading */
@@ -188,7 +187,6 @@ const messages = {
     devFeature6Title: "Built-in Affiliate Engine",
     devFeature6Desc:
       "Turn your users into your growth engine. Launch with a fully-integrated affiliate system tracking unique codes, conversion attribution, and payout management out-of-the-box. Grow your MRR organically without paying for expensive third-party referral software.",
-    waitlistCta: "Join the Waitlist",
 
     /** ROI calculator promo */
     roiTitle: "Calculate Your ROI",
@@ -199,7 +197,6 @@ const messages = {
     comparisonTitle: "Don't Start from Scratch",
     comparisonDescription:
       "Why build it yourself when you can start at the finish line?",
-    comparisonCompetitor: "From Scratch",
 
     /** Testimonials carousel */
     testimonialsPill: "Testimonials",
@@ -263,18 +260,11 @@ const messages = {
   },
   Waitlist: {
     success: "You have been added to the waitlist!",
-    alreadyJoined: "You are already on the waitlist.",
     error: "Failed to join waitlist. Please try again.",
-    invalidEmail: "Invalid email address",
     emailPlaceholder: "Enter your email address",
-    join: "Join Waitlist",
-    subscribers: "{count} people waiting",
+    join: "Join Waitlist"
   },
   Features: {
-    nextjs: "Next.js 16 + React 19",
-    auth: "Pre-built Authentication",
-    payments: "Stripe/Polar Integration",
-    database: "Database Schema (Drizzle)",
     marketing: "Marketing Components",
     updates: "Lifetime Updates",
   },
@@ -296,25 +286,15 @@ const messages = {
     perMonth: "/month",
     perYear: "/year",
     oneTime: "one-time payment",
-    free: "Free",
-    popular: "Most Popular",
-    getStarted: "Get Started",
-    currentPlan: "Current Plan",
     upgrade: "Upgrade",
-    savePercent: "Save {percent}%",
     errorCheckout: "Failed to start checkout",
-    errorGeneric: "Something went wrong. Please try again.",
-    ariaMonthly: "Switch to monthly billing",
-    ariaYearly: "Switch to yearly billing",
     Section: {
       monthly: "Monthly",
       yearly: "Yearly",
       mostPopular: "Most Popular",
       lifetime: "Get the lifetime deal for just {price}.",
       ctaFree: "Start Free",
-      ctaPaid: "Get Started",
       processing: "Processing...",
-      savePercent: "Save {percent}%",
       unavailable: "Not available",
       buyLifetime: "Buy Lifetime",
       lifetimeAccess: "✦ One-time payment · Lifetime access",
@@ -374,15 +354,7 @@ const messages = {
     featuresDesc:
       "Toggle off any features you already have. Hours are based on realistic industry estimates.",
     // Feature toggle labels
-    feature_auth: "Auth & RBAC",
-    feature_payments: "Universal Payments",
-    feature_ai: "AI Chat + RAG",
-    feature_ui: "Design System",
-    feature_security: "Security Features",
-    feature_admin: "Admin Dashboard",
-    feature_affiliate: "Affiliate Engine",
     feature_i18n: "i18n (3 Languages)",
-    feature_legal: "AI Legal Generator",
     // Inputs — Agency tab
     projectsLabel: "Client Projects / Year",
     projectSingular: "project",
@@ -469,17 +441,6 @@ const messages = {
     feature_oneTimePurchase: "One-time purchase (no subscription)",
     feature_unlimitedProjects: "Unlimited deployed projects",
     // Legacy fallback
-    notePaymentProviders:
-      "{company}: 5 providers, any swappable via 1 env var.",
-    noteAiChat:
-      "Supastarter & MakerKit: basic AI SDK — no RAG or streaming built-in.",
-    noteVoiceChat: "Only {company} includes ElevenLabs TTS/STT built-in.",
-    noteRateLimiting:
-      "Only {company} has Upstash Redis edge rate limiting with circuit breaker.",
-    noteAgentArchitecture:
-      "MakerKit shipped an MCP Server. {company} has SKILL.md + 13 proven workflow playbooks.",
-    noteAnalyticsAdapter:
-      "9 providers (DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Mixpanel, Vercel, Vemetric) — swappable via env var.",
   },
   FAQ: {
     title: "Frequently Asked Questions",

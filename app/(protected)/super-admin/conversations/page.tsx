@@ -43,6 +43,7 @@ interface ConversationStats {
  */
 export default function AdminConversationsPage() {
   const t = useTranslations("SuperAdmin.conversations");
+    const tCommon = useTranslations("Common");
 
   const [stats, setStats] = useState<ConversationStats>({
     total: 0,
@@ -148,7 +149,7 @@ export default function AdminConversationsPage() {
           subtitle={t("stats.fromSupport")}
         />
         <AdminStatsCard
-          title={t("stats.active")}
+          title={tCommon("Status.active")}
           value={stats.active}
           icon={TrendingUp}
           loading={loading}
@@ -157,7 +158,7 @@ export default function AdminConversationsPage() {
           className="bg-blue-500/5 border-blue-200/20"
         />
         <AdminStatsCard
-          title={t("stats.resolved")}
+          title={tCommon("Status.resolved")}
           value={stats.resolved}
           icon={CheckCircle}
           loading={loading}

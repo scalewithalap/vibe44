@@ -17,22 +17,11 @@ const messages = {
   Auth: {
     /** Page titles */
     loginTitle: "Welcome back",
-    loginDescription: "Sign in to your account",
     signupTitle: "Create your account",
-    signupDescription: "Start your journey today",
     forgotPasswordTitle: "Forgot password",
-    forgotPasswordDescription: "We'll send you a reset link",
     resetPasswordTitle: "Reset password",
-    resetPasswordDescription: "Enter your new password",
-    logoAlt: "{app_name} Logo",
-
-    /** Form labels and placeholders */
-    emailLabel: "Email",
     emailPlaceholder: "you@example.com",
     passwordLabel: "Password",
-    passwordPlaceholder: "Enter your password",
-    confirmPasswordLabel: "Confirm password",
-    confirmPasswordPlaceholder: "Confirm your password",
     nameLabel: "Full name",
     namePlaceholder: "John Doe",
 
@@ -41,10 +30,7 @@ const messages = {
     forgotPassword: "Forgot password?",
     noAccount: "Don't have an account?",
     hasAccount: "Already have an account?",
-    loginButton: "Sign In",
     signupButton: "Create one now",
-    resetButton: "Send Reset Link",
-    newPasswordButton: "Set New Password",
     orContinueWith: "Or continue with",
 
     /** OAuth provider names */
@@ -94,15 +80,12 @@ const messages = {
     sendResetLink: "Send Reset Link",
     emailSent: "Email Sent",
     resetLinkSent: "Reset Link Sent",
-    checkEmailReset:
-      "Check your email for instructions on how to reset your password.",
     setNewPassword: "Set New Password",
     chooseStrongPassword: "Choose a strong password to protect your account.",
     newPassword: "New Password",
     confirmPassword: "Confirm Password",
     updatePassword: "Update Password",
     passwordUpdated: "Password updated successfully",
-    allSet: "You're all set!",
     passwordUpdatedDesc:
       "Your password has been updated. Redirecting you to the login page...",
     goToLogin: "Go to Login",
@@ -123,14 +106,6 @@ const messages = {
     ideaToday: "big idea today.",
     shipFaster:
       "Everything you need to ship AI-powered apps in days, not months. Join the top 1% of devs who ship faster.",
-    dontWorry: "Don't worry,",
-    gotYou: "we got you.",
-    verifyIdentity:
-      "It happens to the best of us. We'll verify your identity and get you back to building in seconds.",
-
-    /** OAuth buttons */
-    signUpWithProvider: "Sign up with {provider}",
-    loginWithProvider: "Sign in with {provider}",
     signUpWith: "Sign up with",
     loginWith: "Log in with",
 
@@ -154,12 +129,6 @@ const messages = {
     strengthFair: "Fair",
     strengthGood: "Good",
     strengthStrong: "Strong",
-
-    /** Branding panel (forgot-password variant) */
-    brandingTitle: "Don't worry,",
-    brandingHighlight: "we got you.",
-    brandingDesc:
-      "It happens to the best of us. We'll verify your identity and get you back to building in seconds.",
     passkeyOptionsFailed: "Failed to get authentication options",
     passkeyVerifyFailed: "Authentication verification failed",
 
@@ -176,24 +145,16 @@ const messages = {
         body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
       },
       "2": {
-        author: "Jessica Wu",
-        role: "Founder at ScaleAI",
-        body: "Finally, a Next.js starter that actually includes everything you need. The auth and payment integrations are flawless.",
+        role: "Founder at ScaleAI"
       },
       "3": {
-        author: "David Park",
-        role: "CTO at DevScale",
-        body: "The API integration was seamless. We migrated our entire user base in under 4 hours. It's rare to see this level of code quality.",
+        role: "CTO at DevScale"
       },
       "4": {
-        author: "Elena Rodriguez",
-        role: "Indie Hacker",
-        body: "Best investment for my SaaS. The styling system alone is worth the price. I launched two projects in a single weekend.",
+        role: "Indie Hacker"
       },
       "5": {
-        author: "James Wilson",
-        role: "Senior Dev at EnterpriseInc",
-        body: "Code quality is top-notch. Fully typed, clean architecture, and easy to extend. It's now our in-house standard starter.",
+        role: "Senior Dev at EnterpriseInc"
       },
     },
   },
@@ -209,8 +170,6 @@ const messages = {
     passkeyRenameError: "Failed to rename passkey",
     passkeyDeleteError: "Failed to delete passkey",
     fetchUserError: "Failed to fetch user data",
-    unauthorized: "Unauthorized",
-    invalidInput: "Invalid input",
     invalidFields: "Invalid fields",
     updateProfileError: "Failed to update profile",
     deleteAccountError: "Failed to delete account. Please contact support.",

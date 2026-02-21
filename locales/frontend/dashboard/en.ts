@@ -32,10 +32,7 @@ const messages = {
     },
     members: {
       roles: {
-        owner: "Owner",
-        admin: "Admin",
-        member: "Member",
-      },
+},
       toasts: {
         roleUpdated: "Role updated to {role}",
         roleUpdateFailed: "Failed to update role",
@@ -43,7 +40,6 @@ const messages = {
         removeFailed: "Failed to remove member",
       },
       you: "(you)",
-      actions: "Actions",
       makeAdmin: "Make Admin",
       makeMember: "Make Member",
       removeFromTeam: "Remove from team",
@@ -55,14 +51,10 @@ const messages = {
     invite: {
       title: "Invite Member",
       description: "Invite a new member to your organization.",
-      emailLabel: "Email",
       emailPlaceholder: "colleague@example.com",
       roleLabel: "Role",
       rolePlaceholder: "Select a role",
-      roleMember: "Member",
-      roleAdmin: "Admin",
       adminDescription: "Admins can manage billing and team members.",
-      cancel: "Cancel",
       submit: "Send Invitation",
       validEmail: "Please enter a valid email address",
       configError: "Invite handler not configured",
@@ -96,8 +88,6 @@ const messages = {
       description: "You have been invited to join <bold>{orgName}</bold>",
       joiningAs: "Joining as",
       loginPrompt: "Please log in or sign up to accept this invitation.",
-      login: "Log In",
-      signup: "Sign Up",
       accept: "Accept",
       decline: "Decline",
       alert: "Accept logic to be implemented",
@@ -126,7 +116,6 @@ const messages = {
       invitesEmpty: "No pending invitations.",
       invitedTime: "Invited {time}",
       toasts: {
-        impersonateConfirmDesc: "You are about to sign in as {email}. Proceed?",
         ownerRoleError: "Cannot assign owner role. Transfer ownership instead.",
         roleUpdateFailed: "Failed to update role",
         roleUpdated: "Role updated successfully",
@@ -165,7 +154,6 @@ const messages = {
         nameLabel: "Organization Name",
         slugLabel: "URL Slug",
         slugHelp: "Slug cannot be changed after creation.",
-        save: "Save Changes",
         saving: "Saving...",
         dangerZone: "Danger Zone",
         deleteWarning:
@@ -176,13 +164,11 @@ const messages = {
           "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
         deleteConfirm: "Yes, delete organization",
         deleting: "Deleting...",
-        cancel: "Cancel",
         toasts: {
           updated: "Organization updated successfully",
           updateFailed: "Failed to update organization",
           deleted: "Organization deleted",
-          deleteFailed: "Failed to delete organization",
-          genericError: "An unexpected error occurred",
+          deleteFailed: "Failed to delete organization"
         },
       },
       members: {
@@ -195,16 +181,12 @@ const messages = {
         remove: "Remove",
         you: "You",
         roles: {
-          owner: "Owner",
-          admin: "Admin",
-          member: "Member",
-        },
+},
         toasts: {
           removed: "Member removed",
           removeFailed: "Failed to remove member",
           roleUpdated: "Role updated",
-          roleFailed: "Failed to update role",
-          genericError: "An unexpected error occurred",
+          roleFailed: "Failed to update role"
         },
       },
       billing: {
@@ -239,7 +221,6 @@ const messages = {
       adminRequired: "Admin access required",
       ownerOnly: "Only the owner can delete this organization",
       notMember: "Not a member of this organization",
-      memberNotFound: "Member not found",
       cannotChangeOwner: "Cannot change owner's role",
       cannotRemoveOwner: "Cannot remove organization owner",
       ownerCannotLeave:
@@ -248,8 +229,6 @@ const messages = {
         "Member limit reached ({limit}). Upgrade to add more.",
       alreadyMember: "User is already a member",
       invitePending: "Invitation already pending for this email",
-      inviteNotFound: "Invitation not found",
-      inviteStatus: "Invitation has been {status}",
       inviteExpired: "Invitation has expired",
       inviteEmailMismatch:
         "This invitation was sent to {email}. Please sign in with that email.",
@@ -278,10 +257,7 @@ const messages = {
         subscription: "Subscription",
         unknown: "Unknown",
         status: {
-          success: "Success",
-          processing: "Processing",
-          failed: "Failed",
-        },
+},
       },
       days: {
         sun: "Sun",
@@ -307,11 +283,7 @@ const messages = {
         search: "Search projects...",
       },
       buttons: {
-        create: "Create Project",
-        save: "Save Changes",
-        edit: "Edit",
-        delete: "Delete",
-        cancel: "Cancel",
+        create: "Create Project"
       },
       toasts: {
         created: "Project created successfully",
@@ -320,12 +292,10 @@ const messages = {
         titleRequired: "Title is required",
         createFailed: "Failed to create project",
         deleteFailed: "Failed to delete project",
-        updateFailed: "Failed to update project",
-        genericError: "Something went wrong",
+        updateFailed: "Failed to update project"
       },
       empty: "No projects found",
       emptySearch: "No projects match your search",
-      openMenu: "Open menu",
       created: "Created {date}",
       updated: "Updated {date}",
       time: {
@@ -339,17 +309,14 @@ const messages = {
     RecentSales: {
       title: "Best Selling Products",
       description: "You made {count} sales this month.",
-      viewAll: "View All",
       noSalesTitle: "No recent sales",
       noSalesDescription:
         "You haven't made any sales yet. Transactions will appear here once they occur.",
       headers: {
         product: "Product",
-        category: "Category",
         stock: "Stock",
         trend: "Trend",
-        price: "Price",
-        date: "Date",
+        price: "Price"
       },
       stockStatus: {
         inStock: "In Stock",
@@ -379,7 +346,6 @@ const messages = {
         fullName: "Full Name",
         bio: "Bio",
         bioDesc: "Tell us a little about yourself.",
-        save: "Save Changes",
         saving: "Saving...",
         placeholders: {
           username: "vibecoder",
@@ -403,9 +369,7 @@ const messages = {
       otherInfo: {
         title: "Other Info",
         desc: "Unchangeable Information",
-        email: "Email",
         emailDesc: "Email cannot be changed manually.",
-        emailProvider: "Email",
         signedInVia: "Signed in via",
         preferences: "Your Preferences",
         experience: "Experience",
@@ -415,7 +379,6 @@ const messages = {
       toasts: {
         profileUpdated: "Profile updated successfully",
         updateFailed: "Failed to update profile",
-        genericError: "Something went wrong",
         emailMismatch: "Email confirmation does not match",
         accountDeleted: "Account deleted. Redirecting...",
         deleteFailed: "Failed to delete account",
@@ -462,7 +425,6 @@ const messages = {
       buttons: {
         createNew: "Create New Key",
         done: "Done",
-        cancel: "Cancel",
         create: "Create Key",
       },
       toasts: {
@@ -471,8 +433,7 @@ const messages = {
         created: "API key created!",
         deleteFailed: "Failed to delete key",
         createFailed: "Failed to create key",
-        nameRequired: "Please enter a name for the key",
-        genericError: "Something went wrong",
+        nameRequired: "Please enter a name for the key"
       },
       keyNameLabel: "Key Name",
     },
@@ -497,10 +458,7 @@ const messages = {
       payoutDesc: "Your commission payment history",
       payoutEmpty: "No payouts yet. Start referring to earn commissions!",
       table: {
-        date: "Date",
-        amount: "Amount",
-        status: "Status",
-      },
+},
       application: {
         underReview: "Application Under Review",
         programTitle: "Affiliate Program",
@@ -544,8 +502,7 @@ const messages = {
       description:
         "Enter your details to create an account and proceed to checkout.",
       labels: {
-        name: "Full Name",
-        email: "Email",
+        name: "Full Name"
       },
       placeholders: {
         name: "John Doe",
@@ -580,11 +537,7 @@ const messages = {
     description: "Manage your subscription, payment methods, and invoices.",
     actions: {
       cancel: "Cancel Subscription",
-      upgrade: "Upgrade Plan",
-      managePayment: "Manage Payment Methods",
-      openingPortal: "Opening Portal...",
-      download: "Download",
-      filter: "Filter",
+      upgrade: "Upgrade Plan"
     },
     cancelModal: {
       title: "Are you sure?",
@@ -595,37 +548,25 @@ const messages = {
     },
     status: {
       canceling: "Canceling",
-      active: "Active",
-      pastDue: "Past Due",
       unpaid: "Unpaid",
       expiringBanner:
         "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
     },
     overview: {
-      title: "Subscription Overview",
-      currentPlan: "Current Plan",
-      planDesc: "You are on the <bold>{plan}</bold> Plan.",
-      nextBilling: "Next billing date: <mono>{date}</mono>.",
+      title: "Subscription Overview"
     },
     usage: {
-      title: "Usage Limits",
-      apiCalls: "API Calls/day",
-      storage: "Storage",
+      title: "Usage Limits"
     },
     history: {
       title: "Billing History",
       table: {
-        date: "Date",
-        desc: "Description",
-        amount: "Amount",
-        status: "Status",
-        invoice: "Invoice",
+        desc: "Description"
       },
       empty: "No invoices yet",
     },
     paymentMethod: {
-      title: "Payment Method",
-      debit: "DEBIT",
+      title: "Payment Method"
     },
     empty: {
       title: "No billing data",
@@ -633,12 +574,7 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Subscription cancelled successfully",
-      cancelFailed: "Failed to cancel subscription",
-      openPortalFailed: "Failed to open billing portal",
-      loadFailed: "Failed to load billing data",
-      downloading: "Downloading invoice {id}...",
-      filterComingSoon: "Filter coming soon",
-      genericError: "Something went wrong",
+      loadFailed: "Failed to load billing data"
     },
   },
   Security: {
@@ -648,14 +584,12 @@ const messages = {
         "Your account is protected with TOTP-based two-factor authentication.",
       descriptionDisabled:
         "Add an extra layer of security with an authenticator app.",
-      active: "Active",
       buttons: {
         enable: "Enable MFA",
         disable: "Disable",
         disabling: "Disabling...",
         verify: "Verify & Enable",
-        verifying: "Verifying...",
-        cancel: "Cancel",
+        verifying: "Verifying..."
       },
       enrollment: {
         title: "Enable Two-Factor Authentication",
@@ -685,8 +619,7 @@ const messages = {
         add: "Add Passkey",
         registering: "Registering...",
         remove: "Remove Passkey",
-        removing: "Removing...",
-        cancel: "Cancel",
+        removing: "Removing..."
       },
       empty: {
         title: "No passkeys registered yet.",
@@ -697,8 +630,7 @@ const messages = {
         added: "Added {date}",
         lastUsed: "Last used {date}",
         neverUsed: "Never used",
-        renameTitle: "Rename",
-        deleteTitle: "Delete",
+        renameTitle: "Rename"
       },
       deleteDialog: {
         title: "Remove Passkey?",
@@ -722,12 +654,10 @@ const messages = {
         description: "Your recent actions will appear here",
       },
       status: {
-        warning: "Warning",
-        success: "Success",
+        warning: "Warning"
       },
       time: {
         justNow: "Just now",
-        minsAgo: "{count} mins ago",
         hoursAgo: "{count} hours ago",
         daysAgo: "{count} days ago",
       },

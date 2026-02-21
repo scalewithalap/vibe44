@@ -58,6 +58,7 @@ const NAV_KEYS = [
  */
 export function Header() {
   const t = useTranslations("Nav");
+    const tCommon = useTranslations("Common");
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -176,7 +177,7 @@ export function Header() {
                 href="/login"
                 className="hidden md:inline-flex items-center justify-center h-10 text-[15px] font-bold text-slate-600 dark:text-slate-300 hover:text-foreground transition-colors"
               >
-                {t("logIn")}
+                {tCommon("logIn")}
               </Link>
 
               <Button
@@ -257,13 +258,13 @@ export function Header() {
                     onClick={() => setIsOpen(false)}
                     className="px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors"
                   >
-                    {t("logIn")}
+                    {tCommon("logIn")}
                   </Link>
                   <Button
                     asChild
                     className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
                   >
-                    <Link href="/signup">{t("getStarted")}</Link>
+                    <Link href="/signup">{tCommon("getStarted")}</Link>
                   </Button>
                 </>
               )}

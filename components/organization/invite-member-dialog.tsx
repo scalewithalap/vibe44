@@ -66,6 +66,7 @@ export function InviteMemberDialog({
   showTrigger = true,
 }: InviteMemberDialogProps) {
   const t = useTranslations("Organization.invite");
+    const tCommon = useTranslations("Common");
   const [internalOpen, setInternalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
@@ -111,7 +112,7 @@ export function InviteMemberDialog({
           <FloatingLabelInput
             id="email"
             type="email"
-            label={t("emailLabel")}
+            label={tCommon("Labels.email")}
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -126,8 +127,8 @@ export function InviteMemberDialog({
               <SelectValue placeholder={t("rolePlaceholder")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="member">{t("roleMember")}</SelectItem>
-              <SelectItem value="admin">{t("roleAdmin")}</SelectItem>
+              <SelectItem value="member">{tCommon("Roles.member")}</SelectItem>
+              <SelectItem value="admin">{tCommon("Roles.admin")}</SelectItem>
             </SelectContent>
           </Select>
           <p className="text-[0.8rem] text-muted-foreground">
@@ -142,7 +143,7 @@ export function InviteMemberDialog({
           onClick={() => setIsOpen(false)}
           disabled={isLoading}
         >
-          {t("cancel")}
+          {tCommon("cancel")}
         </Button>
         <Button onClick={handleSubmit} disabled={isLoading}>
           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

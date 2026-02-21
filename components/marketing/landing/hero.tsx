@@ -34,6 +34,7 @@ interface HeroProps {
 export function Hero({ children }: HeroProps) {
   const tHero = useTranslations("Hero");
   const t = useTranslations("Hero");
+    const tCommon = useTranslations("Common");
 
   const pill = tHero("pill", { company: config.app.shortName });
   const title = (
@@ -115,7 +116,7 @@ export function Hero({ children }: HeroProps) {
                 >
                   <Image
                     src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                    alt={t("altUser")}
+                    alt={tCommon("Labels.user")}
                     fill
                     className="object-cover"
                   />

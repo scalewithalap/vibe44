@@ -25,7 +25,6 @@ const messages = {
       "Arrêtez de lutter avec les intégrations. {company} fournit l'auth, les paiements et l'UI préconstruits pour lancer vos agents IA à toute vitesse.",
     primaryCta: "Commencer à construire",
     trustedBy: "Approuvé par +500 Fondateurs",
-    altUser: "Utilisateur",
   },
   LandingPage: {
     /** Bento grid section heading */
@@ -189,13 +188,11 @@ const messages = {
     devFeature6Title: "Moteur d'Affiliation Intégré",
     devFeature6Desc:
       "Transformez vos utilisateurs en moteur de croissance. Lancez-vous avec un système d'affiliation entièrement intégré qui suit les codes uniques, l'attribution des conversions et la gestion des paiements dès le départ. Augmentez votre MRR organiquement.",
-    waitlistCta: "Rejoindre la liste d'attente",
     roiTitle: "Calculez votre ROI",
     roiDescription: "Découvrez combien de temps et d'argent vous économisez.",
     comparisonTitle: "Ne partez pas de zéro",
     comparisonDescription:
       "Pourquoi le construire vous-même quand vous pouvez commencer à la ligne d'arrivée ?",
-    comparisonCompetitor: "Partir de zéro",
     testimonialsPill: "Témoignages",
     testimonialsTitle: "Aimé par les Fondateurs",
     testimonialsDescription: "Voici ce que les gens disent du stack.",
@@ -255,18 +252,11 @@ const messages = {
   },
   Waitlist: {
     success: "Vous avez été ajouté à la liste d'attente !",
-    alreadyJoined: "Vous êtes déjà sur la liste d'attente.",
     error: "Échec de l'inscription à la liste d'attente. Veuillez réessayer.",
-    invalidEmail: "Adresse email invalide",
     emailPlaceholder: "Entrez votre adresse email",
-    join: "Rejoindre la liste d'attente",
-    subscribers: "{count} personnes en attente",
+    join: "Rejoindre la liste d'attente"
   },
   Features: {
-    nextjs: "Next.js 16 + React 19",
-    auth: "Authentification préconfigurée",
-    payments: "Intégration Stripe/Polar",
-    database: "Schéma de base de données (Drizzle)",
     marketing: "Composants marketing",
     updates: "Mises à jour à vie",
   },
@@ -289,25 +279,15 @@ const messages = {
     perMonth: "/mois",
     perYear: "/an",
     oneTime: "paiement unique",
-    free: "Gratuit",
-    popular: "Le plus populaire",
-    getStarted: "Commencer",
-    currentPlan: "Plan actuel",
     upgrade: "Mettre à niveau",
-    savePercent: "Économisez {percent}%",
     errorCheckout: "Erreur lors de l'initialisation du paiement",
-    errorGeneric: "Quelque chose s'est mal passé. Veuillez réessayer.",
-    ariaMonthly: "Passer au mensuel",
-    ariaYearly: "Passer à l'annuel",
     Section: {
       monthly: "Mensuel",
       yearly: "Annuel",
       mostPopular: "Le plus populaire",
       lifetime: "Obtenez l'offre à vie pour seulement {price}.",
       ctaFree: "Commencer Gratuitement",
-      ctaPaid: "Commencer",
       processing: "Traitement...",
-      savePercent: "Économisez {percent}%",
       unavailable: "Non disponible",
       buyLifetime: "Acheter à Vie",
       lifetimeAccess: "✦ Paiement unique · Accès à vie",
@@ -366,15 +346,7 @@ const messages = {
     featuresDesc:
       "Désactivez les fonctionnalités que vous avez déjà. Les heures sont basées sur des estimations réalistes de l'industrie.",
     // Feature toggle labels
-    feature_auth: "Authentification et RBAC",
-    feature_payments: "Paiements Universels",
-    feature_ai: "Chat IA + RAG",
-    feature_ui: "Système de Design",
-    feature_security: "Audit de Sécurité",
-    feature_admin: "Panneau d'Administration",
-    feature_affiliate: "Moteur d'Affiliation",
     feature_i18n: "i18n (3 Langues)",
-    feature_legal: "Générateur Légal",
     // Inputs — Agency tab
     projectsLabel: "Projets Clients / An",
     projectSingular: "projet",
@@ -465,17 +437,6 @@ const messages = {
     feature_oneTimePurchase: "Achat unique (sans abonnement)",
     feature_unlimitedProjects: "Projets déployés illimités",
     // Legacy fallback
-    notePaymentProviders:
-      "{company} : 5 fournisseurs, échangeables via 1 env var.",
-    noteAiChat:
-      "Supastarter & MakerKit : AI SDK basique, sans RAG ni streaming intégré.",
-    noteVoiceChat: "Seul {company} inclut ElevenLabs TTS/STT nativement.",
-    noteRateLimiting:
-      "Seul {company} a une limitation de taux edge avec Upstash Redis et circuit breaker.",
-    noteAgentArchitecture:
-      "MakerKit a un serveur MCP. {company} a SKILL.md + 13 playbooks de workflows éprouvés.",
-    noteAnalyticsAdapter:
-      "9 fournisseurs (DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Mixpanel, Vercel, Vemetric) — échangeables via env var.",
   },
   FAQ: {
     title: "Questions Fréquentes",

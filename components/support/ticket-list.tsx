@@ -51,6 +51,7 @@ interface TicketListProps {
  */
 export function TicketList({ tickets = [] }: TicketListProps) {
   const t = useTranslations("Support.tickets");
+    const tCommon = useTranslations("Common");
 
   return (
     <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
@@ -66,8 +67,8 @@ export function TicketList({ tickets = [] }: TicketListProps) {
           <TableHeader>
             <TableRow className="border-white/10 hover:bg-white/5">
               <TableHead className="w-[100px]">{t("id")}</TableHead>
-              <TableHead>{t("subject")}</TableHead>
-              <TableHead>{t("status")}</TableHead>
+              <TableHead>{tCommon("Labels.subject")}</TableHead>
+              <TableHead>{tCommon("Labels.status")}</TableHead>
               <TableHead>{t("priority")}</TableHead>
               <TableHead className="text-right">{t("lastUpdated")}</TableHead>
             </TableRow>

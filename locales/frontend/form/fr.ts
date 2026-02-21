@@ -13,7 +13,6 @@
 const messages = {
   Validations: {
     // Generic / shared
-    required: "Ce champ est requis !",
     emailInvalid: "Adresse email invalide !",
 
     // User schemas (getUserSchemas)

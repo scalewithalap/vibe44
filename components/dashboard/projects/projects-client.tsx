@@ -57,6 +57,7 @@ interface ProjectsClientProps {
  */
 export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const t = useTranslations("Dashboard.Projects");
+  const tCommon = useTranslations("Common");
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [searchQuery, setSearchQuery] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -93,7 +94,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
         toast.error(res.error || t("toasts.createFailed"));
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
     } finally {
       setCreating(false);
     }
@@ -144,7 +145,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
         toast.error(res.error || t("toasts.updateFailed"));
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
     } finally {
       setUpdating(false);
     }
@@ -261,20 +262,19 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">{t("openMenu")}</span>
+                        <span className="sr-only">{tCommon("openMenu")}</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => handleEdit(project)}>
-                        <Pencil className="mr-1 h-4 w-4" /> {t("buttons.edit")}
+                        <Pencil className="mr-1 h-4 w-4" /> {tCommon("edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         className="text-destructive"
                         onClick={() => handleDelete(project.id)}
                       >
-                        <Trash2 className="mr-1 h-4 w-4" />{" "}
-                        {t("buttons.delete")}
+                        <Trash2 className="mr-1 h-4 w-4" /> {tCommon("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -342,11 +342,11 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditingProject(null)}>
-              {t("buttons.cancel")}
+              {tCommon("cancel")}
             </Button>
             <Button onClick={handleUpdate} disabled={updating}>
               {updating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t("buttons.save")}
+              {tCommon("saveChanges")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -67,6 +67,7 @@ const DOC_TYPES: LegalDocType[] = [
  */
 export default function LegalGeneratorPage() {
   const t = useTranslations("SuperAdmin.legal");
+    const tCommon = useTranslations("Common");
   const [activeTab, setActiveTab] = useState<LegalDocType>("privacy_policy");
   const [generating, setGenerating] = useState(false);
   const [documents, setDocuments] = useState<Record<string, LegalDoc>>({});
@@ -210,11 +211,11 @@ export default function LegalGeneratorPage() {
                       variant="default"
                       className="bg-green-600 hover:bg-green-700"
                     >
-                      {t("editor.published")}
+                      {tCommon("Labels.published")}
                     </Badge>
                   )}
                   {currentDoc && !currentDoc.isPublished && (
-                    <Badge variant="secondary">{t("editor.draft")}</Badge>
+                    <Badge variant="secondary">{tCommon("Labels.draft")}</Badge>
                   )}
                 </div>
               </CardHeader>
@@ -243,7 +244,7 @@ export default function LegalGeneratorPage() {
                       >
                         <Check className="h-4 w-4" />
                         {currentDoc.isPublished
-                          ? t("editor.published")
+                          ? tCommon("Labels.published")
                           : t("editor.publish")}
                       </Button>
 
@@ -287,7 +288,7 @@ export default function LegalGeneratorPage() {
                     </div>
                     <div className="flex flex-col gap-2">
                       <label className="text-sm font-medium">
-                        {t("editor.previewLabel")}
+                        {tCommon("Labels.preview")}
                       </label>
                       <div className="flex-1 overflow-auto rounded-md border p-4 prose prose-sm dark:prose-invert max-w-none bg-white/50 dark:bg-black/20">
                         <ReactMarkdown>{currentDoc.content}</ReactMarkdown>

@@ -76,6 +76,7 @@ export function ContactDetailSheet({
 }: ContactDetailSheetProps) {
   const router = useRouter();
   const t = useTranslations("SuperAdmin.contacts");
+    const tCommon = useTranslations("Common");
 
   const form = useForm<UpdateContactStatusInput>({
     resolver: zodResolver(contactUpdateStatusSchema),
@@ -180,7 +181,7 @@ export function ContactDetailSheet({
                         name="status"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>{t("sheet.status")}</FormLabel>
+                            <FormLabel>{tCommon("Labels.status")}</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
@@ -188,7 +189,7 @@ export function ContactDetailSheet({
                               <FormControl>
                                 <SelectTrigger>
                                   <SelectValue
-                                    placeholder={t("sheet.status")}
+                                    placeholder={tCommon("Labels.status")}
                                   />
                                 </SelectTrigger>
                               </FormControl>
@@ -217,7 +218,7 @@ export function ContactDetailSheet({
                         type="submit"
                         className="bg-primary text-primary-foreground hover:bg-primary/90"
                       >
-                        {t("sheet.save")}
+                        {tCommon("saveChanges")}
                       </Button>
                     </div>
                   </form>

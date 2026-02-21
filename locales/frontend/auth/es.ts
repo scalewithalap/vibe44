@@ -14,17 +14,11 @@
 const messages = {
   Auth: {
     loginTitle: "Bienvenido de nuevo",
-    loginDescription: "Introduce tu correo para acceder a tu cuenta",
     signupTitle: "Crear una cuenta",
-    signupDescription: "Introduce tus datos para comenzar",
-    emailLabel: "Correo Electrónico",
     passwordLabel: "Contraseña",
     emailPlaceholder: "nombre@ejemplo.com",
-    passwordPlaceholder: "••••••••",
     forgotPasswordTitle: "¿Olvidaste tu contraseña?",
-    forgotPasswordDescription: "Te enviaremos un enlace de recuperación",
     forgotPassword: "¿Olvidaste tu contraseña?",
-    loginButton: "Iniciar Sesión",
     orContinueWith: "O continuar con",
 
     google: "Google",
@@ -34,8 +28,6 @@ const messages = {
     noAccount: "¿No tienes cuenta?",
     hasAccount: "¿Ya tienes cuenta?",
     resetPasswordTitle: "Restablecer Contraseña",
-    resetPasswordDescription: "Introduce tu nueva contraseña",
-    logoAlt: "Logotipo de {app_name}",
     resetPasswordDesc:
       "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña",
     sendResetLink: "Enviar enlace",
@@ -107,10 +99,6 @@ const messages = {
     ideaToday: "gran idea hoy.",
     shipFaster:
       "Todo lo que necesitas para lanzar apps con IA en días, no meses.",
-    dontWorry: "No te preocupes,",
-    gotYou: "te cubrimos.",
-    verifyIdentity:
-      "Nos pasa a los mejores. Verificaremos tu identidad y volverás a construir en segundos.",
 
     /** OAuth */
     signUpWith: "Registrarse con",
@@ -133,12 +121,6 @@ const messages = {
     strengthGood: "Buena",
     strengthStrong: "Fuerte",
 
-    /** Branding Panel 2 */
-    brandingTitle: "No te preocupes,",
-    brandingHighlight: "te cubrimos.",
-    brandingDesc:
-      "Nos pasa a los mejores. Verificaremos tu identidad y volverás a construir en segundos.",
-
     passkeyFailed: "Falló el inicio de sesión con llave de acceso",
     failedConnect: "Error al conectar con {provider}.",
     passkeyOptionsFailed: "Error al obtener opciones de autenticación",
@@ -156,24 +138,16 @@ const messages = {
         body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
       },
       "2": {
-        author: "Jessica Wu",
-        role: "Founder at ScaleAI",
-        body: "Finally, a Next.js starter that actually includes everything you need. The auth and payment integrations are flawless.",
+        role: "Founder at ScaleAI"
       },
       "3": {
-        author: "David Park",
-        role: "CTO at DevScale",
-        body: "The API integration was seamless. We migrated our entire user base in under 4 hours. It's rare to see this level of code quality.",
+        role: "CTO at DevScale"
       },
       "4": {
-        author: "Elena Rodriguez",
-        role: "Indie Hacker",
-        body: "Best investment for my SaaS. The styling system alone is worth the price. I launched two projects in a single weekend.",
+        role: "Indie Hacker"
       },
       "5": {
-        author: "James Wilson",
-        role: "Senior Dev at EnterpriseInc",
-        body: "Code quality is top-notch. Fully typed, clean architecture, and easy to extend. It's now our in-house standard starter.",
+        role: "Senior Dev at EnterpriseInc"
       },
     },
   },
@@ -190,8 +164,6 @@ const messages = {
     passkeyRenameError: "Error al renombrar passkey",
     passkeyDeleteError: "Error al eliminar passkey",
     fetchUserError: "Error al obtener datos del usuario",
-    unauthorized: "No autorizado",
-    invalidInput: "Entrada inválida",
     invalidFields: "Campos inválidos",
     updateProfileError: "Error al actualizar perfil",
     deleteAccountError: "Error al eliminar cuenta. Por favor contacta soporte.",

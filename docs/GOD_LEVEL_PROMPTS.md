@@ -366,7 +366,7 @@ Pay special attention to:
 
 Component Name: [INSERT COMPONENT NAME]
 Component Purpose: [INSERT PURPOSE]
-Component Location: [components/ui/ | components/dashboard/ | components/marketing/]
+Component Location: [components/ui/ | components/dashboard/ | components/marketing/ | components/super-admin/ | components/global/]
 
 ### Step 3: Apply Design Tokens
 
@@ -1547,6 +1547,8 @@ Always anchor the AI's context with specific file references:
 | UI Components             | `components/ui/`                              |
 | Dashboard Components      | `components/dashboard/`                       |
 | Marketing Components      | `components/marketing/`                       |
+| Admin Components          | `components/super-admin/`                     |
+| Global Components         | `components/global/`                          |
 | Locale Files (Frontend)   | `locales/frontend/`                           |
 | Locale Files (Email)      | `locales/emails/`                             |
 | SEO Utilities             | `lib/seo/`                                    |
@@ -1887,7 +1889,7 @@ Pay special attention to:
 
 Component Name: [INSERT COMPONENT NAME]
 Component Purpose: [INSERT PURPOSE]
-Component Location: [components/ui/ | components/dashboard/ | components/marketing/]
+Component Location: [components/ui/ | components/dashboard/ | components/marketing/ | components/super-admin/ | components/global/]
 
 ### Step 3: Apply Design Tokens
 
@@ -2349,6 +2351,9 @@ Break complex tasks into explicit reasoning steps:
 | API Routes                | `app/api/`                                    |
 | UI Components             | `components/ui/`                              |
 | Dashboard Components      | `components/dashboard/`                       |
+| Marketing Components      | `components/marketing/`                       |
+| Admin Components          | `components/super-admin/`                     |
+| Global Components         | `components/global/`                          |
 | Workflows                 | `.agent/workflows/`                           |
 
 ---

@@ -36,8 +36,7 @@ const messages = {
       title: "Common Questions",
       billing: "Billing & Subscriptions",
       account: "Account Settings",
-      api: "API Usage",
-      integrations: "Integrations",
+      api: "API Usage"
     },
     contact: {
       title: "Still need help?",
@@ -49,7 +48,6 @@ const messages = {
       title: "AI Support Agent",
       subtitle: "Ask me anything about {app_name}",
       placeholder: "Type your message...",
-      thinking: "Agent is thinking...",
       poweredBy: "Powered by",
       welcomeUser: "Hi {name}! How can I help you today?",
       welcomeUserGeneric: "Hi! How can I help you today?",
@@ -57,10 +55,8 @@ const messages = {
         "Hi! I'm the {app_name} AI support bot. How can I assist you?",
       suggested: {
         pricing: "How does pricing work?",
-        features: "What features are included?",
-        deploy: "How do I deploy my app?",
+        features: "What features are included?"
       },
-      agentName: "Support Bot",
       agentRole: "AI Assistant",
       humanRole: "Human Support",
       statusInfo: {
@@ -73,18 +69,12 @@ const messages = {
         escalated: "🎫 Escalated to human support",
       },
       connecting: "Connecting to AI...",
-      tryAgain: "Try Again",
-      newConversation: "New Conversation",
-      history: "Chat History",
-      clearHistory: "Clear History",
       feedback: {
         title: "Was this helpful?",
         up: "Yes",
-        down: "No",
-        thanks: "Thanks for your feedback!",
+        down: "No"
       },
       error: {
-        generic: "Something went wrong. Please try again.",
         limit:
           "You've reached the message limit. Please upgrade for unlimited support.",
         loadFailed: "Failed to load conversation",
@@ -99,13 +89,9 @@ const messages = {
         generateVoiceFailed: "Failed to generate voice",
       },
       input: {
-        send: "Send Message",
-        attach: "Attach File",
-      },
+},
       status: {
-        online: "Online",
-        typing: "Typing...",
-        offline: "Offline",
+        online: "Online"
       },
       date: {
         justNow: "Just now",
@@ -114,9 +100,6 @@ const messages = {
         daysAgo: "{days}d ago",
       },
       statusLabel: {
-        active: "Active",
-        resolved: "Resolved",
-        pending: "Pending",
         open: "Open",
       },
       guest: {
@@ -154,28 +137,20 @@ const messages = {
       description: "Manage and track your support requests.",
       create: "Create Ticket",
       id: "ID",
-      subject: "Subject",
-      status: "Status",
       priority: "Priority",
       lastUpdated: "Last Updated",
       empty: "No support tickets found.",
       createTitle: "Create Support Ticket",
       createDesc: "Describe your issue and we'll get back to you.",
-      subjectLabel: "Subject",
       subjectPlaceholder: "Brief summary of the issue",
       messageLabel: "Message",
       messagePlaceholder: "Please provide details about your issue...",
-      categoryLabel: "Category",
       submit: "Submit Ticket",
-      cancel: "Cancel",
       success: "Ticket created successfully",
-      newTicket: "New Ticket",
       validation: {
-        subjectRequired: "Please enter a subject",
-        descriptionRequired: "Please describe your issue",
+        subjectRequired: "Please enter a subject"
       },
       createError: "Failed to create ticket",
-      genericError: "Something went wrong",
       detail: {
         title: "Ticket Details",
         opened: "Opened {date}",
@@ -183,18 +158,14 @@ const messages = {
         unassigned: "Unassigned",
         unassignedInitials: "UN",
         unknown: "Unknown",
-        user: "User",
         supportAgent: "Support Agent",
         customer: "Customer",
         replyPlaceholder: "Type your reply...",
-        sendReply: "Send Reply",
-        internalNote: "Internal Note",
+        sendReply: "Send Reply"
       },
       statusLabel: {
         open: "Open",
         closed: "Closed",
-        pending: "Pending",
-        resolved: "Resolved",
         unknown: "Unknown",
       },
       priorityLabel: {
@@ -227,7 +198,6 @@ const messages = {
         "Your support ticket has been created successfully! 🎫\n\nOur support team will review your request and email you at {email} as soon as possible during business hours (9:00 AM - 6:00 PM IST, Monday - Friday).\n\nIs there anything else I can help you with in the meantime?",
     },
     serverActions: {
-      invalidInput: "Invalid input",
       unauthorized: "Authentication required",
       createError: "Failed to create ticket",
       fetchError: "Failed to fetch tickets",

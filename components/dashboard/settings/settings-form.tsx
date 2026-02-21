@@ -70,6 +70,7 @@ interface SettingsFormProps {
 export function SettingsForm({ initialData }: SettingsFormProps) {
   const t = useTranslations("Dashboard.Settings");
   const tValidations = useTranslations("Validations");
+  const tCommon = useTranslations("Common");
 
   // Get localized schemas
   const schemas = getSettingsSchemas(tValidations);
@@ -108,7 +109,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         toast.error(err.error || t("toasts.updateFailed"));
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
     } finally {
       setSaving(false);
     }
@@ -136,7 +137,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         setDeletingAccount(false);
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
       setDeletingAccount(false);
     }
   };

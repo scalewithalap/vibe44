@@ -13,7 +13,6 @@
 const messages = {
   Validations: {
     // Genérico / compartido
-    required: "¡Este campo es obligatorio!",
     emailInvalid: "¡Dirección de correo inválida!",
 
     // Esquemas de usuario (getUserSchemas)

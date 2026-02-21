@@ -62,6 +62,7 @@ export function GuestCheckoutModal({
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("Checkout.guest");
+    const tCommon = useTranslations("Common");
 
   const form = useForm<GuestCheckoutFormValues>({
     resolver: zodResolver(guestCheckoutSchema),
@@ -152,7 +153,7 @@ export function GuestCheckoutModal({
                     <FloatingLabelInput
                       id="email"
                       type="email"
-                      label={t("labels.email")}
+                      label={tCommon("Labels.email")}
                       className="h-12 border-input rounded-lg"
                       {...field}
                     />

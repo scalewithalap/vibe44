@@ -14,31 +14,18 @@
 const messages = {
   Auth: {
     loginTitle: "Bon retour",
-    loginDescription: "Connectez-vous à votre compte",
     signupTitle: "Créez votre compte",
-    signupDescription: "Commencez votre voyage aujourd'hui",
     forgotPasswordTitle: "Mot de passe oublié",
-    forgotPasswordDescription:
-      "Nous vous enverrons un lien de réinitialisation",
     resetPasswordTitle: "Réinitialiser le mot de passe",
-    resetPasswordDescription: "Entrez votre nouveau mot de passe",
-    logoAlt: "Logo {app_name}",
-    emailLabel: "Email",
     emailPlaceholder: "vous@exemple.com",
     passwordLabel: "Mot de passe",
-    passwordPlaceholder: "Entrez votre mot de passe",
-    confirmPasswordLabel: "Confirmer le mot de passe",
-    confirmPasswordPlaceholder: "Confirmez votre mot de passe",
     nameLabel: "Nom complet",
     namePlaceholder: "Jean Dupont",
     rememberMe: "Se souvenir de moi",
     forgotPassword: "Mot de passe oublié ?",
     noAccount: "Pas de compte ?",
     hasAccount: "Vous avez déjà un compte ?",
-    loginButton: "Se connecter",
     signupButton: "S'inscrire",
-    resetButton: "Envoyer le lien",
-    newPasswordButton: "Définir le nouveau mot de passe",
     orContinueWith: "Ou continuer avec",
     google: "Google",
     github: "GitHub",
@@ -80,8 +67,6 @@ const messages = {
     sendResetLink: "Envoyer le Lien de Réinitialisation",
     emailSent: "E-mail envoyé",
     resetLinkSent: "Lien de Réinitialisation Envoyé",
-    checkEmailReset:
-      "Vérifiez votre email pour les instructions de réinitialisation.",
     setNewPassword: "Définir un Nouveau Mot de passe",
     chooseStrongPassword:
       "Choisissez un mot de passe fort pour protéger votre compte.",
@@ -89,7 +74,6 @@ const messages = {
     confirmPassword: "Confirmer le Mot de passe",
     updatePassword: "Mettre à jour le Mot de passe",
     passwordUpdated: "Mot de passe mis à jour avec succès",
-    allSet: "C'est tout bon !",
     passwordUpdatedDesc:
       "Votre mot de passe a été mis à jour. Redirection vers la page de connexion...",
     goToLogin: "Aller à la Connexion",
@@ -108,10 +92,6 @@ const messages = {
     ideaToday: "grande idée aujourd'hui.",
     shipFaster:
       "Tout ce dont vous avez besoin pour expédier des applications IA en quelques jours, pas des mois. Rejoignez le 1% des développeurs les plus rapides.",
-    dontWorry: "Ne vous inquiétez pas,",
-    gotYou: "on gère.",
-    verifyIdentity:
-      "Cela arrive aux meilleurs. Nous vérifierons votre identité et vous ramènerons à la construction en quelques secondes.",
     signUpWith: "S'inscrire avec",
     loginWith: "Se connecter avec",
     passkeyFailed: "La connexion Passkey a échoué",
@@ -129,10 +109,6 @@ const messages = {
     strengthFair: "Moyen",
     strengthGood: "Bon",
     strengthStrong: "Fort",
-    brandingTitle: "Ne vous inquiétez pas,",
-    brandingHighlight: "on gère.",
-    brandingDesc:
-      "Cela arrive aux meilleurs. Nous vérifierons votre identité et vous ramènerons à la construction en quelques secondes.",
     passkeyOptionsFailed: "Échec de l'obtention des options d'authentification",
     passkeyVerifyFailed: "Échec de la vérification de l'authentification",
     Testimonials: {
@@ -147,24 +123,16 @@ const messages = {
         body: "L'attention aux détails dans l'interface est incroyable. Les effets de verre et les animations rendent notre application instantanément premium.",
       },
       "2": {
-        author: "Jessica Wu",
-        role: "Fondatrice chez ScaleAI",
-        body: "Enfin un starter Next.js qui inclut vraiment tout ce dont vous avez besoin. Les intégrations d'authentification et de paiement sont impeccables.",
+        role: "Fondatrice chez ScaleAI"
       },
       "3": {
-        author: "David Park",
-        role: "CTO chez DevScale",
-        body: "L'intégration API était parfaite. Nous avons migré toute notre base d'utilisateurs en moins de 4 heures. C'est rare de voir une telle qualité de code.",
+        role: "CTO chez DevScale"
       },
       "4": {
-        author: "Elena Rodriguez",
-        role: "Indie Hacker",
-        body: "Le meilleur investissement pour mon SaaS. Le système de styles vaut à lui seul le prix. J'ai lancé deux projets en un seul week-end.",
+        role: "Indie Hacker"
       },
       "5": {
-        author: "James Wilson",
-        role: "Senior Dev chez EnterpriseInc",
-        body: "La qualité du code est de premier ordre. Entièrement typé, architecture propre et facile à étendre. C'est maintenant notre standard interne.",
+        role: "Senior Dev chez EnterpriseInc"
       },
     },
   },
@@ -181,8 +149,6 @@ const messages = {
     passkeyRenameError: "Échec du renommage de la passkey",
     passkeyDeleteError: "Échec de la suppression de la passkey",
     fetchUserError: "Échec de la récupération des données utilisateur",
-    unauthorized: "Non autorisé",
-    invalidInput: "Entrée invalide",
     invalidFields: "Champs invalides",
     updateProfileError: "Échec de la mise à jour du profil",
     deleteAccountError:

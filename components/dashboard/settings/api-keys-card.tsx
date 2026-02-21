@@ -65,6 +65,7 @@ interface NewKeyResponse extends ApiKey {
  */
 export function ApiKeysCard() {
   const t = useTranslations("Dashboard.ApiKeys");
+  const tCommon = useTranslations("Common");
   const format = useFormatter();
   // --- STATE ---
   const [keys, setKeys] = useState<ApiKey[]>([]);
@@ -121,7 +122,7 @@ export function ApiKeysCard() {
         toast.error(data.error || t("toasts.deleteFailed"));
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
     } finally {
       setDeleting(null);
     }
@@ -150,7 +151,7 @@ export function ApiKeysCard() {
         toast.error(err.error || t("toasts.createFailed"));
       }
     } catch {
-      toast.error(t("toasts.genericError"));
+      toast.error(tCommon("error"));
     } finally {
       setCreating(false);
     }

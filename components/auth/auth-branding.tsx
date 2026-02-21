@@ -58,6 +58,7 @@ export function AuthBranding({
   className,
 }: AuthBrandingProps) {
   const t = useTranslations("Auth");
+    const tCommon = useTranslations("Common");
 
   return (
     <div className={cn("relative hidden w-0 flex-1 lg:block", className)}>
@@ -95,7 +96,7 @@ export function AuthBranding({
           <Link href="/" className="mb-4 relative h-15">
             <Image
               src="/logo-white.png"
-              alt={t("logoAlt", { app_name: "AgentNative" })}
+              alt={tCommon("logoAlt", { app_name: "AgentNative" })}
               width={200}
               height={200}
               className="h-full w-auto object-contain"

@@ -138,11 +138,11 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
           <TableHeader>
             <TableRow className="hover:bg-transparent border-white/10">
               <TableHead>{t("table.organization")}</TableHead>
-              <TableHead>{t("table.owner")}</TableHead>
+              <TableHead>{tCommon("Roles.owner")}</TableHead>
               <TableHead>{t("table.subscription")}</TableHead>
               <TableHead>{t("table.members")}</TableHead>
               <TableHead>{t("table.created")}</TableHead>
-              <TableHead className="text-right">{t("table.actions")}</TableHead>
+              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -234,7 +234,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuLabel>
-                          {t("table.actions")}
+                          {tCommon("Labels.actions")}
                         </DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleCopyId(org.id)}>
                           <Copy className="mr-2 h-4 w-4" />
@@ -275,7 +275,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t("table.cancel")}</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"

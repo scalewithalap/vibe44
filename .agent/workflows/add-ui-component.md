@@ -11,14 +11,17 @@ Before creating, check if similar exists:
 - `components/ui/` - Base shadcn components
 - `components/dashboard/` - Dashboard-specific
 - `components/marketing/` - Marketing page components
+- `components/super-admin/` - Admin-specific
+- `components/global/` - Cross-layout components
 
 ## 2. Create Component File
 
 Location based on usage:
 
 - Reusable primitives → `components/ui/[component].tsx`
-- Dashboard features → `components/dashboard/[component].tsx`
-- Marketing sections → `components/marketing/[component].tsx`
+- Dashboard features → `components/dashboard/[feature]/[component].tsx`
+- Marketing sections → `components/marketing/[section]/[component].tsx`
+- Admin panels → `components/super-admin/[module]/[component].tsx`
 
 ## 3. Component Template
 

@@ -58,6 +58,7 @@ import { useTranslations } from "next-intl";
  */
 export function ForgotPasswordForm() {
   const t = useTranslations("Auth");
+    const tCommon = useTranslations("Common");
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isEmailSent, setIsEmailSent] = React.useState(false);
@@ -158,7 +159,7 @@ export function ForgotPasswordForm() {
                       <FloatingLabelInput
                         id="email"
                         type="email"
-                        label={t("emailLabel")}
+                        label={tCommon("Labels.email")}
                         className="h-12 border-input rounded-lg"
                         {...field}
                         onChange={(e) => {

@@ -87,6 +87,7 @@ export function AdminAffiliateClient({
   initialPayouts,
 }: AdminAffiliateClientProps) {
   const t = useTranslations("SuperAdmin.affiliates");
+  const tCommon = useTranslations("Common");
   const [applications, setApplications] =
     useState<Application[]>(initialApplications);
   const [payouts, setPayouts] = useState<Payout[]>(initialPayouts);
@@ -141,7 +142,7 @@ export function AdminAffiliateClient({
         toast.error(result.error || t("applications.toast.error"));
       }
     } catch {
-      toast.error(t("errors.generic"));
+      toast.error(tCommon("errorGeneric"));
     } finally {
       setProcessingIds((prev) => {
         const next = new Set(prev);
@@ -173,7 +174,7 @@ export function AdminAffiliateClient({
         toast.error(result.error || t("applications.toast.error"));
       }
     } catch {
-      toast.error(t("errors.generic"));
+      toast.error(tCommon("errorGeneric"));
     } finally {
       setProcessingIds((prev) => {
         const next = new Set(prev);
@@ -201,7 +202,7 @@ export function AdminAffiliateClient({
         toast.error(result.error || t("payouts.toast.error"));
       }
     } catch {
-      toast.error(t("errors.generic"));
+      toast.error(tCommon("errorGeneric"));
     } finally {
       setProcessingIds((prev) => {
         const next = new Set(prev);
@@ -350,7 +351,7 @@ export function AdminAffiliateClient({
                     <TableHeader>
                       <TableRow className="hover:bg-white/5 border-white/10">
                         <TableHead className="font-heading">
-                          {t("applications.table.user")}
+                          {tCommon("Labels.user")}
                         </TableHead>
                         <TableHead className="font-heading">
                           {t("applications.table.code")}
@@ -359,10 +360,10 @@ export function AdminAffiliateClient({
                           {t("applications.table.note")}
                         </TableHead>
                         <TableHead className="font-heading">
-                          {t("applications.table.date")}
+                          {tCommon("Labels.date")}
                         </TableHead>
                         <TableHead className="font-heading">
-                          {t("applications.table.actions")}
+                          {tCommon("Labels.actions")}
                         </TableHead>
                       </TableRow>
                     </TableHeader>
@@ -457,7 +458,7 @@ export function AdminAffiliateClient({
                           {t("payouts.table.affiliate")}
                         </TableHead>
                         <TableHead className="font-heading">
-                          {t("payouts.table.amount")}
+                          {tCommon("Labels.amount")}
                         </TableHead>
                         <TableHead className="font-heading">
                           {t("payouts.table.method")}
@@ -536,13 +537,13 @@ export function AdminAffiliateClient({
                   <TableHeader>
                     <TableRow className="hover:bg-white/5 border-white/10">
                       <TableHead className="font-heading">
-                        {t("all.table.user")}
+                        {tCommon("Labels.user")}
                       </TableHead>
                       <TableHead className="font-heading">
                         {t("all.table.code")}
                       </TableHead>
                       <TableHead className="font-heading">
-                        {t("all.table.status")}
+                        {tCommon("Labels.status")}
                       </TableHead>
                       <TableHead className="font-heading">
                         {t("all.table.created")}
@@ -631,7 +632,7 @@ export function AdminAffiliateClient({
               onClick={() => setApproveModalOpen(false)}
               className="bg-transparent border-white/10 hover:bg-white/5"
             >
-              {t("modals.approve.cancel")}
+              {tCommon("cancel")}
             </Button>
             <Button
               onClick={handleApprove}
@@ -675,7 +676,7 @@ export function AdminAffiliateClient({
               onClick={() => setRejectModalOpen(false)}
               className="bg-transparent border-white/10 hover:bg-white/5"
             >
-              {t("modals.reject.cancel")}
+              {tCommon("cancel")}
             </Button>
             <Button variant="destructive" onClick={handleReject}>
               <Ban className="mr-2 h-4 w-4" />
@@ -716,7 +717,7 @@ export function AdminAffiliateClient({
               onClick={() => setPayoutModalOpen(false)}
               className="bg-transparent border-white/10 hover:bg-white/5"
             >
-              {t("modals.payout.cancel")}
+              {tCommon("cancel")}
             </Button>
             <Button
               onClick={handleProcessPayout}

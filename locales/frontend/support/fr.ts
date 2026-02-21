@@ -32,8 +32,7 @@ const messages = {
       title: "Questions Fréquentes",
       billing: "Facturation & Abonnements",
       account: "Paramètres du Compte",
-      api: "Utilisation de l'API",
-      integrations: "Intégrations",
+      api: "Utilisation de l'API"
     },
     contact: {
       title: "Encore besoin d'aide ?",
@@ -45,7 +44,6 @@ const messages = {
       title: "Agent de Support IA",
       subtitle: "Demandez-moi n'importe quoi sur {app_name}",
       placeholder: "Tapez votre message...",
-      thinking: "L'agent réfléchit...",
       poweredBy: "Propulsé par",
       welcomeUser: "Bonjour {name} ! Comment puis-je vous aider aujourd'hui ?",
       welcomeUserGeneric: "Bonjour ! Comment puis-je vous aider aujourd'hui ?",
@@ -53,10 +51,8 @@ const messages = {
         "Bonjour ! Je suis le bot de support {app_name}. Comment puis-je vous assister ?",
       suggested: {
         pricing: "Comment fonctionne la tarification ?",
-        features: "Quelles fonctionnalités sont incluses ?",
-        deploy: "Comment déployer mon application ?",
+        features: "Quelles fonctionnalités sont incluses ?"
       },
-      agentName: "Bot de Support",
       agentRole: "Assistant IA",
       humanRole: "Support Humain",
       statusInfo: {
@@ -69,18 +65,12 @@ const messages = {
         escalated: "🎫 Escaladé au support humain",
       },
       connecting: "Connexion à l'IA...",
-      tryAgain: "Réessayer",
-      newConversation: "Nouvelle Conversation",
-      history: "Historique du Chat",
-      clearHistory: "Effacer l'Historique",
       feedback: {
         title: "Cela a-t-il été utile ?",
         up: "Oui",
-        down: "Non",
-        thanks: "Merci pour vos commentaires !",
+        down: "Non"
       },
       error: {
-        generic: "Quelque chose s'est mal passé. Veuillez réessayer.",
         limit:
           "Vous avez atteint la limite de messages. Veuillez passer au niveau supérieur pour un support illimité.",
         loadFailed: "Échec du chargement de la conversation",
@@ -96,13 +86,9 @@ const messages = {
         generateVoiceFailed: "Échec de la génération vocale",
       },
       input: {
-        send: "Envoyer le Message",
-        attach: "Joindre un Fichier",
-      },
+},
       status: {
-        online: "En ligne",
-        typing: "Écrit...",
-        offline: "Hors ligne",
+        online: "En ligne"
       },
       date: {
         justNow: "À l'instant",
@@ -114,9 +100,6 @@ const messages = {
         preview: "Conversation invité",
       },
       statusLabel: {
-        active: "Actif",
-        resolved: "Résolu",
-        pending: "En attente",
         open: "Ouvert",
       },
       defaultTitle: "Conversation IA",
@@ -151,28 +134,20 @@ const messages = {
       description: "Gérez et suivez vos demandes de support.",
       create: "Créer un Ticket",
       id: "ID",
-      subject: "Sujet",
-      status: "Statut",
       priority: "Priorité",
       lastUpdated: "Dernière Mise à Jour",
       empty: "Aucun ticket de support trouvé.",
       createTitle: "Créer un Ticket de Support",
       createDesc: "Décrivez votre problème et nous vous répondrons.",
-      subjectLabel: "Sujet",
       subjectPlaceholder: "Bref résumé du problème",
       messageLabel: "Message",
       messagePlaceholder: "Veuillez fournir des détails sur votre problème...",
-      categoryLabel: "Catégorie",
       submit: "Soumettre le Ticket",
-      cancel: "Annuler",
       success: "Ticket créé avec succès",
-      newTicket: "Nouveau Ticket",
       validation: {
-        subjectRequired: "Veuillez entrer un sujet",
-        descriptionRequired: "Veuillez décrire votre problème",
+        subjectRequired: "Veuillez entrer un sujet"
       },
       createError: "Échec de la création du ticket",
-      genericError: "Quelque chose s'est mal passé",
       detail: {
         title: "Détails du Ticket",
         opened: "Ouvert le {date}",
@@ -180,12 +155,10 @@ const messages = {
         unassigned: "Non assigné",
         unassignedInitials: "NA",
         unknown: "Inconnu",
-        user: "Utilisateur",
         supportAgent: "Agent de Support",
         customer: "Client",
         replyPlaceholder: "Tapez votre réponse...",
         sendReply: "Envoyer la Réponse",
-        internalNote: "Note Interne",
         replySuccess: "Réponse ajoutée avec succès",
         replyLabel: "Répondre au ticket",
         attach: "Joindre des fichiers",
@@ -193,8 +166,6 @@ const messages = {
       statusLabel: {
         open: "Ouvert",
         closed: "Fermé",
-        pending: "En Attente",
-        resolved: "Résolu",
         unknown: "Inconnu",
       },
       priorityLabel: {
@@ -213,7 +184,6 @@ const messages = {
       },
     },
     serverActions: {
-      invalidInput: "Entrée invalide",
       unauthorized: "Authentification requise",
       createError: "Échec de la création du ticket",
       fetchError: "Échec de la récupération des tickets",

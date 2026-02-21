@@ -59,6 +59,7 @@ interface TicketDetailProps {
  */
 export function TicketDetail({ ticket, replies }: TicketDetailProps) {
   const t = useTranslations("Support.tickets");
+    const tCommon = useTranslations("Common");
   const format = useFormatter();
 
   return (
@@ -131,7 +132,7 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
                   </Avatar>
                   <div>
                     <p className="text-sm font-medium">
-                      {ticket.user?.fullName || t("detail.user")}
+                      {ticket.user?.fullName || tCommon("Labels.user")}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {ticket.user?.email}
@@ -160,6 +161,7 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
           {/* Replies */}
           {replies.map((reply) => {
             // Assuming if it's not the ticket owner, it's support/admin.
+              const tCommon = useTranslations("Common");
             const isSupport = reply.user?.email !== ticket.user?.email;
 
             return (
@@ -191,7 +193,7 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
                       </Avatar>
                       <div>
                         <p className="text-sm font-medium">
-                          {reply.user?.fullName || t("detail.user")}
+                          {reply.user?.fullName || tCommon("Labels.user")}
                         </p>
                         <p
                           className={

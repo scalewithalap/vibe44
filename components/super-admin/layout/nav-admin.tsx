@@ -58,6 +58,7 @@ export function NavAdmin() {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
   const t = useTranslations("SuperAdmin.nav");
+    const tCommon = useTranslations("Common");
   const tSidebar = useTranslations("Sidebar");
 
   /**
@@ -159,7 +160,7 @@ export function NavAdmin() {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuAction showOnHover>
                   <MoreHorizontal />
-                  <span className="sr-only">{t("more")}</span>
+                  <span className="sr-only">{tCommon("more")}</span>
                 </SidebarMenuAction>
               </DropdownMenuTrigger>
               <DropdownMenuContent

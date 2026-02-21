@@ -48,6 +48,7 @@ interface InviteCardProps {
  */
 export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
   const t = useTranslations("Organization.inviteCard");
+    const tCommon = useTranslations("Common");
 
   return (
     <Card className="w-full max-w-md border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
@@ -87,10 +88,10 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
               {t("loginPrompt")}
               <div className="flex gap-2 mt-4">
                 <Button className="flex-1" asChild>
-                  <Link href={`/login?next=/invite/${token}`}>{t("login")}</Link>
+                  <Link href={`/login?next=/invite/${token}`}>{tCommon("logIn")}</Link>
                 </Button>
                 <Button variant="outline" className="flex-1" asChild>
-                  <Link href={`/signup?next=/invite/${token}`}>{t("signup")}</Link>
+                  <Link href={`/signup?next=/invite/${token}`}>{tCommon("signUp")}</Link>
                 </Button>
               </div>
             </div>

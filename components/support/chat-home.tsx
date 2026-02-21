@@ -41,6 +41,7 @@ export function ChatHome({
   recentConversations,
 }: ChatHomeProps) {
   const t = useTranslations("Support.chat");
+    const tCommon = useTranslations("Common");
   // Get first name from full name
   const firstName = userName?.split(" ")[0];
   return (
@@ -157,7 +158,7 @@ export function ChatHome({
                         }`}
                       >
                         {item.status === "open"
-                          ? t("statusLabel.active")
+                          ? tCommon("Status.active")
                           : t(`statusLabel.${item.status}`)}
                       </span>
                       <span className="text-[10px] text-muted-foreground">

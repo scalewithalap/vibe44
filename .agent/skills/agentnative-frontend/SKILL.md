@@ -131,23 +131,23 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 
 ### Marketing (`components/marketing/`)
 
-| File                       | Purpose                          |
-| :------------------------- | :------------------------------- |
-| `hero.tsx`                 | Landing hero (staggered fade-in) |
-| `bento-grid.tsx`           | Feature grid with glass cards    |
-| `pricing-section.tsx`      | Pricing tiers with toggle        |
-| `testimonials.tsx`         | Customer social proof            |
-| `comparison.tsx`           | Feature comparison table         |
-| `faq.tsx`                  | Accordion FAQ                    |
-| `cta.tsx`                  | Call-to-action section           |
-| `system-status.tsx`        | Health dashboard (~16KB)         |
-| `contact-form.tsx`         | Contact page form                |
-| `guest-checkout-modal.tsx` | Guest checkout dialog            |
-| `clientlogos.tsx`          | Client logo showcase             |
-| `problem.tsx`              | Problem statement section        |
-| `blog-hero.tsx`            | Blog page hero banner            |
-| `blog-search.tsx`          | Blog search/filter               |
-| `interactive.tsx`          | Interactive demo section         |
+Components are categorized into dedicated submodules:
+| Subdirectory | Purpose |
+| :------------ | :------------------------------------- |
+| `landing/` | Landing page modules (`hero`, `faq`, etc) |
+| `blog/` | Blog discovery UI (`blog-hero`, `blog-search`)|
+| `common/` | Reusable marketing elements (`section-header`) |
+| `contact/` | Contact/sales form interfaces |
+| `interactive/`| Interactive demo modules |
+
+### Additional Global Modules
+
+| Directory               | Purpose                                                 |
+| :---------------------- | :------------------------------------------------------ |
+| `components/analytics/` | Universal analytics provider wrappers (`provider.tsx`)  |
+| `components/blog/`      | Global blog UI components (`blog-card.tsx`)             |
+| `components/providers/` | Top-level context providers (`theme-provider.tsx`, etc) |
+| `components/seo/`       | SEO and structured data utilities (`json-ld.tsx`, etc)  |
 
 ### Auth (`components/auth/`)
 

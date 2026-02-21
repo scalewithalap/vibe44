@@ -31,10 +31,7 @@ const messages = {
     },
     members: {
       roles: {
-        owner: "Propriétaire",
-        admin: "Admin",
-        member: "Membre",
-      },
+},
       toasts: {
         roleUpdated: "Rôle mis à jour à {role}",
         roleUpdateFailed: "Échec de la mise à jour du rôle",
@@ -42,7 +39,6 @@ const messages = {
         removeFailed: "Échec de la suppression du membre",
       },
       you: "(vous)",
-      actions: "Actions",
       makeAdmin: "Rendre Admin",
       makeMember: "Rendre Membre",
       removeFromTeam: "Retirer de l'équipe",
@@ -54,15 +50,11 @@ const messages = {
     invite: {
       title: "Inviter un Membre",
       description: "Invitez un nouveau membre dans votre organisation.",
-      emailLabel: "Email",
       emailPlaceholder: "collegue@exemple.com",
       roleLabel: "Rôle",
       rolePlaceholder: "Sélectionner un rôle",
-      roleMember: "Membre",
-      roleAdmin: "Admin",
       adminDescription:
         "Les administrateurs peuvent gérer la facturation et les membres.",
-      cancel: "Annuler",
       submit: "Envoyer l'Invitation",
       validEmail: "Veuillez entrer une adresse email valide",
       configError: "Gestionnaire d'invitation non configuré",
@@ -98,8 +90,6 @@ const messages = {
       joiningAs: "Rejoindre en tant que",
       loginPrompt:
         "Veuillez vous connecter ou vous inscrire pour accepter cette invitation.",
-      login: "Se connecter",
-      signup: "S'inscrire",
       accept: "Accepter",
       decline: "Refuser",
       alert: "Logique d'acceptation à implémenter",
@@ -167,7 +157,6 @@ const messages = {
         nameLabel: "Nom de l'Organisation",
         slugLabel: "Slug URL",
         slugHelp: "Le slug ne peut pas être modifié après la création.",
-        save: "Enregistrer les Modifications",
         saving: "Enregistrement...",
         dangerZone: "Zone de Danger",
         deleteWarning:
@@ -178,13 +167,11 @@ const messages = {
           "Cette action ne peut pas être annulée. Cela supprimera définitivement votre organisation, tous les membres perdront l'accès et toutes les données associées seront supprimées de nos serveurs.",
         deleteConfirm: "Oui, supprimer l'organisation",
         deleting: "Suppression...",
-        cancel: "Annuler",
         toasts: {
           updated: "Organisation mise à jour avec succès",
           updateFailed: "Échec de la mise à jour de l'organisation",
           deleted: "Organisation supprimée",
-          deleteFailed: "Échec de la suppression de l'organisation",
-          genericError: "Une erreur inattendue s'est produite",
+          deleteFailed: "Échec de la suppression de l'organisation"
         },
       },
       members: {
@@ -197,16 +184,12 @@ const messages = {
         remove: "Supprimer",
         you: "Vous",
         roles: {
-          owner: "Propriétaire",
-          admin: "Admin",
-          member: "Membre",
-        },
+},
         toasts: {
           removed: "Membre supprimé",
           removeFailed: "Échec de la suppression du membre",
           roleUpdated: "Rôle mis à jour",
-          roleFailed: "Échec de la mise à jour du rôle",
-          genericError: "Une erreur inattendue s'est produite",
+          roleFailed: "Échec de la mise à jour du rôle"
         },
       },
       billing: {
@@ -243,7 +226,6 @@ const messages = {
       adminRequired: "Accès administrateur requis",
       ownerOnly: "Seul le propriétaire peut supprimer cette organisation",
       notMember: "Pas membre de cette organisation",
-      memberNotFound: "Membre non trouvé",
       cannotChangeOwner: "Impossible de modifier le rôle du propriétaire",
       cannotRemoveOwner:
         "Impossible de supprimer le propriétaire de l'organisation",
@@ -253,8 +235,6 @@ const messages = {
         "Limite de membres atteinte ({limit}). Mettez à niveau pour en ajouter plus.",
       alreadyMember: "L'utilisateur est déjà membre",
       invitePending: "Invitation déjà en attente pour cet email",
-      inviteNotFound: "Invitation non trouvée",
-      inviteStatus: "L'invitation a été {status}",
       inviteExpired: "L'invitation a expiré",
       inviteEmailMismatch:
         "Cette invitation a été envoyée à {email}. Veuillez vous connecter avec cet email.",
@@ -283,10 +263,7 @@ const messages = {
         subscription: "Abonnement",
         unknown: "Inconnu",
         status: {
-          success: "Succès",
-          processing: "Traitement",
-          failed: "Échec",
-        },
+},
       },
       days: {
         sun: "Dim",
@@ -312,11 +289,7 @@ const messages = {
         search: "Rechercher des projets...",
       },
       buttons: {
-        create: "Créer un Projet",
-        save: "Enregistrer",
-        edit: "Modifier",
-        delete: "Supprimer",
-        cancel: "Annuler",
+        create: "Créer un Projet"
       },
       toasts: {
         created: "Projet créé avec succès",
@@ -325,12 +298,10 @@ const messages = {
         titleRequired: "Le titre est requis",
         createFailed: "Échec de la création du projet",
         deleteFailed: "Échec de la suppression du projet",
-        updateFailed: "Échec de la mise à jour du projet",
-        genericError: "Une erreur est survenue",
+        updateFailed: "Échec de la mise à jour du projet"
       },
       empty: "Aucun projet trouvé",
       emptySearch: "Aucun projet ne correspond à votre recherche",
-      openMenu: "Ouvrir le menu",
       created: "Créé {date}",
       updated: "Mis à jour {date}",
       time: {
@@ -344,17 +315,14 @@ const messages = {
     RecentSales: {
       title: "Produits les Plus Vendus",
       description: "Vous avez réalisé {count} ventes ce mois-ci.",
-      viewAll: "Voir Tout",
       noSalesTitle: "Pas de ventes récentes",
       noSalesDescription:
         "Vous n'avez pas encore réalisé de ventes. Les transactions apparaîtront ici une fois qu'elles auront lieu.",
       headers: {
         product: "Produit",
-        category: "Catégorie",
         stock: "Stock",
         trend: "Tendance",
-        price: "Prix",
-        date: "Date",
+        price: "Prix"
       },
       stockStatus: {
         inStock: "En Stock",
@@ -384,7 +352,6 @@ const messages = {
         fullName: "Nom Complet",
         bio: "Bio",
         bioDesc: "Parlez-nous un peu de vous.",
-        save: "Enregistrer",
         saving: "Enregistrement...",
         placeholders: {
           username: "vibecoder",
@@ -409,9 +376,7 @@ const messages = {
       otherInfo: {
         title: "Autres Infos",
         desc: "Informations Immuables",
-        email: "Email",
         emailDesc: "L'email ne peut pas être modifié manuellement.",
-        emailProvider: "Email",
         signedInVia: "Connecté via",
         preferences: "Vos Préférences",
         experience: "Expérience",
@@ -421,7 +386,6 @@ const messages = {
       toasts: {
         profileUpdated: "Profil mis à jour avec succès",
         updateFailed: "Échec de la mise à jour du profil",
-        genericError: "Une erreur est survenue",
         emailMismatch: "La confirmation de l'email ne correspond pas",
         accountDeleted: "Compte supprimé. Redirection...",
         deleteFailed: "Échec de la suppression du compte",
@@ -469,7 +433,6 @@ const messages = {
       buttons: {
         createNew: "Créer une Nouvelle Clé",
         done: "Terminé",
-        cancel: "Annuler",
         create: "Créer Clé",
       },
       toasts: {
@@ -478,8 +441,7 @@ const messages = {
         created: "Clé API créée !",
         deleteFailed: "Échec de la suppression de la clé",
         createFailed: "Échec de la création de la clé",
-        nameRequired: "Veuillez entrer un nom pour la clé",
-        genericError: "Une erreur est survenue",
+        nameRequired: "Veuillez entrer un nom pour la clé"
       },
       keyNameLabel: "Nom de la Clé",
     },
@@ -505,10 +467,7 @@ const messages = {
       payoutEmpty:
         "Pas encore de paiements. Commencez à parrainer pour gagner des commissions !",
       table: {
-        date: "Date",
-        amount: "Montant",
-        status: "Statut",
-      },
+},
       application: {
         underReview: "Candidature en Cours d'Examen",
         programTitle: "Programme d'Affiliation",
@@ -552,8 +511,7 @@ const messages = {
       description:
         "Entrez vos coordonnées pour créer un compte et procéder au paiement.",
       labels: {
-        name: "Nom Complet",
-        email: "Email",
+        name: "Nom Complet"
       },
       placeholders: {
         name: "Jean Dupont",
@@ -589,11 +547,7 @@ const messages = {
       "Gérez votre abonnement, vos méthodes de paiement et vos factures.",
     actions: {
       cancel: "Annuler l'Abonnement",
-      upgrade: "Mettre à niveau",
-      managePayment: "Gérer les Méthodes de Paiement",
-      openingPortal: "Ouverture du Portail...",
-      download: "Télécharger",
-      filter: "Filtrer",
+      upgrade: "Mettre à niveau"
     },
     cancelModal: {
       title: "Êtes-vous sûr ?",
@@ -604,37 +558,25 @@ const messages = {
     },
     status: {
       canceling: "Annulation",
-      active: "Actif",
-      pastDue: "En retard",
       unpaid: "Impayé",
       expiringBanner:
         "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
     },
     overview: {
-      title: "Aperçu de l'Abonnement",
-      currentPlan: "Plan Actuel",
-      planDesc: "Vous êtes sur le Plan <bold>{plan}</bold>.",
-      nextBilling: "Prochaine facturation : <mono>{date}</mono>.",
+      title: "Aperçu de l'Abonnement"
     },
     usage: {
-      title: "Limites d'Utilisation",
-      apiCalls: "Appels API/jour",
-      storage: "Stockage",
+      title: "Limites d'Utilisation"
     },
     history: {
       title: "Historique de Facturation",
       table: {
-        date: "Date",
-        desc: "Description",
-        amount: "Montant",
-        status: "Statut",
-        invoice: "Facture",
+        desc: "Description"
       },
       empty: "Aucune facture pour l'instant",
     },
     paymentMethod: {
-      title: "Méthode de Paiement",
-      debit: "DÉBIT",
+      title: "Méthode de Paiement"
     },
     empty: {
       title: "Aucune donnée de facturation",
@@ -643,12 +585,7 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Abonnement annulé avec succès",
-      cancelFailed: "Échec de l'annulation de l'abonnement",
-      openPortalFailed: "Échec de l'ouverture du portail de facturation",
-      loadFailed: "Échec du chargement des données de facturation",
-      downloading: "Téléchargement de la facture {id}...",
-      filterComingSoon: "Filtre bientôt disponible",
-      genericError: "Une erreur est survenue",
+      loadFailed: "Échec du chargement des données de facturation"
     },
   },
   Security: {
@@ -658,14 +595,12 @@ const messages = {
         "Votre compte est protégé par une authentification à deux facteurs TOTP.",
       descriptionDisabled:
         "Ajoutez une couche de sécurité supplémentaire avec une application d'authentification.",
-      active: "Actif",
       buttons: {
         enable: "Activer MFA",
         disable: "Désactiver",
         disabling: "Désactivation...",
         verify: "Vérifier et Activer",
-        verifying: "Vérification...",
-        cancel: "Annuler",
+        verifying: "Vérification..."
       },
       enrollment: {
         title: "Activer l'Authentification à Deux Facteurs",
@@ -695,8 +630,7 @@ const messages = {
         add: "Ajouter Passkey",
         registering: "Enregistrement...",
         remove: "Supprimer Passkey",
-        removing: "Suppression...",
-        cancel: "Annuler",
+        removing: "Suppression..."
       },
       empty: {
         title: "Aucune passkey enregistrée.",
@@ -708,8 +642,7 @@ const messages = {
         added: "Ajouté le {date}",
         lastUsed: "Dernier usage {date}",
         neverUsed: "Jamais utilisé",
-        renameTitle: "Renommer",
-        deleteTitle: "Supprimer",
+        renameTitle: "Renommer"
       },
       deleteDialog: {
         title: "Supprimer Passkey ?",
@@ -733,12 +666,10 @@ const messages = {
         description: "Vos actions récentes apparaîtront ici",
       },
       status: {
-        warning: "Avertissement",
-        success: "Succès",
+        warning: "Avertissement"
       },
       time: {
         justNow: "À l'instant",
-        minsAgo: "il y a {count} min",
         hoursAgo: "il y a {count} h",
         daysAgo: "il y a {count} j",
       },

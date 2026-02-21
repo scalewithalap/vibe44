@@ -57,6 +57,7 @@ interface BlogCategory {
  */
 export default function AdminBlogCategoriesPage() {
   const t = useTranslations("SuperAdmin.blogCategories");
+    const tCommon = useTranslations("Common");
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -209,9 +210,9 @@ export default function AdminBlogCategoriesPage() {
             <TableRow>
               <TableHead>{t("table.icon")}</TableHead>
               <TableHead>{t("table.name")}</TableHead>
-              <TableHead>{t("table.slug")}</TableHead>
+              <TableHead>{tCommon("Labels.slug")}</TableHead>
               <TableHead>{t("table.date")}</TableHead>
-              <TableHead className="text-right">{t("table.actions")}</TableHead>
+              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -293,7 +294,7 @@ export default function AdminBlogCategoriesPage() {
             <div className="space-y-2">
               <FloatingLabelInput
                 id="cat-slug"
-                label={t("dialog.slugLabel")}
+                label={tCommon("Labels.slug")}
                 value={formSlug}
                 onChange={(e) => setFormSlug(e.target.value)}
                 placeholder={t("dialog.slugPlaceholder")}
@@ -311,7 +312,7 @@ export default function AdminBlogCategoriesPage() {
               />
               {formIcon && (
                 <p className="text-sm text-muted-foreground">
-                  {t("dialog.iconPreview")}:{" "}
+                  {tCommon("Labels.preview")}:{" "}
                   <span className="text-lg">{formIcon}</span>
                 </p>
               )}
@@ -323,7 +324,7 @@ export default function AdminBlogCategoriesPage() {
               onClick={() => setDialogOpen(false)}
               disabled={saving}
             >
-              {t("dialog.cancel")}
+              {tCommon("cancel")}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

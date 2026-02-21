@@ -32,6 +32,7 @@ interface PayoutHistoryProps {
  */
 export function PayoutHistory({ payouts }: PayoutHistoryProps) {
   const t = useTranslations("Dashboard.Affiliate");
+    const tCommon = useTranslations("Common");
   return (
     <Card className="flex flex-col h-full border-white/20 bg-white/60 dark:bg-black/60 backdrop-blur-3xl shadow-lg">
       <div className="p-6 border-b border-border/50">
@@ -44,9 +45,9 @@ export function PayoutHistory({ payouts }: PayoutHistoryProps) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">
-              <TableHead>{t("table.date")}</TableHead>
-              <TableHead>{t("table.amount")}</TableHead>
-              <TableHead className="text-right">{t("table.status")}</TableHead>
+              <TableHead>{tCommon("Labels.date")}</TableHead>
+              <TableHead>{tCommon("Labels.amount")}</TableHead>
+              <TableHead className="text-right">{tCommon("Labels.status")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

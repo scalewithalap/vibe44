@@ -24,7 +24,6 @@ const messages = {
   Docs: {
     searchPlaceholder: "Rechercher dans la documentation...",
     tocTitle: "Sur cette page",
-    editLink: "Modifier cette page",
     feedback: "Question ? Donnez-nous votre avis →",
     lastUpdated: "Dernière mise à jour le",
   },
@@ -178,8 +177,6 @@ const messages = {
     title: "Blog",
     description:
       "Informations, tutoriels et mises à jour de l'équipe {company}.",
-    noPosts: "Aucun article trouvé. Revenez bientôt !",
-    readMore: "Lire la suite",
     back: "Retour au Blog",
     metaTitle: "Blog | {company}",
     metaDescription:
@@ -191,12 +188,8 @@ const messages = {
     heroDescription:
       "Une collection d'articles triés sur le volet pour les freelances, par des freelances. Des analyses approfondies, des idées et des conseils honnêtes pour naviguer dans le paysage du freelance.",
     allArticles: "Tous les Articles",
-    allArticlesDesc:
-      "Trouvez ou listez des outils qui aideront les designers à construire pour durer. Simplifiez la conception avec notre bibliothèque complète et soigneusement vérifiée dès le début.",
-    spotlight: "En vedette",
     productUpdates: "Mises à jour produit",
     company: "Entreprise",
-    productivity: "Productivité",
     searchPlaceholder: "Rechercher des articles...",
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
   },

@@ -25,7 +25,6 @@ const messages = {
   Docs: {
     searchPlaceholder: "Search documentation...",
     tocTitle: "On This Page",
-    editLink: "Edit this page",
     feedback: "Question? Give us feedback →",
     lastUpdated: "Last updated on",
   },
@@ -174,8 +173,6 @@ const messages = {
   Blog: {
     title: "Blog",
     description: "Insights, tutorials, and updates from the {company} team.",
-    noPosts: "No posts found. Check back soon!",
-    readMore: "Read More",
     back: "Back to Blog",
     metaTitle: "Blog | {company}",
     metaDescription:
@@ -187,12 +184,8 @@ const messages = {
     heroDescription:
       "A collection of hand-picked articles for freelancers, by freelancers. Deep dives, insights, and honest advice to navigate the freelance landscape.",
     allArticles: "All Articles",
-    allArticlesDesc:
-      "Find or list tools that will help designers build to last. Simplify design with our comprehensive and carefully vetted library from the start.",
-    spotlight: "Spotlight",
     productUpdates: "Product Updates",
     company: "Company",
-    productivity: "Productivity",
     searchPlaceholder: "Search articles...",
     noPostsFound: "No articles found matching your search.",
   },

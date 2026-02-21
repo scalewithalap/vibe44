@@ -59,6 +59,7 @@ export function DocumentCard({
   onToggleActive,
 }: DocumentCardProps) {
   const t = useTranslations("SuperAdmin.knowledgeBase");
+    const tCommon = useTranslations("Common");
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
@@ -103,9 +104,9 @@ export function DocumentCard({
             align="end"
             className="w-48 backdrop-blur-xl bg-black/80 border-white/10"
           >
-            <DropdownMenuLabel>{t("card.actions")}</DropdownMenuLabel>
+            <DropdownMenuLabel>{tCommon("Labels.actions")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onEdit(doc)}>
-              <Edit3 className="w-4 h-4 mr-2" /> {t("card.edit")}
+              <Edit3 className="w-4 h-4 mr-2" /> {tCommon("edit")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onToggleActive(doc)}>
               {doc.isActive ? (
@@ -123,7 +124,7 @@ export function DocumentCard({
               onClick={() => onDelete(doc)}
               className="text-red-500 focus:text-red-500 focus:bg-red-500/10"
             >
-              <Trash2 className="w-4 h-4 mr-2" /> {t("card.delete")}
+              <Trash2 className="w-4 h-4 mr-2" /> {tCommon("delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -83,6 +83,7 @@ export function DocumentEditorDialog({
   onSave,
 }: DocumentEditorDialogProps) {
   const t = useTranslations("SuperAdmin.knowledgeBase");
+    const tCommon = useTranslations("Common");
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
 
@@ -178,7 +179,7 @@ export function DocumentEditorDialog({
                   name="category"
                   render={({ field }) => (
                     <FormItem className="w-48">
-                      <FormLabel>{t("editor.categoryLabel")}</FormLabel>
+                      <FormLabel>{tCommon("Labels.category")}</FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -219,7 +220,7 @@ export function DocumentEditorDialog({
                   render={({ field }) => (
                     <FormItem className="flex flex-col gap-2 pt-1">
                       <Label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                        {t("editor.activeLabel")}
+                        {tCommon("Status.active")}
                       </Label>
                       <FormControl>
                         <div className="flex items-center space-x-2">
@@ -266,7 +267,7 @@ export function DocumentEditorDialog({
                             className="text-xs h-5 px-0 data-[state=active]:bg-white/10"
                           >
                             <Eye className="w-3 h-3 mr-1" />{" "}
-                            {t("editor.preview")}
+                            {tCommon("Labels.preview")}
                           </TabsTrigger>
                         </TabsList>
                       </Tabs>
@@ -311,7 +312,7 @@ export function DocumentEditorDialog({
                   disabled={isSaving}
                   className="hover:bg-white/10"
                 >
-                  {t("editor.cancel")}
+                  {tCommon("cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -326,7 +327,7 @@ export function DocumentEditorDialog({
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      {t("editor.save")}
+                      {tCommon("save")}
                     </>
                   )}
                 </Button>

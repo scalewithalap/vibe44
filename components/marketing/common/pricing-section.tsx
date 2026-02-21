@@ -207,8 +207,9 @@ export function PricingSection({
         if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
           return;
         }
+        const tCommon = useTranslations("Common");
         console.error("[PricingSection] Checkout error:", error);
-        toast.error(t("errorGeneric"));
+        toast.error(tCommon("errorGeneric"));
         setLoadingTier(null);
       }
     });
@@ -270,6 +271,7 @@ export function PricingSection({
         >
           {tiers.map((tier) => {
             const isPopular = tier.isPopular;
+              const tCommon = useTranslations("Common");
             const isFree = tier.monthlyPriceInCents === 0;
             const isLoading = loadingTier === tier.id;
             const isLifetimeMode = billingMode === "lifetime";
@@ -428,7 +430,7 @@ export function PricingSection({
                       ) : isLifetimeMode ? (
                         t("Section.buyLifetime")
                       ) : (
-                        t("Section.ctaPaid")
+                        tCommon("getStarted")
                       )}
 
                       {!isLoading && !unavailableInLifetime && (

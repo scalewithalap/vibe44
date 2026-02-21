@@ -47,15 +47,17 @@
 
 ## File Decomposition
 
-| Directory               | Files | Avg. Lines | Purpose                    |
-| :---------------------- | ----: | ---------: | :------------------------- |
-| `components/ui/`        |   53+ |        ~80 | Atomic design primitives   |
-| `components/dashboard/` |    17 |       ~120 | Feature composites         |
-| `components/marketing/` |    19 |       ~100 | Landing page sections      |
-| `lib/payments/`         |     6 |       ~150 | Provider-agnostic payments |
-| `lib/email/`            |    10 |       ~100 | Email abstraction layer    |
-| `lib/ai/`               |     6 |       ~120 | Gemini, embeddings, RAG    |
-| `app/actions/`          |    14 |       ~200 | Server Actions (mutations) |
+| Directory                 | Files | Avg. Lines | Purpose                    |
+| :------------------------ | ----: | ---------: | :------------------------- |
+| `components/ui/`          |   53+ |        ~80 | Atomic design primitives   |
+| `components/dashboard/`   |    24 |       ~120 | Feature composites         |
+| `components/marketing/`   |    20 |       ~100 | Landing page sections      |
+| `components/super-admin/` |     8 |       ~150 | Admin/God-Mode panels      |
+| `components/global/`      |     2 |        ~50 | Cross-layout components    |
+| `lib/payments/`           |     6 |       ~150 | Provider-agnostic payments |
+| `lib/email/`              |    10 |       ~100 | Email abstraction layer    |
+| `lib/ai/`                 |     6 |       ~120 | Gemini, embeddings, RAG    |
+| `app/actions/`            |    14 |       ~200 | Server Actions (mutations) |
 
 ## Supported AI Tools
 

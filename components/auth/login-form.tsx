@@ -69,6 +69,7 @@ import { config } from "@/lib/config";
  */
 export function LoginForm() {
   const t = useTranslations("Auth");
+    const tCommon = useTranslations("Common");
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isMagicLinkLoading, setIsMagicLinkLoading] = React.useState(false);
@@ -340,7 +341,7 @@ export function LoginForm() {
                       <FloatingLabelInput
                         id="email"
                         type="email"
-                        label={t("emailLabel")}
+                        label={tCommon("Labels.email")}
                         className="h-12 bg-background border-input rounded-lg"
                         {...field}
                         onChange={(e) => {

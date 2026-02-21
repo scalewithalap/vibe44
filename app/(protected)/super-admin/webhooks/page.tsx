@@ -235,6 +235,7 @@ function WebhookLogRow({
  */
 export default function WebhookLogsPage() {
   const t = useTranslations("SuperAdmin.webhooks");
+    const tCommon = useTranslations("Common");
   const [logs, setLogs] = useState<WebhookLog[]>([]);
   const [stats, setStats] = useState<WebhookStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -325,19 +326,19 @@ export default function WebhookLogsPage() {
             className="text-muted-foreground"
           />
           <AdminStatsCard
-            title={t("stats.success")}
+            title={tCommon("Status.success")}
             value={stats.successCount}
             icon={CheckCircle2}
             className="text-emerald-500"
           />
           <AdminStatsCard
-            title={t("stats.failed")}
+            title={tCommon("Status.failed")}
             value={stats.failedCount}
             icon={XCircle}
             className="text-rose-500"
           />
           <AdminStatsCard
-            title={t("stats.pending")}
+            title={tCommon("Status.pending")}
             value={stats.pendingCount}
             icon={Clock}
             className="text-amber-500"
@@ -371,21 +372,21 @@ export default function WebhookLogsPage() {
           <div className="w-48">
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger>
-                <SelectValue placeholder={t("filters.status")} />
+                <SelectValue placeholder={tCommon("Labels.status")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t("filters.allStatuses")}</SelectItem>
                 <SelectItem value="success">
-                  {t("filters.statusOptions.success")}
+                  {tCommon("Status.success")}
                 </SelectItem>
                 <SelectItem value="failed">
-                  {t("filters.statusOptions.failed")}
+                  {tCommon("Status.failed")}
                 </SelectItem>
                 <SelectItem value="pending">
-                  {t("filters.statusOptions.pending")}
+                  {tCommon("Status.pending")}
                 </SelectItem>
                 <SelectItem value="processing">
-                  {t("filters.statusOptions.processing")}
+                  {tCommon("Status.processing")}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -413,11 +414,11 @@ export default function WebhookLogsPage() {
                   <TableHead className="w-10" />
                   <TableHead>{t("table.provider")}</TableHead>
                   <TableHead>{t("table.eventType")}</TableHead>
-                  <TableHead>{t("table.status")}</TableHead>
+                  <TableHead>{tCommon("Labels.status")}</TableHead>
                   <TableHead>{t("table.attempts")}</TableHead>
                   <TableHead>{t("table.duration")}</TableHead>
                   <TableHead>{t("table.created")}</TableHead>
-                  <TableHead>{t("table.actions")}</TableHead>
+                  <TableHead>{tCommon("Labels.actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

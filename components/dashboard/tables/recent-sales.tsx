@@ -51,6 +51,7 @@ export function RecentSales({
   sales?: DashboardSaleData[];
 }) {
   const t = useTranslations("Dashboard.RecentSales");
+    const tCommon = useTranslations("Common");
   const chartColor = CHART_COLORS.primary; // violet-500
   const sales = salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : []);
 
@@ -124,7 +125,7 @@ export function RecentSales({
             </div>
           </div>
           <div className="px-3 py-1 rounded-full bg-white/50 border border-white/60 text-xs font-medium text-violet-600 cursor-pointer hover:bg-violet-50 transition-colors backdrop-blur-sm">
-            {t("viewAll")}
+            {tCommon("viewAll")}
           </div>
         </div>
         <div className="p-0">
@@ -146,11 +147,11 @@ export function RecentSales({
                 {/* Header Row */}
                 <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 text-xs font-semibold text-slate-400 border-b border-black/5 uppercase tracking-wider">
                   <div className="w-[30%]">{t("headers.product")}</div>
-                  <div className="w-[15%]">{t("headers.category")}</div>
+                  <div className="w-[15%]">{tCommon("Labels.category")}</div>
                   <div className="w-[15%]">{t("headers.stock")}</div>
                   <div className="w-[15%]">{t("headers.trend")}</div>
                   <div className="w-[15%] text-right">{t("headers.price")}</div>
-                  <div className="w-[10%] text-right">{t("headers.date")}</div>
+                  <div className="w-[10%] text-right">{tCommon("Labels.date")}</div>
                 </div>
 
                 {sales.slice(0, 8).map((sale, i) => {

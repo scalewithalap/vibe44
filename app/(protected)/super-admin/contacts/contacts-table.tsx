@@ -42,6 +42,7 @@ interface ContactsTableProps {
  */
 export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const t = useTranslations("SuperAdmin.contacts.table");
+    const tCommon = useTranslations("Common");
   const router = useRouter();
   const [entries, setEntries] = useState(initialEntries);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -138,11 +139,11 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-white/5">
-              <TableHead className="w-[100px]">{t("status")}</TableHead>
+              <TableHead className="w-[100px]">{tCommon("Labels.status")}</TableHead>
               <TableHead>{t("sender")}</TableHead>
-              <TableHead>{t("subject")}</TableHead>
-              <TableHead>{t("date")}</TableHead>
-              <TableHead className="text-right">{t("actions")}</TableHead>
+              <TableHead>{tCommon("Labels.subject")}</TableHead>
+              <TableHead>{tCommon("Labels.date")}</TableHead>
+              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -198,7 +199,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
                       size="icon"
                       className="text-destructive hover:text-destructive hover:bg-destructive/10"
                       onClick={(e) => handleDelete(entry.id, e)}
-                      title={t("delete")}
+                      title={tCommon("delete")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

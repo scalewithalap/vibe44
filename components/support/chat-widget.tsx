@@ -117,6 +117,7 @@ export function ChatWidget() {
   >([]);
   const [userName, setUserName] = React.useState<string | null>(null);
   const t = useTranslations("Support.chat");
+    const tCommon = useTranslations("Common");
   const tError = useTranslations("Support.chat.error");
 
   // Format date as relative string
@@ -1022,7 +1023,7 @@ export function ChatWidget() {
                           size="sm"
                           onClick={loadNewConversation}
                         >
-                          {t("tryAgain")}
+                          {tCommon("tryAgain")}
                         </Button>
                       </div>
                     </div>
