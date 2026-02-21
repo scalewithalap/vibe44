@@ -68,9 +68,7 @@ export function LocaleSwitcher() {
           variant="ghost"
           size="sm"
           className={cn(
-            "gap-2 px-3 text-sm font-medium",
-            "bg-white/5 backdrop-blur-xl border border-white/10",
-            "hover:bg-white/10 transition-all duration-300",
+            "px-3 text-[15px] font-semibold bg-white text-slate-700 dark:text-slate-200",
             isPending && "opacity-50 pointer-events-none",
           )}
           aria-label={t("changeLanguage")}

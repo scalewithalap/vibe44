@@ -18,7 +18,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getAvailableTiers, config } from "@/lib/config";
 import { PricingSection } from "@/components/marketing/common/pricing-section";
-import { FAQ } from "@/components/marketing/faq";
+import { FAQ } from "@/components/marketing/landing/faq";
 import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
 

@@ -14,9 +14,14 @@
 // IMPORTS
 // =============================================================================
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -26,19 +31,27 @@ import { config } from "@/lib/config";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { Button } from "@/components/ui/button";
 
 // =============================================================================
 // CONSTANTS
 // =============================================================================
 
-const NAV_KEYS = [
-  { key: "features", href: "/#features" },
-  { key: "pricing", href: "/#pricing" },
+const HOME_DROPDOWN_KEYS = [
+  { key: "homeWhyChooseUs", href: "/#features" },
+  { key: "homeProblems", href: "/#problems" },
+  { key: "homeDx", href: "/#dx" },
+  { key: "homeComparison", href: "/#comparison" },
   { key: "testimonials", href: "/#testimonials" },
-  { key: "faq", href: "/#faq" },
-  { key: "blog", href: "/blog" },
-  { key: "docs", href: "/docs" },
+  { key: "homeRoi", href: "/#roi" },
+] as const;
+
+const NAV_KEYS = [
+  { key: "pricing", href: "/#pricing" },
   { key: "contact", href: "/contact" },
+  { key: "blog", href: "/blog" },
+  { key: "faq", href: "/#faq" },
+  { key: "docs", href: "/docs" },
 ] as const;
 
 /**
@@ -53,6 +66,7 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   // Check auth state on mount
   useEffect(() => {
@@ -81,23 +95,50 @@ export function Header() {
               width={150}
               height={40}
               priority
-              className="h-8 w-auto object-contain"
+              className="h-10 w-auto object-contain"
             />
           </Link>
         </div>
 
         {/* 2. Center: Floating Nav Pill (Desktop Only) */}
         <div className="hidden lg:flex items-center justify-center z-20">
-          <nav className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-2 py-1.5 shadow-sm">
+          <nav className="flex items-center justify-center space-x-1 bg-white dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-4 py-1.5 shadow-sm">
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground pl-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body outline-none">
+                {t("home")}
+                <ChevronDown className="h-4 w-4" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="w-64 p-2 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl"
+                onCloseAutoFocus={(e) => e.preventDefault()}
+              >
+                {HOME_DROPDOWN_KEYS.map((item) => (
+                  <DropdownMenuItem
+                    key={item.key}
+                    onSelect={() => router.push(item.href)}
+                    className="rounded-xl cursor-pointer w-full text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2"
+                  >
+                    {t(item.key)}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
             {NAV_KEYS.map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
-                className="text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:text-foreground px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body"
+                className="text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body"
               >
                 {t(item.key)}
               </Link>
             ))}
+            {config.features.i18n && (
+              <div className="hidden md:block">
+                <LocaleSwitcher />
+              </div>
+            )}
           </nav>
         </div>
 
@@ -126,20 +167,14 @@ export function Header() {
 
               <Button
                 asChild
-                className="group relative overflow-hidden rounded-full bg-primary px-5 sm:px-6 h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl hidden sm:inline-flex"
+                className="group w-28 relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
               >
-                <Link href="/signup" className="flex items-center gap-2">
+                <Link href="/signup" className="flex items-center">
                   <span>{t("createAccount")}</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
             </>
-          )}
-
-          {config.features.i18n && (
-            <div className="hidden md:block">
-              <LocaleSwitcher />
-            </div>
           )}
 
           {/* Mobile Menu Toggle */}
@@ -168,6 +203,20 @@ export function Header() {
             </div>
 
             <div className="flex flex-col gap-2">
+              <div className="px-4 py-2 opacity-50 text-xs font-bold uppercase tracking-wider">
+                {t("home")}
+              </div>
+              {HOME_DROPDOWN_KEYS.map((item) => (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  onClick={() => setIsOpen(false)}
+                  className="px-4 py-2.5 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
+                >
+                  {t(item.key)}
+                </Link>
+              ))}
+              <div className="h-px bg-border/50 my-1" />
               {NAV_KEYS.map((item) => (
                 <Link
                   key={item.key}

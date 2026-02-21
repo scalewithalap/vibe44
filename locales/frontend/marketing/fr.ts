@@ -167,7 +167,7 @@ const messages = {
     problemTerminalLog: "journal_erreur_fatale",
 
     /** Developer experience section */
-    devPill: "Expérience Développeur",
+    devPill: "Pourquoi les développeurs aiment {company}?",
     devTitle: "Conçu pour les Développeurs 10x",
     devDescription:
       "{company} offre une architecture d'élite, prête pour la production. Pas de boîtes noires, pas de verrouillage. Juste du code Next.js évolutif et typé.",

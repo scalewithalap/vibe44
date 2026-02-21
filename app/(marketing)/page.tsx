@@ -16,7 +16,6 @@
 // =============================================================================
 // IMPORTS
 // =============================================================================
-import type { Metadata } from "next";
 import { DeveloperExperience } from "@/components/marketing/landing/developer-experience";
 import { Hero } from "@/components/marketing/landing/hero";
 import { LogoTicker } from "@/components/marketing/landing/clientlogos";
@@ -26,9 +25,11 @@ import { ProblemsSection } from "@/components/marketing/landing/problems-section
 import { ComparisonSection } from "@/components/marketing/landing/comparison-section";
 import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
 import { RoiCalculator } from "@/components/marketing/landing/roi-calculator";
+import { FAQ } from "@/components/marketing/landing/faq";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { Metadata } from "next";
 
 // =============================================================================
 // METADATA
@@ -37,7 +38,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 /**
  * Generate Metadata.
  */
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
   return generatePageMetadata({
     title: config.app.name,
     description: config.app.description,
@@ -57,7 +58,7 @@ const logos = [
   { src: "/clients/logos/logo-6.png", alt: "Goldline" },
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
   return (
     <>
       {/* JsonLd */}
@@ -94,6 +95,9 @@ export default function LandingPage() {
       <div id="pricing">
         <PricingSection />
       </div>
+
+      {/* FAQ Section */}
+      <FAQ />
     </>
   );
 }

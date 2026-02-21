@@ -159,7 +159,7 @@ export function RoiCalculator() {
   >;
 
   return (
-    <section className="py-24 bg-slate-50 relative overflow-hidden">
+    <section id="roi" className="py-24 bg-slate-50 relative overflow-hidden">
       {/* Decorative background */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />

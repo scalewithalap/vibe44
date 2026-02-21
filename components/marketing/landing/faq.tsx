@@ -18,8 +18,7 @@ import {
 } from "@/components/ui/accordion";
 import { useTranslations } from "next-intl";
 
-// FAQ items are now handled via translations
-const faqKeys = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+import { config } from "@/lib/config";
 
 /**
  * @component FAQ
@@ -63,19 +62,34 @@ export function FAQ({
   items, // Optional override
 }: FAQProps) {
   const t = useTranslations("FAQ");
-  const tItems = useTranslations("FAQ.items");
 
   const displayTitle = title || t("title");
   const displayDescription = description || t("description");
 
-  // If items are passed as props (e.g. from a CMS), use them.
-  // Otherwise use the keys to get translations.
-  const displayItems =
-    items ||
-    faqKeys.map((key) => ({
-      question: tItems(`${key}.question`),
-      answer: tItems(`${key}.answer`),
-    }));
+  const displayItems = items || [
+    {
+      question: t("items.0.question"),
+      answer: t("items.0.answer"),
+    },
+    {
+      question: t("items.1.question"),
+      answer: t("items.1.answer", { days: config.trial.durationDays }),
+    },
+    {
+      question: t("items.2.question"),
+      answer: t("items.2.answer"),
+    },
+    {
+      question: t("items.3.question"),
+      answer: t("items.3.answer"),
+    },
+    {
+      question: t("items.4.question"),
+      answer: config.features.lifetimePurchases
+        ? t("items.4.answer")
+        : t("items.4_monthly.answer"),
+    },
+  ];
   return (
     <section className="py-24 relative" id="faq">
       <div className="container px-4 max-w-3xl mx-auto">

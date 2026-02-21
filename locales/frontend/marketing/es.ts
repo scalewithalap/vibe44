@@ -166,7 +166,7 @@ const messages = {
       "Pasa el ratón sobre los problemas para revelar registros de errores del servidor.",
     problemTerminalLog: "registro_error_fatal",
     /** Developer experience section */
-    devPill: "Experiencia para Desarrolladores",
+    devPill: "¿Por qué los desarrolladores aman {company}?",
     devTitle: "Diseñado para Desarrolladores 10x",
     devDescription:
       "{company} proporciona una arquitectura élite lista para producción. Sin cajas negras, sin bloqueos. Solo código Next.js escalable y fuertemente tipado.",

@@ -135,9 +135,9 @@ export const config = {
     defaultLocale: "en" as const,
     /** Display names for the language switcher UI */
     localeNames: {
-      en: "English",
-      es: "Español",
-      fr: "Français",
+      en: "EN",
+      es: "ES",
+      fr: "FR",
     } as Record<string, string>,
   },
 

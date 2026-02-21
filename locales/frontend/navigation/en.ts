@@ -32,7 +32,11 @@ const messages = {
   },
   Nav: {
     home: "Home",
-    features: "Features",
+    homeWhyChooseUs: "Why choose us?",
+    homeProblems: "What problems do we solve?",
+    homeDx: "Why developers love us?",
+    homeComparison: "Feature Comparison",
+    homeRoi: "ROI Calculator",
     pricing: "Pricing",
     blog: "Blog",
     docs: "Docs",

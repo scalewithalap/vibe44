@@ -95,7 +95,10 @@ export function ProblemsSection() {
   const track2Items = [...problemObjects].reverse();
 
   return (
-    <section className="py-24 bg-destructive/5 dark:bg-destructive/10 relative overflow-hidden">
+    <section
+      id="problems"
+      className="py-24 bg-destructive/5 dark:bg-destructive/10 relative overflow-hidden"
+    >
       <div className="container mx-auto px-4 max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
           {/* Left Column */}

@@ -33,7 +33,11 @@ const messages = {
   },
   Nav: {
     home: "Accueil",
-    features: "Fonctionnalités",
+    homeWhyChooseUs: "Pourquoi nous choisir ?",
+    homeProblems: "Quels problèmes résolvons-nous ?",
+    homeDx: "Pourquoi les développeurs nous aiment ?",
+    homeComparison: "Comparaison des fonctionnalités",
+    homeRoi: "Calculateur de ROI",
     pricing: "Tarification",
     blog: "Blog",
     docs: "Docs",

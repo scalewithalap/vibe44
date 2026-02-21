@@ -166,7 +166,7 @@ const messages = {
     problemTerminalLog: "fatal_error_log",
 
     /** Developer experience section */
-    devPill: "Developer Experience",
+    devPill: "Why developers love {company}?",
     devTitle: "Engineered for 10x Developers",
     devDescription:
       "{company} provides an elite, production-ready architecture. No black boxes, no lock-in. Just scalable, type-safe Next.js code.",

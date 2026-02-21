@@ -268,7 +268,10 @@ export function ComparisonSection() {
   ];
 
   return (
-    <section className="py-24 bg-slate-50/30 max-w-7xl mx-auto w-full relative overflow-hidden">
+    <section
+      id="comparison"
+      className="py-24 bg-slate-50/30 max-w-7xl mx-auto w-full relative overflow-hidden"
+    >
       <div className="container px-4">
         <SectionHeader
           icon={GitCompare}

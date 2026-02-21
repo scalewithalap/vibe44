@@ -100,8 +100,11 @@ export function DeveloperExperience() {
   }, []);
 
   return (
-    <section className="py-32 bg-background relative overflow-hidden">
-      {/* Background Ambience Layers */}
+    <section
+      id="dx"
+      className="py-24 relative overflow-hidden bg-background max-w-7xl mx-auto"
+    >
+      {/* Background Grid & Ambient Glows */}
       <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
         <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]" />
         <div className="absolute top-[40%] right-[-10%] w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[120px]" />
@@ -112,7 +115,7 @@ export function DeveloperExperience() {
         {/* Header */}
         <SectionHeader
           icon={Code2}
-          pill={t("devPill")}
+          pill={t("devPill", { company: config.app.shortName })}
           title={t("devTitle")}
           description={t("devDescription", { company: config.app.shortName })}
         />
