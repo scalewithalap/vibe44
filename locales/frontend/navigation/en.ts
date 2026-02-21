@@ -45,7 +45,7 @@ const messages = {
     admin: "Admin",
     testimonials: "Testimonials",
     faq: "FAQ",
-    createAccount: "Create New Account",
+    createAccount: "Sign up",
     logIn: "Log In",
     getStarted: "Get Started",
     logoAlt: "{company} Logo",

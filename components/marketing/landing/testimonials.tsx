@@ -47,7 +47,10 @@ export function TestimonialsGrid() {
   }));
 
   return (
-    <section className="py-24 bg-background max-w-7xl mx-auto">
+    <section
+      id="testimonials"
+      className="py-24 bg-background max-w-7xl mx-auto"
+    >
       <div className="container px-4">
         <SectionHeader
           icon={MessageSquareQuote}

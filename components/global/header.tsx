@@ -33,7 +33,7 @@ import type { User } from "@supabase/supabase-js";
 
 const NAV_KEYS = [
   { key: "features", href: "/#features" },
-  { key: "pricing", href: "/pricing" },
+  { key: "pricing", href: "/#pricing" },
   { key: "testimonials", href: "/#testimonials" },
   { key: "faq", href: "/#faq" },
   { key: "blog", href: "/blog" },
@@ -67,53 +67,49 @@ export function Header() {
   }
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-50 px-4 py-4 md:px-6">
-      <div className="flex items-center justify-between relative md:grid md:grid-cols-[1fr_auto_1fr]">
+    <header className="absolute top-0 left-0 right-0 z-50 px-4 py-4 md:px-8 w-full">
+      <div className="flex items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
-        <Link
-          href="/"
-          className="flex items-center gap-2 z-20 md:justify-self-start"
-        >
-          <Image
-            src="/logo.png"
-            alt={t("logoAlt", { company: config.app.shortName })}
-            width={200}
-            height={200}
-            className="w-22 object-contain"
-          />
-        </Link>
+        <div className="flex flex-1 items-center justify-start z-20">
+          <Link
+            href="/"
+            className="flex items-center transition-opacity hover:opacity-80"
+          >
+            <Image
+              src="/logo.png"
+              alt={t("logoAlt", { company: config.app.shortName })}
+              width={150}
+              height={40}
+              priority
+              className="h-8 w-auto object-contain"
+            />
+          </Link>
+        </div>
 
         {/* 2. Center: Floating Nav Pill (Desktop Only) */}
-        <nav className="hidden md:flex items-center justify-center gap-1 md:justify-self-center bg-background/60 backdrop-blur-md border border-border/40 rounded-full px-2 py-1.5 shadow-sm z-20">
-          {NAV_KEYS.map((item) => (
-            <Link
-              key={item.key}
-              href={item.href}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground px-4 py-1.5 rounded-full hover:bg-muted/50 transition-all duration-200"
-            >
-              {t(item.key)}
-            </Link>
-          ))}
-        </nav>
+        <div className="hidden lg:flex items-center justify-center z-20">
+          <nav className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-2 py-1.5 shadow-sm">
+            {NAV_KEYS.map((item) => (
+              <Link
+                key={item.key}
+                href={item.href}
+                className="text-[14px] font-medium text-slate-600 dark:text-slate-300 hover:text-foreground px-4 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body"
+              >
+                {t(item.key)}
+              </Link>
+            ))}
+          </nav>
+        </div>
 
         {/* 3. Right: Actions */}
-        <div className="flex items-center gap-3 z-20 md:justify-self-end">
-          {config.features.i18n && (
-            <div className="hidden md:block">
-              <LocaleSwitcher />
-            </div>
-          )}
-
+        <div className="flex flex-1 items-center justify-end gap-3 sm:gap-4 lg:gap-5 z-20">
           {user ? (
             /* Authenticated: Show "Go to Dashboard" */
             <Button
               asChild
-              className="rounded-full bg-primary text-background hover:bg-foreground font-bold w-45 h-10 shadow-2xl"
+              className="group relative overflow-hidden rounded-full bg-primary px-6 h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
             >
-              <Link
-                href="/dashboard"
-                className="group relative inline-flex w-50 h-10 items-center justify-center overflow-hidden rounded-full bg-primary px-8 font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
-              >
+              <Link href="/dashboard" className="flex items-center gap-2">
                 <span>{t("goToDashboard")}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
@@ -123,24 +119,27 @@ export function Header() {
             <>
               <Link
                 href="/login"
-                className="hidden md:inline-flex text-sm font-bold text-muted-foreground hover:text-foreground mr-2"
+                className="hidden md:inline-flex items-center justify-center h-10 text-[15px] font-bold text-slate-600 dark:text-slate-300 hover:text-foreground transition-colors"
               >
                 {t("logIn")}
               </Link>
 
               <Button
                 asChild
-                className="rounded-full bg-primary text-background hover:bg-foreground font-bold w-45 h-10 shadow-2xl"
+                className="group relative overflow-hidden rounded-full bg-primary px-5 sm:px-6 h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl hidden sm:inline-flex"
               >
-                <Link
-                  href="/signup"
-                  className="group relative inline-flex w-50 h-10 items-center justify-center overflow-hidden rounded-full bg-primary px-8 font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
-                >
+                <Link href="/signup" className="flex items-center gap-2">
                   <span>{t("createAccount")}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Button>
             </>
+          )}
+
+          {config.features.i18n && (
+            <div className="hidden md:block">
+              <LocaleSwitcher />
+            </div>
           )}
 
           {/* Mobile Menu Toggle */}

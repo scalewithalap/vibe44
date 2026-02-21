@@ -199,7 +199,7 @@ export function RoiCalculator() {
           </div>
         </div>
 
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-[1.3fr_1fr] gap-8 items-start">
+        <div className="max-w-7xl mx-auto grid lg:grid-cols-[1.3fr_1fr] gap-8 items-start">
           {/* === LEFT: Controls === */}
           <div className="bg-white rounded-3xl border border-slate-200/60 shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-8 space-y-8">
             <AnimatePresence mode="wait">

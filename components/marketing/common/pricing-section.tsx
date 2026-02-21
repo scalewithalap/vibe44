@@ -3,8 +3,17 @@
  * PRICING SECTION
  * =============================================================================
  *
- * UI Component.
+ * Highly converting B2B SaaS pricing section with Glassmorphism 2.0 styling.
+ * Client Component — uses dynamic segmented toggles and `motion/react` animations.
  *
+ * USAGE:
+ * ```tsx
+ * <PricingSection />
+ * ```
+ *
+ * DESIGN: Glassmorphism 2.0 — bg-white/50 (light) / bg-white/5 (dark), backdrop-blur-2xl, border-white/20
+ *
+ * @see lib/config.ts PRICING_TIERS for tier definitions
  * =============================================================================
  */
 
@@ -19,9 +28,10 @@ import {
   CreditCard,
   Layers,
   Infinity,
+  ArrowRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { m } from "motion/react";
+import { m, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations, useFormatter } from "next-intl";
@@ -44,6 +54,78 @@ interface PricingSectionProps {
 }
 
 type BillingMode = "monthly" | "yearly" | "lifetime";
+
+/**
+ * Animated capsule toggle for billing intervals.
+ */
+function PricingToggle({
+  mode,
+  setMode,
+  hasLifetime,
+  savingsPercent,
+}: {
+  mode: BillingMode;
+  setMode: (mode: BillingMode) => void;
+  hasLifetime: boolean;
+  savingsPercent: number;
+}) {
+  const t = useTranslations("Pricing");
+  const MODES: { key: BillingMode; label: string }[] = [
+    { key: "monthly", label: t("Section.monthly") },
+    { key: "yearly", label: t("Section.yearly") },
+    ...(hasLifetime
+      ? [{ key: "lifetime" as BillingMode, label: t("lifetime") }]
+      : []),
+  ];
+
+  return (
+    <div className="flex justify-center mb-16 relative z-20">
+      <div className="inline-flex items-center bg-slate-100/50 dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-full p-1.5 shadow-inner">
+        {MODES.map((mItem) => {
+          const isActive = mode === mItem.key;
+          return (
+            <button
+              key={mItem.key}
+              onClick={() => setMode(mItem.key)}
+              className={cn(
+                "relative flex items-center justify-center px-6 py-2.5 text-sm font-medium transition-colors font-heading tracking-wide rounded-full overflow-hidden",
+                isActive
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {isActive && (
+                <m.div
+                  layoutId="active-pricing-toggle"
+                  className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full shadow-sm border border-slate-200/50 dark:border-slate-700/50"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                />
+              )}
+              <span className="relative z-10 flex items-center">
+                {mItem.key === "lifetime" && (
+                  <Infinity className="inline w-4 h-4 mr-1.5" />
+                )}
+                {mItem.label}
+                {mItem.key === "yearly" && (
+                  <span
+                    className={cn(
+                      "ml-2 text-xs font-mono font-bold px-1.5 py-0.5 rounded-full transition-colors",
+                      isActive
+                        ? "bg-primary/10 text-primary dark:bg-primary/20"
+                        : "bg-slate-200 text-slate-500 dark:bg-slate-800",
+                    )}
+                  >
+                    {t("Section.discountBadge", { percent: savingsPercent })}
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 /**
  * Pricing Section component.
@@ -132,22 +214,39 @@ export function PricingSection({
     });
   };
 
-  const MODES: { key: BillingMode; label: string }[] = [
-    { key: "monthly", label: t("Section.monthly") },
-    { key: "yearly", label: t("Section.yearly") },
-    ...(hasLifetime
-      ? [{ key: "lifetime" as BillingMode, label: t("lifetime") }]
-      : []),
-  ];
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.15,
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 30, scale: 0.95 },
+    show: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        type: "spring" as const,
+        stiffness: 100,
+        damping: 15,
+      },
+    },
+  };
 
   return (
     <section className="py-24 relative overflow-hidden" id="pricing">
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+      {/* Ambient Background Glows */}
+      <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
-      <div className="container px-4">
+      <div className="container relative z-10 px-4 md:px-6">
         <SectionHeader
           icon={CreditCard}
           pill={t("title")}
@@ -155,35 +254,20 @@ export function PricingSection({
           description={displayDescription}
         />
 
-        {/* 3-way segmented billing toggle */}
-        <div className="flex flex-col items-center mb-12">
-          <div className="inline-flex items-center bg-slate-100/80 border border-slate-200/50 rounded-full p-1 gap-0.5">
-            {MODES.map((mode) => (
-              <button
-                key={mode.key}
-                onClick={() => setBillingMode(mode.key)}
-                className={cn(
-                  "relative px-5 py-2 text-sm font-medium rounded-full transition-all duration-300 font-body",
-                  billingMode === mode.key
-                    ? "bg-white text-foreground shadow-sm border border-slate-200/60"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mode.key === "lifetime" && (
-                  <Infinity className="inline w-3.5 h-3.5 mr-1.5 -mt-0.5" />
-                )}
-                {mode.label}
-                {mode.key === "yearly" && billingMode !== "yearly" && (
-                  <span className="ml-1.5 text-xs text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
-                    -{savingsPercent}%
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
+        <PricingToggle
+          mode={billingMode}
+          setMode={setBillingMode}
+          hasLifetime={hasLifetime}
+          savingsPercent={savingsPercent}
+        />
 
-        <div className="flex flex-col md:flex-row overflow-hidden max-w-7xl mx-auto rounded-4xl bg-white border border-slate-200/60 shadow-2xl divide-y md:divide-y-0 md:divide-x divide-slate-100 relative z-10">
+        <m.div
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-100px" }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto"
+        >
           {tiers.map((tier) => {
             const isPopular = tier.isPopular;
             const isFree = tier.monthlyPriceInCents === 0;
@@ -222,118 +306,150 @@ export function PricingSection({
               isLifetimeMode && !hasLifetimePrice && !isFree;
 
             return (
-              <div
+              <m.div
                 key={tier.id}
+                variants={itemVariants}
                 className={cn(
-                  "relative flex flex-col flex-1 p-8 lg:p-10 transition-colors duration-500",
+                  "relative flex flex-col p-8 sm:p-10 rounded-[2.5rem] transition-all duration-500",
+                  "backdrop-blur-2xl bg-white/50 dark:bg-black/40",
                   isPopular
-                    ? "bg-slate-50/50"
-                    : "bg-white hover:bg-slate-50/30",
-                  unavailableInLifetime && "opacity-50",
+                    ? "border-[1.5px] border-primary/50 shadow-2xl shadow-primary/10 lg:scale-105 z-20"
+                    : "border border-white/20 dark:border-white/10 shadow-xl hover:bg-white/60 dark:hover:bg-white/5 hover:border-white/30 hover:-translate-y-1",
+                  unavailableInLifetime &&
+                    "opacity-50 grayscale pointer-events-none",
                 )}
               >
+                {/* Iridescent Shine Overlay */}
+                <div className="absolute inset-0 rounded-[2.5rem] bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none mix-blend-overlay" />
+
                 {isPopular && (
-                  <div className="absolute top-0 left-0 right-0 flex justify-center">
-                    <div className="bg-linear-to-r from-primary to-indigo-600 text-white text-xs font-bold px-4 py-1.5 rounded-b-lg uppercase tracking-widest shadow-md flex items-center gap-1.5 font-mono">
-                      <Sparkles className="w-3 h-3" />
+                  <div className="absolute -top-4 left-0 right-0 flex justify-center z-30">
+                    <m.div
+                      initial={{ y: 10, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      transition={{ delay: 0.5, type: "spring" }}
+                      className="bg-linear-to-r from-primary to-indigo-500 text-primary-foreground text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg flex items-center gap-1.5 font-mono"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
                       {t("Section.mostPopular")}
-                    </div>
+                    </m.div>
                   </div>
                 )}
 
-                <div className="mb-8">
+                <div className="mb-8 relative z-10">
                   <div
                     className={cn(
-                      "inline-flex p-3 rounded-2xl mb-6 shadow-sm border",
+                      "inline-flex p-3.5 rounded-2xl mb-6 shadow-sm border",
                       isPopular
-                        ? "bg-primary/5 text-primary border-primary/10"
-                        : "bg-white text-slate-600 border-slate-200/60",
+                        ? "bg-primary/10 text-primary border-primary/20"
+                        : "bg-white/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200/50 dark:border-slate-700",
                     )}
                   >
                     {isLifetimeMode && hasLifetimePrice ? (
-                      <Infinity className="w-6 h-6" />
+                      <Infinity className="w-6 h-6 shrink-0" />
                     ) : (
-                      <Layers className="w-6 h-6" />
+                      <Layers className="w-6 h-6 shrink-0" />
                     )}
                   </div>
 
-                  <h3 className="text-xl font-bold font-heading mb-2">
+                  <h3 className="text-2xl font-bold font-heading mb-3 text-foreground">
                     {tTiers(`${tier.id}.name`)}
                   </h3>
+
                   <div className="flex items-baseline gap-1 mt-4">
-                    <span className="text-5xl font-black font-heading tracking-tight">
+                    <span className="text-5xl font-black font-heading tracking-tighter text-foreground drop-shadow-sm">
                       {priceDisplay}
                     </span>
                     {priceSuffix && (
-                      <span className="text-muted-foreground text-sm font-medium font-body">
+                      <span className="text-muted-foreground text-sm font-medium font-body ml-1">
                         {priceSuffix}
                       </span>
                     )}
                   </div>
 
                   {/* Lifetime savings callout */}
-                  {isLifetimeMode && hasLifetimePrice && !isFree && (
-                    <m.p
-                      initial={{ opacity: 0, y: -4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="text-xs text-primary font-medium mt-2 font-mono"
-                    >
-                      {t("Section.lifetimeAccess")}
-                    </m.p>
-                  )}
+                  <AnimatePresence>
+                    {isLifetimeMode && hasLifetimePrice && !isFree && (
+                      <m.p
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="text-xs text-primary font-semibold mt-3 font-mono bg-primary/10 inline-block px-2 py-1 rounded-md"
+                      >
+                        {t("Section.lifetimeAccess")}
+                      </m.p>
+                    )}
+                  </AnimatePresence>
 
-                  <p className="text-sm text-muted-foreground mt-4 leading-relaxed font-body">
+                  <p className="text-[15px] text-muted-foreground mt-5 leading-relaxed font-body">
                     {tTiers(`${tier.id}.description`)}
                   </p>
                 </div>
 
-                <ul className="space-y-4 mb-10 flex-1">
+                {/* Features List */}
+                <m.ul className="space-y-4 mb-10 flex-1 relative z-10">
                   {tier.features.map((_, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm">
-                      <div className="mt-0.5 h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <Check className="h-3 w-3 text-primary" />
+                    <li key={i} className="flex items-start gap-3 text-[15px]">
+                      <div className="mt-0.5 h-6 w-6 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center shrink-0">
+                        <Check
+                          className="h-3.5 w-3.5 text-primary"
+                          strokeWidth={3}
+                        />
                       </div>
-                      <span className="font-body text-slate-600">
+                      <span className="font-body text-slate-700 dark:text-slate-300 leading-snug">
                         {tTiers(`${tier.id}.features.${i}`)}
                       </span>
                     </li>
                   ))}
-                </ul>
+                </m.ul>
 
-                <button
-                  onClick={() => handleCheckout(tier)}
-                  disabled={isLoading || isPending || unavailableInLifetime}
-                  className={cn(
-                    "group relative w-full h-12 rounded-xl font-medium text-sm shadow-sm transition-all overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
-                    isPopular
-                      ? "bg-foreground text-background hover:bg-foreground/90 hover:shadow-md"
-                      : "bg-white border-2 border-slate-200/60 text-foreground hover:bg-slate-50 hover:border-slate-300",
-                  )}
-                >
-                  <span className="relative z-20 flex items-center justify-center gap-2">
-                    {isLoading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        {t("Section.processing")}
-                      </>
-                    ) : unavailableInLifetime ? (
-                      t("Section.unavailable")
-                    ) : isFree ? (
-                      t("Section.ctaFree")
-                    ) : isLifetimeMode ? (
-                      t("Section.buyLifetime")
-                    ) : (
-                      t("Section.ctaPaid")
+                {/* CTA Button */}
+                <div className="mt-auto relative z-10">
+                  <button
+                    onClick={() => handleCheckout(tier)}
+                    disabled={isLoading || isPending || unavailableInLifetime}
+                    className={cn(
+                      "group relative w-full h-14 rounded-2xl font-bold text-[15px] transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
+                      isPopular
+                        ? "bg-linear-to-r from-primary to-indigo-600 text-primary-foreground shadow-xl shadow-indigo-500/20 hover:shadow-2xl hover:shadow-indigo-500/40 hover:-translate-y-1 border border-white/20"
+                        : "backdrop-blur-xl bg-white/60 dark:bg-white/5 border-[1.5px] border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all",
                     )}
-                  </span>
-                  {isPopular && (
-                    <div className="absolute inset-0 z-10 bg-white/10 translate-y-full skew-y-12 transition-transform group-hover:translate-y-[-150%]" />
-                  )}
-                </button>
-              </div>
+                  >
+                    <span className="relative z-20 flex items-center justify-center gap-2 font-heading tracking-wide">
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          {t("Section.processing")}
+                        </>
+                      ) : unavailableInLifetime ? (
+                        t("Section.unavailable")
+                      ) : isFree ? (
+                        t("Section.ctaFree")
+                      ) : isLifetimeMode ? (
+                        t("Section.buyLifetime")
+                      ) : (
+                        t("Section.ctaPaid")
+                      )}
+
+                      {!isLoading && !unavailableInLifetime && (
+                        <ArrowRight className="w-4 h-4 ml-0.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      )}
+                    </span>
+                    {/* Hover effect overlay */}
+                    <div
+                      className={cn(
+                        "absolute inset-0 z-10 transition-transform duration-500 -translate-x-full skew-x-12 group-hover:translate-x-[150%]",
+                        isPopular
+                          ? "bg-linear-to-r from-transparent via-white/20 to-transparent"
+                          : "bg-linear-to-r from-transparent via-slate-500/10 dark:via-white/10 to-transparent",
+                      )}
+                    />
+                  </button>
+                </div>
+              </m.div>
             );
           })}
-        </div>
+        </m.div>
       </div>
 
       {selectedTier && (

@@ -318,6 +318,7 @@ const messages = {
       unavailable: "Not available",
       buyLifetime: "Buy Lifetime",
       lifetimeAccess: "✦ One-time payment · Lifetime access",
+      discountBadge: "-{percent}%",
     },
     /** Pricing tier definitions — IDs must match config.ts tier IDs */
     Tiers: {
