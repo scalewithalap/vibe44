@@ -14,6 +14,16 @@
  */
 
 const messages = {
+  AuthHeader: {
+    forgotPasswordTitle: "Forgot password?",
+    forgotPasswordDesc: "Enter your email to receive a password reset link.",
+    loginTitle: "Welcome back",
+    loginDesc: "Enter your credentials to access your account.",
+    resetPasswordTitle: "Reset password",
+    resetPasswordDesc: "Enter your new password below.",
+    signupTitle: "Create your account",
+    signupDesc: "Get started with your free account.",
+  },
   Auth: {
     /** Page titles */
     loginTitle: "Welcome back",

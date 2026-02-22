@@ -13,6 +13,18 @@
  */
 
 const messages = {
+  Settings: {
+    title: "Paramètres",
+    description:
+      "Gérez votre compte, votre sécurité et vos préférences de notification.",
+    tabs: {
+      profile: "Profil",
+      notifications: "Notifications",
+      security: "Sécurité",
+      developer: "Développeur",
+      activity: "Activité",
+    },
+  },
   NotFound: {
     title: "Page Non Trouvée",
     description: "La page que vous recherchez n'existe pas ou a été déplacée.",
@@ -54,10 +66,11 @@ const messages = {
       cacheDesc: "Redis (Upstash)",
       payments: "Paiements",
       paymentsDesc: "Traitement des transactions",
-      queue: "File d'Attente",
+      queue: "File d'attente",
       queueDesc: "Travailleurs en arrière-plan",
-      securityDesc: "Limitation de débit & WAF",
-      app: "Serveur d'Application",
+      security: "Passerelle de Sécurité",
+      securityDesc: "Limitation de taux & WAF",
+      app: "Serveur d'Applications",
       appDesc: "Runtime Next.js",
     },
     incidents: {
@@ -84,10 +97,12 @@ const messages = {
 
   Contact: {
     title: "Contactez-nous",
-    metaTitle: "Contactez-nous | {company}",
-    metaDescription: "Contactez notre équipe pour du support ou des demandes.",
+    metaTitle: "Contactez-nous",
+    metaDescription: "Contactez notre équipe pour du support ou des questions.",
+    phone: "+19876543210",
     description:
-      "Vous avez une question ou un commentaire ? Nous aimerions vous entendre.",
+      "Vous avez une question ou un commentaire ? Nous serions ravis de vous entendre.",
+    errorGeneric: "Un problème est survenu. Veuillez réessayer.",
     emailTitle: "Envoyez-nous un email",
     emailDesc: "Notre équipe amicale est là pour vous aider.",
     visitTitle: "Visitez-nous",
@@ -118,9 +133,10 @@ const messages = {
     },
     labels: {
       firstName: "Prénom",
-      lastName: "Nom",
+      lastName: "Nom de famille",
       phone: "Numéro de téléphone",
       subject: "Sujet",
+      message: "Message",
     },
     agreeToTermsLabel: "J'accepte les",
     termsAndConditions: "Conditions Générales",
@@ -149,19 +165,21 @@ const messages = {
     },
   },
   Waitlist: {
-    title: "Rejoindre la liste d'attente",
-    description: "Soyez le premier informé lors de notre lancement.",
-    join: "Rejoindre la liste",
-    joining: "Inscription...",
+    title: "Rejoindre la Liste d'Attente",
+    description: "Soyez le premier informé de notre lancement.",
+    email: "Adresse E-mail",
+    join: "Rejoindre la Liste",
+    joining: "En cours...",
     success: "Vous êtes sur la liste !",
-    successDesc: "Nous vous informerons dès le lancement.",
-    addAnother: "Ajouter un autre email",
-    errorJoin: "Erreur lors de l'inscription",
+    successDesc: "Nous vous informerons dès notre lancement.",
+    addAnother: "Ajouter un autre e-mail",
+    errorJoin: "Échec de l'inscription à la liste d'attente",
+    errorGeneric: "Un problème est survenu. Veuillez réessayer.",
   },
   Blog: {
     title: "Blog",
-    description:
-      "Informations, tutoriels et mises à jour de l'équipe {company}.",
+    postNotFound: "Article introuvable",
+    description: "Aperçus, tutoriels et mises à jour de l'équipe {company}.",
 
     metaTitle: "Blog | {company}",
     metaDescription:
@@ -177,13 +195,24 @@ const messages = {
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
   },
   Error: {
-    title: "Quelque chose s'est mal passé",
+    title: "Un problème est survenu",
+    home: "Aller à l'Accueil",
     description:
-      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
+      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été informée.",
     errorId: "ID d'Erreur : {digest}",
     report: "Signaler",
     message:
-      "Essayez d'actualiser la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
+      "Essayez de rafraîchir la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
+  },
+  Pagination: {
+    pagination: "Pagination",
+  },
+  Hero: {
+    altMockup: "Maquette du produit",
+  },
+  Legal: {
+    title: "Légal",
+    description: "Consultez nos politiques légales et conditions.",
   },
 } as const;
 

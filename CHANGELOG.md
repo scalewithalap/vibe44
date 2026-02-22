@@ -202,12 +202,13 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 ### 🌐 Internationalization (i18n)
 
 - **3 Languages** — English, Spanish, French with `next-intl`
-- **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, and email templates
-- **Modular Locale Files** — `locales/frontend/` split into 11 domain sub-modules (`auth/`, `common/`, `navigation/`, `dashboard/`, `marketing/`, `pages/`, `admin/`, `legal/`, `form/`, `auth/header/`, `support/`)
-- **Auth Header Metadata** — `locales/frontend/auth/header/` provides auth page `<title>`/`<meta>` strings via `AuthHeader` namespace; 100% key parity across en/es/fr
-- **Add-Locale Workflow** — 6-step guide in `.agent/workflows/add-locale.md`
-- **Feature Flag Gated** — `config.features.i18n` toggle to disable entirely
-- **`Checkout` + `Billing` Namespaces** — i18n keys for guest checkout modal, success page, and billing page
+- **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, email templates, and onboarding
+- **14 Domain Sub-Modules** — `locales/frontend/` splits translations into `admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, and `support/`
+- **40+ Namespaces** — Complete namespace routing table maps every namespace to its sub-module file
+- **Dedicated i18n SKILL.md** — `.agent/skills/agentnative-i18n/SKILL.md` documents the full i18n architecture, namespace routing table, usage patterns, and how-to guides for AI agents
+- **Cookie-Based Locale Detection** — No URL prefix strategy; locale stored in `NEXT_LOCALE` cookie for clean URLs
+- **Add-Locale Workflow** — Step-by-step guide in `.agent/workflows/add-locale.md`
+- **Feature Flag Gated** — `config.features.i18n` toggle enables or disables the entire system
 
 ### 📧 Universal Email Adapter
 
@@ -232,6 +233,7 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 
 - **Nextra V4** — 19 MDX pages at `/docs` from `content/` directory
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
+- **3 SKILL.md Files** — Authoritative architecture docs for backend, frontend design system, and i18n in `.agent/skills/`
 - **13 Agent Workflows** — Step-by-step playbooks in `.agent/workflows/`
 
 ### 📢 Marketing Pages

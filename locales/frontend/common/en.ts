@@ -243,6 +243,15 @@ const messages = {
     fallback: "An unexpected error occurred.",
     summary: "Digest",
     tryAgain: "Try Again",
+    errorId: "Error ID: {digest}",
+    message: "If this issue persists, please contact support.",
+    home: "Return Home",
+    report: "Report Issue",
+  },
+  Pagination: {
+    previousLabel: "Go to previous page",
+    nextLabel: "Go to next page",
+    morePages: "More pages",
   },
 } as const;
 

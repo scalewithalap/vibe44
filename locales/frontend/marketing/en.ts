@@ -17,6 +17,25 @@
  */
 
 const messages = {
+  Legal: {
+    notPublished: "The {doc} has not been published yet.",
+    checkBack: "Check back later.",
+    lastUpdated: "Last updated on ",
+    Cookies: {
+      description:
+        "Learn how we use cookies and similar technologies to improve your experience.",
+    },
+    Privacy: {
+      title: "Privacy Policy",
+      description:
+        "Read our privacy policy to understand how we collect, use, and protect your data.",
+    },
+    Terms: {
+      title: "Terms of Service",
+      description:
+        "Review our terms of service governing the use of our platform.",
+    },
+  },
   Hero: {
     pill: "Welcome to {company}",
     title: "The enterprise-grade platform for",
@@ -25,6 +44,7 @@ const messages = {
       "Stop fighting integrations. {company} gives you pre-built auth, payments, and UI to ship AI agents at full speed.",
     primaryCta: "Start Building",
     trustedBy: "Trusted by 500+ Founders",
+    altMockup: "Dashboard preview mockup",
   },
   LandingPage: {
     /** Bento grid section heading */

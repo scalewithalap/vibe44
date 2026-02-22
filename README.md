@@ -284,7 +284,8 @@ AgentNative is designed from the ground up for **AI-assisted development**. Your
 .agent/
 ├── skills/
 │   ├── agentnative-backend/SKILL.md    # Backend architecture bible
-│   └── agentnative-frontend/SKILL.md   # Frontend design system bible
+│   ├── agentnative-frontend/SKILL.md   # Frontend design system bible
+│   └── agentnative-i18n/SKILL.md       # i18n namespace routing & locale architecture
 └── workflows/
     ├── add-feature.md          # Step-by-step feature building
     ├── add-api-route.md        # API route creation guide
@@ -458,6 +459,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
   /skills                  # 🧠 Authoritative Architecture Standards
     /agentnative-backend   #    Backend SKILL.md (DB, payments, security)
     /agentnative-frontend  #    Frontend SKILL.md (design system, motion)
+    /agentnative-i18n      #    i18n SKILL.md (locales, namespaces, routing)
   /workflows               # 📋 13 step-by-step task playbooks
 
 /app
@@ -529,12 +531,13 @@ AgentNative ships with comprehensive documentation covering every aspect of the 
 
 ### 🏗️ Architecture & Design
 
-| Document                                                 | Description                                         |
-| :------------------------------------------------------- | :-------------------------------------------------- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)             | Complete system architecture, data flows, ERD       |
-| [docs/PAYMENTS.md](docs/PAYMENTS.md)                     | Payment system architecture and audit               |
-| [docs/AI_AGENT_READINESS.md](docs/AI_AGENT_READINESS.md) | AI agent integration and machine readability report |
-| [docs/DATABASE.md](docs/DATABASE.md)                     | Database schema and conventions                     |
+| Document                                                 | Description                                          |
+| :------------------------------------------------------- | :--------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)             | Complete system architecture, data flows, ERD        |
+| [docs/PAYMENTS.md](docs/PAYMENTS.md)                     | Payment system architecture and audit                |
+| [docs/AI_AGENT_READINESS.md](docs/AI_AGENT_READINESS.md) | AI agent integration and machine readability report  |
+| [docs/DATABASE.md](docs/DATABASE.md)                     | Database schema and conventions                      |
+| [i18n SKILL.md](.agent/skills/agentnative-i18n/SKILL.md) | i18n namespace routing table and locale architecture |
 
 ### 🔒 Security & Quality
 

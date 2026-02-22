@@ -193,6 +193,7 @@ const messages = {
       invalidFile: "Tipo de archivo inválido. Permitido: {types}",
       fileTooLarge: "Archivo demasiado grande. Máximo {max}MB.",
       deleteFailed: "Error al eliminar elemento",
+      deleteOrgFailed: "Error al eliminar organización",
       updateFailed: "Error al actualizar elemento",
       createFailed: "Error al crear elemento",
       fetchFailed: "Error al obtener datos",
@@ -221,6 +222,15 @@ const messages = {
       loadOrgFailed: "Error al cargar detalles de la organización",
       unexpectedError:
         "Ocurrió un error inesperado. Por favor inténtalo de nuevo.",
+      unknown: "Ocurrió un error desconocido",
+      na: "N/A",
+      refresh: "Actualizar",
+      otherInfo: "Otra Info",
+      unknownUser: "Usuario Desconocido",
+      daysAgo: "hace {count} día{s}",
+      hoursAgo: "hace {count} hora{s}",
+      minutesAgo: "hace {count} min",
+      justNow: "Justo ahora",
     },
     Time: {
       justNow: "Justo ahora",
@@ -236,6 +246,15 @@ const messages = {
     fallback: "Ocurrió un error inesperado.",
     summary: "Resumen",
     tryAgain: "Intentar de Nuevo",
+    errorId: "ID de Error: {digest}",
+    message: "Si este problema persiste, por favor contacta a soporte.",
+    home: "Volver al Inicio",
+    report: "Reportar Problema",
+  },
+  Pagination: {
+    previousLabel: "Ir a la página anterior",
+    nextLabel: "Ir a la página siguiente",
+    morePages: "Más páginas",
   },
 } as const;
 

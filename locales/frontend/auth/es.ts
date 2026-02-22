@@ -12,6 +12,17 @@
  */
 
 const messages = {
+  AuthHeader: {
+    forgotPasswordTitle: "¿Olvidaste tu contraseña?",
+    forgotPasswordDesc:
+      "Introduce tu correo para recibir un enlace de recuperación.",
+    loginTitle: "Bienvenido de nuevo",
+    loginDesc: "Introduce tus credenciales para acceder a tu cuenta.",
+    resetPasswordTitle: "Restablecer contraseña",
+    resetPasswordDesc: "Introduce tu nueva contraseña a continuación.",
+    signupTitle: "Crea tu cuenta",
+    signupDesc: "Comienza con tu cuenta gratuita.",
+  },
   Auth: {
     loginTitle: "Bienvenido de nuevo",
     signupTitle: "Crear una cuenta",
@@ -22,6 +33,7 @@ const messages = {
     nameLabel: "Nombre completo",
 
     rememberMe: "Recuérdame",
+    forgotPassword: "¿Olvidaste tu contraseña?",
     orContinueWith: "O continuar con",
 
     google: "Google",

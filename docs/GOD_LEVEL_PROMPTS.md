@@ -66,6 +66,9 @@ Read these files **in full, from start to finish** - do NOT skip or skim:
 2. **Frontend Design System Skill** (read completely):
    .agent/skills/agentnative-frontend/SKILL.md
 
+3. **Internationalization (i18n) Skill** (read completely):
+   .agent/skills/agentnative-i18n/SKILL.md
+
 ### Step 2: Cross-Reference Source of Truth
 
 After reading the SKILL files, also reference:
@@ -74,7 +77,7 @@ After reading the SKILL files, also reference:
 
 ### Step 3: Acknowledge Initialization
 
-In your first response, briefly confirm: "I have read the backend and frontend SKILL.md files and am ready to assist."
+In your first response, briefly confirm: "I have read the backend, frontend, and i18n SKILL.md files and am ready to assist."
 
 ---
 
@@ -719,6 +722,7 @@ Run this protocol when you have:
 Architecture changes affect:
 - .agent/skills/agentnative-backend/SKILL.md
 - .agent/skills/agentnative-frontend/SKILL.md
+- .agent/skills/agentnative-i18n/SKILL.md
 - docs/TECHNICAL_ARCHITECTURE.md
 - docs/BACKEND_SETUP.md
 - docs/FRONTEND_SETUP.md
@@ -996,7 +1000,7 @@ You are adding i18n support to the AgentNative codebase. This codebase uses next
 ### Pre-Work: Understand the Structure
 
 Read: .agent/workflows/add-locale.md
-Read: .agent/skills/agentnative-backend/SKILL.md (Section: "i18n")
+Read: .agent/skills/agentnative-i18n/SKILL.md (Full i18n architecture — namespace routing table, sub-modules, how-tos)
 
 Current structure:
 locales/

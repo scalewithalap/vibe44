@@ -141,6 +141,7 @@ npm run lint
 - [ ] Responsive (mobile-first)
 - [ ] Dark mode compatible
 - [ ] Has JSDoc documentation
+- [ ] All user-facing strings use translation keys (`useTranslations` / `getTranslations`)
 - [ ] Exported from index file
 
-> 📖 **Reference Docs:** [FRONTEND_ARCHITECTURE.md](../../docs/FRONTEND_ARCHITECTURE.md) · [Frontend SKILL.md](../../.agent/skills/agentnative-frontend/SKILL.md)
+> 📖 **Reference Docs:** [FRONTEND_ARCHITECTURE.md](../../docs/FRONTEND_ARCHITECTURE.md) · [Frontend SKILL.md](../../.agent/skills/agentnative-frontend/SKILL.md) · [i18n SKILL.md](../../.agent/skills/agentnative-i18n/SKILL.md)

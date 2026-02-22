@@ -479,26 +479,14 @@ const keys = await client.developer.listKeys();
 
 ## Internationalization (i18n)
 
-**Library:** `next-intl` | **Locales:** en, es, fr | **Detection:** Cookie + Accept-Language
+> **Full documentation:** `.agent/skills/agentnative-i18n/SKILL.md`
 
-```
-locales/frontend/{en,es,fr}.ts  # UI translations
-locales/emails/{en,es,fr}.ts    # Email content
-```
+**Library:** `next-intl` | **Locales:** en, es, fr | **Detection:** Cookie-based (no URL prefix)
 
 > [!CAUTION]
-> **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All locale files must have 100% key parity at all times.
+> **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All locale files must have 100% key parity. Read the i18n SKILL.md for the complete namespace routing table, how-to guides, and the full directory structure.
 
-> [!IMPORTANT]
-> **i18n is Mandatory for Every New File.** When creating a new component, page, section, server action error message, or any user-facing text:
->
-> 1. **Identify the namespace** — find the correct sub-module in `locales/frontend/` (e.g., `dashboard/`, `marketing/`, `support/`)
-> 2. **Add keys to ALL available locale files** in the sub-module. Missing a language = broken build.
-> 3. **Use translation hooks** — `useTranslations("Namespace")` in client components, `getTranslations("Namespace")` in server components/actions
-> 4. **Never hardcode** — no raw strings like `"Submit"`, `"Loading..."`, `"Error occurred"`. Use `t("submit")`, `t("loading")`, `t("error")`.
-> 5. **Validation messages** — use i18n-aware Zod factories (`getXxxSchemas(t)`) so error messages are translated
->
-> **Failure to maintain i18n parity across all locale files is a blocking bug.**
+**Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
 
 ---
 
@@ -547,33 +535,7 @@ SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 
 ## i18n Locale Architecture
 
-Frontend translations use `next-intl` with TypeScript catalogs. Gated by `config.features.i18n`.
-
-**Directory structure** — `locales/frontend/` uses domain sub-modules aggregated by root entry files:
-
-```
-locales/frontend/
-├── en.ts / es.ts / fr.ts   ← Aggregator entry points (spread all sub-modules)
-├── admin/                   ← SuperAdmin, Impersonation
-├── auth/                    ← Auth (login, signup, MFA, reset)
-├── common/                  ← Common (shared UI strings)
-├── dashboard/               ← Organization, Dashboard, Checkout, Billing
-├── form/                    ← Validations (Zod error messages)
-├── legal/                   ← Legal (terms, privacy, refund)
-├── marketing/               ← Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ
-├── navigation/              ← Nav, Footer, Sidebar, Pagination, CommandPalette
-├── pages/                   ← NotFound, Error, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Docs
-├── auth/header/             ← Auth page titles, descriptions (AuthHeader namespace)
-└── support/                 ← Support (tickets, chat)
-```
-
-Each sub-module has `en.ts`, `es.ts`, `fr.ts` exporting a `default` object with top-level namespace keys.
-
-**Adding a new string:** Add the key to the correct sub-module in all 3 language files. Use `useTranslations("Namespace")` on client, `getTranslations("Namespace")` on server.
-
-**Adding a language:** Follow `.agent/workflows/add-locale.md`. Create `{lang}.ts` in each of the 11 sub-modules + a root aggregator `locales/frontend/{lang}.ts`.
-
-**Email templates** use separate catalogs at `locales/emails/{locale}.ts`.
+> **See:** `.agent/skills/agentnative-i18n/SKILL.md` for the complete directory structure, namespace routing table (40+ namespaces across 14 sub-modules), and step-by-step guides for adding strings, namespaces, and locales.
 
 ---
 

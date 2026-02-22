@@ -241,6 +241,10 @@ const messages = {
         revenue: "Revenue",
         activity: "Activity",
         avgOrder: "Avg. Order",
+        transactions: "Transactions",
+        subscriptions: "Subscriptions",
+        sales: "Sales",
+        activeNow: "Active Now",
       },
       sales: {
         revenue: "Revenue",

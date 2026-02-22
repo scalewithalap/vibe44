@@ -195,6 +195,7 @@ const messages = {
       invalidFile: "Type de fichier invalide. Autorisé : {types}",
       fileTooLarge: "Fichier trop volumineux. Maximum {max} MB.",
       deleteFailed: "Échec de la suppression de l'élément",
+      deleteOrgFailed: "Échec de la suppression de l'organisation",
       updateFailed: "Échec de la mise à jour de l'élément",
       createFailed: "Échec de la création de l'élément",
       fetchFailed: "Échec de la récupération des données",
@@ -223,6 +224,15 @@ const messages = {
       loadOrgFailed: "Échec du chargement des détails de l'organisation",
       unexpectedError:
         "Une erreur inattendue s'est produite. Veuillez réessayer.",
+      unknown: "Une erreur inconnue s'est produite",
+      na: "N/A",
+      refresh: "Actualiser",
+      otherInfo: "Autre Info",
+      unknownUser: "Utilisateur inconnu",
+      daysAgo: "il y a {count} jour{s}",
+      hoursAgo: "il y a {count} heure{s}",
+      minutesAgo: "il y a {count} min",
+      justNow: "À l'instant",
     },
     Time: {
       justNow: "À l'instant",
@@ -239,6 +249,15 @@ const messages = {
     fallback: "Une erreur inattendue s'est produite.",
     summary: "Résumé",
     tryAgain: "Réessayer",
+    errorId: "ID d'Erreur: {digest}",
+    message: "Si ce problème persiste, veuillez contacter le support.",
+    home: "Retourner à l'Accueil",
+    report: "Signaler un Problème",
+  },
+  Pagination: {
+    previousLabel: "Aller à la page précédente",
+    nextLabel: "Aller à la page suivante",
+    morePages: "Plus de pages",
   },
 } as const;
 

@@ -86,6 +86,8 @@ export async function sendTemplateNameEmail(params: {
 
 ## 2b. Add i18n Content Entries
 
+> 📖 See `.agent/skills/agentnative-i18n/SKILL.md` for the full locale architecture.
+
 For **each locale file** in `locales/emails/` (`en.ts`, `es.ts`, `fr.ts`), add a `templateName` key:
 
 ```typescript

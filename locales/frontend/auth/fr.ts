@@ -12,6 +12,17 @@
  */
 
 const messages = {
+  AuthHeader: {
+    forgotPasswordTitle: "Mot de passe oublié",
+    forgotPasswordDesc:
+      "Entrez votre email pour recevoir un lien de réinitialisation.",
+    loginTitle: "Bon retour",
+    loginDesc: "Entrez vos identifiants pour accéder à votre compte.",
+    resetPasswordTitle: "Réinitialiser le mot de passe",
+    resetPasswordDesc: "Entrez votre nouveau mot de passe ci-dessous.",
+    signupTitle: "Créez votre compte",
+    signupDesc: "Commencez avec votre compte gratuit.",
+  },
   Auth: {
     loginTitle: "Bon retour",
     signupTitle: "Créez votre compte",

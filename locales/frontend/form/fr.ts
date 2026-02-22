@@ -13,6 +13,9 @@
 const messages = {
   Validations: {
     // Generic / shared
+    invalidInput: "Entrée invalide",
+    forbidden:
+      "Interdit : Vous n'avez pas la permission d'effectuer cette action",
     emailInvalid: "Adresse email invalide !",
 
     // User schemas (getUserSchemas)

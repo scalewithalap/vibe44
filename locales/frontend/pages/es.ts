@@ -14,6 +14,18 @@
  */
 
 const messages = {
+  Settings: {
+    title: "Configuración",
+    description:
+      "Gestiona tu cuenta, seguridad y preferencias de notificaciones.",
+    tabs: {
+      profile: "Perfil",
+      notifications: "Notificaciones",
+      security: "Seguridad",
+      developer: "Desarrollador",
+      activity: "Actividad",
+    },
+  },
   NotFound: {
     title: "Página No Encontrada",
     description: "La página que buscas no existe o se ha movido.",
@@ -55,10 +67,11 @@ const messages = {
       cacheDesc: "Redis (Upstash)",
       payments: "Pagos",
       paymentsDesc: "Procesamiento de transacciones",
-      queue: "Cola de Trabajos",
+      queue: "Cola de Trabajo",
       queueDesc: "Trabajadores en segundo plano",
-      securityDesc: "Limitación de velocidad y WAF",
-      app: "Servidor de Aplicación",
+      security: "Puerta de Enlace de Seguridad",
+      securityDesc: "Límites de tasa y WAF",
+      app: "Servidor de Aplicaciones",
       appDesc: "Runtime Next.js",
     },
     incidents: {
@@ -84,12 +97,14 @@ const messages = {
   },
   Contact: {
     title: "Ponte en Contacto",
-    metaTitle: "Contáctanos | {company}",
+    metaTitle: "Contáctanos",
     metaDescription:
       "Ponte en contacto con nuestro equipo para soporte o consultas.",
+    phone: "+19876543210",
     description:
-      "¿Tienes una pregunta o comentario? Nos encantaría escucharte.",
-    emailTitle: "Envíanos un correo",
+      "¿Tienes alguna pregunta o comentario? Nos encantaría escucharte.",
+    errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
+    emailTitle: "Escríbenos",
     emailDesc: "Nuestro amable equipo está aquí para ayudar.",
     visitTitle: "Visítanos",
     visitDesc: "Ven a saludar a nuestra oficina.",
@@ -119,8 +134,9 @@ const messages = {
     labels: {
       firstName: "Nombre",
       lastName: "Apellido",
-      phone: "Teléfono",
+      phone: "Número de Teléfono",
       subject: "Asunto",
+      message: "Mensaje",
     },
     agreeToTermsLabel: "Estoy de acuerdo con",
     termsAndConditions: "Términos y Condiciones",
@@ -149,18 +165,22 @@ const messages = {
     },
   },
   Waitlist: {
-    title: "Unirse a la Lista de Espera",
-    description: "Sé el primero en saber cuando lancemos.",
-    join: "Unirse a la Lista",
+    title: "Únete a la Lista de Espera",
+    description: "Sé el primero en saber cuándo lanzamos.",
+    email: "Correo Electrónico",
+    join: "Unirse a la Lista de Espera",
     joining: "Uniéndose...",
     success: "¡Estás en la lista!",
-    successDesc: "Te notificaremos tan pronto como lancemos.",
+    successDesc: "Te notificaremos en cuanto lancemos.",
     addAnother: "Añadir otro correo",
-    errorJoin: "Error al unirse a la lista de espera",
+    errorJoin: "Fallo al unirse a la lista de espera",
+    errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
   },
   Blog: {
     title: "Blog",
-    description: "Ideas, tutoriales y actualizaciones del equipo {company}.",
+    postNotFound: "Publicación no encontrada",
+    description:
+      "Perspectivas, tutoriales y actualizaciones del equipo de {company}.",
 
     metaTitle: "Blog | {company}",
     metaDescription:
@@ -177,12 +197,23 @@ const messages = {
   },
   Error: {
     title: "Algo salió mal",
+    home: "Ir al Inicio",
     description:
       "Encontramos un error inesperado. No te preocupes, nuestro equipo ha sido notificado.",
     errorId: "ID de Error: {digest}",
     report: "Reportar",
     message:
-      "Intenta actualizar la página o volver al inicio. Si el problema persiste, contacta a soporte.",
+      "Intenta recargar la página o volver al inicio. Si el problema persiste, contacta a soporte.",
+  },
+  Pagination: {
+    pagination: "Paginación",
+  },
+  Hero: {
+    altMockup: "Maqueta del producto",
+  },
+  Legal: {
+    title: "Legal",
+    description: "Revisa nuestras políticas legales y términos.",
   },
 } as const;
 

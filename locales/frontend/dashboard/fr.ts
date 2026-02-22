@@ -78,6 +78,7 @@ const messages = {
       submitting: "Création...",
       created: "Organisation créée !",
       createFailed: "Échec de la création de l'organisation",
+      genericError: "Une erreur s'est produite. Veuillez réessayer.",
 
       validation: {
         nameMin:
@@ -100,6 +101,7 @@ const messages = {
     emptyState: {
       title: "Aucune organisation.",
       description: "Créez ou rejoignez une organisation pour commencer.",
+      upgrade: "Passer à Pro",
       descriptionPro:
         "Les organisations sont une fonctionnalité Pro. Mettez à niveau pour débloquer la collaboration d'équipe.",
     },
@@ -164,7 +166,10 @@ const messages = {
           updated: "Organisation mise à jour avec succès",
           updateFailed: "Échec de la mise à jour de l'organisation",
           deleted: "Organisation supprimée",
+          deleteFailed: "Échec de la suppression de l'organisation",
         },
+        save: "Enregistrer les modifications",
+        cancel: "Annuler",
       },
       members: {
         title: "Membres de l'Équipe",
@@ -250,6 +255,10 @@ const messages = {
         revenue: "Revenu",
         activity: "Activité",
         avgOrder: "Panier Moyen",
+        transactions: "Transactions",
+        subscriptions: "Abonnements",
+        sales: "Ventes",
+        activeNow: "Actifs",
       },
       sales: {
         revenue: "Revenu",
@@ -309,6 +318,7 @@ const messages = {
         minutesAgo: "il y a {count}m",
         hoursAgo: "il y a {count}h",
         daysAgo: "il y a {count}j",
+        unknown: "Inconnu",
       },
     },
     RecentSales: {
@@ -326,6 +336,7 @@ const messages = {
         inStock: "En Stock",
         lowStock: "Stock Faible",
         outOfStock: "Rupture de Stock",
+        unknown: "Inconnu",
       },
       categoryFallback: "Général",
       altAvatar: "Avatar",
@@ -345,6 +356,7 @@ const messages = {
       profile: {
         title: "Profil",
         desc: "Informations Publiquement Disponibles",
+        save: "Enregistrer les modifications",
         fullName: "Nom Complet",
         bio: "Bio",
         bioDesc: "Parlez-nous un peu de vous.",
@@ -369,6 +381,8 @@ const messages = {
       },
       otherInfo: {
         desc: "Informations Immuables",
+        email: "Email",
+        emailProvider: "Fournisseur d'email",
         emailDesc: "L'email ne peut pas être modifié manuellement.",
         signedInVia: "Connecté via",
         preferences: "Vos Préférences",
@@ -425,6 +439,7 @@ const messages = {
       buttons: {
         createNew: "Créer une Nouvelle Clé",
         create: "Créer Clé",
+        cancel: "Annuler",
       },
       toasts: {
         copied: "Copié dans le presse-papiers",
@@ -577,6 +592,7 @@ const messages = {
   Security: {
     Mfa: {
       title: "Authentification à Deux Facteurs",
+      active: "Actif",
       descriptionEnabled:
         "Votre compte est protégé par une authentification à deux facteurs TOTP.",
       descriptionDisabled:
@@ -587,6 +603,7 @@ const messages = {
         disabling: "Désactivation...",
         verify: "Vérifier et Activer",
         verifying: "Vérification...",
+        cancel: "Annuler",
       },
       enrollment: {
         title: "Activer l'Authentification à Deux Facteurs",
@@ -612,10 +629,18 @@ const messages = {
       title: "Clés d'accès (Passkeys)",
       description:
         "Connectez-vous avec la biométrie, des clés de sécurité ou l'authentificateur intégré de votre appareil.",
+      added: "Ajouté le {date}",
+      defaultName: "Nouvelle Passkey",
+      thisPasskey: "cette passkey",
+      unnamed: "Passkey sans nom",
+      lastUsed: "Dernier usage {date}",
+      neverUsed: "Jamais utilisé",
       buttons: {
         add: "Ajouter Passkey",
+        registering: "Enregistrement...",
         remove: "Supprimer Passkey",
         removing: "Suppression...",
+        cancel: "Annuler",
       },
       empty: {
         title: "Aucune passkey enregistrée.",
@@ -627,14 +652,17 @@ const messages = {
         added: "Ajouté le {date}",
         lastUsed: "Dernier usage {date}",
         neverUsed: "Jamais utilisé",
+        deleteTitle: "Supprimer Passkey",
         renameTitle: "Renommer",
       },
-      deleteDialog: {
+      removeDialog: {
         title: "Supprimer Passkey ?",
         description:
           'Supprimer "{name}" ? Vous ne pourrez plus l\'utiliser pour vous connecter.',
       },
       toasts: {
+        registerOptionsFailed: "Échec de l'obtention des options de passkey",
+        verificationFailed: "Échec de la vérification de la passkey",
         registered: "Passkey enregistré avec succès !",
         registerFailed: "Échec de l'enregistrement de la passkey",
         removed: "Passkey supprimé",
@@ -651,13 +679,20 @@ const messages = {
         description: "Vos actions récentes apparaîtront ici",
       },
       status: {
+        success: "Succès",
         warning: "Avertissement",
       },
       time: {
-        justNow: "À l'instant",
+        minutesAgo: "il y a {count} minutes",
         hoursAgo: "il y a {count} h",
         daysAgo: "il y a {count} j",
       },
+    },
+  },
+  Affiliate: {
+    dashboard: {
+      title: "Tableau de Bord Affilié",
+      description: "Gérez vos liens d'affiliation, parrainages et paiements.",
     },
   },
 } as const;

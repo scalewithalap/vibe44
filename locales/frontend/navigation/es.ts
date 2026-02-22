@@ -25,6 +25,10 @@ const messages = {
     shareProject: "Compartir proyecto",
     deleteProject: "Eliminar proyecto",
     logout: "Cerrar sesión",
+    Nav: {
+      overview: "Resumen",
+      helpSupport: "Ayuda y Soporte",
+    },
   },
   Nav: {
     homeWhyChooseUs: "¿Por qué elegirnos?",

@@ -79,13 +79,13 @@ components/
 └── global/               # Footer, shared components
 
 locales/
-├── frontend/             # UI translations (en, es, fr) — 11 domain sub-modules
+├── frontend/             # UI translations (en, es, fr) — 14 domain sub-modules
 └── emails/               # Email content (en, es, fr)
 
 content/                  # Nextra V4 MDX documentation (end-user help center)
 docs/                     # Developer documentation (this directory)
 .agent/
-├── skills/               # SKILL.md files (backend + frontend)
+├── skills/               # SKILL.md files (backend, frontend, i18n)
 └── workflows/            # 13 reusable agent workflows
 ```
 
@@ -198,19 +198,20 @@ getEnvironment(); // Returns raw NODE_ENV string (for Sentry, logging, etc.)
 
 ## Related Docs
 
-| Document                                   | Covers                                  |
-| :----------------------------------------- | :-------------------------------------- |
-| [GETTING_STARTED.md](./GETTING_STARTED.md) | Setup & first run                       |
-| [DATABASE.md](./DATABASE.md)               | Schema, migrations, Drizzle patterns    |
-| [FRONTEND.md](./FRONTEND.md)               | Design system, components, motion       |
-| [BACKEND.md](./BACKEND.md)                 | Server Actions, API routes, security    |
-| [AUTHENTICATION.md](./AUTHENTICATION.md)   | Auth, middleware, RBAC                  |
-| [PAYMENTS.md](./PAYMENTS.md)               | Payment providers, webhooks, billing    |
-| [AI_AND_VOICE.md](./AI_AND_VOICE.md)       | Gemini AI (100+ langs), RAG, ElevenLabs |
-| [EMAIL.md](./EMAIL.md)                     | Email templates, providers              |
-| [DEPLOYMENT.md](./DEPLOYMENT.md)           | Vercel, Railway                         |
-| [CUSTOMIZATION.md](./CUSTOMIZATION.md)     | Branding, i18n, analytics               |
-| [WORKFLOWS.md](./WORKFLOWS.md)             | 13 agent workflows                      |
+| Document                                                    | Covers                                      |
+| :---------------------------------------------------------- | :------------------------------------------ |
+| [GETTING_STARTED.md](./GETTING_STARTED.md)                  | Setup & first run                           |
+| [DATABASE.md](./DATABASE.md)                                | Schema, migrations, Drizzle patterns        |
+| [FRONTEND.md](./FRONTEND.md)                                | Design system, components, motion           |
+| [BACKEND.md](./BACKEND.md)                                  | Server Actions, API routes, security        |
+| [AUTHENTICATION.md](./AUTHENTICATION.md)                    | Auth, middleware, RBAC                      |
+| [PAYMENTS.md](./PAYMENTS.md)                                | Payment providers, webhooks, billing        |
+| [AI_AND_VOICE.md](./AI_AND_VOICE.md)                        | Gemini AI (100+ langs), RAG, ElevenLabs     |
+| [EMAIL.md](./EMAIL.md)                                      | Email templates, providers                  |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)                            | Vercel, Railway                             |
+| [CUSTOMIZATION.md](./CUSTOMIZATION.md)                      | Branding, i18n, analytics                   |
+| [WORKFLOWS.md](./WORKFLOWS.md)                              | 13 agent workflows                          |
+| [i18n SKILL.md](../.agent/skills/agentnative-i18n/SKILL.md) | i18n namespace routing, locale architecture |
 
 ---
 

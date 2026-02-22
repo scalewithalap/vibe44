@@ -457,6 +457,7 @@ const messages = {
 
     /** System health monitoring */
     system: {
+      title: "Santé du Système",
       description: "Surveiller les dépendances critiques du système",
       overallHealth: "Santé Globale",
       lastChecked: "Dernière vérification",

@@ -17,6 +17,25 @@
  */
 
 const messages = {
+  Legal: {
+    notPublished: "El {doc} no ha sido publicado todavía.",
+    checkBack: "Vuelve más tarde.",
+    lastUpdated: "Última actualización el ",
+    Cookies: {
+      description:
+        "Aprende cómo usamos cookies y tecnologías similares para mejorar tu experiencia.",
+    },
+    Privacy: {
+      title: "Política de Privacidad",
+      description:
+        "Lee nuestra política de privacidad para entender cómo recopilamos, usamos y protegemos tus datos.",
+    },
+    Terms: {
+      title: "Términos de Servicio",
+      description:
+        "Revisa nuestros términos de servicio que rigen el uso de nuestra plataforma.",
+    },
+  },
   Hero: {
     pill: "Bienvenido a {company}",
     title: "La plataforma empresarial para",
@@ -25,6 +44,7 @@ const messages = {
       "Deja de pelear con integraciones. {company} te da la autenticación, pagos y UI preconstruidos para lanzar agentes de IA a toda velocidad.",
     primaryCta: "Empezar a construir",
     trustedBy: "Con la confianza de +500 Fundadores",
+    altMockup: "Vista previa del panel de control",
   },
   LandingPage: {
     /** Bento grid section heading */
@@ -478,7 +498,13 @@ const messages = {
       "4": {
         question: "¿Cuántos desarrolladores pueden usar la licencia?",
         answer:
-          "Nuestra licencia se basa en asientos para desarrolladores (1 para Starter, 5 para Growth, 12 para Agency). Solo se requiere un 'asiento de desarrollador' para alguien que lea/edite activamente el código fuente. Tu recuento de usuarios finales es absolutamente ilimitado.",
+          "Nuestra licencia es por asiento (1 para Starter, 5 para Growth, 12 para Agency). Solo se requiere un 'asiento de desarrollador' para alguien que lea/edite activamente el código fuente. Tu número de usuarios finales es absolutamente ilimitado.",
+      },
+      "4_monthly": {
+        question:
+          "¿Cuántos desarrolladores pueden utilizar la licencia mensual?",
+        answer:
+          "Las mismas reglas de licencia se aplican a las suscripciones mensuales.",
       },
       "5": {
         question:
@@ -504,8 +530,13 @@ const messages = {
       "9": {
         question: "¿Necesito saber TypeScript?",
         answer:
-          "Sí, el código base impone estrictamente TypeScript 5 para una seguridad de tipo absoluta. Si conoces React/JavaScript, la transición a TS con este stack bien estructurado es muy intuitiva.",
+          "Sí, el código impone estrictamente TypeScript 5 para una seguridad de tipos absoluta. Si conoces React/JavaScript, la transición a TS con este stack bien estructurado es altamente intuitiva.",
       },
+    },
+  },
+  Marketing: {
+    Waitlist: {
+      error: "Fallo al unirse a la lista de espera. Inténtalo de nuevo.",
     },
   },
 } as const;

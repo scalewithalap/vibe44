@@ -6,18 +6,19 @@
  * Spanish translations for project management.
  */
 
-export const projects = {
-  // Server Actions
-  serverActions: {
-    invalidInput: "Entrada inválida",
-    unauthorized: "No autorizado",
-    createError: "Error al crear el proyecto",
-    notFound: "Proyecto no encontrado",
-    updateError: "Error al actualizar el proyecto",
-    deleteError: "Error al eliminar el proyecto",
-    fetchError: "Error al obtener los proyectos",
-    fetchSingleError: "Error al obtener el proyecto",
+export const messages = {
+  Projects: {
+    serverActions: {
+      invalidInput: "Entrada inválida",
+      unauthorized: "No autorizado",
+      createError: "Error al crear el proyecto",
+      notFound: "Proyecto no encontrado",
+      updateError: "Error al actualizar el proyecto",
+      deleteError: "Error al eliminar el proyecto",
+      fetchError: "Error al obtener los proyectos",
+      fetchSingleError: "Error al obtener el proyecto",
+    },
   },
 } as const;
 
-export default projects;
+export default messages;

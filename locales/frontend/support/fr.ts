@@ -152,6 +152,8 @@ const messages = {
         customer: "Client",
         replyPlaceholder: "Tapez votre réponse...",
         sendReply: "Envoyer la Réponse",
+        replySent: "Réponse envoyée avec succès",
+        replyError: "Échec de l'envoi de la réponse",
         replySuccess: "Réponse ajoutée avec succès",
         replyLabel: "Répondre au ticket",
         attach: "Joindre des fichiers",

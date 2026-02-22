@@ -13,6 +13,8 @@
 const messages = {
   Validations: {
     // Genérico / compartido
+    invalidInput: "Entrada inválida",
+    forbidden: "Prohibido: No tienes permiso para realizar esta acción",
     emailInvalid: "¡Dirección de correo inválida!",
 
     // Esquemas de usuario (getUserSchemas)

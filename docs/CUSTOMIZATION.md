@@ -86,54 +86,18 @@ Feature flags gate both **UI rendering** and **server-side logic**:
 
 ## Internationalization (i18n)
 
-**Library:** `next-intl` | **Locales:** en, es, fr | **Gate:** `config.features.i18n`
+> **Full documentation:** [`.agent/skills/agentnative-i18n/SKILL.md`](../.agent/skills/agentnative-i18n/SKILL.md) — the authoritative reference for all i18n work.
 
-### Locale Structure
+**Library:** `next-intl` | **Locales:** en, es, fr | **Gate:** `config.features.i18n` | **Strategy:** Cookie-based (no URL prefix)
 
-```
-locales/frontend/
-├── en.ts / es.ts / fr.ts    ← Root aggregators (spread all sub-modules)
-├── admin/                    ← SuperAdmin, Impersonation
-├── auth/                     ← Auth (login, signup, MFA, reset)
-├── common/                   ← Common (shared UI strings)
-├── dashboard/                ← Organization, Dashboard, Checkout, Billing
-├── form/                     ← Validations (Zod error messages)
-├── legal/                    ← Legal (terms, privacy, refund)
-├── marketing/                ← Hero, LandingPage, Features, Pricing, FAQ
-├── navigation/               ← Nav, Footer, Sidebar, Pagination
-├── pages/                    ← NotFound, Error, ApiDocs, SystemStatus
-├── auth/header/              ← Auth page titles, descriptions (AuthHeader namespace)
-└── support/                  ← Support (tickets, chat)
-```
+**Quick Reference:**
 
-### Adding a String
+- Client: `useTranslations("Namespace")` → Server: `getTranslations("Namespace")`
+- 14 domain sub-modules with 40+ namespaces in `locales/frontend/`
+- Email templates: `locales/emails/{locale}.ts` via `getEmailContent(locale)`
+- Adding a language: follow [`.agent/workflows/add-locale.md`](../.agent/workflows/add-locale.md)
 
-1. Add the key to the correct sub-module in all 3 language files (`en.ts`, `es.ts`, `fr.ts`).
-2. Maintain **100% key parity** — every key must exist in all locales.
-
-**Client Component:**
-
-```typescript
-const t = useTranslations("Dashboard");
-<h1>{t("title")}</h1>;
-```
-
-**Server Component:**
-
-```typescript
-const t = await getTranslations("Dashboard");
-```
-
-### Adding a Language
-
-Follow the [add-locale workflow](../.agent/workflows/add-locale.md):
-
-1. Create `{lang}.ts` in each sub-module directory.
-2. Create root aggregator `locales/frontend/{lang}.ts`.
-3. Add to `i18n/routing.ts` locales array.
-4. Add to `middleware.ts` locale config.
-
-> **Critical:** Zero hardcoded strings. All user-facing text MUST use translation keys. Email templates use `getEmailContent(locale)`.
+> **Critical:** Zero hardcoded strings. All user-facing text MUST use translation keys. 100% key parity across all locale files is mandatory. See the i18n SKILL.md for the full namespace routing table and how-to guides.
 
 ## Analytics (Universal Adapter)
 

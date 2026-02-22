@@ -15,6 +15,7 @@ description: How to add a new feature to the application
   - `lib/` for business logic
 - Check `.agent/skills/agentnative-backend/SKILL.md` for backend patterns
 - Check `.agent/skills/agentnative-frontend/SKILL.md` for design system
+- Check `.agent/skills/agentnative-i18n/SKILL.md` for i18n namespace routing
 
 ## 2. Database Changes (if needed)
 
@@ -91,7 +92,16 @@ Location: `components/[feature-name]/`
 - Follow design system in `.agent/skills/agentnative-frontend/SKILL.md`
 - Use glassmorphism patterns (`bg-white/5 backdrop-blur-2xl border border-white/10`)
 - Use `m` from `motion/react` (NOT `framer-motion`)
+- **All user-facing strings MUST use translation keys** — see `.agent/skills/agentnative-i18n/SKILL.md` for namespace routing
 - Add JSDoc documentation to all exports
+
+### 4b. Add Translation Keys (i18n)
+
+All user-facing strings MUST be translated. See `.agent/skills/agentnative-i18n/SKILL.md` for the namespace routing table.
+
+1. Identify the correct namespace/sub-module for your strings
+2. Add keys to **all 3 locale files** (`en.ts`, `es.ts`, `fr.ts`) in the sub-module
+3. Use `useTranslations("Namespace")` (client) or `getTranslations("Namespace")` (server)
 
 ## 5. Create Pages
 
@@ -151,6 +161,7 @@ npm run lint
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
 - [ ] UI components follow Glassmorphism 2.0 design system
+- [ ] All user-facing strings use translation keys (i18n) in all 3 locales
 - [ ] Pages have `error.tsx` and `loading.tsx` boundaries
 - [ ] Analytics tracking added for key user actions
 - [ ] Navigation updated
