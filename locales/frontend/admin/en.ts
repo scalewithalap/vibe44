@@ -22,11 +22,8 @@ const messages = {
       menu: "Admin Menu",
       posts: "Blog Posts",
       blogCategories: "Blog Categories",
-      affiliates: "Affiliates",
       conversations: "AI Conversations",
       tickets: "Support Tickets",
-      analytics: "Analytics",
-      system: "System Status",
       legal: "Legal Documents",
       knowledgeBase: "Knowledge Base",
       waitlist: "Waitlist",
@@ -34,7 +31,6 @@ const messages = {
       users: "Users",
       organizations: "Organizations",
       webhooks: "Webhooks",
-      notifications: "Notifications",
     },
 
     /** Admin Notifications */
@@ -49,20 +45,17 @@ const messages = {
     webhooks: {
       title: "Webhook Logs",
       description: "Monitor, debug, and retry system webhook events.",
-      refresh: "Refresh",
       loadError: "Failed to load webhook logs",
       retryInitiated: "Retry initiated",
       retryError: "Failed to retry webhook",
       stats: {
-        total: "Total Webhooks"
+        total: "Total Webhooks",
       },
       filters: {
-        title: "Filters",
         provider: "Provider",
         allProviders: "All Providers",
         allStatuses: "All Statuses",
-        statusOptions: {
-},
+        statusOptions: {},
       },
       table: {
         recent: "Recent Logs",
@@ -70,7 +63,6 @@ const messages = {
         eventType: "Event Type",
         attempts: "Attempts",
         duration: "Duration",
-        created: "Created",
         empty: "No webhook logs found",
         errorMessage: "Error Message",
         eventId: "Event ID",
@@ -83,8 +75,7 @@ const messages = {
         creem: "Creem",
         dodo: "Dodo",
       },
-      status: {
-},
+      status: {},
     },
 
     /** Blog category management */
@@ -94,8 +85,6 @@ const messages = {
       create: "New Category",
       table: {
         icon: "Icon",
-        name: "Name",
-        date: "Created",
         empty: "No categories yet. Create your first one.",
         edit: "Edit category",
         delete: "Delete category",
@@ -108,13 +97,11 @@ const messages = {
         editTitle: "Edit Category",
         createDescription: "Add a new category to organize your blog posts.",
         editDescription: "Update the category details.",
-        nameLabel: "Name",
         namePlaceholder: "e.g. Technology",
         slugPlaceholder: "e.g. technology",
         iconLabel: "Icon (emoji)",
         iconPlaceholder: "e.g. 🚀",
-        createBtn: "Create",
-        update: "Update",
+
         validationError: "Name and slug are required.",
         createSuccess: "Category created!",
         updateSuccess: "Category updated!",
@@ -131,20 +118,15 @@ const messages = {
         total: "Total Conversations",
         fromSupport: "From support tickets",
         live: "Live",
-        done: "Done",
         escalated: "Escalated",
         actionReq: "Action Req",
       },
       panel: {
         selectTitle: "Select a Conversation",
         selectDesc: "Choose a conversation from the list to view details",
-        unknownUser: "Unknown User",
         aiConversation: "AI Conversation",
-        justNow: "Just now",
-        loadError: "Failed to load conversation",
-        inputPlaceholder: "Type your message...",
+
         noSelection: "Select a conversation to view",
-        online: "Online"
       },
     },
 
@@ -162,14 +144,12 @@ const messages = {
       statusSuccess: "Status updated",
       statusError: "Failed to update status",
       editor: {
-        titleLabel: "Title",
         titlePlaceholder: "e.g. How to create an account",
         contentLabel: "Content",
         createSuccess: "Document created successfully",
         updateSuccess: "Document updated successfully",
         saveError: "Failed to save document",
-        create: "Create",
-        update: "Update",
+
         createTitle: "New Document",
         editTitle: "Edit Document",
         createDescription: "Create a new entry for the knowledge base.",
@@ -182,15 +162,8 @@ const messages = {
         noContent: "No content to preview",
         aiHint:
           "The AI will use this content to answer user questions. Be detailed and accurate.",
-        saving: "Saving...",
       },
-      categories: {
-        general: "General",
-        faq: "FAQ",
-        product: "Product",
-        billing: "Billing",
-        technical: "Technical",
-      },
+      categories: {},
       empty: {
         title: "No documents found",
         searchDescription: "Try adjusting your search terms",
@@ -203,7 +176,6 @@ const messages = {
         inactiveBadge: "INACTIVE",
         chars: "{count} chars",
         updatedPrefix: "Updated {time}",
-        justNow: "Just now",
       },
       filter: {
         title: "Categories",
@@ -234,7 +206,6 @@ const messages = {
       },
       sheet: {
         sender: "Sender",
-        message: "Message",
         adminControls: "Admin Controls",
         updateError: "Failed to update",
         statuses: {
@@ -266,7 +237,7 @@ const messages = {
         empty: "No pending applications found.",
         table: {
           code: "Code",
-          note: "Note"
+          note: "Note",
         },
         toast: {
           approved: "Affiliate approved successfully",
@@ -322,8 +293,7 @@ const messages = {
           confirm: "Mark Paid",
         },
       },
-      errors: {
-},
+      errors: {},
       status: {
         approved: "Approved",
         rejected: "Rejected",
@@ -335,16 +305,7 @@ const messages = {
       title: "Blog Posts",
       description: "Manage your blog content.",
       create: "Create Post",
-      otherInfo: {
-        title: "Other Info",
-        desc: "CONTACT & PREFERENCES",
-        email: "Email Address",
-        emailPlaceholder: "name@example.com",
-        empty: "No posts found.",
-        deleteConfirm: 'Are you sure you want to delete "{title}"?',
-      },
       table: {
-        title: "Title",
         empty: "No posts found.",
         deleteConfirm: 'Are you sure you want to delete "{title}"?',
         deleteSuccess: "Post deleted",
@@ -390,9 +351,6 @@ const messages = {
       title: "Legal Generator",
       description: "Generate and manage legal documents using Gemini AI.",
       tabs: {
-        privacy: "Privacy Policy",
-        terms: "Terms of Service",
-        cookie: "Cookie Policy",
         refund: "Refund Policy",
       },
       toasts: {
@@ -458,10 +416,9 @@ const messages = {
     },
 
     /** System health monitoring */
+    /** System health monitoring */
     system: {
-      title: "System Status",
       description: "Monitor critical system dependencies",
-      refresh: "Refresh",
       overallHealth: "Overall Health",
       lastChecked: "Last checked",
       uptime: "Uptime",
@@ -509,24 +466,15 @@ const messages = {
         "Manage platform organizations and teams ({count} total)",
       searchPlaceholder: "Search organizations...",
       table: {
-        organization: "Organization",
-        subscription: "Subscription",
-        members: "Members",
-        created: "Created",
         empty: "No organizations found.",
         seats: "seats",
         copyId: "Copy ID",
         viewDetails: "View Details",
-        delete: "Delete Organization",
         deleteConfirmTitle: "Are you absolutely sure?",
         deleteConfirmDesc:
           "This action cannot be undone. This will permanently delete the organization and all associated data, members, and invites.",
-        deleting: "Deleting...",
         deleteSuccess: "Organization deleted successfully",
-        deleteError: "Failed to delete organization",
         idCopied: "ID copied to clipboard",
-        unknown: "Unknown",
-        na: "N/A",
       },
       sheet: {
         title: "Organization Members",
@@ -534,8 +482,6 @@ const messages = {
         membersList: "Members ({count})",
         empty: "No members found in this organization.",
         fetchError: "Failed to fetch members",
-        loadError: "Failed to load organization details",
-        unknownUser: "Unknown User",
       },
     },
 
@@ -544,7 +490,6 @@ const messages = {
       description: "Manage platform users and permissions.",
       searchPlaceholder: "Search users...",
       table: {
-        subscription: "Subscription",
         joined: "Joined",
         empty: "No users found.",
         copyId: "Copy User ID",
@@ -554,9 +499,7 @@ const messages = {
         impersonateConfirmDesc: "You are about to sign in as {email}. Proceed?",
         impersonateSuccess: "Impersonation started",
         impersonateError: "Failed to impersonate user",
-        confirm: "Confirm",
         unnamedUser: "Unnamed User",
-        na: "N/A",
         thisUser: "this user",
       },
     },
@@ -580,11 +523,9 @@ const messages = {
   },
   Admin: {
     serverActions: {
-      adminRequired: "Admin access required",
       fetchUsersError: "Failed to fetch users",
       fetchOrgsError: "Failed to fetch organizations",
       orgNotFound: "Organization not found",
-      deleteOrgError: "Failed to delete organization",
       fetchAppsError: "Failed to fetch applications",
       affiliateNotFound: "Affiliate not found",
       approveAffiliateError: "Failed to approve affiliate",
@@ -596,20 +537,13 @@ const messages = {
       qstashError: "QStash error: {status}",
       resetUsageError: "Failed to trigger usage reset",
       fetchApiStatsError: "Failed to fetch API usage stats",
-      fetchConversationsError: "Failed to fetch conversations",
-      conversationNotFound: "Conversation not found",
       fetchConversationError: "Failed to fetch conversation",
       invalidStatus: "Invalid status. Must be: active, resolved, or escalated",
-      updateConversationError: "Failed to update conversation",
       messageContentRequired: "Message content is required",
       sendReplyError: "Failed to send reply",
       fetchTicketsError: "Failed to fetch support tickets",
-      ticketNotFound: "Ticket not found",
-      fetchTicketError: "Failed to fetch ticket",
       fetchPostsError: "Failed to fetch posts",
-      invalidRequest: "Invalid request",
       createPostError: "Failed to create post",
-      postNotFound: "Post not found",
       fetchPostError: "Failed to fetch post",
       updatePostError: "Failed to update post",
       deletePostError: "Failed to delete post",

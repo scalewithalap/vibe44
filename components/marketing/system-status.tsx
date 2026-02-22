@@ -63,6 +63,7 @@ interface HealthResponse {
  */
 export function SystemStatus() {
   const t = useTranslations("SystemStatus");
+  const tCommon = useTranslations("Common");
   const [data, setData] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
@@ -141,18 +142,19 @@ export function SystemStatus() {
               />
             </div>
             <span className="font-mono text-sm uppercase tracking-wider text-muted-foreground/80">
-              {t("currentStatus")}
+              {t("currentStatus")}:{" "}
+              {loading
+                ? t("checking")
+                : data?.status === "healthy"
+                  ? t("operational")
+                  : data?.status === "degraded"
+                    ? t("degraded")
+                    : t("critical")}
             </span>
           </m.div>
 
           <h1 className="font-heading text-5xl md:text-6xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-linear-to-r from-white via-white to-white/50">
-            {loading
-              ? t("checking")
-              : data?.status === "healthy"
-                ? t("operational")
-                : data?.status === "degraded"
-                  ? t("degraded")
-                  : t("critical")}
+            {tCommon("systemStatus")}
           </h1>
           <p className="font-body text-xl text-muted-foreground max-w-2xl text-balance">
             {t("description")}

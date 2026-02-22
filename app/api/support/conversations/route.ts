@@ -32,6 +32,7 @@ const CreateConversationSchema = z.object({
  */
 export async function GET(request: NextRequest) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     const supabase = await createClient();
     const {
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
     if (error) {
       console.error("[Conversations] Error:", error);
       return NextResponse.json(
-        { error: tSupport("serverActions.fetchConversationsError") },
+        { error: tServerErrors("fetchConversationsFailed") },
         { status: 500 },
       );
     }
@@ -106,7 +107,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[Conversations] Error:", error);
     return NextResponse.json(
-      { error: tSupport("serverActions.fetchConversationsError") },
+      { error: tServerErrors("fetchConversationsFailed") },
       { status: 500 },
     );
   }
@@ -117,6 +118,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     const body = await request.json();
     const parsed = CreateConversationSchema.safeParse(body);
@@ -124,7 +126,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: tSupport("serverActions.invalidRequest"),
+          error: tServerErrors("invalidRequest"),
           details: parsed.error.flatten(),
         },
         { status: 400 },

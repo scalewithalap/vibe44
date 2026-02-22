@@ -21,7 +21,6 @@ export default {
     namePlaceholder: "Alap Putatunda",
     taglineLabel: "Bio in One Line (Optional)",
     taglinePlaceholder: "Full Stack Developer",
-    uploadAvatar: "Upload Avatar",
   },
   role: {
     title: "Tell us about yourself.",
@@ -79,11 +78,9 @@ export default {
     title: "You're all set, {name}!",
     subtitle:
       "We've customized your workspace. Get ready to build something amazing.",
-    cta: "Go to Dashboard",
   },
   navigation: {
     next: "Next Step",
-    back: "Back",
     continue: "Continue",
     complete: "Complete Setup",
   },

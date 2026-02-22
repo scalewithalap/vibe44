@@ -142,7 +142,9 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
               <TableHead>{t("table.subscription")}</TableHead>
               <TableHead>{t("table.members")}</TableHead>
               <TableHead>{t("table.created")}</TableHead>
-              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
+              <TableHead className="text-right">
+                {tCommon("Labels.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -217,7 +219,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                       <Calendar className="h-3 w-3" />
                       {org.createdAt
                         ? new Date(org.createdAt).toLocaleDateString()
-                        : t("table.na")}
+                        : tCommon("na")}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
@@ -251,7 +253,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                           className="text-destructive focus:text-destructive"
                         >
                           <Trash2 className="mr-2 h-4 w-4" />
-                          {t("table.delete")}
+                          {tCommon("deleteOrganization")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -281,7 +283,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={isDeleting}
             >
-              {isDeleting ? t("table.deleting") : t("table.delete")}
+              {isDeleting ? tCommon("deleting") : tCommon("deleteOrganization")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -38,12 +38,12 @@ const generateLegalSchema = z.object({
  */
 export async function GET(request: Request) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -98,11 +98,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

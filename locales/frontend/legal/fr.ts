@@ -15,7 +15,6 @@
 const messages = {
   Legal: {
     Cookies: {
-      title: "Politique de Cookies",
       description:
         "Apprenez comment nous utilisons les cookies pour améliorer votre expérience.",
     },

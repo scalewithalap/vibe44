@@ -80,11 +80,9 @@ export default {
     title: "¡Todo listo, {name}!",
     subtitle:
       "Hemos personalizado tu espacio de trabajo. Prepárate para construir algo increíble.",
-    cta: "Ir al Panel",
   },
   navigation: {
     next: "Siguiente Paso",
-    back: "Atrás",
     continue: "Continuar",
     complete: "Completar Configuración",
   },

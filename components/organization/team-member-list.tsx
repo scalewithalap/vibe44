@@ -73,6 +73,7 @@ export function TeamMemberList({
   onRemoveMember,
 }: TeamMemberListProps) {
   const t = useTranslations("Organization.members");
+  const tCommon = useTranslations("Common");
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
   /**
@@ -174,7 +175,7 @@ export function TeamMemberList({
                   </p>
                   {isCurrentUser && (
                     <span className="text-xs text-muted-foreground">
-                      {t("you")}
+                      {tCommon("you")}
                     </span>
                   )}
                 </div>

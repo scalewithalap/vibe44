@@ -136,6 +136,7 @@ export function PricingSection({
   tiers = getAvailableTiers(),
 }: PricingSectionProps) {
   const t = useTranslations("Pricing");
+  const tCommon = useTranslations("Common");
   const tTiers = useTranslations("Pricing.Tiers");
   const format = useFormatter();
 
@@ -207,7 +208,6 @@ export function PricingSection({
         if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
           return;
         }
-        const tCommon = useTranslations("Common");
         console.error("[PricingSection] Checkout error:", error);
         toast.error(tCommon("errorGeneric"));
         setLoadingTier(null);
@@ -271,7 +271,6 @@ export function PricingSection({
         >
           {tiers.map((tier) => {
             const isPopular = tier.isPopular;
-              const tCommon = useTranslations("Common");
             const isFree = tier.monthlyPriceInCents === 0;
             const isLoading = loadingTier === tier.id;
             const isLifetimeMode = billingMode === "lifetime";

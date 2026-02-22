@@ -31,8 +31,7 @@ const messages = {
       create: "Create Organization",
     },
     members: {
-      roles: {
-},
+      roles: {},
       toasts: {
         roleUpdated: "Role updated to {role}",
         roleUpdateFailed: "Failed to update role",
@@ -44,12 +43,9 @@ const messages = {
       makeMember: "Make Member",
       removeFromTeam: "Remove from team",
       empty: "No team members yet. Invite someone to get started.",
-      title: "Team Members",
       description: "Manage your team members and their roles.",
-      invite: "Invite Member",
     },
     invite: {
-      title: "Invite Member",
       description: "Invite a new member to your organization.",
       emailPlaceholder: "colleague@example.com",
       roleLabel: "Role",
@@ -75,7 +71,7 @@ const messages = {
       submitting: "Creating...",
       created: "Organization created!",
       createFailed: "Failed to create organization",
-      genericError: "An unexpected error occurred. Please try again.",
+
       validation: {
         nameMin: "Organization name must be at least 2 characters.",
         slugMin: "Slug must be at least 2 characters.",
@@ -97,13 +93,9 @@ const messages = {
       description: "Create or join an organization to get started.",
       descriptionPro:
         "Organizations are a Pro feature. Upgrade to unlock team collaboration.",
-      upgrade: "Upgrade to Pro",
     },
     dashboard: {
-      title: "Organization",
       description: "Manage your team members and permissions.",
-      invite: "Invite Member",
-      membersTitle: "Team Members",
       membersDescription:
         "{count, plural, =0 {No members} one {1 member} other {# members}} in your organization",
       membersEmpty: "No members yet",
@@ -126,25 +118,15 @@ const messages = {
         inviteFailed: "Failed to send invitation",
         invited: "Invitation sent to {email}",
       },
-      relativeTime: {
-        today: "today",
-        yesterday: "yesterday",
-        daysAgo: "{days} days ago",
-      },
     },
     settings: {
       pageTitle: "Organization Settings",
       noOrgSelected: "No Organization Selected",
       noOrgDescription:
         "Please select or create an organization from the sidebar to manage settings.",
-      loadError: "Failed to load organization details",
+
       tabs: {
-        general: "General",
-        members: "Members",
-        billing: "Billing",
         profile: "Profile",
-        security: "Security",
-        notifications: "Notifications",
         developer: "Developer",
         activity: "Activity",
       },
@@ -154,39 +136,31 @@ const messages = {
         nameLabel: "Organization Name",
         slugLabel: "URL Slug",
         slugHelp: "Slug cannot be changed after creation.",
-        saving: "Saving...",
         dangerZone: "Danger Zone",
         deleteWarning:
-          "Deleting this organization is irreversible. All projects and data will be lost.",
-        delete: "Delete Organization",
+          "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
         deleteConfirmTitle: 'Delete "{name}"?',
         deleteConfirmDescription:
           "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
         deleteConfirm: "Yes, delete organization",
-        deleting: "Deleting...",
         toasts: {
           updated: "Organization updated successfully",
           updateFailed: "Failed to update organization",
           deleted: "Organization deleted",
-          deleteFailed: "Failed to delete organization"
         },
       },
       members: {
-        title: "Team Members",
         description:
           "Manage who has access to this organization. ({count} members)",
         empty: "No members found.",
         makeAdmin: "Make Admin",
         makeMember: "Make Member",
-        remove: "Remove",
-        you: "You",
-        roles: {
-},
+        roles: {},
         toasts: {
           removed: "Member removed",
           removeFailed: "Failed to remove member",
           roleUpdated: "Role updated",
-          roleFailed: "Failed to update role"
+          roleFailed: "Failed to update role",
         },
       },
       billing: {
@@ -218,7 +192,6 @@ const messages = {
       disabled: "Organizations are disabled",
       upgradeRequired:
         "Upgrade to Pro plan to create organizations with team members",
-      adminRequired: "Admin access required",
       ownerOnly: "Only the owner can delete this organization",
       notMember: "Not a member of this organization",
       cannotChangeOwner: "Cannot change owner's role",
@@ -238,11 +211,9 @@ const messages = {
   },
   Dashboard: {
     Analytics: {
-      title: "Analytics",
       description: "Detailed performance metrics and insights",
     },
     Overview: {
-      title: "Dashboard",
       description:
         "Overview of your business performance metrics and insights.",
     },
@@ -250,14 +221,10 @@ const messages = {
       metrics: {
         revenue: "Revenue",
         activity: "Activity",
-        transactions: "Transactions",
         avgOrder: "Avg. Order",
       },
       sales: {
-        subscription: "Subscription",
-        unknown: "Unknown",
-        status: {
-},
+        status: {},
       },
       days: {
         sun: "Sun",
@@ -270,7 +237,6 @@ const messages = {
       },
     },
     Projects: {
-      title: "Projects",
       description: "Manage and organize your projects.",
       newProject: "New Project",
       createTitle: "Create Project",
@@ -283,7 +249,7 @@ const messages = {
         search: "Search projects...",
       },
       buttons: {
-        create: "Create Project"
+        create: "Create Project",
       },
       toasts: {
         created: "Project created successfully",
@@ -292,18 +258,16 @@ const messages = {
         titleRequired: "Title is required",
         createFailed: "Failed to create project",
         deleteFailed: "Failed to delete project",
-        updateFailed: "Failed to update project"
+        updateFailed: "Failed to update project",
       },
       empty: "No projects found",
       emptySearch: "No projects match your search",
       created: "Created {date}",
       updated: "Updated {date}",
       time: {
-        justNow: "Just now",
         minutesAgo: "{count}m ago",
         hoursAgo: "{count}h ago",
         daysAgo: "{count}d ago",
-        unknown: "Unknown",
       },
     },
     RecentSales: {
@@ -313,22 +277,19 @@ const messages = {
       noSalesDescription:
         "You haven't made any sales yet. Transactions will appear here once they occur.",
       headers: {
-        product: "Product",
         stock: "Stock",
         trend: "Trend",
-        price: "Price"
+        price: "Price",
       },
       stockStatus: {
         inStock: "In Stock",
         lowStock: "Low Stock",
         outOfStock: "Out of Stock",
-        unknown: "Unknown",
       },
       categoryFallback: "General",
       altAvatar: "Avatar",
     },
     Settings: {
-      title: "Settings",
       description:
         "Manage your personal details, subscription plan, and security preferences.",
       deleteAccount: {
@@ -346,7 +307,6 @@ const messages = {
         fullName: "Full Name",
         bio: "Bio",
         bioDesc: "Tell us a little about yourself.",
-        saving: "Saving...",
         placeholders: {
           username: "vibecoder",
           bio: "I code things.",
@@ -354,7 +314,6 @@ const messages = {
         avatar: {
           uploadNew: "Upload new",
           uploading: "Uploading...",
-          remove: "Remove",
           helper: "JPG, PNG, WebP, or GIF. 5MB max.",
           toasts: {
             invalidType: "Invalid file type. Use JPEG, PNG, WebP, or GIF.",
@@ -367,7 +326,6 @@ const messages = {
         },
       },
       otherInfo: {
-        title: "Other Info",
         desc: "Unchangeable Information",
         emailDesc: "Email cannot be changed manually.",
         signedInVia: "Signed in via",
@@ -396,7 +354,6 @@ const messages = {
             "Receive emails about new products, features, and offers.",
         },
         updates: {
-          title: "Product Updates",
           description:
             "Stay up to date with the latest features and improvements.",
         },
@@ -424,7 +381,6 @@ const messages = {
       },
       buttons: {
         createNew: "Create New Key",
-        done: "Done",
         create: "Create Key",
       },
       toasts: {
@@ -433,7 +389,7 @@ const messages = {
         created: "API key created!",
         deleteFailed: "Failed to delete key",
         createFailed: "Failed to create key",
-        nameRequired: "Please enter a name for the key"
+        nameRequired: "Please enter a name for the key",
       },
       keyNameLabel: "Key Name",
     },
@@ -457,8 +413,7 @@ const messages = {
       },
       payoutDesc: "Your commission payment history",
       payoutEmpty: "No payouts yet. Start referring to earn commissions!",
-      table: {
-},
+      table: {},
       application: {
         underReview: "Application Under Review",
         programTitle: "Affiliate Program",
@@ -502,12 +457,9 @@ const messages = {
       description:
         "Enter your details to create an account and proceed to checkout.",
       labels: {
-        name: "Full Name"
+        name: "Full Name",
       },
-      placeholders: {
-        name: "John Doe",
-        email: "john@example.com",
-      },
+      placeholders: {},
       disclaimer:
         "We'll create a secure account for you. You'll receive an email to set your password after checkout.",
       submit: "Proceed to Payment",
@@ -527,7 +479,6 @@ const messages = {
           "We've sent a password reset link to your email. Please set your password to access your account dashboard securely.",
       },
       actions: {
-        dashboard: "Go to Dashboard",
         receipt: "View Receipt",
       },
     },
@@ -537,7 +488,7 @@ const messages = {
     description: "Manage your subscription, payment methods, and invoices.",
     actions: {
       cancel: "Cancel Subscription",
-      upgrade: "Upgrade Plan"
+      upgrade: "Upgrade Plan",
     },
     cancelModal: {
       title: "Are you sure?",
@@ -553,20 +504,18 @@ const messages = {
         "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
     },
     overview: {
-      title: "Subscription Overview"
+      title: "Subscription Overview",
     },
     usage: {
-      title: "Usage Limits"
+      title: "Usage Limits",
     },
     history: {
       title: "Billing History",
-      table: {
-        desc: "Description"
-      },
+      table: {},
       empty: "No invoices yet",
     },
     paymentMethod: {
-      title: "Payment Method"
+      title: "Payment Method",
     },
     empty: {
       title: "No billing data",
@@ -574,7 +523,7 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Subscription cancelled successfully",
-      loadFailed: "Failed to load billing data"
+      loadFailed: "Failed to load billing data",
     },
   },
   Security: {
@@ -589,7 +538,7 @@ const messages = {
         disable: "Disable",
         disabling: "Disabling...",
         verify: "Verify & Enable",
-        verifying: "Verifying..."
+        verifying: "Verifying...",
       },
       enrollment: {
         title: "Enable Two-Factor Authentication",
@@ -619,7 +568,7 @@ const messages = {
         add: "Add Passkey",
         registering: "Registering...",
         remove: "Remove Passkey",
-        removing: "Removing..."
+        removing: "Removing...",
       },
       empty: {
         title: "No passkeys registered yet.",
@@ -630,7 +579,7 @@ const messages = {
         added: "Added {date}",
         lastUsed: "Last used {date}",
         neverUsed: "Never used",
-        renameTitle: "Rename"
+        renameTitle: "Rename",
       },
       deleteDialog: {
         title: "Remove Passkey?",
@@ -654,10 +603,9 @@ const messages = {
         description: "Your recent actions will appear here",
       },
       status: {
-        warning: "Warning"
+        warning: "Warning",
       },
       time: {
-        justNow: "Just now",
         hoursAgo: "{count} hours ago",
         daysAgo: "{count} days ago",
       },

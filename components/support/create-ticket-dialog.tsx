@@ -45,6 +45,7 @@ import { useTranslations } from "next-intl";
 export function CreateTicketDialog() {
   const router = useRouter();
   const t = useTranslations("Support.tickets");
+  const tCommon = useTranslations("Common");
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -111,7 +112,7 @@ export function CreateTicketDialog() {
       <DialogTrigger asChild>
         <Button>
           <Plus className="mr-2 h-4 w-4" />
-          {t("create")}
+          {tCommon("create")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
@@ -133,14 +134,14 @@ export function CreateTicketDialog() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label htmlFor="category">{t("categoryLabels.select")}</Label>
+              <Label htmlFor="category">{tCommon("select")}</Label>
               <Select
                 value={category}
                 onValueChange={setCategory}
                 disabled={loading}
               >
                 <SelectTrigger className="bg-white/5 border-white/10">
-                  <SelectValue placeholder={t("categoryLabels.select")} />
+                  <SelectValue placeholder={tCommon("select")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="general">
@@ -150,7 +151,7 @@ export function CreateTicketDialog() {
                     {t("categoryLabels.billing")}
                   </SelectItem>
                   <SelectItem value="technical">
-                    {t("categoryLabels.technical")}
+                    {tCommon("categories.technical")}
                   </SelectItem>
                   <SelectItem value="feature_request">
                     {t("categoryLabels.feature_request")}
@@ -185,7 +186,7 @@ export function CreateTicketDialog() {
             </div>
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="description">{t("messageLabel")}</Label>
+            <Label htmlFor="description">{tCommon("Labels.message")}</Label>
             <Textarea
               id="description"
               placeholder={t("messagePlaceholder")}

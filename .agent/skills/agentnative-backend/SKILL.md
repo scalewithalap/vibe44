@@ -383,12 +383,15 @@ const TIER_LIMITS = {
 > [!IMPORTANT]
 > `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404. Chat model works on default.
 
-| Service    | Model                         | Dimension | Access           |
-| :--------- | :---------------------------- | :-------- | :--------------- |
-| Chat       | `gemini-2.5-flash-lite`       | —         | Auth required    |
-| Embeddings | `text-embedding-004` (v1 API) | 768       | Server only      |
-| TTS        | `eleven_multilingual_v2`      | —         | No auth (guests) |
-| STT        | `scribe_v1`                   | —         | No auth (guests) |
+| Service    | Model                         | Dimension | Access             |
+| :--------- | :---------------------------- | :-------- | :----------------- |
+| Chat       | `gemini-2.5-flash-lite`       | —         | 100+ languages     |
+| Intent     | `gemini-2.5-flash-lite`       | —         | `classifyIntent()` |
+| Embeddings | `text-embedding-004` (v1 API) | 768       | Server only        |
+| TTS        | `eleven_multilingual_v2`      | —         | 29+ languages      |
+| STT        | `scribe_v1`                   | —         | No auth (guests)   |
+
+**Language-Agnostic Design:** The system prompt includes a `CRITICAL LANGUAGE RULE` that enforces language mirroring. `classifyIntent()` detects escalation, confirmation, and priority in any language via a single Gemini call at `temperature: 0`.
 
 **RAG Pipeline:** `generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 

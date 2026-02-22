@@ -39,6 +39,7 @@ export default async function PricingPage() {
   const tiers = getAvailableTiers();
   const t = await getTranslations("Pricing");
   const tFaq = await getTranslations("FAQ");
+  const tCommon = await getTranslations("Common");
 
   const faqs = [
     {
@@ -60,7 +61,7 @@ export default async function PricingPage() {
     {
       question: tFaq("items.4.question"),
       answer: config.features.lifetimePurchases
-        ? tFaq("items.4.answer")
+        ? tFaq("items.4.answer", { we: tCommon("we") })
         : tFaq("items.4_monthly.answer"),
     },
   ];

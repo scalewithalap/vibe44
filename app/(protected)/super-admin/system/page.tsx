@@ -163,6 +163,7 @@ async function handleResetUsage() {
 
 export default async function AdminSystemPage() {
   const t = await getTranslations("SuperAdmin.system");
+  const tCommon = await getTranslations("Common");
   const result = await getSystemHealthAction();
 
   if (!result.success || !result.data) {
@@ -193,7 +194,7 @@ export default async function AdminSystemPage() {
         <form action={handleRefresh}>
           <Button variant="outline" size="sm">
             <RefreshCw className="mr-2 h-4 w-4" />
-            {t("refresh")}
+            {tCommon("refresh")}
           </Button>
         </form>
       }

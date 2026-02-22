@@ -27,14 +27,14 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const tAdmin = await getTranslations("Admin.serverActions");
+  const tCommon = await getTranslations("serverErrors");
 
   try {
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -66,7 +66,7 @@ export async function GET(
 
     if (!ticket) {
       return NextResponse.json(
-        { error: tAdmin("ticketNotFound") },
+        { error: tCommon("ticketNotFound") },
         { status: 404 },
       );
     }
@@ -119,7 +119,7 @@ export async function GET(
   } catch (error) {
     console.error("[Admin Ticket Detail] Error:", error);
     return NextResponse.json(
-      { error: tAdmin("fetchTicketError") },
+      { error: tCommon("fetchTicketFailed") },
       { status: 500 },
     );
   }

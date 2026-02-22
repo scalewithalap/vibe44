@@ -59,6 +59,7 @@ export function WaitlistForm() {
   const [success, setSuccess] = React.useState(false);
   const t = useTranslations("Waitlist");
   const tValidations = useTranslations("Validations");
+  const tCommon = useTranslations("Common");
   const [isPending, startTransition] = useTransition();
 
   // Localized validation schema
@@ -121,7 +122,7 @@ export function WaitlistForm() {
           <input
             {...form.register("email")}
             type="email"
-            placeholder={t("emailPlaceholder")}
+            placeholder={tCommon("emailPlaceholder")}
             disabled={isPending}
             className="w-full h-12 pl-4 pr-12 rounded-full border border-border bg-background shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 transition-all font-body"
             required
@@ -137,7 +138,10 @@ export function WaitlistForm() {
             )}
           >
             {isPending ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="sr-only">{t("joining")}</span>
+              </>
             ) : (
               <Send className="w-4 h-4 ml-0.5" />
             )}

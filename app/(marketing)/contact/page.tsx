@@ -115,6 +115,10 @@ export default async function ContactPage() {
                   <Mail className="h-5 w-5" />
                 </div>
                 <div>
+                  <h4 className="font-semibold text-sm">{t("emailTitle")}</h4>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    {t("emailDesc")}
+                  </p>
                   <Link
                     href={`mailto:${config.app.supportEmail}`}
                     className="text-sm font-medium hover:text-primary transition-colors"
@@ -130,6 +134,10 @@ export default async function ContactPage() {
                   <Phone className="h-5 w-5" />
                 </div>
                 <div>
+                  <h4 className="font-semibold text-sm">{t("callTitle")}</h4>
+                  <p className="text-xs text-muted-foreground mb-1">
+                    {t("callDesc")}
+                  </p>
                   <Link
                     href={`tel:${t("phone")}`}
                     className="text-sm font-medium hover:text-primary transition-colors"
@@ -143,11 +151,19 @@ export default async function ContactPage() {
 
           {/* Address Locations */}
           <div className="grid gap-8 sm:grid-cols-2">
+            <div className="col-span-full mb-2">
+              <h3 className="font-heading text-lg font-semibold">
+                {t("visitTitle")}
+              </h3>
+              <p className="text-sm text-muted-foreground">{t("visitDesc")}</p>
+            </div>
             {/* Location 1 */}
             <div className="space-y-3">
               <div className="flex items-center gap-2 font-heading font-semibold">
                 <MapPin className="h-5 w-5 text-primary" />
-                <span>{t("addresses.usa.country")}</span>
+                <span>
+                  {t("visitAddress")} - {t("addresses.usa.country")}
+                </span>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {t("addresses.usa.line1")}
@@ -162,7 +178,9 @@ export default async function ContactPage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2 font-heading font-semibold">
                 <MapPin className="h-5 w-5 text-primary" />
-                <span>{t("addresses.india.country")}</span>
+                <span>
+                  {t("visitAddress")} - {t("addresses.india.country")}
+                </span>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {t("addresses.india.line1")}

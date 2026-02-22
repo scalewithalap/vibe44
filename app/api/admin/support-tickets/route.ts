@@ -32,13 +32,14 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: NextRequest) {
   const tAdmin = await getTranslations("Admin.serverActions");
+  const tCommon = await getTranslations("serverErrors");
 
   try {
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

@@ -34,6 +34,7 @@ export default function CheckoutSuccessPage() {
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(true);
   const t = useTranslations("Checkout.success");
+  const tCommon = useTranslations("Common");
 
   const rawPlanId = searchParams.get("plan");
   const planId =
@@ -134,7 +135,7 @@ export default function CheckoutSuccessPage() {
               className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-900/10 h-12 px-8 text-base font-medium transition-all hover:scale-105"
               onClick={() => router.push("/dashboard")}
             >
-              {t("actions.dashboard")}
+              {tCommon("goToDashboard")}
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
 

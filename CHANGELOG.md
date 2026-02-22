@@ -47,10 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🧠 AI & Intelligence
 
-- **Gemini AI Chat** — `gemini-2.5-flash-lite` model for fast, cost-effective support
+- **Language-Agnostic AI Chat** — The AI Support Agent communicates in 100+ languages natively, detecting the user's input language and responding in kind
+- **AI-Powered Intent Classification** — `classifyIntent()` in `lib/ai/gemini.ts` replaces keyword-based matching with a single Gemini call that detects escalation intent, yes/no confirmation, and ticket priority in any language
+- **Gemini 2.5 Flash Lite** — Fast, cost-effective model for support chat with `temperature: 0` for deterministic intent classification
 - **RAG Pipeline** — `text-embedding-004` + pgvector (768 dimensions) for grounded answers
 - **Knowledge Base** — Admin-managed documents with vector embeddings
-- **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`) + STT (`scribe_v1`) with Web Audio API
+- **ElevenLabs Multilingual Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v1`) with Web Audio API
 - **Lazy Conversation Creation** — DB record is created on first message, not widget open
 - **Guest Voice Access** — No authentication required for voice features
 
@@ -60,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Lazy-Loaded Widget** — `chat-widget-lazy.tsx` wraps `ChatWidget` with `next/dynamic` (`ssr: false`), deferring ~38KB+ out of the initial bundle
 - **Supabase Realtime** — Live message sync between user widget and admin panel
 - **Ticket System** — Full CRUD with status, priority, category, and admin assignment
-- **Human Escalation** — AI-to-ticket workflow with conversation context
+- **Human Escalation** — AI-to-ticket workflow with conversation context; AI detects escalation intent in any language via `classifyIntent()`
 - **Message Deduplication** — Client-side + event ID tracking
 
 ### 📊 Dashboard & Analytics

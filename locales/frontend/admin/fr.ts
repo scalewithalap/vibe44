@@ -21,11 +21,9 @@ const messages = {
       menu: "Menu Admin",
       posts: "Articles de Blog",
       blogCategories: "Catégories de Blog",
-      affiliates: "Affiliés",
       conversations: "Conversations IA",
       tickets: "Tickets de Support",
       analytics: "Analytiques",
-      system: "État du Système",
       legal: "Documents Légaux",
       knowledgeBase: "Base de Connaissances",
       waitlist: "Liste d'attente",
@@ -33,7 +31,6 @@ const messages = {
       users: "Utilisateurs",
       organizations: "Organisations",
       webhooks: "Webhooks",
-      notifications: "Notifications",
     },
 
     /** Notifications Admin */
@@ -49,20 +46,17 @@ const messages = {
       title: "Journaux Webhooks",
       description:
         "Surveiller, déboguer et relancer les événements webhook du système.",
-      refresh: "Actualiser",
       loadError: "Échec du chargement des journaux webhook",
       retryInitiated: "Nouvelle tentative lancée",
       retryError: "Échec de la nouvelle tentative du webhook",
       stats: {
-        total: "Total Webhooks"
+        total: "Total Webhooks",
       },
       filters: {
-        title: "Filtres",
         provider: "Fournisseur",
         allProviders: "Tous les fournisseurs",
         allStatuses: "Tous les statuts",
-        statusOptions: {
-},
+        statusOptions: {},
       },
       table: {
         recent: "Journaux Récents",
@@ -70,7 +64,6 @@ const messages = {
         eventType: "Type d'événement",
         attempts: "Tentatives",
         duration: "Durée",
-        created: "Créé le",
         empty: "Aucun journal de webhook trouvé",
         errorMessage: "Message d'erreur",
         eventId: "ID de l'événement",
@@ -83,8 +76,7 @@ const messages = {
         creem: "Creem",
         dodo: "Dodo",
       },
-      status: {
-},
+      status: {},
     },
 
     /** Blog category management */
@@ -94,7 +86,6 @@ const messages = {
       create: "Nouvelle Catégorie",
       table: {
         icon: "Icône",
-        name: "Nom",
         date: "Créé",
         empty: "Pas encore de catégories. Créez votre première.",
         edit: "Modifier la catégorie",
@@ -109,13 +100,11 @@ const messages = {
         createDescription:
           "Ajoutez une nouvelle catégorie pour organiser vos articles.",
         editDescription: "Mettre à jour les détails de la catégorie.",
-        nameLabel: "Nom",
         namePlaceholder: "ex. Technologie",
         slugPlaceholder: "ex. technologie",
         iconLabel: "Icône (emoji)",
         iconPlaceholder: "ex. 🚀",
-        createBtn: "Créer",
-        update: "Mettre à jour",
+
         validationError: "Le nom et le slug sont requis.",
         createSuccess: "Catégorie créée !",
         updateSuccess: "Catégorie mise à jour !",
@@ -132,7 +121,6 @@ const messages = {
         total: "Total Conversations",
         fromSupport: "Depuis le support",
         live: "En direct",
-        done: "Fait",
         escalated: "Escaladé",
         actionReq: "Action Requise",
       },
@@ -140,13 +128,9 @@ const messages = {
         selectTitle: "Sélectionner une Conversation",
         selectDesc:
           "Choisissez une conversation dans la liste pour voir les détails",
-        unknownUser: "Utilisateur Inconnu",
         aiConversation: "Conversation IA",
-        justNow: "À l'instant",
-        loadError: "Échec du chargement de la conversation",
-        inputPlaceholder: "Tapez votre message...",
+
         noSelection: "Sélectionnez une conversation pour voir",
-        online: "En ligne"
       },
     },
 
@@ -170,8 +154,7 @@ const messages = {
         createSuccess: "Document créé avec succès",
         updateSuccess: "Document mis à jour avec succès",
         saveError: "Échec de l'enregistrement du document",
-        create: "Créer",
-        update: "Mettre à jour",
+
         createTitle: "Nouveau Document",
         editTitle: "Modifier le Document",
         createDescription:
@@ -186,15 +169,8 @@ const messages = {
         noContent: "Aucun contenu à prévisualiser",
         aiHint:
           "L'IA utilisera ce contenu pour répondre aux questions des utilisateurs. Soyez détaillé et précis.",
-        saving: "Enregistrement...",
       },
-      categories: {
-        general: "Général",
-        faq: "FAQ",
-        product: "Produit",
-        billing: "Facturation",
-        technical: "Technique",
-      },
+      categories: {},
       empty: {
         title: "Aucun document trouvé",
         searchDescription: "Essayez d'ajuster vos termes de recherche",
@@ -207,7 +183,6 @@ const messages = {
         inactiveBadge: "INACTIF",
         chars: "{count} cars",
         updatedPrefix: "Mis à jour {time}",
-        justNow: "À l'instant",
       },
       filter: {
         title: "Catégories",
@@ -238,7 +213,6 @@ const messages = {
       },
       sheet: {
         sender: "Expéditeur",
-        message: "Message",
         adminControls: "Contrôles Admin",
         updateError: "Échec de la mise à jour",
         statuses: {
@@ -271,7 +245,7 @@ const messages = {
         empty: "Aucune candidature en attente trouvée.",
         table: {
           code: "Code",
-          note: "Note"
+          note: "Note",
         },
         toast: {
           approved: "Affilié approuvé avec succès",
@@ -327,8 +301,7 @@ const messages = {
           confirm: "Marquer Payé",
         },
       },
-      errors: {
-},
+      errors: {},
       status: {
         approved: "Approuvé",
         rejected: "Rejeté",
@@ -340,16 +313,7 @@ const messages = {
       title: "Articles de Blog",
       description: "Gérez le contenu de votre blog.",
       create: "Créer un Article",
-      otherInfo: {
-        title: "Autres Infos",
-        desc: "CONTACT & PRÉFÉRENCES",
-        email: "Adresse Email",
-        emailPlaceholder: "nom@exemple.com",
-        empty: "Aucun article trouvé.",
-        deleteConfirm: 'Êtes-vous sûr de vouloir supprimer "{title}" ?',
-      },
       table: {
-        title: "Titre",
         empty: "Aucun article trouvé.",
         deleteConfirm: 'Êtes-vous sûr de vouloir supprimer "{title}" ?',
         deleteSuccess: "Article supprimé",
@@ -398,7 +362,6 @@ const messages = {
       tabs: {
         privacy: "Politique de Confidentialité",
         terms: "Conditions d'Utilisation",
-        cookie: "Politique de Cookies",
         refund: "Politique de Remboursement",
       },
       toasts: {
@@ -467,9 +430,7 @@ const messages = {
 
     /** System health monitoring */
     system: {
-      title: "État du Système",
       description: "Surveiller les dépendances critiques du système",
-      refresh: "Actualiser",
       overallHealth: "Santé Globale",
       lastChecked: "Dernière vérification",
       uptime: "Disponibilité",
@@ -520,24 +481,16 @@ const messages = {
         "Gérer les organisations et équipes de la plateforme ({count} au total)",
       searchPlaceholder: "Rechercher des organisations...",
       table: {
-        organization: "Organisation",
-        subscription: "Abonnement",
-        members: "Membres",
         created: "Créé",
         empty: "Aucune organisation trouvée.",
         seats: "sièges",
         copyId: "Copier ID",
         viewDetails: "Voir Détails",
-        delete: "Supprimer l'Organisation",
         deleteConfirmTitle: "Êtes-vous absolument sûr ?",
         deleteConfirmDesc:
           "Cette action est irréversible. Cela supprimera définitivement l'organisation et toutes les données, membres et invitations associés.",
-        deleting: "Suppression...",
         deleteSuccess: "Organisation supprimée avec succès",
-        deleteError: "Échec de la suppression de l'organisation",
         idCopied: "ID copié dans le presse-papiers",
-        unknown: "Inconnu",
-        na: "N/A",
       },
       sheet: {
         title: "Membres de l'Organisation",
@@ -545,8 +498,6 @@ const messages = {
         membersList: "Membres ({count})",
         empty: "Aucun membre trouvé dans cette organisation.",
         fetchError: "Échec de la récupération des membres",
-        loadError: "Échec du chargement des détails de l'organisation",
-        unknownUser: "Utilisateur Inconnu",
       },
     },
 
@@ -555,7 +506,6 @@ const messages = {
       description: "Gérer les utilisateurs et permissions de la plateforme.",
       searchPlaceholder: "Rechercher des utilisateurs...",
       table: {
-        subscription: "Abonnement",
         joined: "Rejoint",
         empty: "Aucun utilisateur trouvé.",
         copyId: "Copier ID Utilisateur",
@@ -566,9 +516,7 @@ const messages = {
           "Vous êtes sur le point de vous connecter en tant que {email}. Continuer ?",
         impersonateSuccess: "Imitation commencée",
         impersonateError: "Échec de l'imitation de l'utilisateur",
-        confirm: "Confirmer",
         unnamedUser: "Utilisateur sans nom",
-        na: "N/A",
         thisUser: "cet utilisateur",
       },
     },
@@ -593,11 +541,9 @@ const messages = {
   },
   Admin: {
     serverActions: {
-      adminRequired: "Accès administrateur requis",
       fetchUsersError: "Échec de la récupération des utilisateurs",
       fetchOrgsError: "Échec de la récupération des organisations",
       orgNotFound: "Organisation introuvable",
-      deleteOrgError: "Échec de la suppression de l'organisation",
       fetchAppsError: "Échec de la récupération des applications",
       affiliateNotFound: "Affilié introuvable",
       approveAffiliateError: "Échec de l'approbation de l'affilié",
@@ -620,12 +566,8 @@ const messages = {
       messageContentRequired: "Le contenu du message est requis",
       sendReplyError: "Échec de l'envoi de la réponse",
       fetchTicketsError: "Échec de la récupération des tickets de support",
-      ticketNotFound: "Ticket introuvable",
-      fetchTicketError: "Échec de la récupération du ticket",
       fetchPostsError: "Échec de la récupération des articles",
-      invalidRequest: "Requête invalide",
       createPostError: "Échec de la création de l'article",
-      postNotFound: "Article introuvable",
       fetchPostError: "Échec de la récupération de l'article",
       updatePostError: "Échec de la mise à jour de l'article",
       deletePostError: "Échec de la suppression de l'article",

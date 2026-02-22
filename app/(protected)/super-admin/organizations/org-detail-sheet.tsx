@@ -53,6 +53,7 @@ export function OrgDetailSheet({
   onOpenChange,
 }: OrgDetailSheetProps) {
   const t = useTranslations("SuperAdmin.organizations.sheet");
+  const tCommon = useTranslations("Common");
   const [members, setMembers] = useState<OrgMember[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -69,7 +70,7 @@ export function OrgDetailSheet({
           toast.error(result.error || t("fetchError"));
         }
       } catch {
-        toast.error(t("loadError"));
+        toast.error(tCommon("serverErrors.loadOrgFailed"));
       } finally {
         setIsLoading(false);
       }
@@ -122,7 +123,7 @@ export function OrgDetailSheet({
                         </Avatar>
                         <div className="flex flex-col">
                           <span className="text-sm font-medium">
-                            {member.fullName || t("unknownUser")}
+                            {member.fullName || tCommon("unknownUser")}
                           </span>
                           <span className="text-xs text-muted-foreground flex items-center gap-1">
                             <Mail className="h-3 w-3" />

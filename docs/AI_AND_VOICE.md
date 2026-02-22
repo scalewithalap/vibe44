@@ -1,6 +1,6 @@
 # AI & Voice
 
-> Gemini AI chat, RAG pipeline, embeddings, ElevenLabs text-to-speech and speech-to-text.
+> Gemini AI chat with **100+ language support**, AI-powered intent classification, RAG pipeline, embeddings, ElevenLabs text-to-speech and speech-to-text.
 
 ## Overview
 
@@ -23,25 +23,42 @@ ELEVENLABS_API_KEY=your_api_key_here       # From elevenlabs.io
 
 ## AI Chat
 
+### Language-Agnostic Design
+
+The AI Support Agent communicates in **100+ languages natively**. It detects the user's input language and responds in the same language automatically — no configuration required. A user can write in Hindi, Arabic, Japanese, or any other language, and the AI mirrors it.
+
+### AI-Powered Intent Classification
+
+Instead of keyword-based matching, the chat uses a dedicated Gemini `classifyIntent()` call to detect user intent in **any language**:
+
+| Intent       | Detection                                          | Example (any language)                   |
+| :----------- | :------------------------------------------------- | :--------------------------------------- |
+| Escalation   | Detects request to talk to a human agent           | "मुझे किसी इंसान से बात करनी है" (Hindi) |
+| Confirmation | Detects yes/no responses to escalation prompts     | "はい" (Japanese), "oui" (French)        |
+| Priority     | Classifies as `urgent` / `high` / `normal` / `low` | "긴급" (Korean), "dringend" (German)     |
+
+The `classifyIntent()` function runs at `temperature: 0` for deterministic results and returns a structured JSON response. If classification fails, it defaults to safe values (`wantsEscalation: false`, `priority: "normal"`).
+
 ### How It Works
 
 1. User sends a message via the chat widget.
-2. Server searches the Knowledge Base for relevant context (RAG).
-3. Retrieved context is injected into the Gemini prompt.
-4. Gemini generates a response.
-5. Both messages are stored in `ai_conversations` / `ai_messages` tables.
+2. **AI classifies intent** — escalation, confirmation, and priority detection (any language).
+3. Server searches the Knowledge Base for relevant context (RAG).
+4. Retrieved context is injected into the Gemini prompt.
+5. Gemini generates a response **in the user's language**.
+6. Both messages are stored in `ai_conversations` / `ai_messages` tables.
 
 ### Key Files
 
-| File                      | Purpose                                       |
-| :------------------------ | :-------------------------------------------- |
-| `lib/ai/gemini.ts`        | Gemini client initialization                  |
-| `lib/ai/embeddings.ts`    | Embedding generation (text-embedding-004)     |
-| `lib/ai/conversations.ts` | Conversation CRUD and message persistence     |
-| `lib/ai/context.ts`       | RAG context retrieval and prompt construction |
-| `lib/ai/index.ts`         | Main chat handler (orchestrates all above)    |
-| `lib/ai/elevenlabs.ts`    | TTS/STT client                                |
-| `app/api/support/`        | Chat API routes (POST messages, GET history)  |
+| File                      | Purpose                                          |
+| :------------------------ | :----------------------------------------------- |
+| `lib/ai/gemini.ts`        | Gemini client, system prompt, `classifyIntent()` |
+| `lib/ai/embeddings.ts`    | Embedding generation (text-embedding-004)        |
+| `lib/ai/conversations.ts` | Conversation CRUD and message persistence        |
+| `lib/ai/context.ts`       | RAG context retrieval and prompt construction    |
+| `lib/ai/index.ts`         | Main chat handler (orchestrates all above)       |
+| `lib/ai/elevenlabs.ts`    | TTS/STT client                                   |
+| `app/api/support/`        | Chat API routes (POST messages, GET history)     |
 
 ### Chat API Routes
 
@@ -171,7 +188,7 @@ Unauthenticated (guest) visitors get a fully functional chat experience with cli
 
 ### System Prompt
 
-Modify the system prompt in `lib/ai/context.ts` to change the AI's personality, domain expertise, and response style.
+Modify the system prompt in `lib/ai/gemini.ts` to change the AI's personality, domain expertise, and response style. The prompt includes a `CRITICAL LANGUAGE RULE` section that enforces automatic language mirroring — keep this section intact when customizing.
 
 ### Model Swap
 

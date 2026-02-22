@@ -38,6 +38,7 @@ interface NotificationPreferences {
  */
 export function SettingsNotifications() {
   const t = useTranslations("Dashboard.Settings.Notifications");
+  const tCommon = useTranslations("Common");
   // --- STATE ---
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState<NotificationPreferences>({
@@ -158,7 +159,7 @@ export function SettingsNotifications() {
             className="flex flex-col cursor-pointer items-start"
           >
             <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
-              {t("updates.title")}
+              {tCommon("nav.productUpdates")}
             </span>
             <span className="font-body text-slate-500 text-sm text-pretty pr-8">
               {t("updates.description")}

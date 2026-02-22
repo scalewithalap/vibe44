@@ -90,6 +90,7 @@ export function OrganizationDashboard({
   invitations,
 }: OrganizationDashboardProps) {
   const t = useTranslations("Organization.dashboard");
+  const tCommon = useTranslations("Common");
   const format = useFormatter();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
@@ -164,8 +165,6 @@ export function OrganizationDashboard({
     router.refresh();
   };
 
-  // formatRelativeTime removed in favor of useFormatter
-
   return (
     <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
       <div className="flex items-center justify-between mb-4">
@@ -180,7 +179,7 @@ export function OrganizationDashboard({
           onClick={() => setIsInviteOpen(true)}
         >
           <Plus className="mr-2 h-4 w-4" />
-          {t("invite")}
+          {tCommon("inviteMember")}
         </Button>
       </div>
       <Separator className="my-6" />
@@ -193,7 +192,7 @@ export function OrganizationDashboard({
         <div className="relative z-10">
           <CardHeader>
             <CardTitle className="font-heading text-xl">
-              {t("membersTitle")}
+              {tCommon("teamMembers")}
             </CardTitle>
             <CardDescription>
               {t("membersDescription", { count: members.length })}

@@ -71,12 +71,12 @@
 
 ## Built-in AI Features
 
-| Feature            | Implementation                                             |
-| :----------------- | :--------------------------------------------------------- |
-| RAG Knowledge Base | `text-embedding-004` (768d) → pgvector → cosine similarity |
-| AI Chat            | Gemini `gemini-2.5-flash-lite`, multi-turn, lazy creation  |
-| Voice (TTS/STT)    | ElevenLabs API + Web Audio API, refundable credits         |
-| Credit System      | Free: 100, Starter: 1,000, Pro: 10,000/month               |
+| Feature            | Implementation                                                           |
+| :----------------- | :----------------------------------------------------------------------- |
+| RAG Knowledge Base | `text-embedding-004` (768d) → pgvector → cosine similarity               |
+| AI Chat            | Gemini `gemini-2.5-flash-lite`, 100+ languages, AI intent classification |
+| Voice (TTS/STT)    | ElevenLabs API + Web Audio API, refundable credits                       |
+| Credit System      | Free: 100, Starter: 1,000, Pro: 10,000/month                             |
 
 ## Agent Readiness Checklist
 

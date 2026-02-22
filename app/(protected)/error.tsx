@@ -41,6 +41,7 @@ export default function ProtectedError({
   }, [error]);
 
   const t = useTranslations("Error");
+  const tCommon = useTranslations("Common");
 
   return (
     <div className="flex h-full w-full items-center justify-center p-6">
@@ -72,7 +73,7 @@ export default function ProtectedError({
         <CardFooter>
           <Button onClick={reset} variant="outline" className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" />
-            {t("tryAgain")}
+            {tCommon("tryAgain")}
           </Button>
         </CardFooter>
       </Card>

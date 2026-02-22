@@ -12,7 +12,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
-import { chat, chatStream } from "@/lib/ai/gemini";
+import { chat, chatStream, classifyIntent } from "@/lib/ai/gemini";
 import { getFormattedUserContext } from "@/lib/ai/context";
 import {
   getOrCreateConversation,
@@ -38,175 +38,14 @@ import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
-// -----------------------------------------------------------------------------
-// CONSTANTS
-// -----------------------------------------------------------------------------
-
-/** Keywords that trigger escalation process */
-const ESCALATION_KEYWORDS = [
-  "human",
-  "executive",
-  "real person",
-  "speak to someone",
-  "talk to someone",
-  "customer service",
-  "support team",
-  "representative",
-  "manager",
-  "escalate",
-];
-
-/** Keywords that confirm escalation */
-const CONFIRMATION_YES = [
-  "yes",
-  "yeah",
-  "yep",
-  "sure",
-  "ok",
-  "okay",
-  "please",
-  "definitely",
-  "absolutely",
-  "y",
-];
-
-/** Keywords that confirm user does not need escalation */
-const CONFIRMATION_NO = [
-  "no",
-  "nope",
-  "nah",
-  "n",
-  "nevermind",
-  "never mind",
-  "cancel",
-  "don't",
-  "not",
-];
-
-// Urgent keywords - critical issues requiring immediate attention
-const urgentKeywords = [
-  "urgent",
-  "emergency",
-  "critical",
-  "asap",
-  "immediately",
-  "right now",
-  "down",
-  "outage",
-  "not working at all",
-  "completely broken",
-  "can't access",
-  "payment failed",
-  "charged twice",
-  "money",
-  "security breach",
-  "hacked",
-  "data loss",
-  "lost all",
-  "deadline",
-];
-
-// High priority keywords - significant issues
-const highKeywords = [
-  "error",
-  "bug",
-  "broken",
-  "failed",
-  "not working",
-  "crash",
-  "freeze",
-  "important",
-  "stuck",
-  "blocked",
-  "can't",
-  "cannot",
-  "won't",
-  "doesn't work",
-  "issue",
-  "problem",
-  "billing",
-  "subscription",
-  "refund",
-  "cancel",
-];
-
-// Low priority keywords - general inquiries
-const lowKeywords = [
-  "question",
-  "how to",
-  "wondering",
-  "curious",
-  "feedback",
-  "suggestion",
-  "feature request",
-  "would be nice",
-  "future",
-  "just asking",
-  "general",
-];
-
 /** Office hours: 9am - 6pm IST (UTC+5:30) */
 function isOfficialHours(): boolean {
   const now = new Date();
-  // Convert to IST (UTC+5:30)
   const utcHours = now.getUTCHours();
   const utcMinutes = now.getUTCMinutes();
   const totalMinutesIST = utcHours * 60 + utcMinutes + (5 * 60 + 30);
   const istHours = Math.floor((totalMinutesIST % (24 * 60)) / 60);
-
-  // Check if current time is between 9am and 6pm IST
   return istHours >= 9 && istHours < 18;
-}
-
-/** Check if message contains escalation keywords */
-function shouldEscalate(message: string): boolean {
-  const lowerMessage = message.toLowerCase();
-  return ESCALATION_KEYWORDS.some((keyword) => lowerMessage.includes(keyword));
-}
-
-/** Check if message confirms escalation */
-function isConfirmation(message: string): "yes" | "no" | null {
-  const lowerMessage = message.toLowerCase().trim();
-  if (
-    CONFIRMATION_YES.some(
-      (word) => lowerMessage === word || lowerMessage.startsWith(word + " "),
-    )
-  ) {
-    return "yes";
-  }
-  if (
-    CONFIRMATION_NO.some(
-      (word) => lowerMessage === word || lowerMessage.startsWith(word + " "),
-    )
-  ) {
-    return "no";
-  }
-  return null;
-}
-
-/** Detect ticket priority based on issue content */
-function detectTicketPriority(
-  message: string,
-): "low" | "normal" | "high" | "urgent" {
-  const lowerMessage = message.toLowerCase();
-
-  // Check for urgent first (highest priority)
-  if (urgentKeywords.some((keyword) => lowerMessage.includes(keyword))) {
-    return "urgent";
-  }
-
-  // Check for high priority
-  if (highKeywords.some((keyword) => lowerMessage.includes(keyword))) {
-    return "high";
-  }
-
-  // Check for low priority
-  if (lowKeywords.some((keyword) => lowerMessage.includes(keyword))) {
-    return "low";
-  }
-
-  // Default to normal
-  return "normal";
 }
 
 // -----------------------------------------------------------------------------
@@ -239,6 +78,8 @@ const ChatRequestSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
+
   // Within office hours - ask for confirmation
   const confirmationQuestion = tSupport("chatResponses.confirmationQuestion");
 
@@ -250,7 +91,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: tSupport("serverActions.invalidRequest"),
+          error: tServerErrors("invalidRequest"),
           details: parsed.error.flatten(),
         },
         { status: 400 },
@@ -338,8 +179,15 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Check for escalation keywords (only for authenticated users)
-    const needsEscalation = !isGuest && shouldEscalate(message);
+    // AI-powered intent classification (works in any language)
+    const intent = !isGuest
+      ? await classifyIntent(message)
+      : {
+          wantsEscalation: false,
+          confirmation: null,
+          priority: "normal" as const,
+        };
+    const needsEscalation = intent.wantsEscalation;
 
     // RAG: Search knowledge base for relevant context
     let knowledgeContext = "";
@@ -484,8 +332,8 @@ export async function POST(request: NextRequest) {
           .where(eq(profiles.id, user.id))
           .limit(1);
 
-        // Detect priority based on issue content
-        const detectedPriority = detectTicketPriority(message);
+        // Detect priority based on issue content (via AI classification)
+        const detectedPriority = intent.priority;
 
         // Create a support ticket with the user's issue description
         console.log(
@@ -555,7 +403,7 @@ export async function POST(request: NextRequest) {
 
     // Handle escalation confirmation BEFORE generating AI response
     if (pendingEscalation && activeConversationId && user) {
-      const confirmation = isConfirmation(message);
+      const confirmation = intent.confirmation;
 
       if (confirmation === "yes") {
         // User confirmed - check if within official hours

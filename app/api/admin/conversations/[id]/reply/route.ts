@@ -35,13 +35,14 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const tAdmin = await getTranslations("Admin.serverActions");
+  const tCommon = await getTranslations("serverErrors");
 
   try {
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

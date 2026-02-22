@@ -235,6 +235,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
  */
 export async function getRecentSales(): Promise<SaleData[]> {
   const t = await getTranslations("Dashboard.serverActions.sales");
+  const tCommon = await getTranslations("Common");
   const format = await getFormatter();
   try {
     const { id: userId } = await requireUser();
@@ -265,7 +266,7 @@ export async function getRecentSales(): Promise<SaleData[]> {
     const result = recentInvoices.map((inv) => ({
       name: inv.userName || inv.userEmail?.split("@")[0] || t("unknown"),
       email: inv.userEmail || "",
-      product: inv.description || t("subscription"),
+      product: inv.description || tCommon("subscription"),
       amount: `${inv.amount && inv.amount > 0 ? "+" : ""}$${Math.abs(inv.amount || 0).toFixed(2)}`,
       status: (inv.status === "paid"
         ? t("status.success")

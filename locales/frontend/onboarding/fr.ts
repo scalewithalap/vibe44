@@ -81,11 +81,9 @@ export default {
     title: "Tout est prêt, {name} !",
     subtitle:
       "Nous avons personnalisé votre espace de travail. Préparez-vous à construire quelque chose d'incroyable.",
-    cta: "Aller au Tableau de Bord",
   },
   navigation: {
     next: "Étape Suivante",
-    back: "Retour",
     continue: "Continuer",
     complete: "Terminer la Configuration",
   },

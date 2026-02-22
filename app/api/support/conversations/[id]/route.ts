@@ -38,6 +38,7 @@ interface RouteParams {
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     const { id } = await params;
 
@@ -80,13 +81,13 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     if (error) {
       if (error.code === "PGRST116") {
         return NextResponse.json(
-          { error: tSupport("serverActions.conversationNotFound") },
+          { error: tServerErrors("conversationNotFound") },
           { status: 404 },
         );
       }
       console.error("[Conversation] Error:", error);
       return NextResponse.json(
-        { error: tSupport("serverActions.loadConversationError") },
+        { error: tServerErrors("loadConversationFailed") },
         { status: 500 },
       );
     }
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error("[Conversation] Error:", error);
     return NextResponse.json(
-      { error: tSupport("serverActions.loadConversationError") },
+      { error: tServerErrors("loadConversationFailed") },
       { status: 500 },
     );
   }
@@ -129,6 +130,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
  */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     const { id } = await params;
     const body = await request.json();
@@ -137,7 +139,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: tSupport("serverActions.invalidRequest"),
+          error: tServerErrors("invalidRequest"),
           details: parsed.error.flatten(),
         },
         { status: 400 },
@@ -167,13 +169,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (error) {
       if (error.code === "PGRST116") {
         return NextResponse.json(
-          { error: tSupport("serverActions.conversationNotFound") },
+          { error: tServerErrors("conversationNotFound") },
           { status: 404 },
         );
       }
       console.error("[Conversation] Error:", error);
       return NextResponse.json(
-        { error: tSupport("serverActions.updateConversationError") },
+        { error: tServerErrors("updateConversationFailed") },
         { status: 500 },
       );
     }
@@ -182,7 +184,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   } catch (error) {
     console.error("[Conversation] Error:", error);
     return NextResponse.json(
-      { error: tSupport("serverActions.updateConversationError") },
+      { error: tServerErrors("updateConversationFailed") },
       { status: 500 },
     );
   }

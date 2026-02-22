@@ -21,11 +21,9 @@ const messages = {
       menu: "Menú de Administración",
       posts: "Entradas del Blog",
       blogCategories: "Categorías del Blog",
-      affiliates: "Afiliados",
       conversations: "Conversaciones IA",
       tickets: "Tickets de Soporte",
       analytics: "Analíticas",
-      system: "Estado del Sistema",
       legal: "Documentos Legales",
       knowledgeBase: "Base de Conocimiento",
       waitlist: "Lista de Espera",
@@ -33,7 +31,6 @@ const messages = {
       users: "Usuarios",
       organizations: "Organizaciones",
       webhooks: "Webhooks",
-      notifications: "Notificaciones",
     },
 
     /** Notificaciones de Admin */
@@ -51,8 +48,6 @@ const messages = {
       create: "Nueva Categoría",
       table: {
         icon: "Icono",
-        name: "Nombre",
-        date: "Creado",
         empty: "Sin categorías aún. Crea la primera.",
         edit: "Editar categoría",
         delete: "Eliminar categoría",
@@ -66,13 +61,11 @@ const messages = {
         createDescription:
           "Añade una nueva categoría para organizar tus entradas.",
         editDescription: "Actualiza los detalles de la categoría.",
-        nameLabel: "Nombre",
         namePlaceholder: "ej. Tecnología",
         slugPlaceholder: "ej. tecnologia",
         iconLabel: "Icono (emoji)",
         iconPlaceholder: "ej. 🚀",
-        createBtn: "Crear",
-        update: "Actualizar",
+
         validationError: "Nombre y slug son obligatorios.",
         createSuccess: "¡Categoría creada!",
         updateSuccess: "¡Categoría actualizada!",
@@ -87,20 +80,15 @@ const messages = {
         total: "Conversaciones Totales",
         fromSupport: "De tickets de soporte",
         live: "En vivo",
-        done: "Completadas",
         escalated: "Escaladas",
         actionReq: "Acción Req",
       },
       panel: {
         selectTitle: "Selecciona una conversación",
         selectDesc: "Elige una conversación de la lista para ver detalles",
-        unknownUser: "Usuario Desconocido",
         aiConversation: "Conversación IA",
-        justNow: "Justo ahora",
-        loadError: "Error al cargar conversación",
-        inputPlaceholder: "Escribe tu mensaje...",
+
         noSelection: "Selecciona una conversación para ver",
-        online: "En línea"
       },
     },
     knowledgeBase: {
@@ -123,8 +111,7 @@ const messages = {
         createSuccess: "Documento creado exitosamente",
         updateSuccess: "Documento actualizado exitosamente",
         saveError: "Error al guardar documento",
-        create: "Crear",
-        update: "Actualizar",
+
         createTitle: "Nuevo Documento",
         editTitle: "Editar Documento",
         createDescription:
@@ -139,15 +126,8 @@ const messages = {
         noContent: "Sin contenido para previsualizar",
         aiHint:
           "La IA usará este contenido para responder preguntas de usuarios. Sé detallado y preciso.",
-        saving: "Guardando...",
       },
-      categories: {
-        general: "General",
-        faq: "Preguntas Frecuentes",
-        product: "Producto",
-        billing: "Facturación",
-        technical: "Técnico",
-      },
+      categories: {},
       empty: {
         title: "No se encontraron documentos",
         searchDescription: "Intenta ajustar tus términos de búsqueda",
@@ -160,7 +140,6 @@ const messages = {
         inactiveBadge: "INACTIVO",
         chars: "{count} cars",
         updatedPrefix: "Actualizado {time}",
-        justNow: "Justo ahora",
       },
       filter: {
         title: "Categorías",
@@ -189,7 +168,6 @@ const messages = {
       },
       sheet: {
         sender: "Remitente",
-        message: "Mensaje",
         adminControls: "Controles de Admin",
         updateError: "Error al actualizar",
         statuses: {
@@ -219,7 +197,7 @@ const messages = {
         empty: "No se encontraron solicitudes pendientes.",
         table: {
           code: "Código",
-          note: "Nota"
+          note: "Nota",
         },
         toast: {
           approved: "Afiliado aprobado exitosamente",
@@ -275,23 +253,13 @@ const messages = {
           confirm: "Marcar como Pagado",
         },
       },
-      errors: {
-},
+      errors: {},
     },
     posts: {
       title: "Entradas del Blog",
       description: "Administra el contenido de tu blog.",
       create: "Crear Entrada",
-      otherInfo: {
-        title: "Otra Información",
-        desc: "CONTACTO Y PREFERENCIAS",
-        email: "Correo Electrónico",
-        emailPlaceholder: "nombre@ejemplo.com",
-        empty: "No se encontraron entradas.",
-        deleteConfirm: '¿Estás seguro de que quieres eliminar "{title}"?',
-      },
       table: {
-        title: "Título",
         empty: "No se encontraron entradas.",
         deleteConfirm: '¿Estás seguro de que quieres eliminar "{title}"?',
         deleteSuccess: "Entrada eliminada",
@@ -337,7 +305,6 @@ const messages = {
       tabs: {
         privacy: "Política de Privacidad",
         terms: "Términos de Servicio",
-        cookie: "Política de Cookies",
         refund: "Política de Reembolso",
       },
       toasts: {
@@ -403,7 +370,6 @@ const messages = {
     system: {
       title: "Estado del Sistema",
       description: "Monitorear dependencias críticas del sistema",
-      refresh: "Actualizar",
       overallHealth: "Salud General",
       lastChecked: "Última comprobación",
       uptime: "Tiempo de actividad",
@@ -448,24 +414,15 @@ const messages = {
       title: "Organizaciones",
       description: "Gestionar organizaciones y equipos.",
       table: {
-        members: "Miembros",
-        organization: "Organización",
-        subscription: "Suscripción",
-        created: "Creado",
         empty: "No se encontraron organizaciones.",
         seats: "asientos",
         copyId: "Copiar ID",
         idCopied: "ID copiado al portapapeles",
         viewDetails: "Ver Detalles",
-        delete: "Eliminar Organización",
         deleteConfirmTitle: "¿Estás absolutamente seguro?",
         deleteConfirmDesc:
           "Esta acción no se puede deshacer. Esto eliminará permanentemente la organización y todos los datos asociados.",
-        deleting: "Eliminando...",
         deleteSuccess: "Organización eliminada exitosamente",
-        deleteError: "Error al eliminar la organización",
-        unknown: "Desconocido",
-        na: "N/A",
       },
       descriptionWithCount:
         "Gestionar organizaciones y equipos de la plataforma ({count} total)",
@@ -477,15 +434,12 @@ const messages = {
         membersList: "Miembros ({count})",
         empty: "No se encontraron miembros en esta organización.",
         fetchError: "Error al obtener miembros",
-        loadError: "Error al cargar detalles de la organización",
-        unknownUser: "Usuario Desconocido",
       },
     },
     users: {
       title: "Usuarios",
       description: "Gestionar usuarios y permisos.",
       table: {
-        subscription: "Suscripción",
         joined: "Unido",
         empty: "No se encontraron usuarios.",
         copyId: "Copiar ID de Usuario",
@@ -496,9 +450,7 @@ const messages = {
         copyIdSuccess: "ID de usuario copiado al portapapeles",
         impersonateSuccess: "Suplantación iniciada",
         impersonateError: "Error al suplantar usuario",
-        confirm: "Confirmar",
         unnamedUser: "Usuario sin nombre",
-        na: "N/D",
         thisUser: "este usuario",
       },
       searchPlaceholder: "Buscar usuarios...",
@@ -506,22 +458,17 @@ const messages = {
 
     webhooks: {
       title: "Registros de Webhooks",
-      description:
-        "Monitorizar, depurar y reintentar eventos de webhook del sistema.",
-      refresh: "Actualizar",
       loadError: "Error al cargar los registros de webhooks",
       retryInitiated: "Reintento iniciado",
       retryError: "Error al reintentar el webhook",
       stats: {
-        total: "Total de Webhooks"
+        total: "Total de Webhooks",
       },
       filters: {
-        title: "Filtros",
         provider: "Proveedor",
         allProviders: "Todos los Proveedores",
         allStatuses: "Todos los Estados",
-        statusOptions: {
-},
+        statusOptions: {},
       },
       table: {
         recent: "Registros Recientes",
@@ -529,7 +476,6 @@ const messages = {
         eventType: "Tipo de Evento",
         attempts: "Intentos",
         duration: "Duración",
-        created: "Creado",
         empty: "No se encontraron registros de webhooks",
         errorMessage: "Mensaje de Error",
         eventId: "ID del Evento",
@@ -542,8 +488,7 @@ const messages = {
         creem: "Creem",
         dodo: "Dodo",
       },
-      status: {
-},
+      status: {},
     },
   },
   Impersonation: {
@@ -566,11 +511,9 @@ const messages = {
   },
   Admin: {
     serverActions: {
-      adminRequired: "Acceso de administrador requerido",
       fetchUsersError: "Error al obtener usuarios",
       fetchOrgsError: "Error al obtener organizaciones",
       orgNotFound: "Organización no encontrada",
-      deleteOrgError: "Error al eliminar organización",
       fetchAppsError: "Error al obtener solicitudes",
       affiliateNotFound: "Afiliado no encontrado",
       approveAffiliateError: "Error al aprobar afiliado",
@@ -593,7 +536,6 @@ const messages = {
       ticketNotFound: "Ticket no encontrado",
       fetchTicketError: "Error al obtener ticket",
       fetchPostsError: "Error al obtener entradas",
-      invalidRequest: "Solicitud inválida",
       createPostError: "Error al crear entrada",
       postNotFound: "Entrada no encontrada",
       fetchPostError: "Error al obtener entrada",

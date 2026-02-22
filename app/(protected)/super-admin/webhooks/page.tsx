@@ -235,7 +235,7 @@ function WebhookLogRow({
  */
 export default function WebhookLogsPage() {
   const t = useTranslations("SuperAdmin.webhooks");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [logs, setLogs] = useState<WebhookLog[]>([]);
   const [stats, setStats] = useState<WebhookStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -312,7 +312,7 @@ export default function WebhookLogsPage() {
           <RefreshCw
             className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""}`}
           />
-          {t("refresh")}
+          {tCommon("refresh")}
         </Button>
       }
     >
@@ -349,7 +349,7 @@ export default function WebhookLogsPage() {
       {/* Filters */}
       <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
         <CardHeader>
-          <CardTitle>{t("filters.title")}</CardTitle>
+          <CardTitle>{tCommon("Labels.filters")}</CardTitle>
         </CardHeader>
         <CardContent className="flex gap-4">
           <div className="w-48">

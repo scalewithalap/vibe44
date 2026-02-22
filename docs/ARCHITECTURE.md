@@ -4,28 +4,28 @@
 
 ## Tech Stack
 
-| Layer           | Technology                   | Purpose                                       |
-| :-------------- | :--------------------------- | :-------------------------------------------- |
-| Framework       | Next.js 16 (App Router)      | Server Actions, RSC, Edge Runtime             |
-| Language        | TypeScript 5 (Strict)        | Zero `any`, full type coverage                |
-| Database        | PostgreSQL (Supabase)        | RLS, Realtime, pgvector                       |
-| ORM             | Drizzle ORM                  | Type-safe SQL, migrations                     |
-| Auth            | Supabase Auth                | OAuth, Magic Link, Passkeys, MFA              |
-| Payments        | Universal Adapter            | 5 providers (strategy pattern)                |
-| Email           | Universal Adapter            | 2 providers (Postmark, Resend)                |
-| AI              | Google Gemini                | Chat (2.5-flash-lite), Embeddings             |
-| Voice           | ElevenLabs                   | TTS (eleven_multilingual_v2), STT (scribe_v1) |
-| Background Jobs | Upstash QStash + Trigger.dev | Scheduled tasks, retries, webhooks            |
-| Rate Limiting   | Upstash Redis                | Edge rate limiting, circuit breaker           |
-| Monitoring      | Sentry                       | Error tracking, APM, session replay           |
-| Analytics       | Universal Adapter            | 9 providers (strategy pattern)                |
-| API Layer       | oRPC                         | Type-safe RPC (~12 endpoints)                 |
-| Validation      | Zod                          | Runtime schema validation                     |
-| i18n            | next-intl                    | 3 locales (en, es, fr)                        |
-| UI Components   | shadcn/ui                    | 53+ components                                |
-| Design System   | Glassmorphism 2.0            | Glass surfaces, tri-font typography           |
-| Motion          | motion (v11+)                | LazyMotion, spring physics                    |
-| Styling         | Tailwind CSS v4              | OKLCH color palette                           |
+| Layer           | Technology                   | Purpose                                                  |
+| :-------------- | :--------------------------- | :------------------------------------------------------- |
+| Framework       | Next.js 16 (App Router)      | Server Actions, RSC, Edge Runtime                        |
+| Language        | TypeScript 5 (Strict)        | Zero `any`, full type coverage                           |
+| Database        | PostgreSQL (Supabase)        | RLS, Realtime, pgvector                                  |
+| ORM             | Drizzle ORM                  | Type-safe SQL, migrations                                |
+| Auth            | Supabase Auth                | OAuth, Magic Link, Passkeys, MFA                         |
+| Payments        | Universal Adapter            | 5 providers (strategy pattern)                           |
+| Email           | Universal Adapter            | 2 providers (Postmark, Resend)                           |
+| AI              | Google Gemini                | Chat (100+ languages), intent classification, embeddings |
+| Voice           | ElevenLabs                   | Multilingual TTS (29+ langs), STT (scribe_v1)            |
+| Background Jobs | Upstash QStash + Trigger.dev | Scheduled tasks, retries, webhooks                       |
+| Rate Limiting   | Upstash Redis                | Edge rate limiting, circuit breaker                      |
+| Monitoring      | Sentry                       | Error tracking, APM, session replay                      |
+| Analytics       | Universal Adapter            | 9 providers (strategy pattern)                           |
+| API Layer       | oRPC                         | Type-safe RPC (~12 endpoints)                            |
+| Validation      | Zod                          | Runtime schema validation                                |
+| i18n            | next-intl                    | 3 locales (en, es, fr)                                   |
+| UI Components   | shadcn/ui                    | 53+ components                                           |
+| Design System   | Glassmorphism 2.0            | Glass surfaces, tri-font typography                      |
+| Motion          | motion (v11+)                | LazyMotion, spring physics                               |
+| Styling         | Tailwind CSS v4              | OKLCH color palette                                      |
 
 ## Directory Structure
 
@@ -198,19 +198,19 @@ getEnvironment(); // Returns raw NODE_ENV string (for Sentry, logging, etc.)
 
 ## Related Docs
 
-| Document                                   | Covers                               |
-| :----------------------------------------- | :----------------------------------- |
-| [GETTING_STARTED.md](./GETTING_STARTED.md) | Setup & first run                    |
-| [DATABASE.md](./DATABASE.md)               | Schema, migrations, Drizzle patterns |
-| [FRONTEND.md](./FRONTEND.md)               | Design system, components, motion    |
-| [BACKEND.md](./BACKEND.md)                 | Server Actions, API routes, security |
-| [AUTHENTICATION.md](./AUTHENTICATION.md)   | Auth, middleware, RBAC               |
-| [PAYMENTS.md](./PAYMENTS.md)               | Payment providers, webhooks, billing |
-| [AI_AND_VOICE.md](./AI_AND_VOICE.md)       | Gemini AI, RAG, ElevenLabs           |
-| [EMAIL.md](./EMAIL.md)                     | Email templates, providers           |
-| [DEPLOYMENT.md](./DEPLOYMENT.md)           | Vercel, Railway                      |
-| [CUSTOMIZATION.md](./CUSTOMIZATION.md)     | Branding, i18n, analytics            |
-| [WORKFLOWS.md](./WORKFLOWS.md)             | 13 agent workflows                   |
+| Document                                   | Covers                                  |
+| :----------------------------------------- | :-------------------------------------- |
+| [GETTING_STARTED.md](./GETTING_STARTED.md) | Setup & first run                       |
+| [DATABASE.md](./DATABASE.md)               | Schema, migrations, Drizzle patterns    |
+| [FRONTEND.md](./FRONTEND.md)               | Design system, components, motion       |
+| [BACKEND.md](./BACKEND.md)                 | Server Actions, API routes, security    |
+| [AUTHENTICATION.md](./AUTHENTICATION.md)   | Auth, middleware, RBAC                  |
+| [PAYMENTS.md](./PAYMENTS.md)               | Payment providers, webhooks, billing    |
+| [AI_AND_VOICE.md](./AI_AND_VOICE.md)       | Gemini AI (100+ langs), RAG, ElevenLabs |
+| [EMAIL.md](./EMAIL.md)                     | Email templates, providers              |
+| [DEPLOYMENT.md](./DEPLOYMENT.md)           | Vercel, Railway                         |
+| [CUSTOMIZATION.md](./CUSTOMIZATION.md)     | Branding, i18n, analytics               |
+| [WORKFLOWS.md](./WORKFLOWS.md)             | 13 agent workflows                      |
 
 ---
 

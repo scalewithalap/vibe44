@@ -111,6 +111,7 @@ export function OrgSettingsTabs({
 }: OrgSettingsTabsProps) {
   const router = useRouter();
   const t = useTranslations("Organization.settings");
+  const tCommon = useTranslations("Common");
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isBillingLoading, setIsBillingLoading] = useState(false);
@@ -130,7 +131,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("general.toasts.updateFailed"));
       }
     } catch {
-      toast.error(t("general.toasts.genericError"));
+      toast.error(tCommon("serverErrors.unexpectedError"));
     } finally {
       setIsSaving(false);
     }
@@ -149,7 +150,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("general.toasts.deleteFailed"));
       }
     } catch {
-      toast.error(t("general.toasts.genericError"));
+      toast.error(tCommon("serverErrors.deleteOrgFailed"));
     } finally {
       setIsDeleting(false);
     }
@@ -167,7 +168,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("members.toasts.removeFailed"));
       }
     } catch {
-      toast.error(t("members.toasts.genericError"));
+      toast.error(tCommon("serverErrors.unexpectedError"));
     }
   };
 
@@ -186,7 +187,7 @@ export function OrgSettingsTabs({
         toast.error(result.error || t("members.toasts.roleFailed"));
       }
     } catch {
-      toast.error(t("members.toasts.genericError"));
+      toast.error(tCommon("serverErrors.unexpectedError"));
     }
   };
 
@@ -245,9 +246,9 @@ export function OrgSettingsTabs({
   return (
     <Tabs defaultValue="general" className="space-y-6">
       <TabsList className="bg-white/5 border border-white/10">
-        <TabsTrigger value="general">{t("tabs.general")}</TabsTrigger>
-        <TabsTrigger value="members">{t("tabs.members")}</TabsTrigger>
-        <TabsTrigger value="billing">{t("tabs.billing")}</TabsTrigger>
+        <TabsTrigger value="general">{tCommon("general")}</TabsTrigger>
+        <TabsTrigger value="members">{tCommon("members")}</TabsTrigger>
+        <TabsTrigger value="billing">{tCommon("billing")}</TabsTrigger>
       </TabsList>
 
       {/* General Tab */}
@@ -297,7 +298,7 @@ export function OrgSettingsTabs({
               {isSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("general.saving")}
+                  {tCommon("saving")}
                 </>
               ) : (
                 t("general.save")
@@ -320,12 +321,12 @@ export function OrgSettingsTabs({
                     {isDeleting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("general.deleting")}
+                        {tCommon("deleting")}
                       </>
                     ) : (
                       <>
                         <Trash2 className="mr-2 h-4 w-4" />
-                        {t("general.delete")}
+                        {tCommon("deleteOrganization")}
                       </>
                     )}
                   </Button>
@@ -445,7 +446,7 @@ export function OrgSettingsTabs({
                                 className="text-destructive"
                               >
                                 <Trash2 className="mr-2 h-4 w-4" />
-                                {t("members.remove")}
+                                {tCommon("remove")}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>

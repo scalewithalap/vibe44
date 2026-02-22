@@ -40,6 +40,7 @@ export function ChatInput({
   const [value, setValue] = React.useState("");
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
   const t = useTranslations("Support.chat");
+  const tCommon = useTranslations("Common");
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -96,7 +97,7 @@ export function ChatInput({
               ? t("listening")
               : isTranscribing
                 ? t("transcribing")
-                : t("inputPlaceholder")
+                : tCommon("inputPlaceholder")
           }
           disabled={isDisabled || isRecording}
           rows={1}
@@ -147,7 +148,7 @@ export function ChatInput({
           ) : (
             <Send className="h-4 w-4" />
           )}
-          <span className="sr-only">{t("sendMessage")}</span>
+          <span className="sr-only">{tCommon("sendMessage")}</span>
         </Button>
       </form>
     </div>

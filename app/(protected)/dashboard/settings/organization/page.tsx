@@ -51,6 +51,7 @@ export default async function OrganizationSettingsPage() {
 
   const contextResult = await getActiveOrgContext();
   const t = await getTranslations("Organization.settings");
+  const tCommon = await getTranslations("serverErrors");
 
   if (!contextResult.success || !contextResult.data?.activeOrg) {
     return (
@@ -78,7 +79,7 @@ export default async function OrganizationSettingsPage() {
   } = await supabase.auth.getUser();
 
   if (!orgResult.success || !orgResult.data) {
-    return <div>{t("loadError")}</div>;
+    return <div>{tCommon("loadOrgFailed")}</div>;
   }
 
   return (

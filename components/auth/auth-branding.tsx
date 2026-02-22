@@ -57,8 +57,7 @@ export function AuthBranding({
   gradientClass = "bg-linear-to-bl from-indigo-900 via-purple-800 to-violet-900",
   className,
 }: AuthBrandingProps) {
-  const t = useTranslations("Auth");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
 
   return (
     <div className={cn("relative hidden w-0 flex-1 lg:block", className)}>

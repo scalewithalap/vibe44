@@ -49,6 +49,7 @@ const VoiceRequestSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     // Rate limit to prevent abuse of paid ElevenLabs API credits
     const rateLimitResult = await checkRateLimit(request, "free");
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         {
-          error: tSupport("serverActions.invalidRequest"),
+          error: tServerErrors("invalidRequest"),
           details: parsed.error.flatten(),
         },
         { status: 400 },

@@ -30,8 +30,7 @@ const messages = {
       create: "Créer une Organisation",
     },
     members: {
-      roles: {
-},
+      roles: {},
       toasts: {
         roleUpdated: "Rôle mis à jour à {role}",
         roleUpdateFailed: "Échec de la mise à jour du rôle",
@@ -45,10 +44,8 @@ const messages = {
       empty: "Aucun membre pour l'instant. Invitez quelqu'un pour commencer.",
       title: "Membres de l'Équipe",
       description: "Gérez les membres de votre équipe et leurs rôles.",
-      invite: "Inviter un Membre",
     },
     invite: {
-      title: "Inviter un Membre",
       description: "Invitez un nouveau membre dans votre organisation.",
       emailPlaceholder: "collegue@exemple.com",
       roleLabel: "Rôle",
@@ -75,7 +72,7 @@ const messages = {
       submitting: "Création...",
       created: "Organisation créée !",
       createFailed: "Échec de la création de l'organisation",
-      genericError: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+
       validation: {
         nameMin:
           "Le nom de l'organisation doit contenir au moins 2 caractères.",
@@ -99,12 +96,9 @@ const messages = {
       description: "Créez ou rejoignez une organisation pour commencer.",
       descriptionPro:
         "Les organisations sont une fonctionnalité Pro. Mettez à niveau pour débloquer la collaboration d'équipe.",
-      upgrade: "Passer à Pro",
     },
     dashboard: {
-      title: "Organisation",
       description: "Gérez les membres de votre équipe et les permissions.",
-      invite: "Inviter un Membre",
       membersTitle: "Membres de l'Équipe",
       membersDescription:
         "{count, plural, =0 {Aucun membre} one {1 membre} other {# membres}} dans votre organisation",
@@ -140,14 +134,9 @@ const messages = {
       noOrgSelected: "Aucune Organisation Sélectionnée",
       noOrgDescription:
         "Veuillez sélectionner ou créer une organisation dans la barre latérale pour gérer les paramètres.",
-      loadError: "Échec du chargement des détails de l'organisation",
+
       tabs: {
-        general: "Général",
-        members: "Membres",
-        billing: "Facturation",
         profile: "Profil",
-        security: "Sécurité",
-        notifications: "Notifications",
         developer: "Développeur",
         activity: "Activité",
       },
@@ -157,21 +146,17 @@ const messages = {
         nameLabel: "Nom de l'Organisation",
         slugLabel: "Slug URL",
         slugHelp: "Le slug ne peut pas être modifié après la création.",
-        saving: "Enregistrement...",
         dangerZone: "Zone de Danger",
         deleteWarning:
           "La suppression de cette organisation est irréversible. Tous les projets et données seront perdus.",
-        delete: "Supprimer l'Organisation",
         deleteConfirmTitle: 'Supprimer "{name}" ?',
         deleteConfirmDescription:
           "Cette action ne peut pas être annulée. Cela supprimera définitivement votre organisation, tous les membres perdront l'accès et toutes les données associées seront supprimées de nos serveurs.",
         deleteConfirm: "Oui, supprimer l'organisation",
-        deleting: "Suppression...",
         toasts: {
           updated: "Organisation mise à jour avec succès",
           updateFailed: "Échec de la mise à jour de l'organisation",
           deleted: "Organisation supprimée",
-          deleteFailed: "Échec de la suppression de l'organisation"
         },
       },
       members: {
@@ -181,15 +166,13 @@ const messages = {
         empty: "Aucun membre trouvé.",
         makeAdmin: "Passer Admin",
         makeMember: "Passer Membre",
-        remove: "Supprimer",
-        you: "Vous",
-        roles: {
-},
+
+        roles: {},
         toasts: {
           removed: "Membre supprimé",
           removeFailed: "Échec de la suppression du membre",
           roleUpdated: "Rôle mis à jour",
-          roleFailed: "Échec de la mise à jour du rôle"
+          roleFailed: "Échec de la mise à jour du rôle",
         },
       },
       billing: {
@@ -223,7 +206,6 @@ const messages = {
       disabled: "Les organisations sont désactivées",
       upgradeRequired:
         "Passez au plan Pro pour créer des organisations avec des membres d'équipe",
-      adminRequired: "Accès administrateur requis",
       ownerOnly: "Seul le propriétaire peut supprimer cette organisation",
       notMember: "Pas membre de cette organisation",
       cannotChangeOwner: "Impossible de modifier le rôle du propriétaire",
@@ -244,11 +226,9 @@ const messages = {
   },
   Dashboard: {
     Analytics: {
-      title: "Analytique",
       description: "Mesures de performance détaillées et informations",
     },
     Overview: {
-      title: "Tableau de Bord",
       description:
         "Aperçu des indicateurs de performance et des informations de votre entreprise.",
     },
@@ -256,14 +236,10 @@ const messages = {
       metrics: {
         revenue: "Revenu",
         activity: "Activité",
-        transactions: "Transactions",
         avgOrder: "Panier Moyen",
       },
       sales: {
-        subscription: "Abonnement",
-        unknown: "Inconnu",
-        status: {
-},
+        status: {},
       },
       days: {
         sun: "Dim",
@@ -276,7 +252,6 @@ const messages = {
       },
     },
     Projects: {
-      title: "Projets",
       description: "Gérez et organisez vos projets.",
       newProject: "Nouveau Projet",
       createTitle: "Créer un Projet",
@@ -289,7 +264,7 @@ const messages = {
         search: "Rechercher des projets...",
       },
       buttons: {
-        create: "Créer un Projet"
+        create: "Créer un Projet",
       },
       toasts: {
         created: "Projet créé avec succès",
@@ -298,18 +273,16 @@ const messages = {
         titleRequired: "Le titre est requis",
         createFailed: "Échec de la création du projet",
         deleteFailed: "Échec de la suppression du projet",
-        updateFailed: "Échec de la mise à jour du projet"
+        updateFailed: "Échec de la mise à jour du projet",
       },
       empty: "Aucun projet trouvé",
       emptySearch: "Aucun projet ne correspond à votre recherche",
       created: "Créé {date}",
       updated: "Mis à jour {date}",
       time: {
-        justNow: "À l'instant",
         minutesAgo: "il y a {count}m",
         hoursAgo: "il y a {count}h",
         daysAgo: "il y a {count}j",
-        unknown: "Inconnu",
       },
     },
     RecentSales: {
@@ -319,22 +292,19 @@ const messages = {
       noSalesDescription:
         "Vous n'avez pas encore réalisé de ventes. Les transactions apparaîtront ici une fois qu'elles auront lieu.",
       headers: {
-        product: "Produit",
         stock: "Stock",
         trend: "Tendance",
-        price: "Prix"
+        price: "Prix",
       },
       stockStatus: {
         inStock: "En Stock",
         lowStock: "Stock Faible",
         outOfStock: "Rupture de Stock",
-        unknown: "Inconnu",
       },
       categoryFallback: "Général",
       altAvatar: "Avatar",
     },
     Settings: {
-      title: "Paramètres",
       description:
         "Gérez vos informations personnelles, votre abonnement et vos préférences de sécurité.",
       deleteAccount: {
@@ -352,7 +322,6 @@ const messages = {
         fullName: "Nom Complet",
         bio: "Bio",
         bioDesc: "Parlez-nous un peu de vous.",
-        saving: "Enregistrement...",
         placeholders: {
           username: "vibecoder",
           bio: "Je code des trucs.",
@@ -360,7 +329,6 @@ const messages = {
         avatar: {
           uploadNew: "Télécharger nouveau",
           uploading: "Téléchargement...",
-          remove: "Supprimer",
           helper: "JPG, PNG, WebP ou GIF. 5 Mo max.",
           toasts: {
             invalidType:
@@ -374,7 +342,6 @@ const messages = {
         },
       },
       otherInfo: {
-        title: "Autres Infos",
         desc: "Informations Immuables",
         emailDesc: "L'email ne peut pas être modifié manuellement.",
         signedInVia: "Connecté via",
@@ -404,7 +371,6 @@ const messages = {
             "Recevez des e-mails sur les nouveaux produits, fonctionnalités et offres.",
         },
         updates: {
-          title: "Mises à jour produits",
           description:
             "Restez à jour avec les dernières fonctionnalités et améliorations.",
         },
@@ -432,7 +398,6 @@ const messages = {
       },
       buttons: {
         createNew: "Créer une Nouvelle Clé",
-        done: "Terminé",
         create: "Créer Clé",
       },
       toasts: {
@@ -441,7 +406,7 @@ const messages = {
         created: "Clé API créée !",
         deleteFailed: "Échec de la suppression de la clé",
         createFailed: "Échec de la création de la clé",
-        nameRequired: "Veuillez entrer un nom pour la clé"
+        nameRequired: "Veuillez entrer un nom pour la clé",
       },
       keyNameLabel: "Nom de la Clé",
     },
@@ -466,8 +431,7 @@ const messages = {
       payoutDesc: "Historique de vos paiements de commission",
       payoutEmpty:
         "Pas encore de paiements. Commencez à parrainer pour gagner des commissions !",
-      table: {
-},
+      table: {},
       application: {
         underReview: "Candidature en Cours d'Examen",
         programTitle: "Programme d'Affiliation",
@@ -511,11 +475,10 @@ const messages = {
       description:
         "Entrez vos coordonnées pour créer un compte et procéder au paiement.",
       labels: {
-        name: "Nom Complet"
+        name: "Nom Complet",
       },
       placeholders: {
         name: "Jean Dupont",
-        email: "jean@exemple.com",
       },
       disclaimer:
         "Nous allons créer un compte sécurisé pour vous. Vous recevrez un email pour définir votre mot de passe après le paiement.",
@@ -536,7 +499,6 @@ const messages = {
           "Nous avons envoyé un lien de réinitialisation de mot de passe à votre email. Veuillez définir votre mot de passe pour accéder à votre tableau de bord en toute sécurité.",
       },
       actions: {
-        dashboard: "Aller au Tableau de Bord",
         receipt: "Voir le Reçu",
       },
     },
@@ -547,7 +509,7 @@ const messages = {
       "Gérez votre abonnement, vos méthodes de paiement et vos factures.",
     actions: {
       cancel: "Annuler l'Abonnement",
-      upgrade: "Mettre à niveau"
+      upgrade: "Mettre à niveau",
     },
     cancelModal: {
       title: "Êtes-vous sûr ?",
@@ -563,20 +525,18 @@ const messages = {
         "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
     },
     overview: {
-      title: "Aperçu de l'Abonnement"
+      title: "Aperçu de l'Abonnement",
     },
     usage: {
-      title: "Limites d'Utilisation"
+      title: "Limites d'Utilisation",
     },
     history: {
       title: "Historique de Facturation",
-      table: {
-        desc: "Description"
-      },
+      table: {},
       empty: "Aucune facture pour l'instant",
     },
     paymentMethod: {
-      title: "Méthode de Paiement"
+      title: "Méthode de Paiement",
     },
     empty: {
       title: "Aucune donnée de facturation",
@@ -585,7 +545,7 @@ const messages = {
     },
     toasts: {
       cancelSuccess: "Abonnement annulé avec succès",
-      loadFailed: "Échec du chargement des données de facturation"
+      loadFailed: "Échec du chargement des données de facturation",
     },
   },
   Security: {
@@ -600,7 +560,7 @@ const messages = {
         disable: "Désactiver",
         disabling: "Désactivation...",
         verify: "Vérifier et Activer",
-        verifying: "Vérification..."
+        verifying: "Vérification...",
       },
       enrollment: {
         title: "Activer l'Authentification à Deux Facteurs",
@@ -628,9 +588,8 @@ const messages = {
         "Connectez-vous avec la biométrie, des clés de sécurité ou l'authentificateur intégré de votre appareil.",
       buttons: {
         add: "Ajouter Passkey",
-        registering: "Enregistrement...",
         remove: "Supprimer Passkey",
-        removing: "Suppression..."
+        removing: "Suppression...",
       },
       empty: {
         title: "Aucune passkey enregistrée.",
@@ -642,7 +601,7 @@ const messages = {
         added: "Ajouté le {date}",
         lastUsed: "Dernier usage {date}",
         neverUsed: "Jamais utilisé",
-        renameTitle: "Renommer"
+        renameTitle: "Renommer",
       },
       deleteDialog: {
         title: "Supprimer Passkey ?",
@@ -666,7 +625,7 @@ const messages = {
         description: "Vos actions récentes apparaîtront ici",
       },
       status: {
-        warning: "Avertissement"
+        warning: "Avertissement",
       },
       time: {
         justNow: "À l'instant",

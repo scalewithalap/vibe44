@@ -160,7 +160,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     const now = new Date();
     const diff = now.getTime() - new Date(date).getTime();
     const minutes = Math.floor(diff / (1000 * 60));
-    if (minutes < 1) return t("time.justNow");
+    if (minutes < 1) return tCommon("Time.justNow");
     if (minutes < 60) return t("time.minutesAgo", { count: minutes });
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return t("time.hoursAgo", { count: hours });

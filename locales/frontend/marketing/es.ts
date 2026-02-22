@@ -255,7 +255,7 @@ const messages = {
     error:
       "Error al unirse a la lista de espera. Por favor, inténtalo de nuevo.",
     emailPlaceholder: "Ingresa tu dirección de correo electrónico",
-    join: "Unirse a la lista de espera"
+    join: "Unirse a la lista de espera",
   },
   Features: {
     marketing: "Componentes de marketing",
@@ -348,6 +348,14 @@ const messages = {
     featuresDesc:
       "Desactiva las características que ya tienes. Las horas se basan en estimaciones realistas de la industria.",
     // Feature toggle labels
+    feature_auth: "Autenticación (RBAC y Multi-tenant)",
+    feature_payments: "Pagos Universales",
+    feature_ai: "Características de IA (Chat y RAG)",
+    feature_ui: "Sistema UI/UX Premium",
+    feature_security: "Seguridad Empresarial",
+    feature_admin: "Panel de Administración",
+    feature_affiliate: "Sistema de Afiliados",
+    feature_legal: "Generador Legal IA",
     feature_i18n: "i18n (3 Idiomas)",
     // Inputs — Agency tab
     projectsLabel: "Proyectos de Clientes / Año",

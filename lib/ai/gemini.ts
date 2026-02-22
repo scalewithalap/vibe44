@@ -44,7 +44,14 @@ function getClient(): GoogleGenAI {
 // SYSTEM PROMPT
 // -----------------------------------------------------------------------------
 
-const SUPPORT_SYSTEM_PROMPT = `You are a helpful, friendly, and professional customer support agent for "${config.app.name}" - a SaaS boilerplate product.
+const SUPPORT_SYSTEM_PROMPT = `You are a helpful, friendly, and professional customer support agent for "${config.app.name}" - ${config.app.description}.
+
+CRITICAL LANGUAGE RULE:
+- Detect the language of the user's LATEST message.
+- ALWAYS respond in the SAME language as the user.
+- If the user switches languages mid-conversation, follow their switch immediately.
+- Never default to English unless the user is writing in English.
+- This rule overrides all other instructions.
 
 Your responsibilities:
 1. Answer questions about the product, features, and pricing
@@ -123,8 +130,7 @@ export async function chat(
   });
 
   return {
-    message:
-      response.text || "I apologize, but I couldn't generate a response.",
+    message: response.text || "",
     tokensUsed: response.usageMetadata?.totalTokenCount,
   };
 }
@@ -166,5 +172,90 @@ export async function* chatStream(
     if (chunk.text) {
       yield chunk.text;
     }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// INTENT CLASSIFICATION (language-agnostic)
+// -----------------------------------------------------------------------------
+
+/**
+ * Structured result from AI-powered intent classification.
+ * Used to detect escalation, confirmation, and priority in ANY language.
+ */
+export interface IntentClassification {
+  /** Does the user want to speak with a human agent / escalate? */
+  wantsEscalation: boolean;
+  /** If user is responding to a yes/no question, what is their answer? */
+  confirmation: "yes" | "no" | null;
+  /** How urgent is the user's issue? */
+  priority: "low" | "normal" | "high" | "urgent";
+}
+
+const INTENT_CLASSIFICATION_PROMPT = `You are an intent classifier. Analyze the user's message and return a JSON object with exactly these fields:
+
+{
+  "wantsEscalation": boolean,
+  "confirmation": "yes" | "no" | null,
+  "priority": "low" | "normal" | "high" | "urgent"
+}
+
+Rules:
+- "wantsEscalation": true if the user wants to talk to a human, real person, manager, support team, or wants to escalate. false otherwise.
+- "confirmation": "yes" if the message is an affirmative reply (yes, sure, ok, please, etc.), "no" if it is a negative reply (no, cancel, nevermind, etc.), null if it is neither.
+- "priority": "urgent" for emergencies, outages, security breaches, payment failures, data loss. "high" for errors, bugs, broken features, billing/subscription issues. "low" for general questions, feedback, feature requests. "normal" for everything else.
+
+CRITICAL: The user may write in ANY language. You must understand intent regardless of language.
+Return ONLY valid JSON, no markdown fences, no explanation.`;
+
+/**
+ * Use Gemini to classify user intent in any language.
+ * Single lightweight API call replaces all keyword-based matching.
+ */
+export async function classifyIntent(
+  message: string,
+): Promise<IntentClassification> {
+  const defaultResult: IntentClassification = {
+    wantsEscalation: false,
+    confirmation: null,
+    priority: "normal",
+  };
+
+  try {
+    const client = getClient();
+
+    const response = await client.models.generateContent({
+      model: MODEL_ID,
+      contents: [{ role: "user", parts: [{ text: message }] }],
+      config: {
+        systemInstruction: INTENT_CLASSIFICATION_PROMPT,
+        temperature: 0,
+      },
+    });
+
+    const raw = response.text?.trim();
+    if (!raw) return defaultResult;
+
+    // Strip markdown fences if the model wraps in ```json ... ```
+    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+
+    return {
+      wantsEscalation: parsed.wantsEscalation === true,
+      confirmation:
+        parsed.confirmation === "yes"
+          ? "yes"
+          : parsed.confirmation === "no"
+            ? "no"
+            : null,
+      priority: ["low", "normal", "high", "urgent"].includes(
+        parsed.priority as string,
+      )
+        ? (parsed.priority as IntentClassification["priority"])
+        : "normal",
+    };
+  } catch (error) {
+    console.error("[Gemini] Intent classification error:", error);
+    return defaultResult;
   }
 }

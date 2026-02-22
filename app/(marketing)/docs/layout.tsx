@@ -57,7 +57,7 @@ export default async function DocsLayout({
         title: t("tocTitle"),
       }}
       feedback={{
-        content: null,
+        content: t("feedback"),
       }}
       editLink={null}
       // Last updated time format is handled by Nextra, but we can localize the label if supported

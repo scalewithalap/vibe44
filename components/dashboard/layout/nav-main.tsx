@@ -55,14 +55,15 @@ import {
 
 export function NavMain() {
   const pathname = usePathname();
-  const t = useTranslations("Nav");
+  const t = useTranslations("Sidebar.Nav");
+  const tCommon = useTranslations("Common");
 
   return (
     <SidebarGroup>
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={t("dashboard")}
+            tooltip={tCommon("dashboard")}
             isActive={pathname === "/dashboard"}
             variant="glass"
             asChild
@@ -70,7 +71,7 @@ export function NavMain() {
             <Link href="/dashboard">
               <Home className="size-4 transition-transform duration-300" />
               <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {t("dashboard")}
+                {tCommon("dashboard")}
               </span>
             </Link>
           </SidebarMenuButton>
@@ -78,7 +79,7 @@ export function NavMain() {
 
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={t("projects")}
+            tooltip={tCommon("nav.projects")}
             isActive={pathname?.startsWith("/dashboard/projects")}
             variant="glass"
             asChild
@@ -86,7 +87,7 @@ export function NavMain() {
             <Link href="/dashboard/projects">
               <Folder className="size-4 transition-transform duration-300" />
               <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {t("projects")}
+                {tCommon("nav.projects")}
               </span>
             </Link>
           </SidebarMenuButton>
@@ -96,13 +97,13 @@ export function NavMain() {
           <SidebarMenuItem>
             <CollapsibleTrigger asChild>
               <SidebarMenuButton
-                tooltip={t("billing")}
+                tooltip={tCommon("billing")}
                 isActive={pathname?.startsWith("/billing")}
                 variant="glass"
               >
                 <CreditCard className="size-4 transition-transform duration-300" />
                 <span className="font-medium group-data-[collapsible=icon]:hidden">
-                  {t("billing")}
+                  {tCommon("billing")}
                 </span>
                 <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
               </SidebarMenuButton>
@@ -119,7 +120,7 @@ export function NavMain() {
                 <SidebarMenuSubItem>
                   <SidebarMenuSubButton asChild>
                     <Link href="/billing">
-                      <span>{t("transactions")}</span>
+                      <span>{tCommon("nav.transactions")}</span>
                     </Link>
                   </SidebarMenuSubButton>
                 </SidebarMenuSubItem>
@@ -130,7 +131,7 @@ export function NavMain() {
 
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={t("analytics")}
+            tooltip={tCommon("nav.analytics")}
             isActive={pathname?.startsWith("/dashboard/analytics")}
             variant="glass"
             asChild
@@ -138,7 +139,7 @@ export function NavMain() {
             <Link href="/dashboard/analytics">
               <BarChart2 className="size-4 transition-transform duration-300" />
               <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {t("analytics")}
+                {tCommon("nav.analytics")}
               </span>
             </Link>
           </SidebarMenuButton>
@@ -146,7 +147,7 @@ export function NavMain() {
 
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={t("affiliates")}
+            tooltip={tCommon("nav.affiliates")}
             isActive={pathname?.startsWith("/dashboard/affiliate")}
             variant="glass"
             asChild
@@ -154,7 +155,7 @@ export function NavMain() {
             <Link href="/dashboard/affiliate">
               <Users className="size-4 transition-transform duration-300" />
               <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {t("affiliates")}
+                {tCommon("nav.affiliates")}
               </span>
             </Link>
           </SidebarMenuButton>
@@ -163,7 +164,7 @@ export function NavMain() {
         {config.features.organizations && (
           <SidebarMenuItem>
             <SidebarMenuButton
-              tooltip={t("organization")}
+              tooltip={tCommon("organization")}
               isActive={pathname?.startsWith("/dashboard/organization")}
               variant="glass"
               asChild
@@ -171,7 +172,7 @@ export function NavMain() {
               <Link href="/dashboard/organization">
                 <Building2 className="size-4 transition-transform duration-300" />
                 <span className="font-medium group-data-[collapsible=icon]:hidden">
-                  {t("organization")}
+                  {tCommon("organization")}
                 </span>
               </Link>
             </SidebarMenuButton>
@@ -180,7 +181,7 @@ export function NavMain() {
 
         <SidebarMenuItem>
           <SidebarMenuButton
-            tooltip={t("settings")}
+            tooltip={tCommon("settings")}
             isActive={pathname?.startsWith("/dashboard/settings")}
             variant="glass"
             asChild
@@ -188,7 +189,7 @@ export function NavMain() {
             <Link href="/dashboard/settings">
               <Settings className="size-4 transition-transform duration-300" />
               <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {t("settings")}
+                {tCommon("settings")}
               </span>
             </Link>
           </SidebarMenuButton>

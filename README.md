@@ -172,16 +172,17 @@ Generating legal documents traditionally costs $2,000-5,000+ in legal fees. Agen
 
 A complete AI support infrastructure — from user-facing chat to admin-managed knowledge:
 
-| Feature             | Technology                         | Description                                                     |
-| :------------------ | :--------------------------------- | :-------------------------------------------------------------- |
-| **Multi-turn Chat** | Gemini 2.5 Flash Lite              | Context-aware conversations with message history                |
-| **RAG Pipeline**    | `text-embedding-004` + pgvector    | Semantic search over your knowledge base for accurate answers   |
-| **Voice Chat**      | ElevenLabs TTS/STT + Web Audio API | Two-way voice conversations with the AI agent                   |
-| **Real-Time Sync**  | Supabase Realtime Broadcasts       | Live message sync between user widget and admin panel           |
-| **Lazy Creation**   | Server Actions                     | Conversations created on first message — no empty records       |
-| **Escalation**      | Support Tickets                    | AI can escalate complex issues to human support queue           |
-| **Deduplication**   | Client-side + event IDs            | Prevents duplicate messages in the chat widget                  |
-| **Guest Access**    | localStorage persistence           | Non-authenticated users can chat with message history preserved |
+| Feature                 | Technology                         | Description                                                       |
+| :---------------------- | :--------------------------------- | :---------------------------------------------------------------- |
+| **100+ Language Chat**  | Gemini 2.5 Flash Lite              | Language-agnostic — detects input language and responds in kind   |
+| **AI Intent Detection** | Gemini `classifyIntent()`          | Escalation, confirmation, priority classification in any language |
+| **RAG Pipeline**        | `text-embedding-004` + pgvector    | Semantic search over your knowledge base for accurate answers     |
+| **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API | Voice conversations in 29+ languages                              |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts       | Live message sync between user widget and admin panel             |
+| **Lazy Creation**       | Server Actions                     | Conversations created on first message — no empty records         |
+| **Escalation**          | Support Tickets                    | AI escalates complex issues to human support queue                |
+| **Deduplication**       | Client-side + event IDs            | Prevents duplicate messages in the chat widget                    |
+| **Guest Access**        | localStorage persistence           | Non-authenticated users can chat with message history preserved   |
 
 ### 🤝 Affiliate & Referral System
 

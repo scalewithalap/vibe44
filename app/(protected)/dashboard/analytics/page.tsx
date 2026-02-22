@@ -56,6 +56,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AnalyticsPage() {
   const t = await getTranslations("Dashboard.Analytics");
+  const tCommon = await getTranslations("Common");
   const supabase = await createClient();
   let user = null;
   try {
@@ -82,7 +83,7 @@ export default async function AnalyticsPage() {
       <div className="flex flex-col items-start justify-between mb-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight font-heading">
-            {t("title")}
+            {tCommon("nav.analytics")}
           </h1>
           <p className="text-muted-foreground mt-1">{t("description")}</p>
         </div>

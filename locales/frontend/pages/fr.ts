@@ -19,7 +19,6 @@ const messages = {
     code: "404",
     goHome: "Accueil",
     goBack: "Retour",
-    dashboard: "Tableau de Bord",
   },
   Docs: {
     searchPlaceholder: "Rechercher dans la documentation...",
@@ -41,7 +40,6 @@ const messages = {
     operational: "Tous les systèmes opérationnels",
     degraded: "Panne partielle du système",
     critical: "Défaillance critique du système",
-    mainTitle: "État du Système",
     description:
       "Métriques de performance en temps réel et transparence opérationnelle pour tous les services principaux.",
     refresh: "Actualiser l'État",
@@ -58,7 +56,6 @@ const messages = {
       paymentsDesc: "Traitement des transactions",
       queue: "File d'Attente",
       queueDesc: "Travailleurs en arrière-plan",
-      security: "Sécurité",
       securityDesc: "Limitation de débit & WAF",
       app: "Serveur d'Application",
       appDesc: "Runtime Next.js",
@@ -100,16 +97,11 @@ const messages = {
     callDesc: "Lun-Ven de 8h à 17h.",
     nameLabel: "Votre nom",
     namePlaceholder: "Jean Dupont",
-    emailLabel: "Email",
-    emailPlaceholder: "vous@exemple.com",
-    subjectLabel: "Sujet",
-    subjectPlaceholder: "De quoi s'agit-il ?",
     messagePlaceholder: "Dites-nous ce que vous pensez...",
-    submit: "Envoyer le message",
     success: "Message envoyé !",
     successDesc: "Merci de nous avoir contactés. Nous vous répondrons bientôt.",
     error: "Erreur lors de l'envoi du message. Veuillez réessayer.",
-    errorGeneric: "Une erreur inattendue s'est produite. Veuillez réessayer.",
+
     sendTitle: "Envoyez-nous un message",
     sendDesc:
       "Vous avez une question ou une proposition ? Remplissez le formulaire ci-dessous.",
@@ -119,21 +111,16 @@ const messages = {
       name: "Jean Dupont",
       firstName: "Jean",
       lastName: "Dupont",
-      email: "jean@exemple.com",
       phone: "+1 (555) 000-0000",
       subject: "De quoi s'agit-il ?",
       message:
         "Dites-nous ce que vous pensez ou ce que vous avez besoin de savoir...",
     },
-    messageLabel: "Message",
     labels: {
-      name: "Nom",
       firstName: "Prénom",
       lastName: "Nom",
-      email: "E-mail",
       phone: "Numéro de téléphone",
       subject: "Sujet",
-      message: "Message",
     },
     agreeToTermsLabel: "J'accepte les",
     termsAndConditions: "Conditions Générales",
@@ -164,32 +151,28 @@ const messages = {
   Waitlist: {
     title: "Rejoindre la liste d'attente",
     description: "Soyez le premier informé lors de notre lancement.",
-    emailPlaceholder: "Entrez votre email",
     join: "Rejoindre la liste",
     joining: "Inscription...",
     success: "Vous êtes sur la liste !",
     successDesc: "Nous vous informerons dès le lancement.",
     addAnother: "Ajouter un autre email",
     errorJoin: "Erreur lors de l'inscription",
-    errorGeneric: "Une erreur inattendue s'est produite. Veuillez réessayer.",
   },
   Blog: {
     title: "Blog",
     description:
       "Informations, tutoriels et mises à jour de l'équipe {company}.",
-    back: "Retour au Blog",
+
     metaTitle: "Blog | {company}",
     metaDescription:
       "Informations, tutoriels et mises à jour de l'équipe {company}.",
-    postNotFound: "Article non trouvé",
+
     backToBlog: "Retour au Blog",
     pill: "Blog",
     heroTitle: "Perspectives et Mises à jour",
     heroDescription:
       "Une collection d'articles triés sur le volet pour les freelances, par des freelances. Des analyses approfondies, des idées et des conseils honnêtes pour naviguer dans le paysage du freelance.",
     allArticles: "Tous les Articles",
-    productUpdates: "Mises à jour produit",
-    company: "Entreprise",
     searchPlaceholder: "Rechercher des articles...",
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
   },
@@ -198,8 +181,6 @@ const messages = {
     description:
       "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été notifiée.",
     errorId: "ID d'Erreur : {digest}",
-    tryAgain: "Réessayer",
-    home: "Accueil",
     report: "Signaler",
     message:
       "Essayez d'actualiser la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",

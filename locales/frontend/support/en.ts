@@ -28,15 +28,13 @@ const messages = {
       topics: {
         gettingStarted: "Getting Started",
         api: "API",
-        billing: "Billing",
-        account: "Account",
       },
     },
     commonQueries: {
       title: "Common Questions",
       billing: "Billing & Subscriptions",
       account: "Account Settings",
-      api: "API Usage"
+      api: "API Usage",
     },
     contact: {
       title: "Still need help?",
@@ -47,7 +45,6 @@ const messages = {
     chat: {
       title: "AI Support Agent",
       subtitle: "Ask me anything about {app_name}",
-      placeholder: "Type your message...",
       poweredBy: "Powered by",
       welcomeUser: "Hi {name}! How can I help you today?",
       welcomeUserGeneric: "Hi! How can I help you today?",
@@ -55,7 +52,7 @@ const messages = {
         "Hi! I'm the {app_name} AI support bot. How can I assist you?",
       suggested: {
         pricing: "How does pricing work?",
-        features: "What features are included?"
+        features: "What features are included?",
       },
       agentRole: "AI Assistant",
       humanRole: "Human Support",
@@ -71,13 +68,11 @@ const messages = {
       connecting: "Connecting to AI...",
       feedback: {
         title: "Was this helpful?",
-        up: "Yes",
-        down: "No"
       },
       error: {
         limit:
           "You've reached the message limit. Please upgrade for unlimited support.",
-        loadFailed: "Failed to load conversation",
+
         connectFailed: "Failed to connect to chat",
         recordingNotSupported: "Voice recording not supported in this browser",
         micAccessDenied: "Microphone access denied",
@@ -88,20 +83,14 @@ const messages = {
         sendFailed: "Failed to send message",
         generateVoiceFailed: "Failed to generate voice",
       },
-      input: {
-},
-      status: {
-        online: "Online"
-      },
+      input: {},
+      status: {},
       date: {
-        justNow: "Just now",
         hoursAgo: "{hours}h ago",
         yesterday: "Yesterday",
         daysAgo: "{days}d ago",
       },
-      statusLabel: {
-        open: "Open",
-      },
+      statusLabel: {},
       guest: {
         preview: "Guest conversation",
       },
@@ -118,15 +107,12 @@ const messages = {
         "Ask me anything! I can help with billing, technical issues, or feature requests.",
       supportTeam: "Support Team",
       aiAssistant: "AI Assistant",
-      read: "Read",
       stopSpeaking: "Stop Speaking",
       readAloud: "Read Aloud",
       listening: "Listening...",
       transcribing: "Transcribing...",
-      inputPlaceholder: "Type your message...",
       stopRecording: "Stop Recording",
       startRecording: "Start Recording",
-      sendMessage: "Send Message",
     },
     faq: {
       title: "Frequently Asked Questions",
@@ -143,12 +129,11 @@ const messages = {
       createTitle: "Create Support Ticket",
       createDesc: "Describe your issue and we'll get back to you.",
       subjectPlaceholder: "Brief summary of the issue",
-      messageLabel: "Message",
       messagePlaceholder: "Please provide details about your issue...",
       submit: "Submit Ticket",
       success: "Ticket created successfully",
       validation: {
-        subjectRequired: "Please enter a subject"
+        subjectRequired: "Please enter a subject",
       },
       createError: "Failed to create ticket",
       detail: {
@@ -157,17 +142,12 @@ const messages = {
         assignee: "Assignee",
         unassigned: "Unassigned",
         unassignedInitials: "UN",
-        unknown: "Unknown",
         supportAgent: "Support Agent",
         customer: "Customer",
         replyPlaceholder: "Type your reply...",
-        sendReply: "Send Reply"
+        sendReply: "Send Reply",
       },
-      statusLabel: {
-        open: "Open",
-        closed: "Closed",
-        unknown: "Unknown",
-      },
+      statusLabel: {},
       priorityLabel: {
         low: "Low",
         normal: "Normal",
@@ -175,12 +155,8 @@ const messages = {
         urgent: "Urgent",
       },
       categoryLabels: {
-        general: "General",
-        billing: "Billing",
-        technical: "Technical",
         feature_request: "Feature Request",
         bug: "Bug Report",
-        select: "Select",
       },
     },
     chatResponses: {
@@ -201,21 +177,20 @@ const messages = {
       unauthorized: "Authentication required",
       createError: "Failed to create ticket",
       fetchError: "Failed to fetch tickets",
-      notFound: "Ticket not found",
+
       accessDenied: "Access denied",
-      fetchSingleError: "Failed to fetch ticket",
-      adminRequired: "Admin access required",
+
       noUpdates: "No updates provided",
       updateError: "Failed to update ticket",
       adminInternalNotes: "Only admins can post internal notes",
       replyError: "Failed to add reply",
-      conversationNotFound: "Conversation not found",
+
       escalateError: "Failed to escalate conversation",
       deleteConversationError: "Failed to delete conversation",
-      updateConversationError: "Failed to update conversation",
+
       chatSubject: "Support Chat",
       chatDescription: "Chat conversation started from widget",
-      loadConversationError: "Failed to load conversation",
+
       processMessageError: "Failed to process message",
       noAudioFile: "No audio file provided",
       invalidAudioFormat:
@@ -226,8 +201,6 @@ const messages = {
       voiceGenerationError: "Failed to generate voice",
       voiceStreamError: "Failed to generate voice stream",
       createConversationError: "Failed to create conversation",
-      fetchConversationsError: "Failed to fetch conversations",
-      invalidRequest: "Invalid request",
     },
   },
 } as const;

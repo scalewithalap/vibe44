@@ -67,7 +67,7 @@ const DOC_TYPES: LegalDocType[] = [
  */
 export default function LegalGeneratorPage() {
   const t = useTranslations("SuperAdmin.legal");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [activeTab, setActiveTab] = useState<LegalDocType>("privacy_policy");
   const [generating, setGenerating] = useState(false);
   const [documents, setDocuments] = useState<Record<string, LegalDoc>>({});
@@ -76,7 +76,7 @@ export default function LegalGeneratorPage() {
   const docLabels: Record<LegalDocType, string> = {
     privacy_policy: t("tabs.privacy"),
     terms_of_service: t("tabs.terms"),
-    cookie_policy: t("tabs.cookie"),
+    cookie_policy: tCommon("legal.cookiePolicy"),
     refund_policy: t("tabs.refund"),
   };
 

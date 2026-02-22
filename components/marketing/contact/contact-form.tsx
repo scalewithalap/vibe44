@@ -38,6 +38,7 @@ import { Loader2 } from "lucide-react";
 export function ContactForm() {
   const t = useTranslations("Contact");
   const tValidations = useTranslations("Validations");
+  const tCommon = useTranslations("Common");
   const [isPending, startTransition] = useTransition();
 
   // Localized validation schema — rebuilt per-render for translated messages
@@ -112,6 +113,12 @@ export function ContactForm() {
       transition={{ duration: 0.5 }}
       className="relative"
     >
+      <div className="mb-8">
+        <h2 className="font-heading text-2xl font-semibold text-foreground">
+          {t("sendTitle")}
+        </h2>
+        <p className="text-muted-foreground mt-2">{t("sendDesc")}</p>
+      </div>
       <div className="relative z-10">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -170,8 +177,8 @@ export function ContactForm() {
                       <FloatingLabelInput
                         id="email"
                         type="email"
-                        label={t("labels.email")}
-                        placeholder={t("placeholders.email")}
+                        label={tCommon("Labels.email")}
+                        placeholder={tCommon("emailPlaceholder")}
                         className="bg-white/50 backdrop-blur-sm h-12"
                         {...field}
                       />
@@ -279,10 +286,10 @@ export function ContactForm() {
               {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {t("submitting")}
+                  {t("sending")}
                 </>
               ) : (
-                t("submit")
+                tCommon("sendMessage")
               )}
             </Button>
           </form>

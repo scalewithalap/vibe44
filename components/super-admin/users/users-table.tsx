@@ -61,6 +61,7 @@ interface User {
   fullName: string | null;
   avatarUrl: string | null;
   subscriptionTier: string | null;
+  role?: string | null;
   createdAt: string | null;
 }
 
@@ -74,7 +75,7 @@ interface UsersTableProps {
  */
 export function UsersTable({ initialUsers }: UsersTableProps) {
   const t = useTranslations("SuperAdmin.users");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [users] = useState<User[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
@@ -136,7 +137,9 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               <TableHead>{tCommon("Labels.user")}</TableHead>
               <TableHead>{t("table.subscription")}</TableHead>
               <TableHead>{t("table.joined")}</TableHead>
-              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
+              <TableHead className="text-right">
+                {tCommon("Labels.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -185,7 +188,10 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                             : "border-white/20 bg-white/5 text-muted-foreground"
                       }`}
                     >
-                      {user.subscriptionTier || tCommon("Roles.free")}
+                      {/* {user.subscriptionTier || tCommon("Roles.free")} */}
+                      {user.role === "super-admin"
+                        ? tCommon("Roles.superAdmin")
+                        : user.subscriptionTier || tCommon("Roles.free")}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -193,7 +199,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                       <Calendar className="h-3 w-3" />
                       {user.createdAt
                         ? new Date(user.createdAt).toLocaleDateString()
-                        : t("table.na")}
+                        : tCommon("na")}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
@@ -262,7 +268,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               className="bg-amber-600 hover:bg-amber-700 focus:ring-amber-600"
             >
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t("table.confirm")}
+              {tCommon("confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

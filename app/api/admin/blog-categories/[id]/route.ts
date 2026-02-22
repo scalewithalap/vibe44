@@ -40,11 +40,12 @@ export async function PATCH(
   try {
     const { id } = await params;
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -97,11 +98,12 @@ export async function DELETE(
   try {
     const { id } = await params;
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

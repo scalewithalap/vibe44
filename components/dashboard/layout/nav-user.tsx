@@ -66,6 +66,7 @@ export function NavUser({
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const t = useTranslations("Sidebar");
+  const tCommon = useTranslations("Common");
 
   const handleLogout = async () => {
     setIsLoading(true);
@@ -129,7 +130,7 @@ export function NavUser({
             <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => router.push("/pricing")}>
                 <Sparkles className="mr-2 h-4 w-4" />
-                {t("upgradeToPro")}
+                {tCommon("upgradeToPro")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
@@ -138,17 +139,17 @@ export function NavUser({
                 onClick={() => router.push("/dashboard/settings")}
               >
                 <BadgeCheck className="mr-2 h-4 w-4" />
-                {t("account")}
+                {tCommon("nav.account")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/billing")}>
                 <CreditCard className="mr-2 h-4 w-4" />
-                {t("billing")}
+                {tCommon("billing")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push("/dashboard/settings/notifications")}
               >
                 <Bell className="mr-2 h-4 w-4" />
-                {t("notifications")}
+                {tCommon("nav.notifications")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

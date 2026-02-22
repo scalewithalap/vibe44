@@ -59,6 +59,7 @@ import {
 export default function OnboardingPage() {
   const router = useRouter();
   const t = useTranslations("Onboarding");
+  const tCommon = useTranslations("Common");
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -376,7 +377,7 @@ export default function OnboardingPage() {
                     onClick={() => setStep(1)}
                     disabled={loading}
                   >
-                    {t("navigation.back")}
+                    {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg font-semibold shadow-lg shadow-primary/20"
@@ -450,7 +451,7 @@ export default function OnboardingPage() {
                     onClick={() => setStep(2)}
                     disabled={loading}
                   >
-                    {t("navigation.back")}
+                    {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
@@ -517,7 +518,7 @@ export default function OnboardingPage() {
                     onClick={() => setStep(3)}
                     disabled={loading}
                   >
-                    {t("navigation.back")}
+                    {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
@@ -560,7 +561,7 @@ export default function OnboardingPage() {
                   disabled={loading}
                 >
                   {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
-                  {t("completion.cta")}
+                  {tCommon("goToDashboard")}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </m.div>

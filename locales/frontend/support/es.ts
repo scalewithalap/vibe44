@@ -24,15 +24,13 @@ const messages = {
       topics: {
         gettingStarted: "Primeros Pasos",
         api: "API",
-        billing: "Facturación",
-        account: "Cuenta",
       },
     },
     commonQueries: {
       title: "Preguntas Frecuentes",
       billing: "Facturación y Suscripciones",
       account: "Configuración de Cuenta",
-      api: "Uso de API"
+      api: "Uso de API",
     },
     contact: {
       title: "¿Aún necesitas ayuda?",
@@ -43,7 +41,6 @@ const messages = {
     chat: {
       title: "Agente de Soporte IA",
       subtitle: "Pregúntame cualquier cosa sobre {app_name}",
-      placeholder: "Escribe tu mensaje...",
       poweredBy: "Desarrollado por",
       welcomeUser: "¡Hola {name}! ¿Cómo puedo ayudarte hoy?",
       welcomeUserGeneric: "¡Hola! ¿Cómo puedo ayudarte hoy?",
@@ -51,7 +48,7 @@ const messages = {
         "¡Hola! Soy el bot de soporte de {app_name}. ¿Cómo puedo asistirte?",
       suggested: {
         pricing: "¿Cómo funcionan los precios?",
-        features: "¿Qué características se incluyen?"
+        features: "¿Qué características se incluyen?",
       },
       agentRole: "Asistente IA",
       humanRole: "Soporte Humano",
@@ -67,13 +64,11 @@ const messages = {
       connecting: "Conectando con IA...",
       feedback: {
         title: "¿Fue útil?",
-        up: "Sí",
-        down: "No"
       },
       error: {
         limit:
           "Has alcanzado el límite de mensajes. Por favor actualiza para soporte ilimitado.",
-        loadFailed: "Error al cargar la conversación",
+
         connectFailed: "Error al conectar al chat",
         recordingNotSupported:
           "Grabación de voz no soportada en este navegador",
@@ -85,13 +80,9 @@ const messages = {
         sendFailed: "Error al enviar mensaje",
         generateVoiceFailed: "Error al generar voz",
       },
-      input: {
-},
-      status: {
-        online: "En línea"
-      },
+      input: {},
+      status: {},
       date: {
-        justNow: "Justo ahora",
         hoursAgo: "Hace {hours}h",
         yesterday: "Ayer",
         daysAgo: "Hace {days}d",
@@ -115,15 +106,12 @@ const messages = {
         "¡Pregúntame cualquier cosa! Puedo ayudar con facturación, problemas técnicos o solicitudes de funciones.",
       supportTeam: "Equipo de Soporte",
       aiAssistant: "Asistente IA",
-      read: "Leído",
       stopSpeaking: "Dejar de hablar",
       readAloud: "Leer en voz alta",
       listening: "Escuchando...",
       transcribing: "Transcribiendo...",
-      inputPlaceholder: "Escribe tu mensaje...",
       stopRecording: "Detener Grabación",
       startRecording: "Iniciar Grabación",
-      sendMessage: "Enviar Mensaje",
     },
     faq: {
       title: "Preguntas Frecuentes",
@@ -140,12 +128,11 @@ const messages = {
       createTitle: "Crear Ticket de Soporte",
       createDesc: "Describe tu problema y te responderemos.",
       subjectPlaceholder: "Resumen breve del problema",
-      messageLabel: "Mensaje",
       messagePlaceholder: "Por favor proporciona detalles sobre tu problema...",
       submit: "Enviar Ticket",
       success: "Ticket creado exitosamente",
       validation: {
-        subjectRequired: "Por favor ingrese un asunto"
+        subjectRequired: "Por favor ingrese un asunto",
       },
       createError: "Error al crear ticket",
       detail: {
@@ -154,7 +141,6 @@ const messages = {
         assignee: "Asignado a",
         unassigned: "Sin asignar",
         unassignedInitials: "SA",
-        unknown: "Desconocido",
         supportAgent: "Agente de Soporte",
         customer: "Cliente",
         replyPlaceholder: "Escribe tu respuesta...",
@@ -163,11 +149,7 @@ const messages = {
         replyLabel: "Responder al ticket",
         attach: "Adjuntar archivos",
       },
-      statusLabel: {
-        open: "Abierto",
-        closed: "Cerrado",
-        unknown: "Desconocido",
-      },
+      statusLabel: {},
       priorityLabel: {
         low: "Baja",
         normal: "Normal",
@@ -175,33 +157,25 @@ const messages = {
         urgent: "Urgente",
       },
       categoryLabels: {
-        general: "General",
-        billing: "Facturación",
-        technical: "Técnico",
         feature_request: "Solicitud de Función",
         bug: "Reporte de Error",
-        select: "Seleccionar",
       },
     },
     serverActions: {
       unauthorized: "Autenticación requerida",
       createError: "Error al crear ticket",
       fetchError: "Error al obtener tickets",
-      notFound: "Ticket no encontrado",
-      accessDenied: "Acceso denegado",
-      fetchSingleError: "Error al obtener ticket",
-      adminRequired: "Acceso de administrador requerido",
       noUpdates: "No se proporcionaron actualizaciones",
       updateError: "Error al actualizar ticket",
       adminInternalNotes:
         "Solo los administradores pueden publicar notas internas",
       replyError: "Error al agregar respuesta",
-      conversationNotFound: "Conversación no encontrada",
+
       escalateError: "Error al escalar conversación",
       deleteConversationError: "Error al eliminar conversación",
       chatSubject: "Chat de Soporte",
       chatDescription: "Conversación de chat iniciada desde el widget",
-      loadConversationError: "Error al cargar conversación",
+
       processMessageError: "Error al procesar mensaje",
       noAudioFile: "No se proporcionó archivo de audio",
       invalidAudioFormat:
@@ -213,9 +187,6 @@ const messages = {
       voiceGenerationError: "Error al generar voz",
       voiceStreamError: "Error al generar flujo de voz",
       createConversationError: "Error al crear conversación",
-      fetchConversationsError: "Error al obtener conversaciones",
-      invalidRequest: "Solicitud inválida",
-      updateConversationError: "Error al actualizar conversación",
     },
     chatResponses: {
       escalationSuccess:

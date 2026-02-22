@@ -254,7 +254,7 @@ const messages = {
     success: "Vous avez été ajouté à la liste d'attente !",
     error: "Échec de l'inscription à la liste d'attente. Veuillez réessayer.",
     emailPlaceholder: "Entrez votre adresse email",
-    join: "Rejoindre la liste d'attente"
+    join: "Rejoindre la liste d'attente",
   },
   Features: {
     marketing: "Composants marketing",
@@ -346,6 +346,14 @@ const messages = {
     featuresDesc:
       "Désactivez les fonctionnalités que vous avez déjà. Les heures sont basées sur des estimations réalistes de l'industrie.",
     // Feature toggle labels
+    feature_auth: "Authentification (RBAC & Multi-locataire)",
+    feature_payments: "Paiements Universels",
+    feature_ai: "Fonctionnalités IA (Chat & RAG)",
+    feature_ui: "Système UI/UX Premium",
+    feature_security: "Sécurité Entreprise",
+    feature_admin: "Tableau de Bord Admin",
+    feature_affiliate: "Système d'Affiliation",
+    feature_legal: "Générateur Légal IA",
     feature_i18n: "i18n (3 Langues)",
     // Inputs — Agency tab
     projectsLabel: "Projets Clients / An",

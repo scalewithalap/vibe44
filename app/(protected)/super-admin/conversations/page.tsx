@@ -43,7 +43,7 @@ interface ConversationStats {
  */
 export default function AdminConversationsPage() {
   const t = useTranslations("SuperAdmin.conversations");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
 
   const [stats, setStats] = useState<ConversationStats>({
     total: 0,
@@ -163,7 +163,7 @@ export default function AdminConversationsPage() {
           icon={CheckCircle}
           loading={loading}
           trend="up"
-          trendValue={t("stats.done")}
+          trendValue={tCommon("done")}
           className="bg-emerald-500/5 border-emerald-200/20"
         />
         <AdminStatsCard

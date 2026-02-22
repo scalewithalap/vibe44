@@ -42,13 +42,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -57,7 +57,7 @@ export async function GET(
 
     if (!post) {
       return NextResponse.json(
-        { error: tAdmin("postNotFound") },
+        { error: tCommon("postNotFound") },
         { status: 404 },
       );
     }
@@ -84,12 +84,13 @@ export async function PATCH(
 ) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -117,7 +118,7 @@ export async function PATCH(
 
     if (!updatedPost) {
       return NextResponse.json(
-        { error: tAdmin("postNotFound") },
+        { error: tCommon("postNotFound") },
         { status: 404 },
       );
     }
@@ -143,13 +144,13 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -161,7 +162,7 @@ export async function DELETE(
 
     if (!deleted) {
       return NextResponse.json(
-        { error: tAdmin("postNotFound") },
+        { error: tCommon("postNotFound") },
         { status: 404 },
       );
     }

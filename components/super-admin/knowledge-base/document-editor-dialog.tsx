@@ -83,7 +83,7 @@ export function DocumentEditorDialog({
   onSave,
 }: DocumentEditorDialogProps) {
   const t = useTranslations("SuperAdmin.knowledgeBase");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [isSaving, setIsSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<"write" | "preview">("write");
 
@@ -196,16 +196,16 @@ export function DocumentEditorDialog({
                             {t("categories.general")}
                           </SelectItem>
                           <SelectItem value="faq">
-                            {t("categories.faq")}
+                            {tCommon("nav.faq")}
                           </SelectItem>
                           <SelectItem value="product">
-                            {t("categories.product")}
+                            {tCommon("nav.product")}
                           </SelectItem>
                           <SelectItem value="billing">
                             {t("categories.billing")}
                           </SelectItem>
                           <SelectItem value="technical">
-                            {t("categories.technical")}
+                            {tCommon("categories.technical")}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -251,7 +251,9 @@ export function DocumentEditorDialog({
                       <FormLabel>{t("editor.contentLabel")}</FormLabel>
                       <Tabs
                         value={activeTab}
-                        onValueChange={(v) => setActiveTab(v as "write" | "preview")}
+                        onValueChange={(v) =>
+                          setActiveTab(v as "write" | "preview")
+                        }
                         className="w-40"
                       >
                         <TabsList className="grid w-full grid-cols-2 h-7 bg-white/5">

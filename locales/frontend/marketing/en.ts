@@ -262,7 +262,7 @@ const messages = {
     success: "You have been added to the waitlist!",
     error: "Failed to join waitlist. Please try again.",
     emailPlaceholder: "Enter your email address",
-    join: "Join Waitlist"
+    join: "Join Waitlist",
   },
   Features: {
     marketing: "Marketing Components",
@@ -320,7 +320,6 @@ const messages = {
           "1": "Advanced analytics",
           "2": "Email support",
           "3": "5GB storage",
-          "4": "Custom domains",
         },
       },
       pro: {
@@ -331,9 +330,6 @@ const messages = {
           "1": "Advanced analytics",
           "2": "Priority email support",
           "3": "25GB storage",
-          "4": "Custom domains",
-          "5": "API access",
-          "6": "Team collaboration (up to 5)",
         },
       },
     },
@@ -354,6 +350,14 @@ const messages = {
     featuresDesc:
       "Toggle off any features you already have. Hours are based on realistic industry estimates.",
     // Feature toggle labels
+    feature_auth: "Auth (RBAC & Multi-tenant)",
+    feature_payments: "Universal Payments",
+    feature_ai: "AI Features (Chat & RAG)",
+    feature_ui: "Premium UI/UX System",
+    feature_security: "Enterprise Security",
+    feature_admin: "Admin Dashboard",
+    feature_affiliate: "Affiliate System",
+    feature_legal: "AI Legal Generator",
     feature_i18n: "i18n (3 Languages)",
     // Inputs — Agency tab
     projectsLabel: "Client Projects / Year",

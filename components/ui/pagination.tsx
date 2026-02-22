@@ -94,6 +94,7 @@ function PaginationPrevious({
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
   const t = useTranslations("Pagination");
+  const tCommon = useTranslations("Common");
   return (
     <PaginationLink
       aria-label={t("previousLabel")}
@@ -102,7 +103,7 @@ function PaginationPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="hidden sm:block">{t("previous")}</span>
+      <span className="hidden sm:block">{tCommon("previous")}</span>
     </PaginationLink>
   );
 }
@@ -112,7 +113,7 @@ function PaginationNext({
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
   const t = useTranslations("Pagination");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   return (
     <PaginationLink
       aria-label={t("nextLabel")}

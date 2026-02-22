@@ -52,6 +52,7 @@ interface ConversationDetail {
  */
 export function ConversationsPanel() {
   const t = useTranslations("SuperAdmin.conversations.panel");
+  const tCommon = useTranslations("Common");
   const [selectedConversationId, setSelectedConversationId] = useState<
     string | null
   >(null);
@@ -92,7 +93,8 @@ export function ConversationsPanel() {
             lastUserMessage?: string;
           }) => ({
             id: conv.id,
-            user: conv.user?.fullName || conv.user?.email || t("unknownUser"),
+            user:
+              conv.user?.fullName || conv.user?.email || tCommon("unknownUser"),
             email: conv.user?.email || "",
             avatarUrl: conv.user?.avatarUrl || null,
             preview:
@@ -133,7 +135,8 @@ export function ConversationsPanel() {
           const data = await res.json();
           setSelectedConversation({
             id: data.id,
-            user: data.user?.fullName || data.user?.email || t("unknownUser"),
+            user:
+              data.user?.fullName || data.user?.email || tCommon("unknownUser"),
             email: data.user?.email || "",
             avatarUrl: data.user?.avatarUrl || null,
             status: data.status || "active",

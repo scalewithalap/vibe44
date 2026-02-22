@@ -52,7 +52,7 @@ interface Post {
  */
 export default function AdminPostsPage() {
   const t = useTranslations("SuperAdmin.posts");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -128,11 +128,13 @@ export default function AdminPostsPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("table.title")}</TableHead>
+              <TableHead>{tCommon("Labels.title")}</TableHead>
               <TableHead>{tCommon("Labels.slug")}</TableHead>
               <TableHead>{tCommon("Labels.status")}</TableHead>
               <TableHead>{tCommon("Labels.date")}</TableHead>
-              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
+              <TableHead className="text-right">
+                {tCommon("Labels.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -151,7 +153,9 @@ export default function AdminPostsPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={post.published ? "default" : "secondary"}>
-                      {post.published ? tCommon("Labels.published") : tCommon("Labels.draft")}
+                      {post.published
+                        ? tCommon("Labels.published")
+                        : tCommon("Labels.draft")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-muted-foreground">

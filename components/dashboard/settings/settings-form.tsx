@@ -217,7 +217,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     disabled={saving}
                     className="w-full h-10 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
                   >
-                    {saving ? t("profile.saving") : t("profile.save")}
+                    {saving ? tCommon("saving") : t("profile.save")}
                   </Button>
                 </div>
               </GlowCard>
@@ -235,7 +235,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   </div>
                   <div>
                     <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-                      {t("otherInfo.title")}
+                      {tCommon("otherInfo")}
                     </h3>
                     <p className="text-sm font-semibold font-heading tracking-wide text-slate-500 uppercase">
                       {t("otherInfo.desc")}
@@ -252,7 +252,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                           <FloatingLabelInput
                             id="email"
                             label={t("otherInfo.email")}
-                            placeholder={t("otherInfo.emailPlaceholder")}
+                            placeholder={tCommon("enterEmail")}
                             {...field}
                             disabled
                             className="bg-black/5 dark:bg-white/5 border-transparent text-muted-foreground cursor-not-allowed font-body h-12"

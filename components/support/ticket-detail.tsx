@@ -59,7 +59,7 @@ interface TicketDetailProps {
  */
 export function TicketDetail({ ticket, replies }: TicketDetailProps) {
   const t = useTranslations("Support.tickets");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const format = useFormatter();
 
   return (
@@ -93,8 +93,8 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
         <div className="ml-auto flex items-center gap-2">
           <Badge variant={ticket.status === "Open" ? "default" : "secondary"}>
             {ticket.status
-              ? t(`statusLabel.${ticket.status.toLowerCase()}`)
-              : t("statusLabel.open")}
+              ? tCommon(`Status.${ticket.status.toLowerCase()}`)
+              : tCommon("Status.open")}
           </Badge>
           <Badge
             variant="outline"
@@ -161,7 +161,6 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
           {/* Replies */}
           {replies.map((reply) => {
             // Assuming if it's not the ticket owner, it's support/admin.
-              const tCommon = useTranslations("Common");
             const isSupport = reply.user?.email !== ticket.user?.email;
 
             return (
@@ -269,7 +268,7 @@ export function TicketDetail({ ticket, replies }: TicketDetailProps) {
               <Separator className="bg-white/10" />
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
-                  {t("categoryLabels.select")}
+                  {tCommon("select")}
                 </span>
                 <span>
                   {ticket.category

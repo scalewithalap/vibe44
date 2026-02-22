@@ -91,6 +91,7 @@ export function ConversationViewer({
   onSendMessage,
 }: ConversationViewerProps) {
   const t = useTranslations("SuperAdmin.conversations");
+  const tCommon = useTranslations("Common");
   const [inputValue, setInputValue] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
   const [localMessages, setLocalMessages] = React.useState<Message[]>([]);
@@ -274,7 +275,7 @@ export function ConversationViewer({
             <div className="text-sm font-medium">{conversation.user}</div>
             <div className="text-xs text-green-500 flex items-center gap-1">
               <span className="block h-1.5 w-1.5 rounded-full bg-green-500" />
-              {t("online")}
+              {tCommon("online")}
             </div>
           </div>
         </div>
@@ -328,7 +329,7 @@ export function ConversationViewer({
       <div className="p-4 border-t border-white/10 bg-white/5">
         <div className="flex items-center gap-2">
           <Input
-            placeholder={t("inputPlaceholder")}
+            placeholder={tCommon("inputPlaceholder")}
             className="flex-1 bg-white/5 border-white/10 focus-visible:ring-indigo-500"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}

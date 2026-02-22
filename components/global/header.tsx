@@ -1,13 +1,3 @@
-/**
- * =============================================================================
- * HEADER
- * =============================================================================
- *
- * UI Component.
- *
- * =============================================================================
- */
-
 "use client";
 
 // =============================================================================
@@ -58,7 +48,7 @@ const NAV_KEYS = [
  */
 export function Header() {
   const t = useTranslations("Nav");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -106,7 +96,7 @@ export function Header() {
               onMouseLeave={() => setIsDropdownOpen(false)}
             >
               <button className="group flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body outline-none pointer-events-auto">
-                <AnimatedText text={t("home")} />
+                <AnimatedText text={tCommon("nav.home")} />
                 <ChevronDown
                   className={`h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
                 />
@@ -146,7 +136,16 @@ export function Header() {
                 href={item.href}
                 className="group flex items-center text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body"
               >
-                <AnimatedText text={t(item.key)} className="py-0.5" />
+                <AnimatedText
+                  text={
+                    item.key === "blog"
+                      ? tCommon("blog")
+                      : item.key === "faq"
+                        ? tCommon("nav.faq")
+                        : t(item.key)
+                  }
+                  className="py-0.5"
+                />
               </Link>
             ))}
             {config.features.i18n && (
@@ -166,7 +165,7 @@ export function Header() {
               className="group relative overflow-hidden rounded-full bg-primary px-6 h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
             >
               <Link href="/dashboard" className="flex items-center gap-2">
-                <span>{t("goToDashboard")}</span>
+                <span>{tCommon("goToDashboard")}</span>
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Button>
@@ -219,7 +218,7 @@ export function Header() {
 
             <div className="flex flex-col gap-2">
               <div className="px-4 py-1.5 opacity-50 text-xs font-bold uppercase tracking-wider">
-                {t("home")}
+                {tCommon("nav.home")}
               </div>
               {HOME_DROPDOWN_KEYS.map((item) => (
                 <Link
@@ -239,7 +238,7 @@ export function Header() {
                   onClick={() => setIsOpen(false)}
                   className="px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors"
                 >
-                  {t(item.key)}
+                  {item.key === "blog" ? tCommon("blog") : t(item.key)}
                 </Link>
               ))}
               <div className="h-px bg-border/50 my-2" />
@@ -249,7 +248,7 @@ export function Header() {
                   asChild
                   className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
                 >
-                  <Link href="/dashboard">{t("goToDashboard")}</Link>
+                  <Link href="/dashboard">{tCommon("goToDashboard")}</Link>
                 </Button>
               ) : (
                 <>

@@ -24,15 +24,13 @@ const messages = {
       topics: {
         gettingStarted: "Premiers Pas",
         api: "API",
-        billing: "Facturation",
-        account: "Compte",
       },
     },
     commonQueries: {
       title: "Questions Fréquentes",
       billing: "Facturation & Abonnements",
       account: "Paramètres du Compte",
-      api: "Utilisation de l'API"
+      api: "Utilisation de l'API",
     },
     contact: {
       title: "Encore besoin d'aide ?",
@@ -43,7 +41,6 @@ const messages = {
     chat: {
       title: "Agent de Support IA",
       subtitle: "Demandez-moi n'importe quoi sur {app_name}",
-      placeholder: "Tapez votre message...",
       poweredBy: "Propulsé par",
       welcomeUser: "Bonjour {name} ! Comment puis-je vous aider aujourd'hui ?",
       welcomeUserGeneric: "Bonjour ! Comment puis-je vous aider aujourd'hui ?",
@@ -51,7 +48,7 @@ const messages = {
         "Bonjour ! Je suis le bot de support {app_name}. Comment puis-je vous assister ?",
       suggested: {
         pricing: "Comment fonctionne la tarification ?",
-        features: "Quelles fonctionnalités sont incluses ?"
+        features: "Quelles fonctionnalités sont incluses ?",
       },
       agentRole: "Assistant IA",
       humanRole: "Support Humain",
@@ -67,13 +64,11 @@ const messages = {
       connecting: "Connexion à l'IA...",
       feedback: {
         title: "Cela a-t-il été utile ?",
-        up: "Oui",
-        down: "Non"
       },
       error: {
         limit:
           "Vous avez atteint la limite de messages. Veuillez passer au niveau supérieur pour un support illimité.",
-        loadFailed: "Échec du chargement de la conversation",
+
         connectFailed: "Échec de la connexion au chat",
         recordingNotSupported:
           "L'enregistrement vocal n'est pas pris en charge dans ce navigateur",
@@ -85,13 +80,9 @@ const messages = {
         sendFailed: "Échec de l'envoi du message",
         generateVoiceFailed: "Échec de la génération vocale",
       },
-      input: {
-},
-      status: {
-        online: "En ligne"
-      },
+      input: {},
+      status: {},
       date: {
-        justNow: "À l'instant",
         hoursAgo: "Il y a {hours}h",
         yesterday: "Hier",
         daysAgo: "Il y a {days}j",
@@ -99,9 +90,7 @@ const messages = {
       guest: {
         preview: "Conversation invité",
       },
-      statusLabel: {
-        open: "Ouvert",
-      },
+      statusLabel: {},
       defaultTitle: "Conversation IA",
       toggleChat: "Basculer le chat",
       startChat: "Démarrer le Chat",
@@ -115,15 +104,12 @@ const messages = {
         "Posez-moi n'importe quelle question ! Je peux aider avec la facturation, les problèmes techniques ou les demandes de fonctionnalités.",
       supportTeam: "Équipe de Support",
       aiAssistant: "Assistant IA",
-      read: "Lu",
       stopSpeaking: "Arrêter de parler",
       readAloud: "Lire à haute voix",
       listening: "Écoute...",
       transcribing: "Transcription...",
-      inputPlaceholder: "Tapez votre message...",
       stopRecording: "Arrêter l'enregistrement",
       startRecording: "Lancer l'enregistrement",
-      sendMessage: "Envoyer le Message",
     },
     faq: {
       title: "Questions Fréquentes",
@@ -140,12 +126,11 @@ const messages = {
       createTitle: "Créer un Ticket de Support",
       createDesc: "Décrivez votre problème et nous vous répondrons.",
       subjectPlaceholder: "Bref résumé du problème",
-      messageLabel: "Message",
       messagePlaceholder: "Veuillez fournir des détails sur votre problème...",
       submit: "Soumettre le Ticket",
       success: "Ticket créé avec succès",
       validation: {
-        subjectRequired: "Veuillez entrer un sujet"
+        subjectRequired: "Veuillez entrer un sujet",
       },
       createError: "Échec de la création du ticket",
       detail: {
@@ -154,7 +139,6 @@ const messages = {
         assignee: "Assigné à",
         unassigned: "Non assigné",
         unassignedInitials: "NA",
-        unknown: "Inconnu",
         supportAgent: "Agent de Support",
         customer: "Client",
         replyPlaceholder: "Tapez votre réponse...",
@@ -163,11 +147,7 @@ const messages = {
         replyLabel: "Répondre au ticket",
         attach: "Joindre des fichiers",
       },
-      statusLabel: {
-        open: "Ouvert",
-        closed: "Fermé",
-        unknown: "Inconnu",
-      },
+      statusLabel: {},
       priorityLabel: {
         low: "Basse",
         normal: "Normale",
@@ -175,33 +155,28 @@ const messages = {
         urgent: "Urgente",
       },
       categoryLabels: {
-        general: "Général",
-        billing: "Facturation",
-        technical: "Technique",
         feature_request: "Demande de Fonctionnalité",
         bug: "Signaler un Bug",
-        select: "Sélectionner",
       },
     },
     serverActions: {
       unauthorized: "Authentification requise",
       createError: "Échec de la création du ticket",
       fetchError: "Échec de la récupération des tickets",
-      notFound: "Ticket non trouvé",
+
       accessDenied: "Accès refusé",
-      fetchSingleError: "Échec de la récupération du ticket",
-      adminRequired: "Accès administrateur requis",
+
       noUpdates: "Aucune mise à jour fournie",
       updateError: "Échec de la mise à jour du ticket",
       adminInternalNotes:
         "Seuls les administrateurs peuvent publier des notes internes",
       replyError: "Échec de l'ajout de la réponse",
-      conversationNotFound: "Conversation non trouvée",
+
       escalateError: "Échec de l'escalade de la conversation",
       deleteConversationError: "Échec de la suppression de la conversation",
       chatSubject: "Chat de Support",
       chatDescription: "Conversation de chat démarrée depuis le widget",
-      loadConversationError: "Échec du chargement de la conversation",
+
       processMessageError: "Échec du traitement du message",
       noAudioFile: "Aucun fichier audio fourni",
       invalidAudioFormat:
@@ -213,9 +188,6 @@ const messages = {
       voiceGenerationError: "Échec de la génération vocale",
       voiceStreamError: "Échec de la génération du flux vocal",
       createConversationError: "Échec de la création de la conversation",
-      fetchConversationsError: "Échec de la récupération des conversations",
-      invalidRequest: "Requête invalide",
-      updateConversationError: "Échec de la mise à jour de la conversation",
     },
     chatResponses: {
       escalationSuccess:

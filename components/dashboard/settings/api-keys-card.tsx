@@ -325,7 +325,7 @@ export function ApiKeysCard() {
                     onClick={resetCreateDialog}
                     className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
                   >
-                    {t("buttons.done")}
+                    {tCommon("done")}
                   </Button>
                 </DialogFooter>
               </>

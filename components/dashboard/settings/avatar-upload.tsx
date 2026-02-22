@@ -43,6 +43,7 @@ export function AvatarUpload({
   onUpdate,
 }: AvatarUploadProps) {
   const t = useTranslations("Dashboard.Settings.profile.avatar");
+  const tCommon = useTranslations("Common");
   const [preview, setPreview] = useState<string | null>(url || null);
   const [uploading, setUploading] = useState(false);
 
@@ -187,7 +188,7 @@ export function AvatarUpload({
                 className="text-destructive hover:text-destructive/90 hover:bg-destructive/10 font-heading"
               >
                 <X className="mr-2 h-4 w-4" />
-                {t("remove")}
+                {tCommon("remove")}
               </Button>
             )}
           </div>

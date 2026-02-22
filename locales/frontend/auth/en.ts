@@ -23,7 +23,6 @@ const messages = {
     emailPlaceholder: "you@example.com",
     passwordLabel: "Password",
     nameLabel: "Full name",
-    namePlaceholder: "John Doe",
 
     /** Form actions */
     rememberMe: "Remember me",
@@ -69,8 +68,6 @@ const messages = {
     createPassword: "Create a Password",
     confirmYourPassword: "Confirm Your Password",
     bySigningUp: "By signing up, you agree to our",
-    terms: "Terms of Service",
-    privacy: "Privacy Policy",
     and: "and",
 
     /** Forgot / reset password */

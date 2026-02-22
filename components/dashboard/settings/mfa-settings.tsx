@@ -175,6 +175,7 @@ function sanitizeSvg(svgString: string): string {
  */
 export function MfaSettings() {
   const t = useTranslations("Dashboard.Security.Mfa");
+  const tActions = useTranslations("serverActions");
   const [loading, setLoading] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
   const [factorId, setFactorId] = useState<string | null>(null);
@@ -206,6 +207,7 @@ export function MfaSettings() {
         setFactorId(status.factorId ?? null);
       }
     } catch {
+      toast.error(tActions("mfaStatusError"));
       console.error("Failed to load MFA status");
     } finally {
       setLoading(false);
@@ -276,27 +278,32 @@ export function MfaSettings() {
     if (!factorId) return;
     setDisabling(true);
 
-    // Get the currently enrolled factors to unenroll
-    const factors = await listMfaFactors();
-    let success = true;
+    try {
+      // Get the currently enrolled factors to unenroll
+      const factors = await listMfaFactors();
+      let success = true;
 
-    for (const factor of factors) {
-      const result = await unenrollMfa(factor.id);
-      if (!result.success) {
-        toast.error(result.error || t("toasts.disableFailed"));
-        success = false;
-        break;
+      for (const factor of factors) {
+        const result = await unenrollMfa(factor.id);
+        if (!result.success) {
+          toast.error(result.error || t("toasts.disableFailed"));
+          success = false;
+          break;
+        }
       }
-    }
 
-    if (success) {
-      toast.success(t("toasts.disabled"));
-      setMfaEnabled(false);
-      setFactorId(null);
+      if (success) {
+        toast.success(t("toasts.disabled"));
+        setMfaEnabled(false);
+        setFactorId(null);
+      }
+    } catch {
+      toast.error(tActions("mfaListError"));
+      console.error("MFA disable error");
+    } finally {
+      setDisabling(false);
+      setShowDisableDialog(false);
     }
-
-    setDisabling(false);
-    setShowDisableDialog(false);
   };
 
   const handleCopySecret = async () => {

@@ -57,7 +57,7 @@ interface BlogCategory {
  */
 export default function AdminBlogCategoriesPage() {
   const t = useTranslations("SuperAdmin.blogCategories");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -209,10 +209,12 @@ export default function AdminBlogCategoriesPage() {
           <TableHeader>
             <TableRow>
               <TableHead>{t("table.icon")}</TableHead>
-              <TableHead>{t("table.name")}</TableHead>
+              <TableHead>{tCommon("Labels.name")}</TableHead>
               <TableHead>{tCommon("Labels.slug")}</TableHead>
               <TableHead>{t("table.date")}</TableHead>
-              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
+              <TableHead className="text-right">
+                {tCommon("Labels.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -284,7 +286,7 @@ export default function AdminBlogCategoriesPage() {
             <div className="space-y-2">
               <FloatingLabelInput
                 id="cat-name"
-                label={t("dialog.nameLabel")}
+                label={tCommon("Labels.name")}
                 value={formName}
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder={t("dialog.namePlaceholder")}
@@ -328,7 +330,7 @@ export default function AdminBlogCategoriesPage() {
             </Button>
             <Button onClick={handleSave} disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {editingCategory ? t("dialog.update") : t("dialog.createBtn")}
+              {editingCategory ? tCommon("update") : t("dialog.createBtn")}
             </Button>
           </DialogFooter>
         </DialogContent>

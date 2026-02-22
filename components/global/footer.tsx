@@ -45,6 +45,7 @@ const Icons = {
 export function Footer() {
   const t = useTranslations("Footer");
   const tLanding = useTranslations("LandingPage");
+  const tCommon = useTranslations("Common");
   const currentYear = new Date().getFullYear();
 
   return (
@@ -177,7 +178,7 @@ export function Footer() {
             className="lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 tracking-tight">
-              {t("product")}
+              {tCommon("nav.product")}
             </h4>
             <ul className="space-y-4 text-sm">
               <FooterLink href="#features">{t("features")}</FooterLink>
@@ -195,11 +196,11 @@ export function Footer() {
             className="lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 tracking-tight">
-              {t("company")}
+              {tCommon("nav.company")}
             </h4>
             <ul className="space-y-4 text-sm">
               <FooterLink href="/about">{t("about")}</FooterLink>
-              <FooterLink href="/blog">{t("blog")}</FooterLink>
+              <FooterLink href="/blog">{tCommon("blog")}</FooterLink>
               <FooterLink href="/careers">{t("careers")}</FooterLink>
               <FooterLink href="/contact">{t("contact")}</FooterLink>
             </ul>
@@ -223,7 +224,7 @@ export function Footer() {
               <FloatingLabelInput
                 type="email"
                 id="newsletter-email"
-                label={t("emailPlaceholder")}
+                label={tCommon("emailPlaceholder")}
                 className="bg-white border-slate-200 text-slate-900 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm"
               />
               <Button
@@ -249,19 +250,19 @@ export function Footer() {
               href="/privacy"
               className="hover:text-slate-900 transition-colors"
             >
-              {t("privacy")}
+              {tCommon("legal.privacyPolicy")}
             </Link>
             <Link
               href="/terms"
               className="hover:text-slate-900 transition-colors"
             >
-              {t("terms")}
+              {tCommon("legal.termsOfService")}
             </Link>
             <Link
               href="/cookies"
               className="hover:text-slate-900 transition-colors"
             >
-              {t("cookies")}
+              {tCommon("legal.cookiePolicy")}
             </Link>
           </div>
         </div>

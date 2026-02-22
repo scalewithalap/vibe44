@@ -38,12 +38,12 @@ const createPostSchema = z.object({
  */
 export async function GET() {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -72,11 +72,12 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

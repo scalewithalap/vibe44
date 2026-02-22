@@ -66,6 +66,7 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState<Profile | null>(null);
   const t = useTranslations("Settings");
+  const tCommon = useTranslations("Common");
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -144,7 +145,7 @@ export default function SettingsPage() {
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
             >
               <Shield className="size-4" strokeWidth={2.5} />
-              <span>{t("tabs.security")}</span>
+              <span>{tCommon("nav.security")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="developer"

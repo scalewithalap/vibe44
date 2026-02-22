@@ -58,7 +58,7 @@ export function NavAdmin() {
   const { isMobile } = useSidebar();
   const pathname = usePathname();
   const t = useTranslations("SuperAdmin.nav");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const tSidebar = useTranslations("Sidebar");
 
   /**
@@ -76,7 +76,7 @@ export function NavAdmin() {
       icon: Tag,
     },
     {
-      name: t("affiliates"),
+      name: tCommon("nav.affiliates"),
       url: "/super-admin/affiliates",
       icon: UserPlus,
     },
@@ -91,7 +91,7 @@ export function NavAdmin() {
       icon: Ticket,
     },
     {
-      name: t("analytics"),
+      name: tCommon("nav.analytics"),
       url: "/super-admin/analytics",
       icon: BarChart3,
     },

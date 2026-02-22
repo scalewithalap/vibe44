@@ -38,6 +38,7 @@ interface ErrorProps {
  */
 export default function GlobalError({ error, reset }: ErrorProps) {
   const t = useTranslations("Error");
+  const tCommon = useTranslations("Common");
 
   useEffect(() => {
     // Report to Sentry
@@ -91,7 +92,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
         <CardFooter className="flex flex-col gap-3">
           <Button onClick={reset} className="w-full">
             <RefreshCw className="mr-2 h-4 w-4" />
-            {t("tryAgain")}
+            {tCommon("tryAgain")}
           </Button>
           <div className="flex w-full gap-3">
             <Button variant="outline" className="flex-1" asChild>

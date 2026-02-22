@@ -30,6 +30,7 @@ import {
  */
 export default function NotFound() {
   const t = useTranslations("NotFound");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
 
   return (
@@ -72,7 +73,7 @@ export default function NotFound() {
             <Button variant="outline" className="flex-1" asChild>
               <Link href="/dashboard">
                 <Search className="mr-2 h-4 w-4" />
-                {t("dashboard")}
+                {tCommon("dashboard")}
               </Link>
             </Button>
           </div>

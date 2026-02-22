@@ -341,6 +341,7 @@ export async function updateTicket(
 ): Promise<ActionResult<void>> {
   const t = await getTranslations("Validations");
   const t_support = await getTranslations("Support.serverActions");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
     const ticketSchemas = getTicketSchemas(t);
     const parsed = ticketSchemas.update.safeParse(input);
@@ -369,7 +370,7 @@ export async function updateTicket(
       .limit(1);
 
     if (profile?.role !== "super-admin") {
-      return { success: false, error: t_support("adminRequired") };
+      return { success: false, error: tServerErrors("adminRequired") };
     }
 
     const { id, status, priority, assignedTo } = parsed.data;

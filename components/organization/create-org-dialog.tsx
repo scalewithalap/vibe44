@@ -52,6 +52,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
  */
 export function CreateOrgDialog() {
   const t = useTranslations("Organization.create");
+  const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [logo, setLogo] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
@@ -88,7 +89,7 @@ export function CreateOrgDialog() {
         return;
       }
 
-      toast.success(t("created"));
+      toast.success(tCommon("created"));
       setOpen(false);
       form.reset();
       setLogo("");

@@ -44,6 +44,7 @@ export function ChatMessages({
 }: ChatMessagesProps) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
   const t = useTranslations("Support.chat");
+  const tCommon = useTranslations("Common");
 
   // Auto-scroll to bottom when new messages arrive
   React.useEffect(() => {
@@ -160,7 +161,9 @@ export function ChatMessages({
                 <span className="text-[10px] text-muted-foreground/50 mt-1 px-1">
                   {message.timestamp}
                   {message.isRead && message.role === "user" && (
-                    <span className="ml-1 text-primary">• {t("read")}</span>
+                    <span className="ml-1 text-primary">
+                      • {tCommon("Status.read")}
+                    </span>
                   )}
                 </span>
               </div>

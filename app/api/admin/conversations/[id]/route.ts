@@ -35,12 +35,13 @@ export async function GET(
 ) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }
@@ -77,12 +78,13 @@ export async function PATCH(
 ) {
   try {
     const tAdmin = await getTranslations("Admin.serverActions");
+    const tCommon = await getTranslations("serverErrors");
 
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
-        { error: tAdmin("adminRequired") },
+        { error: tCommon("adminRequired") },
         { status: 403 },
       );
     }

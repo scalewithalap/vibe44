@@ -68,6 +68,7 @@ import { useTranslations } from "next-intl";
  */
 export function SignupForm() {
   const t = useTranslations("Auth");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
@@ -332,7 +333,7 @@ export function SignupForm() {
                         target="_blank"
                         className="font-semibold text-primary hover:underline"
                       >
-                        {t("terms")}
+                        {tCommon("legal.termsOfService")}
                       </Link>{" "}
                       {t("and")}{" "}
                       <Link
@@ -340,7 +341,7 @@ export function SignupForm() {
                         target="_blank"
                         className="font-semibold text-primary hover:underline"
                       >
-                        {t("privacy")}
+                        {tCommon("legal.privacyPolicy")}
                       </Link>
                       .
                     </FormLabel>
