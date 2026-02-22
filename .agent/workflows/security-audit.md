@@ -217,6 +217,12 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Admin/user list queries (`getProjects`, `getOrganizations`, `getAffiliateApplications`, `getUserInvoices`) use cursor or offset pagination — no unbounded `SELECT`
 - [ ] System health check (`getSystemHealth()`) caches results for ≥30s — never performs live DB/Redis pings on every call
 - [ ] API route `request.json()` calls use explicit try/catch with 400 response — never `.catch(() => ({}))`
+- [ ] Activity logging uses centralized `logActivity()` from `lib/activity` — never raw `db.insert(activityLogs).values({})`
+- [ ] Guest checkout cleans up orphaned auth users if checkout session creation fails after user creation
+- [ ] Affiliate tracking endpoint (`/api/affiliate/track`) is rate-limited by IP via `edgeRateLimit()` — rate-limited requests still redirect but skip click tracking
+- [ ] Admin waitlist query (`getWaitlist()`) uses cursor-based pagination — no unbounded `SELECT` on `waitlist_subscribers`
+- [ ] Error responses never include `parsed.error.flatten()` details — use generic translated messages only
+- [ ] All unsanitized string inputs (e.g., `reason`, `description`) are validated via Zod with `max()` and `.trim()` constraints
 
 ## 11. Error Response Sanitization
 

@@ -261,6 +261,66 @@ A comprehensive audit of all component files in `components/` and CI/CD workflow
 
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md)
 
+## Server Action & Endpoint Audit (15 Files)
+
+A comprehensive audit of all 15 server action files in `app/actions/` and 5 security-critical API routes was conducted. Each file was reviewed against activity logging, input validation, data minimization, error handling, rate limiting, and query pagination checklists.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Critical | 1     | ✅ Fixed |
+| High     | 4     | ✅ Fixed |
+| Medium   | 6     | ✅ Fixed |
+| Low      | 5     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                             | Issue                                                             | Fix                                                          |
+| :-- | :------- | :------------------------------- | :---------------------------------------------------------------- | :----------------------------------------------------------- |
+| C-1 | Critical | `waitlist.ts`                    | No rate limiting on public `addToWaitlist()`                      | IP-based rate limiting via `rateLimit()`                     |
+| H-1 | High     | `waitlist.ts`                    | `removeFromWaitlist()` used raw `id` instead of `parsed.data.id`  | Fixed to use validated `parsed.data.id`                      |
+| H-2 | High     | `support-tickets.ts`             | No UUID validation on `ticketId` / `conversationId`               | Zod `z.string().uuid()` validation with 400 response         |
+| H-3 | High     | `user.ts`                        | `getUser()` fetched all profile columns (sensitive data exposure) | Explicit column selection (10 fields)                        |
+| H-4 | High     | `upload/route.ts`                | Error messages leaked allowed buckets and content types           | Generic error messages                                       |
+| M-1 | Medium   | 8 files                          | 16 raw `db.insert(activityLogs)` instead of `logActivity()`       | All migrated to centralized `logActivity()`                  |
+| M-3 | Medium   | `onboarding.ts`                  | Unsanitized `reason` string in `skipOnboarding()`                 | Zod validation (500 char max, trimmed)                       |
+| M-4 | Medium   | `impersonation.ts`, `contact.ts` | IP header priority inconsistent (`x-forwarded-for` first)         | Standardized to `x-real-ip` first                            |
+| M-5 | Medium   | `projects.ts`                    | Zod `error.flatten()` details leaked in error responses           | Removed `details` property                                   |
+| M-6 | Medium   | `guest-checkout/route.ts`        | Non-atomic user + profile creation (orphaned users on failure)    | Cleanup: delete auth user if checkout fails after creation   |
+| L-2 | Low      | `waitlist.ts`                    | `getWaitlist()` admin query unbounded (no pagination)             | Cursor-based pagination (default 50, max 100)                |
+| L-3 | Low      | `developer/keys/route.ts`        | API key count used `SELECT id` instead of `COUNT(*)`              | Optimized to `sql\`COUNT(\*)\``                              |
+| L-4 | Low      | `invitations/[token]/route.ts`   | No token length validation before DB query                        | Max 255 character validation                                 |
+| L-5 | Low      | `affiliate/track/route.ts`       | No rate limiting on click tracking endpoint                       | IP-based `edgeRateLimit()` (still redirects, skips tracking) |
+| L-6 | Low      | `guest-checkout/route.ts`        | Raw payment provider errors forwarded to client                   | Server-side logging only, generic client error               |
+
+### M-1: Activity Logging Migration (Detail)
+
+All 16 raw `db.insert(activityLogs).values({...})` calls across 8 files were migrated to the centralized `logActivity()` utility. The `ActivityAction` type union was extended from 22 to 36 typed action strings.
+
+| File                     | Calls Migrated | Actions Added                                                                 |
+| :----------------------- | :------------- | :---------------------------------------------------------------------------- |
+| `projects.ts`            | 3              | `project_created`, `project_updated`, `project_deleted`                       |
+| `support-tickets.ts`     | 4              | `ticket_created`, `ticket_updated`, `ticket_escalated`, `widget_chat_started` |
+| `impersonation.ts`       | 2              | `impersonation_start`, `impersonation_stop`                                   |
+| `api-keys.ts`            | 2              | `api_key_created`, `api_key_revoked`                                          |
+| `affiliate.ts`           | 2              | `affiliate_application_submitted`, `affiliate_payout_requested`               |
+| `admin/system.ts`        | 1              | `usage_reset_triggered`                                                       |
+| `admin/organizations.ts` | 1              | `organization_deleted`                                                        |
+| `admin/affiliates.ts`    | 1              | `affiliate_approved`                                                          |
+
+### Key Patterns Validated (Pass)
+
+- ✅ All server actions verify authentication via `requireUser()` or `verifyAdmin()`
+- ✅ All activity logging uses centralized `logActivity()` — no direct `db.insert(activityLogs)`
+- ✅ All admin list queries use cursor-based pagination (waitlist, orgs, affiliates, projects)
+- ✅ All public endpoints are rate-limited (waitlist, affiliate tracking, guest checkout, contact)
+- ✅ Error responses use generic/translated messages — no Zod schema leaks
+- ✅ IP header priority standardized: `x-real-ip` → `x-forwarded-for` → `"unknown"`
+- ✅ Guest checkout cleans up orphaned auth users on failure
+
+See also: [BACKEND.md](./BACKEND.md) · [AUTHENTICATION.md](./AUTHENTICATION.md)
+
 ---
 
 **_Built with ❤️ by Scale with Alap._**

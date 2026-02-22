@@ -128,6 +128,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Paginated Affiliates** — `getAffiliateApplications()` uses cursor-based pagination (default 50, max 100), replacing hardcoded `.limit(100)`
 - **Paginated Invoices** — `getUserInvoices()` uses offset-based pagination (default 50, max 200) instead of unbounded `SELECT`
 - **Explicit JSON Parse Error** — `DELETE /api/user/delete-account` returns `400 Bad Request` for invalid JSON body instead of silently swallowing parse errors
+- **Centralized Activity Logging** — All 16 raw `db.insert(activityLogs)` calls across 8 files are migrated to centralized `logActivity()` from `lib/activity`; `ActivityAction` type union is extended from 22 to 36 typed action strings for compile-time safety
+- **Waitlist Rate Limiting** — `addToWaitlist()` enforces IP-based rate limiting via `rateLimit()` to prevent spam signups
+- **Waitlist Input Validation** — `removeFromWaitlist()` uses validated `parsed.data.id` instead of raw input
+- **UUID Parameter Hardening** — `getTicketById()` and `deleteAiConversation()` validate parameters with `z.string().uuid()`, returning 400 instead of 500 for malformed IDs
+- **Profile Data Minimization** — `getUser()` selects only 10 required columns from `profiles` instead of fetching all columns (prevents sensitive data exposure to client)
+- **Upload Error Sanitization** — `/api/upload` returns generic error messages for invalid bucket/content-type instead of leaking allowed configurations
+- **Onboarding Input Validation** — `skipOnboarding()` validates `reason` parameter via Zod (500 char max, trimmed) to prevent XSS if displayed
+- **Zod Schema Leak Prevention** — `createProject()` and `updateProject()` error responses no longer include `parsed.error.flatten()` details
+- **IP Header Standardization** — `impersonation.ts` and `contact.ts` prefer `x-real-ip` over `x-forwarded-for` for consistent audit logging
+- **Guest Checkout Atomicity** — `/api/billing/guest-checkout` deletes orphaned auth users if checkout session creation fails after user creation, preventing profile-less accounts
+- **Paginated Waitlist** — `getWaitlist()` uses cursor-based pagination (default 50, max 100) instead of unbounded `SELECT`
+- **Affiliate Click Rate Limiting** — `/api/affiliate/track` enforces IP-based `edgeRateLimit()` to prevent click inflation; rate-limited requests still redirect but skip tracking
+- **Guest Checkout Error Sanitization** — Raw payment provider errors are logged server-side only and never forwarded to clients
+- **API Key Count Optimization** — `/api/developer/keys` uses `sql\`COUNT(\*)\`` instead of fetching all key IDs for limit checks
+- **Invitation Token Validation** — `/api/invitations/[token]` validates token length (max 255 chars) before database query
 
 ### 🏗️ Codebase Modularization
 
@@ -142,12 +157,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Enhanced `verifyAdmin`** — Returns `{ userId, email, role }` for full audit logging
 - **Inline auth deduplication** — All server actions use `requireUser()` / `getUser()` from `lib/auth/server` (no inline `createClient()` + `getUser()` blocks)
 - **Standardized activity logging** — All actions use `logActivity()` from `lib/activity` (no inline `db.insert(activityLogs)`)
-- **Extended `ActivityAction` type** — Includes `onboarding_skipped` and `onboarding_preferences_saved` in `lib/activity/index.ts`
+- **Extended `ActivityAction` type** — 36 typed action strings (includes `onboarding_skipped`, `onboarding_preferences_saved`, `project_created`, `project_updated`, `project_deleted`, `ticket_created`, `ticket_updated`, `ticket_escalated`, `impersonation_start`, `impersonation_stop`, `api_key_created`, `api_key_revoked`, `affiliate_application_submitted`, `affiliate_payout_requested`, `usage_reset_triggered`, `organization_deleted`, `affiliate_approved`, and more) in `lib/activity/index.ts`
 - **`retryWebhookAction` helpers** — `WEBHOOK_SIGNATURE_HEADERS` registry + `normalizeProviderType()` + `extractSignature()` in `admin.ts`
 - **`dashboard.ts` centralized auth** — Uses `requireUser()` for all 4 data-fetching functions (no local `requireAuth`)
 - **`handleActionError()` wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses
-- **Cursor-based pagination** — `getProjects()`, `getOrganizations()`, `getAffiliateApplications()` return `{ data, nextCursor, hasMore }` for infinite scroll support
+- **Cursor-based pagination** — `getProjects()`, `getOrganizations()`, `getAffiliateApplications()`, `getWaitlist()` return `{ data, nextCursor, hasMore }` for infinite scroll support
 - **`unstable_cache` integration** — `getOverviewMetrics()` caches 6-query aggregation for 60s per user, busted by `revalidatePath("/dashboard")`
+- **Guest checkout atomicity** — Orphaned auth users are cleaned up if checkout session creation fails after user creation
 
 ### 🔒 API Route Security Audit (58 Routes)
 
@@ -215,6 +231,37 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 - **Console log removal** — `components/support/chat-widget.tsx` removes production `console.log` leaks from voice playback section
 - **useCallback dependency fixes** — `chat-widget.tsx` adds missing `t`, `tError`, `config.app.name` to dependency arrays of `fetchRecentConversations`, `loadExistingConversation`, `loadGuestConversation`
 - **CI placeholder documentation** — `.github/workflows/ci.yml` documents that environment variables are non-functional placeholders for Next.js build compilation
+
+### 🔒 Server Action & Endpoint Audit (15 Files)
+
+All 15 server action files in `app/actions/` and 5 security-critical API routes are audited. 16 findings resolved (1 critical, 4 high, 6 medium, 5 low):
+
+#### Critical
+
+- **Waitlist rate limiting** — `addToWaitlist()` enforces IP-based rate limiting via `rateLimit()` to prevent spam signups
+
+#### High
+
+- **Waitlist input validation** — `removeFromWaitlist()` uses validated `parsed.data.id` instead of raw input
+- **UUID parameter hardening** — `getTicketById()` and `deleteAiConversation()` validate parameters with `z.string().uuid()`
+- **Profile data minimization** — `getUser()` selects only 10 required columns from `profiles`
+- **Upload error sanitization** — `/api/upload` returns generic error messages for invalid bucket/content-type
+
+#### Medium
+
+- **Centralized activity logging** — All 16 raw `db.insert(activityLogs)` calls across 8 files are migrated to `logActivity()`; `ActivityAction` type union extends from 22 to 36 typed action strings
+- **Onboarding input validation** — `skipOnboarding()` validates `reason` parameter via Zod (500 char max, trimmed)
+- **IP header standardization** — `impersonation.ts` and `contact.ts` prefer `x-real-ip` over `x-forwarded-for`
+- **Zod schema leak prevention** — `createProject()` and `updateProject()` error responses no longer include `parsed.error.flatten()` details
+- **Guest checkout atomicity** — `/api/billing/guest-checkout` deletes orphaned auth users if checkout session creation fails after user creation
+- **Guest checkout error sanitization** — Raw payment provider errors are logged server-side only, never forwarded to clients
+
+#### Low
+
+- **Paginated waitlist** — `getWaitlist()` uses cursor-based pagination (default 50, max 100)
+- **API key count optimization** — `/api/developer/keys` uses `sql\`COUNT(\*)\`` instead of fetching all key IDs
+- **Invitation token validation** — `/api/invitations/[token]` validates token length (max 255 chars) before database query
+- **Affiliate click rate limiting** — `/api/affiliate/track` enforces IP-based `edgeRateLimit()` to prevent click inflation
 
 ### 🔍 SEO
 

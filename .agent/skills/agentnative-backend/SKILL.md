@@ -147,7 +147,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ### API Route Security Rules
 
 > [!IMPORTANT]
-> **Three rules discovered during the 58-route security audit:**
+> **Rules discovered during security audits (58-route API audit + 15-file server action audit):**
 >
 > 1. **Never return raw `error.message`** — always use generic/translated errors. Internal details (DB errors, rate limit info) must not leak to clients.
 > 2. **Validate all query parameters with Zod** before passing to Drizzle `eq()`. Unvalidated strings bypass type safety and can cause unexpected query behavior.
@@ -156,6 +156,10 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` instead of read-increment-write. Prevents TOCTOU race conditions under concurrent requests.
 > 6. **Never send PII to AI providers** — `formatContextForAI()` must exclude `userId` and `email` from prompts. Use display name and plan tier only.
 > 7. **Validate component form inputs with Zod** — Never use `as any` casts or unvalidated `FormData`. Use `z.enum()` for categorical fields (priority, category) and Zod schemas with `react-hook-form` for all client-side forms.
+> 8. **Use centralized `logActivity()`** — Never use raw `db.insert(activityLogs)`. Always import `logActivity` from `@/lib/activity`. The `ActivityAction` type (36 strings) provides compile-time safety for all action values.
+> 9. **Clean up orphaned resources on failure** — Guest checkout deletes the auth user if downstream operations (profile insert, checkout session) fail. Apply this pattern to any multi-step creation flow.
+> 10. **Rate-limit all public endpoints** — Waitlist, affiliate tracking, guest checkout, contact, and voice endpoints all enforce IP-based rate limiting. Affiliate tracking uses `edgeRateLimit()` (still redirects, skips tracking on rate limit).
+> 11. **Paginate all admin list queries** — `getWaitlist()`, `getProjects()`, `getOrganizations()`, `getAffiliateApplications()` use cursor-based pagination. `getUserInvoices()` uses offset-based. No unbounded `SELECT` is allowed.
 >
 > **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
 
