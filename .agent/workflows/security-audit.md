@@ -207,7 +207,16 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Form components use Zod + `react-hook-form` for validation (no manual string checks)
 - [ ] `useEffect` intervals/subscriptions use `useRef` for callback stability (no stale closures)
 - [ ] No production `console.log` in component files (gate behind `isDevMode()` or remove)
+- [ ] Server-side logging uses `log.debug()` / `log.warn()` from `lib/system/logger.ts` — never raw `console.log` in `lib/payments/`
 - [ ] CI workflow env vars are documented as non-functional placeholders
+- [ ] CSRF `validateCSRFToken()` rejects future timestamps (`> now + 60s`) — prevents clock-skew TTL bypass
+- [ ] Rate limit `getDefaultIdentifier()` prefers `x-real-ip` over `x-forwarded-for` and validates IP format
+- [ ] `deduct_credits()` RPC function rejects `p_amount <= 0` at function entry
+- [ ] Profiles UPDATE RLS policy blocks user-side writes to `subscription_tier`, `credits_used`, and 4 other billing columns
+- [ ] `contact_submissions` INSERT RLS policy enforces email regex + field length constraints (not `CHECK(true)`)
+- [ ] Admin/user list queries (`getProjects`, `getOrganizations`, `getAffiliateApplications`, `getUserInvoices`) use cursor or offset pagination — no unbounded `SELECT`
+- [ ] System health check (`getSystemHealth()`) caches results for ≥30s — never performs live DB/Redis pings on every call
+- [ ] API route `request.json()` calls use explicit try/catch with 400 response — never `.catch(() => ({}))`
 
 ## 11. Error Response Sanitization
 

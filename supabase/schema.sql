@@ -60,6 +60,14 @@ WITH CHECK (
   -- SECURITY: Prevent role self-escalation (S3 audit fix)
   -- Users cannot change their own role via direct UPDATE
   role IS NOT DISTINCT FROM (SELECT p.role FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  -- SECURITY: Prevent billing field manipulation (S6 audit fix)
+  -- Subscription and credit fields are managed by payment webhooks via service_role
+  AND subscription_tier IS NOT DISTINCT FROM (SELECT p.subscription_tier FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  AND subscription_status IS NOT DISTINCT FROM (SELECT p.subscription_status FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  AND subscription_id IS NOT DISTINCT FROM (SELECT p.subscription_id FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  AND customer_id IS NOT DISTINCT FROM (SELECT p.customer_id FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  AND credits_used IS NOT DISTINCT FROM (SELECT p.credits_used FROM profiles p WHERE p.id = (SELECT auth.uid()))
+  AND last_credits_reset_at IS NOT DISTINCT FROM (SELECT p.last_credits_reset_at FROM profiles p WHERE p.id = (SELECT auth.uid()))
 );
 
 CREATE POLICY "Users can insert own profile"
@@ -408,9 +416,16 @@ CREATE TABLE IF NOT EXISTS contact_submissions (
 ALTER TABLE contact_submissions ENABLE ROW LEVEL SECURITY;
 
 -- Anyone can submit a contact form (public INSERT)
+-- SECURITY: Database-level input validation for defense-in-depth (S3 spam guard)
+-- App-level rate limiting (3/hr per IP) in contact.ts provides primary spam protection
 CREATE POLICY "Anyone can insert contact submissions"
   ON contact_submissions FOR INSERT
-  WITH CHECK (true);
+  WITH CHECK (
+    length(name) BETWEEN 1 AND 200
+    AND email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+    AND length(subject) BETWEEN 1 AND 500
+    AND length(message) BETWEEN 1 AND 5000
+  );
 
 -- Admin and service_role can read submissions
 CREATE POLICY "Admin can read contact submissions"
@@ -1340,6 +1355,15 @@ DECLARE
   v_remaining INTEGER;
   v_new_credits_used INTEGER;
 BEGIN
+  -- SECURITY: Reject non-positive amounts to prevent credit inflation via negative values
+  IF p_amount <= 0 THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'INVALID_AMOUNT',
+      'message', 'Deduction amount must be a positive integer'
+    );
+  END IF;
+
   -- SECURITY: Prevent IDOR — caller can only deduct their own credits (S1 audit fix)
   IF p_user_id != (SELECT auth.uid()) THEN
     RETURN jsonb_build_object(
@@ -1451,6 +1475,7 @@ CREATE TABLE IF NOT EXISTS public.knowledge_base (
   category TEXT DEFAULT 'general',
   metadata JSONB DEFAULT '{}',
   is_active BOOLEAN DEFAULT true,
+  embedding_status TEXT DEFAULT 'pending' CHECK (embedding_status IN ('pending', 'ready', 'failed')),
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL

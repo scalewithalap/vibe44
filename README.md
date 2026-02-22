@@ -210,17 +210,24 @@ A full-featured admin panel at `/super-admin` — no third-party admin tools nee
 
 Security isn't a feature you add later — it's baked into every layer:
 
-| Security Layer               | Implementation                                         | Protection Against                     |
-| :--------------------------- | :----------------------------------------------------- | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 28 tables                              | Data isolation between users/tenants   |
-| **Edge Rate Limiting**       | Upstash Redis at middleware level                      | DDoS, brute force, credential stuffing |
-| **Circuit Breaker**          | Auto IP ban after 5 violations                         | Persistent attackers                   |
-| **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'` | XSS, code injection, clickjacking      |
-| **Webhook Verification**     | HMAC-SHA256 signature validation                       | Forged webhook attacks                 |
-| **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput` | SQL injection, XSS, malformed data     |
-| **Session Management**       | Supabase Auth with auto-refresh                        | Session hijacking, token expiry        |
-| **CSRF Protection**          | Double-submit cookie in `proxy.ts`                     | Cross-site request forgery on all APIs |
-| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas             | Search visibility, structured data     |
+| Security Layer               | Implementation                                          | Protection Against                     |
+| :--------------------------- | :------------------------------------------------------ | :------------------------------------- |
+| **Row Level Security (RLS)** | Policies on all 28 tables                               | Data isolation between users/tenants   |
+| **Edge Rate Limiting**       | Upstash Redis at middleware level                       | DDoS, brute force, credential stuffing |
+| **Circuit Breaker**          | Auto IP ban after 5 violations                          | Persistent attackers                   |
+| **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'`  | XSS, code injection, clickjacking      |
+| **Webhook Verification**     | HMAC-SHA256 signature validation                        | Forged webhook attacks                 |
+| **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput`  | SQL injection, XSS, malformed data     |
+| **Session Management**       | Supabase Auth with auto-refresh                         | Session hijacking, token expiry        |
+| **CSRF Protection**          | Double-submit cookie in `proxy.ts`                      | Cross-site request forgery on all APIs |
+| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas              | Search visibility, structured data     |
+| **Environment-Aware Logger** | `log.debug()` no-op in production (`lib/system/logger`) | Zero sync I/O in webhook hot paths     |
+| **CSRF Time Validation**     | Future-timestamp rejection + 60s clock-skew tolerance   | Token bypass via crafted timestamps    |
+| **Credit Deduction Guard**   | `p_amount > 0` check in `deduct_credits()` RPC          | Credit inflation via negative amounts  |
+| **Profiles Column Lock**     | RLS blocks 6 billing fields from user-side UPDATEs      | Privilege escalation, billing bypass   |
+| **Contact Form RLS Guard**   | Email regex + length constraints on public INSERT       | Spam, malformed data at database layer |
+| **Health Check Cache**       | 30s in-memory TTL on `getSystemHealth()`                | DoS via repeated health endpoint calls |
+| **Cursor Pagination**        | All admin list queries use cursor-based pagination      | Memory exhaustion on large datasets    |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 
@@ -570,7 +577,7 @@ AgentNative ships with comprehensive documentation covering every aspect of the 
 | **Affiliate System**                |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |      ⏳ Weeks      |
 | **AI Legal Generator**              |             ✅ Built-in             |       ❌       |        ❌         |       ❌       |         ❌         |
 | **Admin Dashboard**                 |  ✅ Full-featured + Impersonation   |    ⚠️ Basic    |        ✅         |       ❌       |      ⏳ Weeks      |
-| **E2E + Unit Tests + CI**           | ✅ 6 E2E + 30 Unit (291 tests) + CI |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
+| **E2E + Unit Tests + CI**           | ✅ 6 E2E + 42 Unit (447 tests) + CI |       ❌       |   ⚠️ Basic E2E    |       ❌       |      ⏳ Days       |
 | **Rate Limiting + Circuit Breaker** |           ✅ Edge + Redis           |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
 | **Seat-Based Billing**              |        ✅ Stripe-native + DB        |       ❌       |        ❌         |       ❌       |      ⏳ Days       |
 

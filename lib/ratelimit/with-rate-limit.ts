@@ -85,10 +85,19 @@ async function getDefaultIdentifier(request: NextRequest): Promise<string> {
     // User not authenticated, continue to IP
   }
 
-  // Fall back to IP address
+  // Fall back to IP address.
+  // Prefer x-real-ip (injected by trusted reverse proxy, not spoofable by clients).
+  // On Vercel/Railway, both headers are set by the platform edge and cannot be
+  // spoofed by end users. If self-hosting behind a custom proxy, ensure the proxy
+  // strips and re-sets these headers from upstream requests.
+  const realIp = request.headers.get("x-real-ip");
   const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim() || "unknown";
-  return `ip:${ip}`;
+  const rawIp = realIp?.trim() || forwarded?.split(",")[0]?.trim() || "unknown";
+
+  // Basic IP format validation (IPv4 or IPv6 characters only) to prevent
+  // arbitrary strings from being used as rate-limit keys.
+  const isValidIp = rawIp !== "unknown" && /^[\d.:a-fA-F]+$/.test(rawIp);
+  return `ip:${isValidIp ? rawIp : "unknown"}`;
 }
 
 /**

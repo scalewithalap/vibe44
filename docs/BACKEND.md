@@ -6,13 +6,14 @@
 
 > ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
 
-| Utility           | Import                      | Purpose                                                       |
-| :---------------- | :-------------------------- | :------------------------------------------------------------ |
-| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                |
-| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                        |
-| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                |
-| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`      |
-| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)` |
+| Utility           | Import                      | Purpose                                                                                                                                                        |
+| :---------------- | :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                                                                                                 |
+| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                                                                                                         |
+| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                                                                                                                 |
+| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                       |
+| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`                                                                                                  |
+| `log`             | `@/lib/system/logger`       | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log` in `lib/payments/`.** |
 
 ## Server Action Template
 
@@ -87,7 +88,7 @@ export async function createResource(
 | `billing/`             | Checkout, portal, cancel, subscription, guest-checkout |
 | `dashboard/`           | Dashboard stats                                        |
 | `developer/keys/`      | API key management                                     |
-| `health/`              | System health check                                    |
+| `health/`              | System health check (30s cached)                       |
 | `invitations/[token]/` | Org invite acceptance                                  |
 | `invoices/[id]/`       | Invoice PDF generation                                 |
 | `legal/[type]/`        | Legal document generation                              |
@@ -104,13 +105,15 @@ export async function createResource(
 
 Rules enforced across all 58 routes (validated via security audit):
 
-| Rule                        | Pattern                                                                    | Example                                       |
-| :-------------------------- | :------------------------------------------------------------------------- | :-------------------------------------------- |
-| No raw error leaks          | Return generic/translated errors, never `error.message`                    | `tAuth("resetFailed")`                        |
-| Validate query params       | Zod enum before passing to Drizzle `eq()`                                  | `z.enum(["open","closed"]).safeParse(status)` |
-| Explicit field selection    | Never `.select()` without column list on user endpoints                    | `.select({ fullName: profiles.fullName })`    |
-| Centralized admin auth      | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }` | Never access `.id`, use `.userId`             |
-| Rate limit public endpoints | `checkRateLimit()` on unauthenticated routes                               | guest-checkout, waitlist, voice               |
+| Rule                         | Pattern                                                                    | Example                                       |
+| :--------------------------- | :------------------------------------------------------------------------- | :-------------------------------------------- |
+| No raw error leaks           | Return generic/translated errors, never `error.message`                    | `tAuth("resetFailed")`                        |
+| Validate query params        | Zod enum before passing to Drizzle `eq()`                                  | `z.enum(["open","closed"]).safeParse(status)` |
+| Explicit field selection     | Never `.select()` without column list on user endpoints                    | `.select({ fullName: profiles.fullName })`    |
+| Centralized admin auth       | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }` | Never access `.id`, use `.userId`             |
+| Rate limit public endpoints  | `checkRateLimit()` on unauthenticated routes                               | guest-checkout, waitlist, voice               |
+| Paginate list queries        | All `getX()` admin/user queries use cursor or offset pagination            | `getProjects(cursor, 20)`                     |
+| Cache expensive aggregations | Wrap multi-query reads in `unstable_cache()` or in-memory TTL              | `getOverviewMetrics()`, `getSystemHealth()`   |
 
 > 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (10 findings, all resolved).
 
@@ -232,18 +235,18 @@ Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
 
 Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in `tests/unit/` and import real application code — external dependencies are mocked at module boundaries.
 
-**Test Inventory (30 files, 291 tests):**
+**Test Inventory (42 files, 447 tests):**
 
-| Category    | Files                                                                                                                                                                                                                           | Count |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                            | 4     |
-| API Routes  | `routes.test.ts`                                                                                                                                                                                                                | 1     |
-| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                 | 3     |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts` | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`                                                                                                            | 9     |
-| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                  | 3     |
-| Hooks       | —                                                                                                                                                                                                                               | 0     |
-| Utilities   | `utils.test.ts`, `config-pricing.test.ts`                                                                                                                                                                                       | 2     |
+| Category    | Files                                                                                                                                                                                                                                 | Count |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                                  | 4     |
+| API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
+| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`                       | 13    |
+| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
+| Hooks       | —                                                                                                                                                                                                                                     | 0     |
+| Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |
 
 **Critical Mocking Patterns:**
 

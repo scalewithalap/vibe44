@@ -9,6 +9,7 @@ export {
   getInvoice,
   getUserInvoices,
   getInvoiceWithUser,
+  buildInvoiceData,
 } from "./service";
 export { generateInvoicePDF } from "./pdf";
 export type {

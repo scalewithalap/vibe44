@@ -98,9 +98,13 @@ export async function POST(request: Request) {
     }
 
     // Validate file size
-    // NOTE: fileSize is client-reported and CANNOT be trusted for security.
-    // Supabase Storage bucket-level file size limits are the true server-side
-    // enforcement. This check provides fast client feedback only.
+    // SECURITY: fileSize is client-reported and CANNOT be trusted for enforcement.
+    // The actual file travels directly from the browser to Supabase Storage via the
+    // presigned URL — it never passes through this server. Supabase Storage bucket-level
+    // file size limits are the true server-side enforcement. This check provides:
+    //   1. Fast client feedback (reject obviously oversized uploads before signing)
+    //   2. An absolute ceiling to prevent abuse of the presigned URL signing endpoint
+    const ABSOLUTE_MAX_BYTES = 50 * 1024 * 1024; // 50MB hard ceiling
     const maxSize =
       bucket === "avatars"
         ? config.storage.maxAvatarSizeBytes
@@ -108,6 +112,13 @@ export async function POST(request: Request) {
 
     if (!Number.isInteger(fileSize) || fileSize <= 0) {
       return NextResponse.json({ error: "Invalid file size" }, { status: 400 });
+    }
+
+    if (fileSize > ABSOLUTE_MAX_BYTES) {
+      return NextResponse.json(
+        { error: "File exceeds absolute maximum of 50MB" },
+        { status: 400 },
+      );
     }
 
     if (fileSize > maxSize) {

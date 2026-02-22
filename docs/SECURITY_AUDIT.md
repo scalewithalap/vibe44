@@ -16,25 +16,25 @@
 
 All tables enforce RLS with `(select auth.uid())` binding. User A cannot access User B's data at the database layer.
 
-| Table                 | Policy Type          | Protection                     |
-| :-------------------- | :------------------- | :----------------------------- |
-| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`              |
-| `subscriptions`       | SELECT               | `auth.uid() = user_id`         |
-| `invoices`            | SELECT/INSERT        | `auth.uid() = user_id`         |
-| `organizations`       | Full CRUD            | Membership-based +`auth.uid()` |
-| `org_members`         | Full CRUD            | `auth.uid()` + role-based      |
-| `org_invitations`     | Full CRUD            | Admin role +`auth.uid()`       |
-| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`         |
-| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`         |
-| `ai_messages`         | SELECT/INSERT        | Via conversation ownership     |
-| `api_keys`            | Full CRUD            | `auth.uid() = user_id`         |
-| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`         |
-| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`         |
-| `affiliates`          | Full CRUD            | `auth.uid() = user_id`         |
-| `referrals`           | SELECT/INSERT        | Via affiliate ownership        |
-| `knowledge_base`      | SELECT (auth)        | Admin write, user read         |
-| `contact_submissions` | INSERT (public)      | Public insert, admin read      |
-| `webhook_logs`        | INSERT               | Service role only              |
+| Table                 | Policy Type          | Protection                             |
+| :-------------------- | :------------------- | :------------------------------------- |
+| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`, billing column lock |
+| `subscriptions`       | SELECT               | `auth.uid() = user_id`                 |
+| `invoices`            | SELECT/INSERT        | `auth.uid() = user_id`                 |
+| `organizations`       | Full CRUD            | Membership-based +`auth.uid()`         |
+| `org_members`         | Full CRUD            | `auth.uid()` + role-based              |
+| `org_invitations`     | Full CRUD            | Admin role +`auth.uid()`               |
+| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`                 |
+| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`                 |
+| `ai_messages`         | SELECT/INSERT        | Via conversation ownership             |
+| `api_keys`            | Full CRUD            | `auth.uid() = user_id`                 |
+| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`                 |
+| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`                 |
+| `affiliates`          | Full CRUD            | `auth.uid() = user_id`                 |
+| `referrals`           | SELECT/INSERT        | Via affiliate ownership                |
+| `knowledge_base`      | SELECT (auth)        | Admin write, user read                 |
+| `contact_submissions` | INSERT (public)      | Email regex + length constraints       |
+| `webhook_logs`        | INSERT               | Service role only                      |
 
 ## Route Protection
 
@@ -189,21 +189,25 @@ A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `l
 | Critical | 0     | —        |
 | High     | 0     | —        |
 | Medium   | 3     | ✅ Fixed |
-| Low      | 6     | ✅ Fixed |
+| Low      | 10    | ✅ Fixed |
 
 ### Resolved Findings
 
-| ID  | Severity | File                    | Issue                                                    | Fix                                    |
-| :-- | :------- | :---------------------- | :------------------------------------------------------- | :------------------------------------- |
-| M-1 | Medium   | `api-keys/index.ts`     | `db.select()` overfetched `keyHash` and sensitive fields | Explicit column selection              |
-| M-2 | Medium   | `api-keys/index.ts`     | Non-atomic `usageCount` increment (TOCTOU race)          | Atomic `sql\`COALESCE(..., 0) + 1\``   |
-| M-3 | Medium   | `supabase/server.ts`    | No env guard for `SUPABASE_SERVICE_ROLE_KEY`             | Fail-fast check with descriptive error |
-| L-1 | Low      | `admin/index.ts`        | `verifyAdmin()` returned `id: unknown`                   | Changed to `id: string`                |
-| L-2 | Low      | `payments/db-sync.ts`   | Production `console.log` leaked PII                      | Gated behind `isDevMode()`             |
-| L-3 | Low      | `ai/context.ts`         | `userId` and `email` sent to AI provider in prompt       | Removed PII from AI prompt             |
-| L-4 | Low      | `affiliate/internal.ts` | 3 `db.select()` calls without column specification       | Explicit column selection              |
-| L-5 | Low      | `invoices/service.ts`   | `getInvoice()` / `getUserInvoices()` overfetched columns | Explicit column selection              |
-| L-6 | Low      | `invoices/service.ts`   | `getInvoiceWithUser()` joined entire `profiles` table    | Select only `id`, `fullName`, `email`  |
+| ID   | Severity | File                           | Issue                                                    | Fix                                                                           |
+| :--- | :------- | :----------------------------- | :------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| M-1  | Medium   | `api-keys/index.ts`            | `db.select()` overfetched `keyHash` and sensitive fields | Explicit column selection                                                     |
+| M-2  | Medium   | `api-keys/index.ts`            | Non-atomic `usageCount` increment (TOCTOU race)          | Atomic `sql\`COALESCE(..., 0) + 1\``                                          |
+| M-3  | Medium   | `supabase/server.ts`           | No env guard for `SUPABASE_SERVICE_ROLE_KEY`             | Fail-fast check with descriptive error                                        |
+| L-1  | Low      | `admin/index.ts`               | `verifyAdmin()` returned `id: unknown`                   | Changed to `id: string`                                                       |
+| L-2  | Low      | `payments/db-sync.ts`          | Production `console.log` leaked PII                      | Replaced with `log.debug()` from `lib/system/logger.ts` (no-op in production) |
+| L-3  | Low      | `ai/context.ts`                | `userId` and `email` sent to AI provider in prompt       | Removed PII from AI prompt                                                    |
+| L-4  | Low      | `affiliate/internal.ts`        | 3 `db.select()` calls without column specification       | Explicit column selection                                                     |
+| L-5  | Low      | `invoices/service.ts`          | `getInvoice()` / `getUserInvoices()` overfetched columns | Explicit column selection                                                     |
+| L-6  | Low      | `invoices/service.ts`          | `getInvoiceWithUser()` joined entire `profiles` table    | Select only `id`, `fullName`, `email`                                         |
+| L-7  | Low      | `auth/csrf.ts`                 | No future-timestamp check on CSRF tokens                 | Reject `timestamp > now + 60s` to prevent clock-skew TTL bypass               |
+| L-8  | Low      | `ratelimit/with-rate-limit.ts` | Trusts `x-forwarded-for` without validation              | Prefer `x-real-ip`, validate IP format with regex                             |
+| L-9  | Low      | `supabase/schema.sql`          | `deduct_credits()` accepts negative `p_amount`           | Guard: `p_amount <= 0` returns `INVALID_AMOUNT`                               |
+| L-10 | Low      | `supabase/schema.sql`          | Profiles UPDATE RLS allows billing field writes          | `IS NOT DISTINCT FROM` on 6 subscription/credit columns                       |
 
 ### Key Patterns Validated (Pass)
 
@@ -214,6 +218,8 @@ A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `l
 - ✅ Credit system uses atomic deduction via `SELECT FOR UPDATE`
 - ✅ No raw SQL — Drizzle ORM parameterizes all queries
 - ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards
+- ✅ All admin list queries (`getUsers`, `getOrganizations`, `getAffiliateApplications`) use cursor-based pagination
+- ✅ Health check and dashboard metrics are cached (30s in-memory / 60s `unstable_cache`)
 
 ## Component & CI/CD Audit (35+ Files)
 
@@ -229,20 +235,20 @@ A comprehensive audit of all component files in `components/` and CI/CD workflow
 
 ### Resolved Findings
 
-| ID  | Severity | File                           | Issue                                                        | Fix                                             |
-| :-- | :------- | :----------------------------- | :----------------------------------------------------------- | :----------------------------------------------- |
-| H-1 | High     | `ticket-reply-form.tsx`        | Non-functional stub — no `onClick`, no state management      | Wired with `replyToTicket` server action          |
-| H-2 | High     | `post-editor.tsx`              | No input validation before API submission                    | Zod schema with slug regex + length limits        |
-| M-1 | Medium   | `document-editor-dialog.tsx`   | `as any` type cast                                           | Union type `"write" \| "preview"`                 |
-| M-2 | Medium   | `create-ticket-dialog.tsx`     | Unsafe type assertions for category/priority                 | Zod `z.enum()` validation                         |
-| M-3 | Medium   | `impersonation-banner.tsx`     | Stale closure in `useEffect` countdown                       | `useRef` + `useCallback` pattern                  |
-| M-4 | Medium   | `organization-dashboard.tsx`   | Raw `as` cast for role values                                | Runtime validation guard                          |
-| M-5 | Medium   | `guest-checkout-modal.tsx`     | No CSRF protection on guest checkout `fetch()`               | `X-Requested-With` header for CORS mitigation     |
-| L-1 | Low      | `chat-widget.tsx`              | Production `console.log` leaks (voice playback)              | Removed all production console statements         |
-| L-2 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`loadExistingConversation`)      | Added `t`, `tError`, `userName` to deps           |
-| L-3 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`fetchRecentConversations`)      | Added `t` to deps                                 |
-| L-4 | Low      | `chat-widget.tsx`              | Missing `useCallback` deps (`loadGuestConversation`)         | Added `t`, `config.app.name` to deps              |
-| L-5 | Low      | `ci.yml`                       | Undocumented placeholder secrets in CI                       | Added documentation comments                      |
+| ID  | Severity | File                         | Issue                                                   | Fix                                           |
+| :-- | :------- | :--------------------------- | :------------------------------------------------------ | :-------------------------------------------- |
+| H-1 | High     | `ticket-reply-form.tsx`      | Non-functional stub — no `onClick`, no state management | Wired with `replyToTicket` server action      |
+| H-2 | High     | `post-editor.tsx`            | No input validation before API submission               | Zod schema with slug regex + length limits    |
+| M-1 | Medium   | `document-editor-dialog.tsx` | `as any` type cast                                      | Union type `"write" \| "preview"`             |
+| M-2 | Medium   | `create-ticket-dialog.tsx`   | Unsafe type assertions for category/priority            | Zod `z.enum()` validation                     |
+| M-3 | Medium   | `impersonation-banner.tsx`   | Stale closure in `useEffect` countdown                  | `useRef` + `useCallback` pattern              |
+| M-4 | Medium   | `organization-dashboard.tsx` | Raw `as` cast for role values                           | Runtime validation guard                      |
+| M-5 | Medium   | `guest-checkout-modal.tsx`   | No CSRF protection on guest checkout `fetch()`          | `X-Requested-With` header for CORS mitigation |
+| L-1 | Low      | `chat-widget.tsx`            | Production `console.log` leaks (voice playback)         | Removed all production console statements     |
+| L-2 | Low      | `chat-widget.tsx`            | Missing `useCallback` deps (`loadExistingConversation`) | Added `t`, `tError`, `userName` to deps       |
+| L-3 | Low      | `chat-widget.tsx`            | Missing `useCallback` deps (`fetchRecentConversations`) | Added `t` to deps                             |
+| L-4 | Low      | `chat-widget.tsx`            | Missing `useCallback` deps (`loadGuestConversation`)    | Added `t`, `config.app.name` to deps          |
+| L-5 | Low      | `ci.yml`                     | Undocumented placeholder secrets in CI                  | Added documentation comments                  |
 
 ### Key Patterns Validated (Pass)
 

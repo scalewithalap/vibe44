@@ -1,0 +1,163 @@
+"use server";
+
+/**
+ * Admin — System Health & Usage
+ * Server actions for system monitoring and usage management.
+ */
+
+import { db } from "@/lib/db";
+import { activityLogs } from "@/lib/db/schema";
+import { getTranslations } from "next-intl/server";
+import { config } from "@/lib/config";
+import type { ActionResult } from "@/lib/types/action-result";
+import { requireAdmin, QSTASH_PUBLISH_URL } from "./_shared";
+
+// =============================================================================
+// SYSTEM HEALTH (ADMIN)
+// =============================================================================
+
+/**
+ * Get system health status for admin dashboard.
+ */
+export async function getSystemHealthAction(): Promise<
+  ActionResult<{
+    status: "healthy" | "degraded" | "unhealthy";
+    timestamp: string;
+    version: string;
+    uptime: number;
+    dependencies: {
+      database: { status: string; latencyMs?: number; message?: string };
+      redis: { status: string; latencyMs?: number; message?: string };
+      paymentProvider: { status: string; message?: string };
+      qstash: { status: string; message?: string };
+    };
+  }>
+> {
+  try {
+    const adminCheck = await requireAdmin();
+    if (!adminCheck.success) {
+      return adminCheck;
+    }
+
+    // Import dynamically to avoid circular dependencies
+    const { getSystemHealth } = await import("@/lib/system/health");
+    const health = await getSystemHealth();
+
+    return { success: true, data: health };
+  } catch (error) {
+    console.error("[getSystemHealthAction] Error:", error);
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchHealthError") };
+  }
+}
+
+// =============================================================================
+// TRIGGER USAGE RESET (ADMIN)
+// =============================================================================
+
+/**
+ * Manually trigger credit usage reset via QStash.
+ * Useful for testing or emergency resets.
+ */
+export async function triggerUsageResetAction(): Promise<
+  ActionResult<{ messageId: string }>
+> {
+  const t = await getTranslations("Admin.serverActions");
+  try {
+    const adminCheck = await requireAdmin();
+    if (!adminCheck.success) {
+      return adminCheck;
+    }
+
+    // Check if QStash is configured
+    if (!process.env.QSTASH_TOKEN) {
+      return {
+        success: false,
+        error: t("qstashNotConfigured"),
+      };
+    }
+
+    // Publish message to QStash
+    const response = await fetch(QSTASH_PUBLISH_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.QSTASH_TOKEN}`,
+        "Content-Type": "application/json",
+        "Upstash-Forward-Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        url: `${config.app.url}/api/qstash`,
+        body: JSON.stringify({ type: "reset-usage" }),
+      }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("[triggerUsageResetAction] QStash error:", errorText);
+      return {
+        success: false,
+        error: t("qstashError", { status: response.status }),
+      };
+    }
+
+    const result = await response.json();
+
+    // Log activity
+    await db.insert(activityLogs).values({
+      userId: adminCheck.userId,
+      action: "usage_reset_triggered",
+      description: "Manually triggered credit usage reset",
+      metadata: JSON.stringify({ messageId: result.messageId }),
+    });
+
+    return { success: true, data: { messageId: result.messageId } };
+  } catch (error) {
+    console.error("[triggerUsageResetAction] Error:", error);
+    return { success: false, error: t("resetUsageError") };
+  }
+}
+
+// =============================================================================
+// GET API USAGE STATS (ADMIN)
+// =============================================================================
+
+/**
+ * Get API usage statistics for the analytics dashboard.
+ */
+export async function getApiUsageStatsAction(options?: {
+  startDate?: string;
+  endDate?: string;
+  userId?: string;
+}): Promise<
+  ActionResult<{
+    totalRequests: number;
+    successRate: number;
+    avgResponseTime: number;
+    errorCount: number;
+    requestsByEndpoint: { endpoint: string; count: number }[];
+    requestsByMethod: { method: string; count: number }[];
+    requestsByDay: { date: string; count: number }[];
+    topUsers: { userId: string; count: number }[];
+  }>
+> {
+  try {
+    const adminCheck = await requireAdmin();
+    if (!adminCheck.success) {
+      return { success: false, error: adminCheck.error };
+    }
+
+    const { getApiUsageStats } = await import("@/lib/analytics/api-usage");
+
+    const stats = await getApiUsageStats({
+      startDate: options?.startDate ? new Date(options.startDate) : undefined,
+      endDate: options?.endDate ? new Date(options.endDate) : undefined,
+      userId: options?.userId,
+    });
+
+    return { success: true, data: stats };
+  } catch (error) {
+    console.error("[getApiUsageStatsAction] Error:", error);
+    const t = await getTranslations("Admin.serverActions");
+    return { success: false, error: t("fetchApiStatsError") };
+  }
+}

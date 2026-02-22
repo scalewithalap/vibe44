@@ -178,6 +178,10 @@ const messages = {
         billing: "Billing",
         general: "General",
       },
+      filterStatus: "Status",
+      filterPriority: "Priority",
+      filterAll: "All",
+      filterClear: "Clear",
     },
     chatResponses: {
       escalationSuccess:

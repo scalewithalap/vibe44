@@ -137,6 +137,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Price ID env vars configured
 - [ ] Uses `mapProductNameToTier()` from `lib/payments/utils.ts` for tier resolution
 - [ ] Passes `quantity` to `syncSubscription()` for seat-based billing
+- [ ] Uses `log.debug()` / `log.warn()` from `lib/system/logger.ts` — **never** raw `console.log` / `console.warn`
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Documentation updated in `docs/BACKEND_SETUP.md`
 - [ ] Webhook URL documented in deployment guides

@@ -179,6 +179,10 @@ const messages = {
         billing: "Facturación",
         general: "General",
       },
+      filterStatus: "Estado",
+      filterPriority: "Prioridad",
+      filterAll: "Todos",
+      filterClear: "Limpiar",
     },
     serverActions: {
       unauthorized: "Autenticación requerida",

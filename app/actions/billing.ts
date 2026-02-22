@@ -28,7 +28,12 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { profiles, subscriptions, organizations } from "@/lib/db/schema";
+import {
+  profiles,
+  subscriptions,
+  organizations,
+  invoices,
+} from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
@@ -387,19 +392,18 @@ export async function getBillingData() {
     }
 
     // Fetch recent invoices (last 10)
-    const { invoices: invoiceTable } = await import("@/lib/db/schema");
     const recentInvoices = await db
       .select({
-        id: invoiceTable.id,
-        invoiceNumber: invoiceTable.invoiceNumber,
-        amount: invoiceTable.amount,
-        status: invoiceTable.status,
-        invoiceDate: invoiceTable.invoiceDate,
-        description: invoiceTable.description,
+        id: invoices.id,
+        invoiceNumber: invoices.invoiceNumber,
+        amount: invoices.amount,
+        status: invoices.status,
+        invoiceDate: invoices.invoiceDate,
+        description: invoices.description,
       })
-      .from(invoiceTable)
-      .where(eq(invoiceTable.userId, user.id))
-      .orderBy(invoiceTable.invoiceDate)
+      .from(invoices)
+      .where(eq(invoices.userId, user.id))
+      .orderBy(invoices.invoiceDate)
       .limit(10);
 
     // Get tier config from centralized PRICING_TIERS

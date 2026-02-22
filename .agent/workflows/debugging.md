@@ -63,25 +63,39 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 
 ### Server-Side Logging
 
+Use the environment-aware logger from `lib/system/logger.ts` — **never raw `console.log`** in server code:
+
 ```typescript
-console.log("[FunctionName] Debug:", { variable });
+import { log } from "@/lib/system/logger";
+
+// log.debug() is a no-op in production — zero I/O overhead
+log.debug("[FunctionName] Debug:", { variable });
+
+// log.warn() and log.error() always emit
+log.warn("[FunctionName] Warning:", details);
 ```
+
+> ⚠️ **Rule:** All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` exclusively. Raw `console.log` is prohibited in `lib/payments/`.
 
 ### Client-Side Debugging
 
 ```typescript
-// In React component
+// In React component — use console.log only during development
 useEffect(() => {
-  console.log("[ComponentName] State:", state);
+  if (process.env.NODE_ENV === "development") {
+    console.log("[ComponentName] State:", state);
+  }
 }, [state]);
 ```
 
 ### Database Queries
 
 ```typescript
-// Log Drizzle queries
+import { log } from "@/lib/system/logger";
+
+// Log Drizzle queries (auto-suppressed in production)
 const result = await db.select().from(table);
-console.log("[Query] Result:", result);
+log.debug("[Query] Result:", result);
 ```
 
 ## 4. Check Logs

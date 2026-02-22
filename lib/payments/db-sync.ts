@@ -30,6 +30,7 @@ import type {
   PurchaseRecord,
 } from "./types";
 import { PRICING_TIERS, isDevMode, type PricingTierId } from "@/lib/config";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // TYPES
@@ -367,7 +368,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
 
   // Log warning for unmapped price IDs in development
   if (isDevMode()) {
-    console.warn(
+    log.warn(
       `[mapPriceIdToTier] Unknown price ID: ${priceId}. ` +
         `Ensure it's configured in PRICING_TIERS (lib/config.ts).`,
     );
@@ -492,7 +493,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
     .returning({ id: purchases.id });
 
   if (isDevMode()) {
-    console.log(
+    log.debug(
       `[db-sync] Saved purchase ${purchase.id} for user ${data.userId} ` +
         `(tier: ${data.tierGranted}, amount: ${data.amount}, provider: ${data.provider})`,
     );
@@ -522,12 +523,12 @@ export async function convertAffiliateReferral(
     const result = await convertReferral(referralId, paymentAmount);
 
     if (result.success) {
-      console.log(
+      log.debug(
         `[db-sync] Converted affiliate referral ${referralId} ` +
           `for payment of ${paymentAmount} cents`,
       );
     } else {
-      console.warn(
+      log.warn(
         `[db-sync] Failed to convert referral ${referralId}: ${result.error}`,
       );
     }
@@ -564,6 +565,6 @@ export async function updateOrgSeatCount(
     .where(eq(organizations.id, orgId));
 
   if (isDevMode()) {
-    console.log(`[db-sync] Updated org ${orgId} seat count to ${newSeatCount}`);
+    log.debug(`[db-sync] Updated org ${orgId} seat count to ${newSeatCount}`);
   }
 }

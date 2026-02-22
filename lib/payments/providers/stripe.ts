@@ -47,6 +47,7 @@ import {
   convertAffiliateReferral,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // STRIPE CLIENT
@@ -263,7 +264,7 @@ export class StripeProvider implements PaymentProvider {
         event.id,
       );
       if (alreadyProcessed) {
-        console.log(`[StripeProvider] Skipping duplicate event: ${event.id}`);
+        log.debug(`[StripeProvider] Skipping duplicate event: ${event.id}`);
         return {
           success: true,
           eventType: this.mapStripeEventType(event.type),
@@ -475,7 +476,7 @@ export class StripeProvider implements PaymentProvider {
       })
       .where(eq(profiles.id, userId));
 
-    console.log(
+    log.debug(
       `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
         `for one-time payment ${session.id}`,
     );
@@ -536,9 +537,7 @@ export class StripeProvider implements PaymentProvider {
 
     if (!userId) {
       // User not found in our DB - may be a new customer
-      console.warn(
-        `[StripeProvider] No user found for customer: ${customerId}`,
-      );
+      log.warn(`[StripeProvider] No user found for customer: ${customerId}`);
       return { success: true, eventType: "subscription.updated", customerId };
     }
 
@@ -881,7 +880,7 @@ export class StripeProvider implements PaymentProvider {
           params.prorate !== false ? "always_invoice" : "none",
       });
 
-      console.log(
+      log.debug(
         `[StripeProvider] Updated seat count to ${params.newQuantity} ` +
           `for subscription ${params.subscriptionId}`,
       );

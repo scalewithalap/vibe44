@@ -23,7 +23,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { projects, activityLogs } from "@/lib/db/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, or, lt, gt } from "drizzle-orm";
 import {
   getProjectSchemas,
   type CreateProjectInput,
@@ -231,9 +231,11 @@ export async function deleteProject(input: DeleteProjectInput) {
 // -----------------------------------------------------------------------------
 
 /**
- * Gets all projects for the authenticated user.
+ * Gets projects for the authenticated user with cursor-based pagination.
+ * @param cursor - Optional cursor (project ID) to start after
+ * @param limit - Number of projects per page (default 20, max 100)
  */
-export async function getProjects() {
+export async function getProjects(cursor?: string, limit: number = 20) {
   const t_projects = await getTranslations("Projects.serverActions");
   // Authenticate user
   const supabase = await createClient();
@@ -242,20 +244,72 @@ export async function getProjects() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { success: false, error: t_projects("unauthorized"), projects: [] };
+    return {
+      success: false,
+      error: t_projects("unauthorized"),
+      projects: [],
+      nextCursor: null,
+      hasMore: false,
+    };
   }
 
   try {
+    const pageSize = Math.min(Math.max(1, limit), 100);
+
+    // Build base conditions
+    const conditions = [eq(projects.userId, user.id)];
+
+    // Apply cursor if provided
+    if (cursor) {
+      const [cursorProject] = await db
+        .select({ createdAt: projects.createdAt })
+        .from(projects)
+        .where(and(eq(projects.id, cursor), eq(projects.userId, user.id)))
+        .limit(1);
+
+      if (cursorProject?.createdAt) {
+        conditions.push(
+          or(
+            lt(projects.createdAt, cursorProject.createdAt),
+            and(
+              eq(projects.createdAt, cursorProject.createdAt),
+              gt(projects.id, cursor),
+            ),
+          )!,
+        );
+      }
+    }
+
     const userProjects = await db
       .select()
       .from(projects)
-      .where(eq(projects.userId, user.id))
-      .orderBy(desc(projects.createdAt));
+      .where(and(...conditions))
+      .orderBy(desc(projects.createdAt), projects.id)
+      .limit(pageSize + 1);
 
-    return { success: true, projects: userProjects };
+    const hasMore = userProjects.length > pageSize;
+    const resultProjects = hasMore
+      ? userProjects.slice(0, pageSize)
+      : userProjects;
+    const nextCursor = hasMore
+      ? resultProjects[resultProjects.length - 1]?.id
+      : null;
+
+    return {
+      success: true,
+      projects: resultProjects,
+      nextCursor,
+      hasMore,
+    };
   } catch (error) {
     console.error("[getProjects] Error:", error);
-    return { success: false, error: t_projects("fetchError"), projects: [] };
+    return {
+      success: false,
+      error: t_projects("fetchError"),
+      projects: [],
+      nextCursor: null,
+      hasMore: false,
+    };
   }
 }
 

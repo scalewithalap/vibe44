@@ -8,7 +8,11 @@ import { db } from "@/lib/db";
 import { invoices, profiles } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { randomBytes } from "crypto";
-import type { CreateInvoiceParams, InvoiceLineItem } from "./types";
+import type {
+  CreateInvoiceParams,
+  InvoiceLineItem,
+  InvoiceData,
+} from "./types";
 
 /**
  * Generate a unique invoice number.
@@ -87,9 +91,19 @@ export async function getInvoice(invoiceId: string) {
 }
 
 /**
- * Get all invoices for a user.
+ * Get invoices for a user with pagination.
+ * @param userId - The user ID to fetch invoices for
+ * @param limit - Number of invoices per page (default 50, max 200)
+ * @param offset - Number of invoices to skip (default 0)
  */
-export async function getUserInvoices(userId: string) {
+export async function getUserInvoices(
+  userId: string,
+  limit: number = 50,
+  offset: number = 0,
+) {
+  const pageSize = Math.min(Math.max(1, limit), 200);
+  const skip = Math.max(0, offset);
+
   return db
     .select({
       id: invoices.id,
@@ -103,7 +117,9 @@ export async function getUserInvoices(userId: string) {
     })
     .from(invoices)
     .where(eq(invoices.userId, userId))
-    .orderBy(desc(invoices.createdAt));
+    .orderBy(desc(invoices.createdAt))
+    .limit(pageSize)
+    .offset(skip);
 }
 
 /**
@@ -124,4 +140,69 @@ export async function getInvoiceWithUser(invoiceId: string) {
     .where(eq(invoices.id, invoiceId));
 
   return result || null;
+}
+
+// =============================================================================
+// PDF DATA BUILDER
+// =============================================================================
+
+/**
+ * Builds an `InvoiceData` object from a raw invoice record and user profile.
+ *
+ * Handles JSON parsing of line items with graceful fallback and constructs
+ * the full data shape required by `generateInvoicePDF()`.
+ *
+ * Extracted from `app/api/invoices/[id]/download/route.ts` to keep route
+ * handlers thin and domain logic here.
+ */
+export function buildInvoiceData(
+  invoice: {
+    id: string;
+    invoiceNumber: string;
+    amount: number;
+    currency: string | null;
+    status: string | null;
+    description: string | null;
+    lineItems: string | null;
+    billingName: string | null;
+    billingEmail: string | null;
+    billingAddress: string | null;
+    invoiceDate: Date | null;
+    dueDate: Date | null;
+    paidAt: Date | null;
+  },
+  user?: { fullName: string | null; email: string } | null,
+): InvoiceData {
+  // Parse line items with fallback
+  let lineItems: InvoiceLineItem[] = [];
+  try {
+    lineItems = invoice.lineItems ? JSON.parse(invoice.lineItems) : [];
+  } catch {
+    lineItems = [
+      {
+        description: invoice.description || "Subscription",
+        quantity: 1,
+        unitPrice: invoice.amount,
+        total: invoice.amount,
+      },
+    ];
+  }
+
+  return {
+    id: invoice.id,
+    invoiceNumber: invoice.invoiceNumber,
+    amount: invoice.amount,
+    currency: invoice.currency || "usd",
+    status: (invoice.status as "draft" | "paid" | "void") || "paid",
+    description: invoice.description || undefined,
+    lineItems,
+    billingName: invoice.billingName || user?.fullName || undefined,
+    billingEmail: invoice.billingEmail || user?.email || undefined,
+    billingAddress: invoice.billingAddress || undefined,
+    companyName: process.env.NEXT_PUBLIC_APP_NAME || "Your Company",
+    companyEmail: process.env.EMAIL_FROM || undefined,
+    invoiceDate: invoice.invoiceDate || new Date(),
+    dueDate: invoice.dueDate || undefined,
+    paidAt: invoice.paidAt || undefined,
+  };
 }

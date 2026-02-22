@@ -32,6 +32,7 @@ import {
   saveCustomerId,
 } from "../db-sync";
 import { PRICING_TIERS } from "@/lib/config";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // DODO CLIENT SINGLETON
@@ -602,7 +603,7 @@ export class DodoProvider implements PaymentProvider {
           await convertAffiliateReferral(referralId, amount);
         }
 
-        console.log(
+        log.debug(
           `[DodoProvider] One-time payment succeeded: granted "${tierToGrant}" ` +
             `to user ${userId} (payment: ${paymentId})`,
         );
@@ -721,7 +722,7 @@ export class DodoProvider implements PaymentProvider {
    */
   async updateSeatCount(update: SeatUpdate): Promise<void> {
     void update;
-    console.warn(
+    log.warn(
       "[DodoProvider] updateSeatCount is not natively supported by Dodo Payments. " +
         "Implement custom seat management logic if needed.",
     );

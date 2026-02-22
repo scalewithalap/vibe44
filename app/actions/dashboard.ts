@@ -63,79 +63,98 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
   try {
     const { id: userId } = await requireUser();
 
-    const [
-      currentRevenue,
-      previousRevenue,
-      currentActivity,
-      previousActivity,
-      currentInvoices,
-      previousInvoices,
-    ] = await Promise.all([
-      db
-        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
-        .from(invoices)
-        .where(
-          and(
-            eq(invoices.userId, userId),
-            gte(invoices.createdAt, thirtyDaysAgo),
-          ),
-        ),
-      db
-        .select({ total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)` })
-        .from(invoices)
-        .where(
-          and(
-            eq(invoices.userId, userId),
-            gte(invoices.createdAt, sixtyDaysAgo),
-            sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(activityLogs)
-        .where(
-          and(
-            eq(activityLogs.userId, userId),
-            gte(activityLogs.createdAt, thirtyDaysAgo),
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(activityLogs)
-        .where(
-          and(
-            eq(activityLogs.userId, userId),
-            gte(activityLogs.createdAt, sixtyDaysAgo),
-            sql`${activityLogs.createdAt} < ${thirtyDaysAgo}`,
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(invoices)
-        .where(
-          and(
-            eq(invoices.userId, userId),
-            gte(invoices.createdAt, thirtyDaysAgo),
-          ),
-        ),
-      db
-        .select({ count: count() })
-        .from(invoices)
-        .where(
-          and(
-            eq(invoices.userId, userId),
-            gte(invoices.createdAt, sixtyDaysAgo),
-            sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
-          ),
-        ),
-    ]);
+    // Cache the expensive 6-query aggregation for 60s per user.
+    // Mutations call revalidatePath("/dashboard") which busts this cache.
+    const { unstable_cache } = await import("next/cache");
+    const getCachedMetrics = unstable_cache(
+      async (uid: string) => {
 
-    const rev = Number(currentRevenue[0]?.total || 0);
-    const prevRev = Number(previousRevenue[0]?.total || 0);
-    const act = currentActivity[0]?.count || 0;
-    const prevAct = previousActivity[0]?.count || 0;
-    const inv = currentInvoices[0]?.count || 0;
-    const prevInv = previousInvoices[0]?.count || 0;
+        const [
+          currentRevenue,
+          previousRevenue,
+          currentActivity,
+          previousActivity,
+          currentInvoices,
+          previousInvoices,
+        ] = await Promise.all([
+          db
+            .select({
+              total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)`,
+            })
+            .from(invoices)
+            .where(
+              and(
+                eq(invoices.userId, uid),
+                gte(invoices.createdAt, thirtyDaysAgo),
+              ),
+            ),
+          db
+            .select({
+              total: sql<number>`COALESCE(SUM(${invoices.amount}), 0)`,
+            })
+            .from(invoices)
+            .where(
+              and(
+                eq(invoices.userId, uid),
+                gte(invoices.createdAt, sixtyDaysAgo),
+                sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
+              ),
+            ),
+          db
+            .select({ count: count() })
+            .from(activityLogs)
+            .where(
+              and(
+                eq(activityLogs.userId, uid),
+                gte(activityLogs.createdAt, thirtyDaysAgo),
+              ),
+            ),
+          db
+            .select({ count: count() })
+            .from(activityLogs)
+            .where(
+              and(
+                eq(activityLogs.userId, uid),
+                gte(activityLogs.createdAt, sixtyDaysAgo),
+                sql`${activityLogs.createdAt} < ${thirtyDaysAgo}`,
+              ),
+            ),
+          db
+            .select({ count: count() })
+            .from(invoices)
+            .where(
+              and(
+                eq(invoices.userId, uid),
+                gte(invoices.createdAt, thirtyDaysAgo),
+              ),
+            ),
+          db
+            .select({ count: count() })
+            .from(invoices)
+            .where(
+              and(
+                eq(invoices.userId, uid),
+                gte(invoices.createdAt, sixtyDaysAgo),
+                sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
+              ),
+            ),
+        ]);
+
+        return {
+          rev: Number(currentRevenue[0]?.total || 0),
+          prevRev: Number(previousRevenue[0]?.total || 0),
+          act: currentActivity[0]?.count || 0,
+          prevAct: previousActivity[0]?.count || 0,
+          inv: currentInvoices[0]?.count || 0,
+          prevInv: previousInvoices[0]?.count || 0,
+        };
+      },
+      [`dashboard-metrics`],
+      { revalidate: 60, tags: [`dashboard-metrics`] },
+    );
+
+    const { rev, prevRev, act, prevAct, inv, prevInv } =
+      await getCachedMetrics(userId);
 
     const calcTrend = (curr: number, prev: number) =>
       prev > 0 ? ((curr - prev) / prev) * 100 : curr > 0 ? 100 : 0;

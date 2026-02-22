@@ -14,7 +14,7 @@
  * - Full data deletion (profile, subscriptions, invoices, etc.)
  * - Supabase Auth user deletion
  * - Activity log created before deletion for audit purposes
- *
+ * @see lib/services/account-deletion.ts for shared deletion logic
  * @see /lib/db/schema.ts for cascade delete configuration
  * =============================================================================
  */
@@ -26,9 +26,9 @@ import { captureError } from "@/lib/system/sentry";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { profiles, activityLogs, subscriptions } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
 import { createClient } from "@/lib/auth/server";
-import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { performAccountDeletion } from "@/lib/services/account-deletion";
 import {
   getUserProfileSchema,
   type UserProfileValues,
@@ -181,80 +181,22 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
     return { success: false, error: t("unauthorized") };
   }
 
-  const userId = user.id;
+  // ---------------------------------------------------------------------------
+  // Step 3: Perform deletion via shared service
+  // ---------------------------------------------------------------------------
+  const result = await performAccountDeletion(user.id, user.email ?? "");
 
-  try {
-    // -------------------------------------------------------------------------
-    // Step 3: Cancel active subscriptions
-    // -------------------------------------------------------------------------
-    const activeSubscription = await db.query.subscriptions.findFirst({
-      where: eq(subscriptions.userId, userId),
-    });
-
-    if (
-      activeSubscription &&
-      activeSubscription.status === "active" &&
-      activeSubscription.providerSubscriptionId
-    ) {
-      try {
-        // Dynamically import to avoid circular dependencies
-        const { getPaymentProvider } = await import("@/lib/payments");
-        const provider = await getPaymentProvider();
-        await provider.cancelSubscription(
-          activeSubscription.providerSubscriptionId,
-          true, // Immediate cancellation
-        );
-      } catch (subError) {
-        captureError(subError, "cancelSubscription");
-        console.error("Failed to cancel subscription:", subError);
-        // Continue with deletion even if subscription cancellation fails
-        // The webhook will eventually mark it as canceled
-      }
-    }
-
-    // -------------------------------------------------------------------------
-    // Step 4: Create audit log (before cascade delete)
-    // -------------------------------------------------------------------------
-    await db.insert(activityLogs).values({
-      userId,
-      action: "account_deleted",
-      description: "User initiated account deletion",
-      metadata: JSON.stringify({
-        email: user.email,
-        deletedAt: new Date().toISOString(),
-      }),
-    });
-
-    // -------------------------------------------------------------------------
-    // Step 5: Delete profile (cascades to all related data)
-    // -------------------------------------------------------------------------
-    await db.delete(profiles).where(eq(profiles.id, userId));
-
-    // -------------------------------------------------------------------------
-    // Step 6: Delete Supabase Auth user
-    // -------------------------------------------------------------------------
-    const adminClient = getSupabaseAdmin();
-    const { error: authDeleteError } =
-      await adminClient.auth.admin.deleteUser(userId);
-
-    if (authDeleteError) {
-      console.error("Failed to delete auth user:", authDeleteError);
-      // Profile is already deleted, so we can't easily recover
-      // But the auth user will be orphaned without a profile
-    }
-
-    // -------------------------------------------------------------------------
-    // Step 7: Sign out and redirect
-    // -------------------------------------------------------------------------
-    await supabase.auth.signOut();
-  } catch (error) {
-    captureError(error, "accountDeletion");
-    console.error("Account deletion failed:", error);
+  if (!result.success) {
     return {
       success: false,
       error: t("deleteAccountError"),
     };
   }
+
+  // ---------------------------------------------------------------------------
+  // Step 4: Sign out and redirect
+  // ---------------------------------------------------------------------------
+  await supabase.auth.signOut();
 
   // Redirect happens outside try-catch because it throws
   redirect("/?deleted=true");

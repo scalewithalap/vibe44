@@ -120,7 +120,7 @@ lib/
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
 ├── storage/              # File upload presigned URL utilities
 ├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
-├── system/               # System health check utilities
+├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
 ├── trigger/              # Trigger.dev background tasks (5 files)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
@@ -660,29 +660,31 @@ Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live
 
 **Principle:** _"Mock boundaries, test real code."_ Import the actual function under test. Mock only its external dependencies (`@/lib/db`, `@/lib/supabase/server`, `@/lib/payments`, `next/navigation`, etc.) at the module level using `vi.mock`.
 
-**Test Inventory (30 files, 291 tests):**
+**Test Inventory (42 files, 447 tests):**
 
-| Category    | Files                                                                                                                                                                                                                           | Count |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                            | 4     |
-| API Routes  | `routes.test.ts`                                                                                                                                                                                                                | 1     |
-| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                 | 3     |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts` | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`                                                                                                            | 9     |
-| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                  | 3     |
-| Hooks       | —                                                                                                                                                                                                                               | 0     |
-| Utilities   | `utils.test.ts`, `config-pricing.test.ts`                                                                                                                                                                                       | 2     |
+| Category    | Files                                                                                                                                                                                                                                 | Count |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
+| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                                  | 4     |
+| API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
+| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
+| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`                       | 13    |
+| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
+| Hooks       | —                                                                                                                                                                                                                                     | 0     |
+| Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |
 
 **Critical Mocking Rules:**
 
 1. **`redirect`** — Use a stable wrapper: `const mockRedirect = vi.fn(); vi.mock("next/navigation", () => ({ redirect: (...args) => mockRedirect(...args) }))`. Assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`.
-2. **Class constructors** — Use `function()` syntax: `const GoogleGenAI = function(this: unknown) { ... }`. Arrow functions cannot be `new`'d.
+2. **Class constructors** — Use `function()` or `class` syntax: `class MockReceiver { verify = mockVerify; }`. Arrow functions cannot be `new`'d.
 3. **Module paths** — Always use aliased paths (`@/lib/email/providers/postmark`) matching `vitest.config.ts`.
 4. **Drizzle chains** — Mock the full chain: `db.update().set().where()`.
 5. **`drizzle-orm` `sql`** — Include `sql` tagged-template mock: `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`.
 6. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key: string) => key)`.
 7. **Auth mocking** — Export `requireUser`, `getUser`, and `createClient` from `@/lib/auth/server` mock to match actual module exports.
 8. **`vi.resetModules()` — AVOID.** It invalidates top-level mock references. Use wrapper functions for stable mock access.
+9. **`vi.stubEnv()`** — Use for type-safe environment variable mocking (avoids TS read-only errors on `process.env`).
+10. **`vi.mock('@/lib/db')`** — Bypass `DATABASE_URL` validation when testing modules that import `@/lib/db` (e.g., health checks, payment provider checks).
 
 ---
 

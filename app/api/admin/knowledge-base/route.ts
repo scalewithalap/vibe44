@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from("knowledge_base")
       .select(
-        "id, title, content, category, metadata, is_active, created_at, updated_at",
+        "id, title, content, category, metadata, is_active, embedding_status, created_at, updated_at",
         {
           count: "exact",
         },
@@ -171,6 +171,7 @@ export async function POST(request: NextRequest) {
         category,
         metadata: metadata || {},
         embedding,
+        embedding_status: embedding ? "ready" : "failed",
         created_by: admin.userId,
         is_active: true,
       })
@@ -348,17 +349,20 @@ export async function PATCH(request: NextRequest) {
           if (currentDoc) {
             const textToEmbed = `${title || currentDoc.title}\n\n${content || currentDoc.content}`;
             updates.embedding = await generateEmbedding(textToEmbed);
+            updates.embedding_status = "ready";
           }
         } else {
           const textToEmbed = `${title}\n\n${content}`;
           updates.embedding = await generateEmbedding(textToEmbed);
+          updates.embedding_status = "ready";
         }
       } catch (embeddingError) {
         console.error(
           "[KnowledgeBase API] Embedding update error:",
           embeddingError,
         );
-        // Continue without updating embedding
+        // Mark as failed so admin can retry later
+        updates.embedding_status = "failed";
       }
     }
 

@@ -55,6 +55,10 @@ export interface SystemHealth {
 // Track server start time for uptime calculation
 const serverStartTime = Date.now();
 
+// In-memory cache for health check results (prevents DoS via repeated calls)
+let cachedHealth: { data: SystemHealth; expiresAt: number } | null = null;
+const HEALTH_CACHE_TTL_MS = 30_000; // 30 seconds
+
 // =============================================================================
 // DEPENDENCY CHECKS
 // =============================================================================
@@ -188,8 +192,14 @@ export async function checkQStash(): Promise<DependencyStatus> {
 /**
  * Get complete system health status.
  * Runs all dependency checks in parallel for performance.
+ * Results are cached for 30s to prevent resource exhaustion.
  */
 export async function getSystemHealth(): Promise<SystemHealth> {
+  // Return cached result if still valid
+  if (cachedHealth && Date.now() < cachedHealth.expiresAt) {
+    return cachedHealth.data;
+  }
+
   // Run all checks in parallel
   const [database, redis, paymentProvider, qstash] = await Promise.all([
     checkDatabase(),
@@ -210,13 +220,18 @@ export async function getSystemHealth(): Promise<SystemHealth> {
     overallStatus = "degraded";
   }
 
-  return {
+  const result: SystemHealth = {
     status: overallStatus,
     timestamp: new Date().toISOString(),
     version: process.env.npm_package_version || "1.0.0",
     uptime: Math.floor((Date.now() - serverStartTime) / 1000),
     dependencies,
   };
+
+  // Cache the result
+  cachedHealth = { data: result, expiresAt: Date.now() + HEALTH_CACHE_TTL_MS };
+
+  return result;
 }
 
 /**

@@ -22,6 +22,7 @@
  * =============================================================================
  */
 
+import { log } from "@/lib/system/logger";
 import type {
   PaymentProvider,
   CheckoutParams,
@@ -269,7 +270,7 @@ export class CreemProvider implements PaymentProvider {
         data: Record<string, unknown>;
       };
 
-      console.log(
+      log.debug(
         `[Creem] Received webhook (sig: ${signature.substring(0, 8)}...)`,
       );
       const eventType = event.event_type;
@@ -277,7 +278,7 @@ export class CreemProvider implements PaymentProvider {
       const data = event.data;
 
       if (internalType === "unknown") {
-        console.log(`[Creem] Unhandled event type: ${eventType}`);
+        log.debug(`[Creem] Unhandled event type: ${eventType}`);
         return { success: true };
       }
 
@@ -335,7 +336,7 @@ export class CreemProvider implements PaymentProvider {
     const referralId = metadata?.referralId;
     const productId = product?.id || "";
     const tier = resolveProductIdToTier(productId);
-    console.log(`[Creem] Checkout completed: tier=${tier}, userId=${userId}`);
+    log.debug(`[Creem] Checkout completed: tier=${tier}, userId=${userId}`);
     const isOneTime = !subscription;
 
     return {
@@ -615,7 +616,7 @@ export class CreemProvider implements PaymentProvider {
    * subscription items endpoint.
    */
   async updateSeatCount(update: SeatUpdate): Promise<void> {
-    console.warn(
+    log.warn(
       `[Creem] updateSeatCount called for subscription ${update.subscriptionId} ` +
         `with quantity ${update.newQuantity}. ` +
         "Creem supports units — attempting update.",
@@ -639,10 +640,10 @@ export class CreemProvider implements PaymentProvider {
       );
 
       if (!response.ok) {
-        console.warn(`[Creem] Failed to update seat count: ${response.status}`);
+        log.warn(`[Creem] Failed to update seat count: ${response.status}`);
       }
     } catch (error) {
-      console.warn("[Creem] updateSeatCount error:", error);
+      log.warn("[Creem] updateSeatCount error:", error);
     }
   }
 }

@@ -99,6 +99,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
 - **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling
 - **Structured Audit Logging** — Billing actions use `logActivity()` for churn tracking and audit trails instead of raw `console.log`
+- **Environment-Aware Logger** — `lib/system/logger.ts` provides `log.debug()` (no-op in production), `log.warn()`, and `log.error()`. All 5 payment providers + `db-sync.ts` use this instead of raw `console.log`/`console.warn`
 - **Currency Formatting** — `formatCompactCurrency()` utility in `lib/utils.ts` standardizes monetary display across billing and dashboard components
 - **Localized Error Messages** — Admin API routes use `next-intl` keys for error strings; errors report via `Sentry.captureException`
 - **Translation Keys** — Category-related server action keys present in all three locale files (`en.ts`, `es.ts`, `fr.ts`)
@@ -113,6 +114,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Query Parameter Hardening** — Zod enum validation on all query parameters before passing to Drizzle `eq()` (e.g., `status`, `priority`, `type`)
 - **Data Minimization** — API endpoints select only required columns from `profiles`; `.select()` without explicit fields is prohibited on user-facing endpoints
 - **Guest Checkout Rate Limiting** — `checkRateLimit()` + `createRateLimitResponse()` on `/api/billing/guest-checkout` prevents spam account creation
+- **CSRF Future-Timestamp Guard** — `validateCSRFToken()` rejects tokens with timestamps `> now + 60s`, preventing clock-skew bypass of TTL expiration
+- **Rate Limit IP Hardening** — `getDefaultIdentifier()` prefers `x-real-ip` (trusted proxy header) over `x-forwarded-for`, validates IP format with `/^[\d.:a-fA-F]+$/`
+- **Profiles RLS Column Lock** — UPDATE policy blocks user-side writes to `subscription_tier`, `subscription_status`, `subscription_id`, `customer_id`, `credits_used`, `last_credits_reset_at` via `IS NOT DISTINCT FROM` checks
+- **Contact Form RLS Guard** — INSERT policy replaces `CHECK(true)` with email regex + `length()` constraints for defense-in-depth at the database layer
+- **Credit Deduction Guard** — `deduct_credits()` rejects `p_amount <= 0` to prevent credit inflation via negative values
+- **Upload Size Ceiling** — 50MB absolute maximum enforced before presigned URL signing, regardless of bucket-specific limits
+- **KB Embedding Retry** — `embedding_status` column (`pending`/`ready`/`failed`) tracks embedding generation state; PATCH `regenerateEmbedding: true` retries failed embeddings
+- **Health Check Cache** — `getSystemHealth()` caches results in-memory for 30s, preventing DoS via repeated `/api/health` calls
+- **Dashboard Metrics Cache** — `getOverviewMetrics()` wraps 6-query aggregation in `unstable_cache()` with 60s revalidation, keyed per user
+- **Paginated Projects** — `getProjects()` uses cursor-based pagination (default 20, max 100) instead of unbounded `SELECT`
+- **Paginated Organizations** — `getOrganizations()` uses cursor-based pagination (default 50, max 100) instead of unbounded `SELECT`
+- **Paginated Affiliates** — `getAffiliateApplications()` uses cursor-based pagination (default 50, max 100), replacing hardcoded `.limit(100)`
+- **Paginated Invoices** — `getUserInvoices()` uses offset-based pagination (default 50, max 200) instead of unbounded `SELECT`
+- **Explicit JSON Parse Error** — `DELETE /api/user/delete-account` returns `400 Bad Request` for invalid JSON body instead of silently swallowing parse errors
 
 ### 🔧 Server Action Architecture
 
@@ -125,6 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`retryWebhookAction` helpers** — `WEBHOOK_SIGNATURE_HEADERS` registry + `normalizeProviderType()` + `extractSignature()` in `admin.ts`
 - **`dashboard.ts` centralized auth** — Uses `requireUser()` for all 4 data-fetching functions (no local `requireAuth`)
 - **`handleActionError()` wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses
+- **Cursor-based pagination** — `getProjects()`, `getOrganizations()`, `getAffiliateApplications()` return `{ data, nextCursor, hasMore }` for infinite scroll support
+- **`unstable_cache` integration** — `getOverviewMetrics()` caches 6-query aggregation for 60s per user, busted by `revalidatePath("/dashboard")`
 
 ### 🔒 API Route Security Audit (58 Routes)
 
@@ -165,7 +182,7 @@ All 107 TypeScript files across 30 subdirectories in `lib/` audited. 9 findings 
 #### Low
 
 - **Admin type safety** — `lib/admin/index.ts` `verifyAdmin()` returns `id: string` instead of `id: unknown`
-- **Production log gating** — `lib/payments/db-sync.ts` gates PII-containing `console.log` calls behind `isDevMode()`
+- **Production log gating** — All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` from `lib/system/logger.ts` — debug output is a no-op in production, eliminating synchronous I/O from webhook hot paths
 - **AI prompt PII removal** — `lib/ai/context.ts` `formatContextForAI()` no longer sends `userId` or `email` to third-party AI providers
 - **Affiliate data minimization** — `lib/affiliate/internal.ts` uses explicit column selection in 3 `db.select()` calls
 - **Invoice data minimization** — `lib/invoices/service.ts` uses explicit column selection in 3 `db.select()` calls; `getInvoiceWithUser()` fetches only `id`, `fullName`, `email` from profiles
@@ -257,6 +274,7 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 - **Batch Usage Reset** — `reset-usage.ts` uses batch `inArray` operations (no per-user updates)
 - **Postmark Batch Chunking** — `sendBatch()` auto-chunks at 500 emails with sequential processing
 - **Code Splitting** — Per-route splitting via App Router
+- **Environment-Aware Logger** — `lib/system/logger.ts` suppresses `log.debug()` in production, eliminating synchronous `console.log` I/O from all 5 payment webhook handlers and `db-sync.ts`
 
 ### 🛠️ Developer Experience
 
@@ -275,19 +293,25 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 
 ### 🧪 Testing & Quality Assurance
 
-- **Unit Test Suite (Vitest)** — 30 test files, 291 tests, all passing; real application code with external dependencies mocked at module boundaries
+- **Unit Test Suite (Vitest)** — 42 test files, 447 tests, all passing; real application code with external dependencies mocked at module boundaries
+- **Utility Function Tests** — `client-ip.test.ts` (IP spoofing prevention), `config-env.test.ts` (environment helpers), `format-compact-currency.test.ts` (K/M suffixes), `format-context-ai.test.ts` (PII exclusion), `onboarding-constants.test.ts` (map consistency), `seo-metadata.test.ts` (OG/Twitter cards)
+- **Service Tests** — `action-error-handler.test.ts` (error capture + return shape), `payment-provider-health.test.ts` (all 5 providers), `qstash-signature.test.ts` (webhook verification), `uptime-formatted.test.ts` (duration formatting)
+- **API Tests** — `openapi-spec.test.ts` validates OpenAPI 3.0 structure, critical paths, security schemes, and all 8 schemas
 - **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covers create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
 - **Admin Schema Tests** — `tests/unit/utils/admin-schemas.test.ts` verifies `getAdminSchemas()` factory (updateUserRole, generateLegalDoc, publishLegalDoc) in `lib/validations/index.ts`
 - **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
+- **Support Ticket Filters** — Optional status and priority filter actions on the tickets page via URL search params with i18n support (en/es/fr)
 - **Key Mocking Patterns:**
   - `redirect` from `next/navigation` uses a stable `mockRedirect` wrapper function — assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`
   - `drizzle-orm` mock includes `sql` tagged-template for atomic SQL expressions (e.g., `COALESCE` usage counters)
   - Auth mock exports `requireUser`, `getUser`, and `createClient` directly — matches `@/lib/auth/server` exports
-  - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` syntax for `new` compatibility
+  - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` or `class` syntax for `new` compatibility
   - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`
   - `db.query` chain is fully mocked: `db.update().set().where()`
   - `getTranslations` is mocked as async function returning a sync translation accessor
   - `vi.resetModules()` is avoided — invalidates top-level mock references; use wrapper functions for stable mock access instead
+  - `vi.stubEnv()` is used for type-safe environment variable mocking (avoids TS read-only errors on `process.env`)
+  - `vi.mock('@/lib/db')` is used to bypass `DATABASE_URL` validation when testing modules that import `@/lib/db` (e.g., health checks)
 
 ---
 

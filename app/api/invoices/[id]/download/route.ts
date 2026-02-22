@@ -4,14 +4,19 @@
  * =============================================================================
  *
  * API Route handler.
+ * Delegates line-item parsing and data construction to
+ * `lib/invoices/service.ts#buildInvoiceData` for thin route handling.
  *
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
-import { getInvoiceWithUser, generateInvoicePDF } from "@/lib/invoices";
-import type { InvoiceData, InvoiceLineItem } from "@/lib/invoices";
+import {
+  getInvoiceWithUser,
+  generateInvoicePDF,
+  buildInvoiceData,
+} from "@/lib/invoices";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -57,41 +62,8 @@ export async function GET(
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
-    const { invoice } = result;
-
-    // Parse line items
-    let lineItems: InvoiceLineItem[] = [];
-    try {
-      lineItems = invoice.lineItems ? JSON.parse(invoice.lineItems) : [];
-    } catch {
-      lineItems = [
-        {
-          description: invoice.description || "Subscription",
-          quantity: 1,
-          unitPrice: invoice.amount,
-          total: invoice.amount,
-        },
-      ];
-    }
-
-    // Build invoice data for PDF
-    const invoiceData: InvoiceData = {
-      id: invoice.id,
-      invoiceNumber: invoice.invoiceNumber,
-      amount: invoice.amount,
-      currency: invoice.currency || "usd",
-      status: (invoice.status as "draft" | "paid" | "void") || "paid",
-      description: invoice.description || undefined,
-      lineItems,
-      billingName: invoice.billingName || result.user?.fullName || undefined,
-      billingEmail: invoice.billingEmail || result.user?.email || undefined,
-      billingAddress: invoice.billingAddress || undefined,
-      companyName: process.env.NEXT_PUBLIC_APP_NAME || "Your Company",
-      companyEmail: process.env.EMAIL_FROM || undefined,
-      invoiceDate: invoice.invoiceDate || new Date(),
-      dueDate: invoice.dueDate || undefined,
-      paidAt: invoice.paidAt || undefined,
-    };
+    // Build invoice data via domain service (handles line-item parsing + fallbacks)
+    const invoiceData = buildInvoiceData(result.invoice, result.user);
 
     // Generate PDF
     const pdfBuffer = await generateInvoicePDF(invoiceData);
@@ -101,7 +73,7 @@ export async function GET(
     return new NextResponse(responseBuffer, {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${invoice.invoiceNumber}.pdf"`,
+        "Content-Disposition": `attachment; filename="${result.invoice.invoiceNumber}.pdf"`,
         "Content-Length": responseBuffer.length.toString(),
       },
     });

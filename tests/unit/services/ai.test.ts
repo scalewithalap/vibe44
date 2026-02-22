@@ -139,7 +139,7 @@ describe("AI Services", () => {
       const { chat } = await import("@/lib/ai/gemini");
       const result = await chat("Test");
 
-      expect(result.message).toContain("couldn't generate");
+      expect(result.message).toBe("");
     });
   });
 

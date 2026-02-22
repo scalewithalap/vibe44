@@ -57,6 +57,7 @@ import {
   convertAffiliateReferral,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // LEMON SQUEEZY SETUP
@@ -341,7 +342,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         eventId,
       );
       if (alreadyProcessed) {
-        console.log(
+        log.debug(
           `[LemonSqueezyProvider] Skipping duplicate event: ${eventId}`,
         );
         return {
@@ -445,7 +446,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       (await getUserIdByCustomerId(customerId));
 
     if (!userId) {
-      console.warn(
+      log.warn(
         "[LemonSqueezyProvider] No userId found for subscription webhook. " +
           `Customer ID: ${customerId}. Subscription will not be synced.`,
       );
@@ -701,7 +702,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
     }
 
     if (!userId) {
-      console.warn(
+      log.warn(
         "[LemonSqueezyProvider] No userId found for order webhook. " +
           `Customer ID: ${customerId}, Email: ${userEmail}. ` +
           `Order will not grant access.`,
@@ -740,7 +741,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         })
         .where(eq(profiles.id, userId));
 
-      console.log(
+      log.debug(
         `[LemonSqueezyProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
           `for order ${event.data.id} (variant: ${variantId})`,
       );
@@ -880,7 +881,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       // Log if immediate was requested (for debugging)
       if (immediate) {
-        console.log(
+        log.debug(
           `[LemonSqueezyProvider] Requested immediate cancellation for ${subscriptionId}. ` +
             `Note: Lemon Squeezy processes this server-side.`,
         );
@@ -998,7 +999,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
    */
   async updateSeatCount(update: SeatUpdate): Promise<void> {
     void update;
-    console.warn(
+    log.warn(
       "[LemonSqueezyProvider] updateSeatCount is not natively supported by Lemon Squeezy. " +
         "Implement custom seat management logic if needed.",
     );

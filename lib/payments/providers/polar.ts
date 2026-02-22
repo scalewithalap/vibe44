@@ -53,6 +53,7 @@ import {
   convertAffiliateReferral,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // POLAR CLIENT
@@ -260,7 +261,7 @@ export class PolarProvider implements PaymentProvider {
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("polar", eventId);
       if (alreadyProcessed) {
-        console.log(`[PolarProvider] Skipping duplicate event: ${eventId}`);
+        log.debug(`[PolarProvider] Skipping duplicate event: ${eventId}`);
         return {
           success: true,
           eventType: this.mapPolarEventType(eventType),
@@ -376,7 +377,7 @@ export class PolarProvider implements PaymentProvider {
           })
           .where(eq(profiles.id, userId));
 
-        console.log(
+        log.debug(
           `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
             `for checkout (product: ${productId})`,
         );
@@ -621,7 +622,7 @@ export class PolarProvider implements PaymentProvider {
       // Polar's revoke method always cancels immediately
       // Log warning if user expected cancel-at-period-end
       if (!immediate) {
-        console.warn(
+        log.warn(
           `[PolarProvider] Polar API does not support cancel-at-period-end. ` +
             `Subscription ${subscriptionId} will be revoked immediately.`,
         );
@@ -738,7 +739,7 @@ export class PolarProvider implements PaymentProvider {
    */
   async updateSeatCount(update: SeatUpdate): Promise<void> {
     void update;
-    console.warn(
+    log.warn(
       "[PolarProvider] updateSeatCount is not natively supported by Polar. " +
         "Implement custom seat management logic if needed.",
     );

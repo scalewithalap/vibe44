@@ -37,7 +37,7 @@ export default async function AdminAffiliatePage() {
   ]);
 
   const applications =
-    appsResult.success && appsResult.data ? appsResult.data : [];
+    appsResult.success && appsResult.data ? appsResult.data.applications : [];
   const payouts =
     payoutsResult.success && payoutsResult.data ? payoutsResult.data : [];
 

@@ -1620,6 +1620,9 @@ export const knowledgeBase = pgTable(
     // Status
     isActive: boolean("is_active").default(true),
 
+    // Embedding generation status (for retry tracking)
+    embeddingStatus: text("embedding_status").default("pending"),
+
     // Author tracking
     createdBy: uuid("created_by").references(() => profiles.id, {
       onDelete: "set null",

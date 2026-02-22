@@ -152,6 +152,14 @@ export async function validateCSRFToken(
 
     // Check expiration
     const now = Math.floor(Date.now() / 1000);
+
+    // SECURITY: Reject tokens with future timestamps (clock-skew tolerance: 60s)
+    // Without this, a crafted far-future timestamp produces a negative diff,
+    // bypassing the TTL check below.
+    if (timestamp > now + 60) {
+      return false;
+    }
+
     if (now - timestamp > CSRF_TOKEN_TTL) {
       return false;
     }
