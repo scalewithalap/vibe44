@@ -31,6 +31,7 @@ const messages = {
       users: "Utilisateurs",
       organizations: "Organisations",
       webhooks: "Webhooks",
+      system: "Santé du Système",
     },
 
     /** Notifications Admin */
@@ -68,6 +69,7 @@ const messages = {
         errorMessage: "Message d'erreur",
         eventId: "ID de l'événement",
         lastAttempt: "Dernière tentative",
+        created: "Créé",
       },
       providers: {
         stripe: "Stripe",
@@ -77,6 +79,9 @@ const messages = {
         dodo: "Dodo",
       },
       status: {},
+      errorMessage: "Message d'Erreur",
+      eventId: "ID de l'Événement",
+      lastAttempt: "Dernière Tentative",
     },
 
     /** Blog category management */
@@ -109,6 +114,7 @@ const messages = {
         createSuccess: "Catégorie créée !",
         updateSuccess: "Catégorie mise à jour !",
         saveError: "Échec de l'enregistrement de la catégorie",
+        createBtn: "Créer la Catégorie",
       },
     },
 
@@ -117,6 +123,10 @@ const messages = {
       title: "Conversations IA",
       description:
         "Surveillez et gérez les conversations des utilisateurs avec l'assistant IA",
+      emptyInbox: "Votre boîte de réception est vide",
+      inboxTitle: "Boîte de Réception",
+      noSelection: "Sélectionnez une conversation pour la voir.",
+      openStatus: "Ouvert",
       stats: {
         total: "Total Conversations",
         fromSupport: "Depuis le support",
@@ -129,8 +139,9 @@ const messages = {
         selectDesc:
           "Choisissez une conversation dans la liste pour voir les détails",
         aiConversation: "Conversation IA",
-
-        noSelection: "Sélectionnez une conversation pour voir",
+        noSelection: "Sélectionnez une conversation pour la voir.",
+        invalidId: "ID de conversation invalide",
+        justNow: "À l'instant",
       },
     },
 
@@ -149,6 +160,8 @@ const messages = {
       statusError: "Échec de la mise à jour du statut",
       editor: {
         titleLabel: "Titre",
+        create: "Créer",
+        saving: "Enregistrement...",
         titlePlaceholder: "ex. Comment créer un compte",
         contentLabel: "Contenu",
         createSuccess: "Document créé avec succès",
@@ -170,7 +183,10 @@ const messages = {
         aiHint:
           "L'IA utilisera ce contenu pour répondre aux questions des utilisateurs. Soyez détaillé et précis.",
       },
-      categories: {},
+      categories: {
+        billing: "Facturation et Prix",
+        general: "Support Général",
+      },
       empty: {
         title: "Aucun document trouvé",
         searchDescription: "Essayez d'ajuster vos termes de recherche",
@@ -183,6 +199,7 @@ const messages = {
         inactiveBadge: "INACTIF",
         chars: "{count} cars",
         updatedPrefix: "Mis à jour {time}",
+        justNow: "À l'instant",
       },
       filter: {
         title: "Catégories",
@@ -210,6 +227,8 @@ const messages = {
         deleteConfirm: "Êtes-vous sûr de vouloir supprimer cette soumission ?",
         deleteSuccess: "Soumission supprimée",
         deleteError: "Échec de la suppression",
+        copiedEmails: "Copiés récemment",
+        emailCopied: "Email copié",
       },
       sheet: {
         sender: "Expéditeur",
@@ -251,6 +270,7 @@ const messages = {
           approved: "Affilié approuvé avec succès",
           rejected: "Affilié rejeté",
           error: "Échec de la mise à jour de la candidature",
+          invalidRate: "Taux de commission invalide",
         },
       },
       payouts: {
@@ -318,6 +338,9 @@ const messages = {
         deleteConfirm: 'Êtes-vous sûr de vouloir supprimer "{title}" ?',
         deleteSuccess: "Article supprimé",
         deleteError: "Échec de la suppression de l'article",
+        delete: "Supprimer",
+        edit: "Modifier",
+        view: "Voir",
       },
       editor: {
         createTitle: "Créer un Nouvel Article",
@@ -326,6 +349,10 @@ const messages = {
         back: "Retour aux Articles",
         titleLabel: "Titre de l'Article",
         titlePlaceholder: "Entrez le titre",
+        categoryLabel: "Catégorie",
+        slugLabel: "Slug",
+        draft: "Brouillon",
+        published: "Publié",
         slugPlaceholder: "slug-url-article",
         excerptLabel: "Extrait",
         excerptPlaceholder: "Bref résumé pour le SEO et les aperçus",
@@ -491,6 +518,11 @@ const messages = {
           "Cette action est irréversible. Cela supprimera définitivement l'organisation et toutes les données, membres et invitations associés.",
         deleteSuccess: "Organisation supprimée avec succès",
         idCopied: "ID copié dans le presse-papiers",
+        deleteError: "Échec de la suppression de l'organisation",
+        members: "Membres",
+        organization: "Organisation",
+        subscription: "Abonnement",
+        unknown: "Inconnu",
       },
       sheet: {
         title: "Membres de l'Organisation",
@@ -507,6 +539,7 @@ const messages = {
       searchPlaceholder: "Rechercher des utilisateurs...",
       table: {
         joined: "Rejoint",
+        subscription: "Abonnement",
         empty: "Aucun utilisateur trouvé.",
         copyId: "Copier ID Utilisateur",
         copyIdSuccess: "ID Utilisateur copié dans le presse-papiers",
@@ -520,27 +553,50 @@ const messages = {
         thisUser: "cet utilisateur",
       },
     },
-  },
-  Impersonation: {
-    banner: "⚠️ Imitation en cours : {email}",
-    stop: "Arrêter d'imiter",
-    errorSelf: "Vous ne pouvez pas vous imiter vous-même.",
-    errorAdmin: "Vous ne pouvez pas imiter un autre super-administrateur.",
-    stopSuccess: "Imitation arrêtée",
-    stopError: "Échec de l'arrêt de l'imitation",
-    alreadyImpersonating:
-      "Vous imitez déjà un utilisateur. Arrêtez d'abord la session en cours.",
-    targetUserNotFound: "Utilisateur cible introuvable",
-    startError: "Échec du démarrage de l'imitation",
-    noActiveSession: "Aucune session d'imitation active",
-    userNoLongerExists: "L'utilisateur imité n'existe plus",
-    fetchProfileError: "Échec de la récupération du profil utilisateur imité",
-    fetchAuthUserError:
-      "Échec de la récupération des données d'authentification de l'utilisateur imité",
-    superAdminRequired: "Accès super-administrateur requis",
+    waitlist: {
+      title: "Liste d'attente",
+      description: "Gérer les inscriptions à la liste d'attente.",
+      table: {
+        copy: "Copier",
+        copyAll: "Tout Copier",
+        copyAllSuccess: "Tous les emails copiés",
+        copySuccess: "Email copié",
+        email: "Email",
+        empty: "La liste d'attente est vide",
+        remove: "Supprimer",
+        removedSuccess: "Supprimé avec succès",
+        removeError: "Échec de la suppression",
+        signedUp: "Inscrit",
+        source: "Source",
+      },
+    },
   },
   Admin: {
+    Impersonation: {
+      banner: "⚠️ Imitation en cours : {email}",
+      stop: "Arrêter d'imiter",
+      errorSelf: "Vous ne pouvez pas vous imiter vous-même.",
+      errorAdmin: "Vous ne pouvez pas imiter un autre super-administrateur.",
+      stopSuccess: "Imitation arrêtée",
+      stopError: "Échec de l'arrêt de l'imitation",
+      alreadyImpersonating:
+        "Vous imitez déjà un utilisateur. Arrêtez d'abord la session en cours.",
+      targetUserNotFound: "Utilisateur cible introuvable",
+      startError: "Échec du démarrage de l'imitation",
+      noActiveSession: "Aucune session d'imitation active",
+      userNoLongerExists: "L'utilisateur imité n'existe plus",
+      fetchProfileError: "Échec de la récupération du profil utilisateur imité",
+      fetchAuthUserError:
+        "Échec de la récupération des données d'authentification de l'utilisateur imité",
+      superAdminRequired: "Accès super-administrateur requis",
+    },
+
     serverActions: {
+      adminRequired: "Accès super-administrateur requis",
+      deleteOrgError: "Échec de la suppression de l'organisation",
+      invalidRequest: "Requête invalide",
+      fetchConversationsError: "Échec de la récupération des conversations",
+      conversationNotFound: "Conversation introuvable",
       fetchUsersError: "Échec de la récupération des utilisateurs",
       fetchOrgsError: "Échec de la récupération des organisations",
       orgNotFound: "Organisation introuvable",
@@ -557,12 +613,9 @@ const messages = {
         "Échec du déclenchement de la réinitialisation de l'utilisation",
       fetchApiStatsError:
         "Échec de la récupération des statistiques d'utilisation de l'API",
-      fetchConversationsError: "Échec de la récupération des conversations",
-      conversationNotFound: "Conversation introuvable",
       fetchConversationError: "Échec de la récupération de la conversation",
       invalidStatus:
         "Statut invalide. Doit être : active, resolved ou escalated",
-      updateConversationError: "Échec de la mise à jour de la conversation",
       messageContentRequired: "Le contenu du message est requis",
       sendReplyError: "Échec de l'envoi de la réponse",
       fetchTicketsError: "Échec de la récupération des tickets de support",

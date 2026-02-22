@@ -63,11 +63,11 @@ const messages = {
     and: "et",
     backToLogin: "Retour à la connexion",
     enterVerifiedEmail:
-      "Entrez votre email vérifié pour recevoir un lien de récupération sécurisé.",
+      "Saisissez votre e-mail vérifié pour recevoir un lien de récupération sécurisé.",
     sendResetLink: "Envoyer le Lien de Réinitialisation",
     emailSent: "E-mail envoyé",
     resetLinkSent: "Lien de Réinitialisation Envoyé",
-    setNewPassword: "Définir un Nouveau Mot de passe",
+    setNewPassword: "Définir un nouveau mot de passe",
     chooseStrongPassword:
       "Choisissez un mot de passe fort pour protéger votre compte.",
     newPassword: "Nouveau Mot de passe",
@@ -76,14 +76,14 @@ const messages = {
     passwordUpdated: "Mot de passe mis à jour avec succès",
     passwordUpdatedDesc:
       "Votre mot de passe a été mis à jour. Redirection vers la page de connexion...",
-    goToLogin: "Aller à la Connexion",
+    goToLogin: "Aller à la connexion",
     secureWorkspace: "Sécurisez votre",
     workspace: "espace de travail.",
     secureDesc:
       "Définissez un mot de passe robuste pour mieux protéger vos données, agents et clés API.",
-    verifying: "Vérification du lien de réinitialisation...",
-    invalidLink: "Lien de Réinitialisation Invalide",
-    requestNewLink: "Demander un Nouveau Lien",
+    verifying: "Vérification du lien de récupération...",
+    invalidLink: "Lien de récupération invalide",
+    requestNewLink: "Demander un nouveau lien de récupération",
     shipNextSaaS: "Expédiez votre prochain SaaS",
     minutesWithAI: "en quelques minutes avec l'IA.",
     joinHighGrowth:
@@ -123,51 +123,62 @@ const messages = {
         body: "L'attention aux détails dans l'interface est incroyable. Les effets de verre et les animations rendent notre application instantanément premium.",
       },
       "2": {
-        role: "Fondatrice chez ScaleAI"
+        role: "Fondatrice chez ScaleAI",
       },
       "3": {
-        role: "CTO chez DevScale"
+        role: "CTO chez DevScale",
       },
       "4": {
-        role: "Indie Hacker"
+        role: "Indie Hacker",
       },
       "5": {
-        role: "Senior Dev chez EnterpriseInc"
+        role: "Senior Dev chez EnterpriseInc",
       },
     },
-  },
 
-  serverActions: {
-    notAuthenticated: "Non authentifié",
-    mfaEnrollError: "Échec du démarrage de l'inscription MFA",
-    mfaVerifyError: "Échec de la vérification du code MFA",
-    mfaStatusError: "Échec de la vérification du statut MFA",
-    mfaListError: "Échec de la liste des facteurs MFA",
-    mfaUnenrollError: "Échec de la désactivation de MFA",
-    passkeyNameLength: "Le nom doit comporter entre 1 et 100 caractères",
-    passkeyNotFound: "Passkey introuvable",
-    passkeyRenameError: "Échec du renommage de la passkey",
-    passkeyDeleteError: "Échec de la suppression de la passkey",
-    fetchUserError: "Échec de la récupération des données utilisateur",
-    invalidFields: "Champs invalides",
-    updateProfileError: "Échec de la mise à jour du profil",
-    deleteAccountError:
-      "Échec de la suppression du compte. Veuillez contacter le support.",
-    deleteConfirmation: 'Veuillez taper "DELETE MY ACCOUNT" pour confirmer.',
-    onboardingUpdateError: "Échec de la mise à jour de l'étape d'intégration",
-    onboardingCompleteError: "Échec de l'achèvement de l'intégration",
-    onboardingSkipError: "Échec du passage de l'intégration",
-    preferencesSaveError: "Échec de l'enregistrement des préférences",
-    invalidResetLink: "Lien de réinitialisation invalide ou expiré",
-    resetPasswordFailed: "Échec de la réinitialisation du mot de passe",
-    invalidPhase: "Phase invalide",
-    invalidClientData: "Données client invalides",
-    challengeExpired: "Défi expiré ou introuvable",
-    authVerificationFailed: "Échec de la vérification de l'authentification",
-    regVerificationFailed: "Échec de la vérification de l'inscription",
-    sessionCreateError: "Échec de la création de la session",
-    tokenCreateError: "Échec de la création du jeton de session",
-    internalServerError: "Erreur interne du serveur",
+    /** Server-side action error messages */
+    serverActions: {
+      notAuthenticated: "Non authentifié",
+      unauthorized: "Non autorisé",
+      mfaEnrollError: "Échec du démarrage de l'inscription à la MFA",
+      mfaVerifyError: "Échec de la vérification du code MFA",
+      mfaStatusError: "Échec de la vérification de l'état de la MFA",
+      mfaListError: "Échec de la liste des facteurs MFA",
+      mfaUnenrollError: "Échec de la désactivation de la MFA",
+      passkeyNameLength: "Le nom doit comporter entre 1 et 100 caractères",
+      passkeyNotFound: "Clé d'identification (passkey) introuvable",
+      passkeyRenameError: "Échec du renommage de la clé d'identification",
+      passkeyDeleteError: "Échec de la suppression de la clé d'identification",
+      fetchUserError: "Échec de la récupération des données de l'utilisateur",
+      invalidFields: "Champs invalides",
+      invalidInput: "Entrée invalide",
+      updateProfileError: "Échec de la mise à jour du profil",
+      deleteAccountError:
+        "Échec de la suppression du compte. Veuillez contacter l'assistance.",
+      deleteConfirmation: 'Veuillez taper "DELETE MY ACCOUNT" pour confirmer.',
+      onboardingUpdateError: "Échec de la mise à jour de l'étape d'intégration",
+      onboardingCompleteError: "Échec de l'achèvement de l'intégration",
+      onboardingSkipError: "Échec de l'ignorance de l'intégration",
+      preferencesSaveError: "Échec de l'enregistrement des préférences",
+      invalidResetLink: "Lien de récupération invalide ou expiré",
+      resetPasswordFailed: "Échec de la réinitialisation du mot de passe",
+      resetFailed: "Échec de l'envoi de l'e-mail de récupération",
+      invalidPhase: "Phase invalide",
+      invalidClientData: "Données client invalides",
+      challengeExpired: "Défi expiré ou introuvable",
+      authVerificationFailed: "Échec de la vérification de l'authentification",
+      regVerificationFailed: "Échec de la vérification de l'inscription",
+      sessionCreateError: "Échec de la création de la session",
+      tokenCreateError: "Échec de la création du jeton de session",
+      internalServerError: "Erreur interne du serveur",
+      noActiveSession: "Aucune session active",
+      fetchAuthUserError:
+        "Échec de la récupération de l'utilisateur authentifié",
+      fetchProfileError: "Échec de la récupération du profil",
+    },
+
+    /** Client-side error for Auth page */
+    error: "Erreur d'authentification ! Veuillez réessayer.",
   },
 } as const;
 

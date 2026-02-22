@@ -31,8 +31,6 @@ export const messages = {
         "An account with this email already exists. Please log in first.",
       accountCreateError: "Failed to create account. Please try again.",
     },
-  },
-  billing: {
     actions: { cancel: "Cancel Subscription" },
     cancelModal: {
       cancel: "Keep Subscription",

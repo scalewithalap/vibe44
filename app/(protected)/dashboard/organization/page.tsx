@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { OrganizationDashboard } from "@/components/organization/organization-dashboard";
+import { OrganizationDashboard } from "@/components/dashboard/organization/organization-dashboard";
 import {
   getActiveOrgContext,
   getOrgMembers,
@@ -18,7 +18,7 @@ import { getSubscriptionStatus } from "@/app/actions/billing";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
-import { CreateOrgDialog } from "@/components/organization/create-org-dialog";
+import { CreateOrgDialog } from "@/components/dashboard/organization/create-org-dialog";
 import { Building2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

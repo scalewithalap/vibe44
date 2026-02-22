@@ -30,7 +30,12 @@ const messages = {
       create: "Crear Organización",
     },
     members: {
-      roles: {},
+      actions: "Acciones",
+      roles: {
+        owner: "Propietario",
+        admin: "Administrador",
+        member: "Miembro",
+      },
       toasts: {
         roleUpdated: "Rol actualizado a {role}",
         roleUpdateFailed: "Error al actualizar rol",
@@ -45,6 +50,7 @@ const messages = {
       description: "Gestiona los miembros de tu equipo y sus roles.",
     },
     invite: {
+      title: "Invitar Miembro",
       description: "Invita a un nuevo miembro a tu organización.",
       emailPlaceholder: "colega@ejemplo.com",
       roleLabel: "Rol",
@@ -98,6 +104,7 @@ const messages = {
         "Las organizaciones son una función Pro. Actualiza para desbloquear la colaboración en equipo.",
     },
     dashboard: {
+      title: "Panel de la Organización",
       description: "Gestiona los miembros de tu equipo y sus permisos.",
       membersDescription:
         "{count, plural, =0 {Sin miembros} one {1 miembro} other {# miembros}} en tu organización",
@@ -159,12 +166,18 @@ const messages = {
         },
       },
       members: {
+        title: "Miembros",
+        you: "(tú)",
         description:
           "Gestiona quién tiene acceso a esta organización. ({count} miembros)",
         empty: "No se encontraron miembros.",
         makeAdmin: "Hacer Admin",
         makeMember: "Hacer Miembro",
-        roles: {},
+        roles: {
+          owner: "Propietario",
+          admin: "Administrador",
+          member: "Miembro",
+        },
         toasts: {
           removed: "Miembro eliminado",
           removeFailed: "Error al eliminar miembro",
@@ -225,6 +238,7 @@ const messages = {
       description: "Métricas detalladas de rendimiento e información",
     },
     Overview: {
+      title: "Resumen",
       description:
         "Resumen de las métricas de rendimiento e información de tu negocio.",
     },
@@ -235,7 +249,19 @@ const messages = {
         avgOrder: "Orden Promedio",
       },
       sales: {
-        status: {},
+        revenue: "Ingresos",
+        sales: "Ventas",
+        subscriptions: "Suscripciones",
+        activeNow: "Activos Ahora",
+        activity: "Actividad",
+        avgOrder: "Orden Promedio",
+        transactions: "Transacciones",
+        unknown: "Desconocido",
+        status: {
+          success: "Éxito",
+          failed: "Fallido",
+          processing: "Procesando",
+        },
       },
       days: {
         sun: "Dom",
@@ -248,6 +274,7 @@ const messages = {
       },
     },
     Projects: {
+      title: "Proyectos",
       description: "Gestiona y organiza tus proyectos.",
       newProject: "Nuevo Proyecto",
       createTitle: "Crear Proyecto",

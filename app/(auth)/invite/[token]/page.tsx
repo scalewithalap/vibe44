@@ -14,7 +14,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/server";
 import { getInvitationByToken } from "@/app/actions/organization";
-import { InviteCard } from "@/components/organization/invite-card";
+import { InviteCard } from "@/components/dashboard/organization/invite-card";
 
 import {
   Card,

@@ -15,10 +15,13 @@ const messages = {
   Auth: {
     loginTitle: "Bienvenido de nuevo",
     signupTitle: "Crear una cuenta",
-    passwordLabel: "Contraseña",
-    emailPlaceholder: "nombre@ejemplo.com",
     forgotPasswordTitle: "¿Olvidaste tu contraseña?",
-    forgotPassword: "¿Olvidaste tu contraseña?",
+    resetPasswordTitle: "Restablecer Contraseña",
+    emailPlaceholder: "nombre@ejemplo.com",
+    passwordLabel: "Contraseña",
+    nameLabel: "Nombre completo",
+
+    rememberMe: "Recuérdame",
     orContinueWith: "O continuar con",
 
     google: "Google",
@@ -27,18 +30,34 @@ const messages = {
 
     noAccount: "¿No tienes cuenta?",
     hasAccount: "¿Ya tienes cuenta?",
-    resetPasswordTitle: "Restablecer Contraseña",
     resetPasswordDesc:
       "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña",
     sendResetLink: "Enviar enlace",
+    emailSent: "Correo Enviado",
+    resetLinkSent: "Enlace de Recuperación Enviado",
     backToLogin: "Volver a Iniciar Sesión",
+    enterVerifiedEmail:
+      "Ingresa tu correo verificado para recibir un enlace de recuperación seguro.",
     checkEmail: "Revisa tu correo",
     checkEmailDesc:
       "Si existe una cuenta con ese correo, te hemos enviado instrucciones para restablecer tu contraseña.",
+    setNewPassword: "Establecer Nueva Contraseña",
+    chooseStrongPassword:
+      "Elige una contraseña fuerte para proteger tu cuenta.",
     newPassword: "Nueva Contraseña",
     confirmPassword: "Confirmar Contraseña",
     updatePassword: "Actualizar Contraseña",
     passwordUpdated: "Contraseña actualizada",
+    passwordUpdatedDesc:
+      "Tu contraseña ha sido actualizada. Redirigiéndote a la página de inicio de sesión...",
+    goToLogin: "Ir a Iniciar Sesión",
+    secureWorkspace: "Asegura tu",
+    workspace: "espacio de trabajo.",
+    secureDesc:
+      "Establece una contraseña robusta para proteger mejor tus datos, agentes y claves API.",
+    verifying: "Verificando el enlace de recuperación...",
+    invalidLink: "Enlace de Recuperación Inválido",
+    requestNewLink: "Solicitar Nuevo Enlace de Recuperación",
     passwordUpdateFailed: "Error al actualizar contraseña",
     signOut: "Cerrar Sesión",
     verifyEmail: "Verificar Correo",
@@ -87,7 +106,6 @@ const messages = {
     acceptTerms: "Debes aceptar los términos y condiciones.",
     passwordLength: "La contraseña debe tener al menos 8 caracteres.",
     passwordsNoMatch: "Las contraseñas no coinciden",
-    rememberMe: "Recuérdame",
     signupButton: "Registrarse",
 
     /** Auth Branding */
@@ -138,50 +156,62 @@ const messages = {
         body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
       },
       "2": {
-        role: "Founder at ScaleAI"
+        role: "Founder at ScaleAI",
       },
       "3": {
-        role: "CTO at DevScale"
+        role: "CTO at DevScale",
       },
       "4": {
-        role: "Indie Hacker"
+        role: "Indie Hacker",
       },
       "5": {
-        role: "Senior Dev at EnterpriseInc"
+        role: "Senior Dev at EnterpriseInc",
       },
     },
-  },
 
-  serverActions: {
-    notAuthenticated: "No autenticado",
-    mfaEnrollError: "Error al iniciar inscripción MFA",
-    mfaVerifyError: "Error al verificar código MFA",
-    mfaStatusError: "Error al comprobar estado MFA",
-    mfaListError: "Error al listar factores MFA",
-    mfaUnenrollError: "Error al deshabilitar MFA",
-    passkeyNameLength: "El nombre debe tener entre 1 y 100 caracteres",
-    passkeyNotFound: "Passkey no encontrada",
-    passkeyRenameError: "Error al renombrar passkey",
-    passkeyDeleteError: "Error al eliminar passkey",
-    fetchUserError: "Error al obtener datos del usuario",
-    invalidFields: "Campos inválidos",
-    updateProfileError: "Error al actualizar perfil",
-    deleteAccountError: "Error al eliminar cuenta. Por favor contacta soporte.",
-    deleteConfirmation: 'Por favor escribe "DELETE MY ACCOUNT" para confirmar.',
-    onboardingUpdateError: "Error al actualizar paso de integración",
-    onboardingCompleteError: "Error al completar integración",
-    onboardingSkipError: "Error al omitir integración",
-    preferencesSaveError: "Error al guardar preferencias",
-    invalidResetLink: "Enlace de restablecimiento inválido o caducado",
-    resetPasswordFailed: "Error al restablecer contraseña",
-    invalidPhase: "Fase inválida",
-    invalidClientData: "Datos de cliente inválidos",
-    challengeExpired: "Desafío caducado o no encontrado",
-    authVerificationFailed: "Error en verificación de autenticación",
-    regVerificationFailed: "Error en verificación de registro",
-    sessionCreateError: "Error al crear sesión",
-    tokenCreateError: "Error al crear token de sesión",
-    internalServerError: "Error interno del servidor",
+    /** Server-side action error messages */
+    serverActions: {
+      notAuthenticated: "No autenticado",
+      unauthorized: "No autorizado",
+      mfaEnrollError: "Error al iniciar inscripción MFA",
+      mfaVerifyError: "Error al verificar código MFA",
+      mfaStatusError: "Error al comprobar estado MFA",
+      mfaListError: "Error al listar factores MFA",
+      mfaUnenrollError: "Error al deshabilitar MFA",
+      passkeyNameLength: "El nombre debe tener entre 1 y 100 caracteres",
+      passkeyNotFound: "Passkey no encontrada",
+      passkeyRenameError: "Error al renombrar passkey",
+      passkeyDeleteError: "Error al eliminar passkey",
+      fetchUserError: "Error al obtener datos del usuario",
+      invalidFields: "Campos inválidos",
+      invalidInput: "Entrada inválida",
+      updateProfileError: "Error al actualizar perfil",
+      deleteAccountError:
+        "Error al eliminar cuenta. Por favor contacta soporte.",
+      deleteConfirmation:
+        'Por favor escribe "DELETE MY ACCOUNT" para confirmar.',
+      onboardingUpdateError: "Error al actualizar paso de integración",
+      onboardingCompleteError: "Error al completar integración",
+      onboardingSkipError: "Error al omitir integración",
+      preferencesSaveError: "Error al guardar preferencias",
+      invalidResetLink: "Enlace de restablecimiento inválido o caducado",
+      resetPasswordFailed: "Error al restablecer contraseña",
+      resetFailed: "Fallo al enviar el correo de recuperación",
+      invalidPhase: "Fase inválida",
+      invalidClientData: "Datos de cliente inválidos",
+      challengeExpired: "Desafío caducado o no encontrado",
+      authVerificationFailed: "Error en verificación de autenticación",
+      regVerificationFailed: "Error en verificación de registro",
+      sessionCreateError: "Error al crear sesión",
+      tokenCreateError: "Error al crear token de sesión",
+      internalServerError: "Error interno del servidor",
+      noActiveSession: "No hay sesión activa",
+      fetchAuthUserError: "Fallo al obtener el usuario autenticado",
+      fetchProfileError: "Fallo al obtener el perfil",
+    },
+
+    /** Client-side error for Auth page */
+    error: "¡Error de autenticación! Por favor, inténtalo de nuevo.",
   },
 } as const;
 

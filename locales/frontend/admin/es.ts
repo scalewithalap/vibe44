@@ -31,6 +31,7 @@ const messages = {
       users: "Usuarios",
       organizations: "Organizaciones",
       webhooks: "Webhooks",
+      system: "Salud del Sistema",
     },
 
     /** Notificaciones de Admin */
@@ -54,6 +55,7 @@ const messages = {
         deleteConfirm: '¿Estás seguro de que quieres eliminar "{name}"?',
         deleteSuccess: "Categoría eliminada",
         deleteError: "Error al eliminar categoría",
+        date: "Fecha de creación",
       },
       dialog: {
         createTitle: "Crear Categoría",
@@ -70,12 +72,17 @@ const messages = {
         createSuccess: "¡Categoría creada!",
         updateSuccess: "¡Categoría actualizada!",
         saveError: "Error al guardar categoría",
+        createBtn: "Crear Categoría",
       },
     },
     conversations: {
       title: "Conversaciones IA",
       description:
         "Monitorear y gestionar conversaciones de usuarios con el asistente de soporte IA",
+      emptyInbox: "Tu bandeja de entrada está vacía",
+      inboxTitle: "Bandeja de Entrada",
+      noSelection: "Selecciona una conversación para verla.",
+      openStatus: "Abierto",
       stats: {
         total: "Conversaciones Totales",
         fromSupport: "De tickets de soporte",
@@ -87,8 +94,9 @@ const messages = {
         selectTitle: "Selecciona una conversación",
         selectDesc: "Elige una conversación de la lista para ver detalles",
         aiConversation: "Conversación IA",
-
-        noSelection: "Selecciona una conversación para ver",
+        noSelection: "Selecciona una conversación para verla.",
+        invalidId: "ID de conversación inválido",
+        justNow: "Justo ahora",
       },
     },
     knowledgeBase: {
@@ -106,6 +114,8 @@ const messages = {
       statusError: "Error al actualizar estado",
       editor: {
         titleLabel: "Título",
+        create: "Crear",
+        saving: "Guardando...",
         titlePlaceholder: "ej. Cómo crear una cuenta",
         contentLabel: "Contenido",
         createSuccess: "Documento creado exitosamente",
@@ -127,7 +137,10 @@ const messages = {
         aiHint:
           "La IA usará este contenido para responder preguntas de usuarios. Sé detallado y preciso.",
       },
-      categories: {},
+      categories: {
+        billing: "Facturación y Precios",
+        general: "Soporte General",
+      },
       empty: {
         title: "No se encontraron documentos",
         searchDescription: "Intenta ajustar tus términos de búsqueda",
@@ -140,6 +153,7 @@ const messages = {
         inactiveBadge: "INACTIVO",
         chars: "{count} cars",
         updatedPrefix: "Actualizado {time}",
+        justNow: "Justo Ahora",
       },
       filter: {
         title: "Categorías",
@@ -165,6 +179,8 @@ const messages = {
         deleteConfirm: "¿Estás seguro de que quieres eliminar este envío?",
         deleteSuccess: "Envío eliminado",
         deleteError: "Error al eliminar",
+        copiedEmails: "Copiados recientemente",
+        emailCopied: "Correo copiado",
       },
       sheet: {
         sender: "Remitente",
@@ -203,6 +219,7 @@ const messages = {
           approved: "Afiliado aprobado exitosamente",
           rejected: "Afiliado rechazado",
           error: "Error al actualizar la solicitud",
+          invalidRate: "Tasa de comisión inválida",
         },
       },
       payouts: {
@@ -254,6 +271,10 @@ const messages = {
         },
       },
       errors: {},
+      status: {
+        approved: "Aprobado",
+        rejected: "Rechazado",
+      },
     },
     posts: {
       title: "Entradas del Blog",
@@ -264,6 +285,9 @@ const messages = {
         deleteConfirm: '¿Estás seguro de que quieres eliminar "{title}"?',
         deleteSuccess: "Entrada eliminada",
         deleteError: "Error al eliminar la entrada",
+        delete: "Eliminar",
+        edit: "Editar",
+        view: "Ver",
       },
       editor: {
         createTitle: "Crear Nueva Entrada",
@@ -272,6 +296,10 @@ const messages = {
         back: "Volver a Entradas",
         titleLabel: "Título de la Entrada",
         titlePlaceholder: "Ingresa el título",
+        categoryLabel: "Categoría",
+        slugLabel: "Slug",
+        draft: "Borrador",
+        published: "Publicado",
         slugPlaceholder: "slug-url-entrada",
         excerptLabel: "Extracto",
         excerptPlaceholder: "Breve resumen para SEO y vistas previas",
@@ -423,6 +451,12 @@ const messages = {
         deleteConfirmDesc:
           "Esta acción no se puede deshacer. Esto eliminará permanentemente la organización y todos los datos asociados.",
         deleteSuccess: "Organización eliminada exitosamente",
+        deleteError: "Fallo al eliminar la organización",
+        created: "Creado",
+        members: "Miembros",
+        organization: "Organización",
+        subscription: "Suscripción",
+        unknown: "Desconocido",
       },
       descriptionWithCount:
         "Gestionar organizaciones y equipos de la plataforma ({count} total)",
@@ -441,6 +475,7 @@ const messages = {
       description: "Gestionar usuarios y permisos.",
       table: {
         joined: "Unido",
+        subscription: "Suscripción",
         empty: "No se encontraron usuarios.",
         copyId: "Copiar ID de Usuario",
         impersonate: "Suplantar Usuario",
@@ -455,9 +490,28 @@ const messages = {
       },
       searchPlaceholder: "Buscar usuarios...",
     },
+    waitlist: {
+      title: "Lista de Espera",
+      description: "Gestionar inscripciones de la lista de espera.",
+      table: {
+        copy: "Copiar",
+        copyAll: "Copiar Todos",
+        copyAllSuccess: "Todos los correos copiados",
+        copySuccess: "Correo copiado",
+        email: "Correo",
+        empty: "La lista de espera está vacía",
+        remove: "Eliminar",
+        removedSuccess: "Eliminado correctamente",
+        removeError: "Fallo al eliminar",
+        signedUp: "Inscrito",
+        source: "Fuente",
+      },
+    },
 
     webhooks: {
       title: "Registros de Webhooks",
+      description:
+        "Supervisa, depura y reintenta eventos de webhooks del sistema.",
       loadError: "Error al cargar los registros de webhooks",
       retryInitiated: "Reintento iniciado",
       retryError: "Error al reintentar el webhook",
@@ -480,6 +534,7 @@ const messages = {
         errorMessage: "Mensaje de Error",
         eventId: "ID del Evento",
         lastAttempt: "Último Intento",
+        created: "Creado",
       },
       providers: {
         stripe: "Stripe",
@@ -489,28 +544,36 @@ const messages = {
         dodo: "Dodo",
       },
       status: {},
+      errorMessage: "Mensaje de Error",
+      eventId: "ID del Evento",
+      lastAttempt: "Último Intento",
     },
   },
-  Impersonation: {
-    banner: "⚠️ Suplantando: {email}",
-    stop: "Detener suplantación",
-    errorSelf: "No puedes suplantarte a ti mismo.",
-    errorAdmin: "No puedes suplantar a otro super-administrador.",
-    stopSuccess: "Suplantación detenida",
-    stopError: "Error al detener suplantación",
-    alreadyImpersonating:
-      "Ya estás suplantando a un usuario. Detén la sesión actual primero.",
-    targetUserNotFound: "Usuario objetivo no encontrado",
-    startError: "Error al iniciar suplantación",
-    noActiveSession: "No hay sesión de suplantación activa",
-    userNoLongerExists: "El usuario suplantado ya no existe",
-    fetchProfileError: "Error al obtener perfil del usuario suplantado",
-    fetchAuthUserError:
-      "Error al obtener datos de autenticación del usuario suplantado",
-    superAdminRequired: "Acceso de super-administrador requerido",
-  },
   Admin: {
+    Impersonation: {
+      banner: "⚠️ Suplantando a: {email}",
+      stop: "Detener Suplantación",
+      errorSelf: "No puedes suplantarte a ti mismo.",
+      errorAdmin: "No puedes suplantar a otro superadministrador.",
+      stopSuccess: "Suplantación detenida",
+      stopError: "Fallo al detener la suplantación",
+      alreadyImpersonating:
+        "Ya estás suplantando a un usuario. Detén la sesión actual primero.",
+      targetUserNotFound: "Usuario destino no encontrado",
+      startError: "Fallo al iniciar la suplantación",
+      noActiveSession: "No hay sesión de suplantación activa",
+      userNoLongerExists: "El usuario suplantado ya no existe",
+      fetchProfileError: "Fallo al obtener el perfil del usuario suplantado",
+      fetchAuthUserError:
+        "Fallo al obtener la autenticación del usuario suplantado",
+      superAdminRequired: "Se requiere acceso de superadministrador",
+    },
     serverActions: {
+      adminRequired: "Se requiere acceso de superadministrador",
+      deleteOrgError: "Fallo al eliminar la organización",
+      invalidRequest: "Solicitud inválida",
+      fetchConversationsError: "Error al obtener conversaciones",
+      conversationNotFound: "Conversación no encontrada",
       fetchUsersError: "Error al obtener usuarios",
       fetchOrgsError: "Error al obtener organizaciones",
       orgNotFound: "Organización no encontrada",
@@ -525,19 +588,13 @@ const messages = {
       qstashError: "Error de QStash: {status}",
       resetUsageError: "Error al activar restablecimiento de uso",
       fetchApiStatsError: "Error al obtener estadísticas de uso de API",
-      fetchConversationsError: "Error al obtener conversaciones",
-      conversationNotFound: "Conversación no encontrada",
       fetchConversationError: "Error al obtener conversación",
       invalidStatus: "Estado inválido. Debe ser: active, resolved o escalated",
-      updateConversationError: "Error al actualizar conversación",
       messageContentRequired: "Contenido del mensaje requerido",
       sendReplyError: "Error al enviar respuesta",
       fetchTicketsError: "Error al obtener tickets de soporte",
-      ticketNotFound: "Ticket no encontrado",
-      fetchTicketError: "Error al obtener ticket",
       fetchPostsError: "Error al obtener entradas",
       createPostError: "Error al crear entrada",
-      postNotFound: "Entrada no encontrada",
       fetchPostError: "Error al obtener entrada",
       updatePostError: "Error al actualizar entrada",
       deletePostError: "Error al eliminar entrada",

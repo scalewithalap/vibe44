@@ -11,6 +11,7 @@
 
 const messages = {
   Support: {
+    newConversationDefaultTitle: "Nouvelle conversation",
     hero: {
       title: "Comment pouvons-nous vous aider ?",
       subtitle:
@@ -66,6 +67,7 @@ const messages = {
         title: "Cela a-t-il été utile ?",
       },
       error: {
+        loadFailed: "Échec du chargement de la conversation",
         limit:
           "Vous avez atteint la limite de messages. Veuillez passer au niveau supérieur pour un support illimité.",
 
@@ -83,6 +85,7 @@ const messages = {
       input: {},
       status: {},
       date: {
+        justNow: "à l'instant",
         hoursAgo: "Il y a {hours}h",
         yesterday: "Hier",
         daysAgo: "Il y a {days}j",
@@ -131,8 +134,14 @@ const messages = {
       success: "Ticket créé avec succès",
       validation: {
         subjectRequired: "Veuillez entrer un sujet",
+        replyRequired: "Veuillez entrer une réponse",
+        replyTooLong: "La réponse est trop longue (max 5000 caractères)",
       },
       createError: "Échec de la création du ticket",
+      cancel: "Annuler",
+      subject: "Sujet",
+      genericError: "Un problème est survenu. Veuillez réessayer.",
+      notAvailable: "Tickets non disponibles",
       detail: {
         title: "Détails du Ticket",
         opened: "Ouvert le {date}",
@@ -147,25 +156,36 @@ const messages = {
         replyLabel: "Répondre au ticket",
         attach: "Joindre des fichiers",
       },
-      statusLabel: {},
+      statusLabel: {
+        open: "Ouvert",
+        resolved: "Résolu",
+        pending: "En attente",
+        unknown: "Inconnu",
+      },
       priorityLabel: {
         low: "Basse",
         normal: "Normale",
         high: "Haute",
         urgent: "Urgente",
+        select: "Sélectionner la priorité",
       },
       categoryLabels: {
         feature_request: "Demande de Fonctionnalité",
         bug: "Signaler un Bug",
+        billing: "Facturation",
+        general: "Général",
       },
     },
     serverActions: {
       unauthorized: "Authentification requise",
+      notFound: "Ressource introuvable",
       createError: "Échec de la création du ticket",
       fetchError: "Échec de la récupération des tickets",
-
       accessDenied: "Accès refusé",
-
+      conversationNotFound: "Conversation introuvable",
+      fetchSingleError: "Échec de la récupération du ticket",
+      invalidInput: "Entrée fournie invalide",
+      loadConversationError: "Échec du chargement de la conversation",
       noUpdates: "Aucune mise à jour fournie",
       updateError: "Échec de la mise à jour du ticket",
       adminInternalNotes:

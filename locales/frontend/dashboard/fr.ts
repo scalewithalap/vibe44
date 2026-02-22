@@ -30,7 +30,12 @@ const messages = {
       create: "Créer une Organisation",
     },
     members: {
-      roles: {},
+      actions: "Actions",
+      roles: {
+        owner: "Propriétaire",
+        admin: "Administrateur",
+        member: "Membre",
+      },
       toasts: {
         roleUpdated: "Rôle mis à jour à {role}",
         roleUpdateFailed: "Échec de la mise à jour du rôle",
@@ -46,6 +51,7 @@ const messages = {
       description: "Gérez les membres de votre équipe et leurs rôles.",
     },
     invite: {
+      title: "Inviter un Membre",
       description: "Invitez un nouveau membre dans votre organisation.",
       emailPlaceholder: "collegue@exemple.com",
       roleLabel: "Rôle",
@@ -98,6 +104,7 @@ const messages = {
         "Les organisations sont une fonctionnalité Pro. Mettez à niveau pour débloquer la collaboration d'équipe.",
     },
     dashboard: {
+      title: "Tableau de Bord de l'Organisation",
       description: "Gérez les membres de votre équipe et les permissions.",
       membersTitle: "Membres de l'Équipe",
       membersDescription:
@@ -161,13 +168,18 @@ const messages = {
       },
       members: {
         title: "Membres de l'Équipe",
+        you: "(vous)",
         description:
           "Gérez qui a accès à cette organisation. ({count} membres)",
         empty: "Aucun membre trouvé.",
         makeAdmin: "Passer Admin",
         makeMember: "Passer Membre",
 
-        roles: {},
+        roles: {
+          owner: "Propriétaire",
+          admin: "Administrateur",
+          member: "Membre",
+        },
         toasts: {
           removed: "Membre supprimé",
           removeFailed: "Échec de la suppression du membre",
@@ -229,6 +241,7 @@ const messages = {
       description: "Mesures de performance détaillées et informations",
     },
     Overview: {
+      title: "Aperçu",
       description:
         "Aperçu des indicateurs de performance et des informations de votre entreprise.",
     },
@@ -239,7 +252,19 @@ const messages = {
         avgOrder: "Panier Moyen",
       },
       sales: {
-        status: {},
+        revenue: "Revenu",
+        sales: "Ventes",
+        subscriptions: "Abonnements",
+        activeNow: "Actifs",
+        activity: "Activité",
+        avgOrder: "Panier Moyen",
+        transactions: "Transactions",
+        unknown: "Inconnu",
+        status: {
+          success: "Succès",
+          failed: "Échoué",
+          processing: "En cours",
+        },
       },
       days: {
         sun: "Dim",
@@ -252,6 +277,7 @@ const messages = {
       },
     },
     Projects: {
+      title: "Projets",
       description: "Gérez et organisez vos projets.",
       newProject: "Nouveau Projet",
       createTitle: "Créer un Projet",

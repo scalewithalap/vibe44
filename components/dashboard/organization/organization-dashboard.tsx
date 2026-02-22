@@ -27,8 +27,8 @@ import {
   TeamMemberList,
   TeamMember,
   MemberRole,
-} from "@/components/organization/team-member-list";
-import { InviteMemberDialog } from "@/components/organization/invite-member-dialog";
+} from "@/components/dashboard/organization/team-member-list";
+import { InviteMemberDialog } from "@/components/dashboard/organization/invite-member-dialog";
 import { toast } from "sonner";
 import {
   updateMemberRole,

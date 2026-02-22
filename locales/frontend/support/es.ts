@@ -11,6 +11,7 @@
 
 const messages = {
   Support: {
+    newConversationDefaultTitle: "Nueva conversación",
     hero: {
       title: "¿Cómo podemos ayudar?",
       subtitle:
@@ -66,6 +67,7 @@ const messages = {
         title: "¿Fue útil?",
       },
       error: {
+        loadFailed: "Error al cargar conversación",
         limit:
           "Has alcanzado el límite de mensajes. Por favor actualiza para soporte ilimitado.",
 
@@ -83,6 +85,7 @@ const messages = {
       input: {},
       status: {},
       date: {
+        justNow: "justo ahora",
         hoursAgo: "Hace {hours}h",
         yesterday: "Ayer",
         daysAgo: "Hace {days}d",
@@ -133,8 +136,14 @@ const messages = {
       success: "Ticket creado exitosamente",
       validation: {
         subjectRequired: "Por favor ingrese un asunto",
+        replyRequired: "Por favor ingrese una respuesta",
+        replyTooLong: "La respuesta es demasiado larga (máx. 5000 caracteres)",
       },
       createError: "Error al crear ticket",
+      cancel: "Cancelar",
+      subject: "Asunto",
+      genericError: "Algo salió mal. Por favor, inténtelo de nuevo.",
+      notAvailable: "Tickets no disponibles",
       detail: {
         title: "Detalles del Ticket",
         opened: "Abierto {date}",
@@ -149,22 +158,36 @@ const messages = {
         replyLabel: "Responder al ticket",
         attach: "Adjuntar archivos",
       },
-      statusLabel: {},
+      statusLabel: {
+        open: "Abierto",
+        resolved: "Resuelto",
+        pending: "Pendiente",
+        unknown: "Desconocido",
+      },
       priorityLabel: {
         low: "Baja",
         normal: "Normal",
         high: "Alta",
         urgent: "Urgente",
+        select: "Seleccionar Prioridad",
       },
       categoryLabels: {
         feature_request: "Solicitud de Función",
         bug: "Reporte de Error",
+        billing: "Facturación",
+        general: "General",
       },
     },
     serverActions: {
       unauthorized: "Autenticación requerida",
+      notFound: "Recurso no encontrado",
       createError: "Error al crear ticket",
       fetchError: "Error al obtener tickets",
+      accessDenied: "Acceso denegado",
+      conversationNotFound: "Conversación no encontrada",
+      fetchSingleError: "Error al obtener ticket",
+      invalidInput: "Entrada proporcionada inválida",
+      loadConversationError: "Error al cargar conversación",
       noUpdates: "No se proporcionaron actualizaciones",
       updateError: "Error al actualizar ticket",
       adminInternalNotes:

@@ -16,7 +16,7 @@ import {
 } from "@/app/actions/organization";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/auth/server";
-import { OrgSettingsTabs } from "@/components/organization/org-settings-tabs";
+import { OrgSettingsTabs } from "@/components/dashboard/organization/org-settings-tabs";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 
