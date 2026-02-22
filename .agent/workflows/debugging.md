@@ -32,7 +32,7 @@ Check Supabase Dashboard → Logs → Postgres
 
 ### "Type 'X' is not assignable to type 'Y'"
 
-1. Check the type definitions in `lib/db/schema.ts`
+1. Check the type definitions in the `lib/db/schema/` domain files (e.g., `users.ts`, `billing.ts`)
 2. Verify Zod schemas match TypeScript types
 3. Use `as const` for literal types
 

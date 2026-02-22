@@ -1,0 +1,446 @@
+"use server";
+
+/**
+ * Organization — Core CRUD & Context
+ * Create, update, delete, get, and list organizations + active org context.
+ */
+
+import { handleActionError } from "@/lib/actions/error-handler";
+import { isOrgAdmin, isOrgMember } from "@/lib/auth/org-auth";
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { getTranslations } from "next-intl/server";
+import { orgMembers, profiles, organizations } from "@/lib/db/schema";
+import { eq, and, desc } from "drizzle-orm";
+import { config } from "@/lib/config";
+import { logActivity } from "@/lib/activity";
+import type { ActionResult } from "@/lib/types/action-result";
+import {
+  createOrgSchema,
+  updateOrgSchema,
+  generateSlug,
+  getMaxMembersForTier,
+} from "./_shared";
+
+// Re-export OrgRole type from shared
+export type { OrgRole } from "./_shared";
+
+// -----------------------------------------------------------------------------
+// CREATE ORGANIZATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Create a new organization and set current user as owner/admin.
+ */
+export async function createOrganization(
+  name: string,
+): Promise<ActionResult<{ orgId: string; slug: string }>> {
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
+  if (!config.features.organizations) {
+    return { success: false, error: tOrg("disabled") };
+  }
+
+  const parsed = createOrgSchema.safeParse({ name });
+  if (!parsed.success) {
+    return { success: false, error: tCommon("invalidInput") };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const [profile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, user.id));
+
+    const tier = profile?.subscriptionTier || "free";
+    const maxMembers = getMaxMembersForTier(tier);
+
+    if (maxMembers <= 1 && tier !== "pro") {
+      return { success: false, error: tOrg("upgradeRequired") };
+    }
+
+    const slug = generateSlug(parsed.data.name);
+
+    const [org] = await db
+      .insert(organizations)
+      .values({
+        name: parsed.data.name,
+        slug,
+        ownerId: user.id,
+        subscriptionTier: tier,
+        maxMembers,
+      })
+      .returning();
+
+    await db.insert(orgMembers).values({
+      orgId: org.id,
+      userId: user.id,
+      role: "admin",
+    });
+
+    await db
+      .update(profiles)
+      .set({ activeOrgId: org.id, updatedAt: new Date() })
+      .where(eq(profiles.id, user.id));
+
+    await logActivity({
+      userId: user.id,
+      action: "organization_created",
+      description: `Created organization: ${name}`,
+      metadata: { orgId: org.id },
+    });
+
+    revalidatePath("/dashboard");
+    return { success: true, data: { orgId: org.id, slug: org.slug } };
+  } catch (error) {
+    return handleActionError(error, "createOrganization", tCommon("generic"));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// UPDATE ORGANIZATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Update organization settings (admin only).
+ */
+export async function updateOrganization(
+  orgId: string,
+  data: { name?: string; logoUrl?: string; settings?: Record<string, unknown> },
+): Promise<ActionResult> {
+  const tCommon = await getTranslations("Common.serverErrors");
+
+  const parsed = updateOrgSchema.safeParse({ orgId, data });
+  if (!parsed.success) {
+    return { success: false, error: tCommon("invalidInput") };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    if (!(await isOrgAdmin(orgId, user.id))) {
+      return { success: false, error: "Admin access required" };
+    }
+
+    await db
+      .update(organizations)
+      .set({
+        ...(data.name && { name: data.name.trim() }),
+        ...(data.logoUrl !== undefined && { logoUrl: data.logoUrl }),
+        ...(data.settings && { settings: data.settings }),
+        updatedAt: new Date(),
+      })
+      .where(eq(organizations.id, orgId));
+
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (error) {
+    return handleActionError(error, "updateOrganization", tCommon("generic"));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// DELETE ORGANIZATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Delete organization (owner only).
+ */
+export async function deleteOrganization(orgId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
+  try {
+    const [org] = await db
+      .select({ ownerId: organizations.ownerId, name: organizations.name })
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
+
+    if (!org) {
+      return { success: false, error: "Organization not found" };
+    }
+
+    if (org.ownerId !== user.id) {
+      return { success: false, error: tOrg("ownerOnly") };
+    }
+
+    await db
+      .update(profiles)
+      .set({ activeOrgId: null, updatedAt: new Date() })
+      .where(eq(profiles.activeOrgId, orgId));
+
+    await db.delete(organizations).where(eq(organizations.id, orgId));
+
+    await logActivity({
+      userId: user.id,
+      action: "organization_deleted",
+      description: `Deleted organization: ${org.name}`,
+    });
+
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (error) {
+    return handleActionError(error, "deleteOrganization", tCommon("generic"));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET ORGANIZATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Get organization by ID (member access).
+ */
+export async function getOrganization(
+  orgId: string,
+): Promise<ActionResult<typeof organizations.$inferSelect>> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const tCommon = await getTranslations("Common.serverErrors");
+
+  try {
+    if (!(await isOrgMember(orgId, user.id))) {
+      return { success: false, error: "Not a member of this organization" };
+    }
+
+    const [org] = await db
+      .select()
+      .from(organizations)
+      .where(eq(organizations.id, orgId));
+
+    if (!org) {
+      return { success: false, error: "Organization not found" };
+    }
+
+    return { success: true, data: org };
+  } catch (error) {
+    return handleActionError(error, "getOrganization", tCommon("generic"));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET USER ORGANIZATIONS
+// -----------------------------------------------------------------------------
+
+/**
+ * List all organizations the user belongs to.
+ */
+export async function getUserOrganizations(): Promise<
+  ActionResult<
+    Array<{
+      org: typeof organizations.$inferSelect;
+      role: string;
+      isOwner: boolean;
+    }>
+  >
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  try {
+    const memberships = await db
+      .select({
+        membershipRole: orgMembers.role,
+        membershipJoinedAt: orgMembers.joinedAt,
+        orgId: organizations.id,
+        orgName: organizations.name,
+        orgSlug: organizations.slug,
+        orgLogoUrl: organizations.logoUrl,
+        orgOwnerId: organizations.ownerId,
+        orgSubscriptionTier: organizations.subscriptionTier,
+        orgMaxMembers: organizations.maxMembers,
+        orgSeatCount: organizations.seatCount,
+        orgSeatPriceId: organizations.seatPriceId,
+        orgCreatedAt: organizations.createdAt,
+        orgUpdatedAt: organizations.updatedAt,
+        orgSettings: organizations.settings,
+      })
+      .from(orgMembers)
+      .innerJoin(organizations, eq(orgMembers.orgId, organizations.id))
+      .where(eq(orgMembers.userId, user.id))
+      .orderBy(desc(orgMembers.joinedAt));
+
+    const orgs = memberships.map((m) => ({
+      org: {
+        id: m.orgId,
+        name: m.orgName,
+        slug: m.orgSlug,
+        logoUrl: m.orgLogoUrl,
+        ownerId: m.orgOwnerId,
+        subscriptionTier: m.orgSubscriptionTier,
+        maxMembers: m.orgMaxMembers,
+        seatCount: m.orgSeatCount,
+        seatPriceId: m.orgSeatPriceId,
+        createdAt: m.orgCreatedAt,
+        updatedAt: m.orgUpdatedAt,
+        settings: m.orgSettings,
+      },
+      role: m.membershipRole,
+      isOwner: m.orgOwnerId === user.id,
+    }));
+
+    return { success: true, data: orgs };
+  } catch (error) {
+    const tCommon = await getTranslations("Common.serverErrors");
+    return handleActionError(error, "getUserOrganizations", tCommon("generic"));
+  }
+}
+
+// -----------------------------------------------------------------------------
+// SWITCH ACTIVE ORGANIZATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Switch user's active organization context.
+ */
+export async function switchActiveOrganization(
+  orgId: string | null,
+): Promise<ActionResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const tCommon = await getTranslations("Common.serverErrors");
+  const tOrg = await getTranslations("Organization.errors");
+
+  try {
+    if (orgId && !(await isOrgMember(orgId, user.id))) {
+      return { success: false, error: tOrg("notMember") };
+    }
+
+    await db
+      .update(profiles)
+      .set({ activeOrgId: orgId, updatedAt: new Date() })
+      .where(eq(profiles.id, user.id));
+
+    revalidatePath("/dashboard");
+    return { success: true };
+  } catch (error) {
+    return handleActionError(
+      error,
+      "switchActiveOrganization",
+      tCommon("generic"),
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// GET ACTIVE ORG CONTEXT
+// -----------------------------------------------------------------------------
+
+/**
+ * Get the user's active organization context (for middleware/layouts).
+ */
+export async function getActiveOrgContext(): Promise<
+  ActionResult<{
+    activeOrg: typeof organizations.$inferSelect | null;
+    role: string | null;
+    isOwner: boolean;
+  }>
+> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: "Unauthorized" };
+  }
+
+  const tCommon = await getTranslations("Common.serverErrors");
+
+  try {
+    const [profile] = await db
+      .select({ activeOrgId: profiles.activeOrgId })
+      .from(profiles)
+      .where(eq(profiles.id, user.id));
+
+    if (!profile?.activeOrgId) {
+      return {
+        success: true,
+        data: { activeOrg: null, role: null, isOwner: false },
+      };
+    }
+
+    const [membership] = await db
+      .select({
+        membership: orgMembers,
+        org: organizations,
+      })
+      .from(orgMembers)
+      .innerJoin(organizations, eq(orgMembers.orgId, organizations.id))
+      .where(
+        and(
+          eq(orgMembers.orgId, profile.activeOrgId),
+          eq(orgMembers.userId, user.id),
+        ),
+      );
+
+    if (!membership) {
+      await db
+        .update(profiles)
+        .set({ activeOrgId: null, updatedAt: new Date() })
+        .where(eq(profiles.id, user.id));
+      return {
+        success: true,
+        data: { activeOrg: null, role: null, isOwner: false },
+      };
+    }
+
+    return {
+      success: true,
+      data: {
+        activeOrg: membership.org,
+        role: membership.membership.role,
+        isOwner: membership.org.ownerId === user.id,
+      },
+    };
+  } catch (error) {
+    return handleActionError(error, "getActiveOrgContext", tCommon("generic"));
+  }
+}

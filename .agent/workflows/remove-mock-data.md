@@ -98,6 +98,7 @@ import {
 ```
 
 Replace:
+
 - `USE_MOCK_DATA ? MOCK_TRAFFIC_SOURCES : []` → `[]`
 - `USE_MOCK_DATA ? MOCK_USER_GROWTH : []` → `[]`
 
@@ -135,6 +136,7 @@ const QUOTES = [
 ### Step 3: Remove mock data type exports (optional)
 
 If no other file uses them, delete the type interfaces from your codebase:
+
 - `DashboardMetricData`
 - `DashboardChartDataPoint`
 - `DashboardRevenueData`
@@ -154,7 +156,8 @@ Zero TypeScript errors = success.
 ## What Stays
 
 The following are **not** mock data and should remain:
-- `lib/config.ts` — pricing tiers, feature flags (your real config)
+
+- `lib/config/` — pricing tiers, feature flags (your real config)
 - `locales/` — translation files (your real i18n)
 - `content/` — documentation content (your real docs)
 - Avatar images in `public/clients/avatars/` — replace with your own or remove

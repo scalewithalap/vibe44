@@ -8,12 +8,12 @@ This workflow documents how to fully strip organization code from the codebase. 
 
 ## Prerequisites
 
-- Set `config.features.organizations` to `false` in `lib/config.ts` first
+- Set `config.features.organizations` to `false` in `lib/config/app.ts` first
 - Verify the app builds and works without orgs before deleting code
 
 ## Step 1: Disable Feature Flag
 
-In `lib/config.ts`, set:
+In `lib/config/app.ts`, set:
 
 ```typescript
 features: {
@@ -70,7 +70,7 @@ In `app/actions/billing.ts`:
 
 ## Step 7: Clean Database Schema
 
-In `lib/db/schema.ts`, remove these table definitions:
+In `lib/db/schema/organizations.ts`, remove these table definitions:
 
 - `organizations`
 - `orgMembers`
@@ -88,7 +88,7 @@ DROP TABLE IF EXISTS organizations CASCADE;
 
 ## Step 8: Remove Config References
 
-In `lib/config.ts`:
+In `lib/config/app.ts`:
 
 - Remove `organizations` from `features`
 - Remove `seatBilling` from `features`

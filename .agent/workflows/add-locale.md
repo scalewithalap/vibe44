@@ -4,11 +4,11 @@ description: How to add a new language/locale to the application
 
 # Add Locale Workflow
 
-> 📖 **Reference:** `.agent/skills/agentnative-i18n/SKILL.md` (full architecture) · `lib/config.ts` (i18n section) · `lib/i18n/routing.ts` · `lib/i18n/request.ts`
+> 📖 **Reference:** `.agent/skills/agentnative-i18n/SKILL.md` (full architecture) · `lib/config/app.ts` (i18n section) · `lib/i18n/routing.ts` · `lib/i18n/request.ts`
 
 ## Prerequisites
 
-- `features.i18n` must be `true` in `lib/config.ts`
+- `features.i18n` must be `true` in `lib/config/app.ts`
 - `next-intl` is installed and `NextIntlClientProvider` wraps the app in `app/layout.tsx`
 
 ## Steps
@@ -16,7 +16,7 @@ description: How to add a new language/locale to the application
 ### 1. Register the Locale in Config
 
 // turbo
-Open `lib/config.ts` and update the `i18n` block:
+Open `lib/config/app.ts` and update the `i18n` block:
 
 ```ts
 i18n: {

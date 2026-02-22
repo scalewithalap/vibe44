@@ -24,7 +24,7 @@ description: How to add a new feature to the application
 1. Update schema:
 
 ```bash
-# Edit lib/db/schema.ts
+# Edit the appropriate domain file under lib/db/schema/
 ```
 
 // turbo 2. Push changes:

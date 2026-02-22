@@ -4,16 +4,16 @@
 
 ## Overview
 
-| Property    | Value                          |
-| :---------- | :----------------------------- |
-| Database    | PostgreSQL (Supabase)          |
-| ORM         | Drizzle ORM                    |
-| Schema File | `lib/db/schema.ts`             |
-| Tables      | 27                             |
-| PK Strategy | UUID                           |
-| Timestamps  | `timestamptz` (timezone-aware) |
-| String Type | `text` (not `varchar`)         |
-| Deletion    | Hard deletes with CASCADE      |
+| Property    | Value                                 |
+| :---------- | :------------------------------------ |
+| Database    | PostgreSQL (Supabase)                 |
+| ORM         | Drizzle ORM                           |
+| Schema File | `lib/db/schema.ts` (barrel re-export) |
+| Tables      | 27                                    |
+| PK Strategy | UUID                                  |
+| Timestamps  | `timestamptz` (timezone-aware)        |
+| String Type | `text` (not `varchar`)                |
+| Deletion    | Hard deletes with CASCADE             |
 
 ## Schema Reference (27 Tables)
 
@@ -213,7 +213,7 @@ CREATE POLICY "Users can update own profile"
 
 Follow the [database-migration workflow](../.agent/workflows/database-migration.md):
 
-1. Define the table in `lib/db/schema.ts`
+1. Define the table in the appropriate domain file under `lib/db/schema/` (e.g., `users.ts`, `billing.ts`, `support.ts`), then re-export from `lib/db/schema.ts`
 2. Add RLS policies in `supabase/schema.sql`
 3. Run `npm run db:push` (dev) or `npm run db:generate` (prod)
 4. Add corresponding Server Actions in `app/actions/`

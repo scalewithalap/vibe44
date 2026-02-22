@@ -72,7 +72,7 @@ Read the workflow file in `.agent/workflows/` and follow each step.
 
 ### Database Migration (`database-migration.md`)
 
-1. Define table in `lib/db/schema.ts`.
+1. Define table in the appropriate `lib/db/schema/` domain file (e.g., `users.ts`, `billing.ts`).
 2. Add RLS policies in `supabase/schema.sql`.
 3. Run `npm run db:push` (dev) or `npm run db:generate` (prod).
 4. Create Server Actions for CRUD.
@@ -103,7 +103,7 @@ Read the workflow file in `.agent/workflows/` and follow each step.
 ### Add OAuth Provider (`add-oauth-provider.md`)
 
 1. Enable provider in Supabase Dashboard → Auth → Providers.
-2. Add to `lib/config.ts` social auth config.
+2. Add to `lib/config/app.ts` social auth config.
 3. Update `components/auth/social-buttons.tsx`.
 4. Add translations to locale files.
 

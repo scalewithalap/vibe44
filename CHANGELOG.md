@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var
 - **5 Providers** — Stripe, Polar, Lemon Squeezy, Dodo Payments, Creem
 - **Billing Models** — Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits
-- **3 Tiers** — Free, Starter ($29/mo), Pro ($49/mo) — configured in `lib/config.ts`
+- **3 Tiers** — Free, Starter ($29/mo), Pro ($49/mo) — configured in `lib/config/pricing.ts`
 - **Webhook Idempotency** — `webhook_logs` table with `event_id` deduplication
 - **Usage-Based Credits** — `deduct_credits()` with `FOR UPDATE` row locking
 - **Guest Checkout** — Unauthenticated purchases with post-payment account linking; `FloatingLabelInput` UI
@@ -128,6 +128,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Paginated Affiliates** — `getAffiliateApplications()` uses cursor-based pagination (default 50, max 100), replacing hardcoded `.limit(100)`
 - **Paginated Invoices** — `getUserInvoices()` uses offset-based pagination (default 50, max 200) instead of unbounded `SELECT`
 - **Explicit JSON Parse Error** — `DELETE /api/user/delete-account` returns `400 Bad Request` for invalid JSON body instead of silently swallowing parse errors
+
+### 🏗️ Codebase Modularization
+
+- **Modular Database Schema** — Splits monolithic `lib/db/schema.ts` (1772 lines) into 14 domain-specific files under `lib/db/schema/` (users, blog, marketing, projects, billing, notifications, activity, support, affiliates, organizations, webhooks, auth, legal) with centralized `_relations.ts` and a barrel re-export preserving all existing `@/lib/db/schema` imports
+- **Modular Config** — Splits `lib/config.ts` (652 lines) into `lib/config/pricing.ts`, `lib/config/app.ts`, and `lib/config/environment.ts` with barrel re-export preserving all existing `@/lib/config` imports
+- **Circular Dependency Resolution** — Resolves `users.ts ↔ affiliates.ts` circular import by managing cross-domain FK constraints via database migrations and ORM relations in `_relations.ts`
 
 ### 🔧 Server Action Architecture
 

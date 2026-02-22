@@ -5,7 +5,7 @@ description: Backend architecture, schema, patterns, and security for AI agent c
 
 # AgentNative Backend Architecture
 
-> **Source of Truth** for all backend development. Read `lib/db/schema.ts` for exact column definitions. Read `lib/config.ts` for pricing, features, and limits.
+> **Source of Truth** for all backend development. Read `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`) for exact column definitions. Read `lib/config/` (barrel: `lib/config.ts`) for pricing, features, and limits.
 
 ## Critical Rules (Read First)
 
@@ -106,7 +106,7 @@ lib/
 ├── billing/              # Billing logic & credit helpers
 ├── blog/                 # Blog post utilities
 ├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
-├── db/                   # index.ts (Drizzle client), schema.ts (27 tables)
+├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
@@ -124,7 +124,7 @@ lib/
 ├── trigger/              # Trigger.dev background tasks (5 files)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
-├── config.ts             # Pricing tiers, feature flags, billing config, isDevMode(), getEnvironment()
+├── config.ts             # Barrel re-export from config/ (pricing, app, environment)
 └── utils.ts              # General utilities
 
 proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
@@ -255,7 +255,7 @@ export const contactUpdateStatusSchema = z.object({ ... });
 
 ## Database Schema (27 Tables)
 
-> **Source of truth**: `lib/db/schema.ts`. All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE (no soft deletes).
+> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE (no soft deletes).
 
 | Table                      | Purpose                      | Key Columns                                                           |
 | :------------------------- | :--------------------------- | :-------------------------------------------------------------------- |
@@ -318,7 +318,7 @@ await provider.createCheckoutSession({ ... });
 - `getSubscription()` / `cancelSubscription()`
 - `getOrCreateCustomer()`
 
-**Pricing Tiers** (`lib/config.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
+**Pricing Tiers** (`lib/config/pricing.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
 
 **Billing Models:** Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, seat-based per org
 
@@ -605,7 +605,7 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
  * @throws Never — errors are caught and returned as ActionResult
  *
  * @see getPaymentProvider() for checkout flow
- * @see lib/config.ts PRICING_TIERS for tier definitions
+ * @see lib/config/pricing.ts PRICING_TIERS for tier definitions
  */
 ```
 
@@ -629,8 +629,8 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
 >
 > 1. **WHY over WHAT** — never restate what code does; explain _why_ it exists and _what constraints_ it operates under
 > 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see`, `@throws` on all exported declarations
-> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner (see `schema.ts`)
-> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block (see `config.ts`)
+> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner (see `schema/users.ts`)
+> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block (see `config/pricing.ts`)
 > 5. **No noise comments** — never write `// increment counter` or `// return the result`
 
 ### Anti-Patterns

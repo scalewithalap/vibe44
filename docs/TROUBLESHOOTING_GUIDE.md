@@ -136,7 +136,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 | Problem                     | Fix                                                         |
 | :-------------------------- | :---------------------------------------------------------- |
-| Locale switcher not visible | Set `features.i18n: true` in `lib/config.ts`                |
+| Locale switcher not visible | Set `features.i18n: true` in `lib/config/app.ts`            |
 | Translations not loading    | Check `locales/frontend/{locale}.ts` has the key            |
 | Wrong namespace             | Verify `useTranslations('namespace')` matches top-level key |
 | Cache stale                 | `rm -rf .next && npm run dev`                               |

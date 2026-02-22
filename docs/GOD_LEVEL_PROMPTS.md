@@ -72,8 +72,8 @@ Read these files **in full, from start to finish** - do NOT skip or skim:
 ### Step 2: Cross-Reference Source of Truth
 
 After reading the SKILL files, also reference:
-- lib/config.ts → Pricing tiers, feature flags, app metadata
-- lib/db/schema.ts → All database table definitions
+- lib/config.ts → Pricing tiers, feature flags, app metadata (barrel re-export from `lib/config/`)
+- lib/db/schema.ts → All database table definitions (barrel re-export from `lib/db/schema/`)
 
 ### Step 3: Acknowledge Initialization
 
@@ -83,8 +83,8 @@ In your first response, briefly confirm: "I have read the backend, frontend, and
 
 ## 🛡️ Zero Hallucination Policy
 
-- **NEVER** invent table names, columns, or types. Reference lib/db/schema.ts.
-- **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config.ts.
+- **NEVER** invent table names, columns, or types. Reference the domain files in `lib/db/schema/` (e.g., `users.ts`, `billing.ts`).
+- **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from `lib/config/pricing.ts`.
 - **NEVER** assume environment variables. Check .env.example.
 - **NEVER** use any type. TypeScript strict mode is enforced.
 - **NEVER** use framer-motion. Use import { m } from "motion/react".
@@ -173,9 +173,9 @@ Execute the following steps in order:
 ---
 
 Read `.agent/skills/agentnative-backend/SKILL.md` Section: "Database Schema"
-Read `lib/db/schema.ts` to understand existing table patterns
+Read the domain files in `lib/db/schema/` to understand existing table patterns
 
-Create the database schema in `lib/db/schema.ts`:
+Create the database schema in the appropriate `lib/db/schema/` domain file:
 
 - Table name: [INSERT TABLE NAME]
 - Required columns: [INSERT COLUMNS]
@@ -271,9 +271,9 @@ You are a payment systems architect implementing the AgentNative Universal Payme
 
 ### Option A: Add New Subscription Tier
 
-Read `lib/config.ts` to understand the `PRICING_TIERS` structure.
+Read `lib/config/pricing.ts` to understand the `PRICING_TIERS` structure.
 
-1. Add new tier to `PRICING_TIERS` in `lib/config.ts`:
+1. Add new tier to `PRICING_TIERS` in `lib/config/pricing.ts`:
 
    [INSERT_TIER_ID]: {
      id: "[INSERT_TIER_ID]" as PricingTierId,
@@ -319,7 +319,7 @@ Read `.agent/skills/agentnative-backend/SKILL.md` Section: "Payment Architecture
    PAYMENT_PROVIDER="[polar | stripe | lemon-squeezy]"
 
 2. Configure provider-specific environment variables.
-3. Create products in the provider dashboard matching `lib/config.ts` tiers.
+3. Create products in the provider dashboard matching `lib/config/pricing.ts` tiers.
 4. Set webhook URL in provider dashboard:
    [YOUR_DOMAIN]/api/webhooks/[provider]
 
@@ -527,7 +527,7 @@ Based on the error, follow the appropriate path:
 **Build Error (TypeScript):**
 1. Run: npx tsc --noEmit
 2. Check import paths (case-sensitive on Linux)
-3. Verify types match lib/db/schema.ts
+3. Verify types match the domain files in `lib/db/schema/`
 4. Check for missing "use client" directive
 
 **RLS Policy Violation:**
@@ -630,7 +630,7 @@ For all database mutations, verify ownership check:
 
 ### Audit 3: RLS Policy Completeness
 
-Cross-reference tables in lib/db/schema.ts with policies in supabase/schema.sql:
+Cross-reference tables in `lib/db/schema/` with policies in supabase/schema.sql:
 
 For each table, verify:
 - [ ] ALTER TABLE [name] ENABLE ROW LEVEL SECURITY; exists
@@ -711,7 +711,7 @@ You have made architectural changes to the AgentNative codebase. Update document
 ### Trigger Conditions
 
 Run this protocol when you have:
-- [ ] Added/modified database tables in lib/db/schema.ts
+- [ ] Added/modified database tables in `lib/db/schema/` domain files
 - [ ] Changed payment provider patterns in lib/payments/
 - [ ] Added new component patterns
 - [ ] Modified the design system tokens
@@ -905,7 +905,7 @@ You are building a new API endpoint for the AgentNative platform. THINK before y
 Before generating any code, answer these questions in writing:
 
 1. **What data does this endpoint serve?**
-   [Your answer — reference lib/db/schema.ts tables]
+   [Your answer — reference `lib/db/schema/` domain files]
 
 2. **Who should access it?**
    [ ] Public (no auth) — rate-limited only
@@ -1352,7 +1352,7 @@ Update `PRICING_TIERS` in `lib/config.ts`:
 
 These are architecture files — leave them as-is:
 - lib/payments/ (adapter pattern, provider-agnostic)
-- lib/db/schema.ts (unless adding new tables)
+- lib/db/schema/ (unless adding new tables)
 - .agent/ (SKILL files and workflows)
 - supabase/ (RLS policies)
 - proxy.ts (middleware/security)
@@ -1378,7 +1378,7 @@ You are preparing the AgentNative codebase for production scale. Execute each se
    - Verify pool mode: "transaction" for serverless
 
 2. **Index audit:**
-   Read lib/db/schema.ts and identify high-frequency queries.
+   Read `lib/db/schema/` domain files and identify high-frequency queries.
    For each, verify an index exists:
 
    Common patterns needing indexes:
@@ -1526,7 +1526,7 @@ Always anchor the AI's context with specific file references:
 
 ```text
 ❌ Bad: "Add a payments table to the database"
-✅ Good: "Read lib/db/schema.ts, then add a [table] following the same pattern as the subscriptions table"
+✅ Good: "Read the domain files in `lib/db/schema/`, then add a [table] following the same pattern as the subscriptions table"
 
 ❌ Bad: "Create a new component"
 ✅ Good: "Read .agent/skills/agentnative-frontend/SKILL.md Section 1, then create a component using the Crystal Card pattern"
@@ -1543,7 +1543,7 @@ Always anchor the AI's context with specific file references:
 | ------------------------- | --------------------------------------------- |
 | Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`  |
 | Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md` |
-| Database Schema           | `lib/db/schema.ts`                            |
+| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`) |
 | Config (Pricing/Features) | `lib/config.ts`                               |
 | Payment Adapter           | `lib/payments/`                               |
 | Server Actions            | `app/actions/`                                |
@@ -1596,8 +1596,8 @@ Read these files **in full, from start to finish** - do NOT skip or skim:
 ### Step 2: Cross-Reference Source of Truth
 
 After reading the SKILL files, also reference:
-- lib/config.ts → Pricing tiers, feature flags, app metadata
-- lib/db/schema.ts → All database table definitions
+- lib/config.ts → Pricing tiers, feature flags, app metadata (barrel re-export from `lib/config/`)
+- lib/db/schema.ts → All database table definitions (barrel re-export from `lib/db/schema/`)
 
 ### Step 3: Acknowledge Initialization
 
@@ -1607,8 +1607,8 @@ In your first response, briefly confirm: "I have read the backend and frontend S
 
 ## 🛡️ Zero Hallucination Policy
 
-- **NEVER** invent table names, columns, or types. Reference lib/db/schema.ts.
-- **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config.ts.
+- **NEVER** invent table names, columns, or types. Reference the domain files in `lib/db/schema/` (e.g., `users.ts`, `billing.ts`).
+- **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from `lib/config/pricing.ts`.
 - **NEVER** assume environment variables. Check .env.example.
 - **NEVER** use any type. TypeScript strict mode is enforced.
 - **NEVER** use framer-motion. Use import { m } from "motion/react".
@@ -1697,9 +1697,9 @@ Execute the following steps in order:
 ---
 
 Read `.agent/skills/agentnative-backend/SKILL.md` Section: "Database Schema"
-Read `lib/db/schema.ts` to understand existing table patterns
+Read the domain files in `lib/db/schema/` to understand existing table patterns
 
-Create the database schema in `lib/db/schema.ts`:
+Create the database schema in the appropriate `lib/db/schema/` domain file:
 
 - Table name: [INSERT TABLE NAME]
 - Required columns: [INSERT COLUMNS]
@@ -1795,9 +1795,9 @@ You are a payment systems architect implementing the AgentNative Universal Payme
 
 ### Option A: Add New Subscription Tier
 
-Read `lib/config.ts` to understand the `PRICING_TIERS` structure.
+Read `lib/config/pricing.ts` to understand the `PRICING_TIERS` structure.
 
-1. Add new tier to `PRICING_TIERS` in `lib/config.ts`:
+1. Add new tier to `PRICING_TIERS` in `lib/config/pricing.ts`:
 
    [INSERT_TIER_ID]: {
      id: "[INSERT_TIER_ID]" as PricingTierId,
@@ -1843,7 +1843,7 @@ Read `.agent/skills/agentnative-backend/SKILL.md` Section: "Payment Architecture
    PAYMENT_PROVIDER="[polar | stripe | lemon-squeezy]"
 
 2. Configure provider-specific environment variables.
-3. Create products in the provider dashboard matching `lib/config.ts` tiers.
+3. Create products in the provider dashboard matching `lib/config/pricing.ts` tiers.
 4. Set webhook URL in provider dashboard:
    [YOUR_DOMAIN]/api/webhooks/[provider]
 
@@ -2051,7 +2051,7 @@ Based on the error, follow the appropriate path:
 **Build Error (TypeScript):**
 1. Run: npx tsc --noEmit
 2. Check import paths (case-sensitive on Linux)
-3. Verify types match lib/db/schema.ts
+3. Verify types match the domain files in `lib/db/schema/`
 4. Check for missing "use client" directive
 
 **RLS Policy Violation:**
@@ -2154,7 +2154,7 @@ For all database mutations, verify ownership check:
 
 ### Audit 3: RLS Policy Completeness
 
-Cross-reference tables in lib/db/schema.ts with policies in supabase/schema.sql:
+Cross-reference tables in `lib/db/schema/` with policies in supabase/schema.sql:
 
 For each table, verify:
 - [ ] ALTER TABLE [name] ENABLE ROW LEVEL SECURITY; exists
@@ -2235,7 +2235,7 @@ You have made architectural changes to the AgentNative codebase. Update document
 ### Trigger Conditions
 
 Run this protocol when you have:
-- [ ] Added/modified database tables in lib/db/schema.ts
+- [ ] Added/modified database tables in `lib/db/schema/` domain files
 - [ ] Changed payment provider patterns in lib/payments/
 - [ ] Added new component patterns
 - [ ] Modified the design system tokens
@@ -2348,7 +2348,7 @@ Break complex tasks into explicit reasoning steps:
 | ------------------------- | --------------------------------------------- |
 | Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`  |
 | Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md` |
-| Database Schema           | `lib/db/schema.ts`                            |
+| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`) |
 | Config (Pricing/Features) | `lib/config.ts`                               |
 | Payment Adapter           | `lib/payments/`                               |
 | Server Actions            | `app/actions/`                                |

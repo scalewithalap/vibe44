@@ -28,7 +28,7 @@ Read these files **in full, from start to finish** - do NOT skip or skim:
 After reading the SKILL files, also reference:
 
 - lib/config.ts → Pricing tiers, feature flags, app metadata
-- lib/db/schema.ts → All database table definitions
+- lib/db/schema.ts → All database table definitions (barrel re-export from `lib/db/schema/`)
 
 ### Step 3: Acknowledge Initialization
 
@@ -38,7 +38,7 @@ In your first response, briefly confirm: "I have read the backend, frontend, and
 
 ## 🛡️ Zero Hallucination Policy
 
-- **NEVER** invent table names, columns, or types. Reference lib/db/schema.ts.
+- **NEVER** invent table names, columns, or types. Reference the domain files in `lib/db/schema/` (e.g., `users.ts`, `billing.ts`).
 - **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config.ts.
 - **NEVER** assume environment variables. Check .env.example.
 - **NEVER** use any type. TypeScript strict mode is enforced.

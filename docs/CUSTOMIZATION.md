@@ -158,7 +158,7 @@ export const PRICING_TIERS = {
 };
 ```
 
-> **Tier IDs are `"free" | "starter" | "pro"`.** Never invent new tier IDs without updating the `subscription_tier` enum in `lib/db/schema.ts`.
+> **Tier IDs are `"free" | "starter" | "pro"`.** Never invent new tier IDs without updating the `subscription_tier` enum in `lib/db/schema/users.ts`.
 
 ---
 

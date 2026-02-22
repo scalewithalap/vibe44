@@ -89,7 +89,7 @@ CREEM_STARTER_MONTHLY_PRODUCT_ID=prod_...
 
 ## Pricing Tiers
 
-Defined in `lib/config.ts`:
+Defined in `lib/config/pricing.ts` (re-exported from `lib/config.ts`):
 
 | Tier    | Default Price | Features                                           |
 | :------ | :------------ | :------------------------------------------------- |
@@ -97,7 +97,7 @@ Defined in `lib/config.ts`:
 | Starter | $29/mo        | Unlimited projects, advanced AI, organizations     |
 | Pro     | $49/mo        | Everything + voice, priority support, unlimited AI |
 
-Modify `PRICING_TIERS` in `lib/config.ts` to change pricing, features, and plan names.
+Modify `PRICING_TIERS` in `lib/config/pricing.ts` to change pricing, features, and plan names.
 
 ## Billing Models
 
@@ -191,7 +191,7 @@ Follow the [add-payment-provider workflow](../.agent/workflows/add-payment-provi
 2. Register in `lib/payments/index.ts` factory
 3. Create `app/api/webhooks/{name}/route.ts`
 4. Add env vars to `.env.example`
-5. Add product IDs to `lib/config.ts`
+5. Add product IDs to `lib/config/pricing.ts`
 
 ---
 

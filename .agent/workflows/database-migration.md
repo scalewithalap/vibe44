@@ -6,7 +6,7 @@ description: How to add or modify database tables and run migrations
 
 ## 1. Update Schema
 
-Edit `lib/db/schema.ts`:
+Edit the appropriate domain file under `lib/db/schema/` (e.g., `users.ts`, `billing.ts`, `support.ts`). If adding a new domain, create a new file and re-export from `lib/db/schema.ts`:
 
 ```typescript
 export const newTable = pgTable("new_table", {
@@ -60,7 +60,7 @@ WITH CHECK ((select auth.uid()) = user_id);
 For frequently queried columns:
 
 ```typescript
-// In schema.ts
+// In the domain file (e.g., lib/db/schema/projects.ts)
 export const newTableUserIdIdx = index("new_table_user_id_idx").on(
   newTable.userId,
 );
@@ -80,7 +80,7 @@ Create `app/actions/new-feature.ts` with CRUD operations.
 
 ## Checklist
 
-- [ ] Schema updated in `lib/db/schema.ts`
+- [ ] Schema updated in `lib/db/schema/` domain file and re-exported from `lib/db/schema.ts`
 - [ ] Database pushed with `npm run db:push`
 - [ ] RLS policies added in `supabase/schema.sql`
 - [ ] RLS applied in Supabase Dashboard
