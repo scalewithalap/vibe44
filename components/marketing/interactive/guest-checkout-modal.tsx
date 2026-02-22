@@ -108,9 +108,7 @@ export function GuestCheckoutModal({
       }
     } catch (error) {
       console.error("[GuestCheckout] Error:", error);
-      toast.error(
-        error instanceof Error ? error.message : "Something went wrong",
-      );
+      toast.error(error instanceof Error ? error.message : t("error"));
     } finally {
       setIsLoading(false);
     }

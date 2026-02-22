@@ -212,7 +212,7 @@ export function MfaSettings() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [tActions]);
 
   useEffect(() => {
     loadStatus();

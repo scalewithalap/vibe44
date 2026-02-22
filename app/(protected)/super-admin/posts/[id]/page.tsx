@@ -40,7 +40,22 @@ export default async function EditPostPage({
   if (profile?.role !== "super-admin") redirect("/dashboard");
 
   // Fetch post
-  const [post] = await db.select().from(posts).where(eq(posts.id, id));
+  const [post] = await db
+    .select({
+      id: posts.id,
+      title: posts.title,
+      slug: posts.slug,
+      content: posts.content,
+      excerpt: posts.excerpt,
+      coverImage: posts.coverImage,
+      published: posts.published,
+      categoryId: posts.categoryId,
+      createdAt: posts.createdAt,
+      updatedAt: posts.updatedAt,
+      publishedAt: posts.publishedAt,
+    })
+    .from(posts)
+    .where(eq(posts.id, id));
 
   if (!post) {
     notFound();

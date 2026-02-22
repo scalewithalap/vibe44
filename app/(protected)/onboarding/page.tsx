@@ -164,7 +164,7 @@ export default function OnboardingPage() {
         setStep(newStep);
       }
     } catch {
-      toast.error("Failed to save progress");
+      toast.error(tCommon("error"));
     } finally {
       if (!completed) setLoading(false);
     }

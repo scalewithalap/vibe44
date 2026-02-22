@@ -196,9 +196,8 @@ export function AdminPostEditor({
         router.refresh();
       }
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      console.error(error);
+      toast.error(t("saveError"));
     } finally {
       setLoading(false);
     }

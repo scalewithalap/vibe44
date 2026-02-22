@@ -279,7 +279,7 @@ export function ApiKeysCard() {
       </CardContent>
       <CardFooter className="flex justify-between border-t border-slate-200/50 pt-4 relative z-10">
         <span className="text-xs text-muted-foreground flex items-center font-body">
-          {keys.length} of 10 keys used
+          {t("usageLimit", { count: keys.length, max: 10 })}
         </span>
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>

@@ -204,7 +204,7 @@ export function SocialButtons({ isLoading, action }: SocialButtonsProps) {
         },
       });
       if (error) {
-        toast.error(error.message);
+        toast.error(t("error"));
       }
     } catch {
       toast.error(t("failedConnect", { provider }));

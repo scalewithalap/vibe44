@@ -126,7 +126,7 @@ export function SignupForm() {
       });
 
       if (error) {
-        toast.error(error.message);
+        toast.error(t("error"));
         return;
       }
 

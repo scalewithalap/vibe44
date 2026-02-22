@@ -119,9 +119,7 @@ export function AvatarUpload({
         toast.success(t("toasts.updated"));
       } catch (error) {
         console.error("Avatar upload error:", error);
-        toast.error(
-          error instanceof Error ? error.message : t("toasts.uploadFailed"),
-        );
+        toast.error(t("toasts.uploadFailed"));
         // Revert preview on error
         setPreview(url || null);
       } finally {

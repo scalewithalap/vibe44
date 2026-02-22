@@ -142,15 +142,18 @@ export function PasskeySettings() {
       toast.success(t("toasts.registered"));
       await loadPasskeys();
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : t("toasts.registerFailed");
-      // Don't show error if user cancelled the ceremony
-      if (
-        !message.includes("cancelled") &&
-        !message.includes("canceled") &&
-        !message.includes("abort")
-      ) {
-        toast.error(message);
+      if (error instanceof Error) {
+        const message = error.message;
+        // Don't show error if user cancelled the ceremony
+        if (
+          !message.includes("cancelled") &&
+          !message.includes("canceled") &&
+          !message.includes("abort")
+        ) {
+          toast.error(t("toasts.registerFailed"));
+        }
+      } else {
+        toast.error(t("toasts.registerFailed"));
       }
     } finally {
       setRegistering(false);

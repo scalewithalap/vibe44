@@ -60,7 +60,12 @@ export default async function DashboardLayout({
 
   // Fetch profile to check onboarding status and admin role
   const [profile] = await db
-    .select()
+    .select({
+      onboardingCompleted: profiles.onboardingCompleted,
+      role: profiles.role,
+      fullName: profiles.fullName,
+      avatarUrl: profiles.avatarUrl,
+    })
     .from(profiles)
     .where(eq(profiles.id, user.id));
 

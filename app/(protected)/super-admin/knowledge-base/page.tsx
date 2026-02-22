@@ -56,9 +56,21 @@ export default async function KnowledgeBasePage() {
 
   // 3. Fetch Initial Documents
   const documents = await db
-    .select()
+    .select({
+      id: knowledgeBase.id,
+      title: knowledgeBase.title,
+      content: knowledgeBase.content,
+      category: knowledgeBase.category,
+      metadata: knowledgeBase.metadata,
+      isActive: knowledgeBase.isActive,
+      embeddingStatus: knowledgeBase.embeddingStatus,
+      createdBy: knowledgeBase.createdBy,
+      createdAt: knowledgeBase.createdAt,
+      updatedAt: knowledgeBase.updatedAt,
+    })
     .from(knowledgeBase)
-    .orderBy(desc(knowledgeBase.createdAt));
+    .orderBy(desc(knowledgeBase.createdAt))
+    .limit(100);
 
   return (
     <AdminPageShell title={t("title")} description={t("description")}>
