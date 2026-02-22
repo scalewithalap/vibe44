@@ -37,7 +37,7 @@ const portalSchema = z.object({
  */
 export async function POST(request: Request) {
   try {
-    const tBilling = await getTranslations("billing.serverActions");
+    const tBilling = await getTranslations("Billing.serverActions");
 
     const supabase = await createClient();
     const {

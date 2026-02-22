@@ -43,7 +43,7 @@ interface ActivityLog {
  * - **Visuals**: "Crystal Prismatic" style with Emerald/Green theme.
  */
 export function ActivityLogsCard() {
-  const t = useTranslations("Dashboard.Security.ActivityLogs");
+  const t = useTranslations("Security.ActivityLogs");
   const tCommon = useTranslations("Common");
   const format = useFormatter();
   // --- STATE ---

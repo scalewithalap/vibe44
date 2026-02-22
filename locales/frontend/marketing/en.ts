@@ -268,12 +268,6 @@ const messages = {
     marketing: "Marketing Components",
     updates: "Lifetime Updates",
   },
-  Contact: {
-    metaTitle: "Contact Us",
-    metaDescription:
-      "Get in touch with our team for support, sales, or general inquiries.",
-    phone: "+19876543210",
-  },
   Pricing: {
     metaTitle: "Pricing",
     metaDescription:
@@ -320,6 +314,7 @@ const messages = {
           "1": "Advanced analytics",
           "2": "Email support",
           "3": "5GB storage",
+          "4": "API access",
         },
       },
       pro: {
@@ -330,6 +325,9 @@ const messages = {
           "1": "Advanced analytics",
           "2": "Priority email support",
           "3": "25GB storage",
+          "4": "Custom domains",
+          "5": "SSO & SAML",
+          "6": "Dedicated account manager",
         },
       },
     },
@@ -476,6 +474,10 @@ const messages = {
         answer:
           "Our licensing is seat-based for developers (1 for Starter, 5 for Growth, 12 for Agency). A 'developer seat' is only required for someone actively reading/editing the raw source code. Your end-user count is absolutely unlimited.",
       },
+      "4_monthly": {
+        question: "How many developers can use the monthly license?",
+        answer: "The same licensing rules apply to monthly subscriptions.",
+      },
       "5": {
         question: "Can I use this for client work or multiple SaaS products?",
         answer:
@@ -501,6 +503,11 @@ const messages = {
         answer:
           "Yes, the codebase strictly enforces TypeScript 5 for absolute absolute type safety. If you know React/JavaScript, transitioning to TS with this well-structured stack is highly intuitive.",
       },
+    },
+  },
+  Marketing: {
+    Waitlist: {
+      error: "Failed to join waitlist. Please try again.",
     },
   },
 } as const;

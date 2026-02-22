@@ -14,6 +14,17 @@
  */
 
 const messages = {
+  Settings: {
+    title: "Settings",
+    description: "Manage your account, security, and notification preferences.",
+    tabs: {
+      profile: "Profile",
+      notifications: "Notifications",
+      security: "Security",
+      developer: "Developer",
+      activity: "Activity",
+    },
+  },
   NotFound: {
     title: "Page Not Found",
     description: "The page you're looking for doesn't exist or has been moved.",
@@ -57,6 +68,7 @@ const messages = {
       paymentsDesc: "Transaction processing",
       queue: "Job Queue",
       queueDesc: "Background workers",
+      security: "Security Gateway",
       securityDesc: "Rate limiting & WAF",
       app: "Application Server",
       appDesc: "Next.js Runtime",
@@ -84,9 +96,11 @@ const messages = {
   },
   Contact: {
     title: "Get in Touch",
-    metaTitle: "Contact Us | {company}",
+    metaTitle: "Contact Us",
     metaDescription: "Get in touch with our team for support or inquiries.",
+    phone: "+19876543210",
     description: "Have a question or feedback? We'd love to hear from you.",
+    errorGeneric: "Something went wrong. Please try again.",
     emailTitle: "Email Us",
     emailDesc: "Our friendly team is here to help.",
     visitTitle: "Visit Us",
@@ -99,7 +113,6 @@ const messages = {
     success: "Message sent!",
     successDesc: "Thanks for reaching out. We'll get back to you soon.",
     error: "Failed to send message. Please try again.",
-
     sendTitle: "Send us a message",
     sendDesc: "Have a question or proposal? Fill in the form below.",
     sending: "Sending...",
@@ -116,6 +129,7 @@ const messages = {
       lastName: "Last Name",
       phone: "Phone Number",
       subject: "Subject",
+      message: "Message",
     },
     agreeToTermsLabel: "I agree with",
     termsAndConditions: "Terms and Conditions",
@@ -146,15 +160,18 @@ const messages = {
   Waitlist: {
     title: "Join the Waitlist",
     description: "Be the first to know when we launch.",
+    email: "Email Address",
     join: "Join the Waitlist",
     joining: "Joining...",
     success: "You're on the list!",
     successDesc: "We'll notify you as soon as we launch.",
     addAnother: "Add another email",
     errorJoin: "Failed to join waitlist",
+    errorGeneric: "Something went wrong. Please try again.",
   },
   Blog: {
     title: "Blog",
+    postNotFound: "Post not found",
     description: "Insights, tutorials, and updates from the {company} team.",
 
     metaTitle: "Blog | {company}",
@@ -172,12 +189,23 @@ const messages = {
   },
   Error: {
     title: "Something went wrong",
+    home: "Go Home",
     description:
       "We encountered an unexpected error. Don't worry, our team has been notified.",
     errorId: "Error ID: {digest}",
     report: "Report",
     message:
       "Try refreshing the page or going back home. If the problem persists, contact support.",
+  },
+  Pagination: {
+    pagination: "Pagination",
+  },
+  Hero: {
+    altMockup: "Product mockup",
+  },
+  Legal: {
+    title: "Legal",
+    description: "Review our legal policies and terms.",
   },
 } as const;
 

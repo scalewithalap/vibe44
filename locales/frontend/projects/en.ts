@@ -6,18 +6,19 @@
  * English translations for project management.
  */
 
-export const projects = {
-  // Server Actions
-  serverActions: {
-    invalidInput: "Invalid input",
-    unauthorized: "Unauthorized",
-    createError: "Failed to create project",
-    notFound: "Project not found",
-    updateError: "Failed to update project",
-    deleteError: "Failed to delete project",
-    fetchError: "Failed to fetch projects",
-    fetchSingleError: "Failed to fetch project",
+export const messages = {
+  Projects: {
+    serverActions: {
+      invalidInput: "Invalid input",
+      unauthorized: "Unauthorized",
+      createError: "Failed to create project",
+      notFound: "Project not found",
+      updateError: "Failed to update project",
+      deleteError: "Failed to delete project",
+      fetchError: "Failed to fetch projects",
+      fetchSingleError: "Failed to fetch project",
+    },
   },
 } as const;
 
-export default projects;
+export default messages;

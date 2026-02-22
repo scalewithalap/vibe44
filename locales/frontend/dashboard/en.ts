@@ -31,7 +31,12 @@ const messages = {
       create: "Create Organization",
     },
     members: {
-      roles: {},
+      actions: "Actions",
+      roles: {
+        owner: "Owner",
+        admin: "Admin",
+        member: "Member",
+      },
       toasts: {
         roleUpdated: "Role updated to {role}",
         roleUpdateFailed: "Failed to update role",
@@ -46,6 +51,7 @@ const messages = {
       description: "Manage your team members and their roles.",
     },
     invite: {
+      title: "Invite Member",
       description: "Invite a new member to your organization.",
       emailPlaceholder: "colleague@example.com",
       roleLabel: "Role",
@@ -71,6 +77,7 @@ const messages = {
       submitting: "Creating...",
       created: "Organization created!",
       createFailed: "Failed to create organization",
+      genericError: "Something went wrong. Please try again.",
 
       validation: {
         nameMin: "Organization name must be at least 2 characters.",
@@ -91,10 +98,12 @@ const messages = {
     emptyState: {
       title: "No Organizations.",
       description: "Create or join an organization to get started.",
+      upgrade: "Upgrade to Pro",
       descriptionPro:
         "Organizations are a Pro feature. Upgrade to unlock team collaboration.",
     },
     dashboard: {
+      title: "Organization Dashboard",
       description: "Manage your team members and permissions.",
       membersDescription:
         "{count, plural, =0 {No members} one {1 member} other {# members}} in your organization",
@@ -147,15 +156,24 @@ const messages = {
           updated: "Organization updated successfully",
           updateFailed: "Failed to update organization",
           deleted: "Organization deleted",
+          deleteFailed: "Failed to delete organization",
         },
+        save: "Save Changes",
+        cancel: "Cancel",
       },
       members: {
+        title: "Members",
+        you: "(you)",
         description:
           "Manage who has access to this organization. ({count} members)",
         empty: "No members found.",
         makeAdmin: "Make Admin",
         makeMember: "Make Member",
-        roles: {},
+        roles: {
+          owner: "Owner",
+          admin: "Admin",
+          member: "Member",
+        },
         toasts: {
           removed: "Member removed",
           removeFailed: "Failed to remove member",
@@ -214,6 +232,7 @@ const messages = {
       description: "Detailed performance metrics and insights",
     },
     Overview: {
+      title: "Overview",
       description:
         "Overview of your business performance metrics and insights.",
     },
@@ -224,7 +243,19 @@ const messages = {
         avgOrder: "Avg. Order",
       },
       sales: {
-        status: {},
+        revenue: "Revenue",
+        sales: "Sales",
+        subscriptions: "Subscriptions",
+        activeNow: "Active Now",
+        activity: "Activity",
+        avgOrder: "Avg. Order",
+        transactions: "Transactions",
+        unknown: "Unknown",
+        status: {
+          success: "Success",
+          failed: "Failed",
+          processing: "Processing",
+        },
       },
       days: {
         sun: "Sun",
@@ -237,6 +268,7 @@ const messages = {
       },
     },
     Projects: {
+      title: "Projects",
       description: "Manage and organize your projects.",
       newProject: "New Project",
       createTitle: "Create Project",
@@ -268,6 +300,7 @@ const messages = {
         minutesAgo: "{count}m ago",
         hoursAgo: "{count}h ago",
         daysAgo: "{count}d ago",
+        unknown: "Unknown",
       },
     },
     RecentSales: {
@@ -285,6 +318,7 @@ const messages = {
         inStock: "In Stock",
         lowStock: "Low Stock",
         outOfStock: "Out of Stock",
+        unknown: "Unknown",
       },
       categoryFallback: "General",
       altAvatar: "Avatar",
@@ -304,6 +338,7 @@ const messages = {
       profile: {
         title: "Profile",
         desc: "Publically Available Information",
+        save: "Save Changes",
         fullName: "Full Name",
         bio: "Bio",
         bioDesc: "Tell us a little about yourself.",
@@ -327,6 +362,8 @@ const messages = {
       },
       otherInfo: {
         desc: "Unchangeable Information",
+        email: "Email",
+        emailProvider: "Email Provider",
         emailDesc: "Email cannot be changed manually.",
         signedInVia: "Signed in via",
         preferences: "Your Preferences",
@@ -382,6 +419,7 @@ const messages = {
       buttons: {
         createNew: "Create New Key",
         create: "Create Key",
+        cancel: "Cancel",
       },
       toasts: {
         copied: "Copied to clipboard",
@@ -529,6 +567,7 @@ const messages = {
   Security: {
     Mfa: {
       title: "Two-Factor Authentication",
+      active: "Active",
       descriptionEnabled:
         "Your account is protected with TOTP-based two-factor authentication.",
       descriptionDisabled:
@@ -539,6 +578,7 @@ const messages = {
         disabling: "Disabling...",
         verify: "Verify & Enable",
         verifying: "Verifying...",
+        cancel: "Cancel",
       },
       enrollment: {
         title: "Enable Two-Factor Authentication",
@@ -564,11 +604,18 @@ const messages = {
       title: "Passkeys",
       description:
         "Sign in with biometrics, security keys, or your device's built-in authenticator.",
+      added: "Added {date}",
+      defaultName: "New Passkey",
+      thisPasskey: "this passkey",
+      unnamed: "Unnamed passkey",
+      lastUsed: "Last used {date}",
+      neverUsed: "Never used",
       buttons: {
         add: "Add Passkey",
         registering: "Registering...",
         remove: "Remove Passkey",
         removing: "Removing...",
+        cancel: "Cancel",
       },
       empty: {
         title: "No passkeys registered yet.",
@@ -579,14 +626,17 @@ const messages = {
         added: "Added {date}",
         lastUsed: "Last used {date}",
         neverUsed: "Never used",
-        renameTitle: "Rename",
+        deleteTitle: "Delete Passkey",
+        renameTitle: "Rename Passkey",
       },
-      deleteDialog: {
+      removeDialog: {
         title: "Remove Passkey?",
         description:
           'Remove "{name}"? You won\'t be able to use it to sign in anymore.',
       },
       toasts: {
+        registerOptionsFailed: "Failed to get passkey options",
+        verificationFailed: "Passkey verification failed",
         registered: "Passkey registered successfully!",
         registerFailed: "Failed to register passkey",
         removed: "Passkey removed",
@@ -603,12 +653,20 @@ const messages = {
         description: "Your recent actions will appear here",
       },
       status: {
+        success: "Success",
         warning: "Warning",
       },
       time: {
+        minutesAgo: "{count} minutes ago",
         hoursAgo: "{count} hours ago",
         daysAgo: "{count} days ago",
       },
+    },
+  },
+  Affiliate: {
+    dashboard: {
+      title: "Affiliate Dashboard",
+      description: "Manage your affiliate links, referrals, and payouts.",
     },
   },
 } as const;

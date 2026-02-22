@@ -43,7 +43,7 @@ interface WaitlistTableProps {
  */
 export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
   const t = useTranslations("SuperAdmin.waitlist.table");
-  const tCommon = useTranslations("Common.Labels");
+  const tCommon = useTranslations("Common");
   const [entries, setEntries] = useState(initialEntries);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 

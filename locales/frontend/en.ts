@@ -24,6 +24,7 @@ import pages from "./pages/en";
 import projects from "./projects/en";
 import authHead from "./auth/header/en";
 import support from "./support/en";
+import onboarding from "./onboarding/en";
 
 const messages = {
   ...common,
@@ -39,6 +40,7 @@ const messages = {
   ...form,
   ...authHead,
   ...support,
+  ...onboarding,
 } as const;
 
 export default messages;

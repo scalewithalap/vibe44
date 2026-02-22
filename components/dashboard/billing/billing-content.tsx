@@ -266,7 +266,7 @@ export function BillingContent() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [billingData, setBillingData] = useState<BillingData | null>(null);
-  const t = useTranslations("Billing");
+  const t = useTranslations("billing");
 
   // Check if usage-based billing is enabled
   const isUsageBasedEnabled = config.billing.usageBased;

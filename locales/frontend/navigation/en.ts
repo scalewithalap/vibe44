@@ -25,6 +25,10 @@ const messages = {
     shareProject: "Share Project",
     deleteProject: "Delete Project",
     logout: "Log out",
+    Nav: {
+      overview: "Overview",
+      helpSupport: "Help & Support",
+    },
   },
   Nav: {
     homeWhyChooseUs: "Why choose us?",

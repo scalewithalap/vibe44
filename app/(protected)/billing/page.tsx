@@ -13,7 +13,7 @@
  * @see /lib/config.ts for billing configuration (credits, tiers).
  */
 
-import { BillingContent } from "@/components/billing/billing-content";
+import { BillingContent } from "@/components/dashboard/billing/billing-content";
 import { generatePageMetadata } from "@/lib/seo";
 
 // =============================================================================

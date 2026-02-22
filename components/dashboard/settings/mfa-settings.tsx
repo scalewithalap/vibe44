@@ -174,7 +174,7 @@ function sanitizeSvg(svgString: string): string {
  * Mfa Settings component.
  */
 export function MfaSettings() {
-  const t = useTranslations("Dashboard.Security.Mfa");
+  const t = useTranslations("Security.Mfa");
   const tActions = useTranslations("serverActions");
   const [loading, setLoading] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);

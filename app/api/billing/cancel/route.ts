@@ -30,7 +30,7 @@ export const dynamic = "force-dynamic";
  * =============================================================================
  */
 export async function POST() {
-  const tBilling = await getTranslations("billing.serverActions");
+  const tBilling = await getTranslations("Billing.serverActions");
 
   try {
     const supabase = await createClient();

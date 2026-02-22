@@ -43,7 +43,7 @@ const checkoutSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   try {
-    const tBilling = await getTranslations("billing.serverActions");
+    const tBilling = await getTranslations("Billing.serverActions");
 
     // 1. Authenticate user
     const supabase = await createClient();

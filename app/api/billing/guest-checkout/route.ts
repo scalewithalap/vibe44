@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
       return createRateLimitResponse(rateLimitResult);
     }
 
-    const tBilling = await getTranslations("billing.serverActions");
+    const tBilling = await getTranslations("Billing.serverActions");
     const tForm = await getTranslations("Validations");
 
     // Dynamic schema with localized messages

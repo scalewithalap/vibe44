@@ -8,7 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
 import { useState, useEffect } from "react";
 import { m, AnimatePresence } from "motion/react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ThemeToggle } from "@/components/global/theme-toggle";
 import Image from "next/image";
 import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
 import { AnimatedText } from "@/components/ui/animated-text";

@@ -15,6 +15,7 @@
 
 const messages = {
   Support: {
+    newConversationDefaultTitle: "New conversation",
     hero: {
       title: "How can we help?",
       subtitle:
@@ -70,9 +71,9 @@ const messages = {
         title: "Was this helpful?",
       },
       error: {
+        loadFailed: "Failed to load conversation",
         limit:
           "You've reached the message limit. Please upgrade for unlimited support.",
-
         connectFailed: "Failed to connect to chat",
         recordingNotSupported: "Voice recording not supported in this browser",
         micAccessDenied: "Microphone access denied",
@@ -86,6 +87,7 @@ const messages = {
       input: {},
       status: {},
       date: {
+        justNow: "just now",
         hoursAgo: "{hours}h ago",
         yesterday: "Yesterday",
         daysAgo: "{days}d ago",
@@ -134,8 +136,14 @@ const messages = {
       success: "Ticket created successfully",
       validation: {
         subjectRequired: "Please enter a subject",
+        replyRequired: "Please enter a reply",
+        replyTooLong: "Reply is too long (max 5000 characters)",
       },
       createError: "Failed to create ticket",
+      cancel: "Cancel",
+      subject: "Subject",
+      genericError: "Something went wrong. Please try again.",
+      notAvailable: "Tickets not available",
       detail: {
         title: "Ticket Details",
         opened: "Opened {date}",
@@ -146,17 +154,29 @@ const messages = {
         customer: "Customer",
         replyPlaceholder: "Type your reply...",
         sendReply: "Send Reply",
+        replyLabel: "Reply",
+        replySent: "Reply sent successfully",
+        replyError: "Failed to send reply",
+        attach: "Attach File",
       },
-      statusLabel: {},
+      statusLabel: {
+        open: "Open",
+        resolved: "Resolved",
+        pending: "Pending",
+        unknown: "Unknown",
+      },
       priorityLabel: {
         low: "Low",
         normal: "Normal",
         high: "High",
         urgent: "Urgent",
+        select: "Select Priority",
       },
       categoryLabels: {
         feature_request: "Feature Request",
         bug: "Bug Report",
+        billing: "Billing",
+        general: "General",
       },
     },
     chatResponses: {
@@ -175,10 +195,15 @@ const messages = {
     },
     serverActions: {
       unauthorized: "Authentication required",
+      notFound: "Resource not found",
       createError: "Failed to create ticket",
       fetchError: "Failed to fetch tickets",
 
       accessDenied: "Access denied",
+      conversationNotFound: "Conversation not found",
+      fetchSingleError: "Failed to fetch ticket",
+      invalidInput: "Invalid input provided",
+      loadConversationError: "Failed to load conversation",
 
       noUpdates: "No updates provided",
       updateError: "Failed to update ticket",

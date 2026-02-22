@@ -66,7 +66,7 @@ interface PasskeyInfo {
  * Passkey Settings component.
  */
 export function PasskeySettings() {
-  const t = useTranslations("Dashboard.Security.Passkeys");
+  const t = useTranslations("Security.Passkeys");
   const format = useFormatter();
   const [loading, setLoading] = useState(true);
   const [passkeyList, setPasskeyList] = useState<PasskeyInfo[]>([]);

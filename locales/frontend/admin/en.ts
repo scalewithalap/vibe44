@@ -31,6 +31,7 @@ const messages = {
       users: "Users",
       organizations: "Organizations",
       webhooks: "Webhooks",
+      system: "System Health",
     },
 
     /** Admin Notifications */
@@ -67,6 +68,7 @@ const messages = {
         errorMessage: "Error Message",
         eventId: "Event ID",
         lastAttempt: "Last Attempt",
+        created: "Created",
       },
       providers: {
         stripe: "Stripe",
@@ -76,6 +78,9 @@ const messages = {
         dodo: "Dodo",
       },
       status: {},
+      errorMessage: "Error Message",
+      eventId: "Event ID",
+      lastAttempt: "Last Attempt",
     },
 
     /** Blog category management */
@@ -91,6 +96,7 @@ const messages = {
         deleteConfirm: 'Are you sure you want to delete "{name}"?',
         deleteSuccess: "Category deleted",
         deleteError: "Failed to delete category",
+        date: "Date created",
       },
       dialog: {
         createTitle: "Create Category",
@@ -106,6 +112,7 @@ const messages = {
         createSuccess: "Category created!",
         updateSuccess: "Category updated!",
         saveError: "Failed to save category",
+        createBtn: "Create Category",
       },
     },
 
@@ -114,6 +121,10 @@ const messages = {
       title: "AI Conversations",
       description:
         "Monitor and manage user conversations with the AI support assistant",
+      emptyInbox: "Your inbox is empty",
+      inboxTitle: "Inbox",
+      noSelection: "Select a conversation to view.",
+      openStatus: "Open",
       stats: {
         total: "Total Conversations",
         fromSupport: "From support tickets",
@@ -125,8 +136,9 @@ const messages = {
         selectTitle: "Select a Conversation",
         selectDesc: "Choose a conversation from the list to view details",
         aiConversation: "AI Conversation",
-
         noSelection: "Select a conversation to view",
+        invalidId: "Invalid conversation ID",
+        justNow: "Just now",
       },
     },
 
@@ -144,6 +156,9 @@ const messages = {
       statusSuccess: "Status updated",
       statusError: "Failed to update status",
       editor: {
+        titleLabel: "Title",
+        create: "Create",
+        saving: "Saving...",
         titlePlaceholder: "e.g. How to create an account",
         contentLabel: "Content",
         createSuccess: "Document created successfully",
@@ -163,7 +178,10 @@ const messages = {
         aiHint:
           "The AI will use this content to answer user questions. Be detailed and accurate.",
       },
-      categories: {},
+      categories: {
+        billing: "Billing & Pricing",
+        general: "General Support",
+      },
       empty: {
         title: "No documents found",
         searchDescription: "Try adjusting your search terms",
@@ -176,6 +194,7 @@ const messages = {
         inactiveBadge: "INACTIVE",
         chars: "{count} chars",
         updatedPrefix: "Updated {time}",
+        justNow: "Just Now",
       },
       filter: {
         title: "Categories",
@@ -203,6 +222,8 @@ const messages = {
         deleteConfirm: "Are you sure you want to delete this submission?",
         deleteSuccess: "Submission deleted",
         deleteError: "Failed to delete",
+        copiedEmails: "Copied recently",
+        emailCopied: "Email copied",
       },
       sheet: {
         sender: "Sender",
@@ -243,6 +264,7 @@ const messages = {
           approved: "Affiliate approved successfully",
           rejected: "Affiliate rejected",
           error: "Failed to update application",
+          invalidRate: "Invalid commission rate",
         },
       },
       payouts: {
@@ -310,6 +332,9 @@ const messages = {
         deleteConfirm: 'Are you sure you want to delete "{title}"?',
         deleteSuccess: "Post deleted",
         deleteError: "Failed to delete post",
+        delete: "Delete",
+        edit: "Edit",
+        view: "View",
       },
       editor: {
         createTitle: "Create New Post",
@@ -318,6 +343,10 @@ const messages = {
         back: "Back to Posts",
         titleLabel: "Post Title",
         titlePlaceholder: "Enter post title",
+        categoryLabel: "Category",
+        slugLabel: "Slug",
+        draft: "Draft",
+        published: "Published",
         slugPlaceholder: "post-url-slug",
         excerptLabel: "Excerpt",
         excerptPlaceholder: "Brief summary for SEO and previews",
@@ -352,6 +381,8 @@ const messages = {
       description: "Generate and manage legal documents using Gemini AI.",
       tabs: {
         refund: "Refund Policy",
+        privacy: "Privacy Policy",
+        terms: "Terms of Service",
       },
       toasts: {
         saveSuccess: "Document saved successfully",
@@ -418,6 +449,7 @@ const messages = {
     /** System health monitoring */
     /** System health monitoring */
     system: {
+      title: "System Health",
       description: "Monitor critical system dependencies",
       overallHealth: "Overall Health",
       lastChecked: "Last checked",
@@ -475,6 +507,12 @@ const messages = {
           "This action cannot be undone. This will permanently delete the organization and all associated data, members, and invites.",
         deleteSuccess: "Organization deleted successfully",
         idCopied: "ID copied to clipboard",
+        deleteError: "Failed to delete organization",
+        created: "Created",
+        members: "Members",
+        organization: "Organization",
+        subscription: "Subscription",
+        unknown: "Unknown",
       },
       sheet: {
         title: "Organization Members",
@@ -491,6 +529,7 @@ const messages = {
       searchPlaceholder: "Search users...",
       table: {
         joined: "Joined",
+        subscription: "Subscription",
         empty: "No users found.",
         copyId: "Copy User ID",
         copyIdSuccess: "User ID copied to clipboard",
@@ -503,26 +542,48 @@ const messages = {
         thisUser: "this user",
       },
     },
-  },
-  Impersonation: {
-    banner: "⚠️ Impersonating: {email}",
-    stop: "Stop Impersonating",
-    errorSelf: "You cannot impersonate yourself.",
-    errorAdmin: "You cannot impersonate another super-admin.",
-    stopSuccess: "Impersonation stopped",
-    stopError: "Failed to stop impersonation",
-    alreadyImpersonating:
-      "Already impersonating a user. Stop the current session first.",
-    targetUserNotFound: "Target user not found",
-    startError: "Failed to start impersonation",
-    noActiveSession: "No active impersonation session",
-    userNoLongerExists: "Impersonated user no longer exists",
-    fetchProfileError: "Failed to fetch impersonated user profile",
-    fetchAuthUserError: "Failed to fetch impersonated auth user",
-    superAdminRequired: "Super-admin access required",
+    waitlist: {
+      title: "Waitlist",
+      description: "Manage waitlist signups.",
+      table: {
+        copy: "Copy",
+        copyAll: "Copy All",
+        copyAllSuccess: "Copied all emails",
+        copySuccess: "Copied email",
+        email: "Email",
+        empty: "Waitlist is empty",
+        remove: "Remove",
+        removedSuccess: "Successfully removed",
+        removeError: "Failed to remove",
+        signedUp: "Signed Up",
+        source: "Source",
+      },
+    },
   },
   Admin: {
+    Impersonation: {
+      banner: "⚠️ Impersonating: {email}",
+      stop: "Stop Impersonating",
+      errorSelf: "You cannot impersonate yourself.",
+      errorAdmin: "You cannot impersonate another super-admin.",
+      stopSuccess: "Impersonation stopped",
+      stopError: "Failed to stop impersonation",
+      alreadyImpersonating:
+        "Already impersonating a user. Stop the current session first.",
+      targetUserNotFound: "Target user not found",
+      startError: "Failed to start impersonation",
+      noActiveSession: "No active impersonation session",
+      userNoLongerExists: "Impersonated user no longer exists",
+      fetchProfileError: "Failed to fetch impersonated user profile",
+      fetchAuthUserError: "Failed to fetch impersonated auth user",
+      superAdminRequired: "Super-admin access required",
+    },
     serverActions: {
+      adminRequired: "Super-admin access required",
+      deleteOrgError: "Failed to delete organization",
+      invalidRequest: "Invalid request",
+      fetchConversationsError: "Failed to fetch conversations",
+      conversationNotFound: "Conversation not found",
       fetchUsersError: "Failed to fetch users",
       fetchOrgsError: "Failed to fetch organizations",
       orgNotFound: "Organization not found",
