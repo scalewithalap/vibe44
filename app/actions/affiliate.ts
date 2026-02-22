@@ -27,9 +27,9 @@ import {
   affiliates,
   referrals,
   affiliatePayouts,
-  activityLogs,
   type AffiliateStatus,
 } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -127,7 +127,7 @@ export async function applyForAffiliate(
       .returning();
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "affiliate_application_submitted",
       description: "User submitted affiliate application",
@@ -371,7 +371,7 @@ export async function requestPayout(
       .where(eq(affiliates.id, affiliate.id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "affiliate_payout_requested",
       description: `Requested payout of $${(pendingAmount / 100).toFixed(2)}`,

@@ -13,6 +13,7 @@ import { cookies } from "next/headers";
 import { trackReferralClick } from "@/lib/affiliate/internal";
 import { isDevMode } from "@/lib/config";
 import { getClientIp } from "@/lib/utils";
+import { edgeRateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -56,8 +57,17 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectTo, request.url));
   }
 
-  // Get tracking info
+  // Rate limit by IP to prevent click inflation
   const ipAddress = getClientIp(request, "unknown");
+  if (isRateLimitingEnabled()) {
+    const rateLimitResult = await edgeRateLimit(`affiliate-track:${ipAddress}`);
+    if (!rateLimitResult.success) {
+      // Still redirect, but don't track the click
+      return NextResponse.redirect(new URL(redirectTo, request.url));
+    }
+  }
+
+  // Get tracking info
   const userAgent = request.headers.get("user-agent") || undefined;
   const landingPage = request.nextUrl.pathname;
 

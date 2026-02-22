@@ -14,7 +14,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
@@ -115,12 +115,12 @@ export async function POST(request: Request) {
     const { name, scopes, expiresInDays } = parsed.data;
 
     // Limit: max 10 keys per user
-    const existingCount = await db
-      .select({ id: apiKeys.id })
+    const [countResult] = await db
+      .select({ count: sql<number>`count(*)::int` })
       .from(apiKeys)
       .where(eq(apiKeys.userId, user.id));
 
-    if (existingCount.length >= 10) {
+    if ((countResult?.count ?? 0) >= 10) {
       return NextResponse.json(
         { error: "Maximum 10 API keys allowed" },
         { status: 400 },

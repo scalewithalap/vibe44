@@ -6,12 +6,8 @@
  */
 
 import { db } from "@/lib/db";
-import {
-  profiles,
-  activityLogs,
-  affiliates,
-  affiliatePayouts,
-} from "@/lib/db/schema";
+import { profiles, affiliates, affiliatePayouts } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, and, gt, lt, or, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -152,7 +148,7 @@ export async function approveAffiliate(
       .where(eq(affiliates.id, affiliateId));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: adminCheck.userId,
       action: "affiliate_approved",
       description: `Approved affiliate application for user ${affiliate.userId}`,

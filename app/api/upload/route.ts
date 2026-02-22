@@ -75,9 +75,7 @@ export async function POST(request: Request) {
     // Validate bucket
     if (!config.storage.allowedBuckets.includes(bucket as AllowedBucket)) {
       return NextResponse.json(
-        {
-          error: `Invalid bucket "${bucket}". Allowed: ${config.storage.allowedBuckets.join(", ")}`,
-        },
+        { error: "Invalid storage bucket" },
         { status: 400 },
       );
     }
@@ -90,9 +88,7 @@ export async function POST(request: Request) {
 
     if (!(allowedTypes as ReadonlyArray<string>).includes(contentType)) {
       return NextResponse.json(
-        {
-          error: `Invalid file type "${contentType}". Allowed: ${allowedTypes.join(", ")}`,
-        },
+        { error: "Unsupported file type" },
         { status: 400 },
       );
     }

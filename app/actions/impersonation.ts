@@ -26,7 +26,8 @@
  */
 
 import { db } from "@/lib/db";
-import { profiles, activityLogs } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -124,8 +125,8 @@ export async function startImpersonationAction(
     // 6. Get request metadata for audit
     const headersList = await headers();
     const ipAddress =
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       headersList.get("x-real-ip") ??
+      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       "unknown";
     const userAgent = headersList.get("user-agent") ?? "unknown";
 
@@ -139,16 +140,16 @@ export async function startImpersonationAction(
     });
 
     // 8. Log to activity_logs
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: adminCheck.userId,
       action: "impersonation_start",
       description: `Admin started impersonating user "${targetProfile.fullName ?? targetProfile.email}" (${targetProfile.id})`,
-      metadata: JSON.stringify({
+      metadata: {
         targetUserId: targetProfile.id,
         targetEmail: targetProfile.email,
         adminUserId: adminCheck.userId,
         adminEmail: adminCheck.email,
-      }),
+      },
       ipAddress,
       userAgent,
     });
@@ -194,8 +195,8 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
     // 3. Get request metadata for audit
     const headersList = await headers();
     const ipAddress =
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       headersList.get("x-real-ip") ??
+      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
       "unknown";
     const userAgent = headersList.get("user-agent") ?? "unknown";
 
@@ -209,16 +210,16 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
     await clearImpersonationCookie();
 
     // 6. Log to activity_logs
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: adminCheck.userId,
       action: "impersonation_stop",
       description: `Admin stopped impersonating user "${context.targetEmail}" (${context.targetUserId}) after ${durationMinutes} minute(s)`,
-      metadata: JSON.stringify({
+      metadata: {
         targetUserId: context.targetUserId,
         targetEmail: context.targetEmail,
         adminUserId: context.adminUserId,
         durationMinutes,
-      }),
+      },
       ipAddress,
       userAgent,
     });

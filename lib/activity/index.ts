@@ -25,6 +25,7 @@ export type ActivityAction =
   | "invoice_generated"
   | "api_key_created"
   | "api_key_deleted"
+  | "api_key_revoked"
   | "account_deleted"
   | "organization_created"
   | "organization_deleted"
@@ -32,7 +33,20 @@ export type ActivityAction =
   | "onboarding_completed"
   | "onboarding_skipped"
   | "onboarding_preferences_saved"
-  | "guest_checkout_initiated";
+  | "guest_checkout_initiated"
+  | "project_created"
+  | "project_updated"
+  | "project_deleted"
+  | "ticket_created"
+  | "ticket_updated"
+  | "ticket_escalated"
+  | "widget_chat_started"
+  | "impersonation_start"
+  | "impersonation_stop"
+  | "affiliate_application_submitted"
+  | "affiliate_payout_requested"
+  | "affiliate_approved"
+  | "usage_reset_triggered";
 
 interface LogActivityParams {
   userId: string;

@@ -23,7 +23,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { waitlistSubscribers } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { verifyAdmin } from "@/lib/admin";
 import type { ActionResult } from "@/lib/types/action-result";
 
@@ -76,6 +78,20 @@ export async function addToWaitlist(
       };
     }
 
+    // Rate limit by IP to prevent spam signups
+    if (isRateLimitingEnabled()) {
+      const headersList = await headers();
+      const ip =
+        headersList.get("x-real-ip") ||
+        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        "unknown";
+      const rateLimitResult = await rateLimit(`waitlist:${ip}`, "free");
+      if (!rateLimitResult.success) {
+        const tCommon = await getTranslations("Common.serverErrors");
+        return { success: false, error: tCommon("rateLimit") };
+      }
+    }
+
     // Normalize email
     const normalizedEmail = parsed.data.email.toLowerCase().trim();
 
@@ -110,10 +126,21 @@ export async function addToWaitlist(
 // -----------------------------------------------------------------------------
 
 /**
- * Get all waitlist entries for admin panel.
+ * Get waitlist entries for admin panel with cursor-based pagination.
  * Ordered by newest first.
+ * @param cursor - Optional cursor (entry ID) to start after
+ * @param limit - Number of entries per page (default 50, max 100)
  */
-export async function getWaitlist(): Promise<ActionResult<WaitlistEntry[]>> {
+export async function getWaitlist(
+  cursor?: string,
+  limit: number = 50,
+): Promise<
+  ActionResult<{
+    entries: WaitlistEntry[];
+    nextCursor: string | null;
+    hasMore: boolean;
+  }>
+> {
   try {
     const admin = await verifyAdmin();
     if (!admin) {
@@ -121,12 +148,43 @@ export async function getWaitlist(): Promise<ActionResult<WaitlistEntry[]>> {
       return { success: false, error: t("forbidden") };
     }
 
+    const pageSize = Math.min(Math.max(1, limit), 100);
+
+    // Build cursor condition
+    const conditions = [];
+    if (cursor) {
+      const [cursorEntry] = await db
+        .select({ createdAt: waitlistSubscribers.createdAt })
+        .from(waitlistSubscribers)
+        .where(eq(waitlistSubscribers.id, cursor))
+        .limit(1);
+
+      if (cursorEntry?.createdAt) {
+        conditions.push(
+          sql`(${waitlistSubscribers.createdAt} < ${cursorEntry.createdAt} OR (${waitlistSubscribers.createdAt} = ${cursorEntry.createdAt} AND ${waitlistSubscribers.id} > ${cursor}))`,
+        );
+      }
+    }
+
+    const whereClause = conditions.length > 0 ? conditions[0] : undefined;
+
     const entries = await db
       .select()
       .from(waitlistSubscribers)
-      .orderBy(desc(waitlistSubscribers.createdAt));
+      .where(whereClause)
+      .orderBy(desc(waitlistSubscribers.createdAt), waitlistSubscribers.id)
+      .limit(pageSize + 1);
 
-    return { success: true, data: entries };
+    const hasMore = entries.length > pageSize;
+    const resultEntries = hasMore ? entries.slice(0, pageSize) : entries;
+    const nextCursor = hasMore
+      ? (resultEntries[resultEntries.length - 1]?.id ?? null)
+      : null;
+
+    return {
+      success: true,
+      data: { entries: resultEntries, nextCursor, hasMore },
+    };
   } catch (error) {
     console.error("[getWaitlist] Error:", error);
     const t = await getTranslations("Common.serverErrors");
@@ -185,7 +243,9 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
       };
     }
 
-    await db.delete(waitlistSubscribers).where(eq(waitlistSubscribers.id, id));
+    await db
+      .delete(waitlistSubscribers)
+      .where(eq(waitlistSubscribers.id, parsed.data.id));
     return { success: true };
   } catch (error) {
     console.error("[removeFromWaitlist] Error:", error);

@@ -53,6 +53,7 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  let createdUserId: string | null = null;
   try {
     // Rate limit to prevent mass account creation spam
     const rateLimitResult = await checkRateLimit(request, "free");
@@ -134,6 +135,7 @@ export async function POST(request: NextRequest) {
     }
 
     const userId = newUser.user.id;
+    createdUserId = userId;
 
     // -------------------------------------------------------------------------
     // 4. Insert profile record
@@ -209,8 +211,9 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success || !result.checkoutUrl) {
+      console.error("[GuestCheckout] Checkout session failed:", result.error);
       return NextResponse.json(
-        { error: result.error || tBilling("checkoutSessionError") },
+        { error: tBilling("checkoutSessionError") },
         { status: 500 },
       );
     }
@@ -268,8 +271,25 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("[GuestCheckout] Unexpected error:", error);
+
+    // Clean up orphaned auth user if checkout failed after user creation
+    if (createdUserId) {
+      try {
+        const supabaseAdmin = getSupabaseAdmin();
+        await supabaseAdmin.auth.admin.deleteUser(createdUserId);
+        console.warn(
+          `[GuestCheckout] Cleaned up orphaned user: ${createdUserId}`,
+        );
+      } catch (cleanupError) {
+        console.error(
+          "[GuestCheckout] Failed to clean up orphaned user:",
+          cleanupError,
+        );
+      }
+    }
+
     return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." }, // Fallback in case tCommon fails
+      { error: "An unexpected error occurred. Please try again." },
       { status: 500 },
     );
   }

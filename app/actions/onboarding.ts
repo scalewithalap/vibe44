@@ -24,6 +24,7 @@ import { requireUser, getUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import {
   getOnboardingSchemas,
   type CompleteStepInput,
@@ -120,6 +121,14 @@ export async function completeOnboarding() {
  */
 export async function skipOnboarding(reason?: string) {
   const t = await getTranslations("Auth.serverActions");
+
+  // Validate optional reason
+  const skipSchema = z.object({
+    reason: z.string().max(500).trim().optional(),
+  });
+  const parsed = skipSchema.safeParse({ reason });
+  const safeReason = parsed.success ? parsed.data.reason : undefined;
+
   // Authenticate user
   const user = await requireUser();
 
@@ -137,7 +146,7 @@ export async function skipOnboarding(reason?: string) {
     await logActivity({
       userId: user.id,
       action: "onboarding_skipped",
-      description: reason || "User skipped onboarding",
+      description: safeReason || "User skipped onboarding",
     });
 
     revalidatePath("/onboarding");

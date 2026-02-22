@@ -5,8 +5,7 @@
  * Server actions for system monitoring and usage management.
  */
 
-import { db } from "@/lib/db";
-import { activityLogs } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -103,11 +102,11 @@ export async function triggerUsageResetAction(): Promise<
     const result = await response.json();
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: adminCheck.userId,
       action: "usage_reset_triggered",
       description: "Manually triggered credit usage reset",
-      metadata: JSON.stringify({ messageId: result.messageId }),
+      metadata: { messageId: result.messageId },
     });
 
     return { success: true, data: { messageId: result.messageId } };

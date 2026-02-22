@@ -50,11 +50,22 @@ export async function getUser() {
     return null;
   }
 
-  const profile = await db.query.profiles.findFirst({
-    where: eq(profiles.id, user.id),
-  });
+  const [profile] = await db
+    .select({
+      id: profiles.id,
+      email: profiles.email,
+      fullName: profiles.fullName,
+      avatarUrl: profiles.avatarUrl,
+      role: profiles.role,
+      subscriptionTier: profiles.subscriptionTier,
+      onboardingCompleted: profiles.onboardingCompleted,
+      onboardingStep: profiles.onboardingStep,
+    })
+    .from(profiles)
+    .where(eq(profiles.id, user.id))
+    .limit(1);
 
-  return profile;
+  return profile ?? null;
 }
 
 /**

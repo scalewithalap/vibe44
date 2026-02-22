@@ -39,9 +39,10 @@ import {
   aiConversations,
   aiMessages,
   profiles,
-  activityLogs,
 } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, desc, and } from "drizzle-orm";
+import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
 import type {
   CreateTicketInput,
@@ -103,7 +104,7 @@ export async function createTicket(
       .returning({ id: supportTickets.id });
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "ticket_created",
       description: `Created support ticket: ${subject}`,
@@ -228,6 +229,12 @@ export async function getTicketById(ticketId: string): Promise<
 > {
   const t_support = await getTranslations("Support.serverActions");
   try {
+    // Validate ticketId format
+    const idResult = z.string().uuid().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -392,11 +399,11 @@ export async function updateTicket(
       .where(eq(supportTickets.id, id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "ticket_updated",
       description: `Updated ticket ${id}`,
-      metadata: JSON.stringify(updates),
+      metadata: updates as Record<string, unknown>,
     });
 
     return { success: true, data: undefined };
@@ -582,7 +589,7 @@ export async function escalateAiConversation(
       .where(eq(aiConversations.id, conversationId));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "ticket_escalated",
       description: `Escalated AI conversation to ticket`,
@@ -607,6 +614,12 @@ export async function deleteAiConversation(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
+    // Validate conversationId format
+    const idResult = z.string().uuid().safeParse(conversationId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -714,7 +727,7 @@ export async function getOrCreateWidgetConversation(): Promise<
       ticketId = newTicket.id;
 
       // Log activity
-      await db.insert(activityLogs).values({
+      await logActivity({
         userId: user.id,
         action: "widget_chat_started",
         description: "Started a new support chat from widget",

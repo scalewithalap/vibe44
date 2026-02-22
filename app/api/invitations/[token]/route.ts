@@ -30,7 +30,7 @@ export async function GET(
 ) {
   const { token } = await params;
 
-  if (!token) {
+  if (!token || token.length > 255) {
     return NextResponse.json({ error: "Token is required" }, { status: 400 });
   }
 

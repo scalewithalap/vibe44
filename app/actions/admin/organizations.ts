@@ -6,12 +6,8 @@
  */
 
 import { db } from "@/lib/db";
-import {
-  profiles,
-  activityLogs,
-  organizations,
-  orgMembers,
-} from "@/lib/db/schema";
+import { profiles, organizations, orgMembers } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, and, gt, lt, or, desc, count, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -169,7 +165,7 @@ export async function adminDeleteOrganization(
     await db.delete(organizations).where(eq(organizations.id, orgId));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: adminCheck.userId,
       action: "organization_deleted",
       description: `Admin deleted organization "${org.name}" (${orgId})`,

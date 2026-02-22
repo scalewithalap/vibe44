@@ -86,8 +86,8 @@ export async function submitContactForm(input: {
     if (isRateLimitingEnabled()) {
       const headersList = await headers();
       const ip =
-        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         headersList.get("x-real-ip") ||
+        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         "unknown";
 
       const rateLimitResult = await rateLimit(`contact:${ip}`, "free");

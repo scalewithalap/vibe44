@@ -37,10 +37,10 @@ export default async function WaitlistPage() {
     <AdminPageShell
       title={t("title")}
       description={t("descriptionWithCount", {
-        count: result.data.length,
+        count: result.data.entries.length,
       })}
     >
-      <WaitlistTable initialEntries={result.data} />
+      <WaitlistTable initialEntries={result.data.entries} />
     </AdminPageShell>
   );
 }

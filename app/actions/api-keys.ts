@@ -25,7 +25,8 @@ import { captureError } from "@/lib/system/sentry";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { apiKeys, activityLogs } from "@/lib/db/schema";
+import { apiKeys } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, and, desc } from "drizzle-orm";
 import { createHash, randomBytes } from "crypto";
 import {
@@ -112,7 +113,7 @@ export async function createApiKey(input: CreateApiKeyInput) {
       .returning();
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "api_key_created",
       description: `Created API key "${name}"`,
@@ -187,7 +188,7 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
     await db.delete(apiKeys).where(eq(apiKeys.id, id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "api_key_revoked",
       description: `Revoked API key "${existing.name}"`,

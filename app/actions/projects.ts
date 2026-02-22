@@ -22,7 +22,8 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { projects, activityLogs } from "@/lib/db/schema";
+import { projects } from "@/lib/db/schema";
+import { logActivity } from "@/lib/activity";
 import { eq, and, desc, or, lt, gt } from "drizzle-orm";
 import {
   getProjectSchemas,
@@ -49,7 +50,6 @@ export async function createProject(input: CreateProjectInput) {
     return {
       success: false,
       error: t_projects("invalidInput"),
-      details: parsed.error.flatten(),
     };
   }
 
@@ -78,7 +78,7 @@ export async function createProject(input: CreateProjectInput) {
       .returning();
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "project_created",
       description: `Created project "${title}"`,
@@ -111,7 +111,6 @@ export async function updateProject(input: UpdateProjectInput) {
     return {
       success: false,
       error: t_projects("invalidInput"),
-      details: parsed.error.flatten(),
     };
   }
 
@@ -149,7 +148,7 @@ export async function updateProject(input: UpdateProjectInput) {
       .returning();
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "project_updated",
       description: `Updated project "${project.title}"`,
@@ -210,7 +209,7 @@ export async function deleteProject(input: DeleteProjectInput) {
     await db.delete(projects).where(eq(projects.id, id));
 
     // Log activity
-    await db.insert(activityLogs).values({
+    await logActivity({
       userId: user.id,
       action: "project_deleted",
       description: `Deleted project "${existing.title}"`,
