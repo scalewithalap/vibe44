@@ -15,7 +15,7 @@
 
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,6 +46,7 @@ export default function CheckoutSuccessPage() {
   const router = useRouter();
   const { width, height } = useWindowSize();
   const [showConfetti, setShowConfetti] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const t = useTranslations("Checkout.success");
   const tCommon = useTranslations("Common");
 
@@ -74,54 +75,84 @@ export default function CheckoutSuccessPage() {
   const [downloadLoading, setDownloadLoading] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
+  // Guard: redirect to /pricing if no valid checkout params are present
+  const isValidCheckout =
+    (checkoutType === "subscription" && planId) ||
+    (checkoutType === "product" && product);
+
   useEffect(() => {
+    setMounted(true);
     const timer = setTimeout(() => setShowConfetti(false), 5000);
     return () => clearTimeout(timer);
   }, []);
 
   // Poll for download token availability (webhook may take a few seconds)
-  const fetchDownloadUrl = useCallback(async () => {
-    if (checkoutType !== "product" || !productId) return;
-    setDownloadLoading(true);
-    setDownloadError(null);
-
-    try {
-      const uid = searchParams.get("uid");
-      const params = new URLSearchParams({ productId });
-      if (isGuest && uid) params.set("uid", uid);
-
-      const res = await fetch(
-        `/api/billing/product-purchase-status?${params.toString()}`,
-      );
-      const data = await res.json();
-
-      if (data.downloadToken) {
-        setDownloadUrl(`/api/downloads/${data.downloadToken}`);
-      } else if (data.pending) {
-        // Webhook hasn't processed yet — retry in 3 seconds
-        setTimeout(fetchDownloadUrl, 3000);
-        return;
-      } else {
-        setDownloadError(
-          "Download not available yet. Please check your email.",
-        );
-      }
-    } catch {
-      setDownloadError(
-        "Could not load download. Please check your email for the download link.",
-      );
-    } finally {
-      setDownloadLoading(false);
-    }
-  }, [checkoutType, productId, isGuest, searchParams]);
-
   useEffect(() => {
-    if (checkoutType === "product" && productId) {
-      // Small delay to allow webhook processing
-      const timer = setTimeout(fetchDownloadUrl, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [checkoutType, productId, fetchDownloadUrl]);
+    if (checkoutType !== "product" || !productId) return;
+
+    let retryCount = 0;
+    const MAX_RETRIES = 30; // ~90 seconds at 3s intervals
+    let timeoutId: ReturnType<typeof setTimeout>;
+    let cancelled = false;
+
+    const pollOnce = async () => {
+      if (cancelled) return;
+
+      // Only show loading spinner on first attempt (prevents blink)
+      if (retryCount === 0) {
+        setDownloadLoading(true);
+        setDownloadError(null);
+      }
+
+      try {
+        const uid = searchParams.get("uid");
+        const params = new URLSearchParams({ productId });
+        if (isGuest && uid) params.set("uid", uid);
+
+        const res = await fetch(
+          `/api/billing/product-purchase-status?${params.toString()}`,
+        );
+        const data = await res.json();
+
+        if (cancelled) return;
+
+        if (data.downloadToken) {
+          setDownloadUrl(`/api/downloads/${data.downloadToken}`);
+          setDownloadLoading(false);
+        } else if (data.pending) {
+          retryCount += 1;
+          if (retryCount >= MAX_RETRIES) {
+            setDownloadError(
+              "Download is taking longer than expected. Please check your email for the download link.",
+            );
+            setDownloadLoading(false);
+            return;
+          }
+          // Retry in 3 seconds — don't toggle loading state
+          timeoutId = setTimeout(pollOnce, 3000);
+        } else {
+          setDownloadError(
+            "Download not available yet. Please check your email.",
+          );
+          setDownloadLoading(false);
+        }
+      } catch {
+        if (cancelled) return;
+        setDownloadError(
+          "Could not load download. Please check your email for the download link.",
+        );
+        setDownloadLoading(false);
+      }
+    };
+
+    // Small delay to allow webhook processing
+    timeoutId = setTimeout(pollOnce, 2000);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [checkoutType, productId, isGuest, searchParams]);
 
   // Heading & description based on checkout type
   const heading =
@@ -133,9 +164,53 @@ export default function CheckoutSuccessPage() {
       ? product.thankYouMessage || t("description", { planName: product.name })
       : t("description", { planName });
 
+  // Render "No Active Checkout" state for invalid params
+  if (!isValidCheckout) {
+    return (
+      <div className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10 px-4">
+        {/* Background Gradients */}
+        <div className="absolute inset-0 bg-slate-50 dark:bg-[#0B1120] -z-10" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/10 dark:bg-purple-500/5 blur-[100px] rounded-full translate-y-1/2 -translate-x-1/2" />
+
+        <div className="relative w-full max-w-lg mx-auto">
+          <m.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            className="bg-white/60 dark:bg-white/5 backdrop-blur-2xl rounded-[32px] p-8 md:p-12 shadow-2xl shadow-slate-200/50 dark:shadow-black/50 border border-slate-200/50 dark:border-white/10"
+          >
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
+                <Check className="w-8 h-8 text-slate-400 dark:text-slate-500" />
+              </div>
+            </div>
+            <h1 className="text-3xl tracking-tight font-heading font-bold text-slate-900 dark:text-white mb-4 text-center">
+              No Active Checkout
+            </h1>
+            <p className="text-slate-600 dark:text-slate-300 text-center mb-8 leading-relaxed">
+              We couldn&apos;t find a valid checkout session. If you recently
+              made a purchase, please check your email for the receipt or
+              download link.
+            </p>
+            <div className="flex justify-center">
+              <Button
+                size="lg"
+                className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-900/10 h-12 px-8 text-base font-medium transition-all hover:scale-105"
+                onClick={() => router.push("/pricing")}
+              >
+                View Pricing
+              </Button>
+            </div>
+          </m.div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10 px-4">
-      {showConfetti && (
+      {showConfetti && mounted && (
         <Confetti
           width={width}
           height={height}
@@ -231,26 +306,21 @@ export default function CheckoutSuccessPage() {
             </m.div>
           )}
 
-          {/* Guest User Specific Message */}
-          {isGuest && (
-            <m.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="mb-8 p-4 rounded-xl bg-amber-50/80 border border-amber-200/60 text-left flex gap-3"
-            >
-              <div className="p-2 rounded-full bg-amber-100/50 h-fit shrink-0">
-                <ShieldCheck className="w-5 h-5 text-amber-600" />
+          {/* Existing Guest Checkout Auth Message - Only show for NEW users */}
+          {isGuest && searchParams.get("new") === "true" && (
+            <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-6 mb-8 mt-2 flex items-start space-x-4">
+              <div className="shrink-0 mt-1 bg-amber-100 dark:bg-amber-500/20 p-2 rounded-full">
+                <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400" />
               </div>
               <div>
-                <h3 className="font-bold text-amber-900 text-sm font-heading">
+                <h3 className="text-amber-900 text-start dark:text-amber-300 font-semibold">
                   {t("guest.title")}
                 </h3>
-                <p className="text-sm text-amber-800/90 mt-1 font-body">
+                <p className="text-amber-700 text-start dark:text-amber-400/80 text-sm leading-relaxed">
                   {t("guest.description")}
                 </p>
               </div>
-            </m.div>
+            </div>
           )}
 
           {/* Actions */}

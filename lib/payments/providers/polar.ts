@@ -257,9 +257,12 @@ export class PolarProvider implements PaymentProvider {
       const eventType = event.type;
       const eventData = event.data as Record<string, unknown>;
 
-      // Generate unique event ID from type + subscription/checkout ID
+      // Generate unique event ID from entity ID only.
+      // Using just the entity ID (not type prefix) ensures that
+      // order.created, order.paid, order.updated for the SAME order
+      // are all deduplicated against each other.
       const entityId = (eventData.id as string) || "";
-      const eventId = `${eventType}_${entityId}`;
+      const eventId = entityId || `${eventType}_${Date.now()}`;
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("polar", eventId);
@@ -280,8 +283,14 @@ export class PolarProvider implements PaymentProvider {
       });
 
       let result: WebhookResult;
+
       switch (eventType) {
         case "checkout.created":
+        case "checkout.updated":
+          result = await this.handleCheckoutCreated(eventData);
+          break;
+
+        case "order.created":
           result = await this.handleCheckoutCreated(eventData);
           break;
 
@@ -338,32 +347,55 @@ export class PolarProvider implements PaymentProvider {
   }
 
   /**
-   * Handles checkout.created event.
-   * Creates an invoice record and grants tier access for one-time purchases.
+   * Handles checkout/order events for one-time purchases.
+   * Supports checkout.created/updated and order.created/paid event shapes.
    */
   private async handleCheckoutCreated(
     data: Record<string, unknown>,
   ): Promise<WebhookResult> {
+    // Skip checkout events that are still "open" (pre-payment)
+    const status = data.status as string | undefined;
+    if (status === "open" || status === "confirmed") {
+      log.debug(
+        `[PolarProvider] Skipping pre-payment event (status: ${status})`,
+      );
+      return { success: true, eventType: "checkout.completed" };
+    }
+
     const customerId = data.customerId as string | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
     const userId = metadata?.userId;
     const referralId = metadata?.referralId;
-    const amount = data.amount as number | undefined;
-    const currency = data.currency as string | undefined;
-    const productName = data.productName as string | undefined;
+
+    // Amount may be at top-level (checkout) or absent (order).
+    // Orders may use taxAmount/subtotalAmount/netAmount instead.
+    const amount =
+      (data.amount as number | undefined) ??
+      (data.netAmount as number | undefined) ??
+      (data.subtotalAmount as number | undefined) ??
+      0;
+    const currency = (data.currency as string | undefined) || "usd";
+
+    // productName may be at top-level (checkout) or inside product object (order)
+    const productObj = data.product as Record<string, unknown> | undefined;
+    const productName =
+      (data.productName as string | undefined) ??
+      (productObj?.name as string | undefined) ??
+      metadata?.productId ??
+      "One-time purchase";
     const productId = data.productId as string | undefined;
 
     // Determine if this is a one-time (non-subscription) purchase
     const isOneTime = metadata?.mode === "payment" || !data.subscriptionId;
 
-    // If we have a userId and it's a one-time purchase, grant tier access
+    // If we have a userId and customerId, grant tier access
     if (userId && customerId) {
       try {
         // Save customer ID mapping
         await saveCustomerId(userId, customerId);
 
-        // Determine tier from product name
-        const tierToGrant = mapProductNameToTier(productName || "");
+        // Determine tier from product name or metadata
+        const tierToGrant = mapProductNameToTier(productName);
 
         // Update user profile with tier
         const { db } = await import("@/lib/db");
@@ -385,8 +417,8 @@ export class PolarProvider implements PaymentProvider {
             `for checkout (product: ${productId})`,
         );
 
-        // Save purchase record for one-time payments
-        if (isOneTime && amount && amount > 0) {
+        // Save purchase record for one-time payments (required for download tokens)
+        if (isOneTime) {
           await savePurchase({
             userId,
             provider: "polar",
@@ -394,8 +426,8 @@ export class PolarProvider implements PaymentProvider {
             providerCustomerId: customerId,
             tierGranted: tierToGrant,
             amount,
-            currency: currency || "usd",
-            productName: productName || "One-time purchase",
+            currency,
+            productName,
             referralId,
             productId: metadata?.productId,
             email:
@@ -413,18 +445,23 @@ export class PolarProvider implements PaymentProvider {
       }
     }
 
-    // Create invoice record if we have amount and user
-    if (userId && amount && amount > 0) {
+    // Create invoice record if we have user and amount
+    if (userId && amount > 0) {
       try {
         const { createInvoice } = await import("@/lib/invoices");
 
         await createInvoice({
           userId,
           amount,
-          currency: currency || "usd",
-          description: productName || "Subscription payment",
+          currency,
+          description: productName,
           providerCustomerId: customerId,
+          providerInvoiceId: (data.id as string) || undefined,
         });
+
+        log.debug(
+          `[PolarProvider] Created invoice for user ${userId} (amount: ${amount})`,
+        );
       } catch (error) {
         console.error("[PolarProvider] Failed to create invoice:", error);
       }

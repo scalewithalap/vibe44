@@ -287,7 +287,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
    */
   async handleWebhook(
     payload: string | Buffer,
-    signature: string,
+    headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
     let logId: string | undefined;
@@ -298,6 +298,10 @@ export class LemonSqueezyProvider implements PaymentProvider {
       if (!webhookSecret) {
         throw new Error("LEMON_SQUEEZY_WEBHOOK_SECRET is not configured");
       }
+
+      // Extract signature from headers object or use directly
+      const signature =
+        typeof headers === "string" ? headers : headers["x-signature"] || "";
 
       // Convert payload to string
       const payloadString =
@@ -335,8 +339,10 @@ export class LemonSqueezyProvider implements PaymentProvider {
         };
       };
 
-      // Generate unique event ID from event_name + data.id
-      const eventId = `${event.meta.event_name}_${event.data.id}`;
+      // Generate unique event ID from entity ID only.
+      // Using just the entity ID (not event name prefix) ensures that
+      // multiple events for the SAME entity are deduplicated.
+      const eventId = event.data.id || `lemon_${Date.now()}`;
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed(
@@ -630,6 +636,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
             currency: String(attrs.currency || "usd"),
             description: String(attrs.product_name || "Subscription payment"),
             billingEmail: String(attrs.user_email || ""),
+            providerInvoiceId: String(attrs.id || ""),
             providerCustomerId: customerId,
           });
         }
@@ -754,29 +761,29 @@ export class LemonSqueezyProvider implements PaymentProvider {
           `for order ${event.data.id} (variant: ${variantId})`,
       );
 
-      // 4. Save purchase record
+      // 4. Save purchase record (always — required for download tokens)
       const amount = Number(attrs.total) || Number(attrs.subtotal) || 0;
+      await savePurchase({
+        userId,
+        provider: "lemon-squeezy",
+        providerPaymentId: event.data.id,
+        providerCustomerId: customerId,
+        tierGranted: tierToGrant,
+        amount,
+        currency: String(attrs.currency || "usd"),
+        productName: String(attrs.product_name || "One-time purchase"),
+        referralId,
+        productId: event.meta.custom_data?.productId,
+        email: String(attrs.user_email || "") || undefined,
+      });
+
+      // 5. Convert affiliate referral if present
+      if (referralId && amount > 0) {
+        await convertAffiliateReferral(referralId, amount);
+      }
+
+      // 6. Create invoice record for the purchase
       if (amount > 0) {
-        await savePurchase({
-          userId,
-          provider: "lemon-squeezy",
-          providerPaymentId: event.data.id,
-          providerCustomerId: customerId,
-          tierGranted: tierToGrant,
-          amount,
-          currency: String(attrs.currency || "usd"),
-          productName: String(attrs.product_name || "One-time purchase"),
-          referralId,
-          productId: event.meta.custom_data?.productId,
-          email: String(attrs.user_email || "") || undefined,
-        });
-
-        // 5. Convert affiliate referral if present
-        if (referralId) {
-          await convertAffiliateReferral(referralId, amount);
-        }
-
-        // 6. Create invoice record for the purchase
         try {
           const { createInvoice } = await import("@/lib/invoices");
           await createInvoice({
@@ -785,6 +792,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
             currency: String(attrs.currency || "usd"),
             description: String(attrs.product_name || "One-time purchase"),
             billingEmail: userEmail,
+            providerInvoiceId: event.data.id,
             providerCustomerId: customerId,
           });
         } catch (invoiceError) {

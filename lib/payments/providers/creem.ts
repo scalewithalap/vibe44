@@ -34,6 +34,13 @@ import type {
   WebhookEventType,
   SeatUpdate,
 } from "../types";
+import {
+  saveCustomerId,
+  savePurchase,
+  convertAffiliateReferral,
+  isWebhookEventProcessed,
+  logWebhookEventStart,
+} from "../db-sync";
 // Creem SDK types available if needed: FlatCheckoutCompleted, FlatSubscriptionEvent, etc.
 // We use raw fetch() + typed responses instead of the SDK's route helpers.
 
@@ -258,7 +265,7 @@ export class CreemProvider implements PaymentProvider {
 
   async handleWebhook(
     payload: string | Buffer,
-    signature: string,
+    headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     try {
       const body =
@@ -269,6 +276,12 @@ export class CreemProvider implements PaymentProvider {
         created_at: number;
         data: Record<string, unknown>;
       };
+
+      // Extract signature from headers object or use directly
+      const signature =
+        typeof headers === "string"
+          ? headers
+          : headers["x-creem-signature"] || headers["creem-signature"] || "";
 
       log.debug(
         `[Creem] Received webhook (sig: ${signature.substring(0, 8)}...)`,
@@ -282,10 +295,33 @@ export class CreemProvider implements PaymentProvider {
         return { success: true };
       }
 
+      // Generate unique event ID from entity ID only.
+      // Using just the entity ID ensures deduplication across multiple
+      // events for the same entity.
+      const eventId = event.id || `creem_${Date.now()}`;
+
+      // IDEMPOTENCY CHECK: Prevent duplicate processing
+      const alreadyProcessed = await isWebhookEventProcessed("creem", eventId);
+      if (alreadyProcessed) {
+        log.debug(`[Creem] Skipping duplicate event: ${eventId}`);
+        return {
+          success: true,
+          eventType: internalType,
+        };
+      }
+
+      // Log event start for tracking
+      await logWebhookEventStart({
+        provider: "creem",
+        eventId,
+        eventType,
+        payload: body,
+      });
+
       // Route to handler based on event type
       switch (eventType) {
         case "checkout.completed":
-          return this.handleCheckoutCompleted(data);
+          return await this.handleCheckoutCompleted(data);
 
         case "subscription.active":
         case "subscription.trialing":
@@ -323,10 +359,10 @@ export class CreemProvider implements PaymentProvider {
   // WEBHOOK HANDLERS
   // ---------------------------------------------------------------------------
 
-  private handleCheckoutCompleted(
+  private async handleCheckoutCompleted(
     data: Record<string, unknown>,
-  ): WebhookResult {
-    const product = data.product as { id: string } | undefined;
+  ): Promise<WebhookResult> {
+    const product = data.product as { id: string; name?: string } | undefined;
     const customer = data.customer as { id: string; email: string } | undefined;
     const subscription = data.subscription as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
@@ -334,10 +370,75 @@ export class CreemProvider implements PaymentProvider {
 
     const userId = metadata?.userId || "";
     const referralId = metadata?.referralId;
+    const customerId = customer?.id || "";
     const productId = product?.id || "";
     const tier = resolveProductIdToTier(productId);
     log.debug(`[Creem] Checkout completed: tier=${tier}, userId=${userId}`);
     const isOneTime = !subscription;
+
+    // For one-time payments, save purchase record (required for download tokens)
+    if (isOneTime && userId && customerId) {
+      try {
+        await saveCustomerId(userId, customerId);
+
+        const amount = order?.amount ?? 0;
+        const productName =
+          product?.name ?? metadata?.productId ?? "One-time purchase";
+
+        // Update user profile with tier
+        const { db } = await import("@/lib/db");
+        const { profiles } = await import("@/lib/db/schema");
+        const { eq } = await import("drizzle-orm");
+
+        await db
+          .update(profiles)
+          .set({
+            subscriptionTier: tier,
+            customerId,
+            subscriptionStatus: "active",
+            updatedAt: new Date(),
+          })
+          .where(eq(profiles.id, userId));
+
+        await savePurchase({
+          userId,
+          provider: "creem",
+          providerPaymentId: order?.id || "",
+          providerCustomerId: customerId,
+          tierGranted: tier,
+          amount,
+          currency: "usd",
+          productName,
+          referralId,
+          productId: metadata?.productId,
+          email: customer?.email || undefined,
+        });
+
+        if (referralId && amount > 0) {
+          await convertAffiliateReferral(referralId, amount);
+        }
+
+        // Create invoice record
+        if (amount > 0) {
+          try {
+            const { createInvoice } = await import("@/lib/invoices");
+            await createInvoice({
+              userId,
+              amount,
+              currency: "usd",
+              description: productName,
+              providerInvoiceId: order?.id || undefined,
+              providerCustomerId: customerId,
+              billingEmail: customer?.email || undefined,
+            });
+          } catch (invoiceError) {
+            console.error("[Creem] Failed to create invoice:", invoiceError);
+          }
+        }
+      } catch (error) {
+        console.error("[Creem] Failed to save purchase record:", error);
+      }
+    }
 
     return {
       success: true,

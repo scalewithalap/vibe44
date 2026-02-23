@@ -228,7 +228,7 @@ export async function POST(request: NextRequest) {
     // -------------------------------------------------------------------------
     // 6. Build success/cancel URLs
     // -------------------------------------------------------------------------
-    const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true`;
+    const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true${isNewAccount ? "&new=true" : ""}`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
     // -------------------------------------------------------------------------

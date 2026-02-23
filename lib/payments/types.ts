@@ -304,12 +304,12 @@ export interface PaymentProvider {
    * CRITICAL: Always verify the signature before processing.
    *
    * @param payload - Raw request body
-   * @param signature - Signature header from the provider
+   * @param headers - Signature string or full headers object for verification
    * @returns Webhook processing result
    */
   handleWebhook(
     payload: string | Buffer,
-    signature: string,
+    headers: string | Record<string, string>,
   ): Promise<WebhookResult>;
 
   /**

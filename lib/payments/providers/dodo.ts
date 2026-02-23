@@ -249,7 +249,7 @@ export class DodoProvider implements PaymentProvider {
 
   async handleWebhook(
     payload: string | Buffer,
-    signature: string,
+    headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
     let logId: string | undefined;
@@ -260,6 +260,12 @@ export class DodoProvider implements PaymentProvider {
       if (!webhookKey) {
         throw new Error("DODO_PAYMENTS_WEBHOOK_KEY is not configured");
       }
+
+      // Extract signature from headers object or use directly
+      const signature =
+        typeof headers === "string"
+          ? headers
+          : headers["webhook-signature"] || "";
 
       const rawBody =
         typeof payload === "string" ? payload : payload.toString();
@@ -567,7 +573,7 @@ export class DodoProvider implements PaymentProvider {
       metadataUserId || (await getUserIdByCustomerId(customerId)) || undefined;
 
     // For one-time payments, grant tier access and save purchase record
-    if (isOneTime && userId && amount > 0) {
+    if (isOneTime && userId) {
       try {
         // Save customer ID mapping
         if (customerId) {
@@ -606,8 +612,33 @@ export class DodoProvider implements PaymentProvider {
         });
 
         // Convert affiliate referral if present
-        if (referralId) {
+        if (referralId && amount > 0) {
           await convertAffiliateReferral(referralId, amount);
+        }
+
+        // Create invoice record
+        if (amount > 0) {
+          try {
+            const { createInvoice } = await import("@/lib/invoices");
+            await createInvoice({
+              userId,
+              amount,
+              currency,
+              description: (data.product_name as string) || "One-time purchase",
+              providerInvoiceId: paymentId,
+              providerCustomerId: customerId || "",
+              billingEmail:
+                (data.customer_email as string) ||
+                (data.email as string) ||
+                metadata?.email ||
+                undefined,
+            });
+          } catch (invoiceError) {
+            console.error(
+              "[DodoProvider] Failed to create invoice:",
+              invoiceError,
+            );
+          }
         }
 
         log.debug(

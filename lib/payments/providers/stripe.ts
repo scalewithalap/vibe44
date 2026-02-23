@@ -239,7 +239,7 @@ export class StripeProvider implements PaymentProvider {
    */
   async handleWebhook(
     payload: string | Buffer,
-    signature: string,
+    headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
     let logId: string | undefined;
@@ -251,6 +251,12 @@ export class StripeProvider implements PaymentProvider {
       if (!webhookSecret) {
         throw new Error("STRIPE_WEBHOOK_SECRET is not configured");
       }
+
+      // Extract signature from headers object or use directly
+      const signature =
+        typeof headers === "string"
+          ? headers
+          : headers["stripe-signature"] || "";
 
       // Verify webhook signature
       const event = stripe.webhooks.constructEvent(
@@ -515,6 +521,7 @@ export class StripeProvider implements PaymentProvider {
           currency: session.currency || "usd",
           description: firstItem?.description || "One-time purchase",
           billingEmail: session.customer_email || undefined,
+          providerInvoiceId: session.id,
           providerCustomerId: customerId,
         });
       } catch (invoiceError) {

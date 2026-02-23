@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
     let userId: string;
     let userEmail: string;
     let isGuest = false;
+    let isNewAccount = false;
 
     const supabase = await createClient();
     const {
@@ -118,7 +119,6 @@ export async function POST(request: NextRequest) {
     } else if (guestEmail && guestName) {
       // Guest checkout — create or look up existing account
       isGuest = true;
-      let isNewAccount = false;
       const supabaseAdmin = getSupabaseAdmin();
 
       const { data: newUser, error: createError } =
@@ -242,7 +242,7 @@ export async function POST(request: NextRequest) {
 
     // 5. Build success/cancel URLs
     const baseUrl = config.app.url;
-    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true&uid=${userId}` : ""}`;
+    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true&uid=${userId}` : ""}${isNewAccount ? "&new=true" : ""}`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
     // 6. Read referral cookie

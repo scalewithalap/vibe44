@@ -62,8 +62,16 @@ export async function handleProviderWebhook(
       );
     }
 
+    // Build a flat headers object from the request.
+    // Some providers (e.g. Polar) need multiple headers for HMAC verification
+    // (webhook-id, webhook-timestamp, webhook-signature), not just the signature.
+    const headersRecord: Record<string, string> = {};
+    request.headers.forEach((value, key) => {
+      headersRecord[key] = value;
+    });
+
     const provider = await getPaymentProviderByType(config.providerType);
-    const result = await provider.handleWebhook(payload, signature);
+    const result = await provider.handleWebhook(payload, headersRecord);
 
     if (!result.success) {
       captureError(
