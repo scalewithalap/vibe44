@@ -18,7 +18,7 @@ Organizations are available on **Starter** and **Pro** plans. If you're on the F
 3. Enter your organization name.
 4. Click **Create**.
 
-You're automatically assigned the **Admin** role for any organization you create.
+You're automatically assigned the **Owner** role for any organization you create.
 
 ## Inviting Members
 
@@ -32,15 +32,19 @@ The invited person receives an email with a link to join your organization. The 
 
 ## Roles & Permissions
 
-| Permission          | Admin | Member |
-| ------------------- | ----- | ------ |
-| View organization   | ✓     | ✓      |
-| Manage projects     | ✓     | ✓      |
-| Invite members      | ✓     | —      |
-| Remove members      | ✓     | —      |
-| Change member roles | ✓     | —      |
-| Delete organization | ✓     | —      |
-| Manage billing      | ✓     | —      |
+| Permission          | Owner | Admin | Member |
+| ------------------- | ----- | ----- | ------ |
+| View organization   | ✓     | ✓     | ✓      |
+| Manage projects     | ✓     | ✓     | ✓      |
+| Invite members      | ✓     | ✓     | —      |
+| Remove members      | ✓     | ✓     | —      |
+| Change member roles | ✓     | ✓     | —      |
+| Delete organization | ✓     | —     | —      |
+| Manage billing      | ✓     | ✓     | —      |
+
+## Seat Limits
+
+The maximum number of members in your organization depends on your subscription plan. When you reach your seat limit, you'll need to [upgrade your plan](/docs/billing) to invite more members.
 
 ## Managing Members
 
@@ -69,7 +73,7 @@ If you're a member (not the owner):
 
 ## Deleting an Organization
 
-Only the organization creator can delete it:
+Only the organization **Owner** can delete it:
 
 1. Go to **Dashboard → Organization**.
 2. Click **Delete Organization** in the danger zone.
