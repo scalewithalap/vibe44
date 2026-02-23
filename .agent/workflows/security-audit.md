@@ -223,6 +223,21 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] Admin waitlist query (`getWaitlist()`) uses cursor-based pagination — no unbounded `SELECT` on `waitlist_subscribers`
 - [ ] Error responses never include `parsed.error.flatten()` details — use generic translated messages only
 - [ ] All unsanitized string inputs (e.g., `reason`, `description`) are validated via Zod with `max()` and `.trim()` constraints
+- [ ] `invoices` INSERT policy is `service_role`-only — users cannot fabricate invoice records
+- [ ] Storage `post-images` INSERT policy scopes uploads to `foldername(name)[1] = auth.uid()::text` — no cross-user uploads
+- [ ] `knowledge_base` SELECT policy requires `auth.uid() IS NOT NULL` — anon users cannot read documents
+- [ ] Blog `posts` INSERT/UPDATE/DELETE policies include `super-admin` admin override check
+- [ ] `deduct_credits()` RPC allows `service_role` to bypass IDOR check (`auth.role() != 'service_role'` condition)
+- [ ] Middleware `proxy.ts` profile lookup uses publishable/anon key — never `SUPABASE_SERVICE_ROLE_KEY`
+- [ ] Sentry `sendDefaultPii` is gated behind `SENTRY_SEND_PII` env var (defaults to `false` for GDPR)
+- [ ] `search_knowledge_base()` clamps `match_count` to `LEAST(match_count, 50)` — no unbounded results
+- [ ] `eslint.config.mjs` has `react-hooks/exhaustive-deps` set to `"warn"` (not `"off"`)
+- [ ] E2E workflow (`e2e.yml`) validates required env vars before `npm run build`
+- [ ] `blog_categories` and `posts` tables exist in both Drizzle schema and `supabase/schema.sql` with matching RLS policies
+- [ ] CI `build` job has `needs: [quality]` — builds only run after lint + type-check pass
+- [ ] Test files use `vi.stubEnv()` for env vars — never direct `process.env` mutation or `delete`
+- [ ] E2E `requiresAuth()` guard checks `TEST_USER_EMAIL` (not `E2E_USER_EMAIL`)
+- [ ] No E2E tests hit external domains — all tests target local dev server
 
 ## 11. Error Response Sanitization
 

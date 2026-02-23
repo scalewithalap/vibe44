@@ -1677,6 +1677,112 @@ CREATE INDEX IF NOT EXISTS idx_passkeys_user_id ON passkeys(user_id);
 CREATE INDEX IF NOT EXISTS idx_passkeys_credential_id ON passkeys(credential_id);
 
 -- =============================================================================
+-- BLOG CATEGORIES TABLE
+-- =============================================================================
+-- Managed by super-admins. Each post can belong to one category.
+
+CREATE TABLE IF NOT EXISTS blog_categories (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name TEXT NOT NULL UNIQUE,
+  slug TEXT NOT NULL UNIQUE,
+  icon TEXT DEFAULT '📄',
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE blog_categories ENABLE ROW LEVEL SECURITY;
+
+-- Admin-only management
+CREATE POLICY "Admins can manage blog categories"
+ON blog_categories FOR ALL
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+)
+WITH CHECK (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+-- Authenticated users can read categories
+CREATE POLICY "Authenticated users can view blog categories"
+ON blog_categories FOR SELECT
+USING ((select auth.uid()) IS NOT NULL);
+
+-- =============================================================================
+-- BLOG POSTS TABLE (CMS)
+-- =============================================================================
+-- Dynamic blog with database storage. Posts belong to categories and authors.
+
+CREATE TABLE IF NOT EXISTS posts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+  -- Content
+  slug TEXT NOT NULL,
+  title TEXT NOT NULL,
+  excerpt TEXT,
+  content TEXT NOT NULL,
+
+  -- i18n
+  locale VARCHAR(5) NOT NULL DEFAULT 'en',
+
+  -- Metadata
+  cover_image TEXT,
+  author_id UUID REFERENCES profiles(id),
+  category_id UUID REFERENCES blog_categories(id) ON DELETE SET NULL,
+
+  -- Publishing
+  published BOOLEAN DEFAULT false,
+  published_at TIMESTAMPTZ,
+
+  -- SEO
+  meta_title TEXT,
+  meta_description TEXT,
+
+  -- Stats
+  view_count INTEGER DEFAULT 0,
+
+  -- Timestamps
+  created_at TIMESTAMPTZ DEFAULT now(),
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_slug_locale ON posts(slug, locale);
+
+-- Public can read published posts
+CREATE POLICY "Anyone can view published posts"
+ON posts FOR SELECT
+USING (published = true);
+
+-- Authors can manage own posts (with admin override)
+CREATE POLICY "Authors can insert own posts"
+ON posts FOR INSERT
+WITH CHECK (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+CREATE POLICY "Authors can update own posts"
+ON posts FOR UPDATE
+USING (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+CREATE POLICY "Authors can delete own posts"
+ON posts FOR DELETE
+USING (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+-- Admins can view all posts (including drafts)
+CREATE POLICY "Admins can view all posts"
+ON posts FOR SELECT
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+-- =============================================================================
 -- WEBAUTHN CHALLENGES TABLE (Ephemeral)
 -- =============================================================================
 -- Stores temporary challenges for WebAuthn registration/authentication ceremonies.

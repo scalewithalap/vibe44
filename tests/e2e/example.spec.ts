@@ -1,18 +1,19 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from "@playwright/test";
 
-test('has title', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+/**
+ * Smoke test: Verify the app loads without error.
+ *
+ * Replaces the default Playwright boilerplate that hit playwright.dev (external).
+ * This test ensures the local dev server is reachable and renders the landing page.
+ */
 
-  // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Playwright/);
-});
+test("landing page loads correctly", async ({ page }) => {
+  await page.goto("/");
 
-test('get started link', async ({ page }) => {
-  await page.goto('https://playwright.dev/');
+  // Expect the page to render without a server error
+  await expect(page).not.toHaveTitle(/500|Error/i);
 
-  // Click the get started link.
-  await page.getByRole('link', { name: 'Get started' }).click();
-
-  // Expects page to have a heading with the name of Installation.
-  await expect(page.getByRole('heading', { name: 'Installation' })).toBeVisible();
+  // The page should have some visible content
+  const body = page.locator("body");
+  await expect(body).toBeVisible();
 });

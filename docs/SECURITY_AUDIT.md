@@ -16,25 +16,27 @@
 
 All tables enforce RLS with `(select auth.uid())` binding. User A cannot access User B's data at the database layer.
 
-| Table                 | Policy Type          | Protection                             |
-| :-------------------- | :------------------- | :------------------------------------- |
-| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`, billing column lock |
-| `subscriptions`       | SELECT               | `auth.uid() = user_id`                 |
-| `invoices`            | SELECT/INSERT        | `auth.uid() = user_id`                 |
-| `organizations`       | Full CRUD            | Membership-based +`auth.uid()`         |
-| `org_members`         | Full CRUD            | `auth.uid()` + role-based              |
-| `org_invitations`     | Full CRUD            | Admin role +`auth.uid()`               |
-| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`                 |
-| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`                 |
-| `ai_messages`         | SELECT/INSERT        | Via conversation ownership             |
-| `api_keys`            | Full CRUD            | `auth.uid() = user_id`                 |
-| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`                 |
-| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`                 |
-| `affiliates`          | Full CRUD            | `auth.uid() = user_id`                 |
-| `referrals`           | SELECT/INSERT        | Via affiliate ownership                |
-| `knowledge_base`      | SELECT (auth)        | Admin write, user read                 |
-| `contact_submissions` | INSERT (public)      | Email regex + length constraints       |
-| `webhook_logs`        | INSERT               | Service role only                      |
+| Table                 | Policy Type          | Protection                                                            |
+| :-------------------- | :------------------- | :-------------------------------------------------------------------- |
+| `profiles`            | SELECT/UPDATE/INSERT | `auth.uid() = id`, billing column lock                                |
+| `subscriptions`       | SELECT               | `auth.uid() = user_id`                                                |
+| `invoices`            | SELECT               | `auth.uid() = user_id`, INSERT service_role-only, admin DELETE        |
+| `organizations`       | Full CRUD            | Membership-based +`auth.uid()`                                        |
+| `org_members`         | Full CRUD            | `auth.uid()` + role-based                                             |
+| `org_invitations`     | Full CRUD            | Admin role +`auth.uid()`                                              |
+| `support_tickets`     | SELECT/INSERT/UPDATE | `auth.uid() = user_id`                                                |
+| `ai_conversations`    | SELECT/INSERT/DELETE | `auth.uid() = user_id`                                                |
+| `ai_messages`         | SELECT/INSERT        | Via conversation ownership                                            |
+| `api_keys`            | Full CRUD            | `auth.uid() = user_id`                                                |
+| `activity_logs`       | SELECT/INSERT        | `auth.uid() = user_id`, admin DELETE                                  |
+| `passkeys`            | SELECT/INSERT/DELETE | `auth.uid() = user_id`                                                |
+| `affiliates`          | Full CRUD            | `auth.uid() = user_id`                                                |
+| `referrals`           | SELECT/INSERT        | Via affiliate ownership                                               |
+| `knowledge_base`      | SELECT (auth only)   | Admin write, authenticated read (anon blocked)                        |
+| `contact_submissions` | INSERT (public)      | Email regex + length constraints                                      |
+| `blog_categories`     | Full CRUD            | Admin-only CRUD, authenticated SELECT                                 |
+| `posts`               | Full CRUD            | Author CRUD with super-admin override, public SELECT (published only) |
+| `webhook_logs`        | INSERT               | Service role only                                                     |
 
 ## Route Protection
 
@@ -113,12 +115,13 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 ## AI & Storage Security
 
-| Control                | Implementation                                     |
-| :--------------------- | :------------------------------------------------- |
-| Conversation Isolation | RLS on `ai_conversations` + `ai_messages`          |
-| Credit System          | Atomic deduction via SQL function                  |
-| File Uploads           | Presigned URLs, bucket-level RLS, 50MB max         |
-| Knowledge Base         | Admin write, authenticated read, pgvector with RLS |
+| Control                | Implementation                                          |
+| :--------------------- | :------------------------------------------------------ |
+| Conversation Isolation | RLS on `ai_conversations` + `ai_messages`               |
+| Credit System          | Atomic deduction via SQL function, service_role bypass  |
+| File Uploads           | Presigned URLs, folder-scoped RLS, 50MB max             |
+| Knowledge Base         | Admin write, authenticated-only read, pgvector with RLS |
+| Search Clamping        | `search_knowledge_base()` clamps `match_count` to 50    |
 
 ## Super Admin
 
@@ -320,6 +323,64 @@ All 16 raw `db.insert(activityLogs).values({...})` calls across 8 files were mig
 - ✅ Guest checkout cleans up orphaned auth users on failure
 
 See also: [BACKEND.md](./BACKEND.md) · [AUTHENTICATION.md](./AUTHENTICATION.md)
+
+## App Pages & UI Audit (Phase 1)
+
+All app pages and UI components audited for raw error leaks, unconstrained queries, and hardcoded strings.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Medium   | 3     | ✅ Fixed |
+| Low      | 5     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File(s)                               | Issue                                     | Fix                                          |
+| :-- | :------- | :------------------------------------ | :---------------------------------------- | :------------------------------------------- |
+| M-1 | Medium   | 8 auth/dashboard components           | Raw `error.message` leaked to client      | Localized `tCommon("error")` generic strings |
+| M-2 | Medium   | `(protected)/layout.tsx`, admin pages | 3 unconstrained `db.select().from(table)` | Explicit column selection                    |
+| M-3 | Medium   | `(protected)/layout.tsx`              | Unbounded `knowledgeBase` query           | Added `.limit(100)`                          |
+| L-1 | Low      | `guest-checkout-modal.tsx`            | Hardcoded English error string            | `tCommon("error")` translation key           |
+| L-2 | Low      | `api-keys-card.tsx`                   | Hardcoded "Usage limit reached" string    | `t("usageLimit")` translation key            |
+| L-3 | Low      | `onboarding/page.tsx`                 | Hardcoded "Failed to save progress"       | `tCommon("error")` translation key           |
+| L-4 | Low      | `mfa-settings.tsx`                    | Empty `useCallback` dependency array      | Added `tActions` dependency                  |
+| L-5 | Low      | Admin analytics pages                 | Hardcoded label strings                   | Localized translation keys                   |
+
+## Schema, Workflow & Root Config Audit (Phase 2)
+
+Full audit of `supabase/schema.sql` (1688 lines, 27 tables, 50+ RLS policies), `.github/workflows/` (2 files), and 16 root-level config files.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Critical | 2     | ✅ Fixed |
+| High     | 4     | ✅ Fixed |
+| Medium   | 6     | ✅ Fixed |
+| Low      | 4     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                            | Issue                                        | Fix                                                |
+| :-- | :------- | :------------------------------ | :------------------------------------------- | :------------------------------------------------- |
+| C-1 | Critical | `schema.sql` (invoices)         | INSERT allowed user self-insertion           | Changed to `service_role`-only                     |
+| C-2 | Critical | `schema.sql` (post-images)      | INSERT not scoped to user folder             | Added `foldername(name)[1] = auth.uid()::text`     |
+| H-1 | High     | `schema.sql`                    | No DELETE policies on invoices/activity_logs | Admin-only DELETE policies                         |
+| H-2 | High     | `proxy.ts`                      | Profile lookup used `service_role` key       | Changed to publishable/anon key (RLS-scoped)       |
+| H-3 | High     | `schema.sql` (knowledge_base)   | SELECT policy exposed docs to anon users     | Added `auth.uid() IS NOT NULL` check               |
+| H-4 | High     | `e2e.yml`                       | No env var validation before build           | Added secrets validation step                      |
+| M-1 | Medium   | `schema.sql` (posts)            | No admin override on blog CUD policies       | Added `super-admin` role check                     |
+| M-2 | Medium   | `schema.sql` (deduct_credits)   | IDOR check blocks service_role               | Added `auth.role() != 'service_role'` bypass       |
+| M-4 | Medium   | `eslint.config.mjs`             | `exhaustive-deps` disabled globally          | Re-enabled as `"warn"`                             |
+| M-5 | Medium   | `next.config.ts`                | Hardcoded Supabase Storage hostname          | Dynamic derivation from `NEXT_PUBLIC_SUPABASE_URL` |
+| M-6 | Medium   | 3 Sentry configs                | `sendDefaultPii: true` by default            | Gated behind `SENTRY_SEND_PII` env var             |
+| L-1 | Low      | `trigger.config.ts`             | Hardcoded project ID                         | `TRIGGER_PROJECT_ID` env var                       |
+| L-2 | Low      | `package.json`                  | `@types/canvas-confetti` in prod deps        | Moved to devDependencies                           |
+| L-3 | Low      | `.gitignore`                    | Missing `.env.production`/`.env.staging`     | Added comprehensive patterns                       |
+| L-5 | Low      | `schema.sql` (search_knowledge) | No limit on `match_count` parameter          | Clamped to max 50                                  |
+| M-3 | Medium   | `schema.sql` (search_knowledge) | Result set unbounded                         | `LEAST(match_count, 50)` guard                     |
 
 ---
 

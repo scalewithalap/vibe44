@@ -317,6 +317,9 @@ Before merging:
 - [ ] All unit tests pass (42 files, 447 tests)
 - [ ] Critical E2E flows pass
 - [ ] No console errors in browser
+- [ ] All env vars in tests use `vi.stubEnv()` — never `process.env.X = ...` or `delete process.env.X`
+- [ ] E2E `requiresAuth()` checks `TEST_USER_EMAIL` (not `E2E_USER_EMAIL`)
+- [ ] No E2E spec files hit external domains — all tests target the local dev server
 
 ## 11. Adding Tests for New Features
 

@@ -113,9 +113,9 @@ export function skipIfNoAuth(isAuthenticated: boolean): void {
 }
 
 /**
- * Decorator to mark a test as requiring valid authentication.
- * The test will be skipped if E2E_USER_EMAIL is not set.
+ * Guard to check if valid authentication credentials are available.
+ * Returns true when TEST_USER_EMAIL is not set (i.e., auth is NOT available).
  */
 export function requiresAuth() {
-  return !process.env.E2E_USER_EMAIL;
+  return !process.env.TEST_USER_EMAIL;
 }

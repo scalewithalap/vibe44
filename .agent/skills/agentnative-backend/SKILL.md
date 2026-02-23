@@ -112,8 +112,8 @@ lib/
 ├── invoices/             # PDF generation & invoice logic
 ├── legal-generator/      # AI legal document generation
 ├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
-├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/)
-├── trigger/              # Trigger.dev background jobs (index.ts, handlers/)
+├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/ — 6 handlers incl. cleanup-webauthn)
+├── trigger/              # Trigger.dev background jobs (index.ts, handlers/ — mirrors QStash handlers)
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
 ├── rpc/                  # server.ts, router.ts, client.ts, routers/
@@ -121,7 +121,6 @@ lib/
 ├── storage/              # File upload presigned URL utilities
 ├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
 ├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
-├── trigger/              # Trigger.dev background tasks (5 files)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
 ├── config.ts             # Barrel re-export from config/ (pricing, app, environment)

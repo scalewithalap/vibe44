@@ -232,6 +232,53 @@ All component files in `components/` and CI/CD workflows in `.github/workflows/`
 - **useCallback dependency fixes** — `chat-widget.tsx` adds missing `t`, `tError`, `config.app.name` to dependency arrays of `fetchRecentConversations`, `loadExistingConversation`, `loadGuestConversation`
 - **CI placeholder documentation** — `.github/workflows/ci.yml` documents that environment variables are non-functional placeholders for Next.js build compilation
 
+### 🔒 App Pages & UI Security Audit (Phase 1)
+
+All app pages (`app/`) and UI components (`components/`) audited for raw error leaks, unconstrained queries, and hardcoded strings. 8 findings resolved (3 medium, 1 low, 4 informational):
+
+#### Medium
+
+- **Error response sanitization** — 8 auth and dashboard components replace raw `error.message` leaks with secure, localized `tCommon("error")` generic strings
+- **Query column hardening** — 3 unconstrained `db.select().from(table)` queries in `app/(protected)/layout.tsx` and admin pages refactored to select only required columns, preventing unintentional data exposure
+- **Knowledge base pagination** — `.limit(100)` added to `knowledgeBase` query in `app/(protected)/layout.tsx` to protect against unbounded table scans
+
+#### Low / Informational
+
+- **Hardcoded string removal** — `guest-checkout-modal`, `api-keys-card`, and onboarding processes replace hardcoded UI strings with `next-intl` translation keys (`tCommon("error")`, `t("usageLimit")`)
+- **MFA settings stale closure** — `useCallback` dependency array in MFA settings component includes `tActions` reference to prevent stale closure
+
+### 🔒 Schema, Workflow & Root Config Security Audit (Phase 2)
+
+Full audit of `supabase/schema.sql` (1688 lines, 27 tables, 50+ RLS policies), `.github/workflows/`, and 16 root-level config files. 16 findings resolved (2 critical, 4 high, 6 medium, 4 low):
+
+#### Critical
+
+- **Invoices INSERT lockdown** — `invoices` INSERT policy changes from `auth.uid() = user_id` to `auth.role() = 'service_role'` — prevents user-fabricated invoice records
+- **Post-images folder scoping** — `post-images` storage INSERT policy scopes uploads to user's own folder via `storage.foldername(name)[1] = auth.uid()::text` — prevents cross-user file uploads
+
+#### High
+
+- **Admin DELETE policies** — Admin-only DELETE policies added on `invoices` and `activity_logs` tables for data lifecycle management
+- **Middleware privilege reduction** — `proxy.ts` profile lookup uses anon key (not `service_role`) — prevents middleware-level compromise from escalating to full database access
+- **Knowledge base auth gate** — `knowledge_base` SELECT policy restricts reads to authenticated users (`auth.uid() IS NOT NULL`) — prevents anonymous data exposure
+- **E2E environment validation** — `e2e.yml` workflow validates required GitHub Secrets (`SUPABASE_URL`, `SECRET_KEY`, `DATABASE_URL`) before `npm run build` — catches missing config early
+
+#### Medium
+
+- **Blog admin override** — `posts` INSERT/UPDATE/DELETE policies include `super-admin` override via `profiles.role` check — enables admin CMS management
+- **Credit deduction service bypass** — `deduct_credits()` RPC allows `service_role` to bypass IDOR check — enables server-side credit operations
+- **ESLint safety rule** — `react-hooks/exhaustive-deps` re-enabled as `"warn"` in `eslint.config.mjs` — catches stale closure bugs at lint time
+- **Dynamic Supabase hostname** — `next.config.ts` derives Supabase Storage hostname from `NEXT_PUBLIC_SUPABASE_URL` env var — eliminates hardcoded config
+- **Sentry PII opt-in** — `sendDefaultPii` gated behind `SENTRY_SEND_PII` / `NEXT_PUBLIC_SENTRY_SEND_PII` env vars across all 3 Sentry configs — GDPR-safe by default
+- **Search result clamp** — `search_knowledge_base()` clamps `match_count` to 50 — prevents excessive result sets
+
+#### Low
+
+- **Trigger.dev env var** — `trigger.config.ts` uses `TRIGGER_PROJECT_ID` env var instead of hardcoded project ID
+- **Type package hygiene** — `@types/canvas-confetti` moved from `dependencies` to `devDependencies`
+- **Gitignore expansion** — `.env.production`, `.env.staging`, `.env*.local` added to `.gitignore`
+- **New env vars** — `SENTRY_SEND_PII`, `NEXT_PUBLIC_SENTRY_SEND_PII`, `TRIGGER_PROJECT_ID` added to `.env.example`
+
 ### 🔒 Server Action & Endpoint Audit (15 Files)
 
 All 15 server action files in `app/actions/` and 5 security-critical API routes are audited. 16 findings resolved (1 critical, 4 high, 6 medium, 5 low):
@@ -365,6 +412,24 @@ All 15 server action files in `app/actions/` and 5 security-critical API routes 
   - `vi.resetModules()` is avoided — invalidates top-level mock references; use wrapper functions for stable mock access instead
   - `vi.stubEnv()` is used for type-safe environment variable mocking (avoids TS read-only errors on `process.env`)
   - `vi.mock('@/lib/db')` is used to bypass `DATABASE_URL` validation when testing modules that import `@/lib/db` (e.g., health checks)
+
+### 🔒 Tests & Hooks Audit (54 Files)
+
+All 11 E2E test files, 42 unit test files, and 1 hook file audited. 5 test-layer bugs fixed, plus 3 deferred infrastructure items resolved:
+
+#### Test Bug Fixes
+
+- **E2E env var mismatch** — `requiresAuth()` in `tests/e2e/fixtures.ts` checks `TEST_USER_EMAIL` instead of the incorrect `E2E_USER_EMAIL`, matching the env var used throughout the rest of the test infrastructure
+- **Fragile wait removal** — `tests/e2e/auth.spec.ts` replaces hardcoded `waitForTimeout(3000)` with `Promise.race` against proper Playwright `waitFor` assertions (error toast visibility or URL check)
+- **External dependency removal** — `tests/e2e/example.spec.ts` replaces default Playwright boilerplate (hitting `playwright.dev`) with a local landing page smoke test
+- **Env leakage prevention** — `tests/unit/payments/dodo-webhook.test.ts` replaces direct `process.env` mutation and `delete` with `vi.stubEnv()` calls, preventing cross-test environment pollution
+- **Weak password hardening** — `tests/e2e/auth.setup.ts` fallback signup replaces weak `password123` with `Test!P@ssw0rd_${timestamp}` for unique, stronger test credentials
+
+#### Deferred Infrastructure
+
+- **WebAuthn cleanup scheduling** — `lib/qstash/handlers/cleanup-webauthn.ts` (6th QStash handler) and `lib/trigger/handlers/cleanup-webauthn.ts` call `cleanup_expired_webauthn_challenges()` via `db.execute(sql\`...\`)` on an hourly schedule (`0 \* \* \* \*`)
+- **Schema drift resolution** — `blog_categories` and `posts` tables added to `supabase/schema.sql` with full RLS policies (admin CRUD + authenticated/public read); FK ordering places `blog_categories` before `posts`
+- **CI build gating** — `.github/workflows/ci.yml` adds `build: needs: [quality]` so builds only run after lint + type-check pass; `unit-tests` stays parallel for speed
 
 ---
 

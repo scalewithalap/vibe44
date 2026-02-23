@@ -28,11 +28,11 @@
 
 ### Billing
 
-| Table           | Purpose                                | Key Columns                                         |
-| :-------------- | :------------------------------------- | :-------------------------------------------------- |
-| `subscriptions` | Active subscriptions (provider-synced) | `provider`, `provider_subscription_id`, `status`    |
-| `purchases`     | One-time payment records               | `provider`, `tier_granted`, `amount`, `referral_id` |
-| `invoices`      | Invoice records for PDF generation     | `invoice_number`, `amount`, `line_items` (JSONB)    |
+| Table           | Purpose                                | Key Columns                                                                               |
+| :-------------- | :------------------------------------- | :---------------------------------------------------------------------------------------- |
+| `subscriptions` | Active subscriptions (provider-synced) | `provider`, `provider_subscription_id`, `status`                                          |
+| `purchases`     | One-time payment records               | `provider`, `tier_granted`, `amount`, `referral_id`                                       |
+| `invoices`      | Invoice records for PDF generation     | `invoice_number`, `amount`, `line_items` (JSONB). INSERT: service_role only, admin DELETE |
 
 ### Content & Blog
 
@@ -70,14 +70,15 @@
 | `referrals`         | Click/conversion tracking | `affiliate_id`, `status`, `commission_amount` |
 | `affiliate_payouts` | Payout records            | `amount`, `status`, `payment_method`          |
 
-### Security & Developer
+| Table                 | Purpose                           | Key Columns                                             |
+| :-------------------- | :-------------------------------- | :------------------------------------------------------ |
+| `api_keys`            | Developer API keys                | `key_hash`, `scopes`, `rate_limit`, `usage_count`       |
+| `api_usage_logs`      | API request analytics             | `endpoint`, `method`, `status_code`, `response_time_ms` |
+| `passkeys`            | WebAuthn credentials              | `credential_id`, `public_key`, `counter`                |
+| `webauthn_challenges` | Temporary passkey auth challenges | `challenge`, `user_id`, `expires_at`                    |
+| `webhook_logs`        | Webhook idempotency tracking      | `event_id`, `provider`, `status`, `attempts`            |
 
-| Table            | Purpose                      | Key Columns                                             |
-| :--------------- | :--------------------------- | :------------------------------------------------------ |
-| `api_keys`       | Developer API keys           | `key_hash`, `scopes`, `rate_limit`, `usage_count`       |
-| `api_usage_logs` | API request analytics        | `endpoint`, `method`, `status_code`, `response_time_ms` |
-| `passkeys`       | WebAuthn credentials         | `credential_id`, `public_key`, `counter`                |
-| `webhook_logs`   | Webhook idempotency tracking | `event_id`, `provider`, `status`, `attempts`            |
+> **Schema Drift Note:** `blog_categories` and `posts` tables are defined in both Drizzle schema (`lib/db/schema/`) and `supabase/schema.sql` with full RLS policies. `blog_categories` is defined before `posts` to satisfy FK constraints.
 
 ## Role Values
 

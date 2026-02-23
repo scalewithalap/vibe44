@@ -56,16 +56,18 @@ test.describe("Authentication", () => {
     // Submit form
     await page.getByRole("button", { name: /sign in with email/i }).click();
 
-    // Wait for error toast or stay on login page (Supabase returns "Invalid login credentials")
-    // The user should NOT be redirected to dashboard with invalid credentials
-    await page.waitForTimeout(3000); // Wait for async response
+    // Wait for: error toast appears OR we stay on login page (Supabase returns "Invalid login credentials")
+    // Use proper assertion waits instead of fragile waitForTimeout
+    const errorToast = page.locator('[data-sonner-toast][data-type="error"]');
 
-    // Either an error toast appears OR we stay on login page
-    const currentUrl = page.url();
-    const hasErrorToast =
-      (await page.locator('[data-sonner-toast][data-type="error"]').count()) >
-      0;
-    const stayedOnLogin = currentUrl.includes("/login");
+    // Wait up to 10s for either the error toast to appear or confirm we're still on login
+    await Promise.race([
+      errorToast.waitFor({ state: "visible", timeout: 10000 }).catch(() => {}),
+      page.waitForTimeout(5000), // Fallback ceiling — not the primary assertion
+    ]);
+
+    const hasErrorToast = (await errorToast.count()) > 0;
+    const stayedOnLogin = page.url().includes("/login");
 
     expect(hasErrorToast || stayedOnLogin).toBeTruthy();
   });

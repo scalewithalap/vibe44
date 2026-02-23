@@ -56,7 +56,7 @@ setup("authenticate", async ({ page }) => {
   // Fallback: Try to signup a new user (works if email confirmation is disabled)
   const timestamp = Date.now();
   const email = `test-user-${timestamp}@example.com`;
-  const password = "password123";
+  const password = `Test!P@ssw0rd_${timestamp}`;
 
   console.log(`Attempting signup: ${email}`);
   console.log(

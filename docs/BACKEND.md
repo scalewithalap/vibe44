@@ -176,13 +176,14 @@ const keys = await client.developer.listKeys();
 
 ## Trigger.dev Background Tasks
 
-| Task                  | Type      | Schedule           | Purpose                              |
-| :-------------------- | :-------- | :----------------- | :----------------------------------- |
-| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys |
-| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
-| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
-| trial-expiring        | On-demand | —                  | Trial expiration notification        |
-| subscription-reminder | On-demand | —                  | Renewal/expiration reminder          |
+| Task                  | Type      | Schedule               | Purpose                              |
+| :-------------------- | :-------- | :--------------------- | :----------------------------------- |
+| cleanup-sessions      | Cron      | Daily midnight         | Delete old logs, revoke expired keys |
+| cleanup-webauthn      | Cron      | Hourly (0 \* \* \* \*) | Purge expired WebAuthn challenges    |
+| reset-usage           | Cron      | Daily 1 AM             | Reset billing credits                |
+| email-digest          | Cron      | Weekly Sunday 9 AM     | Activity summary email               |
+| trial-expiring        | On-demand | —                      | Trial expiration notification        |
+| subscription-reminder | On-demand | —                      | Renewal/expiration reminder          |
 
 ## Security Checklist
 
@@ -262,6 +263,7 @@ Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in 
 | `getTranslations`    | `vi.fn().mockImplementation(async () => (key: string) => key)`                                               | Returns async function that resolves to a sync accessor             |
 | Auth Mocking         | Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock                                | Must match actual module exports — actions import these directly    |
 | `vi.resetModules()`  | **AVOID** — invalidates top-level mock references                                                            | Use wrapper functions for stable mock access instead                |
+| `vi.stubEnv()`       | Use `vi.stubEnv("KEY", "value")` instead of `process.env.KEY = "value"`                                      | Prevents env leakage across test files — auto-cleaned by Vitest     |
 
 **Principle:** _"Mock boundaries, test real code."_ Never mock the function under test — mock its external dependencies (`db`, `supabase`, `payments`, etc.) and verify the real logic.
 

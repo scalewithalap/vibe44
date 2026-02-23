@@ -19,6 +19,7 @@ import { handleCleanupSessions } from "@/lib/qstash/handlers/cleanup-sessions";
 import { handleSubscriptionReminder } from "@/lib/qstash/handlers/subscription-reminder";
 import { handleResetUsage } from "@/lib/qstash/handlers/reset-usage";
 import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
+import { handleCleanupWebauthn } from "@/lib/qstash/handlers/cleanup-webauthn";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ const handlers: Record<string, TaskHandler> = {
   "subscription-reminder": handleSubscriptionReminder,
   "reset-usage": handleResetUsage,
   "email-digest": handleEmailDigest,
+  "cleanup-webauthn": handleCleanupWebauthn,
 };
 
 // =============================================================================
