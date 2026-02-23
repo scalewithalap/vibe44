@@ -1043,6 +1043,12 @@ CREATE TABLE IF NOT EXISTS purchases (
   currency TEXT NOT NULL DEFAULT 'usd',
   product_name TEXT,
   status TEXT NOT NULL DEFAULT 'completed',
+
+  -- Digital product delivery
+  product_id TEXT,                    -- References config-driven product catalog key
+  download_token TEXT,                -- UUID for secure download URL generation
+  download_expires_at TIMESTAMPTZ,    -- When the download token expires
+
   referral_id UUID REFERENCES referrals(id) ON DELETE SET NULL,
   purchased_at TIMESTAMPTZ DEFAULT now(),
   refunded_at TIMESTAMPTZ
@@ -1062,6 +1068,12 @@ CREATE INDEX IF NOT EXISTS purchases_user_id_idx ON purchases(user_id);
 CREATE INDEX IF NOT EXISTS purchases_provider_payment_id_idx ON purchases(provider_payment_id);
 CREATE INDEX IF NOT EXISTS purchases_referral_id_idx ON purchases(referral_id);
 CREATE INDEX IF NOT EXISTS purchases_status_idx ON purchases(status);
+
+-- Digital product indexes (partial — only non-null rows)
+CREATE INDEX IF NOT EXISTS idx_purchases_download_token ON purchases(download_token)
+WHERE download_token IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_purchases_product_id ON purchases(product_id)
+WHERE product_id IS NOT NULL;
 
 -- =============================================================================
 -- ORGANIZATION SYSTEM TABLES

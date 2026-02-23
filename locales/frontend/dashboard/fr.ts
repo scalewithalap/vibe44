@@ -542,6 +542,14 @@ const messages = {
       actions: {
         receipt: "Voir le Reçu",
       },
+      download: {
+        preparing: "Préparation de votre téléchargement...",
+        button: "Télécharger {fileName}",
+        expiry:
+          "Ce lien de téléchargement expire dans 72 heures. Une copie a également été envoyée à votre email.",
+        error:
+          "Le téléchargement n'est pas encore disponible. Consultez votre email pour le lien de téléchargement.",
+      },
     },
   },
   Billing: {

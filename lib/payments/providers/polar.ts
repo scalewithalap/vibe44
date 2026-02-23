@@ -124,6 +124,7 @@ export class PolarProvider implements PaymentProvider {
       // Build metadata with userId and optional referralId
       const metadata: Record<string, string> = {
         userId: params.userId,
+        ...params.metadata,
       };
       if (params.referralId) {
         metadata.referralId = params.referralId;
@@ -394,6 +395,9 @@ export class PolarProvider implements PaymentProvider {
             currency: currency || "usd",
             productName: productName || "One-time purchase",
             referralId,
+            productId: metadata?.productId,
+            email:
+              (data.customerEmail as string) || metadata?.email || undefined,
           });
         }
 

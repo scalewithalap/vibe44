@@ -34,6 +34,7 @@ export type ActivityAction =
   | "onboarding_skipped"
   | "onboarding_preferences_saved"
   | "guest_checkout_initiated"
+  | "product_checkout_initiated"
   | "project_created"
   | "project_updated"
   | "project_deleted"

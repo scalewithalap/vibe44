@@ -129,6 +129,7 @@ export class StripeProvider implements PaymentProvider {
       // Build metadata with referralId for affiliate tracking
       const metadata: Record<string, string> = {
         userId: params.userId,
+        ...params.metadata,
       };
       if (params.referralId) {
         metadata.referralId = params.referralId;
@@ -448,6 +449,8 @@ export class StripeProvider implements PaymentProvider {
     customerId: string,
     referralId?: string,
   ): Promise<void> {
+    // Digital product ID from checkout metadata (set by product-checkout route)
+    const digitalProductId = session.metadata?.productId;
     const stripe = getStripeClient();
 
     // Save customer ID mapping
@@ -493,6 +496,8 @@ export class StripeProvider implements PaymentProvider {
       currency: session.currency || "usd",
       productName: firstItem?.description || "One-time purchase",
       referralId,
+      productId: digitalProductId,
+      email: session.customer_details?.email || undefined,
     });
 
     // Convert affiliate referral if present

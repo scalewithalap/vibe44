@@ -29,7 +29,12 @@ import type {
   SubscriptionStatus,
   PurchaseRecord,
 } from "./types";
-import { PRICING_TIERS, isDevMode, type PricingTierId } from "@/lib/config";
+import {
+  PRICING_TIERS,
+  config,
+  isDevMode,
+  type PricingTierId,
+} from "@/lib/config";
 import { log } from "@/lib/system/logger";
 
 // =============================================================================
@@ -489,6 +494,8 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
       currency: data.currency,
       productName: data.productName,
       referralId: data.referralId,
+      productId: data.productId,
+      status: "completed",
     })
     .returning({ id: purchases.id });
 
@@ -497,6 +504,63 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
       `[db-sync] Saved purchase ${purchase.id} for user ${data.userId} ` +
         `(tier: ${data.tierGranted}, amount: ${data.amount}, provider: ${data.provider})`,
     );
+  }
+
+  // AUTO-GENERATE DOWNLOAD TOKEN for digital products
+  if (data.productId) {
+    try {
+      const { getDigitalProduct } = await import("@/lib/config");
+      const product = getDigitalProduct(data.productId);
+      if (product) {
+        const { generateDownloadToken } = await import("@/lib/downloads");
+        const downloadToken = await generateDownloadToken(purchase.id, product);
+        log.debug(
+          `[db-sync] Generated download token for digital product "${data.productId}" ` +
+            `(purchase: ${purchase.id})`,
+        );
+
+        // AUTO-SEND PURCHASE CONFIRMATION EMAIL with download link
+        if (data.email) {
+          try {
+            const { sendPurchaseConfirmationEmail } =
+              await import("@/lib/email");
+            const appUrl = config.app.url;
+            const downloadUrl = `${appUrl}/api/downloads/${downloadToken}`;
+
+            await sendPurchaseConfirmationEmail({
+              to: data.email,
+              name: data.productName, // Use product name as fallback
+              productName: product.name,
+              amount: `$${(data.amount / 100).toFixed(2)}`,
+              date: new Date().toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              }),
+              downloadUrl,
+              fileName: product.downloadFileName,
+              downloadExpiryHours: product.downloadExpiryHours ?? 72,
+            });
+            log.debug(
+              `[db-sync] Sent purchase confirmation email to ${data.email} ` +
+                `(purchase: ${purchase.id})`,
+            );
+          } catch (emailError) {
+            // Non-fatal: email failure should never block purchase processing
+            console.error(
+              `[db-sync] Failed to send purchase confirmation email for purchase ${purchase.id}:`,
+              emailError,
+            );
+          }
+        }
+      }
+    } catch (error) {
+      // Non-fatal: download token failure should never block purchase processing
+      console.error(
+        `[db-sync] Failed to generate download token for purchase ${purchase.id}:`,
+        error,
+      );
+    }
   }
 
   return purchase.id;

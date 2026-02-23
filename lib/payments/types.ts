@@ -98,6 +98,13 @@ export interface CheckoutParams {
    * Passed through checkout metadata → webhook → convertReferral.
    */
   referralId?: string;
+
+  /**
+   * Additional metadata to attach to the checkout session.
+   * Passed through to the provider and available in webhook events.
+   * Used by digital product checkout to pass `productId`.
+   */
+  metadata?: Record<string, string>;
 }
 
 /**
@@ -398,4 +405,8 @@ export interface PurchaseRecord {
   currency: string;
   productName: string;
   referralId?: string;
+  /** Digital product ID from DIGITAL_PRODUCTS config. When present, triggers download token generation. */
+  productId?: string;
+  /** Buyer email for sending purchase confirmation. Required for digital product email delivery. */
+  email?: string;
 }

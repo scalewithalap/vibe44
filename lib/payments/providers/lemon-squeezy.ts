@@ -687,7 +687,13 @@ export class LemonSqueezyProvider implements PaymentProvider {
    * 4. Creating an invoice record for the purchase
    */
   private async handleOrderCreated(event: {
-    meta: { custom_data?: { userId?: string; referralId?: string } };
+    meta: {
+      custom_data?: {
+        userId?: string;
+        referralId?: string;
+        productId?: string;
+      };
+    };
     data: { id: string; attributes: Record<string, unknown> };
   }): Promise<WebhookResult> {
     const attrs = event.data.attributes;
@@ -759,6 +765,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
           currency: String(attrs.currency || "usd"),
           productName: String(attrs.product_name || "One-time purchase"),
           referralId,
+          productId: event.meta.custom_data?.productId,
+          email: String(attrs.user_email || "") || undefined,
         });
 
         // 5. Convert affiliate referral if present

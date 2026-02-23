@@ -535,6 +535,14 @@ const messages = {
       actions: {
         receipt: "Ver Recibo",
       },
+      download: {
+        preparing: "Preparando tu descarga...",
+        button: "Descargar {fileName}",
+        expiry:
+          "Este enlace de descarga expira en 72 horas. También se ha enviado una copia a tu correo.",
+        error:
+          "La descarga aún no está disponible. Revisa tu correo para el enlace de descarga.",
+      },
     },
   },
   Billing: {

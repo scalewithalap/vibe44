@@ -94,6 +94,8 @@ export const config = {
     seatBilling: true,
     /** Enable internationalization (i18n) — language switcher and translations */
     i18n: true,
+    /** Enable digital product one-time purchases (download delivery) */
+    digitalProducts: true,
   },
 
   /**

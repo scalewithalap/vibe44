@@ -139,6 +139,22 @@ const messages = {
     footer: "This is an automated notification from your contact form.",
     signOff: "{{appName}} Notifications",
   },
+
+  /** Receipt email after a digital product purchase with download link */
+  purchaseConfirmation: {
+    subject: "Your {{appName}} purchase — {{productName}}",
+    previewText: "Your purchase is confirmed. Download your files below.",
+    heading: "Purchase Confirmed! 🎉",
+    greeting: "Hi {{name}},",
+    body: [
+      "Thank you for purchasing {{productName}}! Your payment has been processed successfully.",
+      "This download link expires in {{hours}} hours. After that, you can request a new link from your purchase confirmation page.",
+    ],
+    primaryCta: "Download {{fileName}} →",
+    footer:
+      "If you have any questions about this purchase, please reply to this email or contact our support team.",
+    signOff: "The {{appName}} Team",
+  },
 } as const;
 
 export default messages;

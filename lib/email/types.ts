@@ -244,6 +244,36 @@ export interface ContactNotificationEmailProps extends BaseEmailProps {
   submittedAt: string;
 }
 
+/**
+ * Purchase confirmation email template props.
+ * Sent after a successful digital product purchase with download link.
+ */
+export interface PurchaseConfirmationEmailProps extends BaseEmailProps {
+  /** Buyer's name */
+  name: string;
+
+  /** Product name */
+  productName: string;
+
+  /** Payment amount with currency */
+  amount: string;
+
+  /** Payment date */
+  date: string;
+
+  /** Invoice/receipt number */
+  invoiceNumber?: string;
+
+  /** Secure download URL */
+  downloadUrl: string;
+
+  /** Display file name */
+  fileName: string;
+
+  /** Hours until download link expires */
+  downloadExpiryHours: number;
+}
+
 // ---------------------------------------------------------------------------
 // CONFIGURATION
 // ---------------------------------------------------------------------------

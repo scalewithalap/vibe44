@@ -38,3 +38,13 @@ export {
   IMPERSONATION_MAX_AGE_SECONDS,
   EMAIL_DELIVERABILITY_CHECKLIST,
 } from "./config/environment";
+
+export type { DigitalProduct } from "./config/products";
+
+export {
+  DIGITAL_PRODUCTS,
+  DEFAULT_DOWNLOAD_EXPIRY_HOURS,
+  getDigitalProduct,
+  getActiveProducts,
+  getProductPriceId,
+} from "./config/products";

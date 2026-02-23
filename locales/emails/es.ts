@@ -120,6 +120,22 @@ const messages = {
     footer: "Esta es una notificación automática de tu formulario de contacto.",
     signOff: "Notificaciones de {{appName}}",
   },
+
+  /** Correo de confirmación de compra de producto digital */
+  purchaseConfirmation: {
+    subject: "Tu compra en {{appName}} — {{productName}}",
+    previewText: "Tu compra está confirmada. Descarga tus archivos abajo.",
+    heading: "¡Compra confirmada! 🎉",
+    greeting: "Hola {{name}},",
+    body: [
+      "¡Gracias por comprar {{productName}}! Tu pago ha sido procesado exitosamente.",
+      "Este enlace de descarga expira en {{hours}} horas. Después, puedes solicitar un nuevo enlace desde tu página de confirmación de compra.",
+    ],
+    primaryCta: "Descargar {{fileName}} →",
+    footer:
+      "Si tienes alguna pregunta sobre esta compra, responde a este correo o contacta a nuestro equipo de soporte.",
+    signOff: "El equipo de {{appName}}",
+  },
 } as const;
 
 export default messages;

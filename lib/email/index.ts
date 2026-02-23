@@ -37,6 +37,7 @@ import type {
   PaymentReceiptEmailProps,
   TrialExpiringEmailProps,
   ContactNotificationEmailProps,
+  PurchaseConfirmationEmailProps,
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
 
@@ -47,6 +48,7 @@ import { SubscriptionConfirmedEmail } from "./templates/subscription-confirmed";
 import { PaymentReceiptEmail } from "./templates/payment-receipt";
 import { TrialExpiringEmail } from "./templates/trial-expiring";
 import { ContactNotificationEmail } from "./templates/contact-notification";
+import { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";
 
 // ---------------------------------------------------------------------------
 // PROVIDER MANAGEMENT
@@ -477,6 +479,56 @@ export async function sendContactNotificationEmail(
 }
 
 // ---------------------------------------------------------------------------
+
+interface SendPurchaseConfirmationEmailParams extends PurchaseConfirmationEmailProps {
+  to: string;
+  /** User's preferred locale for i18n content. Defaults to "en". */
+  locale?: string;
+}
+
+/**
+ * Send a purchase confirmation email with download link.
+ *
+ * @example
+ * ```typescript
+ * await sendPurchaseConfirmationEmail({
+ *   to: 'buyer@example.com',
+ *   name: 'John',
+ *   productName: 'Ultimate Template Kit',
+ *   amount: '$49.00',
+ *   date: 'February 23, 2026',
+ *   downloadUrl: 'https://app.example.com/api/downloads/abc123',
+ *   fileName: 'template-kit-v2.zip',
+ *   downloadExpiryHours: 72,
+ *   locale: 'fr',
+ * });
+ * ```
+ */
+export async function sendPurchaseConfirmationEmail(
+  params: SendPurchaseConfirmationEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.purchaseConfirmation;
+  const subject = content
+    ? interpolate(content.subject, {
+        appName,
+        productName: templateProps.productName,
+      })
+    : `Your purchase — ${templateProps.productName}`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(PurchaseConfirmationEmail, {
+      ...templateProps,
+      content,
+    }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // RE-EXPORTS
 // ---------------------------------------------------------------------------
 
@@ -490,6 +542,7 @@ export type {
   PaymentReceiptEmailProps,
   TrialExpiringEmailProps,
   ContactNotificationEmailProps,
+  PurchaseConfirmationEmailProps,
 } from "./types";
 
 // Export templates for direct use
@@ -499,3 +552,4 @@ export { SubscriptionConfirmedEmail } from "./templates/subscription-confirmed";
 export { PaymentReceiptEmail } from "./templates/payment-receipt";
 export { TrialExpiringEmail } from "./templates/trial-expiring";
 export { ContactNotificationEmail } from "./templates/contact-notification";
+export { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";

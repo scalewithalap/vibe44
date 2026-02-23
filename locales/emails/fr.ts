@@ -122,6 +122,23 @@ const messages = {
       "Ceci est une notification automatique de votre formulaire de contact.",
     signOff: "Notifications {{appName}}",
   },
+
+  /** E-mail de confirmation d'achat de produit numérique */
+  purchaseConfirmation: {
+    subject: "Votre achat {{appName}} — {{productName}}",
+    previewText:
+      "Votre achat est confirmé. Téléchargez vos fichiers ci-dessous.",
+    heading: "Achat confirmé ! 🎉",
+    greeting: "Bonjour {{name}},",
+    body: [
+      "Merci d'avoir acheté {{productName}} ! Votre paiement a été traité avec succès.",
+      "Ce lien de téléchargement expire dans {{hours}} heures. Après cela, vous pouvez demander un nouveau lien depuis votre page de confirmation d'achat.",
+    ],
+    primaryCta: "Télécharger {{fileName}} →",
+    footer:
+      "Si vous avez des questions sur cet achat, répondez à cet e-mail ou contactez notre équipe de support.",
+    signOff: "L'équipe {{appName}}",
+  },
 } as const;
 
 export default messages;

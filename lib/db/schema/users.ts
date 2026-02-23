@@ -184,6 +184,16 @@ export const purchases = pgTable(
     productName: text("product_name"), // Human-readable description
     status: text("status").default("completed").notNull(), // 'completed', 'refunded'
 
+    // Digital product delivery
+    /** Maps to DIGITAL_PRODUCTS config key (null for tier-based lifetime purchases) */
+    productId: text("product_id"),
+    /** Unique token for secure download URL generation */
+    downloadToken: text("download_token"),
+    /** When the download token expires (default 72 hours from purchase) */
+    downloadExpiresAt: timestamp("download_expires_at", {
+      withTimezone: true,
+    }),
+
     // Affiliate tracking (FK maintained by DB migration; relation in _relations.ts)
     referralId: uuid("referral_id"),
 

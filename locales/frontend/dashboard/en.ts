@@ -523,6 +523,14 @@ const messages = {
       actions: {
         receipt: "View Receipt",
       },
+      download: {
+        preparing: "Preparing your download...",
+        button: "Download {fileName}",
+        expiry:
+          "This download link expires in 72 hours. A copy has also been sent to your email.",
+        error:
+          "Download not available yet. Please check your email for the download link.",
+      },
     },
   },
   Billing: {

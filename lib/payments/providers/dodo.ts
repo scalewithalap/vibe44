@@ -179,6 +179,7 @@ export class DodoProvider implements PaymentProvider {
       // Build metadata with userId and optional referralId
       const metadata: Record<string, string> = {
         userId: params.userId,
+        ...params.metadata,
       };
       if (params.referralId) {
         metadata.referralId = params.referralId;
@@ -596,6 +597,12 @@ export class DodoProvider implements PaymentProvider {
           currency,
           productName: (data.product_name as string) || "One-time purchase",
           referralId,
+          productId: metadata?.productId,
+          email:
+            (data.customer_email as string) ||
+            (data.email as string) ||
+            metadata?.email ||
+            undefined,
         });
 
         // Convert affiliate referral if present
