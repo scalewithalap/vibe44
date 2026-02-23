@@ -122,25 +122,19 @@ export default function CheckoutSuccessPage() {
         } else if (data.pending) {
           retryCount += 1;
           if (retryCount >= MAX_RETRIES) {
-            setDownloadError(
-              "Download is taking longer than expected. Please check your email for the download link.",
-            );
+            setDownloadError(t("download.error"));
             setDownloadLoading(false);
             return;
           }
           // Retry in 3 seconds — don't toggle loading state
           timeoutId = setTimeout(pollOnce, 3000);
         } else {
-          setDownloadError(
-            "Download not available yet. Please check your email.",
-          );
+          setDownloadError(t("download.error"));
           setDownloadLoading(false);
         }
       } catch {
         if (cancelled) return;
-        setDownloadError(
-          "Could not load download. Please check your email for the download link.",
-        );
+        setDownloadError(t("download.error"));
         setDownloadLoading(false);
       }
     };
@@ -152,7 +146,7 @@ export default function CheckoutSuccessPage() {
       cancelled = true;
       clearTimeout(timeoutId);
     };
-  }, [checkoutType, productId, isGuest, searchParams]);
+  }, [checkoutType, productId, isGuest, searchParams, t]);
 
   // Heading & description based on checkout type
   const heading =
@@ -161,7 +155,7 @@ export default function CheckoutSuccessPage() {
       : t("title", { planName });
   const description =
     checkoutType === "product" && product
-      ? product.thankYouMessage || t("description", { planName: product.name })
+      ? t("productDescription", { planName: product.name })
       : t("description", { planName });
 
   // Render "No Active Checkout" state for invalid params

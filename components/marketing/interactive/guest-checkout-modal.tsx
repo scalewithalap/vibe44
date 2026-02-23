@@ -164,8 +164,13 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
   // Dynamic description based on mode
   const description =
     mode === "product"
-      ? `Enter your details to receive the download link for "${props.productName}" and your purchase receipt.`
-      : t("description");
+      ? t("productDescription", { productName: props.productName })
+      : t("description", {
+          planName: props.tierId ? t(`plans.${props.tierId}`) : "",
+          billingInterval: props.interval
+            ? t(`intervals.${props.interval}`)
+            : "",
+        });
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>

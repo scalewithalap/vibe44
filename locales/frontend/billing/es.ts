@@ -8,6 +8,47 @@
 
 export const messages = {
   Billing: {
+    title: "Facturación",
+    description: "Gestiona tu suscripción, métodos de pago y facturas.",
+    actions: {
+      cancel: "Cancelar Suscripción",
+      upgrade: "Mejorar Plan",
+    },
+    cancelModal: {
+      title: "¿Estás seguro?",
+      description:
+        "Tu suscripción permanecerá activa hasta el final de tu período de facturación actual. Después de eso, serás degradado al plan Gratuito.",
+      confirm: "Sí, Cancelar",
+      cancel: "Mantener Suscripción",
+    },
+    status: {
+      canceling: "Cancelando",
+      unpaid: "Impago",
+      expiringBanner:
+        "Tu suscripción termina el {date}. Serás degradado al plan Gratuito después de esta fecha.",
+    },
+    overview: {
+      title: "Resumen de Suscripción",
+    },
+    usage: {
+      title: "Límites de Uso",
+    },
+    history: {
+      title: "Historial de Facturación",
+      table: {},
+      empty: "Aún no hay facturas",
+    },
+    paymentMethod: {
+      title: "Método de Pago",
+    },
+    empty: {
+      title: "Sin datos de facturación",
+      description: "Por favor contacta soporte si crees que esto es un error.",
+    },
+    toasts: {
+      cancelSuccess: "Suscripción cancelada exitosamente",
+      loadFailed: "Error al cargar datos de facturación",
+    },
     serverActions: {
       invalidInput: "Entrada inválida",
       unauthorized: "No autorizado",
@@ -33,19 +74,65 @@ export const messages = {
       accountCreateError:
         "Error al crear la cuenta. Por favor, inténtalo de nuevo.",
     },
-    actions: { cancel: "Cancelar Suscripción" },
-    cancelModal: {
-      cancel: "Mantener Suscripción",
-      confirm: "Sí, Cancelar Suscripción",
-      description: "¿Estás seguro de que deseas cancelar tu suscripción?",
-      title: "Cancelar Suscripción",
+  },
+  Checkout: {
+    guest: {
+      title: "Completa tu compra",
+      description:
+        "Introduce tus datos para proceder a la página de pago y suscribirte al plan {planName} {billingInterval}.",
+      productDescription:
+        "Introduce tus datos para proceder a la página de pago y completar tu compra de {productName}.",
+      plans: {
+        starter: "Starter",
+        pro: "Pro",
+      },
+      intervals: {
+        month: "(mensual)",
+        year: "(anual)",
+        one_time: "(de por vida)",
+      },
+      labels: {
+        name: "Nombre Completo",
+      },
+      placeholders: {
+        name: "Juan Pérez",
+      },
+      disclaimer:
+        "Crearemos una cuenta segura para ti. Recibirás un correo para establecer tu contraseña después del pago.",
+      submit: "Proceder al Pago",
+      processing: "Procesando...",
+      loginLink: "¿Ya tienes cuenta? Iniciar Sesión",
+      errors: {
+        exists: "La cuenta ya existe. Por favor inicia sesión.",
+      },
     },
-    status: {
-      canceling: "Cancelando...",
-      expiringBanner: "Tu suscripción expirará el {date}.",
+    success: {
+      title: "¡Bienvenido a {planName}!",
+      description:
+        "Tu pago fue exitoso y tu cuenta ha sido actualizada. Ahora tienes acceso completo a todas las funciones de {planName}.",
+      productDescription:
+        "Gracias por tu compra. Ahora puedes descargar {planName} a continuación.",
+      guest: {
+        title: "Revisa tu correo",
+        description:
+          "Hemos enviado un enlace para restablecer tu contraseña a tu correo. Por favor establece tu contraseña para acceder a tu panel de cuenta de forma segura.",
+      },
+      actions: {
+        receipt: "Ver Recibo",
+      },
+      download: {
+        preparing: "Preparando tu descarga...",
+        button: "Descargar {fileName}",
+        expiry:
+          "Este enlace de descarga expira en 72 horas. También se ha enviado una copia a tu correo.",
+        error:
+          "La descarga aún no está disponible. Revisa tu correo para el enlace de descarga.",
+      },
     },
-    toasts: {
-      cancelSuccess: "Suscripción cancelada correctamente.",
+    products: {
+      buyNow: "Comprar ahora",
+      processing: "Procesando...",
+      oneTime: "pago único",
     },
   },
 } as const;

@@ -101,9 +101,6 @@ export interface DigitalProduct {
   /** Whether this product is currently for sale */
   isActive: boolean;
 
-  /** Custom thank-you message shown on the success page (optional) */
-  thankYouMessage?: string;
-
   /** What the buyer gets — shown on the purchase page */
   highlights?: string[];
 }
@@ -159,8 +156,6 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
 
     // Metadata
     isActive: true, // Product is live
-    thankYouMessage:
-      "Thank you for your purchase! Your starter kit is ready to download below.",
     highlights: [
       "Complete Next.js 16 Source Code",
       "5 Payment Providers Integrated",

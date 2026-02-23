@@ -8,6 +8,49 @@
 
 export const messages = {
   Billing: {
+    title: "Facturation",
+    description:
+      "Gérez votre abonnement, vos méthodes de paiement et vos factures.",
+    actions: {
+      cancel: "Annuler l'Abonnement",
+      upgrade: "Mettre à niveau",
+    },
+    cancelModal: {
+      title: "Êtes-vous sûr ?",
+      description:
+        "Votre abonnement restera actif jusqu'à la fin de votre période de facturation actuelle. Après cela, vous passerez au plan Gratuit.",
+      confirm: "Oui, Annuler",
+      cancel: "Garder l'Abonnement",
+    },
+    status: {
+      canceling: "Annulation",
+      unpaid: "Impayé",
+      expiringBanner:
+        "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
+    },
+    overview: {
+      title: "Aperçu de l'Abonnement",
+    },
+    usage: {
+      title: "Limites d'Utilisation",
+    },
+    history: {
+      title: "Historique de Facturation",
+      table: {},
+      empty: "Aucune facture pour l'instant",
+    },
+    paymentMethod: {
+      title: "Méthode de Paiement",
+    },
+    empty: {
+      title: "Aucune donnée de facturation",
+      description:
+        "Veuillez contacter le support si vous pensez qu'il s'agit d'une erreur.",
+    },
+    toasts: {
+      cancelSuccess: "Abonnement annulé avec succès",
+      loadFailed: "Échec du chargement des données de facturation",
+    },
     serverActions: {
       invalidInput: "Entrée invalide",
       unauthorized: "Non autorisé",
@@ -34,19 +77,65 @@ export const messages = {
         "Un compte avec cet email existe déjà. Veuillez vous connecter d'abord.",
       accountCreateError: "Échec de la création du compte. Veuillez réessayer.",
     },
-    actions: { cancel: "Annuler l'Abonnement" },
-    cancelModal: {
-      cancel: "Conserver l'Abonnement",
-      confirm: "Oui, Annuler l'Abonnement",
-      description: "Êtes-vous sûr de vouloir annuler votre abonnement ?",
-      title: "Annuler l'Abonnement",
+  },
+  Checkout: {
+    guest: {
+      title: "Terminez votre achat",
+      description:
+        "Entrez vos coordonnées pour accéder à la page de paiement et souscrire au forfait {planName} {billingInterval}.",
+      productDescription:
+        "Entrez vos coordonnées pour accéder à la page de paiement et finaliser votre achat de {productName}.",
+      plans: {
+        starter: "Starter",
+        pro: "Pro",
+      },
+      intervals: {
+        month: "(mensuel)",
+        year: "(annuel)",
+        one_time: "(à vie)",
+      },
+      labels: {
+        name: "Nom Complet",
+      },
+      placeholders: {
+        name: "Jean Dupont",
+      },
+      disclaimer:
+        "Nous allons créer un compte sécurisé pour vous. Vous recevrez un email pour définir votre mot de passe après le paiement.",
+      submit: "Procéder au Paiement",
+      processing: "Traitement...",
+      loginLink: "Vous avez déjà un compte ? Se connecter",
+      errors: {
+        exists: "Le compte existe déjà. Veuillez vous connecter.",
+      },
     },
-    status: {
-      canceling: "Annulation en cours...",
-      expiringBanner: "Votre abonnement expirera le {date}.",
+    success: {
+      title: "Bienvenue sur {planName} !",
+      description:
+        "Votre paiement a réussi et votre compte a été mis à niveau. Vous avez maintenant un accès complet à toutes les fonctionnalités de {planName}.",
+      productDescription:
+        "Merci pour votre achat. Vous pouvez maintenant télécharger {planName} ci-dessous.",
+      guest: {
+        title: "Vérifiez votre email",
+        description:
+          "Nous avons envoyé un lien de réinitialisation de mot de passe à votre email. Veuillez définir votre mot de passe pour accéder à votre tableau de bord en toute sécurité.",
+      },
+      actions: {
+        receipt: "Voir le Reçu",
+      },
+      download: {
+        preparing: "Préparation de votre téléchargement...",
+        button: "Télécharger {fileName}",
+        expiry:
+          "Ce lien de téléchargement expire dans 72 heures. Une copie a également été envoyée à votre email.",
+        error:
+          "Le téléchargement n'est pas encore disponible. Consultez votre email pour le lien de téléchargement.",
+      },
     },
-    toasts: {
-      cancelSuccess: "Abonnement annulé avec succès.",
+    products: {
+      buyNow: "Acheter",
+      processing: "Traitement...",
+      oneTime: "paiement unique",
     },
   },
 } as const;

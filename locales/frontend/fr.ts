@@ -30,6 +30,7 @@ const messages = {
   ...common,
   ...navigation,
   ...auth,
+  ...billing,
   ...pages,
   ...projects,
   ...marketing,
@@ -40,10 +41,6 @@ const messages = {
   ...authHead,
   ...support,
   ...onboarding,
-  Billing: {
-    ...dashboard.Billing,
-    ...billing.Billing,
-  },
 } as const;
 
 export default messages;

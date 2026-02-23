@@ -33,7 +33,7 @@ import {
 import { cn } from "@/lib/utils";
 import { m } from "motion/react";
 import { toast } from "sonner";
-import { useFormatter } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { SectionHeader } from "@/components/marketing/common/section-header";
 import { getActiveProducts, type DigitalProduct } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
@@ -63,6 +63,7 @@ export function DigitalProductsSection({
   productIds,
 }: DigitalProductsSectionProps) {
   const format = useFormatter();
+  const t = useTranslations("Checkout.products");
   const [loadingProduct, setLoadingProduct] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
@@ -220,7 +221,7 @@ export function DigitalProductsSection({
                       {priceDisplay}
                     </span>
                     <span className="text-muted-foreground text-sm font-medium font-body ml-1">
-                      one-time
+                      {t("oneTime")}
                     </span>
                   </div>
 
@@ -268,11 +269,11 @@ export function DigitalProductsSection({
                       {isLoading ? (
                         <>
                           <Loader2 className="w-5 h-5 animate-spin" />
-                          Processing...
+                          {t("processing")}
                         </>
                       ) : (
                         <>
-                          Buy Now
+                          {t("buyNow")}
                           <ArrowRight className="w-4 h-4 ml-0.5 transition-transform duration-300 group-hover/btn:translate-x-1" />
                         </>
                       )}

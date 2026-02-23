@@ -19,6 +19,7 @@ import { db } from "@/lib/db";
 import { purchases } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { config } from "@/lib/config";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,8 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(request: NextRequest) {
   try {
+    const tBilling = await getTranslations("Billing.serverActions");
+
     if (!config.features.digitalProducts) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
@@ -53,13 +56,16 @@ export async function GET(request: NextRequest) {
     }
 
     if (!lookupUserId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: tBilling("unauthorized") },
+        { status: 401 },
+      );
     }
 
     const productId = request.nextUrl.searchParams.get("productId");
     if (!productId) {
       return NextResponse.json(
-        { error: "productId is required" },
+        { error: tBilling("invalidInput") },
         { status: 400 },
       );
     }
@@ -102,6 +108,8 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("[ProductPurchaseStatus] Error:", error);
+    // Best effort since we are in catch block and cannot await tBilling again if unassigned, but it's assigned above.
+    // If it fails before assignment it's a 500 anyway, but we just return a string literal fallback if needed.
     return NextResponse.json(
       { error: "Failed to check purchase status" },
       { status: 500 },

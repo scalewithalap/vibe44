@@ -8,6 +8,47 @@
 
 export const messages = {
   Billing: {
+    title: "Billing",
+    description: "Manage your subscription, payment methods, and invoices.",
+    actions: {
+      cancel: "Cancel Subscription",
+      upgrade: "Upgrade Plan",
+    },
+    cancelModal: {
+      title: "Are you sure?",
+      description:
+        "Your subscription will remain active until the end of your current billing period. After that, you'll be downgraded to the Free plan.",
+      confirm: "Yes, Cancel",
+      cancel: "Keep Subscription",
+    },
+    status: {
+      canceling: "Canceling",
+      unpaid: "Unpaid",
+      expiringBanner:
+        "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
+    },
+    overview: {
+      title: "Subscription Overview",
+    },
+    usage: {
+      title: "Usage Limits",
+    },
+    history: {
+      title: "Billing History",
+      table: {},
+      empty: "No invoices yet",
+    },
+    paymentMethod: {
+      title: "Payment Method",
+    },
+    empty: {
+      title: "No billing data",
+      description: "Please contact support if you believe this is an error.",
+    },
+    toasts: {
+      cancelSuccess: "Subscription cancelled successfully",
+      loadFailed: "Failed to load billing data",
+    },
     serverActions: {
       invalidInput: "Invalid input",
       unauthorized: "Unauthorized",
@@ -31,19 +72,63 @@ export const messages = {
         "An account with this email already exists. Please log in first.",
       accountCreateError: "Failed to create account. Please try again.",
     },
-    actions: { cancel: "Cancel Subscription" },
-    cancelModal: {
-      cancel: "Keep Subscription",
-      confirm: "Yes, Cancel Subscription",
-      description: "Are you sure you want to cancel your subscription?",
-      title: "Cancel Subscription",
+  },
+  Checkout: {
+    guest: {
+      title: "Complete your purchase",
+      description:
+        "Enter your details to proceed to checkout page and subscribe to the {planName} {billingInterval} plan.",
+      productDescription:
+        "Enter your details to proceed to the checkout page and complete your purchase for {productName}.",
+      plans: {
+        starter: "Starter",
+        pro: "Pro",
+      },
+      intervals: {
+        month: "(monthly)",
+        year: "(yearly)",
+        one_time: "(Lifetime)",
+      },
+      labels: {
+        name: "Full Name",
+      },
+      placeholders: {},
+      disclaimer:
+        "We'll create a secure account for you. You'll receive an email to set your password after checkout.",
+      submit: "Proceed to Payment",
+      processing: "Processing...",
+      loginLink: "Already have an account? Log in",
+      errors: {
+        exists: "Account already exists. Please log in.",
+      },
     },
-    status: {
-      canceling: "Canceling...",
-      expiringBanner: "Your subscription will expire on {date}.",
+    success: {
+      title: "Welcome to {planName}!",
+      description:
+        "Your payment was successful and your account has been upgraded. You now have full access to all {planName} features.",
+      productDescription:
+        "Thank you for your purchase. You can now download {planName} below.",
+      guest: {
+        title: "Check your email",
+        description:
+          "We've sent a password reset link to your email. Please set your password to access your account dashboard securely.",
+      },
+      actions: {
+        receipt: "View Receipt",
+      },
+      download: {
+        preparing: "Preparing your download...",
+        button: "Download {fileName}",
+        expiry:
+          "This download link expires in 72 hours. A copy has also been sent to your email.",
+        error:
+          "Download not available yet. Please check your email for the download link.",
+      },
     },
-    toasts: {
-      cancelSuccess: "Subscription canceled successfully.",
+    products: {
+      buyNow: "Buy Now",
+      processing: "Processing...",
+      oneTime: "one-time",
     },
   },
 } as const;
