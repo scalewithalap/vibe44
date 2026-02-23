@@ -3,7 +3,12 @@
  * GUEST CHECKOUT MODAL
  * =============================================================================
  *
- * UI Component.
+ * Unified guest checkout modal for both subscription plans and digital products.
+ * Collects name + email, then calls the appropriate API route.
+ *
+ * Usage:
+ *   Subscription: <GuestCheckoutModal mode="subscription" tierId="pro" interval="month" ... />
+ *   Product:      <GuestCheckoutModal mode="product" productId="starter-kit" productName="Starter Kit" ... />
  *
  * =============================================================================
  */
@@ -36,6 +41,10 @@ import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Button } from "@/components/ui/button";
 import type { BillingInterval } from "@/lib/config";
 
+// =============================================================================
+// SCHEMA
+// =============================================================================
+
 const guestCheckoutSchema = z.object({
   fullName: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
@@ -43,22 +52,43 @@ const guestCheckoutSchema = z.object({
 
 type GuestCheckoutFormValues = z.infer<typeof guestCheckoutSchema>;
 
-interface GuestCheckoutModalProps {
+// =============================================================================
+// TYPES — Discriminated Union
+// =============================================================================
+
+interface BaseProps {
   isOpen: boolean;
   onClose: () => void;
-  tierId: "starter" | "pro";
-  interval: BillingInterval;
 }
 
+interface SubscriptionCheckoutProps extends BaseProps {
+  mode: "subscription";
+  tierId: "starter" | "pro";
+  interval: BillingInterval;
+  productId?: never;
+  productName?: never;
+}
+
+interface ProductCheckoutProps extends BaseProps {
+  mode: "product";
+  productId: string;
+  productName: string;
+  tierId?: never;
+  interval?: never;
+}
+
+type GuestCheckoutModalProps = SubscriptionCheckoutProps | ProductCheckoutProps;
+
+// =============================================================================
+// COMPONENT
+// =============================================================================
+
 /**
- * Guest Checkout Modal component.
+ * Unified Guest Checkout Modal.
+ * Handles both subscription and digital product guest checkouts.
  */
-export function GuestCheckoutModal({
-  isOpen,
-  onClose,
-  tierId,
-  interval,
-}: GuestCheckoutModalProps) {
+export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
+  const { isOpen, onClose, mode } = props;
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("Checkout.guest");
@@ -72,54 +102,77 @@ export function GuestCheckoutModal({
     },
   });
 
+  // Reset form state when the dialog closes
+  const handleOpenChange = (open: boolean) => {
+    if (isLoading) return;
+    if (!open) {
+      form.reset();
+      onClose();
+    }
+  };
+
   const onSubmit = async (values: GuestCheckoutFormValues) => {
     setIsLoading(true);
     try {
-      const response = await fetch("/api/billing/guest-checkout", {
+      // Determine endpoint and payload based on mode
+      const endpoint =
+        mode === "subscription"
+          ? "/api/billing/guest-checkout"
+          : "/api/billing/product-checkout";
+
+      const payload =
+        mode === "subscription"
+          ? {
+              ...values,
+              tierId: props.tierId,
+              interval: props.interval,
+            }
+          : {
+              productId: props.productId,
+              email: values.email,
+              fullName: values.fullName,
+            };
+
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "X-Requested-With": "XMLHttpRequest",
         },
-        body: JSON.stringify({
-          ...values,
-          tierId,
-          interval,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        if (response.status === 409) {
-          // User exists — redirect to login
-          toast.error(t("errors.exists"));
-          router.push(`/login?redirect=/pricing`); // Or handle smarter redirect
-          return;
-        }
         throw new Error(data.error || "Failed to initiate checkout");
       }
 
       if (data.checkoutUrl) {
-        // External URL (Payment provider) — use window.location
         window.location.href = data.checkoutUrl;
       } else {
         throw new Error("No checkout URL returned");
       }
     } catch (error) {
-      console.error("[GuestCheckout] Error:", error);
+      console.error(`[GuestCheckout:${mode}] Error:`, error);
       toast.error(error instanceof Error ? error.message : t("error"));
     } finally {
       setIsLoading(false);
     }
   };
 
+  // Dynamic description based on mode
+  const description =
+    mode === "product"
+      ? `Enter your details to receive the download link for "${props.productName}" and your purchase receipt.`
+      : t("description");
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md bg-white">
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-md bg-white dark:bg-slate-950">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

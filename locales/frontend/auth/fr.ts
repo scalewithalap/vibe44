@@ -134,16 +134,24 @@ const messages = {
         body: "L'attention aux détails dans l'interface est incroyable. Les effets de verre et les animations rendent notre application instantanément premium.",
       },
       "2": {
-        role: "Fondatrice chez ScaleAI",
+        author: "David Kim",
+        role: "Fondateur chez ScaleAI",
+        body: "Le modèle d'adaptateur de paiement est brillant. Nous sommes passés de Stripe à LemonSqueezy en quelques minutes sans modifier notre logique métier principale.",
       },
       "3": {
+        author: "Emma Watson",
         role: "CTO chez DevScale",
+        body: "Enfin un template Next.js qui gère bien l'internationalisation. La configuration i18n s'occupe de tout, du routage aux composants serveur, à la perfection.",
       },
       "4": {
+        author: "Alex Rivera",
         role: "Indie Hacker",
+        body: "J'ai expédié mon outil IA en un week-end. Les modèles vocaux intégrés et le pipeline RAG étaient exactement ce dont j'avais besoin pour aller vite sur le marché.",
       },
       "5": {
-        role: "Senior Dev chez EnterpriseInc",
+        author: "James Wilson",
+        role: "Développeur Senior chez EnterpriseInc",
+        body: "L'architecture est incroyablement propre. La séparation des préoccupations entre les domaines, le schéma de base de données fortement typé, et les paramètres de sécurité par défaut sont d'un niveau supérieur.",
       },
     },
 

@@ -152,16 +152,24 @@ const messages = {
         body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
       },
       "2": {
+        author: "David Kim",
         role: "Founder at ScaleAI",
+        body: "The payment adapter pattern is brilliant. We switched from Stripe to LemonSqueezy in minutes without changing any of our core business logic.",
       },
       "3": {
+        author: "Emma Watson",
         role: "CTO at DevScale",
+        body: "Finally, a Next.js template that gets internationalization right. The i18n setup handles everything from routing to server components perfectly.",
       },
       "4": {
+        author: "Alex Rivera",
         role: "Indie Hacker",
+        body: "I shipped my AI tool in a weekend. The built-in voice models and RAG pipeline are exactly what I needed to get to market fast.",
       },
       "5": {
+        author: "James Wilson",
         role: "Senior Dev at EnterpriseInc",
+        body: "The architecture is incredibly clean. The separation of concerns between domains, the strongly typed database schema, and the security defaults are top tier.",
       },
     },
 

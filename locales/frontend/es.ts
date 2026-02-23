@@ -24,21 +24,27 @@ import pages from "./pages/es";
 import projects from "./projects/es";
 import authHead from "./auth/header/es";
 import support from "./support/es";
+import onboarding from "./onboarding/es";
 
 const messages = {
-  ...admin,
+  ...common,
+  ...navigation,
   ...auth,
   ...billing,
-  ...common,
-  ...dashboard,
-  ...form,
-  ...legal,
-  ...marketing,
-  ...navigation,
   ...pages,
   ...projects,
+  ...marketing,
+  ...dashboard,
+  ...admin,
+  ...legal,
+  ...form,
   ...authHead,
   ...support,
+  ...onboarding,
+  Billing: {
+    ...dashboard.Billing,
+    ...billing.Billing,
+  },
 } as const;
 
 export default messages;

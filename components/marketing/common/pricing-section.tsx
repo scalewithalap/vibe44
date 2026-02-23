@@ -455,6 +455,7 @@ export function PricingSection({
 
       {selectedTier && (
         <GuestCheckoutModal
+          mode="subscription"
           isOpen={guestModalOpen}
           onClose={() => setGuestModalOpen(false)}
           tierId={selectedTier.id}

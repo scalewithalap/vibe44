@@ -168,16 +168,24 @@ const messages = {
         body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel instantly premium.",
       },
       "2": {
+        author: "David Kim",
         role: "Founder at ScaleAI",
+        body: "El patrón del adaptador de pagos es brillante. Cambiamos de Stripe a LemonSqueezy en minutos sin alterar nuestra lógica de negocio principal.",
       },
       "3": {
+        author: "Emma Watson",
         role: "CTO at DevScale",
+        body: "Por fin, una plantilla de Next.js que implementa la internacionalización correctamente. La configuración i18n maneja todo desde rutas hasta server components perfectamente.",
       },
       "4": {
+        author: "Alex Rivera",
         role: "Indie Hacker",
+        body: "Lancé mi herramienta de IA en un fin de semana. Los modelos de voz integrados y el pipeline RAG son exactamente lo que necesitaba para llegar rápido al mercado.",
       },
       "5": {
+        author: "James Wilson",
         role: "Senior Dev at EnterpriseInc",
+        body: "La arquitectura es increíblemente limpia. La separación de responsabilidades, el esquema de base de datos fuertemente tipado y los valores predeterminados de seguridad son de primer nivel.",
       },
     },
 

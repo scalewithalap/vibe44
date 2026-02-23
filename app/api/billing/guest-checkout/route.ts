@@ -89,11 +89,14 @@ export async function POST(request: NextRequest) {
     }
 
     const { tierId, interval, email, fullName } = parsed.data;
+    let userId: string;
+    const baseUrl = config.app.url;
 
     // -------------------------------------------------------------------------
     // 2. Create user via Supabase Admin API (atomic — handles duplicates)
     // -------------------------------------------------------------------------
     const supabaseAdmin = getSupabaseAdmin();
+    let isNewAccount = false;
 
     const { data: newUser, error: createError } =
       await supabaseAdmin.auth.admin.createUser({
@@ -103,58 +106,102 @@ export async function POST(request: NextRequest) {
       });
 
     if (createError) {
-      // Supabase returns this message when the email is already registered
-      if (
+      // User already exists — look them up and proceed to checkout
+      const isExistingUser =
         createError.message
           ?.toLowerCase()
           .includes("already been registered") ||
         createError.message?.toLowerCase().includes("already exists") ||
-        createError.status === 422
-      ) {
+        createError.status === 422;
+
+      if (isExistingUser) {
+        const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+        const existingUser = listData?.users?.find((u) => u.email === email);
+
+        if (existingUser) {
+          userId = existingUser.id;
+        } else {
+          // Edge case: user was reported as existing but can't be found
+          console.error(
+            "[GuestCheckout] User reported as existing but not found:",
+            email,
+          );
+          return NextResponse.json(
+            { error: tBilling("accountCreateError") },
+            { status: 500 },
+          );
+        }
+      } else {
+        console.error("[GuestCheckout] Failed to create user:", createError);
         return NextResponse.json(
-          {
-            error: tBilling("userExistsError"),
-            code: "USER_EXISTS",
-          },
-          { status: 409 },
+          { error: tBilling("accountCreateError") },
+          { status: 500 },
+        );
+      }
+    } else if (newUser?.user) {
+      // Brand-new user created successfully
+      userId = newUser.user.id;
+      createdUserId = userId;
+      isNewAccount = true;
+
+      // Insert profile for new user
+      try {
+        await db.insert(profiles).values({
+          id: userId,
+          email,
+          fullName,
+          subscriptionTier: "free",
+          role: "user",
+        });
+      } catch (profileError) {
+        // Profile may already exist if trigger created it — that's fine
+        console.warn(
+          "[GuestCheckout] Profile insert skipped (may already exist via trigger):",
+          profileError,
         );
       }
 
-      console.error("[GuestCheckout] Failed to create user:", createError);
+      // Send password reset email only for brand-new accounts
+      try {
+        const { data: linkData, error: linkError } =
+          await supabaseAdmin.auth.admin.generateLink({
+            type: "recovery",
+            email,
+            options: {
+              redirectTo: `${baseUrl}/auth/callback?next=/reset-password`,
+            },
+          });
+
+        if (linkError || !linkData?.properties?.action_link) {
+          console.warn(
+            "[GuestCheckout] Failed to generate password reset link:",
+            linkError,
+          );
+        } else {
+          // Send via project email adapter (branded template)
+          await sendPasswordResetEmail({
+            to: email,
+            name: fullName,
+            resetUrl: linkData.properties.action_link,
+            expiresInMinutes: 60,
+          });
+        }
+      } catch (emailError) {
+        // Non-critical — user can still use "Forgot Password" flow
+        console.warn(
+          "[GuestCheckout] Failed to send password reset email:",
+          emailError,
+        );
+      }
+    } else {
       return NextResponse.json(
         { error: tBilling("accountCreateError") },
         { status: 500 },
       );
     }
 
-    if (!newUser?.user) {
-      return NextResponse.json(
-        { error: tBilling("accountCreateError") },
-        { status: 500 },
-      );
-    }
-
-    const userId = newUser.user.id;
-    createdUserId = userId;
-
-    // -------------------------------------------------------------------------
-    // 4. Insert profile record
-    // -------------------------------------------------------------------------
-    try {
-      await db.insert(profiles).values({
-        id: userId,
-        email,
-        fullName,
-        subscriptionTier: "free",
-        role: "user",
-      });
-    } catch (profileError) {
-      // Profile may already exist if trigger created it — that's fine
-      console.warn(
-        "[GuestCheckout] Profile insert skipped (may already exist via trigger):",
-        profileError,
-      );
-    }
+    // Suppress unused variable warning — kept for future logging
+    void isNewAccount;
 
     // -------------------------------------------------------------------------
     // 5. Get price ID for the selected tier and interval
@@ -181,7 +228,6 @@ export async function POST(request: NextRequest) {
     // -------------------------------------------------------------------------
     // 6. Build success/cancel URLs
     // -------------------------------------------------------------------------
-    const baseUrl = config.app.url;
     const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
@@ -215,41 +261,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: tBilling("checkoutSessionError") },
         { status: 500 },
-      );
-    }
-
-    // -------------------------------------------------------------------------
-    // 9. Send password reset email (so guest can set password later)
-    // -------------------------------------------------------------------------
-    try {
-      const { data: linkData, error: linkError } =
-        await supabaseAdmin.auth.admin.generateLink({
-          type: "recovery",
-          email,
-          options: {
-            redirectTo: `${baseUrl}/auth/callback?next=/reset-password`,
-          },
-        });
-
-      if (linkError || !linkData?.properties?.action_link) {
-        console.warn(
-          "[GuestCheckout] Failed to generate password reset link:",
-          linkError,
-        );
-      } else {
-        // Send via project email adapter (branded template)
-        await sendPasswordResetEmail({
-          to: email,
-          name: fullName,
-          resetUrl: linkData.properties.action_link,
-          expiresInMinutes: 60,
-        });
-      }
-    } catch (emailError) {
-      // Non-critical — user can still use "Forgot Password" flow
-      console.warn(
-        "[GuestCheckout] Failed to send password reset email:",
-        emailError,
       );
     }
 

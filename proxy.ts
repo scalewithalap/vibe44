@@ -194,7 +194,10 @@ export async function proxy(request: NextRequest) {
     "/api/waitlist",
     "/api/affiliate/track",
   ];
-  const CSRF_EXEMPT_EXACT = ["/api/billing/guest-checkout"];
+  const CSRF_EXEMPT_EXACT = [
+    "/api/billing/guest-checkout",
+    "/api/billing/product-checkout",
+  ];
 
   const isMutatingApiRequest =
     pathname.startsWith("/api/") && MUTATING_METHODS.includes(request.method);
@@ -226,7 +229,10 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // 4. Public route exceptions (bypass protected route check)
   // ---------------------------------------------------------------------------
-  const PUBLIC_API_ROUTES = ["/api/billing/guest-checkout"];
+  const PUBLIC_API_ROUTES = [
+    "/api/billing/guest-checkout",
+    "/api/billing/product-checkout",
+  ];
   const isPublicApiRoute = PUBLIC_API_ROUTES.some((route) =>
     pathname.startsWith(route),
   );

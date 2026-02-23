@@ -116,8 +116,9 @@ export async function POST(request: NextRequest) {
       userId = user.id;
       userEmail = user.email || "";
     } else if (guestEmail && guestName) {
-      // Guest checkout — create account (same pattern as guest-checkout)
+      // Guest checkout — create or look up existing account
       isGuest = true;
+      let isNewAccount = false;
       const supabaseAdmin = getSupabaseAdmin();
 
       const { data: newUser, error: createError } =
@@ -128,72 +129,96 @@ export async function POST(request: NextRequest) {
         });
 
       if (createError) {
-        if (
+        // User already exists — look them up and proceed to checkout
+        const isExistingUser =
           createError.message
             ?.toLowerCase()
             .includes("already been registered") ||
           createError.message?.toLowerCase().includes("already exists") ||
-          createError.status === 422
-        ) {
+          createError.status === 422;
+
+        if (isExistingUser) {
+          const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+          const existingUser = listData?.users?.find(
+            (u) => u.email === guestEmail,
+          );
+
+          if (existingUser) {
+            userId = existingUser.id;
+            userEmail = guestEmail;
+          } else {
+            // Edge case: user was reported as existing but can't be found
+            console.error(
+              "[ProductCheckout] User reported as existing but not found:",
+              guestEmail,
+            );
+            return NextResponse.json(
+              { error: tBilling("accountCreateError") },
+              { status: 500 },
+            );
+          }
+        } else {
+          console.error(
+            "[ProductCheckout] Failed to create user:",
+            createError,
+          );
           return NextResponse.json(
-            { error: tBilling("userExistsError"), code: "USER_EXISTS" },
-            { status: 409 },
+            { error: tBilling("accountCreateError") },
+            { status: 500 },
           );
         }
-        console.error("[ProductCheckout] Failed to create user:", createError);
-        return NextResponse.json(
-          { error: tBilling("accountCreateError") },
-          { status: 500 },
-        );
-      }
+      } else if (newUser?.user) {
+        // Brand-new user created successfully
+        userId = newUser.user.id;
+        userEmail = guestEmail;
+        createdUserId = userId;
+        isNewAccount = true;
 
-      if (!newUser?.user) {
-        return NextResponse.json(
-          { error: tBilling("accountCreateError") },
-          { status: 500 },
-        );
-      }
-
-      userId = newUser.user.id;
-      userEmail = guestEmail;
-      createdUserId = userId;
-
-      // Insert profile
-      try {
-        await db.insert(profiles).values({
-          id: userId,
-          email: guestEmail,
-          fullName: guestName,
-          subscriptionTier: "free",
-          role: "user",
-        });
-      } catch {
-        // Profile may exist via trigger
-      }
-
-      // Send password reset so guest can set credentials
-      try {
-        const baseUrl = config.app.url;
-        const { data: linkData, error: linkError } =
-          await supabaseAdmin.auth.admin.generateLink({
-            type: "recovery",
+        // Insert profile for new user
+        try {
+          await db.insert(profiles).values({
+            id: userId,
             email: guestEmail,
-            options: {
-              redirectTo: `${baseUrl}/auth/callback?next=/reset-password`,
-            },
+            fullName: guestName,
+            subscriptionTier: "free",
+            role: "user",
           });
-
-        if (!linkError && linkData?.properties?.action_link) {
-          await sendPasswordResetEmail({
-            to: guestEmail,
-            name: guestName,
-            resetUrl: linkData.properties.action_link,
-            expiresInMinutes: 60,
-          });
+        } catch {
+          // Profile may exist via trigger
         }
-      } catch {
-        // Non-critical
+
+        // Send password reset email only for brand-new accounts
+        try {
+          const baseUrl = config.app.url;
+          const { data: linkData, error: linkError } =
+            await supabaseAdmin.auth.admin.generateLink({
+              type: "recovery",
+              email: guestEmail,
+              options: {
+                redirectTo: `${baseUrl}/auth/callback?next=/reset-password`,
+              },
+            });
+
+          if (!linkError && linkData?.properties?.action_link) {
+            await sendPasswordResetEmail({
+              to: guestEmail,
+              name: guestName,
+              resetUrl: linkData.properties.action_link,
+              expiresInMinutes: 60,
+            });
+          }
+        } catch {
+          // Non-critical — user can still use "Forgot Password" flow
+        }
+      } else {
+        return NextResponse.json(
+          { error: tBilling("accountCreateError") },
+          { status: 500 },
+        );
       }
+
+      // Suppress unused variable warning — kept for future logging
+      void isNewAccount;
     } else {
       return NextResponse.json(
         {

@@ -38,6 +38,7 @@ import { SectionHeader } from "@/components/marketing/common/section-header";
 import { getActiveProducts, type DigitalProduct } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { GuestCheckoutModal } from "@/components/marketing/interactive/guest-checkout-modal";
 
 // =============================================================================
 // TYPES
@@ -65,6 +66,11 @@ export function DigitalProductsSection({
   const [loadingProduct, setLoadingProduct] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
+  const [emailModalOpen, setEmailModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<DigitalProduct | null>(
+    null,
+  );
+
   // Check auth on mount
   React.useEffect(() => {
     const supabase = createClient();
@@ -82,29 +88,25 @@ export function DigitalProductsSection({
   // No active products — don't render the section
   if (products.length === 0) return null;
 
-  const handleCheckout = async (product: DigitalProduct) => {
-    setLoadingProduct(product.id);
+  const initiateCheckout = (product: DigitalProduct) => {
+    if (!user) {
+      // Guest user — open email modal
+      setSelectedProduct(product);
+      setEmailModalOpen(true);
+    } else {
+      // Authenticated user — bypass modal, server gets email from session
+      processAuthenticatedCheckout(product.id);
+    }
+  };
+
+  const processAuthenticatedCheckout = async (productId: string) => {
+    setLoadingProduct(productId);
 
     try {
-      const body: Record<string, string> = { productId: product.id };
-
-      // For authenticated users, no email needed (server gets it from session)
-      // For guests, prompt for email
-      if (!user) {
-        const email = window.prompt(
-          "Enter your email to receive the download link:",
-        );
-        if (!email) {
-          setLoadingProduct(null);
-          return;
-        }
-        body.email = email;
-      }
-
       const res = await fetch("/api/billing/product-checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ productId }),
       });
 
       const data = await res.json();
@@ -252,7 +254,7 @@ export function DigitalProductsSection({
                 {/* CTA Button */}
                 <div className="mt-auto relative z-10">
                   <button
-                    onClick={() => handleCheckout(product)}
+                    onClick={() => initiateCheckout(product)}
                     disabled={isLoading}
                     className={cn(
                       "group/btn relative w-full h-14 rounded-2xl font-bold text-[15px] transition-all duration-300 overflow-hidden",
@@ -284,6 +286,15 @@ export function DigitalProductsSection({
           })}
         </m.div>
       </div>
+      {selectedProduct && (
+        <GuestCheckoutModal
+          mode="product"
+          isOpen={emailModalOpen}
+          onClose={() => setEmailModalOpen(false)}
+          productId={selectedProduct.id}
+          productName={selectedProduct.name}
+        />
+      )}
     </section>
   );
 }
