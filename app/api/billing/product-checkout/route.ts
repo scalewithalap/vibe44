@@ -242,7 +242,7 @@ export async function POST(request: NextRequest) {
 
     // 5. Build success/cancel URLs
     const baseUrl = config.app.url;
-    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? "&guest=true" : ""}`;
+    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true&uid=${userId}` : ""}`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
     // 6. Read referral cookie

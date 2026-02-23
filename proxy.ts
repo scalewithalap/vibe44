@@ -232,6 +232,7 @@ export async function proxy(request: NextRequest) {
   const PUBLIC_API_ROUTES = [
     "/api/billing/guest-checkout",
     "/api/billing/product-checkout",
+    "/api/billing/product-purchase-status",
   ];
   const isPublicApiRoute = PUBLIC_API_ROUTES.some((route) =>
     pathname.startsWith(route),

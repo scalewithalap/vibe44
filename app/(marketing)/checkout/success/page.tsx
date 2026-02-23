@@ -86,8 +86,12 @@ export default function CheckoutSuccessPage() {
     setDownloadError(null);
 
     try {
+      const uid = searchParams.get("uid");
+      const params = new URLSearchParams({ productId });
+      if (isGuest && uid) params.set("uid", uid);
+
       const res = await fetch(
-        `/api/billing/product-purchase-status?productId=${productId}`,
+        `/api/billing/product-purchase-status?${params.toString()}`,
       );
       const data = await res.json();
 
@@ -109,7 +113,7 @@ export default function CheckoutSuccessPage() {
     } finally {
       setDownloadLoading(false);
     }
-  }, [checkoutType, productId]);
+  }, [checkoutType, productId, isGuest, searchParams]);
 
   useEffect(() => {
     if (checkoutType === "product" && productId) {

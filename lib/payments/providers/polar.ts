@@ -72,8 +72,10 @@ function getPolarClient(): Polar {
         "[PolarProvider] POLAR_ACCESS_TOKEN environment variable is not set",
       );
     }
+    const isSandbox = process.env.POLAR_ENVIRONMENT !== "production";
     polarClient = new Polar({
       accessToken,
+      server: isSandbox ? "sandbox" : "production",
     });
   }
   return polarClient;

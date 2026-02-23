@@ -12,6 +12,7 @@
  * - LEMON_SQUEEZY_API_KEY: Your Lemon Squeezy API key
  * - LEMON_SQUEEZY_WEBHOOK_SECRET: Webhook signing secret
  * - LEMON_SQUEEZY_STORE_ID: Your store ID
+ * - LEMON_SQUEEZY_TEST_MODE: 'true' for test mode (default: true)
  *
  * SETUP:
  * 1. Create a Lemon Squeezy account at https://lemonsqueezy.com
@@ -157,6 +158,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         checkoutOptions: {
           discount: !!params.couponCode,
         },
+        testMode: process.env.LEMON_SQUEEZY_TEST_MODE === "true",
       };
 
       // Lemon Squeezy uses variantQuantities for seat-based quantity

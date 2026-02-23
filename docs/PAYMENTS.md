@@ -14,8 +14,8 @@ await provider.createCheckoutSession({ ... });
 
 ## Supported Providers
 
-| Provider      | Env Value       | Best For                                   |
-| :------------ | :-------------- | :----------------------------------------- |
+| Provider      | Env Value         | Best For                                   |
+| :------------ | :---------------- | :----------------------------------------- |
 | Stripe        | `stripe`        | Global, full-featured, seat billing        |
 | Polar         | `polar`         | Open-source focused, developer tools       |
 | Lemon Squeezy | `lemon-squeezy` | Digital products, MoR (Merchant of Record) |
@@ -89,7 +89,7 @@ CREEM_STARTER_MONTHLY_PRODUCT_ID=prod_...
 
 ## Pricing Tiers
 
-Defined in `lib/config/pricing.ts` (re-exported from `lib/config.ts`):
+Defined in `lib/config/pricing.ts`:
 
 | Tier    | Default Price | Features                                           |
 | :------ | :------------ | :------------------------------------------------- |
@@ -150,8 +150,8 @@ await processWebhookEvent(eventId, provider, async () => {
 
 ### DB Sync Utilities (`lib/payments/db-sync.ts`)
 
-| Function                     | Purpose                              |
-| :--------------------------- | :----------------------------------- |
+| Function                       | Purpose                              |
+| :----------------------------- | :----------------------------------- |
 | `savePurchase()`             | Record one-time payment              |
 | `syncSubscription()`         | Create/update subscription record    |
 | `updateProfileTier()`        | Change user's subscription tier      |
@@ -162,8 +162,8 @@ await processWebhookEvent(eventId, provider, async () => {
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 
-| Function                 | Purpose                                                                                                                                               |
-| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                   | Purpose                                                                                                                                                     |
+| :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). Used by all 5 providers to eliminate duplicated tier-resolution logic. |
 
 ## Guest Checkout

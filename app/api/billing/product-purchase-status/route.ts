@@ -34,13 +34,25 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Authenticate
+    // Authenticate — supports both session auth and guest uid fallback
+    let lookupUserId: string | null = null;
+
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    if (user) {
+      lookupUserId = user.id;
+    } else {
+      // Guest fallback — uid from checkout success URL
+      const uid = request.nextUrl.searchParams.get("uid");
+      if (uid) {
+        lookupUserId = uid;
+      }
+    }
+
+    if (!lookupUserId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -55,7 +67,7 @@ export async function GET(request: NextRequest) {
     // Find the most recent purchase for this user and product
     const purchase = await db.query.purchases.findFirst({
       where: and(
-        eq(purchases.userId, user.id),
+        eq(purchases.userId, lookupUserId),
         eq(purchases.productId, productId),
         eq(purchases.status, "completed"),
       ),
