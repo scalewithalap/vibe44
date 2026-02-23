@@ -21,6 +21,7 @@ import { Hero } from "@/components/marketing/landing/hero";
 import { LogoTicker } from "@/components/marketing/landing/clientlogos";
 import { FeaturesSection } from "@/components/marketing/landing/features-section";
 import { PricingSection } from "@/components/marketing/common/pricing-section";
+import { DigitalProductsSection } from "@/components/marketing/common/digital-products-section";
 import { ProblemsSection } from "@/components/marketing/landing/problems-section";
 import { ComparisonSection } from "@/components/marketing/landing/comparison-section";
 import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
@@ -95,6 +96,9 @@ export default async function LandingPage() {
       <div id="pricing">
         <PricingSection />
       </div>
+
+      {/* Digital Products Section */}
+      <DigitalProductsSection />
 
       {/* FAQ Section */}
       <FAQ />
