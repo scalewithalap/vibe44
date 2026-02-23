@@ -263,9 +263,11 @@ export async function proxy(request: NextRequest) {
     null;
 
   if (user && needsProfileData) {
+    // SECURITY: Use anon key with RLS instead of service_role (H2 audit fix)
+    // This ensures middleware-level compromise cannot escalate to full DB access
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
     const supabaseKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 

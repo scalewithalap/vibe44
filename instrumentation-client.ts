@@ -21,9 +21,9 @@ Sentry.init({
   replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
 
-  // Enable sending user PII (Personally Identifiable Information)
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
+  // GDPR: Only send PII if explicitly opted in (M6 audit fix)
+  // Set SENTRY_SEND_PII=true in .env to enable
+  sendDefaultPii: process.env.NEXT_PUBLIC_SENTRY_SEND_PII === "true",
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

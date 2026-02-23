@@ -166,9 +166,16 @@ CREATE POLICY "Users can view own invoices"
 ON invoices FOR SELECT
 USING ((select auth.uid()) = user_id);
 
-CREATE POLICY "Users can insert own invoices"
+-- SECURITY: Service-role only INSERT for invoices (C1 audit fix)
+-- Invoices are created by payment webhooks via service_role client
+CREATE POLICY "Service role can insert invoices"
 ON invoices FOR INSERT
-WITH CHECK ((select auth.uid()) = user_id);
+WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+-- Admin can delete invoices (H1 audit fix)
+CREATE POLICY "Admin can delete invoices"
+ON invoices FOR DELETE
+USING (EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin'));
 
 CREATE INDEX IF NOT EXISTS idx_invoices_user_id ON invoices(user_id);
 CREATE INDEX IF NOT EXISTS idx_invoices_status ON invoices(status);
@@ -252,6 +259,11 @@ USING ((select auth.uid()) = user_id);
 CREATE POLICY "Users can insert own activity logs"
 ON activity_logs FOR INSERT
 WITH CHECK ((select auth.uid()) = user_id);
+
+-- Admin can delete activity logs (H1 audit fix)
+CREATE POLICY "Admin can delete activity logs"
+ON activity_logs FOR DELETE
+USING (EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin'));
 
 CREATE INDEX IF NOT EXISTS idx_activity_logs_user_id ON activity_logs(user_id);
 CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created_at DESC);
@@ -597,17 +609,27 @@ USING (
   published = true OR (select auth.uid()) = author_id
 );
 
-CREATE POLICY "Authors can insert own posts"
+-- Authors or admins can insert posts (M1 audit fix: admin override)
+CREATE POLICY "Authors or admins can insert posts"
 ON posts FOR INSERT
-WITH CHECK ((select auth.uid()) = author_id);
+WITH CHECK (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
 
-CREATE POLICY "Authors can update own posts"
+CREATE POLICY "Authors or admins can update posts"
 ON posts FOR UPDATE
-USING ((select auth.uid()) = author_id);
+USING (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
 
-CREATE POLICY "Authors can delete own posts"
+CREATE POLICY "Authors or admins can delete posts"
 ON posts FOR DELETE
-USING ((select auth.uid()) = author_id);
+USING (
+  (select auth.uid()) = author_id
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
 
 CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);
 CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published);
@@ -844,9 +866,10 @@ CREATE POLICY "Post images are publicly viewable"
 ON storage.objects FOR SELECT
 USING (bucket_id = 'post-images');
 
+-- SECURITY: Scope post-image uploads to user's own folder (C2 audit fix)
 CREATE POLICY "Authenticated users can upload post images"
 ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = 'post-images' AND (select auth.uid()) IS NOT NULL);
+WITH CHECK (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
 
 CREATE POLICY "Users can update own post images"
 ON storage.objects FOR UPDATE
@@ -1365,7 +1388,8 @@ BEGIN
   END IF;
 
   -- SECURITY: Prevent IDOR — caller can only deduct their own credits (S1 audit fix)
-  IF p_user_id != (SELECT auth.uid()) THEN
+  -- Allow service_role to deduct on behalf of users (M2 audit fix)
+  IF p_user_id != (SELECT auth.uid()) AND (SELECT auth.role()) != 'service_role' THEN
     RETURN jsonb_build_object(
       'success', false,
       'error', 'UNAUTHORIZED',
@@ -1536,10 +1560,11 @@ USING (
 );
 
 -- All authenticated users can read active documents
+-- SECURITY: Restrict to authenticated users only (H3 audit fix)
 CREATE POLICY "Authenticated users can read active knowledge"
 ON public.knowledge_base
 FOR SELECT
-USING (is_active = true);
+USING (is_active = true AND (SELECT auth.uid()) IS NOT NULL);
 
 -- Semantic search function
 CREATE OR REPLACE FUNCTION public.search_knowledge_base(
@@ -1559,6 +1584,9 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
+  -- SECURITY: Clamp match_count to prevent excessive result sets (L5 audit fix)
+  match_count := LEAST(match_count, 50);
+
   RETURN QUERY
   SELECT
     kb.id,

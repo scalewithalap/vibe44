@@ -50,6 +50,17 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      - name: Validate required environment variables
+        run: |
+          missing=""
+          [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] && missing="$missing TEST_SUPABASE_URL"
+          [ -z "$SUPABASE_SECRET_KEY" ] && missing="$missing TEST_SUPABASE_SECRET_KEY"
+          [ -z "$DATABASE_URL" ] && missing="$missing TEST_DATABASE_URL"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing required GitHub secrets:$missing"
+            exit 1
+          fi
+
       - name: Build application
         run: npm run build
 

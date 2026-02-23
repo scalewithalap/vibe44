@@ -47,7 +47,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "giwkfkdgfygsglaxqpdv.supabase.co", // For Supabase Storage
+        hostname: new URL(
+          process.env.NEXT_PUBLIC_SUPABASE_URL ||
+            "https://placeholder.supabase.co",
+        ).hostname, // Dynamic Supabase Storage hostname
       },
       {
         protocol: "https",
