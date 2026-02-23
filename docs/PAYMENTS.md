@@ -14,8 +14,8 @@ await provider.createCheckoutSession({ ... });
 
 ## Supported Providers
 
-| Provider      | Env Value         | Best For                                   |
-| :------------ | :---------------- | :----------------------------------------- |
+| Provider      | Env Value       | Best For                                   |
+| :------------ | :-------------- | :----------------------------------------- |
 | Stripe        | `stripe`        | Global, full-featured, seat billing        |
 | Polar         | `polar`         | Open-source focused, developer tools       |
 | Lemon Squeezy | `lemon-squeezy` | Digital products, MoR (Merchant of Record) |
@@ -116,7 +116,10 @@ All providers implement this interface (`lib/payments/types.ts`):
 interface PaymentProvider {
   createCheckoutSession(params): Promise<{ url: string }>;
   createBillingPortalSession(params): Promise<{ url: string }>;
-  handleWebhook(request): Promise<WebhookResult>;
+  handleWebhook(
+    payload: string | Buffer,
+    headers: string | Record<string, string>,
+  ): Promise<WebhookResult>;
   getSubscription(subscriptionId): Promise<Subscription>;
   cancelSubscription(subscriptionId): Promise<void>;
   getOrCreateCustomer(params): Promise<Customer>;
@@ -131,39 +134,65 @@ Each provider has its own webhook route: `app/api/webhooks/{provider}/route.ts`
 
 ```
 Payment Provider → POST /api/webhooks/{provider}
-    ├── 1. Verify signature (provider-specific)
-    ├── 2. Check idempotency (webhook_logs table)
-    ├── 3. Sync database (service role client!)
-    └── 4. Return 200 immediately
+    ├── 1. Build full headers record (all HTTP headers)
+    ├── 2. Verify signature (provider-specific HMAC)
+    ├── 3. Check idempotency (webhook_logs table, entity-ID key)
+    ├── 4. Sync database (service role client!)
+    ├── 5. Create invoice (providerInvoiceId linkage)
+    └── 6. Return 200 immediately
 ```
+
+> **Header Passthrough:** The centralized `handleProviderWebhook()` in `lib/payments/webhook-handler.ts` builds a flat `Record<string, string>` of all incoming HTTP headers and passes it to `provider.handleWebhook()`. This is required for providers like Polar and Dodo that need multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification.
 
 ### Idempotency
 
-```typescript
-import { processWebhookEvent } from "@/lib/payments/db-sync";
+All providers use **entity-ID-only** idempotency keys (e.g., `order.id`, `event.id`, `event.data.id`). Event type prefixes are **not** included — this ensures that consecutive events for the same entity (e.g., `order.created` + `order.paid`) are deduplicated.
 
-await processWebhookEvent(eventId, provider, async () => {
-  // This handler runs ONLY if the event hasn't been processed before
-  await syncSubscription(data);
-});
+```typescript
+import {
+  isWebhookEventProcessed,
+  logWebhookEventStart,
+} from "@/lib/payments/db-sync";
+
+// Entity-only key — NOT prefixed with event type
+const eventId = entity.id;
+const alreadyProcessed = await isWebhookEventProcessed("stripe", eventId);
+if (alreadyProcessed) return { success: true };
+
+await logWebhookEventStart({ provider: "stripe", eventId, eventType, payload });
+// ... process event
 ```
 
 ### DB Sync Utilities (`lib/payments/db-sync.ts`)
 
-| Function                       | Purpose                              |
-| :----------------------------- | :----------------------------------- |
-| `savePurchase()`             | Record one-time payment              |
-| `syncSubscription()`         | Create/update subscription record    |
-| `updateProfileTier()`        | Change user's subscription tier      |
-| `convertAffiliateReferral()` | Process affiliate commission         |
-| `updateOrgSeatCount()`       | Update org seat count after purchase |
+| Function                     | Purpose                                                |
+| :--------------------------- | :----------------------------------------------------- |
+| `savePurchase()`             | Record one-time payment + auto-generate download token |
+| `syncSubscription()`         | Create/update subscription record                      |
+| `updateProfileTier()`        | Change user's subscription tier                        |
+| `convertAffiliateReferral()` | Process affiliate commission                           |
+| `updateOrgSeatCount()`       | Update org seat count after purchase                   |
+| `isWebhookEventProcessed()`  | Idempotency check (entity-ID key)                      |
+| `logWebhookEventStart()`     | Log webhook event start for tracking                   |
+
+### Invoice Creation (`lib/invoices/service.ts`)
+
+All 5 providers call `createInvoice()` after successful one-time or subscription payments. Each passes `providerInvoiceId` to link the invoice record back to the provider's transaction:
+
+| Provider      | `providerInvoiceId` Source                   |
+| :------------ | :------------------------------------------- |
+| Stripe        | `session.id` (one-time) / `invoice.id` (sub) |
+| Polar         | `data.id` (order ID)                         |
+| Lemon Squeezy | `event.data.id` / `attrs.id`                 |
+| Dodo          | `paymentId`                                  |
+| Creem         | `order?.id`                                  |
 
 > **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 
-| Function                   | Purpose                                                                                                                                                     |
-| :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                 | Purpose                                                                                                                                               |
+| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). Used by all 5 providers to eliminate duplicated tier-resolution logic. |
 
 ## Guest Checkout

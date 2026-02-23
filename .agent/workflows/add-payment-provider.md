@@ -28,8 +28,12 @@ export class NewProvider implements PaymentProvider {
     // Implementation
   }
 
-  async handleWebhook(payload: string | Buffer, signature: string) {
-    // Implementation with signature verification
+  async handleWebhook(
+    payload: string | Buffer,
+    headers: string | Record<string, string>,
+  ) {
+    // Extract signature from headers (string or Record)
+    // Verify signature, check idempotency, process event
   }
 
   async getSubscription(subscriptionId: string) {
@@ -89,7 +93,13 @@ export async function POST(request: Request) {
 }
 ```
 
-> **Important:** In your `handleWebhook()` implementation, use `mapProductNameToTier()` from `lib/payments/utils.ts` to resolve product names to tier IDs, and pass `quantity` to `syncSubscription()` when seat-count data is available in the webhook payload.
+> **Important:** In your `handleWebhook()` implementation:
+>
+> - Use `mapProductNameToTier()` from `lib/payments/utils.ts` to resolve product names to tier IDs
+> - Pass `quantity` to `syncSubscription()` when seat-count data is available in the webhook payload
+> - Use **entity-ID-only** idempotency keys (e.g., `entity.id`) — do NOT prefix with event type
+> - Call `createInvoice()` with `providerInvoiceId` to link invoices back to the provider's transaction
+> - Use `isWebhookEventProcessed()` and `logWebhookEventStart()` from `lib/payments/db-sync.ts` for idempotency
 
 ## 6. Add Price ID Environment Variables
 
@@ -134,6 +144,9 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Registered in factory (`lib/payments/index.ts`)
 - [ ] Environment variables added to `.env.example`
 - [ ] Webhook route created with signature verification
+- [ ] `handleWebhook()` accepts `string | Record<string, string>` for headers
+- [ ] Entity-ID-only idempotency keys (via `isWebhookEventProcessed` + `logWebhookEventStart`)
+- [ ] `createInvoice()` called with `providerInvoiceId` for all one-time and subscription payments
 - [ ] Price ID env vars configured
 - [ ] Uses `mapProductNameToTier()` from `lib/payments/utils.ts` for tier resolution
 - [ ] Passes `quantity` to `syncSubscription()` for seat-based billing

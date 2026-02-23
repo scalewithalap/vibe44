@@ -317,7 +317,7 @@ await provider.createCheckoutSession({ ... });
 **PaymentProvider Interface** (`lib/payments/types.ts`):
 
 - `createCheckoutSession()` / `createBillingPortalSession()`
-- `handleWebhook()` — signature verification + event parsing
+- `handleWebhook(payload, headers: string | Record<string, string>)` — full header passthrough for HMAC verification
 - `getSubscription()` / `cancelSubscription()`
 - `getOrCreateCustomer()`
 
@@ -331,12 +331,16 @@ await provider.createCheckoutSession({ ... });
 
 **Webhook Idempotency** (`lib/payments/db-sync.ts`):
 
-- `processWebhookEvent(eventId, provider, handler)` — checks `webhook_logs` before processing
-- Always verify signatures → check idempotency → sync DB → return 200 quickly
+- `isWebhookEventProcessed(provider, eventId)` — checks `webhook_logs` for duplicate entity-ID-only keys
+- `logWebhookEventStart({ provider, eventId, eventType, payload })` — logs event start for tracking
+- **Entity-ID-only keys** — e.g., `entity.id` not `${eventType}_${entity.id}` — deduplicates consecutive events for the same entity
+- Always verify signatures → check idempotency → sync DB → create invoice → return 200 quickly
 - Use Service Role client (webhooks have no user context)
 
 **DB Sync Utilities** (`lib/payments/db-sync.ts`):
-`savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`
+`savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`, `isWebhookEventProcessed()`, `logWebhookEventStart()`
+
+**Invoice Creation** (`lib/invoices/service.ts`): All 5 providers call `createInvoice()` with `providerInvoiceId` to link invoices back to the provider's transaction ID.
 
 **Shared Utilities** (`lib/payments/utils.ts`):
 `mapProductNameToTier()` — maps provider product names/IDs to internal tier IDs. Used by all 5 providers.

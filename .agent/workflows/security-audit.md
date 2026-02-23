@@ -112,11 +112,27 @@ Check all tables in `supabase/schema.sql`:
 ## 7. Webhook Security
 
 ```typescript
-// Verify webhook signature before processing
-const isValid = verifySignature(payload, signature, secret);
-if (!isValid) {
-  return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+// Centralized handler passes full HTTP headers to providers
+// Providers like Polar/Dodo need: webhook-id, webhook-timestamp, webhook-signature
+const headersRecord: Record<string, string> = {};
+request.headers.forEach((value, key) => {
+  headersRecord[key] = value;
+});
+
+const result = await provider.handleWebhook(payload, headersRecord);
+if (!result.success) {
+  return NextResponse.json({ error: "Webhook error" }, { status: 400 });
 }
+```
+
+**Idempotency — Entity-ID-Only Keys:**
+
+```typescript
+// ✅ Correct — entity ID only (deduplicates order.created + order.paid)
+const eventId = entity.id;
+
+// ❌ Wrong — event type prefix causes duplicate processing
+const eventId = `${eventType}_${entity.id}`;
 ```
 
 ## 8. Rate Limiting
@@ -187,7 +203,9 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] All inputs validated with Zod
 - [ ] No raw SQL queries (Drizzle parameterizes automatically)
 - [ ] RLS policies on all user-facing tables
-- [ ] Webhook signatures verified
+- [ ] Webhook signatures verified (full header passthrough via `Record<string, string>`)
+- [ ] Webhook idempotency uses entity-ID-only keys (no event type prefix)
+- [ ] `createInvoice()` includes `providerInvoiceId` for all payment events
 - [ ] Rate limiting on public endpoints
 - [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
 - [ ] Nonce-based CSP configured in `proxy.ts` (no `unsafe-eval` in production)

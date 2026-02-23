@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] - 2026-02-23
+## [1.0.0] - 2026-02-28
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -36,7 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **5 Providers** — Stripe, Polar, Lemon Squeezy, Dodo Payments, Creem
 - **Billing Models** — Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits
 - **3 Tiers** — Free, Starter ($29/mo), Pro ($49/mo) — configured in `lib/config/pricing.ts`
-- **Webhook Idempotency** — `webhook_logs` table with `event_id` deduplication
+- **Webhook Header Passthrough** — Centralized `handleProviderWebhook()` builds a flat `Record<string, string>` of all HTTP headers for providers (Polar, Dodo) that require multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification
+- **Entity-Only Idempotency Keys** — All providers use entity-ID-only keys (e.g., `order.id`, `event.id`) — event type prefixes are excluded to deduplicate consecutive events (`order.created` + `order.paid`) for the same entity
+- **Webhook Idempotency** — `webhook_logs` table with `event_id` deduplication via `isWebhookEventProcessed()` + `logWebhookEventStart()`
+- **Invoice Provider Linkage** — All 5 providers pass `providerInvoiceId` to `createInvoice()` to link invoice records back to the provider's transaction ID
+- **Cross-Provider Invoice Creation** — Dodo and Creem now create invoice records for one-time purchases (previously missing)
 - **Usage-Based Credits** — `deduct_credits()` with `FOR UPDATE` row locking
 - **Guest Checkout** — Unauthenticated purchases with post-payment account linking; `FloatingLabelInput` UI
 - **Subscription Cancellation** — AlertDialog confirmation, "Canceling" badge, period-end date banner in `billing-content.tsx`
@@ -95,9 +99,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
-- **Webhook Verification** — HMAC-SHA256 signature validation per provider
+- **Webhook Verification** — HMAC-SHA256 signature validation per provider with full HTTP header passthrough
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
-- **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling
+- **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic header passthrough (`Record<string, string>`) and structured error handling
 - **Structured Audit Logging** — Billing actions use `logActivity()` for churn tracking and audit trails instead of raw `console.log`
 - **Environment-Aware Logger** — `lib/system/logger.ts` provides `log.debug()` (no-op in production), `log.warn()`, and `log.error()`. All 5 payment providers + `db-sync.ts` use this instead of raw `console.log`/`console.warn`
 - **Currency Formatting** — `formatCompactCurrency()` utility in `lib/utils.ts` standardizes monetary display across billing and dashboard components

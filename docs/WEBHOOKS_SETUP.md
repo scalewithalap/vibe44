@@ -12,6 +12,7 @@ Based on the [PAYMENTS.md](../../../docs/PAYMENTS.md) documentation and the webh
 `https://<YOUR_APP_URL>/api/webhooks/stripe`
 
 **Events to Listen For:**
+
 - `checkout.session.completed`
 - `customer.subscription.created`
 - `customer.subscription.updated`
@@ -30,7 +31,10 @@ Copy the Webhook Signing Secret (`whsec_...`) and add it to your `.env.local` as
 `https://<YOUR_APP_URL>/api/webhooks/polar`
 
 **Events to Listen For:**
+
 - `checkout.created`
+- `checkout.updated`
+- `order.created`
 - `subscription.created`
 - `subscription.updated`
 - `subscription.canceled`
@@ -47,6 +51,7 @@ Copy the Webhook Secret and add it to your `.env.local` as `POLAR_WEBHOOK_SECRET
 `https://<YOUR_APP_URL>/api/webhooks/lemon-squeezy`
 
 **Events to Listen For:**
+
 - `order_created`
 - `subscription_created`
 - `subscription_updated`
@@ -67,6 +72,7 @@ Copy the generated Webhook Secret and add it to your `.env.local` as `LEMON_SQUE
 `https://<YOUR_APP_URL>/api/webhooks/dodo`
 
 **Events to Listen For:**
+
 - `payment.succeeded`
 - `payment.failed`
 - `subscription.active`
@@ -89,6 +95,7 @@ Copy the Webhook Secret and add it to your `.env.local` as `DODO_PAYMENTS_WEBHOO
 `https://<YOUR_APP_URL>/api/webhooks/creem`
 
 **Events to Listen For:**
+
 - `checkout.completed`
 - `subscription.active`
 - `subscription.trialing`
@@ -106,7 +113,9 @@ Copy the Webhook Secret and add it to your `.env.local` as `CREEM_WEBHOOK_SECRET
 ---
 
 ## Universal Checklist for All Providers
-1. Ensure the webhook URL ends with the correct provider name: *(stripe, polar, lemon-squeezy, dodo, or creem)*.
-2. Select ONLY the events listed above. Selecting unnecessary events works because the system ignores unhandled ones, but causes unnecessary database reads (`processWebhookEvent` idempotency checks).
+
+1. Ensure the webhook URL ends with the correct provider name: _(stripe, polar, lemon-squeezy, dodo, or creem)_.
+2. Select ONLY the events listed above. Selecting unnecessary events works because the system ignores unhandled ones, but causes unnecessary database reads (`isWebhookEventProcessed` idempotency checks).
 3. Ensure the corresponding webhook secret from the dashboard has been added to your `.env.local`.
 4. Ensure your server is running (`npm run dev`) and accessible to the internet if testing webhooks locally.
+5. The centralized webhook handler passes the **full HTTP headers** to each provider — providers like Polar and Dodo require multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification.

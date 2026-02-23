@@ -52,6 +52,15 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 1. Check webhook secret in `.env.local`
 2. Verify payload is raw (not parsed)
 3. Check signature header name matches provider
+4. Ensure full HTTP headers are passed to `provider.handleWebhook()` — providers like Polar/Dodo need `webhook-id`, `webhook-timestamp`, `webhook-signature`
+
+### "Duplicate purchases or invoices"
+
+1. Check idempotency key format — must use **entity ID only** (e.g., `order.id`), **not** `${eventType}_${entity.id}`
+2. Verify only the primary event triggers DB writes (e.g., `order.created` only, not both `order.created` and `order.paid`)
+3. Check `webhook_logs` table for duplicate entries using `isWebhookEventProcessed()`
+4. Verify `createInvoice()` includes `providerInvoiceId` to link back to provider
+5. SQL cleanup: `DELETE FROM purchases WHERE id NOT IN (SELECT DISTINCT ON (provider_payment_id) id ...)`
 
 ### "Rate limit exceeded"
 
