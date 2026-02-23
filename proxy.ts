@@ -29,6 +29,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { updateSession } from "@/lib/auth/middleware";
 import { createClient } from "@supabase/supabase-js";
+import { createHmac, randomBytes } from "crypto";
 import {
   isRateLimitingEnabled,
   isIPBanned,
@@ -245,6 +246,38 @@ export async function proxy(request: NextRequest) {
     loginUrl.searchParams.set("redirect", pathname);
 
     return NextResponse.redirect(loginUrl);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5b. CSRF Cookie Seeding (for authenticated page routes)
+  // ---------------------------------------------------------------------------
+  // Server Components cannot set cookies, so we generate the CSRF token here
+  // in the middleware (which CAN set cookies) for authenticated users who
+  // don't yet have a valid __csrf_token cookie. Only runs on page requests
+  // (non-API) to avoid overhead on every API call.
+  if (user && isProtectedRoute && !pathname.startsWith("/api/")) {
+    const existingCsrf = request.cookies.get("__csrf_token")?.value;
+    if (!existingCsrf) {
+      const csrfSecret =
+        process.env.CSRF_SECRET ||
+        process.env.NEXTAUTH_SECRET ||
+        (isDev ? "dev-csrf-secret-not-for-production" : "");
+
+      if (csrfSecret) {
+        const timestamp = Math.floor(Date.now() / 1000);
+        const nonceCsrf = randomBytes(16).toString("hex");
+        const payload = `${timestamp}.${nonceCsrf}.${user.id}`;
+        const signature = createHmac("sha256", csrfSecret)
+          .update(payload)
+          .digest("hex");
+        const csrfToken = `${timestamp}.${nonceCsrf}.${signature}`;
+
+        supabaseResponse.headers.append(
+          "Set-Cookie",
+          `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict${!isDev ? "; Secure" : ""}`,
+        );
+      }
+    }
   }
 
   // ---------------------------------------------------------------------------

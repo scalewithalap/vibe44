@@ -18,6 +18,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { getAvailableTiers, config } from "@/lib/config";
 import { PricingSection } from "@/components/marketing/common/pricing-section";
+import { DigitalProductsSection } from "@/components/marketing/common/digital-products-section";
 import { FAQ } from "@/components/marketing/landing/faq";
 import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -85,6 +86,9 @@ export default async function PricingPage() {
         description={t("description")}
         tiers={tiers}
       />
+
+      {/* Digital Products Section */}
+      <DigitalProductsSection />
 
       <FAQ
         title={tFaq("title")}

@@ -103,7 +103,34 @@ export async function generateCSRFToken(userId: string): Promise<string> {
 }
 
 /**
+ * Reads the existing CSRF token from cookies (read-only).
+ *
+ * **Safe for Server Components** — this function NEVER sets cookies.
+ * If no valid token exists in the cookie, returns an empty string.
+ * The token will be regenerated on the next Server Action or API call.
+ *
+ * @param userId - The user's ID to validate the token against
+ * @returns The existing valid CSRF token, or empty string if none
+ */
+export async function getCSRFToken(userId: string): Promise<string> {
+  const cookieStore = await cookies();
+  const existingToken = cookieStore.get(CSRF_COOKIE_NAME)?.value;
+
+  if (existingToken && (await validateCSRFToken(existingToken, userId))) {
+    return existingToken;
+  }
+
+  // No valid token — return empty string.
+  // The token will be set on the next Server Action / Route Handler call.
+  return "";
+}
+
+/**
  * Gets an existing CSRF token from cookies, or generates a new one.
+ *
+ * **WARNING: NOT safe in Server Components** — may call cookieStore.set().
+ * Use `getCSRFToken()` for read-only access in Server Components/layouts.
+ * Use this function ONLY in Server Actions or Route Handlers.
  *
  * @param userId - The user's ID to bind the token to
  * @returns The CSRF token

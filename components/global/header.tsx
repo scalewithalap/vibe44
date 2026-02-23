@@ -69,7 +69,7 @@ export function Header() {
 
   return (
     <header className="absolute top-0 left-0 right-0 z-50 py-3 w-full">
-      <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full px-4 md:px-8">
+      <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
           <Link

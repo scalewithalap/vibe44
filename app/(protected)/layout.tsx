@@ -16,7 +16,7 @@ import { DashboardBackground } from "@/components/dashboard/layout/dashboard-bac
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSupportNotifications } from "@/components/super-admin/support-notification-toast";
 import { CSRFProvider } from "@/components/providers/csrf-provider";
-import { getOrCreateCSRFToken } from "@/lib/auth/csrf";
+import { getCSRFToken } from "@/lib/auth/csrf";
 import { createClient } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -55,8 +55,8 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  // Generate CSRF token for authenticated session (double-submit cookie)
-  const csrfToken = await getOrCreateCSRFToken(user.id);
+  // Read CSRF token (read-only — safe for Server Components)
+  const csrfToken = await getCSRFToken(user.id);
 
   // Fetch profile to check onboarding status and admin role
   const [profile] = await db

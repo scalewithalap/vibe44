@@ -139,45 +139,34 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
   // ---------------------------------------------------------------------------
   // PRODUCT 1 — Supabase Storage download (generates signed URLs)
   // ---------------------------------------------------------------------------
-  "example-product": {
-    id: "example-product",
-    name: "Example Digital Product",
+  "agentnative-starter": {
+    id: "agentnative-starter",
+    name: "AgentNative Starter Kit",
     description:
-      "Replace this with your actual digital product. This is a placeholder to show the catalog structure.",
+      "The ultimate Next.js 16 boilerplate for building AI agents and SaaS applications. Save weeks of development time.",
     priceInCents: 19900, // $199.00
     currency: "usd",
 
-    // Provider-specific price IDs — only your active provider is required
-    stripe: {
-      priceId: process.env.STRIPE_PRODUCT_EXAMPLE_PRICE_ID,
-    },
     polar: {
-      productId: process.env.POLAR_PRODUCT_EXAMPLE_ID,
-    },
-    lemonSqueezy: {
-      variantId: process.env.LEMONSQUEEZY_PRODUCT_EXAMPLE_VARIANT_ID,
-    },
-    dodo: {
-      productId: process.env.DODO_PRODUCT_EXAMPLE_ID,
-    },
-    creem: {
-      productId: process.env.CREEM_PRODUCT_EXAMPLE_ID,
+      productId: process.env.POLAR_FIRST_DIGI_PRODUCT_ID,
     },
 
     // Delivery — Supabase Storage (generates time-limited signed URLs)
-    downloadFileName: "example-product-v1.zip",
-    downloadStoragePath: "digital-products/example-product-v1.zip",
+    downloadFileName: "agentnative-starter-v1.zip",
+    downloadStoragePath: "digital-products/agentnative-starter-v1.zip",
     downloadStorageType: "supabase",
     downloadExpiryHours: 72,
 
     // Metadata
-    isActive: false, // Set to true when you're ready to sell
+    isActive: true, // Product is live
     thankYouMessage:
-      "Thank you for your purchase! Your download is ready below.",
+      "Thank you for your purchase! Your starter kit is ready to download below.",
     highlights: [
-      "Instant digital delivery",
-      "Lifetime access to updates",
-      "Priority email support",
+      "Complete Next.js 16 Source Code",
+      "5 Payment Providers Integrated",
+      "Supabase Auth & Database",
+      "Glassmorphism 2.0 Design System",
+      "Lifetime Updates",
     ],
   },
 
@@ -192,20 +181,21 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
   //   priceInCents: 4900, // $49.00
   //   currency: "usd",
   //
+  //   // Provider-specific price ID — keep only your active provider
   //   stripe: {
-  //     priceId: process.env.STRIPE_PRODUCT_TEMPLATE_KIT_PRICE_ID,
+  //     priceId: process.env.STRIPE_SECOND_DIGI_PRODUCT_ID,
   //   },
   //   polar: {
-  //     productId: process.env.POLAR_PRODUCT_TEMPLATE_KIT_ID,
+  //     productId: process.env.POLAR_SECOND_DIGI_PRODUCT_ID,
   //   },
   //   lemonSqueezy: {
-  //     variantId: process.env.LEMONSQUEEZY_PRODUCT_TEMPLATE_KIT_VARIANT_ID,
+  //     variantId: process.env.LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID,
   //   },
   //   dodo: {
-  //     productId: process.env.DODO_PRODUCT_TEMPLATE_KIT_ID,
+  //     productId: process.env.DODO_SECOND_DIGI_PRODUCT_ID,
   //   },
   //   creem: {
-  //     productId: process.env.CREEM_PRODUCT_TEMPLATE_KIT_ID,
+  //     productId: process.env.CREEM_SECOND_DIGI_PRODUCT_ID,
   //   },
   //
   //   // Delivery — External URL (returned as-is, no signed URL generation)
