@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,11 +30,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import {
   Webhook as WebhookIcon,
   CheckCircle2,
@@ -139,21 +134,26 @@ function WebhookLogRow({
   };
 
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+    <>
       <TableRow className="hover:bg-muted/50">
         <TableCell>
-          <CollapsibleTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-              {isOpen ? (
-                <ChevronDown className="h-4 w-4" />
-              ) : (
-                <ChevronRight className="h-4 w-4" />
-              )}
-            </Button>
-          </CollapsibleTrigger>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-6 w-6 p-0"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </Button>
         </TableCell>
         <TableCell>
-          <Badge variant="outline">{log.provider}</Badge>
+          <Badge variant="outline" className="capitalize">
+            {log.provider}
+          </Badge>
         </TableCell>
         <TableCell className="font-mono text-sm">{log.eventType}</TableCell>
         <TableCell>
@@ -185,10 +185,10 @@ function WebhookLogRow({
           )}
         </TableCell>
       </TableRow>
-      <CollapsibleContent asChild>
-        <tr>
-          <td colSpan={8} className="bg-muted/30 p-4">
-            <div className="space-y-2">
+      {isOpen && (
+        <TableRow className="bg-muted/30 hover:bg-muted/30 transition-none">
+          <TableCell colSpan={8} className="p-0 border-b">
+            <div className="p-4 space-y-2">
               {log.errorMessage && (
                 <div className="rounded border border-destructive/50 bg-destructive/10 p-3">
                   <p className="text-sm font-medium text-destructive">
@@ -214,10 +214,10 @@ function WebhookLogRow({
                 </div>
               )}
             </div>
-          </td>
-        </tr>
-      </CollapsibleContent>
-    </Collapsible>
+          </TableCell>
+        </TableRow>
+      )}
+    </>
   );
 }
 
@@ -245,7 +245,7 @@ export default function WebhookLogsPage() {
   const [provider, setProvider] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
 
@@ -275,11 +275,11 @@ export default function WebhookLogsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [provider, status, t]);
 
   useEffect(() => {
     fetchData();
-  }, [provider, status]);
+  }, [fetchData]);
 
   const handleRetry = async (webhookLogId: string) => {
     const result = await retryWebhookAction(webhookLogId);
@@ -346,15 +346,16 @@ export default function WebhookLogsPage() {
         </div>
       )}
 
-      {/* Filters */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
-        <CardHeader>
-          <CardTitle>{tCommon("Labels.filters")}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex gap-4">
-          <div className="w-48">
+      {/* Logs Table with Filters */}
+      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex -mt-3 flex-col sm:flex-row sm:items-center justify-between gap-4 space-y-0">
+          <CardTitle className="flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5" />
+            {t("table.recent")}
+          </CardTitle>
+          <div className="flex items-center gap-2">
             <Select value={provider} onValueChange={setProvider}>
-              <SelectTrigger>
+              <SelectTrigger className="w-fit gap-2 bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent text-xs font-medium focus:outline-none">
                 <SelectValue placeholder={t("filters.provider")} />
               </SelectTrigger>
               <SelectContent>
@@ -368,10 +369,8 @@ export default function WebhookLogsPage() {
                 <SelectItem value="dodo">{t("providers.dodo")}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="w-48">
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
+              <SelectTrigger className="w-fit gap-2 bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent text-xs font-medium focus:outline-none">
                 <SelectValue placeholder={tCommon("Labels.status")} />
               </SelectTrigger>
               <SelectContent>
@@ -391,18 +390,8 @@ export default function WebhookLogsPage() {
               </SelectContent>
             </Select>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Logs Table */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" />
-            {t("table.recent")}
-          </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />

@@ -493,6 +493,8 @@ const messages = {
     waitlist: {
       title: "Lista de Espera",
       description: "Gestionar inscripciones de la lista de espera.",
+      descriptionWithCount:
+        "Gestionar inscripciones de la lista de espera ({count} total).",
       table: {
         copy: "Copiar",
         copyAll: "Copiar Todos",
@@ -543,7 +545,12 @@ const messages = {
         creem: "Creem",
         dodo: "Dodo",
       },
-      status: {},
+      status: {
+        success: "Éxito",
+        failed: "Fallido",
+        pending: "Pendiente",
+        processing: "Procesando",
+      },
       errorMessage: "Mensaje de Error",
       eventId: "ID del Evento",
       lastAttempt: "Último Intento",
