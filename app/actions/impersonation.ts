@@ -76,7 +76,7 @@ interface ImpersonatedUserProfile {
 export async function startImpersonationAction(
   targetUserId: string,
 ): Promise<ActionResult<{ targetEmail: string }>> {
-  const t = await getTranslations("Admin.Impersonation");
+  const t = await getTranslations("SuperAdmin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifyAdmin();
@@ -176,7 +176,7 @@ export async function startImpersonationAction(
  * Clears the cookie, logs the event, and redirects to admin panel.
  */
 export async function stopImpersonationAction(): Promise<ActionResult> {
-  const t = await getTranslations("Admin.Impersonation");
+  const t = await getTranslations("SuperAdmin.Impersonation");
   try {
     // 1. Verify the caller is still authenticated
     const adminCheck = await verifyAdmin();
@@ -249,7 +249,7 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
 export async function getImpersonatedUserProfile(): Promise<
   ActionResult<ImpersonatedUserProfile>
 > {
-  const t = await getTranslations("Admin.Impersonation");
+  const t = await getTranslations("SuperAdmin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifyAdmin();
@@ -343,7 +343,7 @@ export async function getImpersonatedAuthUser(): Promise<
     userMetadata: Record<string, unknown>;
   }>
 > {
-  const t = await getTranslations("Admin.Impersonation");
+  const t = await getTranslations("SuperAdmin.Impersonation");
   try {
     // 1. Verify super-admin
     const adminCheck = await verifyAdmin();

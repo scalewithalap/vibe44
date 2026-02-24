@@ -126,7 +126,7 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
@@ -211,7 +211,7 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
@@ -289,7 +289,7 @@ const UpdateDocSchema = z.object({
  */
 export async function PATCH(request: NextRequest) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();

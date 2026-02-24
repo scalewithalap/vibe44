@@ -105,7 +105,7 @@ export async function getAffiliateApplications(
     };
   } catch (error) {
     console.error("[getAffiliateApplications] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchAppsError") };
   }
 }
@@ -121,7 +121,7 @@ export async function approveAffiliate(
   affiliateId: string,
   commissionRate: number = 20,
 ): Promise<ActionResult> {
-  const t = await getTranslations("Admin.serverActions");
+  const t = await getTranslations("SuperAdmin.serverActions");
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
@@ -190,7 +190,7 @@ export async function rejectAffiliate(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[rejectAffiliate] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("rejectAffiliateError") };
   }
 }
@@ -246,7 +246,7 @@ export async function getAffiliatePendingPayouts(): Promise<
     };
   } catch (error) {
     console.error("[getAffiliatePendingPayouts] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchPayoutsError") };
   }
 }
@@ -282,7 +282,7 @@ export async function processAffiliatePayout(
     return { success: true, data: undefined };
   } catch (error) {
     console.error("[processAffiliatePayout] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("processPayoutError") };
   }
 }

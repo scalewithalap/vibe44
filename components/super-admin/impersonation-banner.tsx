@@ -30,7 +30,7 @@ export function ImpersonationBanner({
   targetEmail,
   remainingMs,
 }: ImpersonationBannerProps) {
-  const t = useTranslations("Admin.Impersonation");
+  const t = useTranslations("SuperAdmin.Impersonation");
   const [isPending, startTransition] = useTransition();
   const [timeLeft, setTimeLeft] = useState(remainingMs);
   const handleStopRef = useRef<() => void>(() => {});

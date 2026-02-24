@@ -127,7 +127,7 @@ export async function getOrganizations(
     };
   } catch (error) {
     console.error("[getOrganizations] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchOrgsError") };
   }
 }
@@ -143,7 +143,7 @@ export async function getOrganizations(
 export async function adminDeleteOrganization(
   orgId: string,
 ): Promise<ActionResult> {
-  const t = await getTranslations("Admin.serverActions");
+  const t = await getTranslations("SuperAdmin.serverActions");
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.success) {

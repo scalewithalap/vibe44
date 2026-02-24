@@ -48,7 +48,7 @@ export async function getSystemHealthAction(): Promise<
     return { success: true, data: health };
   } catch (error) {
     console.error("[getSystemHealthAction] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchHealthError") };
   }
 }
@@ -64,7 +64,7 @@ export async function getSystemHealthAction(): Promise<
 export async function triggerUsageResetAction(): Promise<
   ActionResult<{ messageId: string }>
 > {
-  const t = await getTranslations("Admin.serverActions");
+  const t = await getTranslations("SuperAdmin.serverActions");
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.success) {
@@ -159,7 +159,7 @@ export async function getApiUsageStatsAction(options?: {
     return { success: true, data: stats };
   } catch (error) {
     console.error("[getApiUsageStatsAction] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchApiStatsError") };
   }
 }

@@ -58,19 +58,10 @@ import { deleteUserAction } from "@/app/actions/admin/users";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 
-interface User {
-  id: string;
-  email: string;
-  fullName: string;
-  avatarUrl: string;
-  subscriptionTier: string;
-  role: string;
-  orgRole: string;
-  createdAt: string;
-}
+import type { AdminUser } from "@/app/actions/admin/users";
 
 interface UsersTableProps {
-  initialUsers: User[];
+  initialUsers: AdminUser[];
   currentAdminRole?: string; // Passed from page to prevent impersonating other super-admins if needed locally, though server checks too
 }
 
@@ -82,7 +73,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
   const tCommon = useTranslations("Common");
   const format = useFormatter();
   const router = useRouter();
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<AdminUser[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
   const [impersonatingUserId, setImpersonatingUserId] = useState<string | null>(
     null,

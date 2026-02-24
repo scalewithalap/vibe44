@@ -17,6 +17,17 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 // LIST USERS (ADMIN)
 // =============================================================================
 
+export interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string | null;
+  avatarUrl: string | null;
+  subscriptionTier: string | null;
+  role: string | null;
+  orgRole: string | null;
+  createdAt: string | null;
+}
+
 /**
  * List users for admin with cursor-based pagination.
  * @param cursor - Optional cursor (user ID) to start after
@@ -27,16 +38,7 @@ export async function getUsers(
   limit: number = 50,
 ): Promise<
   ActionResult<{
-    users: Array<{
-      id: string;
-      email: string;
-      fullName: string | null;
-      avatarUrl: string | null;
-      subscriptionTier: string | null;
-      role: string | null;
-      orgRole: string | null;
-      createdAt: string | null;
-    }>;
+    users: AdminUser[];
     nextCursor: string | null;
     hasMore: boolean;
   }>
@@ -146,7 +148,7 @@ export async function getUsers(
     };
   } catch (error) {
     console.error("[getUsers] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchUsersError") };
   }
 }
@@ -233,7 +235,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
 
     // Prevent self-deletion
     if (adminCheck.userId === userId) {
-      const t = await getTranslations("Admin.serverActions");
+      const t = await getTranslations("SuperAdmin.serverActions");
       return { success: false, error: t("cannotDeleteSelf") };
     }
 
@@ -243,7 +245,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (error) {
       console.error("[deleteUserAction] Auth delete error:", error);
-      const t = await getTranslations("Admin.serverActions");
+      const t = await getTranslations("SuperAdmin.serverActions");
       return { success: false, error: t("deleteUserError") };
     }
 
@@ -253,7 +255,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
     return { success: true };
   } catch (error) {
     console.error("[deleteUserAction] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("deleteUserError") };
   }
 }

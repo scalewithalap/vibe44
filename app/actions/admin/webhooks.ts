@@ -117,7 +117,7 @@ export async function getWebhookLogsAction(options?: {
     return { success: true, data: logs };
   } catch (error) {
     console.error("[getWebhookLogsAction] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchWebhookLogsError") };
   }
 }
@@ -153,7 +153,7 @@ export async function getWebhookStatsAction(): Promise<
     return { success: true, data: stats };
   } catch (error) {
     console.error("[getWebhookStatsAction] Error:", error);
-    const t = await getTranslations("Admin.serverActions");
+    const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchWebhookStatsError") };
   }
 }
@@ -168,7 +168,7 @@ export async function getWebhookStatsAction(): Promise<
 export async function retryWebhookAction(
   webhookLogId: string,
 ): Promise<ActionResult<{ newStatus: string }>> {
-  const t = await getTranslations("Admin.serverActions");
+  const t = await getTranslations("SuperAdmin.serverActions");
   try {
     const adminCheck = await requireAdmin();
     if (!adminCheck.success) {

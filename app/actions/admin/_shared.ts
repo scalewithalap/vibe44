@@ -15,7 +15,7 @@ import { getTranslations } from "next-intl/server";
 export async function requireAdmin(): Promise<
   { success: true; userId: string } | { success: false; error: string }
 > {
-  const t = await getTranslations("Admin.serverActions");
+  const t = await getTranslations("SuperAdmin.serverActions");
   const admin = await verifyAdmin();
   if (!admin) {
     return { success: false, error: t("adminRequired") };

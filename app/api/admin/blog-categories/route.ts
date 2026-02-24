@@ -67,7 +67,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();

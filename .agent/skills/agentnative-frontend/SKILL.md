@@ -140,81 +140,36 @@ Components are categorized into dedicated submodules:
 | `contact/` | Contact/sales form interfaces |
 | `interactive/`| Interactive demo modules |
 
-### Additional Global Modules
+### Analytics (`components/analytics/`)
 
-| Directory               | Purpose                                                 |
-| :---------------------- | :------------------------------------------------------ |
-| `components/analytics/` | Universal analytics provider wrappers (`provider.tsx`)  |
-| `components/blog/`      | Global blog UI components (`blog-card.tsx`)             |
-| `components/providers/` | Top-level context providers (`theme-provider.tsx`, etc) |
-| `components/seo/`       | SEO and structured data utilities (`json-ld.tsx`, etc)  |
+| File           | Purpose                               |
+| :------------- | :------------------------------------ |
+| `provider.tsx` | Universal analytics provider wrappers |
 
-### Auth (`components/auth/`)
+### Blog (`components/blog/`)
 
-| File                          | Purpose                               |
-| :---------------------------- | :------------------------------------ |
-| `login-form.tsx`              | Split-screen login (Form + Branding)  |
-| `signup-form.tsx`             | Split-screen signup (Branding + Form) |
-| `auth-branding.tsx`           | Reusable panel with logo & mesh       |
-| `social-buttons.tsx`          | Config-driven OAuth buttons           |
-| `password-strength-meter.tsx` | Visual strength meter                 |
-| `mfa-challenge.tsx`           | MFA OTP input (login flow)            |
-| `forgot-password-form.tsx`    | Password reset request form           |
-| `reset-password-form.tsx`     | New password entry form               |
-| `testimonial-carousel.tsx`    | Auth page testimonial slider          |
+| File            | Purpose                   |
+| :-------------- | :------------------------ |
+| `blog-card.tsx` | Global blog UI components |
 
-> **FloatingLabelInput** — All forms across the app use `FloatingLabelInput` instead of `Input` + `FormLabel` (auth, checkout, contact, onboarding, settings, projects, org, tickets, admin). Validation uses i18n-aware Zod factory functions (`getXxxSchemas(t)` from `lib/validations/`).
+### i18n (`components/i18n/`)
 
-### Support (`components/support/`)
+| File                  | Purpose                                                             |
+| :-------------------- | :------------------------------------------------------------------ |
+| `locale-switcher.tsx` | Glass dropdown, cookie persistence. Gated by `config.features.i18n` |
 
-| File                                    | Purpose                                                                                 |
-| :-------------------------------------- | :-------------------------------------------------------------------------------------- |
-| `chat-widget.tsx`                       | AI chat floating widget (~38KB)                                                         |
-| `chat-widget-lazy.tsx`                  | `next/dynamic` SSR-off wrapper (`LazyChatWidget`) — defers widget out of initial bundle |
-| `chat-home.tsx`                         | Conversation list                                                                       |
-| `chat-messages.tsx`                     | Message list with avatars                                                               |
-| `chat-input.tsx`                        | Message input component                                                                 |
-| `chat-search.tsx`                       | Conversation search                                                                     |
-| `voice-player.tsx`                      | TTS audio player                                                                        |
-| `ticket-list.tsx` / `ticket-detail.tsx` | Support ticket views                                                                    |
-| `ticket-reply-form.tsx`                 | Ticket reply input                                                                      |
-| `create-ticket-dialog.tsx`              | New ticket dialog                                                                       |
+### Providers (`components/providers/`)
 
-### Admin (`components/super-admin/`)
+| File                  | Purpose                                    |
+| :-------------------- | :----------------------------------------- |
+| `motion-provider.tsx` | Top-level context provider for LazyMotion  |
+| `theme-provider.tsx`  | Top-level context provider for next-themes |
 
-All admin pages use Glass 2.0. Shared: `page-shell.tsx` (layout), `stats-card.tsx` (metric cards).
+### SEO (`components/seo/`)
 
-| Subdirectory      | Key File                         | Purpose                               |
-| :---------------- | :------------------------------- | :------------------------------------ |
-| `users/`          | `users-table.tsx`                | User list + impersonation             |
-| `knowledge-base/` | `knowledge-base-manager.tsx`     | RAG document CRUD                     |
-| `conversations/`  | `conversations-list.tsx`         | AI conversation viewer                |
-| `posts/`          | `post-editor.tsx`                | Blog CMS editor                       |
-| `layout/`         | `nav-admin.tsx`                  | Admin sidebar navigation (10 modules) |
-| —                 | `impersonation-banner.tsx`       | Amber banner during impersonation     |
-| —                 | `support-notification-toast.tsx` | Support ticket notification toast     |
-
-> **Impersonation UI Safeguards:** When `isImpersonating` is true:
->
-> - `settings-form.tsx` hides the "Delete Account" button and the "Signed in via" auth provider row
-> - `(protected)/layout.tsx` computes `effectiveIsAdmin` from the impersonated user's role — hides the "Admin Panel" sidebar link when the target user is not a super-admin
-> - `impersonation-banner.tsx` displays an amber banner with countdown timer and stop button
-
-### Organization (`components/organization/`)
-
-`org-switcher.tsx`, `org-settings-tabs.tsx`, `team-member-list.tsx`, `invite-member-dialog.tsx`, `create-org-dialog.tsx`, `invite-card.tsx`, `organization-dashboard.tsx`
-
-### Global (`components/global/`)
-
-| File         | Purpose                                       |
-| :----------- | :-------------------------------------------- |
-| `footer.tsx` | Site footer with newsletter subscription form |
-
-### Billing (`components/billing/`)
-
-| File                  | Purpose                                                                    |
-| :-------------------- | :------------------------------------------------------------------------- |
-| `billing-content.tsx` | Subscription management: cancel dialog, "Canceling" badge, end-date banner |
+| File          | Purpose                           |
+| :------------ | :-------------------------------- |
+| `json-ld.tsx` | SEO and structured data utilities |
 
 ### i18n (`components/i18n/`)
 

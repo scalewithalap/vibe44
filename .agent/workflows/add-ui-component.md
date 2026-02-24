@@ -8,20 +8,25 @@ description: How to add a new UI component following the design system
 
 Before creating, check if similar exists:
 
-- `components/ui/` - Base shadcn components
+- `components/auth/` - Auth UI & logic
+- `components/blog/` - Blog preview components
 - `components/dashboard/` - Dashboard-specific
+- `components/global/` - Cross-layout components
 - `components/marketing/` - Marketing page components
 - `components/super-admin/` - Admin-specific
-- `components/global/` - Cross-layout components
+- `components/support/` - Support ticketing/chat
+- `components/ui/` - Base shadcn components
 
 ## 2. Create Component File
 
 Location based on usage:
 
 - Reusable primitives → `components/ui/[component].tsx`
+- Auth flows → `components/auth/[component].tsx`
 - Dashboard features → `components/dashboard/[feature]/[component].tsx`
 - Marketing sections → `components/marketing/[section]/[component].tsx`
 - Admin panels → `components/super-admin/[module]/[component].tsx`
+- Support widgets → `components/support/[component].tsx`
 
 ## 3. Component Template
 

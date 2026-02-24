@@ -15,11 +15,24 @@
 const messages = {
   SuperAdmin: {
     dashboard: {
-      title: "Admin Dashboard",
-      description: "Welcome to the admin area.",
+      title: "Super Admin Dashboard",
+      description:
+        "Global system overview and real-time database metrics at a glance.",
+      metrics: {
+        totalUsers: "Total Users",
+        organizations: "Organizations",
+        lifetimeRevenue: "Lifetime Revenue",
+        openTickets: "Open Support Tickets",
+      },
+      placeholder: {
+        title: "More detailed analytics components can be added here.",
+        description:
+          "See the `actions/admin` and `components/super-admin` folders for available charts.",
+      },
     },
     nav: {
       menu: "Admin Menu",
+      dashboard: "Dashboard",
       posts: "Blog Posts",
       blogCategories: "Blog Categories",
       conversations: "AI Conversations",
@@ -577,8 +590,6 @@ const messages = {
         source: "Source",
       },
     },
-  },
-  Admin: {
     Impersonation: {
       banner: "Impersonating: {email}",
       stop: "Stop Impersonating",

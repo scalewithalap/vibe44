@@ -369,7 +369,7 @@ Pay special attention to:
 
 Component Name: [INSERT COMPONENT NAME]
 Component Purpose: [INSERT PURPOSE]
-Component Location: [components/ui/ | components/dashboard/ | components/marketing/ | components/super-admin/ | components/global/]
+Component Location: [components/... (e.g., ui/, dashboard/, marketing/, super-admin/, global/, auth/, blog/, etc.)]
 
 ### Step 3: Apply Design Tokens
 
@@ -1539,27 +1539,31 @@ Always anchor the AI's context with specific file references:
 
 ## Quick Reference: File Paths
 
-| Resource                  | Path                                          |
-| ------------------------- | --------------------------------------------- |
-| Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`  |
-| Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md` |
-| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`) |
-| Config (Pricing/Features) | `lib/config.ts`                               |
-| Payment Adapter           | `lib/payments/`                               |
-| Server Actions            | `app/actions/`                                |
-| API Routes                | `app/api/`                                    |
-| UI Components             | `components/ui/`                              |
-| Dashboard Components      | `components/dashboard/`                       |
-| Marketing Components      | `components/marketing/`                       |
-| Admin Components          | `components/super-admin/`                     |
-| Global Components         | `components/global/`                          |
-| Locale Files (Frontend)   | `locales/frontend/`                           |
-| Locale Files (Email)      | `locales/emails/`                             |
-| SEO Utilities             | `lib/seo/`                                    |
-| Email Templates           | `lib/email/templates/`                        |
-| Workflows                 | `.agent/workflows/`                           |
-| E2E Tests                 | `tests/e2e/`                                  |
-| RLS Policies              | `supabase/schema.sql`                         |
+| Resource                  | Path                                            |
+| ------------------------- | ----------------------------------------------- |
+| Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`    |
+| Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md`   |
+| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`)   |
+| Config (Pricing/Features) | `lib/config.ts`                                 |
+| Payment Adapter           | `lib/payments/`                                 |
+| Server Actions            | `app/actions/`                                  |
+| API Routes                | `app/api/`                                      |
+| Auth Components           | `components/auth/`                              |
+| Blog Components           | `components/blog/`                              |
+| Dashboard Components      | `components/dashboard/`                         |
+| Global Components         | `components/global/`                            |
+| Marketing Components      | `components/marketing/`                         |
+| Super Admin Components    | `components/super-admin/`                       |
+| Support Components        | `components/support/`                           |
+| UI Components             | `components/ui/`                                |
+| Other Domains             | `components/[analytics\|i18n\|providers\|seo]/` |
+| Locale Files (Frontend)   | `locales/frontend/`                             |
+| Locale Files (Email)      | `locales/emails/`                               |
+| SEO Utilities             | `lib/seo/`                                      |
+| Email Templates           | `lib/email/templates/`                          |
+| Workflows                 | `.agent/workflows/`                             |
+| E2E Tests                 | `tests/e2e/`                                    |
+| RLS Policies              | `supabase/schema.sql`                           |
 
 ---
 
@@ -1893,7 +1897,7 @@ Pay special attention to:
 
 Component Name: [INSERT COMPONENT NAME]
 Component Purpose: [INSERT PURPOSE]
-Component Location: [components/ui/ | components/dashboard/ | components/marketing/ | components/super-admin/ | components/global/]
+Component Location: [components/... (e.g., ui/, dashboard/, marketing/, super-admin/, global/, auth/, blog/, etc.)]
 
 ### Step 3: Apply Design Tokens
 
@@ -2344,21 +2348,25 @@ Break complex tasks into explicit reasoning steps:
 
 ## Quick Reference: File Paths
 
-| Resource                  | Path                                          |
-| ------------------------- | --------------------------------------------- |
-| Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`  |
-| Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md` |
-| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`) |
-| Config (Pricing/Features) | `lib/config.ts`                               |
-| Payment Adapter           | `lib/payments/`                               |
-| Server Actions            | `app/actions/`                                |
-| API Routes                | `app/api/`                                    |
-| UI Components             | `components/ui/`                              |
-| Dashboard Components      | `components/dashboard/`                       |
-| Marketing Components      | `components/marketing/`                       |
-| Admin Components          | `components/super-admin/`                     |
-| Global Components         | `components/global/`                          |
-| Workflows                 | `.agent/workflows/`                           |
+| Resource                  | Path                                            |
+| ------------------------- | ----------------------------------------------- |
+| Backend Skill             | `.agent/skills/agentnative-backend/SKILL.md`    |
+| Frontend Skill            | `.agent/skills/agentnative-frontend/SKILL.md`   |
+| Database Schema           | `lib/db/schema/` (barrel: `lib/db/schema.ts`)   |
+| Config (Pricing/Features) | `lib/config.ts`                                 |
+| Payment Adapter           | `lib/payments/`                                 |
+| Server Actions            | `app/actions/`                                  |
+| API Routes                | `app/api/`                                      |
+| Auth Components           | `components/auth/`                              |
+| Blog Components           | `components/blog/`                              |
+| Dashboard Components      | `components/dashboard/`                         |
+| Global Components         | `components/global/`                            |
+| Marketing Components      | `components/marketing/`                         |
+| Super Admin Components    | `components/super-admin/`                       |
+| Support Components        | `components/support/`                           |
+| UI Components             | `components/ui/`                                |
+| Other Domains             | `components/[analytics\|i18n\|providers\|seo]/` |
+| Workflows                 | `.agent/workflows/`                             |
 
 ---
 

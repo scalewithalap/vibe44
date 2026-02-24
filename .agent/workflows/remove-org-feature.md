@@ -44,7 +44,7 @@ app/(protected)/dashboard/settings/organization/
 Delete the entire directory:
 
 ```
-components/organization/
+rm -rf components/dashboard/organization/
 ```
 
 This removes:

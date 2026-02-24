@@ -83,7 +83,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const { id } = await params;

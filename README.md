@@ -494,13 +494,11 @@ Edit this file and the **entire app** — from the header logo to the email foot
 /components
   /analytics               # 📈 Analytics Tracking Providers
   /auth                    # 🔐 Auth Patterns (login, signup, magic-link)
-  /billing                 # 💳 Checkout and Subscription UIs
   /blog                    # 📝 Blog Layout & Cards
   /dashboard               # 📊 Authenticated Dashboard Views
   /global                  # 🌍 Cross-Layout Components (Footer, etc)
   /i18n                    # 🌐 Locale Switcher UI
   /marketing               # 📢 Public Pages (landing, bento, hero, interactive)
-  /organization            # 🏢 Organization Management UIs
   /providers               # 🔌 Global Context Providers
   /seo                     # 🔍 Metadata & JSON-LD Scripts
   /super-admin             # 🛡️ God-Mode Admin Panel UIs

@@ -49,15 +49,25 @@
 
 | Directory                 | Files | Avg. Lines | Purpose                    |
 | :------------------------ | ----: | ---------: | :------------------------- |
-| `components/ui/`          |   53+ |        ~80 | Atomic design primitives   |
-| `components/dashboard/`   |    24 |       ~120 | Feature composites         |
-| `components/marketing/`   |    20 |       ~100 | Landing page sections      |
-| `components/super-admin/` |     8 |       ~150 | Admin/God-Mode panels      |
-| `components/global/`      |     2 |        ~50 | Cross-layout components    |
+| `app/(auth)/`             |     6 |       ~100 | Authentication pages       |
+| `app/(marketing)/`        |    14 |       ~120 | Public landing pages       |
+| `app/(protected)/`        |    38 |       ~150 | Authenticated user pages   |
+| `components/analytics/`   |     1 |        ~50 | Analytics integrations     |
+| `components/auth/`        |     9 |       ~100 | Auth UI & logic            |
+| `components/blog/`        |     1 |       ~150 | Blog preview components    |
+| `components/dashboard/`   |    32 |       ~120 | Dashboard feature UI       |
+| `components/global/`      |     3 |        ~50 | Cross-layout components    |
+| `components/i18n/`        |     1 |        ~60 | Locale switching           |
+| `components/marketing/`   |    21 |       ~100 | Landing page sections      |
+| `components/providers/`   |     2 |        ~40 | Global context providers   |
+| `components/seo/`         |     1 |        ~80 | Search engine optimization |
+| `components/super-admin/` |    13 |       ~150 | Admin/God-Mode panels      |
+| `components/support/`     |    13 |       ~120 | Support ticketing/chat     |
+| `components/ui/`          |   57+ |        ~80 | Atomic design primitives   |
 | `lib/payments/`           |     6 |       ~150 | Provider-agnostic payments |
 | `lib/email/`              |    10 |       ~100 | Email abstraction layer    |
 | `lib/ai/`                 |     6 |       ~120 | Gemini, embeddings, RAG    |
-| `app/actions/`            |    14 |       ~200 | Server Actions (mutations) |
+| `app/actions/`            |    25 |       ~200 | Server Actions (mutations) |
 
 ## Supported AI Tools
 

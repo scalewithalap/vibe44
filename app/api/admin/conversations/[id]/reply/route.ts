@@ -34,7 +34,7 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  const tAdmin = await getTranslations("Admin.serverActions");
+  const tAdmin = await getTranslations("SuperAdmin.serverActions");
   const tCommon = await getTranslations("serverErrors");
 
   try {

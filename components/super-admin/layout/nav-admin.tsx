@@ -21,29 +21,17 @@ import {
   BarChart3,
   BookOpen,
   UserPlus,
-  MoreHorizontal,
-  Folder,
-  Forward,
-  Trash2,
   Building2,
   Tag,
+  LayoutDashboardIcon,
 } from "lucide-react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from "@/components/ui/sidebar";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -55,16 +43,59 @@ import Link from "next/link";
  * Shows all available admin panel pages.
  */
 export function NavAdmin() {
-  const { isMobile } = useSidebar();
   const pathname = usePathname();
   const t = useTranslations("SuperAdmin.nav");
   const tCommon = useTranslations("Common");
-  const tSidebar = useTranslations("Sidebar");
 
   /**
    * Admin navigation items - these match the available pages in /super-admin/*
    */
   const adminItems = [
+    {
+      name: t("dashboard"),
+      url: "/super-admin",
+      icon: LayoutDashboardIcon,
+    },
+    {
+      name: t("users"),
+      url: "/super-admin/users",
+      icon: Users,
+    },
+    {
+      name: t("organizations"),
+      url: "/super-admin/organizations",
+      icon: Building2,
+    },
+    {
+      name: tCommon("nav.analytics"),
+      url: "/super-admin/analytics",
+      icon: BarChart3,
+    },
+    {
+      name: tCommon("nav.affiliates"),
+      url: "/super-admin/affiliates",
+      icon: UserPlus,
+    },
+    {
+      name: t("tickets"),
+      url: "/super-admin/tickets",
+      icon: Ticket,
+    },
+    {
+      name: t("conversations"),
+      url: "/super-admin/conversations",
+      icon: MessageSquare,
+    },
+    {
+      name: t("contacts"),
+      url: "/super-admin/contacts",
+      icon: MessageSquare,
+    },
+    {
+      name: t("waitlist"),
+      url: "/super-admin/waitlist",
+      icon: Users,
+    },
     {
       name: t("posts"),
       url: "/super-admin/posts",
@@ -76,29 +107,9 @@ export function NavAdmin() {
       icon: Tag,
     },
     {
-      name: tCommon("nav.affiliates"),
-      url: "/super-admin/affiliates",
-      icon: UserPlus,
-    },
-    {
-      name: t("conversations"),
-      url: "/super-admin/conversations",
-      icon: MessageSquare,
-    },
-    {
-      name: t("tickets"),
-      url: "/super-admin/tickets",
-      icon: Ticket,
-    },
-    {
-      name: tCommon("nav.analytics"),
-      url: "/super-admin/analytics",
-      icon: BarChart3,
-    },
-    {
-      name: t("system"),
-      url: "/super-admin/system",
-      icon: Activity,
+      name: t("knowledgeBase"),
+      url: "/super-admin/knowledge-base",
+      icon: BookOpen,
     },
     {
       name: t("legal"),
@@ -106,29 +117,9 @@ export function NavAdmin() {
       icon: Scale,
     },
     {
-      name: t("knowledgeBase"),
-      url: "/super-admin/knowledge-base",
-      icon: BookOpen,
-    },
-    {
-      name: t("waitlist"),
-      url: "/super-admin/waitlist",
-      icon: Users,
-    },
-    {
-      name: t("contacts"),
-      url: "/super-admin/contacts",
-      icon: MessageSquare,
-    },
-    {
-      name: t("users"),
-      url: "/super-admin/users",
-      icon: Users,
-    },
-    {
-      name: t("organizations"),
-      url: "/super-admin/organizations",
-      icon: Building2,
+      name: t("system"),
+      url: "/super-admin/system",
+      icon: Activity,
     },
     {
       name: t("webhooks"),
@@ -156,33 +147,6 @@ export function NavAdmin() {
                 </span>
               </Link>
             </SidebarMenuButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuAction showOnHover>
-                  <MoreHorizontal />
-                  <span className="sr-only">{tCommon("more")}</span>
-                </SidebarMenuAction>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-48 rounded-lg"
-                side={isMobile ? "bottom" : "right"}
-                align={isMobile ? "end" : "start"}
-              >
-                <DropdownMenuItem>
-                  <Folder className="text-muted-foreground" />
-                  <span>{tSidebar("viewProject")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <Forward className="text-muted-foreground" />
-                  <span>{tSidebar("shareProject")}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem>
-                  <Trash2 className="text-muted-foreground" />
-                  <span>{tSidebar("deleteProject")}</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
           </SidebarMenuItem>
         ))}
       </SidebarMenu>

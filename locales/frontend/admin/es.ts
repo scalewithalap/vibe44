@@ -15,11 +15,24 @@ const messages = {
   SuperAdmin: {
     dashboard: {
       title: "Panel de Administración",
-      description: "Bienvenido al área de administración.",
+      description:
+        "Resumen global del sistema y métricas de la base de datos en tiempo real de un vistazo.",
+      metrics: {
+        totalUsers: "Usuarios Totales",
+        organizations: "Organizaciones",
+        lifetimeRevenue: "Ingresos Totales",
+        openTickets: "Tickets de Soporte Abiertos",
+      },
+      placeholder: {
+        title: "Se pueden añadir componentes analíticos más detallados aquí.",
+        description:
+          "Consulte las carpetas `actions/admin` y `components/super-admin` para ver los gráficos disponibles.",
+      },
     },
     nav: {
       menu: "Menú de Administración",
       posts: "Entradas del Blog",
+      dashboard: "Panel de control",
       blogCategories: "Categorías del Blog",
       conversations: "Conversaciones IA",
       tickets: "Tickets de Soporte",
@@ -567,8 +580,6 @@ const messages = {
       eventId: "ID del Evento",
       lastAttempt: "Último Intento",
     },
-  },
-  Admin: {
     Impersonation: {
       banner: "Suplantando a: {email}",
       stop: "Detener Suplantación",

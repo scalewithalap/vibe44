@@ -87,7 +87,7 @@ export async function featureAction(
 
 ## 4. Create UI Components
 
-Location: `components/[feature-name]/`
+Location: `components/[domain]/[feature-name]/`
 
 - Follow design system in `.agent/skills/agentnative-frontend/SKILL.md`
 - Use glassmorphism patterns (`bg-white/5 backdrop-blur-2xl border border-white/10`)

@@ -31,7 +31,7 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function GET(request: NextRequest) {
-  const tAdmin = await getTranslations("Admin.serverActions");
+  const tAdmin = await getTranslations("SuperAdmin.serverActions");
   const tCommon = await getTranslations("serverErrors");
 
   try {

@@ -102,7 +102,7 @@ Replace:
 - `USE_MOCK_DATA ? MOCK_TRAFFIC_SOURCES : []` → `[]`
 - `USE_MOCK_DATA ? MOCK_USER_GROWTH : []` → `[]`
 
-#### 2e. `components/billing/billing-content.tsx`
+#### 2e. `components/dashboard/billing/billing-content.tsx`
 
 Remove imports:
 

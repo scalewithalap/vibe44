@@ -39,7 +39,7 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
@@ -97,7 +97,7 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const tAdmin = await getTranslations("Admin.serverActions");
+    const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();

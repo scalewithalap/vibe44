@@ -14,12 +14,26 @@
 const messages = {
   SuperAdmin: {
     dashboard: {
-      title: "Tableau de Bord Admin",
-      description: "Bienvenue dans la zone d'administration.",
+      title: "Tableau de Bord Super Admin",
+      description:
+        "Aperçu global du système et métriques de la base de données en temps réel en un coup d'œil.",
+      metrics: {
+        totalUsers: "Utilisateurs Totaux",
+        organizations: "Organisations",
+        lifetimeRevenue: "Revenus Cumulés",
+        openTickets: "Tickets de Support Ouverts",
+      },
+      placeholder: {
+        title:
+          "Des composants analytiques plus détaillés peuvent être ajoutés ici.",
+        description:
+          "Consultez les dossiers `actions/admin` et `components/super-admin` pour les graphiques disponibles.",
+      },
     },
     nav: {
       menu: "Menu Admin",
       posts: "Articles de Blog",
+      dashboard: "Tableau de bord",
       blogCategories: "Catégories de Blog",
       conversations: "Conversations IA",
       tickets: "Tickets de Support",
@@ -590,8 +604,7 @@ const messages = {
         source: "Source",
       },
     },
-  },
-  Admin: {
+
     Impersonation: {
       banner: "Imitation en cours : {email}",
       stop: "Arrêter d'imiter",
@@ -610,7 +623,6 @@ const messages = {
         "Échec de la récupération des données d'authentification de l'utilisateur imité",
       superAdminRequired: "Accès super-administrateur requis",
     },
-
     serverActions: {
       adminRequired: "Accès super-administrateur requis",
       deleteOrgError: "Échec de la suppression de l'organisation",
