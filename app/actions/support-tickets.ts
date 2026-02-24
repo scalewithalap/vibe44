@@ -42,6 +42,7 @@ import {
 } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, desc, and } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
 import type {
@@ -157,6 +158,9 @@ export async function getTickets(): Promise<
 
     const isAdmin = profile?.role === "super-admin";
 
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Build base query
     const baseQuery = db
       .select({
@@ -176,7 +180,7 @@ export async function getTickets(): Promise<
     const tickets = isAdmin
       ? await baseQuery.orderBy(desc(supportTickets.createdAt)).limit(100)
       : await baseQuery
-          .where(eq(supportTickets.userId, user.id))
+          .where(eq(supportTickets.userId, effectiveUserId))
           .orderBy(desc(supportTickets.createdAt))
           .limit(100);
 
@@ -254,6 +258,9 @@ export async function getTicketById(ticketId: string): Promise<
 
     const isAdmin = profile?.role === "super-admin";
 
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get ticket
     const [ticket] = await db
       .select({
@@ -278,7 +285,7 @@ export async function getTicketById(ticketId: string): Promise<
     }
 
     // Check access
-    if (!isAdmin && ticket.userId !== user.id) {
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
       return { success: false, error: t_support("accessDenied") };
     }
 

@@ -31,6 +31,7 @@ import {
 } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, desc } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { config } from "@/lib/config";
@@ -167,10 +168,13 @@ export async function getAffiliateStatus(): Promise<
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [affiliate] = await db
       .select()
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     return {
       success: true,
@@ -215,10 +219,13 @@ export async function getAffiliateStats(): Promise<
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [affiliate] = await db
       .select()
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     if (!affiliate || affiliate.status !== "approved") {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");
@@ -277,10 +284,13 @@ export async function getAffiliatePayouts(): Promise<
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [affiliate] = await db
       .select()
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     if (!affiliate) {
       return { success: true, data: [] };
@@ -405,10 +415,13 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [affiliate] = await db
       .select()
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     if (!affiliate || affiliate.status !== "approved") {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");

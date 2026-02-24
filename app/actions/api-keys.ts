@@ -28,6 +28,7 @@ import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { createHash, randomBytes } from "crypto";
 import {
   getApiKeySchemas,
@@ -294,6 +295,9 @@ export async function getApiKeys() {
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const userApiKeys = await db
       .select({
         id: apiKeys.id,
@@ -306,7 +310,7 @@ export async function getApiKeys() {
         createdAt: apiKeys.createdAt,
       })
       .from(apiKeys)
-      .where(eq(apiKeys.userId, user.id))
+      .where(eq(apiKeys.userId, effectiveUserId))
       .orderBy(desc(apiKeys.createdAt));
 
     return { success: true, apiKeys: userApiKeys };

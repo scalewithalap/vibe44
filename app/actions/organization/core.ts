@@ -13,6 +13,7 @@ import { db } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 import { orgMembers, profiles, organizations } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { config } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -278,6 +279,9 @@ export async function getUserOrganizations(): Promise<
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const memberships = await db
       .select({
         membershipRole: orgMembers.role,
@@ -297,7 +301,7 @@ export async function getUserOrganizations(): Promise<
       })
       .from(orgMembers)
       .innerJoin(organizations, eq(orgMembers.orgId, organizations.id))
-      .where(eq(orgMembers.userId, user.id))
+      .where(eq(orgMembers.userId, effectiveUserId))
       .orderBy(desc(orgMembers.joinedAt));
 
     const orgs = memberships.map((m) => ({
@@ -316,7 +320,7 @@ export async function getUserOrganizations(): Promise<
         settings: m.orgSettings,
       },
       role: m.membershipRole,
-      isOwner: m.orgOwnerId === user.id,
+      isOwner: m.orgOwnerId === effectiveUserId,
     }));
 
     return { success: true, data: orgs };
@@ -395,10 +399,13 @@ export async function getActiveOrgContext(): Promise<
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [profile] = await db
       .select({ activeOrgId: profiles.activeOrgId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.activeOrgId) {
       return {
@@ -417,7 +424,7 @@ export async function getActiveOrgContext(): Promise<
       .where(
         and(
           eq(orgMembers.orgId, profile.activeOrgId),
-          eq(orgMembers.userId, user.id),
+          eq(orgMembers.userId, effectiveUserId),
         ),
       );
 
@@ -425,7 +432,7 @@ export async function getActiveOrgContext(): Promise<
       await db
         .update(profiles)
         .set({ activeOrgId: null, updatedAt: new Date() })
-        .where(eq(profiles.id, user.id));
+        .where(eq(profiles.id, effectiveUserId));
       return {
         success: true,
         data: { activeOrg: null, role: null, isOwner: false },
@@ -437,7 +444,7 @@ export async function getActiveOrgContext(): Promise<
       data: {
         activeOrg: membership.org,
         role: membership.membership.role,
-        isOwner: membership.org.ownerId === user.id,
+        isOwner: membership.org.ownerId === effectiveUserId,
       },
     };
   } catch (error) {

@@ -36,6 +36,7 @@ import {
   invoices,
 } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
@@ -316,6 +317,9 @@ export async function getSubscriptionStatus() {
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [profile] = await db
       .select({
         tier: profiles.subscriptionTier,
@@ -324,7 +328,7 @@ export async function getSubscriptionStatus() {
         customerId: profiles.customerId,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     return profile || null;
   } catch (error) {
@@ -357,6 +361,9 @@ export async function getBillingData() {
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Fetch profile with subscription data
     const [profile] = await db
       .select({
@@ -369,7 +376,7 @@ export async function getBillingData() {
         creditsUsed: profiles.creditsUsed,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile) {
       return { success: false, error: t("profileNotFound"), data: null };
@@ -406,7 +413,7 @@ export async function getBillingData() {
         createdAt: subscriptions.createdAt,
       })
       .from(subscriptions)
-      .where(eq(subscriptions.userId, user.id))
+      .where(eq(subscriptions.userId, effectiveUserId))
       .orderBy(desc(subscriptions.createdAt));
 
     // Fetch ALL user purchases for the Purchased Products section
@@ -423,7 +430,7 @@ export async function getBillingData() {
         productId: purchases.productId,
       })
       .from(purchases)
-      .where(eq(purchases.userId, user.id))
+      .where(eq(purchases.userId, effectiveUserId))
       .orderBy(desc(purchases.purchasedAt));
 
     // Fetch recent invoices (last 10) — sorted descending by date
@@ -437,7 +444,7 @@ export async function getBillingData() {
         description: invoices.description,
       })
       .from(invoices)
-      .where(eq(invoices.userId, user.id))
+      .where(eq(invoices.userId, effectiveUserId))
       .orderBy(desc(invoices.invoiceDate))
       .limit(10);
 

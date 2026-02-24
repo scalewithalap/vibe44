@@ -38,6 +38,7 @@ import { formatCompactCurrency } from "@/lib/utils";
  */
 
 import { requireUser } from "@/lib/auth/server";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/lib/db/drizzle";
 import { invoices, activityLogs, profiles } from "@/lib/db/schema";
@@ -146,7 +147,8 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
 
   return withFallback(
     async () => {
-      const { id: userId } = await requireUser();
+      const { id: realUserId } = await requireUser();
+      const userId = await getEffectiveUserId(realUserId);
 
       // Cache the expensive 6-query aggregation for 60s per user.
       // Mutations call revalidatePath("/dashboard") which busts this cache.
@@ -304,7 +306,8 @@ export async function getRecentSales(): Promise<SaleData[]> {
 
   return withFallback(
     async () => {
-      const { id: userId } = await requireUser();
+      const { id: realUserId } = await requireUser();
+      const userId = await getEffectiveUserId(realUserId);
 
       const profile = await db
         .select()
@@ -354,7 +357,8 @@ export async function getRecentSales(): Promise<SaleData[]> {
 export async function getActivityData(): Promise<ChartDataPoint[]> {
   return withFallback(
     async () => {
-      const { id: userId } = await requireUser();
+      const { id: realUserId } = await requireUser();
+      const userId = await getEffectiveUserId(realUserId);
       const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
       const dailyActivity = await db
@@ -409,7 +413,8 @@ export async function getRevenueData(): Promise<RevenueData> {
 
   return withFallback(
     async () => {
-      const { id: userId } = await requireUser();
+      const { id: realUserId } = await requireUser();
+      const userId = await getEffectiveUserId(realUserId);
       const now = Date.now();
       const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
       const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);

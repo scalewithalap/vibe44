@@ -25,6 +25,7 @@ import { db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc, or, lt, gt } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import {
   getProjectSchemas,
   type CreateProjectInput,
@@ -255,15 +256,20 @@ export async function getProjects(cursor?: string, limit: number = 20) {
   try {
     const pageSize = Math.min(Math.max(1, limit), 100);
 
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Build base conditions
-    const conditions = [eq(projects.userId, user.id)];
+    const conditions = [eq(projects.userId, effectiveUserId)];
 
     // Apply cursor if provided
     if (cursor) {
       const [cursorProject] = await db
         .select({ createdAt: projects.createdAt })
         .from(projects)
-        .where(and(eq(projects.id, cursor), eq(projects.userId, user.id)))
+        .where(
+          and(eq(projects.id, cursor), eq(projects.userId, effectiveUserId)),
+        )
         .limit(1);
 
       if (cursorProject?.createdAt) {
@@ -332,10 +338,13 @@ export async function getProject(id: string) {
   }
 
   try {
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [project] = await db
       .select()
       .from(projects)
-      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+      .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 
     if (!project) {
       return { success: false, error: t_projects("notFound"), project: null };

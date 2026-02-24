@@ -35,6 +35,7 @@ import {
 } from "@/lib/validations/user";
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 
 /**
@@ -50,6 +51,9 @@ export async function getUser() {
     return null;
   }
 
+  // Use effective user ID (impersonated user if active, otherwise real user)
+  const effectiveUserId = await getEffectiveUserId(user.id);
+
   const [profile] = await db
     .select({
       id: profiles.id,
@@ -62,7 +66,7 @@ export async function getUser() {
       onboardingStep: profiles.onboardingStep,
     })
     .from(profiles)
-    .where(eq(profiles.id, user.id))
+    .where(eq(profiles.id, effectiveUserId))
     .limit(1);
 
   return profile ?? null;

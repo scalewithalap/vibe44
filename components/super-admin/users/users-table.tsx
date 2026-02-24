@@ -282,21 +282,25 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                           <Copy className="mr-2 h-4 w-4" />
                           {t("table.copyId")}
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => setImpersonatingUserId(user.id)}
-                        >
-                          <UserCog className="mr-2 h-4 w-4" />
-                          {t("table.impersonate")}
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                          onClick={() => setDeletingUserId(user.id)}
-                          className="text-destructive focus:text-destructive"
-                        >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          {t("table.deleteUser")}
-                        </DropdownMenuItem>
+                        {user.role !== "super-admin" && (
+                          <>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => setImpersonatingUserId(user.id)}
+                            >
+                              <UserCog className="mr-2 h-4 w-4" />
+                              {t("table.impersonate")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => setDeletingUserId(user.id)}
+                              className="text-destructive focus:text-destructive"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" />
+                              {t("table.deleteUser")}
+                            </DropdownMenuItem>
+                          </>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

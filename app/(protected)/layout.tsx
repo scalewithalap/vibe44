@@ -82,28 +82,15 @@ export default async function DashboardLayout({
     redirect("/onboarding");
   }
 
-  // Transform user data for sidebar — merge auth metadata as fallbacks
-  const meta = user.user_metadata ?? {};
-  const userData = {
-    name:
-      profile?.fullName ||
-      (meta.full_name as string) ||
-      (meta.name as string) ||
-      user.email?.split("@")[0] ||
-      "User",
-    email: user.email || "",
-    avatar:
-      profile?.avatarUrl ||
-      (meta.avatar_url as string) ||
-      (meta.picture as string) ||
-      "",
-  };
-
   // Check if user is super-admin based on role
   const isAdminUser = profile?.role === "super-admin";
 
-  // Check for active impersonation session
+  // Check for active impersonation session and override sidebar data
   let impersonationBanner = null;
+  let effectiveProfile: typeof profile = profile;
+  let effectiveEmail = user.email || "";
+  let effectiveMeta = user.user_metadata ?? {};
+
   if (isAdminUser) {
     const { getImpersonationContext } =
       await import("@/lib/admin/impersonation");
@@ -121,8 +108,44 @@ export default async function DashboardLayout({
           remainingMs={remaining}
         />
       );
+
+      // Override sidebar data with the impersonated user's profile
+      if (context.targetUserId) {
+        const [targetProfile] = await db
+          .select({
+            onboardingCompleted: profiles.onboardingCompleted,
+            role: profiles.role,
+            fullName: profiles.fullName,
+            avatarUrl: profiles.avatarUrl,
+          })
+          .from(profiles)
+          .where(eq(profiles.id, context.targetUserId))
+          .limit(1);
+
+        if (targetProfile) {
+          effectiveProfile = targetProfile;
+          effectiveEmail = context.targetEmail;
+          effectiveMeta = {}; // No auth metadata for impersonated user
+        }
+      }
     }
   }
+
+  // Transform user data for sidebar — use effective (impersonated) profile
+  const userData = {
+    name:
+      effectiveProfile?.fullName ||
+      (effectiveMeta.full_name as string) ||
+      (effectiveMeta.name as string) ||
+      effectiveEmail.split("@")[0] ||
+      "User",
+    email: effectiveEmail,
+    avatar:
+      effectiveProfile?.avatarUrl ||
+      (effectiveMeta.avatar_url as string) ||
+      (effectiveMeta.picture as string) ||
+      "",
+  };
 
   // Hide sidebar on onboarding pages
   if (pathname.includes("/onboarding")) {
