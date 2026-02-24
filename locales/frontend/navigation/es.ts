@@ -28,6 +28,8 @@ const messages = {
     Nav: {
       overview: "Resumen",
       helpSupport: "Ayuda y Soporte",
+      myTickets: "Mis Tickets",
+      docs: "Documentos",
     },
   },
   Nav: {
@@ -45,7 +47,6 @@ const messages = {
     analytics: "Analíticas",
     helpSupport: "Ayuda y soporte",
     overview: "Visión general",
-    myTickets: "Mis Tickets",
   },
   Footer: {
     copyright: "© {year} {company}. Todos los derechos reservados.",
