@@ -45,6 +45,7 @@ import type {
   SubscriptionStatus,
   WebhookEventType,
   SeatUpdate,
+  PaymentMethod,
 } from "../types";
 import {
   syncSubscriptionToDb,
@@ -964,6 +965,79 @@ export class LemonSqueezyProvider implements PaymentProvider {
     } catch (error) {
       console.error("[LemonSqueezyProvider] getOrCreateCustomer error:", error);
       throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAYMENT METHOD RETRIEVAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Retrieves payment methods from active Lemon Squeezy subscriptions.
+   * Lemon Squeezy exposes card_brand and card_last_four on Subscription objects.
+   * Expiry data is not available from this provider.
+   *
+   * @param customerId - Lemon Squeezy customer ID
+   * @returns Array of payment method details
+   */
+  async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
+    try {
+      initLemonSqueezy();
+
+      // Look up all active subscriptions for this customer from our DB
+      const { db } = await import("@/lib/db");
+      const { subscriptions } = await import("@/lib/db/schema");
+      const { eq, and } = await import("drizzle-orm");
+
+      const subs = await db
+        .select({
+          providerSubscriptionId: subscriptions.providerSubscriptionId,
+        })
+        .from(subscriptions)
+        .where(
+          and(
+            eq(subscriptions.provider, "lemon-squeezy"),
+            eq(subscriptions.providerCustomerId, customerId),
+            eq(subscriptions.status, "active"),
+          ),
+        );
+
+      if (subs.length === 0) return [];
+
+      const methods: PaymentMethod[] = [];
+      const seen = new Set<string>();
+
+      for (const sub of subs) {
+        if (!sub.providerSubscriptionId) continue;
+
+        const { data, error } = await lsGetSubscription(
+          sub.providerSubscriptionId,
+        );
+        if (error || !data) continue;
+
+        const attrs = data.data.attributes;
+        const brand = attrs.card_brand as string | undefined;
+        const last4 = attrs.card_last_four as string | undefined;
+
+        if (!brand || !last4) continue;
+
+        // Deduplicate by brand+last4
+        const key = `${brand}-${last4}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        methods.push({
+          brand,
+          last4,
+          expMonth: 0,
+          expYear: 0,
+        });
+      }
+
+      return methods;
+    } catch (error) {
+      console.error("[LemonSqueezyProvider] getPaymentMethods error:", error);
+      return [];
     }
   }
 

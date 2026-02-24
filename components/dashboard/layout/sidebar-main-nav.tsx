@@ -10,7 +10,6 @@
 
 "use client";
 
-// Imports arranged for clarity
 import {
   BarChart2,
   ChevronRight,
@@ -93,41 +92,23 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        <Collapsible asChild className="group/collapsible">
+        {config.features.organizations && (
           <SidebarMenuItem>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuButton
-                tooltip={tCommon("billing")}
-                isActive={pathname?.startsWith("/billing")}
-                variant="glass"
-              >
-                <CreditCard className="size-4 transition-transform duration-300" />
+            <SidebarMenuButton
+              tooltip={tCommon("organization")}
+              isActive={pathname?.startsWith("/dashboard/organization")}
+              variant="glass"
+              asChild
+            >
+              <Link href="/dashboard/organization">
+                <Building2 className="size-4 transition-transform duration-300" />
                 <span className="font-medium group-data-[collapsible=icon]:hidden">
-                  {tCommon("billing")}
+                  {tCommon("organization")}
                 </span>
-                <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
-              </SidebarMenuButton>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarMenuSub>
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton asChild>
-                    <Link href="/billing">
-                      <span>{t("overview")}</span>
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton asChild>
-                    <Link href="/billing">
-                      <span>{tCommon("nav.transactions")}</span>
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              </SidebarMenuSub>
-            </CollapsibleContent>
+              </Link>
+            </SidebarMenuButton>
           </SidebarMenuItem>
-        </Collapsible>
+        )}
 
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -161,23 +142,18 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        {config.features.organizations && (
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={tCommon("organization")}
-              isActive={pathname?.startsWith("/dashboard/organization")}
-              variant="glass"
-              asChild
-            >
-              <Link href="/dashboard/organization">
-                <Building2 className="size-4 transition-transform duration-300" />
-                <span className="font-medium group-data-[collapsible=icon]:hidden">
-                  {tCommon("organization")}
-                </span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        )}
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip={tCommon("billing")}
+            isActive={pathname?.startsWith("/billing")}
+            variant="glass"
+          >
+            <CreditCard className="size-4 transition-transform duration-300" />
+            <span className="font-medium group-data-[collapsible=icon]:hidden">
+              {tCommon("billing")}
+            </span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
 
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -195,21 +171,44 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            tooltip={t("helpSupport")}
-            isActive={pathname?.startsWith("/dashboard/tickets")}
-            variant="glass"
-            asChild
-          >
-            <Link href="/dashboard/tickets">
-              <HelpCircle className="size-4 transition-transform duration-300" />
-              <span className="group-data-[collapsible=icon]:hidden">
-                {t("helpSupport")}
-              </span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        <Collapsible asChild className="group/collapsible">
+          <SidebarMenuItem>
+            <CollapsibleTrigger asChild>
+              <SidebarMenuButton
+                tooltip={t("helpSupport")}
+                isActive={pathname?.startsWith("/dashboard/tickets")}
+                variant="glass"
+                asChild
+              >
+                <Link href="#">
+                  <HelpCircle className="size-4 transition-transform duration-300" />
+                  <span className="group-data-[collapsible=icon]:hidden">
+                    {t("helpSupport")}
+                  </span>
+                  <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                </Link>
+              </SidebarMenuButton>
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton asChild>
+                    <Link href="/dashboard/tickets">
+                      <span>{t("myTickets")}</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+                <SidebarMenuSubItem>
+                  <SidebarMenuSubButton asChild>
+                    <Link href="/docs" target="_blank">
+                      <span>{t("docs")}</span>
+                    </Link>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          </SidebarMenuItem>
+        </Collapsible>
       </SidebarMenu>
     </SidebarGroup>
   );

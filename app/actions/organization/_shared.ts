@@ -1,4 +1,4 @@
-"use server";
+// @internal — shared utilities, not a "use server" module
 
 /**
  * Organization — Shared Utilities

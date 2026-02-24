@@ -82,11 +82,14 @@ vi.mock("@/lib/db/schema", () => ({
     subscriptionTier: "subscriptionTier",
   },
   subscriptions: {},
+  purchases: {},
   organizations: {},
+  invoices: {},
 }));
 
 vi.mock("drizzle-orm", () => ({
   eq: vi.fn(),
+  desc: vi.fn(),
 }));
 
 // Mock config — also mock app url via config
@@ -113,7 +116,12 @@ vi.mock("@/lib/payments", () => ({
 
 // Mock validations — controllable safeParse for testing validation rejection
 const mockCheckoutSafeParse = vi.fn(
-  (input: unknown) => ({ success: true, data: input }) as { success: boolean; data?: unknown; error?: { flatten: () => { fieldErrors: Record<string, string[]> } } },
+  (input: unknown) =>
+    ({ success: true, data: input }) as {
+      success: boolean;
+      data?: unknown;
+      error?: { flatten: () => { fieldErrors: Record<string, string[]> } };
+    },
 );
 vi.mock("@/lib/validations", () => ({
   billingSchemas: {
@@ -164,9 +172,10 @@ describe("Billing Actions", () => {
     });
 
     // Reset safeParse to default (success) behavior
-    mockCheckoutSafeParse.mockImplementation(
-      (input: unknown) => ({ success: true as const, data: input }),
-    );
+    mockCheckoutSafeParse.mockImplementation((input: unknown) => ({
+      success: true as const,
+      data: input,
+    }));
   });
 
   // ---------------------------------------------------------------------------

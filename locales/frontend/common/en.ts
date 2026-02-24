@@ -68,7 +68,6 @@ const messages = {
     unknown: "Unknown",
     general: "General",
     blog: "Blog",
-
     online: "Online",
     faq: "FAQ",
     product: "Product",

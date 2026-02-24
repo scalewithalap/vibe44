@@ -73,7 +73,6 @@ const messages = {
     unknown: "Inconnu",
     general: "Général",
     blog: "Blog",
-
     online: "En ligne",
     faq: "FAQ",
     product: "Produit",

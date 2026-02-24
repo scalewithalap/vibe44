@@ -11,7 +11,7 @@
 // =============================================================================
 // IMPORTS
 // =============================================================================
-import { AppSidebar } from "@/components/dashboard/layout/app-sidebar";
+import { AppSidebar } from "@/components/dashboard/layout/dashboard-sidebar";
 import { DashboardBackground } from "@/components/dashboard/layout/dashboard-background";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSupportNotifications } from "@/components/super-admin/support-notification-toast";

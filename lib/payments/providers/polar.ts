@@ -40,6 +40,7 @@ import type {
   SubscriptionStatus,
   WebhookEventType,
   SeatUpdate,
+  PaymentMethod,
 } from "../types";
 import {
   syncSubscriptionToDb,
@@ -731,6 +732,33 @@ export class PolarProvider implements PaymentProvider {
     } catch (error) {
       console.error("[PolarProvider] getOrCreateCustomer error:", error);
       throw error;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAYMENT METHOD RETRIEVAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Attempts to retrieve payment methods for a Polar customer.
+   * Polar (as MoR) does not expose card-level details via API,
+   * so this returns an empty array after verifying the customer exists.
+   *
+   * @param customerId - Polar customer ID
+   * @returns Empty array (Polar does not expose card details)
+   */
+  async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
+    try {
+      const polar = getPolarClient();
+
+      // Verify the customer exists — Polar does not return card data
+      await polar.customers.get({ id: customerId });
+
+      // Polar handles payments as MoR and does not expose card details
+      return [];
+    } catch (error) {
+      console.error("[PolarProvider] getPaymentMethods error:", error);
+      return [];
     }
   }
 

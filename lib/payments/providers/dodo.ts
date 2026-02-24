@@ -19,6 +19,7 @@ import type {
   WebhookEventType,
   SubscriptionStatus,
   SeatUpdate,
+  PaymentMethod,
 } from "../types";
 import {
   syncSubscriptionToDb,
@@ -746,6 +747,67 @@ export class DodoProvider implements PaymentProvider {
     });
 
     return newCustomer.customer_id;
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAYMENT METHOD RETRIEVAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Retrieves all payment methods for a Dodo customer.
+   * Uses the REST API directly since the SDK does not expose paymentMethods.
+   *
+   * @param customerId - Dodo customer ID
+   * @returns Array of payment method details
+   */
+  async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
+    try {
+      const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+      if (!apiKey) return [];
+
+      const isLive = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+      const baseUrl = isLive
+        ? "https://api.dodopayments.com"
+        : "https://test.dodopayments.com";
+
+      const response = await fetch(
+        `${baseUrl}/customers/${customerId}/payment-methods`,
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      if (!response.ok) return [];
+
+      const data = (await response.json()) as {
+        items?: Array<{
+          type: string;
+          card?: {
+            brand?: string;
+            last4?: string;
+            exp_month?: number;
+            exp_year?: number;
+          };
+        }>;
+      };
+
+      if (!data.items || data.items.length === 0) return [];
+
+      return data.items
+        .filter((pm) => pm.type === "card" && pm.card)
+        .map((pm) => ({
+          brand: pm.card!.brand ?? "unknown",
+          last4: pm.card!.last4 ?? "0000",
+          expMonth: pm.card!.exp_month ?? 0,
+          expYear: pm.card!.exp_year ?? 0,
+        }));
+    } catch (error) {
+      console.error("[DodoProvider] getPaymentMethods error:", error);
+      return [];
+    }
   }
 
   // ---------------------------------------------------------------------------

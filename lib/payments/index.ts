@@ -41,6 +41,7 @@ export type {
   SubscriptionStatus,
   PricingTier,
   WebhookEventType,
+  PaymentMethod,
 } from "./types";
 
 // =============================================================================

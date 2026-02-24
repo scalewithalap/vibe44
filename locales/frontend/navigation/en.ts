@@ -44,6 +44,7 @@ const messages = {
     logoAlt: "{company} Logo",
     helpSupport: "Help & Support",
     overview: "Overview",
+    myTickets: "My Tickets",
   },
   Footer: {
     copyright: "© {year} {company}. All rights reserved.",

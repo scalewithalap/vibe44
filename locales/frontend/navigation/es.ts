@@ -45,6 +45,7 @@ const messages = {
     analytics: "Analíticas",
     helpSupport: "Ayuda y soporte",
     overview: "Visión general",
+    myTickets: "Mis Tickets",
   },
   Footer: {
     copyright: "© {year} {company}. Todos los derechos reservados.",

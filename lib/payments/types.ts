@@ -228,6 +228,26 @@ export interface WebhookResult {
 }
 
 // =============================================================================
+// PAYMENT METHOD
+// =============================================================================
+
+/**
+ * Represents a customer's payment method (card on file).
+ * Only `brand` and `last4` are guaranteed across all providers.
+ * `expMonth`/`expYear` may be `0` if the provider doesn't expose them.
+ */
+export interface PaymentMethod {
+  /** Card brand, e.g. "visa", "mastercard", "amex" */
+  brand: string;
+  /** Last 4 digits of the card number */
+  last4: string;
+  /** Card expiry month (1-12), or 0 if unavailable */
+  expMonth: number;
+  /** Card expiry year (e.g. 2028), or 0 if unavailable */
+  expYear: number;
+}
+
+// =============================================================================
 // PAYMENT PROVIDER INTERFACE
 // =============================================================================
 
@@ -339,6 +359,15 @@ export interface PaymentProvider {
    * @returns Provider-specific customer ID
    */
   getOrCreateCustomer(userId: string, email: string): Promise<string>;
+
+  /**
+   * Retrieves all payment methods (cards) on file for a customer.
+   * Returns an empty array if the provider doesn't support this or no cards are on file.
+   *
+   * @param customerId - Provider-specific customer ID
+   * @returns Array of payment method details
+   */
+  getPaymentMethods?(customerId: string): Promise<PaymentMethod[]>;
 
   /**
    * Updates the seat count for a subscription (seat-based billing).

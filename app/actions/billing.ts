@@ -31,10 +31,11 @@ import { db } from "@/lib/db";
 import {
   profiles,
   subscriptions,
+  purchases,
   organizations,
   invoices,
 } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
@@ -374,7 +375,7 @@ export async function getBillingData() {
       return { success: false, error: t("profileNotFound"), data: null };
     }
 
-    // Fetch subscription details (if exists)
+    // Fetch subscription details (if exists) — primary subscription for overview card
     let subscription = null;
     if (profile.subscriptionId) {
       const [sub] = await db
@@ -391,7 +392,41 @@ export async function getBillingData() {
       subscription = sub || null;
     }
 
-    // Fetch recent invoices (last 10)
+    // Fetch ALL user subscriptions for the Active Subscriptions section
+    const allSubscriptions = await db
+      .select({
+        id: subscriptions.id,
+        provider: subscriptions.provider,
+        status: subscriptions.status,
+        priceId: subscriptions.priceId,
+        currentPeriodStart: subscriptions.currentPeriodStart,
+        currentPeriodEnd: subscriptions.currentPeriodEnd,
+        cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+        trialEnd: subscriptions.trialEnd,
+        createdAt: subscriptions.createdAt,
+      })
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, user.id))
+      .orderBy(desc(subscriptions.createdAt));
+
+    // Fetch ALL user purchases for the Purchased Products section
+    const allPurchases = await db
+      .select({
+        id: purchases.id,
+        productName: purchases.productName,
+        amount: purchases.amount,
+        currency: purchases.currency,
+        status: purchases.status,
+        purchasedAt: purchases.purchasedAt,
+        provider: purchases.provider,
+        tierGranted: purchases.tierGranted,
+        productId: purchases.productId,
+      })
+      .from(purchases)
+      .where(eq(purchases.userId, user.id))
+      .orderBy(desc(purchases.purchasedAt));
+
+    // Fetch recent invoices (last 10) — sorted descending by date
     const recentInvoices = await db
       .select({
         id: invoices.id,
@@ -403,8 +438,26 @@ export async function getBillingData() {
       })
       .from(invoices)
       .where(eq(invoices.userId, user.id))
-      .orderBy(invoices.invoiceDate)
+      .orderBy(desc(invoices.invoiceDate))
       .limit(10);
+
+    // Fetch all payment methods from active provider (non-blocking)
+    let paymentMethodsData: Array<{
+      brand: string;
+      last4: string;
+      expMonth: number;
+      expYear: number;
+    }> = [];
+    if (profile.customerId) {
+      try {
+        const provider = await getPaymentProvider();
+        paymentMethodsData =
+          (await provider.getPaymentMethods?.(profile.customerId)) ?? [];
+      } catch (pmError) {
+        console.error("[getBillingData] getPaymentMethods error:", pmError);
+        // Non-critical — continue without payment methods
+      }
+    }
 
     // Get tier config from centralized PRICING_TIERS
     const tier = (profile.subscriptionTier || "free") as PricingTierId;
@@ -457,6 +510,7 @@ export async function getBillingData() {
             })
           : "",
         amount: `$${((inv.amount || 0) / 100).toFixed(2)}`,
+        description: inv.description || null,
         status:
           inv.status === "paid"
             ? "Paid"
@@ -464,6 +518,59 @@ export async function getBillingData() {
               ? "Failed"
               : "Pending",
       })),
+      subscriptions: allSubscriptions.map((sub) => ({
+        id: sub.id,
+        provider: sub.provider,
+        status: sub.status,
+        priceId: sub.priceId,
+        currentPeriodStart: sub.currentPeriodStart
+          ? new Date(sub.currentPeriodStart).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : null,
+        currentPeriodEnd: sub.currentPeriodEnd
+          ? new Date(sub.currentPeriodEnd).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : null,
+        cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+        trialEnd: sub.trialEnd
+          ? new Date(sub.trialEnd).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : null,
+        createdAt: sub.createdAt
+          ? new Date(sub.createdAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "",
+      })),
+      purchases: allPurchases.map((p) => ({
+        id: p.id,
+        productName: p.productName || null,
+        amount: `$${((p.amount || 0) / 100).toFixed(2)}`,
+        currency: p.currency,
+        status: p.status,
+        purchasedAt: p.purchasedAt
+          ? new Date(p.purchasedAt).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })
+          : "",
+        provider: p.provider,
+        tierGranted: p.tierGranted,
+        productId: p.productId || null,
+      })),
+      paymentMethods: paymentMethodsData,
       user: {
         name: profile.fullName || "User",
         email: profile.email,

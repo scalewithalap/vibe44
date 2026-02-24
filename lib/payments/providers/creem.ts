@@ -33,6 +33,7 @@ import type {
   SubscriptionStatus,
   WebhookEventType,
   SeatUpdate,
+  PaymentMethod,
 } from "../types";
 import {
   saveCustomerId,
@@ -704,6 +705,35 @@ export class CreemProvider implements PaymentProvider {
 
     const newCustomer = (await response.json()) as { id: string };
     return newCustomer.id;
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAYMENT METHOD RETRIEVAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Attempts to retrieve payment methods for a Creem customer.
+   * Creem does not currently expose card-level details via API,
+   * so this returns an empty array after verifying the customer exists.
+   *
+   * @param customerId - Creem customer ID
+   * @returns Empty array (Creem does not expose card details)
+   */
+  async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
+    try {
+      // Verify the customer exists via Creem API
+      const response = await fetch(`${getApiBase()}/customers/${customerId}`, {
+        headers: { "x-api-key": getApiKey() },
+      });
+
+      if (!response.ok) return [];
+
+      // Creem does not expose card details in the customer object
+      return [];
+    } catch (error) {
+      console.error("[CreemProvider] getPaymentMethods error:", error);
+      return [];
+    }
   }
 
   // ---------------------------------------------------------------------------

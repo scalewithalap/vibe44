@@ -8,9 +8,6 @@
 import { verifyAdmin } from "@/lib/admin";
 import { getTranslations } from "next-intl/server";
 
-/** QStash API endpoint for message publishing. */
-export const QSTASH_PUBLISH_URL = "https://qstash.upstash.io/v2/publish";
-
 /**
  * Thin wrapper that adapts the shared verifyAdmin (returns null)
  * to the ActionResult pattern used by admin server actions.

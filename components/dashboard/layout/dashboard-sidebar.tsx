@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * APP SIDEBAR
+ * DASHBOARD SIDEBAR
  * =============================================================================
  *
  * UI Component.
@@ -12,9 +12,9 @@
 
 import * as React from "react";
 import { Rocket } from "lucide-react";
-import { NavMain } from "@/components/dashboard/layout/nav-main";
+import { NavMain } from "@/components/dashboard/layout/sidebar-main-nav";
 import { NavAdmin } from "@/components/super-admin/layout/nav-admin";
-import { NavUser } from "@/components/dashboard/layout/nav-user";
+import { NavUser } from "@/components/dashboard/layout/siderbar-user-nav";
 import {
   Sidebar,
   SidebarContent,
@@ -37,7 +37,7 @@ import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
 
 /**
- * @component AppSidebar
+ * @component DashboardSidebar
  * @description The main sidebar navigation for the dashboard. Supports collapsible state, admin sections, and user profile footer.
  *
  * Features:

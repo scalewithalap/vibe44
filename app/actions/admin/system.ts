@@ -9,7 +9,10 @@ import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import type { ActionResult } from "@/lib/types/action-result";
-import { requireAdmin, QSTASH_PUBLISH_URL } from "./_shared";
+import { requireAdmin } from "./_shared";
+
+/** QStash API endpoint for message publishing. */
+const QSTASH_PUBLISH_URL = "https://qstash.upstash.io/v2/publish";
 
 // =============================================================================
 // SYSTEM HEALTH (ADMIN)

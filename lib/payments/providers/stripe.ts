@@ -34,6 +34,7 @@ import type {
   SubscriptionStatus,
   WebhookEventType,
   SeatUpdate,
+  PaymentMethod,
 } from "../types";
 import {
   syncSubscriptionToDb,
@@ -818,6 +819,39 @@ export class StripeProvider implements PaymentProvider {
     await saveCustomerId(userId, customer.id);
 
     return customer.id;
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAYMENT METHOD RETRIEVAL
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Retrieves all payment methods (cards) on file for a Stripe customer.
+   *
+   * @param customerId - Stripe customer ID
+   * @returns Array of payment method details
+   */
+  async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
+    try {
+      const stripe = getStripeClient();
+
+      const paymentMethods = await stripe.paymentMethods.list({
+        customer: customerId,
+        type: "card",
+      });
+
+      return paymentMethods.data
+        .filter((pm) => pm.card)
+        .map((pm) => ({
+          brand: pm.card!.brand ?? "unknown",
+          last4: pm.card!.last4 ?? "0000",
+          expMonth: pm.card!.exp_month ?? 0,
+          expYear: pm.card!.exp_year ?? 0,
+        }));
+    } catch (error) {
+      console.error("[StripeProvider] getPaymentMethods error:", error);
+      return [];
+    }
   }
 
   // ---------------------------------------------------------------------------
