@@ -45,7 +45,7 @@ Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF C
 2. Middleware checks for a valid Supabase session.
 3. If no session → redirect to `/login`.
 4. If session exists → check if user needs onboarding → allow access.
-5. For admin routes → additionally verify `role === 'super-admin'`.
+5. For admin routes → middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) and verifies `role === 'super-admin'`.
 
 ## CSRF Protection
 

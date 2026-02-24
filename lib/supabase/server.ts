@@ -5,7 +5,6 @@
  *
  * Creates a Supabase client for use in Server Components and API Routes.
  * Uses cookies for session management.
- * Supports both new publishable keys and legacy anon keys with fallback.
  * =============================================================================
  */
 
@@ -15,10 +14,7 @@ import {
 } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-// Use new publishable key if available, fallback to legacy anon key
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /**
  * Create Server Client.
@@ -57,39 +53,36 @@ export async function createServerClient() {
  * WARNING: Only use in server-side code, never expose to client.
  */
 export async function createServiceRoleClient() {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  if (!secretKey) {
     throw new Error(
-      "SUPABASE_SERVICE_ROLE_KEY is required for admin operations. " +
-        "Get it from: Supabase Dashboard > Settings > API > service_role key",
+      "SUPABASE_SECRET_KEY is required for admin operations. " +
+        "Get it from: Supabase Dashboard > Settings > API > Secret key",
     );
   }
 
   const cookieStore = await cookies();
 
-  return createSSRClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY,
-    {
-      cookies: {
-        getAll() {
-          return cookieStore.getAll();
-        },
-        setAll(
-          cookiesToSet: {
-            name: string;
-            value: string;
-            options: CookieOptions;
-          }[],
-        ) {
-          try {
-            cookiesToSet.forEach(({ name, value, options }) => {
-              cookieStore.set(name, value, options);
-            });
-          } catch {
-            // Ignore
-          }
-        },
+  return createSSRClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(
+        cookiesToSet: {
+          name: string;
+          value: string;
+          options: CookieOptions;
+        }[],
+      ) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
+        } catch {
+          // Ignore
+        }
       },
     },
-  );
+  });
 }

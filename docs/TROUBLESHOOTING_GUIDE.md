@@ -186,12 +186,13 @@ npm test -- --reporter=verbose
 
 ## Super Admin
 
-| Problem                       | Fix                                                       |
-| :---------------------------- | :-------------------------------------------------------- |
-| Can't access `/super-admin/*` | Verify `role = 'super-admin'` in profiles table           |
-| Tickets not visible in admin  | Check query uses `role === "super-admin"` (not `"admin"`) |
-| Admin actions not logging     | Check RLS allows admin inserts to `activity_logs`         |
-| Role change not taking effect | User must log out and log back in                         |
+| Problem                       | Fix                                                                      |
+| :---------------------------- | :----------------------------------------------------------------------- |
+| Can't access `/super-admin/*` | Verify `role = 'super-admin'` in profiles table                          |
+| Redirects to `/dashboard`     | Ensure `SUPABASE_SECRET_KEY` is set — middleware needs it for RLS bypass |
+| Tickets not visible in admin  | Check query uses `role === "super-admin"` (not `"admin"`)                |
+| Admin actions not logging     | Check RLS allows admin inserts to `activity_logs`                        |
+| Role change not taking effect | User must log out and log back in                                        |
 
 See also: [GETTING_STARTED.md](./GETTING_STARTED.md) · [AUTHENTICATION.md](./AUTHENTICATION.md) · [DEPLOYMENT.md](./DEPLOYMENT.md)
 

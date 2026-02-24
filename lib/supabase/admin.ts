@@ -11,7 +11,7 @@
  * - Managing user data across RLS boundaries
  * - Admin dashboard operations
  *
- * Supports both new secret keys (sb_secret_...) and legacy service_role keys.
+ * Uses the new secret key format (sb_secret_...).
  * =============================================================================
  */
 
@@ -29,13 +29,11 @@ export function getSupabaseAdmin() {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // Use new secret key if available, fallback to legacy service_role key
-  const secretKey =
-    process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
 
   if (!supabaseUrl || !secretKey) {
     throw new Error(
-      "[SupabaseAdmin] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY/SUPABASE_SERVICE_ROLE_KEY environment variables",
+      "[SupabaseAdmin] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY environment variables",
     );
   }
 

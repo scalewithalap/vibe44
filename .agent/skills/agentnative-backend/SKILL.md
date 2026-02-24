@@ -151,7 +151,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 1. **Never return raw `error.message`** — always use generic/translated errors. Internal details (DB errors, rate limit info) must not leak to clients.
 > 2. **Validate all query parameters with Zod** before passing to Drizzle `eq()`. Unvalidated strings bypass type safety and can cause unexpected query behavior.
 > 3. **Select only required columns** — never use `.select()` without explicit fields on user-facing endpoints. Over-exposure of `profiles` data was found in `/api/dashboard/stats`.
-> 4. **Guard env vars in factory clients** — `createServiceRoleClient()` must throw if `SUPABASE_SERVICE_ROLE_KEY` is missing. Never use non-null assertion `!` on critical env vars.
+> 4. **Guard env vars in factory clients** — `createServiceRoleClient()` must throw if `SUPABASE_SECRET_KEY` is missing. Never use non-null assertion `!` on critical env vars.
 > 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` instead of read-increment-write. Prevents TOCTOU race conditions under concurrent requests.
 > 6. **Never send PII to AI providers** — `formatContextForAI()` must exclude `userId` and `email` from prompts. Use display name and plan tier only.
 > 7. **Validate component form inputs with Zod** — Never use `as any` casts or unvalidated `FormData`. Use `z.enum()` for categorical fields (priority, category) and Zod schemas with `react-hook-form` for all client-side forms.

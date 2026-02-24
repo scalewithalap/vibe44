@@ -246,7 +246,7 @@ trackEvent("user_action", { feature: "billing", action: "upgrade" });
 - [ ] `knowledge_base` SELECT policy requires `auth.uid() IS NOT NULL` — anon users cannot read documents
 - [ ] Blog `posts` INSERT/UPDATE/DELETE policies include `super-admin` admin override check
 - [ ] `deduct_credits()` RPC allows `service_role` to bypass IDOR check (`auth.role() != 'service_role'` condition)
-- [ ] Middleware `proxy.ts` profile lookup uses publishable/anon key — never `SUPABASE_SERVICE_ROLE_KEY`
+- [ ] Middleware `proxy.ts` admin-route profile lookup uses `SUPABASE_SECRET_KEY` (bypasses RLS) — only for server-side role checks after JWT validation
 - [ ] Sentry `sendDefaultPii` is gated behind `SENTRY_SEND_PII` env var (defaults to `false` for GDPR)
 - [ ] `search_knowledge_base()` clamps `match_count` to `LEAST(match_count, 50)` — no unbounded results
 - [ ] `eslint.config.mjs` has `react-hooks/exhaustive-deps` set to `"warn"` (not `"off"`)

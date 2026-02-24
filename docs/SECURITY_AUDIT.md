@@ -200,7 +200,7 @@ A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `l
 | :--- | :------- | :----------------------------- | :------------------------------------------------------- | :---------------------------------------------------------------------------- |
 | M-1  | Medium   | `api-keys/index.ts`            | `db.select()` overfetched `keyHash` and sensitive fields | Explicit column selection                                                     |
 | M-2  | Medium   | `api-keys/index.ts`            | Non-atomic `usageCount` increment (TOCTOU race)          | Atomic `sql\`COALESCE(..., 0) + 1\``                                          |
-| M-3  | Medium   | `supabase/server.ts`           | No env guard for `SUPABASE_SERVICE_ROLE_KEY`             | Fail-fast check with descriptive error                                        |
+| M-3  | Medium   | `supabase/server.ts`           | No env guard for `SUPABASE_SECRET_KEY`                   | Fail-fast check with descriptive error                                        |
 | L-1  | Low      | `admin/index.ts`               | `verifyAdmin()` returned `id: unknown`                   | Changed to `id: string`                                                       |
 | L-2  | Low      | `payments/db-sync.ts`          | Production `console.log` leaked PII                      | Replaced with `log.debug()` from `lib/system/logger.ts` (no-op in production) |
 | L-3  | Low      | `ai/context.ts`                | `userId` and `email` sent to AI provider in prompt       | Removed PII from AI prompt                                                    |
@@ -368,7 +368,7 @@ Full audit of `supabase/schema.sql` (1688 lines, 27 tables, 50+ RLS policies), `
 | C-1 | Critical | `schema.sql` (invoices)         | INSERT allowed user self-insertion           | Changed to `service_role`-only                     |
 | C-2 | Critical | `schema.sql` (post-images)      | INSERT not scoped to user folder             | Added `foldername(name)[1] = auth.uid()::text`     |
 | H-1 | High     | `schema.sql`                    | No DELETE policies on invoices/activity_logs | Admin-only DELETE policies                         |
-| H-2 | High     | `proxy.ts`                      | Profile lookup used `service_role` key       | Changed to publishable/anon key (RLS-scoped)       |
+| H-2 | High     | `proxy.ts`                      | Profile lookup used unauthenticated anon key | Changed to `SUPABASE_SECRET_KEY` (bypasses RLS)    |
 | H-3 | High     | `schema.sql` (knowledge_base)   | SELECT policy exposed docs to anon users     | Added `auth.uid() IS NOT NULL` check               |
 | H-4 | High     | `e2e.yml`                       | No env var validation before build           | Added secrets validation step                      |
 | M-1 | Medium   | `schema.sql` (posts)            | No admin override on blog CUD policies       | Added `super-admin` role check                     |

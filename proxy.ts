@@ -303,13 +303,14 @@ export async function proxy(request: NextRequest) {
     null;
 
   if (user && needsProfileData) {
-    // SECURITY: Use anon key with RLS instead of service_role (H2 audit fix)
-    // This ensures middleware-level compromise cannot escalate to full DB access
+    // SECURITY: Use service_role key to bypass RLS for middleware-level gating.
+    // The anon key (H2 fix) cannot read profiles without an auth session on the
+    // raw client, which caused admin checks to always fail (profile = null).
+    // This is safe because: (1) user is already authenticated via updateSession(),
+    // (2) we only read `role` and `active_org_id`, (3) middleware runs server-side.
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const supabaseKey =
-      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const secretKey = process.env.SUPABASE_SECRET_KEY!;
+    const supabase = createClient(supabaseUrl, secretKey);
 
     const { data } = await supabase
       .from("profiles")

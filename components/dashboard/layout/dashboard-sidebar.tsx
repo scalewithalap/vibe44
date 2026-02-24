@@ -101,7 +101,6 @@ export function AppSidebar({
                 <SidebarMenuButton
                   tooltip={t("backToDashboard")}
                   variant="glass"
-                  size="lg"
                   asChild
                 >
                   <Link href="/dashboard">
@@ -123,14 +122,13 @@ export function AppSidebar({
                   <SidebarMenuButton
                     tooltip={t("adminPanel")}
                     variant="glass"
-                    size="lg"
                     asChild
                   >
-                    <Link href="/super-admin" className="ml-2 -mt-4">
-                      <div className="flex aspect-square size-6 items-center justify-center rounded-lg bg-sidebar-primary/10 text-sidebar-primary">
-                        <Rocket className="size-4 fill-current" />
-                      </div>
-                      <span className="font-medium">{t("adminPanel")}</span>
+                    <Link href="/super-admin" className="ml-2">
+                      <Rocket className="size-4 transition-transform duration-300 fill-current group-data-[collapsible=icon]:justify-center" />
+                      <span className="font-medium group-data-[collapsible=icon]:hidden">
+                        {t("adminPanel")}
+                      </span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -141,7 +139,7 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className="pb-6 px-3 group-data-[collapsible=icon]:pb-2 group-data-[collapsible=icon]:px-2">
-        {!isOnAdminRoute && (
+        {!isOnAdminRoute && !isAdmin && (
           <div className="p-2 group-data-[collapsible=icon]:hidden">
             <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 shadow-xl backdrop-blur-md">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-violet-500/10 pointer-events-none" />

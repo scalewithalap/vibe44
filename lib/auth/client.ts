@@ -17,16 +17,13 @@
  *
  * REQUIRED ENV VARS:
  * - NEXT_PUBLIC_SUPABASE_URL
- * - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (new) or NEXT_PUBLIC_SUPABASE_ANON_KEY (legacy)
+ * - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
  * =============================================================================
  */
 
 import { createBrowserClient as createBrowserClientInternal } from "@supabase/ssr";
 
-// Use new publishable key if available, fallback to legacy anon key
-const supabaseKey =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 /**
  * Creates a Supabase client for browser/client-side usage.
