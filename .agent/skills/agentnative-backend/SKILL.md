@@ -454,6 +454,23 @@ import { getEffectiveUserId } from "@/lib/admin/impersonation";
 const effectiveId = await getEffectiveUserId(user.id);
 ```
 
+**Read vs. Write Separation:**
+
+| Operation         | User ID Source                | Why                                                               |
+| :---------------- | :---------------------------- | :---------------------------------------------------------------- |
+| Read (data fetch) | `getEffectiveUserId(user.id)` | Shows the impersonated user's data (projects, settings, invoices) |
+| Write (mutation)  | `user.id` (raw auth)          | Prevents accidental modification of the impersonated user's data  |
+
+> [!CAUTION]
+> **Every data-fetching Server Action and API route** must call `getEffectiveUserId()` for its userId parameter. Forgetting this causes the super-admin's own data to display during impersonation — the original bug.
+
+**UI Safeguards During Impersonation:**
+
+- **Delete Account button** → hidden (`isImpersonating` prop in `settings-form.tsx`)
+- **"Signed in via" auth provider** → hidden (Supabase auth metadata belongs to the super-admin, not the target user)
+- **Admin Panel sidebar link** → dynamically reflects the impersonated user's role (hidden when impersonating a non-admin)
+- **Impersonation Banner** → amber `impersonation-banner.tsx` with countdown timer and stop button
+
 **Constraints:** Cannot impersonate other super-admins or self. Activity logged.
 
 ---

@@ -160,6 +160,7 @@ npm run lint
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
+- [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes
 - [ ] UI components follow Glassmorphism 2.0 design system
 - [ ] All user-facing strings use translation keys (i18n) in all 3 locales
 - [ ] Pages have `error.tsx` and `loading.tsx` boundaries

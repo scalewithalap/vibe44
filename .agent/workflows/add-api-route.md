@@ -203,5 +203,6 @@ export async function POST(request: NextRequest) {
 - [ ] Rate limiting (if public)
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
+- [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes
 - [ ] JSDoc documentation
 - [ ] Tested locally

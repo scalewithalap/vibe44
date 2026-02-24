@@ -165,6 +165,19 @@ Server Action (app/actions/*.ts)
     └── 4. revalidatePath() → cache invalidation → UI update
 ```
 
+For admin impersonation (read operations):
+
+```
+Super-Admin → "View as User X"
+    ↓
+getEffectiveUserId(user.id)
+    ├── If impersonating → returns target user's ID (read-only context)
+    └── If not → returns user.id (normal flow)
+    ↓
+Data fetching uses effective ID → shows target user's data
+Write operations bypass → always use real user.id (safety)
+```
+
 For webhooks and external integrations:
 
 ```

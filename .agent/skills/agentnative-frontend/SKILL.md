@@ -194,6 +194,12 @@ All admin pages use Glass 2.0. Shared: `page-shell.tsx` (layout), `stats-card.ts
 | —                 | `impersonation-banner.tsx`       | Amber banner during impersonation     |
 | —                 | `support-notification-toast.tsx` | Support ticket notification toast     |
 
+> **Impersonation UI Safeguards:** When `isImpersonating` is true:
+>
+> - `settings-form.tsx` hides the "Delete Account" button and the "Signed in via" auth provider row
+> - `(protected)/layout.tsx` computes `effectiveIsAdmin` from the impersonated user's role — hides the "Admin Panel" sidebar link when the target user is not a super-admin
+> - `impersonation-banner.tsx` displays an amber banner with countdown timer and stop button
+
 ### Organization (`components/organization/`)
 
 `org-switcher.tsx`, `org-settings-tabs.tsx`, `team-member-list.tsx`, `invite-member-dialog.tsx`, `create-org-dialog.tsx`, `invite-card.tsx`, `organization-dashboard.tsx`

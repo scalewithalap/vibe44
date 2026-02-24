@@ -77,6 +77,8 @@ export async function createResource(
 | `user.ts`            | Profile operations                              |
 | `waitlist.ts`        | Waitlist signup                                 |
 
+> ⚠️ **Impersonation Pattern:** All data-fetching Server Actions (e.g., `dashboard.ts`, `projects.ts`) must call `getEffectiveUserId(user.id)` from `@/lib/admin/impersonation` to resolve the correct user ID during impersonation. Write operations (mutations) intentionally use the raw `user.id` to prevent accidental modification of impersonated user data.
+
 ## API Routes Inventory (19 groups)
 
 | Route                  | Purpose                                                |

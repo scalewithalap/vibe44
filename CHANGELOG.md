@@ -96,7 +96,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **12 Admin Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs
 - **User Impersonation** — Cookie-based context-switch with 1-hour auto-expiry and audit trail
-- **Effective User ID Pattern** — `getEffectiveUserId()` for data-fetching context switching
+- **Effective User ID Pattern** — `getEffectiveUserId()` resolves data-fetching context switching; all read operations (dashboard, settings, projects, invoices) use the impersonated user's ID while write operations remain on the super-admin's `user.id` to prevent accidental data modification
+- **Impersonation UI Safeguards** — Delete Account button is hidden, "Signed in via" auth provider is hidden, and the Admin Panel sidebar link dynamically reflects the impersonated user's role (hidden when target is non-admin)
 - **Admin Route Protection** — `proxy.ts` middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) to verify `role === 'super-admin'` — ensures reliable profile lookups regardless of RLS policy configuration
 
 ### 🔒 Security

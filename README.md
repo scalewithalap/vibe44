@@ -204,6 +204,7 @@ A full-featured admin panel at `/super-admin` — no third-party admin tools nee
 - 📚 **Knowledge Base UI** — CRUD for RAG documents with Markdown editor and embedding management
 - 📊 **System Health** — Real-time status of all services, database metrics, uptime monitoring
 - 📋 **Audit Trail** — `activity_logs` table records all admin actions
+- 🔄 **User Impersonation** — Cookie-based "view as user" with `getEffectiveUserId()` read/write isolation, UI safeguards (hide delete account, auth provider, admin link), and 1-hour auto-expiry
 - 📝 **Blog CMS** — Full CRUD with SEO fields, tags, and publishing workflow
 
 ### 🔒 Enterprise Security (Pre-Configured)

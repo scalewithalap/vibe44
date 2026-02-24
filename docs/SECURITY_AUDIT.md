@@ -148,18 +148,19 @@ A comprehensive audit of all 58 API route files in `app/api/` was conducted. Eac
 
 ### Resolved Findings
 
-| ID  | Severity | File                                      | Issue                                                  | Fix                               |
-| :-- | :------- | :---------------------------------------- | :----------------------------------------------------- | :-------------------------------- |
-| C-1 | Critical | `auth/passkey/authenticate/route.ts`      | Misplaced brace made WebAuthn verification unreachable | Corrected brace placement         |
-| H-1 | High     | `admin/conversations/[id]/reply/route.ts` | `admin.id` → should be `admin.userId`                  | Fixed property access             |
-| H-2 | High     | `billing/guest-checkout/route.ts`         | No rate limiting on account creation                   | Added `checkRateLimit()`          |
-| H-3 | High     | `auth/reset-password/route.ts`            | Raw `error.message` leaked to client                   | Generic translated error          |
-| M-1 | Medium   | `admin/support-tickets/route.ts`          | Unvalidated query params passed to Drizzle             | Added Zod enum validation         |
-| M-2 | Medium   | `admin/legal/route.ts`                    | Unsafe type cast on `type` param                       | Validation against `VALID_TYPES`  |
-| M-3 | Medium   | `dashboard/stats/route.ts`                | Full profile row returned                              | Explicit field selection          |
-| M-4 | Medium   | `qstash/route.ts`                         | Raw error in webhook response                          | Removed internal details          |
-| L-1 | Low      | `admin/legal/[id]/route.ts`               | Raw error in 500 response                              | Generic translated error          |
-| L-2 | Low      | `admin/knowledge-base/route.ts`           | Local auth instead of `verifyAdmin()`                  | Refactored to centralized utility |
+| ID  | Severity | File                                       | Issue                                                  | Fix                                                                                                               |
+| :-- | :------- | :----------------------------------------- | :----------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| C-1 | Critical | `auth/passkey/authenticate/route.ts`       | Misplaced brace made WebAuthn verification unreachable | Corrected brace placement                                                                                         |
+| H-1 | High     | `admin/conversations/[id]/reply/route.ts`  | `admin.id` → should be `admin.userId`                  | Fixed property access                                                                                             |
+| H-2 | High     | `billing/guest-checkout/route.ts`          | No rate limiting on account creation                   | Added `checkRateLimit()`                                                                                          |
+| H-3 | High     | `auth/reset-password/route.ts`             | Raw `error.message` leaked to client                   | Generic translated error                                                                                          |
+| M-1 | Medium   | `admin/support-tickets/route.ts`           | Unvalidated query params passed to Drizzle             | Added Zod enum validation                                                                                         |
+| M-2 | Medium   | `admin/legal/route.ts`                     | Unsafe type cast on `type` param                       | Validation against `VALID_TYPES`                                                                                  |
+| M-3 | Medium   | `dashboard/stats/route.ts`                 | Full profile row returned                              | Explicit field selection                                                                                          |
+| M-4 | Medium   | `qstash/route.ts`                          | Raw error in webhook response                          | Removed internal details                                                                                          |
+| L-1 | Low      | `admin/legal/[id]/route.ts`                | Raw error in 500 response                              | Generic translated error                                                                                          |
+| L-2 | Low      | `admin/knowledge-base/route.ts`            | Local auth instead of `verifyAdmin()`                  | Refactored to centralized utility                                                                                 |
+| I-1 | Medium   | `actions/dashboard.ts`, `layout.tsx`, etc. | Impersonation showed super-admin's data, not target    | `getEffectiveUserId()` in all data-fetching paths; UI safeguards (hide delete account, auth provider, admin link) |
 
 ### Audit Scope
 

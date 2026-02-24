@@ -68,6 +68,13 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 2. Verify rate limit settings in `lib/rate-limit.ts`
 3. Check for IP ban in circuit breaker
 
+### "Impersonation shows super-admin's data"
+
+1. Verify the data-fetching function calls `getEffectiveUserId(user.id)` from `@/lib/admin/impersonation`
+2. Check that write operations still use the raw `user.id` (intentional — prevents accidental data modification)
+3. For UI elements: ensure `isImpersonating` flag is passed and used to hide sensitive controls (Delete Account, auth provider)
+4. For sidebar: verify `effectiveIsAdmin` is computed from the impersonated user's `role`, not the super-admin's
+
 ## 3. Debugging Tools
 
 ### Server-Side Logging
