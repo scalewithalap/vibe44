@@ -40,6 +40,7 @@ interface Profile {
   goals?: string[] | null;
   productUsage?: string | null;
   authProvider?: string;
+  isImpersonating?: boolean;
   urls?: { value: string };
 }
 
@@ -105,6 +106,7 @@ export default function SettingsPage() {
         goals: profile.goals || null,
         productUsage: profile.productUsage || null,
         urls: profile.urls,
+        isImpersonating: profile.isImpersonating || false,
       }
     : undefined;
 

@@ -131,6 +131,9 @@ export default async function DashboardLayout({
     }
   }
 
+  // Use impersonated user's role for sidebar admin visibility
+  const effectiveIsAdmin = effectiveProfile?.role === "super-admin";
+
   // Transform user data for sidebar — use effective (impersonated) profile
   const userData = {
     name:
@@ -160,7 +163,7 @@ export default async function DashboardLayout({
     <CSRFProvider token={csrfToken}>
       <SidebarProvider>
         {impersonationBanner}
-        <AppSidebar userProp={userData} isAdmin={isAdminUser} />
+        <AppSidebar userProp={userData} isAdmin={effectiveIsAdmin} />
         <SidebarInset className="bg-transparent">
           <DashboardBackground />
           <div className="flex h-screen w-full flex-col">

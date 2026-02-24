@@ -13,6 +13,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 
@@ -56,6 +57,9 @@ export async function GET() {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [profile] = await db
       .select({
         id: profiles.id,
@@ -74,16 +78,19 @@ export async function GET() {
         updatedAt: profiles.updatedAt,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile) {
       return NextResponse.json({ error: t("userNotFound") }, { status: 404 });
     }
 
-    // Get auth provider — app_metadata.provider is the most reliable source
-    // (set by Supabase on sign-up), identities[0].provider is the fallback
-    const authProvider =
-      user.app_metadata?.provider || user.identities?.[0]?.provider || "email";
+    // Get auth provider — use real user metadata only when not impersonating
+    const isImpersonating = effectiveUserId !== user.id;
+    const authProvider = isImpersonating
+      ? "unknown"
+      : user.app_metadata?.provider ||
+        user.identities?.[0]?.provider ||
+        "email";
 
     const enrichedProfile = {
       ...profile,
@@ -91,6 +98,7 @@ export async function GET() {
       avatarUrl: profile.avatarUrl,
       email: profile.email,
       authProvider,
+      isImpersonating,
     };
 
     return NextResponse.json(enrichedProfile);

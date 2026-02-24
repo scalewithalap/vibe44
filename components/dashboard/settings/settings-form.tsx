@@ -52,6 +52,7 @@ interface SettingsFormProps {
     goals?: string[] | null;
     productUsage?: string | null;
     urls?: { value: string };
+    isImpersonating?: boolean;
   };
 }
 
@@ -266,16 +267,18 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     )}
                   />
 
-                  {/* Auth Provider */}
-                  <div className="flex items-center justify-between py-2 border-t border-border/10">
-                    <span className="text-sm font-medium text-slate-600 font-body">
-                      {t("otherInfo.signedInVia")}
-                    </span>
-                    <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
-                      {initialData?.authProvider ||
-                        t("otherInfo.emailProvider")}
-                    </span>
-                  </div>
+                  {/* Auth Provider — hidden during impersonation */}
+                  {!initialData?.isImpersonating && (
+                    <div className="flex items-center justify-between py-2 border-t border-border/10">
+                      <span className="text-sm font-medium text-slate-600 font-body">
+                        {t("otherInfo.signedInVia")}
+                      </span>
+                      <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
+                        {initialData?.authProvider ||
+                          t("otherInfo.emailProvider")}
+                      </span>
+                    </div>
+                  )}
 
                   {/* Onboarding Data Inline */}
                   {(initialData?.experienceLevel ||
@@ -331,71 +334,74 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         </form>
       </Form>
 
-      {/* DANGER ZONE */}
-      <div
-        className="rounded-3xl border border-rose-500/30 bg-rose-50/50 p-6 backdrop-blur-xl transition-all hover:bg-rose-100/50 relative overflow-hidden group"
-        style={{
-          boxShadow: `0 8px 32px -8px rgba(244, 63, 94, 0.15)`,
-        }}
-      >
-        <div className="absolute inset-0 bg-white/40 backdrop-blur-3xl -z-10" />
+      {/* DANGER ZONE — hidden during impersonation */}
+      {!initialData?.isImpersonating && (
+        <div
+          className="rounded-3xl border border-rose-500/30 bg-rose-50/50 p-6 backdrop-blur-xl transition-all hover:bg-rose-100/50 relative overflow-hidden group"
+          style={{
+            boxShadow: `0 8px 32px -8px rgba(244, 63, 94, 0.15)`,
+          }}
+        >
+          <div className="absolute inset-0 bg-white/40 backdrop-blur-3xl -z-10" />
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between relative z-10">
-          <div className="space-y-1">
-            <h3 className="text-xl font-bold text-rose-700 font-heading tracking-tight">
-              {t("deleteAccount.dangerZoneTitle")}
-            </h3>
-            <p className="text-sm font-semibold tracking-wide text-rose-500 uppercase font-heading">
-              {t("deleteAccount.dangerZoneDesc")}
-            </p>
-          </div>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button
-                variant="destructive"
-                className="bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 border-0 font-heading"
-              >
-                {t("deleteAccount.button")}
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-white dark:bg-zinc-950 border-border/40 text-foreground sm:max-w-md">
-              <DialogHeader>
-                <DialogTitle>{t("deleteAccount.title")}</DialogTitle>
-                <DialogDescription className="text-muted-foreground font-body">
-                  {t("deleteAccount.description")}
-                </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-2 py-4">
-                <FloatingLabelInput
-                  id="delete-confirm"
-                  label={t("deleteAccount.confirmPlaceholder", {
-                    email: initialData?.email || "email",
-                  })}
-                  value={deleteConfirmEmail}
-                  onChange={(e) => setDeleteConfirmEmail(e.target.value)}
-                  placeholder={initialData?.email}
-                  className="bg-black/5 dark:bg-white/5 border-transparent text-foreground focus:bg-white dark:focus:bg-white/10 font-body h-12"
-                />
-              </div>
-              <DialogFooter>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between relative z-10">
+            <div className="space-y-1">
+              <h3 className="text-xl font-bold text-rose-700 font-heading tracking-tight">
+                {t("deleteAccount.dangerZoneTitle")}
+              </h3>
+              <p className="text-sm font-semibold tracking-wide text-rose-500 uppercase font-heading">
+                {t("deleteAccount.dangerZoneDesc")}
+              </p>
+            </div>
+            <Dialog>
+              <DialogTrigger asChild>
                 <Button
                   variant="destructive"
-                  onClick={handleDeleteAccount}
-                  disabled={
-                    deletingAccount || deleteConfirmEmail !== initialData?.email
-                  }
-                  className="w-full bg-red-600 hover:bg-red-700 font-heading"
+                  className="bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 border-0 font-heading"
                 >
-                  {deletingAccount && (
-                    <span className="mr-2 animate-spin">⏳</span>
-                  )}
                   {t("deleteAccount.button")}
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="bg-white dark:bg-zinc-950 border-border/40 text-foreground sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle>{t("deleteAccount.title")}</DialogTitle>
+                  <DialogDescription className="text-muted-foreground font-body">
+                    {t("deleteAccount.description")}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2 py-4">
+                  <FloatingLabelInput
+                    id="delete-confirm"
+                    label={t("deleteAccount.confirmPlaceholder", {
+                      email: initialData?.email || "email",
+                    })}
+                    value={deleteConfirmEmail}
+                    onChange={(e) => setDeleteConfirmEmail(e.target.value)}
+                    placeholder={initialData?.email}
+                    className="bg-black/5 dark:bg-white/5 border-transparent text-foreground focus:bg-white dark:focus:bg-white/10 font-body h-12"
+                  />
+                </div>
+                <DialogFooter>
+                  <Button
+                    variant="destructive"
+                    onClick={handleDeleteAccount}
+                    disabled={
+                      deletingAccount ||
+                      deleteConfirmEmail !== initialData?.email
+                    }
+                    className="w-full bg-red-600 hover:bg-red-700 font-heading"
+                  >
+                    {deletingAccount && (
+                      <span className="mr-2 animate-spin">⏳</span>
+                    )}
+                    {t("deleteAccount.button")}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
