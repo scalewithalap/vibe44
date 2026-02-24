@@ -450,6 +450,7 @@ const messages = {
         nameRequired: "Veuillez entrer un nom pour la clé",
       },
       keyNameLabel: "Nom de la Clé",
+      usageLimit: "{count} sur {max} clés utilisées",
     },
     Affiliate: {
       dashboard: {

@@ -433,6 +433,7 @@ const messages = {
         nameRequired: "Please enter a name for the key",
       },
       keyNameLabel: "Key Name",
+      usageLimit: "{count} of {max} keys used",
     },
     Affiliate: {
       dashboard: {

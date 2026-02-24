@@ -147,11 +147,14 @@ export function NavMain() {
             tooltip={tCommon("billing")}
             isActive={pathname?.startsWith("/billing")}
             variant="glass"
+            asChild
           >
-            <CreditCard className="size-4 transition-transform duration-300" />
-            <span className="font-medium group-data-[collapsible=icon]:hidden">
-              {tCommon("billing")}
-            </span>
+            <Link href="/billing">
+              <CreditCard className="size-4 transition-transform duration-300" />
+              <span className="font-medium group-data-[collapsible=icon]:hidden">
+                {tCommon("billing")}
+              </span>
+            </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
 

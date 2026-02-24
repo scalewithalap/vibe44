@@ -444,6 +444,7 @@ const messages = {
         nameRequired: "Por favor ingresa un nombre para la clave",
       },
       keyNameLabel: "Nombre de la Clave",
+      usageLimit: "{count} de {max} claves usadas",
     },
     Affiliate: {
       dashboard: {

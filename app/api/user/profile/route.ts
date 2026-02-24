@@ -57,7 +57,22 @@ export async function GET() {
     }
 
     const [profile] = await db
-      .select()
+      .select({
+        id: profiles.id,
+        email: profiles.email,
+        fullName: profiles.fullName,
+        avatarUrl: profiles.avatarUrl,
+        tagline: profiles.tagline,
+        role: profiles.role,
+        subscriptionTier: profiles.subscriptionTier,
+        onboardingCompleted: profiles.onboardingCompleted,
+        onboardingStep: profiles.onboardingStep,
+        experienceLevel: profiles.experienceLevel,
+        goals: profiles.goals,
+        productUsage: profiles.productUsage,
+        createdAt: profiles.createdAt,
+        updatedAt: profiles.updatedAt,
+      })
       .from(profiles)
       .where(eq(profiles.id, user.id));
 
@@ -65,14 +80,20 @@ export async function GET() {
       return NextResponse.json({ error: t("userNotFound") }, { status: 404 });
     }
 
-    // Get auth provider - check identities first (for OAuth), then app_metadata
+    // Get auth provider — app_metadata.provider is the most reliable source
+    // (set by Supabase on sign-up), identities[0].provider is the fallback
     const authProvider =
-      user.identities?.[0]?.provider || user.app_metadata?.provider || "email";
+      user.app_metadata?.provider || user.identities?.[0]?.provider || "email";
 
-    return NextResponse.json({
+    const enrichedProfile = {
       ...profile,
+      fullName: profile.fullName,
+      avatarUrl: profile.avatarUrl,
+      email: profile.email,
       authProvider,
-    });
+    };
+
+    return NextResponse.json(enrichedProfile);
   } catch (error) {
     console.error("Profile GET error:", error);
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });

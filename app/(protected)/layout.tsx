@@ -82,11 +82,21 @@ export default async function DashboardLayout({
     redirect("/onboarding");
   }
 
-  // Transform user data for sidebar
+  // Transform user data for sidebar — merge auth metadata as fallbacks
+  const meta = user.user_metadata ?? {};
   const userData = {
-    name: profile?.fullName || user.email?.split("@")[0] || "User",
+    name:
+      profile?.fullName ||
+      (meta.full_name as string) ||
+      (meta.name as string) ||
+      user.email?.split("@")[0] ||
+      "User",
     email: user.email || "",
-    avatar: profile?.avatarUrl || user.user_metadata.avatar_url || "",
+    avatar:
+      profile?.avatarUrl ||
+      (meta.avatar_url as string) ||
+      (meta.picture as string) ||
+      "",
   };
 
   // Check if user is super-admin based on role

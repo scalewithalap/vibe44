@@ -8,6 +8,7 @@ import {
   timestamp,
   boolean,
   integer,
+  jsonb,
   index,
 } from "./_drizzle";
 
@@ -49,6 +50,11 @@ export const profiles = pgTable(
     // Onboarding
     onboardingCompleted: boolean("onboarding_completed").default(false),
     onboardingStep: integer("onboarding_step").default(0),
+
+    // Onboarding preferences (collected during onboarding flow)
+    experienceLevel: text("experience_level"), // 'beginner' | 'intermediate' | 'expert'
+    goals: jsonb("goals").$type<string[]>(), // Array of goal strings
+    productUsage: text("product_usage"), // 'personal' | 'freelance' | 'startup' | 'enterprise'
 
     // Role (for global admin access)
     role: text("role").default("user"), // 'user' | 'super-admin'
