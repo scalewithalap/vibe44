@@ -476,6 +476,7 @@ const messages = {
       table: {
         joined: "Unido",
         subscription: "Suscripción",
+        role: "Rol",
         empty: "No se encontraron usuarios.",
         copyId: "Copiar ID de Usuario",
         impersonate: "Suplantar Usuario",
@@ -487,6 +488,17 @@ const messages = {
         impersonateError: "Error al suplantar usuario",
         unnamedUser: "Usuario sin nombre",
         thisUser: "este usuario",
+        roleMember: "Miembro",
+        roleAdmin: "Admin de Organización",
+        roleOwner: "Propietario de Organización",
+        roleSuperAdmin: "Super Admin",
+        roleSolo: "Usuario Individual",
+        deleteUser: "Eliminar Usuario",
+        deleteSuccess: "Usuario eliminado exitosamente",
+        deleteError: "Error al eliminar usuario",
+        deleteConfirmTitle: "Eliminar Usuario",
+        deleteConfirmDesc:
+          "¿Estás seguro de que quieres eliminar permanentemente a {email}? Esta acción no se puede deshacer.",
       },
       searchPlaceholder: "Buscar usuarios...",
     },
@@ -558,7 +570,7 @@ const messages = {
   },
   Admin: {
     Impersonation: {
-      banner: "⚠️ Suplantando a: {email}",
+      banner: "Suplantando a: {email}",
       stop: "Detener Suplantación",
       errorSelf: "No puedes suplantarte a ti mismo.",
       errorAdmin: "No puedes suplantar a otro superadministrador.",
@@ -582,6 +594,8 @@ const messages = {
       fetchConversationsError: "Error al obtener conversaciones",
       conversationNotFound: "Conversación no encontrada",
       fetchUsersError: "Error al obtener usuarios",
+      cannotDeleteSelf: "No puedes eliminar tu propia cuenta",
+      deleteUserError: "Error al eliminar usuario",
       fetchOrgsError: "Error al obtener organizaciones",
       orgNotFound: "Organización no encontrada",
       fetchAppsError: "Error al obtener solicitudes",

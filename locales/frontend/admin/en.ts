@@ -534,6 +534,7 @@ const messages = {
       searchPlaceholder: "Search users...",
       table: {
         joined: "Joined",
+        role: "Role",
         subscription: "Subscription",
         empty: "No users found.",
         copyId: "Copy User ID",
@@ -545,6 +546,17 @@ const messages = {
         impersonateError: "Failed to impersonate user",
         unnamedUser: "Unnamed User",
         thisUser: "this user",
+        roleMember: "Organization Member",
+        roleAdmin: "Organization Admin",
+        roleOwner: "Organization Owner",
+        roleSuperAdmin: "Super Admin",
+        roleSolo: "Solo User",
+        deleteUser: "Delete User",
+        deleteSuccess: "User deleted successfully",
+        deleteError: "Failed to delete user",
+        deleteConfirmTitle: "Delete User",
+        deleteConfirmDesc:
+          "Are you sure you want to permanently delete {email}? This action cannot be undone.",
       },
     },
     waitlist: {
@@ -568,7 +580,7 @@ const messages = {
   },
   Admin: {
     Impersonation: {
-      banner: "⚠️ Impersonating: {email}",
+      banner: "Impersonating: {email}",
       stop: "Stop Impersonating",
       errorSelf: "You cannot impersonate yourself.",
       errorAdmin: "You cannot impersonate another super-admin.",
@@ -591,6 +603,8 @@ const messages = {
       fetchConversationsError: "Failed to fetch conversations",
       conversationNotFound: "Conversation not found",
       fetchUsersError: "Failed to fetch users",
+      cannotDeleteSelf: "You cannot delete your own account",
+      deleteUserError: "Failed to delete user",
       fetchOrgsError: "Failed to fetch organizations",
       orgNotFound: "Organization not found",
       fetchAppsError: "Failed to fetch applications",

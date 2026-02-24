@@ -48,21 +48,25 @@ import {
   Calendar,
   Copy,
   UserCog,
+  Trash2,
+  Shield,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { startImpersonationAction } from "@/app/actions/impersonation";
+import { deleteUserAction } from "@/app/actions/admin/users";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useTranslations, useFormatter } from "next-intl";
 
 interface User {
   id: string;
   email: string;
-  fullName: string | null;
-  avatarUrl: string | null;
-  subscriptionTier: string | null;
-  role?: string | null;
-  createdAt: string | null;
+  fullName: string;
+  avatarUrl: string;
+  subscriptionTier: string;
+  role: string;
+  orgRole: string;
+  createdAt: string;
 }
 
 interface UsersTableProps {
@@ -76,12 +80,14 @@ interface UsersTableProps {
 export function UsersTable({ initialUsers }: UsersTableProps) {
   const t = useTranslations("SuperAdmin.users");
   const tCommon = useTranslations("Common");
+  const format = useFormatter();
   const router = useRouter();
-  const [users] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>(initialUsers);
   const [searchQuery, setSearchQuery] = useState("");
   const [impersonatingUserId, setImpersonatingUserId] = useState<string | null>(
     null,
   );
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const filteredUsers = users.filter(
@@ -113,13 +119,30 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
   };
 
   const selectedUser = users.find((u) => u.id === impersonatingUserId);
+  const deletingUser = users.find((u) => u.id === deletingUserId);
+
+  const handleDelete = () => {
+    if (!deletingUserId) return;
+
+    startTransition(async () => {
+      const result = await deleteUserAction(deletingUserId);
+      if (result.success) {
+        toast.success(t("table.deleteSuccess"));
+        setUsers((prev) => prev.filter((u) => u.id !== deletingUserId));
+        setDeletingUserId(null);
+      } else {
+        toast.error(result.error || t("table.deleteError"));
+        setDeletingUserId(null);
+      }
+    });
+  };
 
   return (
     <div className="space-y-4">
       {/* Search Bar */}
       <div className="flex items-center gap-2">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-4 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
@@ -130,14 +153,19 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="rounded-xl pl-3 pt-1 pb-2 border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-white/10">
-              <TableHead>{tCommon("Labels.user")}</TableHead>
-              <TableHead>{t("table.subscription")}</TableHead>
-              <TableHead>{t("table.joined")}</TableHead>
-              <TableHead className="text-right">
+              <TableHead className="text-left pl-40">
+                {tCommon("Labels.user")}
+              </TableHead>
+              <TableHead className="text-left">
+                {t("table.subscription")}
+              </TableHead>
+              <TableHead className="text-left">{t("table.role")}</TableHead>
+              <TableHead className="text-left">{t("table.joined")}</TableHead>
+              <TableHead className="text-center">
                 {tCommon("Labels.actions")}
               </TableHead>
             </TableRow>
@@ -146,7 +174,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             {filteredUsers.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={4}
+                  colSpan={5}
                   className="h-24 text-center text-muted-foreground"
                 >
                   {t("table.empty")}
@@ -156,11 +184,11 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               filteredUsers.map((user) => (
                 <TableRow
                   key={user.id}
-                  className="hover:bg-white/5 border-white/10 transition-colors"
+                  className="hover:bg-white/5 border-white/10 transition-colors [&>td]:py-3"
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9 border border-white/10">
+                      <Avatar className="h-9 w-9 border border-primary/30">
                         <AvatarImage src={user.avatarUrl || undefined} />
                         <AvatarFallback>
                           {user.fullName?.[0] || user.email[0].toUpperCase()}
@@ -188,21 +216,53 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                             : "border-white/20 bg-white/5 text-muted-foreground"
                       }`}
                     >
-                      {/* {user.subscriptionTier || tCommon("Roles.free")} */}
+                      {user.subscriptionTier || tCommon("Roles.free")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="outline"
+                      className={`capitalize ${
+                        user.role === "super-admin"
+                          ? "border-amber-500/50 bg-amber-500/10 text-amber-600"
+                          : user.orgRole === "owner"
+                            ? "border-purple-500/50 bg-purple-500/10 text-purple-500"
+                            : user.orgRole === "admin"
+                              ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
+                              : user.orgRole === "member"
+                                ? "border-sky-500/50 bg-sky-500/10 text-sky-500"
+                                : "border-white/20 bg-white/5 text-muted-foreground"
+                      }`}
+                    >
+                      {user.role === "super-admin" && (
+                        <Shield className="mr-1 h-3 w-3" />
+                      )}
                       {user.role === "super-admin"
-                        ? tCommon("Roles.superAdmin")
-                        : user.subscriptionTier || tCommon("Roles.free")}
+                        ? t("table.roleSuperAdmin")
+                        : user.orgRole === "owner"
+                          ? t("table.roleOwner")
+                          : user.orgRole === "admin"
+                            ? t("table.roleAdmin")
+                            : user.orgRole === "member"
+                              ? t("table.roleMember")
+                              : t("table.roleSolo")}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Calendar className="h-3 w-3" />
                       {user.createdAt
-                        ? new Date(user.createdAt).toLocaleDateString()
+                        ? format.dateTime(new Date(user.createdAt), {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
                         : tCommon("na")}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-center">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
@@ -228,6 +288,14 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                         >
                           <UserCog className="mr-2 h-4 w-4" />
                           {t("table.impersonate")}
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem
+                          onClick={() => setDeletingUserId(user.id)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="mr-2 h-4 w-4" />
+                          {t("table.deleteUser")}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -269,6 +337,39 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             >
               {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {tCommon("confirm")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Delete User Confirmation Dialog */}
+      <AlertDialog
+        open={!!deletingUserId}
+        onOpenChange={(open) => !open && setDeletingUserId(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("table.deleteConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("table.deleteConfirmDesc", {
+                email: deletingUser?.email || t("table.thisUser"),
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>
+              {tCommon("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
+              disabled={isPending}
+              className="bg-destructive hover:bg-destructive/90 focus:ring-destructive"
+            >
+              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {t("table.deleteUser")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -546,6 +546,7 @@ const messages = {
       table: {
         joined: "Rejoint",
         subscription: "Abonnement",
+        role: "Rôle",
         empty: "Aucun utilisateur trouvé.",
         copyId: "Copier ID Utilisateur",
         copyIdSuccess: "ID Utilisateur copié dans le presse-papiers",
@@ -557,6 +558,17 @@ const messages = {
         impersonateError: "Échec de l'imitation de l'utilisateur",
         unnamedUser: "Utilisateur sans nom",
         thisUser: "cet utilisateur",
+        roleMember: "Membre",
+        roleAdmin: "Admin d'Organisation",
+        roleOwner: "Propriétaire d'Organisation",
+        roleSuperAdmin: "Super Admin",
+        roleSolo: "Utilisateur Individuel",
+        deleteUser: "Supprimer l'Utilisateur",
+        deleteSuccess: "Utilisateur supprimé avec succès",
+        deleteError: "Échec de la suppression de l'utilisateur",
+        deleteConfirmTitle: "Supprimer l'Utilisateur",
+        deleteConfirmDesc:
+          "Êtes-vous sûr de vouloir supprimer définitivement {email} ? Cette action est irréversible.",
       },
     },
     waitlist: {
@@ -581,7 +593,7 @@ const messages = {
   },
   Admin: {
     Impersonation: {
-      banner: "⚠️ Imitation en cours : {email}",
+      banner: "Imitation en cours : {email}",
       stop: "Arrêter d'imiter",
       errorSelf: "Vous ne pouvez pas vous imiter vous-même.",
       errorAdmin: "Vous ne pouvez pas imiter un autre super-administrateur.",
@@ -606,6 +618,8 @@ const messages = {
       fetchConversationsError: "Échec de la récupération des conversations",
       conversationNotFound: "Conversation introuvable",
       fetchUsersError: "Échec de la récupération des utilisateurs",
+      cannotDeleteSelf: "Vous ne pouvez pas supprimer votre propre compte",
+      deleteUserError: "Échec de la suppression de l'utilisateur",
       fetchOrgsError: "Échec de la récupération des organisations",
       orgNotFound: "Organisation introuvable",
       fetchAppsError: "Échec de la récupération des applications",
