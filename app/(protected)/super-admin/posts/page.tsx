@@ -11,7 +11,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -58,11 +58,7 @@ export default function AdminPostsPage() {
   const router = useRouter();
   const { csrfFetch } = useCSRF();
 
-  useEffect(() => {
-    fetchPosts();
-  }, []);
-
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/posts");
       if (res.ok) {
@@ -80,7 +76,11 @@ export default function AdminPostsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [router, t]);
+
+  useEffect(() => {
+    fetchPosts();
+  }, [fetchPosts]);
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(t("table.deleteConfirm", { title }))) return;

@@ -107,7 +107,7 @@ export default function AnalyticsDashboardPage() {
     }
 
     fetchStats();
-  }, []);
+  }, [t]);
 
   if (loading) {
     return (

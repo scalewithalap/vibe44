@@ -117,7 +117,7 @@ export function ConversationsPanel() {
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, tCommon]);
 
   // Fetch conversation detail
   const fetchConversationDetail = useCallback(
@@ -154,7 +154,7 @@ export function ConversationsPanel() {
         console.error("Failed to load conversation:", error);
       }
     },
-    [t],
+    [t, tCommon],
   );
 
   // Initial fetch and Supabase Realtime subscription

@@ -360,7 +360,7 @@ export function useChat(): UseChatReturn {
       }
       setIsLoading(false);
     },
-    [],
+    [t, tError, userName],
   );
 
   const loadNewConversation = React.useCallback(async () => {
@@ -573,33 +573,41 @@ export function useChat(): UseChatReturn {
   // VOICE HANDLERS
   // ---------------------------------------------------------------------------
 
-  const handleTranscribeAudio = React.useCallback(async (audioBlob: Blob) => {
-    setIsTranscribing(true);
-    try {
-      const formData = new FormData();
-      formData.append("audio", audioBlob, "recording.webm");
+  // Ref to break forward-reference cycle (handleSend is declared below)
+  const handleSendRef = React.useRef<
+    (content: string, isVoiceInput?: boolean) => Promise<void>
+  >(null!);
 
-      const response = await fetch(API_ROUTES.SUPPORT_TRANSCRIBE, {
-        method: "POST",
-        body: formData,
-      });
+  const handleTranscribeAudio = React.useCallback(
+    async (audioBlob: Blob) => {
+      setIsTranscribing(true);
+      try {
+        const formData = new FormData();
+        formData.append("audio", audioBlob, "recording.webm");
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || tError("transcriptionFailed"));
+        const response = await fetch(API_ROUTES.SUPPORT_TRANSCRIBE, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || tError("transcriptionFailed"));
+        }
+
+        const { text } = await response.json();
+
+        if (text && text.trim()) {
+          await handleSendRef.current(text.trim(), true);
+        }
+      } catch (err) {
+        console.error("[Voice] Transcription error:", err);
+      } finally {
+        setIsTranscribing(false);
       }
-
-      const { text } = await response.json();
-
-      if (text && text.trim()) {
-        await handleSend(text.trim(), true);
-      }
-    } catch (err) {
-      console.error("[Voice] Transcription error:", err);
-    } finally {
-      setIsTranscribing(false);
-    }
-  }, []);
+    },
+    [tError],
+  );
 
   const handleStartRecording = React.useCallback(async () => {
     try {
@@ -886,6 +894,11 @@ export function useChat(): UseChatReturn {
       tError,
     ],
   );
+
+  // Keep handleSendRef in sync (used by handleTranscribeAudio above)
+  React.useEffect(() => {
+    handleSendRef.current = handleSend;
+  }, [handleSend]);
 
   // ---------------------------------------------------------------------------
   // CONVERSATION MANAGEMENT HANDLERS

@@ -77,7 +77,7 @@ export function OrgDetailSheet({
     }
 
     fetchMembers();
-  }, [orgId, open]);
+  }, [orgId, open, t, tCommon]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>

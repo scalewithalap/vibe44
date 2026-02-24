@@ -126,7 +126,7 @@ export function AvatarUpload({
         setUploading(false);
       }
     },
-    [url, onUpdate],
+    [url, onUpdate, t],
   );
 
   const removeAvatar = useCallback(async () => {
@@ -144,7 +144,7 @@ export function AvatarUpload({
     } finally {
       setUploading(false);
     }
-  }, [onUpdate]);
+  }, [onUpdate, t]);
 
   return (
     <div className="flex flex-col gap-4 w-full">
