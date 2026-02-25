@@ -50,7 +50,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Thank-You Page** — Glassmorphism success page with deferred confetti animation (SSR-safe via `useState + useEffect` mount guard) and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing for organizations ($10/seat/mo default)
 - **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing
-- **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers
+- **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers; "agency" and "enterprise" names map to the `pro` tier
+- **Independent Billing Systems** — Credits and seats are independently toggleable via `config.billing.credits.enabled` and `config.billing.seats.enabled`; helper functions `isCreditsEnabled()` / `isSeatsEnabled()` provide runtime guards
+- **Centralized Billing Config** — `lifetimePurchases` and `digitalProducts` toggles consolidated under `config.billing` (moved from `config.features`)
+- **Billing Route Rate Limiting** — `checkRateLimit()` enforced on checkout, cancel, and portal API routes to prevent payment provider API abuse
+- **Subscription Lookup Safety** — `subscription/route.ts` queries by `providerSubscriptionId` (not internal UUID) for correct subscription correlation
+- **Billing Data Minimization** — `cancel/route.ts` selects only `subscriptionId` from the profile; `product-checkout/route.ts` success URL excludes internal `userId`
+- **Pagination Safety** — `guest-checkout/route.ts` and `product-checkout/route.ts` use `listUsers({ perPage: 1000 })` to avoid missing users beyond the Supabase Admin API default 50-user limit
 
 ### 🧠 AI & Intelligence
 
@@ -99,6 +105,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Effective User ID Pattern** — `getEffectiveUserId()` resolves data-fetching context switching; all read operations (dashboard, settings, projects, invoices) use the impersonated user's ID while write operations remain on the super-admin's `user.id` to prevent accidental data modification
 - **Impersonation UI Safeguards** — Delete Account button is hidden, "Signed in via" auth provider is hidden, and the Admin Panel sidebar link dynamically reflects the impersonated user's role (hidden when target is non-admin)
 - **Admin Route Protection** — `proxy.ts` middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) to verify `role === 'super-admin'` — ensures reliable profile lookups regardless of RLS policy configuration
+- **Org Role Hierarchy Badges** — `enrichUsersWithOrgRoles` helper in `getUsers` server action calculates each user's highest active authority level (Owner > Admin > Member) via batched org queries; color-coded role badges render in the Users Table
+- **User Deletion Pipeline** — `deleteUserAction` uses Supabase Admin `auth.admin.deleteUser()` to purge both the Auth account and associated `profiles` data; UI confirmation modal prevents accidental deletions
+- **Super-Admin Shielding** — Users Table action dropdown hides "Impersonate User" and "Delete User" actions when the target user has `role = 'super-admin'`, preventing accidental lockouts or unauthorized lateral operations
 
 ### 🔒 Security
 
@@ -150,12 +159,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Paginated Waitlist** — `getWaitlist()` uses cursor-based pagination (default 50, max 100)
 - **Affiliate Click Rate Limiting** — `/api/affiliate/track` enforces IP-based `edgeRateLimit()` to prevent click inflation; rate-limited requests still redirect but skip tracking
 - **Guest Checkout Error Sanitization** — Raw payment provider errors are logged server-side only, never forwarded to clients
+- **IDOR Prevention** — `product-purchase-status/route.ts` removes raw `uid` query parameter fallback — only authenticated users can check purchase status; guests see `pending: true` until authenticated
 - **API Key Count Optimization** — `/api/developer/keys` uses `sql\`COUNT(\*)\`` instead of fetching all key IDs for limit checks
 - **Invitation Token Validation** — `/api/invitations/[token]` validates token length (max 255 chars) before database query
 - **API Key Data Minimization** — `lib/api-keys/index.ts` `validateApiKey()` uses explicit column selection (prevents `keyHash` overfetch)
 - **Atomic Usage Counter** — `lib/api-keys/index.ts` uses `sql\`COALESCE(..., 0) + 1\`` (prevents TOCTOU race)
 - **Service Role Env Guard** — `lib/supabase/server.ts` `createServiceRoleClient()` throws descriptive error if `SUPABASE_SECRET_KEY` is missing (fail-fast)
 - **Admin Type Safety** — `lib/admin/index.ts` `verifyAdmin()` returns `id: string` (not `unknown`)
+- **Profile API Column Safety** — `/api/user/profile` uses explicit column selection in Drizzle queries, preventing crashes from non-existent database columns
+- **Profile Metadata Fallback** — Profile API and `app/(protected)/layout.tsx` fall back to Supabase `user.user_metadata` for `avatar_url` and `full_name` when the `profiles` row is incomplete (e.g., delayed OAuth triggers)
+- **Identity Provider Detection** — Settings page reads `user.app_metadata.provider` directly from Supabase Auth to correctly identify and render "Signed in via Google" (or respective provider)
+- **Avatar CORS Bypass** — `<AvatarImage />` component injects `referrerPolicy="no-referrer"` by default for external avatar URLs, bypassing Google CDN (`lh3.googleusercontent.com`) CORS/referrer restrictions
+- **Onboarding Schema Sync** — `profiles` table includes `experience_level` (TEXT), `goals` (JSONB via `jsonb().\$type<string[]>()`), and `product_usage` (TEXT) columns for onboarding data persistence
+- **Profile API JSONB Support** — `/api/user/profile` GET and PATCH handlers natively leverage PostgreSQL JSONB for the `goals` field — no `JSON.parse`/`JSON.stringify` conversions
 - **Production Log Gating** — All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` from `lib/system/logger.ts` — debug output is a no-op in production, eliminating synchronous I/O from webhook hot paths
 - **AI Prompt PII Removal** — `lib/ai/context.ts` `formatContextForAI()` excludes `userId` and `email` from prompts sent to third-party AI providers
 - **Affiliate Data Minimization** — `lib/affiliate/internal.ts` uses explicit column selection in all `db.select()` calls

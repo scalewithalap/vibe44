@@ -202,6 +202,10 @@ config.app.description; // Meta description
 config.features.organizations; // Toggle org/team features
 config.features.i18n; // Toggle internationalization
 config.billing.trialDays; // Free trial length
+config.billing.credits.enabled; // Toggle usage-based credits
+config.billing.seats.enabled; // Toggle seat-based billing
+config.billing.lifetimePurchases; // Toggle lifetime deals on pricing page
+config.billing.digitalProducts; // Toggle one-time digital product purchases
 PRICING_TIERS; // Plan definitions (free/starter/pro)
 
 // Environment helpers — NEVER access process.env.NODE_ENV directly

@@ -139,6 +139,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 - ✅ **Guest Checkout** — friction-free payments without prior account creation
 - ✅ **Subscription Cancellation** — AlertDialog confirmation with "Canceling" badge and period-end banner
 - ✅ **Atomic credit deduction** with PostgreSQL `FOR UPDATE` row locking
+- ✅ **Independent billing toggles** — credits and seats independently enabled via `config.billing`
 
 ### 🎨 Glassmorphism 2.0 & Crystal UI Design System
 
@@ -197,7 +198,7 @@ Built-in referral tracking with full attribution:
 
 A full-featured admin panel at `/super-admin` — no third-party admin tools needed:
 
-- 👥 **User Management** — Search, view metrics, edit roles, view subscription status
+- 👥 **User Management** — Search, view metrics, edit roles, view subscription status, org role hierarchy badges (Owner > Admin > Member), user deletion via Admin API, and super-admin shielding (hides Impersonate/Delete for super-admin targets)
 - 🏢 **Organization Management** — List, search, view members, and delete organizations
 - 📬 **Contact Submissions** — View and manage contact form submissions
 - 🎫 **Support Queue** — Integrated ticketing with AI conversation monitoring
@@ -235,6 +236,9 @@ Security isn't a feature you add later — it's baked into every layer:
 | **Search Result Clamping**   | `search_knowledge_base()` capped at 50 results                          | Excessive result set abuse             |
 | **WebAuthn Cleanup**         | Hourly `cleanup_expired_webauthn_challenges()` via QStash + Trigger.dev | Stale challenge token accumulation     |
 | **CI Build Gating**          | `build: needs: [quality]` — lint + type-check must pass first           | Deploying broken code to production    |
+| **Billing Route Rate Limit** | `checkRateLimit()` on checkout, cancel, portal routes                   | Payment provider API abuse             |
+| **Subscription Lookup**      | Query by `providerSubscriptionId`, not internal UUID                    | Subscription correlation failures      |
+| **IDOR Prevention**          | No raw `uid` query params — authenticated users only                    | Purchase status data exposure          |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 

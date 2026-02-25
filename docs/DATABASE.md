@@ -19,12 +19,12 @@
 
 ### Core
 
-| Table                      | Purpose                                | Key Columns                                                           |
-| :------------------------- | :------------------------------------- | :-------------------------------------------------------------------- |
-| `profiles`                 | User profiles (linked to `auth.users`) | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
-| `projects`                 | User projects                          | `user_id`, `title`, `status`                                          |
-| `activity_logs`            | User audit trail                       | `action`, `metadata`, `ip_address`                                    |
-| `notification_preferences` | Email notification settings            | `marketing_emails`, `security_emails`                                 |
+| Table                      | Purpose                                | Key Columns                                                                                                                 |
+| :------------------------- | :------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`                 | User profiles (linked to `auth.users`) | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id`, `experience_level`, `goals` (JSONB), `product_usage` |
+| `projects`                 | User projects                          | `user_id`, `title`, `status`                                                                                                |
+| `activity_logs`            | User audit trail                       | `action`, `metadata`, `ip_address`                                                                                          |
+| `notification_preferences` | Email notification settings            | `marketing_emails`, `security_emails`                                                                                       |
 
 ### Billing
 

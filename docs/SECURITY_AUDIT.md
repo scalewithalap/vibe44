@@ -383,6 +383,42 @@ Full audit of `supabase/schema.sql` (1688 lines, 27 tables, 50+ RLS policies), `
 | L-5 | Low      | `schema.sql` (search_knowledge) | No limit on `match_count` parameter          | Clamped to max 50                                  |
 | M-3 | Medium   | `schema.sql` (search_knowledge) | Result set unbounded                         | `LEAST(match_count, 50)` guard                     |
 
+## Billing Route Audit (7 Routes)
+
+A targeted audit of all billing-related API routes in `app/api/billing/` was conducted. Each route was reviewed against authentication, authorization, data leakage, pagination, rate limiting, and input validation checklists.
+
+### Findings Summary
+
+| Severity | Count | Status   |
+| :------- | :---- | :------- |
+| Critical | 1     | ✅ Fixed |
+| High     | 2     | ✅ Fixed |
+| Medium   | 2     | ✅ Fixed |
+| Low      | 2     | ✅ Fixed |
+
+### Resolved Findings
+
+| ID  | Severity | File                                  | Issue                                                        | Fix                                                                          |
+| :-- | :------- | :------------------------------------ | :----------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| C-1 | Critical | `product-purchase-status/route.ts`    | IDOR via raw `uid` query parameter for guest purchase lookup | Removed `uid` guest fallback — only authenticated users can check status     |
+| H-1 | High     | `subscription/route.ts`               | Subscription lookup queried by internal UUID instead of provider ID | Changed to query by `providerSubscriptionId`                                 |
+| H-2 | High     | `product-checkout/route.ts`           | Internal `userId` leaked in checkout success URL             | Removed `userId` from success URL query parameters                           |
+| M-1 | Medium   | `guest-checkout/route.ts`, `product-checkout/route.ts` | `listUsers()` default 50-user limit missed users beyond page 1 | Set explicit `perPage: 1000` pagination bound                                |
+| M-2 | Medium   | `lib/payments/utils.ts`               | `mapProductNameToTier()` returned non-existent "agency" tier | Mapped "agency" and "enterprise" to existing "pro" tier                      |
+| L-1 | Low      | `cancel/route.ts`                     | Over-fetching entire profile row for cancellation            | Select only `subscriptionId` column                                          |
+| L-2 | Low      | `checkout/route.ts`, `cancel/route.ts`, `portal/route.ts` | No rate limiting on billing routes                           | Added `checkRateLimit()` to checkout, cancel, and portal routes              |
+
+### Key Patterns Validated (Pass)
+
+- ✅ All billing routes authenticate via `supabase.auth.getUser()` (no client trust)
+- ✅ Rate limiting enforced on checkout, cancel, portal, and guest-checkout routes
+- ✅ Subscription lookups use `providerSubscriptionId` for correct provider correlation
+- ✅ Success URLs exclude internal identifiers (no `userId` leakage)
+- ✅ `listUsers()` calls use explicit `perPage` bounds to prevent pagination gaps
+- ✅ Tier mapping resolves all product names to valid tiers (`free`/`starter`/`pro`)
+
+See also: [PAYMENTS.md](./PAYMENTS.md) · [BACKEND.md](./BACKEND.md)
+
 ---
 
 **_Built with ❤️ by Scale with Alap._**

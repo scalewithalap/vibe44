@@ -118,8 +118,10 @@ Rules enforced across all 58 routes (validated via security audit):
 | Cache expensive aggregations | Wrap multi-query reads in `unstable_cache()` or in-memory TTL                 | `getOverviewMetrics()`, `getSystemHealth()`    |
 | Centralized activity logging | Use `logActivity()` from `lib/activity` — never raw `db.insert(activityLogs)` | `logActivity({ userId, action, description })` |
 | Atomic user cleanup          | Delete orphaned auth users if downstream operations fail                      | guest-checkout cleanup on failure              |
+| Rate limit billing routes    | `checkRateLimit()` on authenticated billing endpoints                         | checkout, cancel, portal routes                |
+| Explicit profile columns     | Profile queries select only validated columns (not blanket `select()`)        | `/api/user/profile`, `layout.tsx`              |
 
-> 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (26 findings across 4 audit phases, all resolved).
+> 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (33 findings across 5 audit phases, all resolved).
 
 ## Validation Architecture
 

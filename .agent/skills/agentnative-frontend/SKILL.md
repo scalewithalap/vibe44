@@ -316,12 +316,13 @@ export { specificFunction } from "./module";
 
 ## Accessibility
 
-| Category       | Standard                               |
-| :------------- | :------------------------------------- |
-| Keyboard Nav   | All interactive elements focusable     |
-| ARIA Labels    | All icon buttons have accessible names |
-| Color Contrast | WCAG AA minimum (4.5:1)                |
-| Focus Ring     | Visible focus indicators               |
+| Category       | Standard                                                           |
+| :------------- | :----------------------------------------------------------------- |
+| Keyboard Nav   | All interactive elements focusable                                 |
+| ARIA Labels    | All icon buttons have accessible names                             |
+| Color Contrast | WCAG AA minimum (4.5:1)                                            |
+| Focus Ring     | Visible focus indicators                                           |
+| Avatar Images  | `referrerPolicy="no-referrer"` on `<AvatarImage />` for OAuth URLs |
 
 ```tsx
 // ✅ Accessible icon button

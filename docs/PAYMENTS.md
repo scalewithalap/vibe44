@@ -31,6 +31,20 @@ await provider.createCheckoutSession({ ... });
 PAYMENT_PROVIDER=stripe  # or: polar, lemon-squeezy, dodo, creem
 ```
 
+### Billing Feature Toggles
+
+All billing features are independently configurable in `lib/config/app.ts`:
+
+| Toggle                          | Default | Controls                                            |
+| :------------------------------ | :------ | :-------------------------------------------------- |
+| `billing.subscriptions`         | `true`  | Monthly/yearly/lifetime recurring plans             |
+| `billing.credits.enabled`       | `true`  | Usage-based credit system (deduction, overage)      |
+| `billing.seats.enabled`         | `true`  | Per-seat pricing for organizations                  |
+| `billing.lifetimePurchases`     | `true`  | Lifetime deal toggle on pricing page                |
+| `billing.digitalProducts`       | `true`  | One-time digital product purchases (download flow)  |
+
+Helper functions `isCreditsEnabled()` and `isSeatsEnabled()` from `lib/config/app.ts` provide runtime guards throughout the codebase.
+
 ### 2. Add Provider-Specific Keys
 
 **Stripe:**
@@ -101,12 +115,15 @@ Modify `PRICING_TIERS` in `lib/config/pricing.ts` to change pricing, features, a
 
 ## Billing Models
 
-| Model               | How It Works                                               |
-| :------------------ | :--------------------------------------------------------- |
-| Subscriptions       | Monthly or yearly recurring (cancel at period end)         |
-| One-time / Lifetime | Single purchase grants permanent access                    |
-| Usage-based Credits | AI credits deducted per use, reset via cron job            |
-| Seat-based          | Per-org member billing (Stripe native; DB-only for others) |
+Credits and seats are **independent systems** — each has its own `enabled` toggle. Disabling one has zero effect on the other.
+
+| Model               | How It Works                                               | Config Toggle                     |
+| :------------------ | :--------------------------------------------------------- | :-------------------------------- |
+| Subscriptions       | Monthly or yearly recurring (cancel at period end)         | `billing.subscriptions`           |
+| One-time / Lifetime | Single purchase grants permanent access                    | `billing.lifetimePurchases`       |
+| Digital Products    | One-time purchase with download token delivery             | `billing.digitalProducts`         |
+| Usage-based Credits | AI credits deducted per use, reset via cron job            | `billing.credits.enabled`         |
+| Seat-based          | Per-org member billing (Stripe native; DB-only for others) | `billing.seats.enabled`           |
 
 ## PaymentProvider Interface
 
@@ -191,9 +208,9 @@ All 5 providers call `createInvoice()` after successful one-time or subscription
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 
-| Function                 | Purpose                                                                                                                                               |
-| :----------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). Used by all 5 providers to eliminate duplicated tier-resolution logic. |
+| Function                 | Purpose                                                                                                                                                                                                  |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). "Agency" and "enterprise" product names map to the `pro` tier. Used by all 5 providers to eliminate duplicated tier-resolution logic. |
 
 ## Guest Checkout
 
@@ -205,6 +222,20 @@ Users can purchase without creating an account:
 4. User sees checkout success page with option to set a password.
 
 Guest checkout route: `app/api/billing/guest-checkout/route.ts`
+
+## Billing Route Hardening
+
+All billing API routes enforce rate limiting and follow data minimization principles:
+
+| Route                      | Hardening                                                                                              |
+| :------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `checkout/route.ts`        | `checkRateLimit()` prevents spamming the payment provider API                                          |
+| `cancel/route.ts`          | `checkRateLimit()` + selects only `subscriptionId` from the profile (data minimization)                |
+| `portal/route.ts`          | `checkRateLimit()` prevents spamming portal session requests                                           |
+| `subscription/route.ts`    | Queries by `providerSubscriptionId` (not internal UUID) for correct subscription lookups               |
+| `product-checkout/route.ts`| Success URL excludes internal `userId`; `listUsers()` uses `perPage: 1000` for pagination safety       |
+| `product-purchase-status/` | Authenticated users only — guest `uid` fallback removed to prevent IDOR                                |
+| `guest-checkout/route.ts`  | `checkRateLimit()` + `listUsers()` uses `perPage: 1000` for pagination safety                          |
 
 ## Server Action
 
