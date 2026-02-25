@@ -76,7 +76,9 @@ All UI components MUST adhere to:
 Before implementing any feature, check if a workflow exists in .agent/workflows/:
 
 - add-feature, add-api-route, add-ui-component
-- add-payment-provider, database-migration
-- debugging, security-audit, testing
+- add-payment-provider, add-email-template, add-locale
+- add-oauth-provider, database-migration
+- deploy, debugging, security-audit, testing
+- remove-org-feature, remove-mock-data
 
 Follow existing workflows when available.

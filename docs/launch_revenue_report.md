@@ -60,8 +60,8 @@ The $10K target requires ~30 total sales across 3 tiers in 7 days (4.3/day). Thi
 | **Affiliate System**                | ✅                      | ❌                  | ❌                  | ❌                     | ❌             |
 | **AI Legal Generator**              | ✅                      | ❌                  | ❌                  | ❌                     | ❌             |
 | **OWASP Security Audit**            | ✅ 10/10                | ❌                  | ❌                  | ❌                     | ❌             |
-| **RLS on All Tables**               | ✅ (28 tables)          | ⚠️ Partial          | ✅                  | ✅                     | ❌             |
-| **E2E + Unit Tests**                | ✅ (200+ tests)         | ❌                  | ❌                  | ⚠️ Basic               | ❌             |
+| **RLS on All Tables**               | ✅ (27 tables)          | ⚠️ Partial          | ✅                  | ✅                     | ❌             |
+| **E2E + Unit Tests**                | ✅ (447+ tests)         | ❌                  | ❌                  | ⚠️ Basic               | ❌             |
 | **Rate Limiting + Circuit Breaker** | ✅                      | ❌                  | ❌                  | ❌                     | ❌             |
 | **i18n**                            | ✅ 3 Languages          | ❌                  | ✅                  | ✅                     | ❌             |
 
@@ -146,7 +146,7 @@ Complete these before Day 1 or the 7-day plan fails:
 | 5 (Security)   | "28 database tables. RLS on every single one. Published OWASP security audit with zero critical vulnerabilities. Enterprise-grade from Day 1."                                      |
 | 6 (AI)         | "Built-in Gemini AI chat with RAG knowledge base. ElevenLabs voice — TTS and STT. Your users can literally*talk* to your SaaS. Out of the box."                                     |
 | 7 (Legal)      | "AI Legal Generator. Privacy Policy. Terms of Service. Refund Policy. Version-controlled in your DB. Saves you $2K–$5K in legal fees."                                              |
-| 8 (Tests)      | "200+ tests. 9 E2E suites. 25 unit test files. CI pipeline. Because shipping untested code to production is not a flex."                                                            |
+| 8 (Tests)      | "447+ tests. 6 E2E suites. 42 unit test files. CI pipeline. Because shipping untested code to production is not a flex."                                                            |
 | 9 (Comparison) | "ShipFast: $199 for Stripe + a landing page. AgentNative: $197 for 5 payment providers, AI chat + voice, multi-tenancy, admin panel, affiliate system, security audit. You decide." |
 | 10 (Value)     | "The equivalent market value of what's inside: $8,800+. Enterprise auth ($500), Payment Adapter ($2K), AI+RAG ($1.5K), Voice ($800), Admin ($1K), Security Audit ($3K)."            |
 | 11 (Price)     | "$197. One-time. Unlimited projects. Own the code forever. This is not a template. It's a Senior Engineer in a box."                                                                |
@@ -295,7 +295,7 @@ This is the **highest-leverage day**. Shift from volume (Starter) to value (Grow
 
 | Objection                                  | Kill-Shot Response                                                                                                                                                                                                                                                                                    |
 | :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| "Why not ShipFast?"                        | "ShipFast is $199 for Stripe and a landing page. AgentNative is $197 for 5 payment providers, AI chat + voice, RBAC multi-tenancy, admin panel + impersonation, affiliate system, 200+ tests, and a published OWASP audit. ShipFast gives you a head start. AgentNative gives you a production SaaS." |
+| "Why not ShipFast?"                        | "ShipFast is $199 for Stripe and a landing page. AgentNative is $197 for 5 payment providers, AI chat + voice, RBAC multi-tenancy, admin panel + impersonation, affiliate system, 447+ tests, and a published OWASP audit. ShipFast gives you a head start. AgentNative gives you a production SaaS." |
 | "I can build this myself."                 | "You absolutely can. It'll take 480 hours. At $30/hr, that's $14,400 in opportunity cost. At $50/hr, it's $24,000. Or $197 and you're shipping tonight."                                                                                                                                              |
 | "$197 is a lot for code."                  | "It's $0.41 per hour saved. The equivalent market value is $8,800+ if you bought each component separately: Enterprise Auth ($500), Payment Adapter ($2K), AI + RAG ($1.5K), Voice ($800), Admin + CMS ($1K), Security Audit ($3K). You're getting 97.8% off."                                        |     |
 | "What if AI makes boilerplates obsolete?"  | "AI doesn't replace architecture — it accelerates it. AgentNative is the only boilerplate scored 100/100 by AI agents. Better AI + better architecture = faster shipping. You're future-proofing, not buying legacy."                                                                                 |

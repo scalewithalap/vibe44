@@ -66,7 +66,7 @@ Always use **semantic tokens**. Raw colors break dark mode.
 | `--foreground` | `oklch(0.2 0.02 260)`    | `oklch(0.98 0.01 260)` |
 | `--primary`    | `oklch(46.5% 0.24 302)`  | `oklch(56% 0.29 301)`  |
 
-## Component Inventory (53+ shadcn/ui)
+## Component Inventory (57 shadcn/ui)
 
 | Category   | Components                                                                              |
 | :--------- | :-------------------------------------------------------------------------------------- |

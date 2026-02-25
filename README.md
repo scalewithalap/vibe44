@@ -214,7 +214,7 @@ Security isn't a feature you add later — it's baked into every layer:
 
 | Security Layer               | Implementation                                                          | Protection Against                     |
 | :--------------------------- | :---------------------------------------------------------------------- | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 28 tables                                               | Data isolation between users/tenants   |
+| **Row Level Security (RLS)** | Policies on all 27 tables                                               | Data isolation between users/tenants   |
 | **Edge Rate Limiting**       | Upstash Redis at middleware level                                       | DDoS, brute force, credential stuffing |
 | **Circuit Breaker**          | Auto IP ban after 5 violations                                          | Persistent attackers                   |
 | **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'`                  | XSS, code injection, clickjacking      |
@@ -514,7 +514,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem implementations
     /types.ts              #    PaymentProvider interface contract
   /ai                      # 🧠 Gemini Client, prompts, RAG utilities
-  /db                      # 🗄️ Drizzle Schema (28 tables), migrations
+  /db                      # 🗄️ Drizzle Schema (27 tables), migrations
   /email                   # 📧 Email Adapter (Postmark/Resend) + templates
   /config.ts               # ⚙️ Central configuration (brand, pricing, features)
   /realtime                # 📡 Supabase Realtime broadcast utilities

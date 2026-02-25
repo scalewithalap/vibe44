@@ -57,29 +57,39 @@ export async function createResource(
 }
 ```
 
-## Server Actions Inventory (15 files)
+## Server Actions Inventory (25 files)
 
-| File                 | Purpose                                         |
-| :------------------- | :---------------------------------------------- |
-| `admin.ts`           | Admin operations (user management, blog, legal) |
-| `affiliate.ts`       | Affiliate system (apply, track, payouts)        |
-| `api-keys.ts`        | API key CRUD                                    |
-| `billing.ts`         | Subscription / checkout management              |
-| `contact.ts`         | Contact form submission                         |
-| `dashboard.ts`       | Dashboard data fetching                         |
-| `impersonation.ts`   | Admin user impersonation                        |
-| `mfa.ts`             | MFA enrollment / verification                   |
-| `onboarding.ts`      | Post-signup onboarding                          |
-| `organization.ts`    | Org / team management                           |
-| `passkeys.ts`        | WebAuthn credential management                  |
-| `projects.ts`        | Project CRUD                                    |
-| `support-tickets.ts` | Support ticket system                           |
-| `user.ts`            | Profile operations                              |
-| `waitlist.ts`        | Waitlist signup                                 |
+| File                          | Purpose                                  |
+| :---------------------------- | :--------------------------------------- |
+| `affiliate.ts`                | Affiliate system (apply, track, payouts) |
+| `api-keys.ts`                 | API key CRUD                             |
+| `billing.ts`                  | Subscription / checkout management       |
+| `contact.ts`                  | Contact form submission                  |
+| `dashboard.ts`                | Dashboard data fetching                  |
+| `impersonation.ts`            | Admin user impersonation                 |
+| `mfa.ts`                      | MFA enrollment / verification            |
+| `onboarding.ts`               | Post-signup onboarding                   |
+| `passkeys.ts`                 | WebAuthn credential management           |
+| `projects.ts`                 | Project CRUD                             |
+| `support-tickets.ts`          | Support ticket system                    |
+| `user.ts`                     | Profile operations                       |
+| `waitlist.ts`                 | Waitlist signup                          |
+| **`admin/`**                  |                                          |
+| `admin/_shared.ts`            | Shared admin utilities & helpers         |
+| `admin/affiliates.ts`         | Admin affiliate management               |
+| `admin/organizations.ts`      | Admin organization management            |
+| `admin/system.ts`             | System-level admin operations            |
+| `admin/users.ts`              | Admin user management (roles, bans)      |
+| `admin/webhooks.ts`           | Admin webhook management                 |
+| **`organization/`**           |                                          |
+| `organization/_shared.ts`     | Shared org utilities & helpers           |
+| `organization/core.ts`        | Organization CRUD                        |
+| `organization/invitations.ts` | Org invite management                    |
+| `organization/members.ts`     | Org member management                    |
 
 > ⚠️ **Impersonation Pattern:** All data-fetching Server Actions (e.g., `dashboard.ts`, `projects.ts`) must call `getEffectiveUserId(user.id)` from `@/lib/admin/impersonation` to resolve the correct user ID during impersonation. Write operations (mutations) intentionally use the raw `user.id` to prevent accidental modification of impersonated user data.
 
-## API Routes Inventory (19 groups)
+## API Routes Inventory (20 groups)
 
 | Route                  | Purpose                                                |
 | :--------------------- | :----------------------------------------------------- |
@@ -90,6 +100,7 @@ export async function createResource(
 | `billing/`             | Checkout, portal, cancel, subscription, guest-checkout |
 | `dashboard/`           | Dashboard stats                                        |
 | `developer/keys/`      | API key management                                     |
+| `downloads/[token]/`   | Digital product file delivery                          |
 | `health/`              | System health check (30s cached)                       |
 | `invitations/[token]/` | Org invite acceptance                                  |
 | `invoices/[id]/`       | Invoice PDF generation                                 |
@@ -105,7 +116,7 @@ export async function createResource(
 
 ### API Route Security Rules
 
-Rules enforced across all 58 routes (validated via security audit):
+Rules enforced across all 61 routes (validated via security audit):
 
 | Rule                         | Pattern                                                                       | Example                                        |
 | :--------------------------- | :---------------------------------------------------------------------------- | :--------------------------------------------- |

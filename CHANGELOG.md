@@ -212,7 +212,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔧 Server Action Architecture
 
-- **Shared `ActionResult` type** — `lib/types/action-result.ts` is the single canonical response type for all 15 server action files
+- **Shared `ActionResult` type** — `lib/types/action-result.ts` is the single canonical response type for all 25 server action files (including `admin/` and `organization/` sub-modules)
 - **Centralized admin auth** — `contact.ts`, `waitlist.ts`, `impersonation.ts` use `verifyAdmin()` from `lib/admin` (no local implementations)
 - **Enhanced `verifyAdmin`** — Returns `{ userId, email, role }` for full audit logging
 - **Inline auth deduplication** — All server actions use `requireUser()` / `getUser()` from `lib/auth/server` (no inline `createClient()` + `getUser()` blocks)
@@ -305,7 +305,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Zod Validation** — i18n-aware factory functions with `ReturnType` type inference
 - **`handleActionError()` Wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses across Server Actions
 - **Standardized File Headers** — ASCII headers + architecture summaries
-- **shadcn/ui** — 53+ component primitives (you own the code)
+- **shadcn/ui** — 57 component primitives (you own the code)
 
 ### 🧪 Testing & Quality Assurance
 

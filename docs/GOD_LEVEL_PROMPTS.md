@@ -723,9 +723,9 @@ Architecture changes affect:
 - .agent/skills/agentnative-backend/SKILL.md
 - .agent/skills/agentnative-frontend/SKILL.md
 - .agent/skills/agentnative-i18n/SKILL.md
-- docs/TECHNICAL_ARCHITECTURE.md
-- docs/BACKEND_SETUP.md
-- docs/FRONTEND_SETUP.md
+- docs/ARCHITECTURE.md
+- docs/BACKEND.md
+- docs/FRONTEND.md
 
 ### Step 2: Update Backend SKILL.md
 
@@ -2249,9 +2249,9 @@ Run this protocol when you have:
 Architecture changes affect:
 - .agent/skills/agentnative-backend/SKILL.md
 - .agent/skills/agentnative-frontend/SKILL.md
-- docs/TECHNICAL_ARCHITECTURE.md
-- docs/BACKEND_SETUP.md
-- docs/FRONTEND_SETUP.md
+- docs/ARCHITECTURE.md
+- docs/BACKEND.md
+- docs/FRONTEND.md
 
 ### Step 2: Update Backend SKILL.md
 

@@ -22,7 +22,7 @@
 | API Layer       | oRPC                         | Type-safe RPC (~12 endpoints)                            |
 | Validation      | Zod                          | Runtime schema validation                                |
 | i18n            | next-intl                    | 3 locales (en, es, fr)                                   |
-| UI Components   | shadcn/ui                    | 53+ components                                           |
+| UI Components   | shadcn/ui                    | 57 components                                            |
 | Design System   | Glassmorphism 2.0            | Glass surfaces, tri-font typography                      |
 | Motion          | motion (v11+)                | LazyMotion, spring physics                               |
 | Styling         | Tailwind CSS v4              | OKLCH color palette                                      |
@@ -37,37 +37,51 @@ app/
 │   ├── dashboard/        # Main user dashboard (projects, settings, tickets, etc.)
 │   ├── billing/          # Subscription management
 │   ├── onboarding/       # Post-signup onboarding flow
-│   └── super-admin/      # Admin panel (13 modules)
-├── actions/              # Server Actions (15 files)
-└── api/                  # API routes (19 route groups)
+│   └── super-admin/      # Admin panel (14 modules)
+├── actions/              # Server Actions (25 files)
+└── api/                  # API routes (20 route groups)
 
 lib/
+├── actions/              # Server Action wrapper & error handler
 ├── activity/             # logActivity() — centralized audit logging
 ├── admin/                # verifyAdmin() + impersonation helpers
+├── affiliate/            # Affiliate & referral tracking logic
 ├── ai/                   # Gemini AI, embeddings, ElevenLabs, conversations
 ├── analytics/            # Universal analytics adapter (9 providers)
+├── api/                  # OpenAPI spec generation
+├── api-keys/             # API key management (CRUD, hashing, usage)
 ├── auth/                 # requireUser(), getUser() — centralized auth helpers
 ├── billing/              # Credit helpers & billing logic
-├── config.ts             # ⭐ Central config: pricing, features, branding
+├── blog/                 # Blog post helpers
+├── config/               # App, pricing, products, environment config
+├── config.ts             # ⭐ Central config barrel export
+├── constants/            # Mock data, breakpoints, chart colors, onboarding
 ├── db/
 │   ├── index.ts          # Drizzle client
 │   └── schema.ts         # ⭐ All 27 database table definitions
+├── downloads/            # Digital product file delivery
 ├── email/                # Universal email adapter (2 providers)
 ├── i18n/                 # Locale routing & request config
+├── invoices/             # Invoice generation & PDF export
+├── legal-generator/      # AI-powered legal document generation
 ├── payments/             # Universal payment adapter (5 providers)
 ├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/)
 ├── ratelimit/            # Tier-based rate limits + circuit breaker
+├── realtime/             # Supabase Realtime channel helpers
 ├── rpc/                  # oRPC type-safe API layer
 ├── seo/                  # Metadata generators & JSON-LD schemas
-├── supabase/             # Client + Server + Service Role clients
+├── services/             # Shared service utilities
 ├── storage/              # File upload (presigned URLs)
+├── supabase/             # Client + Server + Service Role clients
+├── system/               # Logger, health checks, system utilities
 ├── trigger/              # Trigger.dev background jobs (index.ts, handlers/)
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── validations/          # Shared Zod schemas (i18n-aware factories)
+├── webhooks/             # Centralized webhook processing utilities
 └── utils.ts              # General utilities
 
 components/
-├── ui/                   # 53+ shadcn/ui primitives
+├── ui/                   # 57 shadcn/ui primitives
 ├── marketing/            # Landing page sections (hero, pricing, FAQ, etc.)
 ├── dashboard/            # Dashboard components (charts, settings, projects)
 ├── auth/                 # Auth forms (login, signup, MFA, passkeys)
@@ -86,7 +100,7 @@ content/                  # Nextra V4 MDX documentation (end-user help center)
 docs/                     # Developer documentation (this directory)
 .agent/
 ├── skills/               # SKILL.md files (backend, frontend, i18n)
-└── workflows/            # 13 reusable agent workflows
+└── workflows/            # 14 reusable agent workflows
 ```
 
 ## Architectural Patterns
@@ -227,8 +241,14 @@ getEnvironment(); // Returns raw NODE_ENV string (for Sentry, logging, etc.)
 | [EMAIL.md](./EMAIL.md)                                      | Email templates, providers                  |
 | [DEPLOYMENT.md](./DEPLOYMENT.md)                            | Vercel, Railway                             |
 | [CUSTOMIZATION.md](./CUSTOMIZATION.md)                      | Branding, i18n, analytics                   |
-| [WORKFLOWS.md](./WORKFLOWS.md)                              | 13 agent workflows                          |
+| [WORKFLOWS.md](./WORKFLOWS.md)                              | 14 agent workflows                          |
 | [i18n SKILL.md](../.agent/skills/agentnative-i18n/SKILL.md) | i18n namespace routing, locale architecture |
+| [SECURITY_AUDIT.md](./SECURITY_AUDIT.md)                    | Defense-in-depth security analysis          |
+| [TROUBLESHOOTING_GUIDE.md](./TROUBLESHOOTING_GUIDE.md)      | Common issues and fixes                     |
+| [WEBHOOKS_SETUP.md](./WEBHOOKS_SETUP.md)                    | Payment webhook configuration               |
+| [GOD_LEVEL_PROMPTS.md](./GOD_LEVEL_PROMPTS.md)              | AI agent prompts for development            |
+| [AI_AGENT_READINESS.md](./AI_AGENT_READINESS.md)            | Machine readability audit                   |
+| [launch_revenue_report.md](./launch_revenue_report.md)      | Pricing strategy & launch playbook          |
 
 ---
 

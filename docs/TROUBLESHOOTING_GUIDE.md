@@ -108,7 +108,7 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | Styles not applying       | Import from `@/components/ui/`, restart dev server                        |
 | Dark mode broken          | Use `bg-background` / `text-foreground`, not hardcoded colors             |
 | Card styling inconsistent | Use `GlowCard` component, not inline glassmorphism styles                 |
-| Chart colors wrong        | Use `CHART_COLORS` from `@/lib/chart-colors`                              |
+| Chart colors wrong        | Use `CHART_COLORS` from `@/lib/constants/chart-colors`                    |
 | Fonts not loading         | Check layout.tsx font definitions, verify Tailwind config                 |
 | Motion bloat              | `import { m } from "motion/react"` (not `framer-motion`)                  |
 

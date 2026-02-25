@@ -1,6 +1,6 @@
 ---
 name: agentnative-frontend
-description: The authoritative design system for AgentNative's frontend. Enforces "Glassmorphism 2.0," "Bento" layouts, and high-precision motion. Covers tri-font typography, OKLCH color palette, 53+ shadcn/ui components, LazyMotion animation physics, SSR/RSC patterns, bundle optimization, accessibility standards, and auth split-screen patterns.
+description: The authoritative design system for AgentNative's frontend. Enforces "Glassmorphism 2.0," "Bento" layouts, and high-precision motion. Covers tri-font typography, OKLCH color palette, 57 shadcn/ui components, LazyMotion animation physics, SSR/RSC patterns, bundle optimization, accessibility standards, and auth split-screen patterns.
 ---
 
 # AgentNative Visual Language
@@ -88,7 +88,7 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 
 ## Component Inventory
 
-### UI Primitives (`components/ui/`) — 53 shadcn/ui
+### UI Primitives (`components/ui/`) — 57 shadcn/ui
 
 | Category   | Components                                                                               |
 | :--------- | :--------------------------------------------------------------------------------------- |

@@ -60,7 +60,7 @@ const {
 if (authError || !user) return { success: false, error: "Unauthorized" };
 ```
 
-Audited files: `admin.ts`, `billing.ts`, `contact.ts`, `organization.ts`, `api-keys.ts`, `affiliate.ts`, `support.ts`, `user.ts`, `ai.ts`.
+Audited files: `affiliate.ts`, `billing.ts`, `contact.ts`, `api-keys.ts`, `support.ts`, `user.ts`, `ai.ts`, `admin/_shared.ts`, `admin/affiliates.ts`, `admin/organizations.ts`, `admin/system.ts`, `admin/users.ts`, `admin/webhooks.ts`, `organization/_shared.ts`, `organization/core.ts`, `organization/invitations.ts`, `organization/members.ts`, and others.
 
 ## CSRF Protection
 
@@ -133,9 +133,9 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 Admin-protected paths: `/super-admin/*` (dashboard, users, organizations, contacts, tickets, knowledge base).
 
-## API Route Audit (58 Routes)
+## API Route Audit (61 Routes)
 
-A comprehensive audit of all 58 API route files in `app/api/` was conducted. Each route was reviewed against authentication, authorization, input validation, error handling, and rate limiting checklists.
+A comprehensive audit of all 61 API route files in `app/api/` was conducted. Each route was reviewed against authentication, authorization, input validation, error handling, and rate limiting checklists.
 
 ### Findings Summary
 
@@ -164,11 +164,12 @@ A comprehensive audit of all 58 API route files in `app/api/` was conducted. Eac
 
 ### Audit Scope
 
-All 19 API route groups reviewed:
+All 20 API route groups reviewed:
 
-- `admin/` (blog-categories, conversations, knowledge-base, legal, posts, support-tickets, users)
-- `affiliate/`, `analytics/`, `auth/`, `billing/`, `dashboard/`, `health/`
-- `notifications/`, `projects/`, `qstash/`, `support/`, `upload/`, `webhooks/`
+- `admin/` (affiliates, analytics, blog-categories, contacts, conversations, knowledge-base, legal, organizations, posts, support-tickets, system, users, waitlist, webhooks)
+- `affiliate/`, `analytics/`, `auth/`, `billing/`, `dashboard/`, `developer/`, `downloads/`
+- `health/`, `invitations/`, `invoices/`, `legal/`, `notifications/`, `projects/`
+- `qstash/`, `rpc/`, `support/`, `upload/`, `user/`, `waitlist/`, `webhooks/`
 
 ### Key Patterns Validated (Pass)
 
@@ -182,9 +183,9 @@ All 19 API route groups reviewed:
 
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md) · [PAYMENTS.md](./PAYMENTS.md)
 
-## Lib Module Audit (107 Files)
+## Lib Module Audit (125 Files)
 
-A comprehensive audit of all 107 TypeScript files across 30 subdirectories in `lib/` was conducted. Each module was reviewed against data exposure, type safety, PII leakage, and atomic operation checklists.
+A comprehensive audit of all 125 TypeScript files across 33 subdirectories in `lib/` was conducted. Each module was reviewed against data exposure, type safety, PII leakage, and atomic operation checklists.
 
 ### Findings Summary
 
@@ -265,9 +266,9 @@ A comprehensive audit of all component files in `components/` and CI/CD workflow
 
 See also: [AUTHENTICATION.md](./AUTHENTICATION.md) · [BACKEND.md](./BACKEND.md)
 
-## Server Action & Endpoint Audit (15 Files)
+## Server Action & Endpoint Audit (25 Files)
 
-A comprehensive audit of all 15 server action files in `app/actions/` and 5 security-critical API routes was conducted. Each file was reviewed against activity logging, input validation, data minimization, error handling, rate limiting, and query pagination checklists.
+A comprehensive audit of all 25 server action files in `app/actions/` (including `admin/` and `organization/` sub-modules) and 5 security-critical API routes was conducted. Each file was reviewed against activity logging, input validation, data minimization, error handling, rate limiting, and query pagination checklists.
 
 ### Findings Summary
 
@@ -398,15 +399,15 @@ A targeted audit of all billing-related API routes in `app/api/billing/` was con
 
 ### Resolved Findings
 
-| ID  | Severity | File                                  | Issue                                                        | Fix                                                                          |
-| :-- | :------- | :------------------------------------ | :----------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| C-1 | Critical | `product-purchase-status/route.ts`    | IDOR via raw `uid` query parameter for guest purchase lookup | Removed `uid` guest fallback — only authenticated users can check status     |
-| H-1 | High     | `subscription/route.ts`               | Subscription lookup queried by internal UUID instead of provider ID | Changed to query by `providerSubscriptionId`                                 |
-| H-2 | High     | `product-checkout/route.ts`           | Internal `userId` leaked in checkout success URL             | Removed `userId` from success URL query parameters                           |
-| M-1 | Medium   | `guest-checkout/route.ts`, `product-checkout/route.ts` | `listUsers()` default 50-user limit missed users beyond page 1 | Set explicit `perPage: 1000` pagination bound                                |
-| M-2 | Medium   | `lib/payments/utils.ts`               | `mapProductNameToTier()` returned non-existent "agency" tier | Mapped "agency" and "enterprise" to existing "pro" tier                      |
-| L-1 | Low      | `cancel/route.ts`                     | Over-fetching entire profile row for cancellation            | Select only `subscriptionId` column                                          |
-| L-2 | Low      | `checkout/route.ts`, `cancel/route.ts`, `portal/route.ts` | No rate limiting on billing routes                           | Added `checkRateLimit()` to checkout, cancel, and portal routes              |
+| ID  | Severity | File                                                      | Issue                                                               | Fix                                                                      |
+| :-- | :------- | :-------------------------------------------------------- | :------------------------------------------------------------------ | :----------------------------------------------------------------------- |
+| C-1 | Critical | `product-purchase-status/route.ts`                        | IDOR via raw `uid` query parameter for guest purchase lookup        | Removed `uid` guest fallback — only authenticated users can check status |
+| H-1 | High     | `subscription/route.ts`                                   | Subscription lookup queried by internal UUID instead of provider ID | Changed to query by `providerSubscriptionId`                             |
+| H-2 | High     | `product-checkout/route.ts`                               | Internal `userId` leaked in checkout success URL                    | Removed `userId` from success URL query parameters                       |
+| M-1 | Medium   | `guest-checkout/route.ts`, `product-checkout/route.ts`    | `listUsers()` default 50-user limit missed users beyond page 1      | Set explicit `perPage: 1000` pagination bound                            |
+| M-2 | Medium   | `lib/payments/utils.ts`                                   | `mapProductNameToTier()` returned non-existent "agency" tier        | Mapped "agency" and "enterprise" to existing "pro" tier                  |
+| L-1 | Low      | `cancel/route.ts`                                         | Over-fetching entire profile row for cancellation                   | Select only `subscriptionId` column                                      |
+| L-2 | Low      | `checkout/route.ts`, `cancel/route.ts`, `portal/route.ts` | No rate limiting on billing routes                                  | Added `checkRateLimit()` to checkout, cancel, and portal routes          |
 
 ### Key Patterns Validated (Pass)
 

@@ -11,7 +11,7 @@
 | Documentation Density     | 100/100 | 4-layer comment hierarchy (File Header → Section → Declaration → Inline) |
 | Naming Convention Clarity | 100/100 | `snake_case` DB ↔ `camelCase` TS, semantic file names, no magic strings  |
 | Single Source of Truth    | 100/100 | `lib/config.ts` drives pricing, branding, feature flags globally         |
-| Agent Instruction Surface | 100/100 | `.agent/skills/` (2 SKILLs) + `.agent/workflows/` (13 playbooks)         |
+| Agent Instruction Surface | 100/100 | `.agent/skills/` (3 SKILLs) + `.agent/workflows/` (14 playbooks)         |
 
 ## The `.agent/` Architecture
 
@@ -20,8 +20,10 @@
 ├── skills/
 │   ├── agentnative-backend/
 │   │   └── SKILL.md    ← Backend: schema, Server Actions, payments, auth, AI
-│   └── agentnative-frontend/
-│       └── SKILL.md    ← Frontend: design system, components, motion, SSR/RSC
+│   ├── agentnative-frontend/
+│   │   └── SKILL.md    ← Frontend: design system, components, motion, SSR/RSC
+│   └── agentnative-i18n/
+│       └── SKILL.md    ← i18n: namespace routing, locale architecture
 └── workflows/
     ├── add-feature.md           ├── add-api-route.md
     ├── add-payment-provider.md  ├── add-email-template.md
@@ -29,7 +31,7 @@
     ├── add-ui-component.md      ├── database-migration.md
     ├── deploy.md                ├── debugging.md
     ├── security-audit.md        ├── testing.md
-    └── remove-org-feature.md
+    ├── remove-org-feature.md    └── remove-mock-data.md
 ```
 
 **How it works:** AI IDEs (Google Antigravity, Cursor, Windsurf) read `.agent/skills/*.md` and inject them into the system prompt before any query. Workflow files provide step-by-step playbooks for common tasks.
@@ -87,7 +89,7 @@
 ## Agent Readiness Checklist
 
 - [x] `.agent/skills/` with comprehensive SKILL.md files
-- [x] `.agent/workflows/` with 13 task automation playbooks
+- [x] `.agent/workflows/` with 14 task automation playbooks
 - [x] Modular file structure (avg. < 200 lines/file)
 - [x] Strict TypeScript with zero `any` types
 - [x] Zod validation on all API boundaries

@@ -1,6 +1,6 @@
 # Workflows
 
-> 13 agent workflows for common development tasks. Each workflow is a step-by-step guide located in `.agent/workflows/`.
+> 14 agent workflows for common development tasks. Each workflow is a step-by-step guide located in `.agent/workflows/`.
 
 ## Workflow Reference
 
@@ -19,6 +19,7 @@
 | Security Audit       | `security-audit.md`       | Security review checklist           |
 | Testing              | `testing.md`              | Unit + E2E test creation            |
 | Remove Org Feature   | `remove-org-feature.md`   | Remove multi-tenancy cleanly        |
+| Remove Mock Data     | `remove-mock-data.md`     | Remove demo data for production     |
 
 ## Using Workflows
 
@@ -157,6 +158,16 @@ Cleanly removes multi-tenancy if you don't need it:
 3. Remove org Server Actions.
 4. Update middleware (remove org context).
 5. Clean locale files.
+
+### Remove Mock Data (`remove-mock-data.md`)
+
+Removes all demo/mock data when your database has real data:
+
+1. Set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`.
+2. Delete `lib/constants/mock-data.ts` if no longer needed.
+3. Remove mock data imports from all 6 consumer files.
+4. Verify dashboard displays empty states or real data.
+5. Run `npm run type-check` to confirm no broken imports.
 
 ---
 
