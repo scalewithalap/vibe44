@@ -9,10 +9,10 @@ description: How to add a new UI component following the design system
 Before creating, check if similar exists:
 
 - `components/auth/` - Auth UI & logic
-- `components/blog/` - Blog preview components
 - `components/dashboard/` - Dashboard-specific
 - `components/global/` - Cross-layout components
 - `components/marketing/` - Marketing page components
+- `components/providers/` - Global context providers
 - `components/super-admin/` - Admin-specific
 - `components/support/` - Support ticketing/chat
 - `components/ui/` - Base shadcn components

@@ -72,7 +72,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Human Escalation** — AI-to-ticket workflow with conversation context; AI detects escalation intent in any language via `classifyIntent()`
 - **Message Deduplication** — Client-side + event ID tracking
 
-### 📊 Dashboard & Analytics
+### 💻 Dashboard & Analytics
 
 - **Overview Dashboard** — KPI metric cards, revenue area charts, activity bar charts
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)

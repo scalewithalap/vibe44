@@ -52,15 +52,11 @@
 | `app/(auth)/`             |     6 |       ~100 | Authentication pages       |
 | `app/(marketing)/`        |    14 |       ~120 | Public landing pages       |
 | `app/(protected)/`        |    38 |       ~150 | Authenticated user pages   |
-| `components/analytics/`   |     1 |        ~50 | Analytics integrations     |
 | `components/auth/`        |     9 |       ~100 | Auth UI & logic            |
-| `components/blog/`        |     1 |       ~150 | Blog preview components    |
 | `components/dashboard/`   |    32 |       ~120 | Dashboard feature UI       |
-| `components/global/`      |     3 |        ~50 | Cross-layout components    |
-| `components/i18n/`        |     1 |        ~60 | Locale switching           |
-| `components/marketing/`   |    21 |       ~100 | Landing page sections      |
-| `components/providers/`   |     2 |        ~40 | Global context providers   |
-| `components/seo/`         |     1 |        ~80 | Search engine optimization |
+| `components/global/`      |     4 |        ~50 | Cross-layout components    |
+| `components/marketing/`   |    22 |       ~100 | Landing page sections      |
+| `components/providers/`   |     3 |        ~40 | Global context providers   |
 | `components/super-admin/` |    13 |       ~150 | Admin/God-Mode panels      |
 | `components/support/`     |    13 |       ~120 | Support ticketing/chat     |
 | `components/ui/`          |   57+ |        ~80 | Atomic design primitives   |

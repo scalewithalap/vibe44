@@ -140,40 +140,22 @@ Components are categorized into dedicated submodules:
 | `contact/` | Contact/sales form interfaces |
 | `interactive/`| Interactive demo modules |
 
-### Analytics (`components/analytics/`)
+### Providers (`components/providers/`)
 
-| File           | Purpose                               |
-| :------------- | :------------------------------------ |
-| `provider.tsx` | Universal analytics provider wrappers |
+| File                     | Purpose                                    |
+| :----------------------- | :----------------------------------------- |
+| `analytics-provider.tsx` | Universal analytics provider wrappers      |
+| `motion-provider.tsx`    | Top-level context provider for LazyMotion  |
+| `theme-provider.tsx`     | Top-level context provider for next-themes |
 
-### Blog (`components/blog/`)
-
-| File            | Purpose                   |
-| :-------------- | :------------------------ |
-| `blog-card.tsx` | Global blog UI components |
-
-### i18n (`components/i18n/`)
+### Global (`components/global/`)
 
 | File                  | Purpose                                                             |
 | :-------------------- | :------------------------------------------------------------------ |
 | `locale-switcher.tsx` | Glass dropdown, cookie persistence. Gated by `config.features.i18n` |
-
-### Providers (`components/providers/`)
-
-| File                  | Purpose                                    |
-| :-------------------- | :----------------------------------------- |
-| `motion-provider.tsx` | Top-level context provider for LazyMotion  |
-| `theme-provider.tsx`  | Top-level context provider for next-themes |
-
-### SEO (`components/seo/`)
-
-| File          | Purpose                           |
-| :------------ | :-------------------------------- |
-| `json-ld.tsx` | SEO and structured data utilities |
-
-### i18n (`components/i18n/`)
-
-`locale-switcher.tsx` — Glass dropdown, cookie persistence. Gated by `config.features.i18n`.
+| `json-ld.tsx`         | SEO and structured data utilities                                   |
+| `header.tsx`          | Main site navigation and layout header                              |
+| `footer.tsx`          | Main site navigation and layout footer                              |
 
 #### Locale Directory Structure
 

@@ -29,7 +29,7 @@ import { RoiCalculator } from "@/components/marketing/landing/roi-calculator";
 import { FAQ } from "@/components/marketing/landing/faq";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
-import { JsonLd } from "@/components/seo/json-ld";
+import { JsonLd } from "@/components/global/json-ld";
 import { Metadata } from "next";
 
 // =============================================================================

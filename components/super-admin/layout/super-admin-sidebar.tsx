@@ -38,11 +38,11 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 /**
- * @component NavAdmin
+ * @component SuperAdminSidebar
  * @description Sidebar menu items reserved for super-admin users.
  * Shows all available admin panel pages.
  */
-export function NavAdmin() {
+export function SuperAdminSidebar() {
   const pathname = usePathname();
   const t = useTranslations("SuperAdmin.nav");
   const tCommon = useTranslations("Common");

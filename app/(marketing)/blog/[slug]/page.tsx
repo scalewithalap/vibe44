@@ -20,7 +20,7 @@ import {
   generateArticleSchema,
   siteConfig,
 } from "@/lib/seo";
-import { JsonLd } from "@/components/seo/json-ld";
+import { JsonLd } from "@/components/global/json-ld";
 
 // -----------------------------------------------------------------------------
 // METADATA

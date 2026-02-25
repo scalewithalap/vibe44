@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Rocket } from "lucide-react";
 import { NavMain } from "@/components/dashboard/layout/sidebar-main-nav";
-import { NavAdmin } from "@/components/super-admin/layout/nav-admin";
+import { SuperAdminSidebar } from "@/components/super-admin/layout/super-admin-sidebar";
 import { NavUser } from "@/components/dashboard/layout/siderbar-user-nav";
 import {
   Sidebar,
@@ -111,7 +111,7 @@ export function AppSidebar({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
-            <NavAdmin />
+            <SuperAdminSidebar />
           </>
         ) : (
           <>

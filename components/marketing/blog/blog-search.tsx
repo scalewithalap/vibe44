@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { BlogCard } from "@/components/blog/blog-card";
+import { BlogCard } from "@/components/marketing/blog/blog-card";
 import { m, AnimatePresence } from "motion/react";
 import type { BlogPost, BlogCategory } from "@/lib/blog";
 import { cn } from "@/lib/utils";

@@ -21,7 +21,7 @@ import { PricingSection } from "@/components/marketing/common/pricing-section";
 import { DigitalProductsSection } from "@/components/marketing/common/digital-products-section";
 import { FAQ } from "@/components/marketing/landing/faq";
 import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
-import { JsonLd } from "@/components/seo/json-ld";
+import { JsonLd } from "@/components/global/json-ld";
 
 /**
  * Generate Metadata.
