@@ -152,7 +152,7 @@ export function PricingSection({
   const [user, setUser] = useState<User | null>(null);
   const [guestModalOpen, setGuestModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<{
-    id: "starter" | "pro";
+    id: string;
     interval: BillingInterval;
   } | null>(null);
 
@@ -164,7 +164,7 @@ export function PricingSection({
   }, []);
 
   const savingsPercent = 17;
-  const hasLifetime = config.features.lifetimePurchases;
+  const hasLifetime = config.billing.lifetimePurchases;
 
   const handleCheckout = (tier: PricingTierConfig) => {
     if (tier.monthlyPriceInCents === 0) {
@@ -184,7 +184,7 @@ export function PricingSection({
     // Guest Checkout Logic
     if (!user) {
       setSelectedTier({
-        id: tier.id as "starter" | "pro",
+        id: tier.id,
         interval,
       });
       setGuestModalOpen(true);
@@ -196,7 +196,7 @@ export function PricingSection({
     startTransition(async () => {
       try {
         const result = await createCheckout({
-          tierId: tier.id as "free" | "starter" | "pro",
+          tierId: tier.id,
           interval,
         });
 

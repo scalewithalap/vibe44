@@ -61,7 +61,7 @@ export default async function PricingPage() {
     },
     {
       question: tFaq("items.4.question"),
-      answer: config.features.lifetimePurchases
+      answer: config.billing.lifetimePurchases
         ? tFaq("items.4.answer", { we: tCommon("we") })
         : tFaq("items.4_monthly.answer"),
     },

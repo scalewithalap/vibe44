@@ -30,37 +30,26 @@ export async function GET(request: NextRequest) {
   try {
     const tBilling = await getTranslations("Billing.serverActions");
 
-    if (!config.features.digitalProducts) {
+    if (!config.billing.digitalProducts) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },
       );
     }
 
-    // Authenticate — supports both session auth and guest uid fallback
-    let lookupUserId: string | null = null;
-
+    // Authenticate — only session-authenticated users can check purchase status.
+    // Guest users must first set their password via the reset email, then log in.
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (user) {
-      lookupUserId = user.id;
-    } else {
-      // Guest fallback — uid from checkout success URL
-      const uid = request.nextUrl.searchParams.get("uid");
-      if (uid) {
-        lookupUserId = uid;
-      }
+    if (!user) {
+      // Not authenticated — return pending so frontend polls until session exists
+      return NextResponse.json({ pending: true });
     }
 
-    if (!lookupUserId) {
-      return NextResponse.json(
-        { error: tBilling("unauthorized") },
-        { status: 401 },
-      );
-    }
+    const lookupUserId = user.id;
 
     const productId = request.nextUrl.searchParams.get("productId");
     if (!productId) {

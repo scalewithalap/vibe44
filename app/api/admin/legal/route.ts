@@ -81,7 +81,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(documents);
   } catch (error) {
-    console.error("Legal documents GET error:", error);
+    console.error("[Admin Legal GET] Error:", error);
     return NextResponse.json(
       { error: "Failed to fetch legal documents" }, // Fallback: tAdmin("fetchLegalDocsError")
       { status: 500 },
@@ -127,13 +127,10 @@ export async function POST(request: Request) {
       document,
     });
   } catch (error) {
-    console.error("Legal document generation error:", error);
+    console.error("[Admin Legal POST] Generation error:", error);
     return NextResponse.json(
       {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Failed to generate document", // Fallback: tAdmin("generateDocError")
+        error: "Failed to generate document",
       },
       { status: 500 },
     );

@@ -11,6 +11,7 @@ import {
   index,
 } from "./_drizzle";
 import { profiles } from "./users";
+import { getDefaultTierId } from "@/lib/config/pricing";
 
 // =============================================================================
 // ORGANIZATIONS TABLE
@@ -35,7 +36,7 @@ export const organizations = pgTable("organizations", {
     .references(() => profiles.id, { onDelete: "cascade" }),
 
   // Subscription (derived from owner's subscription for simplicity)
-  subscriptionTier: text("subscription_tier").default("free"),
+  subscriptionTier: text("subscription_tier").default(getDefaultTierId()),
   maxMembers: integer("max_members").default(1),
 
   // Seat-based billing

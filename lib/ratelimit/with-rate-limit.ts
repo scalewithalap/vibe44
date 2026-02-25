@@ -21,6 +21,7 @@
 
 import { NextRequest } from "next/server";
 import { createClient } from "@/lib/auth/server";
+import { isValidTierId, getDefaultTierId } from "@/lib/config/pricing";
 import {
   rateLimit,
   createRateLimitResponse,
@@ -110,18 +111,24 @@ async function getUserTier(): Promise<SubscriptionTier> {
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user?.id) return "free";
+    if (!user?.id) return getDefaultTierId();
 
-    // This would normally query the database for the user's subscription
-    // For now, we'll check user metadata or default to free
-    const tier = user.app_metadata?.tier as SubscriptionTier | undefined;
-    if (tier && ["free", "starter", "pro"].includes(tier)) {
-      return tier;
-    }
+    // Query the profiles table for the user's subscription tier.
+    // This is set by the payment sync flow (lib/payments/db-sync.ts).
+    const { db } = await import("@/lib/db");
+    const { profiles } = await import("@/lib/db/schema");
+    const { eq } = await import("drizzle-orm");
 
-    return "free";
+    const [profile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const tier = profile?.subscriptionTier as SubscriptionTier | null;
+    return tier && isValidTierId(tier) ? tier : getDefaultTierId();
   } catch {
-    return "free";
+    return getDefaultTierId();
   }
 }
 
@@ -139,19 +146,16 @@ async function getUserTier(): Promise<SubscriptionTier> {
  * @example
  * ```ts
  * // Static tier
- * // Static tier
  * export const POST = withRateLimit(handler, { tier: 'free' });
  *
  * // Dynamic tier based on user
- * // Dynamic tier based on user
  * export const POST = withRateLimit(handler); // Auto-detects tier
  *
- * // Skip rate limiting for admins
- * // Skip rate limiting for admins
+ * // Skip rate limiting for super-admins
  * export const POST = withRateLimit(handler, {
  *   skip: async (req) => {
  *     const user = await getUser(req);
- *     return user?.role === 'admin';
+ *     return user?.role === 'super-admin';
  *   }
  * });
  * ```
@@ -234,7 +238,7 @@ export function withRateLimit(
  */
 export async function checkRateLimit(
   request: NextRequest,
-  tier: SubscriptionTier = "free",
+  tier: SubscriptionTier = getDefaultTierId(),
 ): Promise<RateLimitResult> {
   if (!isRateLimitingEnabled()) {
     return { success: true, limit: 0, remaining: 0, reset: 0 };

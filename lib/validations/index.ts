@@ -30,6 +30,7 @@
  */
 
 import { z } from "zod";
+import { getTierZodEnum } from "@/lib/config/pricing";
 
 // =============================================================================
 // TRANSLATION FUNCTION TYPE
@@ -134,7 +135,7 @@ export const billingSchemas = {
    * Checkout session creation
    */
   checkout: z.object({
-    tierId: z.enum(["free", "starter", "pro"]),
+    tierId: z.enum(getTierZodEnum()),
     interval: z.enum(["month", "year", "one_time"]),
     successUrl: z.url().optional(),
     cancelUrl: z.url().optional(),

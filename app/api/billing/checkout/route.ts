@@ -19,18 +19,21 @@ import { eq } from "drizzle-orm";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
-  type PricingTierId,
   type BillingInterval,
   config,
+  getDefaultTierId,
+  getTierZodEnum,
 } from "@/lib/config";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
 // Request validation schema
 const checkoutSchema = z.object({
-  tierId: z.enum(["free", "starter", "pro"]),
+  tierId: z.enum(getTierZodEnum()),
   interval: z.enum(["month", "year", "one_time"]),
   successUrl: z.url().optional(),
   cancelUrl: z.url().optional(),
@@ -44,6 +47,12 @@ const checkoutSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const tBilling = await getTranslations("Billing.serverActions");
+
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
 
     // 1. Authenticate user
     const supabase = await createClient();
@@ -71,8 +80,9 @@ export async function POST(request: NextRequest) {
 
     const { tierId, interval, successUrl, cancelUrl } = parsed.data;
 
-    // 3. Can't checkout for free tier
-    if (tierId === "free") {
+    // 3. Can't checkout for default/free tier
+    const defaultTier = getDefaultTierId();
+    if (tierId === defaultTier) {
       return NextResponse.json(
         { error: tBilling("freeTierCheckoutError") },
         { status: 400 },
@@ -95,7 +105,7 @@ export async function POST(request: NextRequest) {
     // 5. Get the price ID for the selected tier and interval
     const providerType = getPaymentProviderType();
     const priceId = getPriceId(
-      tierId as PricingTierId,
+      tierId,
       interval as BillingInterval,
       providerType,
     );

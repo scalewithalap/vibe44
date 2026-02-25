@@ -23,7 +23,7 @@
  *
  * Features:
  * - **Subscription Overview**: Current plan, pricing, and status badge.
- * - **Usage Limits**: Only shown when `config.billing.usageBased === true`.
+ * - **Usage Limits**: Only shown when `config.billing.credits.enabled === true`.
  * - **Billing History**: Invoice table fetched from Supabase (with mock fallback).
  * - **Payment Method**: Card display + Stripe portal integration.
  *
@@ -203,7 +203,7 @@ function BillingLoadingSkeleton() {
 /**
  * @component UsageLimitsCard
  * @description Displays usage metrics (API calls, storage) with progress bars.
- * Only rendered when `config.billing.usageBased === true`.
+ * Only rendered when `config.billing.credits.enabled === true`.
  */
 function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
   const apiPercentage =
@@ -305,7 +305,7 @@ export function BillingContent() {
   const t = useTranslations("Billing");
 
   // Check if usage-based billing is enabled
-  const isUsageBasedEnabled = config.billing.usageBased;
+  const isUsageBasedEnabled = config.billing.credits.enabled;
 
   // ---------------------------------------------------------------------------
   // DATA FETCHING

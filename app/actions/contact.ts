@@ -34,6 +34,7 @@ import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import { verifyAdmin } from "@/lib/admin";
 import type { ActionResult } from "@/lib/types/action-result";
+import { z } from "zod";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -78,7 +79,7 @@ export async function submitContactForm(input: {
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t("invalidInput"),
       };
     }
 
@@ -127,13 +128,7 @@ export async function submitContactForm(input: {
         phone: parsed.data.phone || undefined,
         subject: parsed.data.subject,
         message: parsed.data.message,
-        submittedAt: new Date().toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
+        submittedAt: new Date().toISOString(),
         locale,
       }).catch((err) => {
         console.error("[submitContactForm] Email notification failed:", err);
@@ -171,7 +166,8 @@ export async function getContactSubmissions(): Promise<
       db
         .select()
         .from(contactSubmissions)
-        .orderBy(desc(contactSubmissions.createdAt)),
+        .orderBy(desc(contactSubmissions.createdAt))
+        .limit(200),
       db.select({ count: sql<number>`count(*)` }).from(contactSubmissions),
     ]);
 
@@ -263,7 +259,7 @@ export async function updateContactSubmission(input: {
     if (!parsed.success) {
       return {
         success: false,
-        error: parsed.error.issues[0]?.message || "Invalid input",
+        error: parsed.error.issues[0]?.message || t("invalidInput"),
       };
     }
 
@@ -306,6 +302,13 @@ export async function deleteContactSubmission(
     if (!admin) {
       const t = await getTranslations("Common.serverErrors");
       return { success: false, error: t("forbidden") };
+    }
+
+    // Validate UUID format
+    const idResult = z.string().uuid().safeParse(id);
+    if (!idResult.success) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("invalidInput") };
     }
 
     await db.delete(contactSubmissions).where(eq(contactSubmissions.id, id));

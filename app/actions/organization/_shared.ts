@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 import crypto from "crypto";
-import { getPricingTier, type PricingTierId } from "@/lib/config";
+import { getPricingTier } from "@/lib/config";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -78,6 +78,6 @@ export function generateSlug(name: string): string {
  * Get max team members for a subscription tier.
  */
 export function getMaxMembersForTier(tier: string): number {
-  const pricingTier = getPricingTier(tier as PricingTierId);
+  const pricingTier = getPricingTier(tier);
   return pricingTier?.limits?.teamMembers ?? 1;
 }

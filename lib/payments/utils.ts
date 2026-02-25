@@ -24,13 +24,11 @@ export function mapProductNameToTier(productName: string): string {
   if (
     name.includes("pro") ||
     name.includes("premium") ||
-    name.includes("lifetime")
+    name.includes("lifetime") ||
+    name.includes("agency") ||
+    name.includes("enterprise")
   ) {
     return "pro";
-  }
-
-  if (name.includes("agency") || name.includes("enterprise")) {
-    return "agency";
   }
 
   return "starter";

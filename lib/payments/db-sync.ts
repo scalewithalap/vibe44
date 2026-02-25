@@ -33,7 +33,7 @@ import {
   PRICING_TIERS,
   config,
   isDevMode,
-  type PricingTierId,
+  getDefaultTierId,
 } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 
@@ -319,9 +319,9 @@ export async function getUserIdBySubscriptionId(
  * @param priceId - Provider-specific price/product/variant ID
  * @returns Tier name (e.g., 'free', 'starter', 'pro')
  */
-function mapPriceIdToTier(priceId: string): PricingTierId {
+function mapPriceIdToTier(priceId: string): string {
   // Handle empty or undefined price IDs
-  if (!priceId) return "free";
+  if (!priceId) return getDefaultTierId();
 
   // Search through all tiers for a matching price ID
   for (const [tierId, tierConfig] of Object.entries(PRICING_TIERS)) {
@@ -331,7 +331,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
       tierConfig.stripe?.yearlyPriceId === priceId ||
       tierConfig.stripe?.lifetimePriceId === priceId
     ) {
-      return tierId as PricingTierId;
+      return tierId;
     }
 
     // Check Polar product IDs
@@ -340,7 +340,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
       tierConfig.polar?.yearlyProductId === priceId ||
       tierConfig.polar?.lifetimeProductId === priceId
     ) {
-      return tierId as PricingTierId;
+      return tierId;
     }
 
     // Check Lemon Squeezy variant IDs
@@ -349,7 +349,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
       tierConfig.lemonSqueezy?.yearlyVariantId === priceId ||
       tierConfig.lemonSqueezy?.lifetimeVariantId === priceId
     ) {
-      return tierId as PricingTierId;
+      return tierId;
     }
 
     // Check Dodo product IDs
@@ -358,7 +358,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
       tierConfig.dodo?.yearlyProductId === priceId ||
       tierConfig.dodo?.lifetimeProductId === priceId
     ) {
-      return tierId as PricingTierId;
+      return tierId;
     }
 
     // Check Creem product IDs
@@ -367,7 +367,7 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
       tierConfig.creem?.yearlyProductId === priceId ||
       tierConfig.creem?.lifetimeProductId === priceId
     ) {
-      return tierId as PricingTierId;
+      return tierId;
     }
   }
 
@@ -379,8 +379,8 @@ function mapPriceIdToTier(priceId: string): PricingTierId {
     );
   }
 
-  // Default to 'free' for unmapped IDs (safe fallback - no access granted)
-  return "free";
+  // Default to the default tier for unmapped IDs (safe fallback - no access granted)
+  return getDefaultTierId();
 }
 
 // =============================================================================
@@ -532,11 +532,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
               name: data.productName, // Use product name as fallback
               productName: product.name,
               amount: `$${(data.amount / 100).toFixed(2)}`,
-              date: new Date().toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              }),
+              date: new Date().toISOString(),
               downloadUrl,
               fileName: product.downloadFileName,
               downloadExpiryHours: product.downloadExpiryHours ?? 72,

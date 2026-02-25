@@ -30,9 +30,10 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
-  type PricingTierId,
   type BillingInterval,
   config,
+  getDefaultTierId,
+  getTierIds,
 } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
 import { sendPasswordResetEmail } from "@/lib/email";
@@ -56,7 +57,7 @@ export async function POST(request: NextRequest) {
   let createdUserId: string | null = null;
   try {
     // Rate limit to prevent mass account creation spam
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }
@@ -66,7 +67,12 @@ export async function POST(request: NextRequest) {
 
     // Dynamic schema with localized messages
     const guestCheckoutSchema = z.object({
-      tierId: z.enum(["starter", "pro"]),
+      tierId: z.enum(
+        getTierIds().filter((id) => id !== getDefaultTierId()) as [
+          string,
+          ...string[],
+        ],
+      ),
       interval: z.enum(["month", "year"]),
       email: z.string().email(tForm("emailInvalid")),
       fullName: z.string().min(2, tForm("nameMin")),
@@ -115,7 +121,10 @@ export async function POST(request: NextRequest) {
         createError.status === 422;
 
       if (isExistingUser) {
-        const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+        const { data: listData } = await supabaseAdmin.auth.admin.listUsers({
+          page: 1,
+          perPage: 1000,
+        });
         const existingUser = listData?.users?.find((u) => u.email === email);
 
         if (existingUser) {
@@ -150,7 +159,7 @@ export async function POST(request: NextRequest) {
           id: userId,
           email,
           fullName,
-          subscriptionTier: "free",
+          subscriptionTier: getDefaultTierId(),
           role: "user",
         });
       } catch (profileError) {
@@ -208,7 +217,7 @@ export async function POST(request: NextRequest) {
     // -------------------------------------------------------------------------
     const providerType = getPaymentProviderType();
     const priceId = getPriceId(
-      tierId as PricingTierId,
+      tierId,
       interval as BillingInterval,
       providerType,
     );

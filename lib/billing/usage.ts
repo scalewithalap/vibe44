@@ -36,7 +36,7 @@
  * =============================================================================
  */
 
-import { config } from "@/lib/config";
+import { isCreditsEnabled, getTierCredits } from "@/lib/config";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -100,17 +100,14 @@ function getSupabaseClient() {
  * Check if usage-based billing is enabled.
  */
 export function isUsageBasedBillingEnabled(): boolean {
-  return config.billing.usageBased;
+  return isCreditsEnabled();
 }
 
 /**
  * Get credits limit for a user's tier.
  */
 export function getCreditsForTier(tier: string): number {
-  const tierId = tier as keyof typeof config.billing.creditsPerTier;
-  return (
-    config.billing.creditsPerTier[tierId] ?? config.billing.creditsPerTier.free
-  );
+  return getTierCredits(tier);
 }
 
 /**

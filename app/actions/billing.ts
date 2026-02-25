@@ -41,9 +41,10 @@ import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
   getPricingTier,
-  type PricingTierId,
   type BillingInterval,
   config,
+  getDefaultTierId,
+  isCreditsEnabled,
 } from "@/lib/config";
 import {
   billingSchemas,
@@ -90,6 +91,10 @@ export async function createCheckout(input: CheckoutInput) {
     return { success: false, error: t("freeTierCheckoutError") };
   }
 
+  // Capture checkout URL outside try-catch because redirect() throws NEXT_REDIRECT
+  // which must NOT be caught by the error handler.
+  let checkoutUrl: string | undefined;
+
   try {
     // Get user profile (select only needed fields)
     const [profile] = await db
@@ -107,7 +112,7 @@ export async function createCheckout(input: CheckoutInput) {
     // Get price ID
     const providerType = getPaymentProviderType();
     const priceId = getPriceId(
-      tierId as PricingTierId,
+      tierId,
       interval as BillingInterval,
       providerType,
     );
@@ -155,13 +160,15 @@ export async function createCheckout(input: CheckoutInput) {
       };
     }
 
-    // Redirect to checkout
-    redirect(result.checkoutUrl);
+    checkoutUrl = result.checkoutUrl;
   } catch (error) {
     captureError(error, "createCheckout");
     console.error("[createCheckout] Error:", error);
     return { success: false, error: t("checkoutSessionError") };
   }
+
+  // Redirect outside try-catch — redirect() throws NEXT_REDIRECT internally
+  redirect(checkoutUrl);
 }
 
 // -----------------------------------------------------------------------------
@@ -192,6 +199,10 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     return { success: false, error: t("unauthorized") };
   }
 
+  // Capture portal URL outside try-catch because redirect() throws NEXT_REDIRECT
+  // which must NOT be caught by the error handler.
+  let portalUrl: string | undefined;
+
   try {
     // Get user profile (select only needed fields)
     const [profile] = await db
@@ -218,13 +229,15 @@ export async function openBillingPortal(input?: PortalSessionInput) {
       return { success: false, error: result.error || t("portalOpenError") };
     }
 
-    // Redirect to portal
-    redirect(result.portalUrl);
+    portalUrl = result.portalUrl;
   } catch (error) {
     captureError(error, "openBillingPortal");
     console.error("[openBillingPortal] Error:", error);
     return { success: false, error: t("portalError") };
   }
+
+  // Redirect outside try-catch — redirect() throws NEXT_REDIRECT internally
+  redirect(portalUrl);
 }
 
 // -----------------------------------------------------------------------------
@@ -373,7 +386,7 @@ export async function getBillingData() {
         subscriptionStatus: profiles.subscriptionStatus,
         subscriptionId: profiles.subscriptionId,
         customerId: profiles.customerId,
-        creditsUsed: profiles.creditsUsed,
+        ...(isCreditsEnabled() ? { creditsUsed: profiles.creditsUsed } : {}),
       })
       .from(profiles)
       .where(eq(profiles.id, effectiveUserId));
@@ -467,8 +480,12 @@ export async function getBillingData() {
     }
 
     // Get tier config from centralized PRICING_TIERS
-    const tier = (profile.subscriptionTier || "free") as PricingTierId;
-    const tierData = getPricingTier(tier) || getPricingTier("free");
+    const tier = profile.subscriptionTier || getDefaultTierId();
+    const tierData = getPricingTier(tier) || getPricingTier(getDefaultTierId());
+
+    if (!tierData) {
+      return { success: false, error: "Billing configuration error" };
+    }
 
     // Format price from cents
     const priceInCents = tierData.monthlyPriceInCents;
@@ -495,17 +512,27 @@ export async function getBillingData() {
         : null,
       cancelAtPeriodEnd: subscription?.cancelAtPeriodEnd || false,
       hasActiveSubscription: !!profile.subscriptionId,
-      usage: {
-        apiCalls: {
-          current: profile.creditsUsed || 0,
-          limit: apiLimit,
-        },
-        storage: {
-          current: Math.round((profile.creditsUsed || 0) / 100), // Simulated storage
-          limit: storageLimitGB,
-          unit: "GB",
-        },
-      },
+      usage: isCreditsEnabled()
+        ? {
+            apiCalls: {
+              current:
+                ((profile as Record<string, unknown>).creditsUsed as number) ||
+                0,
+              limit: apiLimit,
+            },
+            storage: {
+              current: Math.round(
+                (((profile as Record<string, unknown>).creditsUsed as number) ||
+                  0) / 100,
+              ),
+              limit: storageLimitGB,
+              unit: "GB",
+            },
+          }
+        : {
+            apiCalls: { current: 0, limit: null },
+            storage: { current: 0, limit: null, unit: "GB" },
+          },
       invoices: recentInvoices.map((inv) => ({
         id: inv.id,
         invoiceNumber: inv.invoiceNumber,

@@ -36,7 +36,7 @@ export async function GET(
 ) {
   try {
     // Feature flag check
-    if (!config.features.digitalProducts) {
+    if (!config.billing.digitalProducts) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },

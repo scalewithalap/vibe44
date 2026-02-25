@@ -45,6 +45,7 @@ import { eq, desc, and } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
+import { captureError } from "@/lib/system/sentry";
 import type {
   CreateTicketInput,
   UpdateTicketInput,
@@ -112,7 +113,8 @@ export async function createTicket(
     });
 
     return { success: true, data: { id: ticket.id } };
-  } catch {
+  } catch (error) {
+    captureError(error, "createTicket");
     return { success: false, error: t_support("createError") };
   }
 }
@@ -198,7 +200,8 @@ export async function getTickets(): Promise<
         }),
       })),
     };
-  } catch {
+  } catch (error) {
+    captureError(error, "getTickets");
     return { success: false, error: t_support("fetchError") };
   }
 }
@@ -338,7 +341,8 @@ export async function getTicketById(ticketId: string): Promise<
         })),
       },
     };
-  } catch {
+  } catch (error) {
+    captureError(error, "getTicketById");
     return { success: false, error: t_support("fetchSingleError") };
   }
 }
@@ -414,7 +418,8 @@ export async function updateTicket(
     });
 
     return { success: true, data: undefined };
-  } catch {
+  } catch (error) {
+    captureError(error, "updateTicket");
     return { success: false, error: t_support("updateError") };
   }
 }
@@ -497,7 +502,8 @@ export async function replyToTicket(
       .returning({ id: ticketReplies.id });
 
     return { success: true, data: { id: reply.id } };
-  } catch {
+  } catch (error) {
+    captureError(error, "replyToTicket");
     return { success: false, error: t_support("replyError") };
   }
 }
@@ -603,7 +609,8 @@ export async function escalateAiConversation(
     });
 
     return { success: true, data: { ticketId: ticket.id } };
-  } catch {
+  } catch (error) {
+    captureError(error, "escalateAiConversation");
     return { success: false, error: t_support("escalateError") };
   }
 }
@@ -663,7 +670,8 @@ export async function deleteAiConversation(
       .where(eq(aiConversations.id, conversationId));
 
     return { success: true, data: undefined };
-  } catch {
+  } catch (error) {
+    captureError(error, "deleteAiConversation");
     return { success: false, error: t_support("deleteConversationError") };
   }
 }
@@ -775,7 +783,8 @@ export async function getOrCreateWidgetConversation(): Promise<
         })),
       },
     };
-  } catch {
+  } catch (error) {
+    captureError(error, "getOrCreateWidgetConversation");
     return { success: false, error: t_support("loadConversationError") };
   }
 }

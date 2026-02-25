@@ -92,9 +92,6 @@ async function withFallback<T>(
  */
 export async function getOverviewMetrics(): Promise<MetricData[]> {
   const t = await getTranslations("Dashboard.serverActions.metrics");
-  const now = Date.now();
-  const thirtyDaysAgo = new Date(now - 30 * 24 * 60 * 60 * 1000);
-  const sixtyDaysAgo = new Date(now - 60 * 24 * 60 * 60 * 1000);
 
   const emptyMetrics: MetricData[] = [
     {
@@ -155,6 +152,11 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
       const { unstable_cache } = await import("next/cache");
       const getCachedMetrics = unstable_cache(
         async (uid: string) => {
+          // Compute date boundaries inside the cache callback to avoid
+          // stale closures when the cache TTL exceeds the useful period.
+          const cacheNow = Date.now();
+          const thirtyDaysAgo = new Date(cacheNow - 30 * 24 * 60 * 60 * 1000);
+          const sixtyDaysAgo = new Date(cacheNow - 60 * 24 * 60 * 60 * 1000);
           const [
             currentRevenue,
             previousRevenue,

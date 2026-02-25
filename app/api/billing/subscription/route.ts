@@ -68,7 +68,9 @@ export async function GET() {
       const [sub] = await db
         .select()
         .from(subscriptions)
-        .where(eq(subscriptions.id, profile.subscriptionId));
+        .where(
+          eq(subscriptions.providerSubscriptionId, profile.subscriptionId),
+        );
       subscription = sub || null;
     }
 

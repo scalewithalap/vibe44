@@ -30,8 +30,9 @@ import {
   type AffiliateStatus,
 } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
-import { eq, desc } from "drizzle-orm";
+import { eq, and, desc, gte } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { config } from "@/lib/config";
@@ -45,8 +46,8 @@ const applyForAffiliateSchema = z.object({
 });
 
 const requestPayoutSchema = z.object({
-  paymentMethod: z.string().min(1, "Payment method is required").max(50),
-  paymentDetails: z.string().min(1, "Payment details are required").max(500),
+  paymentMethod: z.string().min(1).max(50),
+  paymentDetails: z.string().min(1).max(500),
 });
 
 // -----------------------------------------------------------------------------
@@ -359,7 +360,28 @@ export async function requestPayout(
       return { success: false, error: tDash("minPayout") };
     }
 
-    // Create payout request
+    // Atomic: deduct pending earnings only if still >= 5000 (prevents double payouts)
+    const [deducted] = await db
+      .update(affiliates)
+      .set({
+        pendingEarnings: 0,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(affiliates.id, affiliate.id),
+          gte(affiliates.pendingEarnings, 5000),
+        ),
+      )
+      .returning({ amount: affiliates.pendingEarnings });
+
+    // If no row was updated, a concurrent request already claimed the payout
+    if (!deducted) {
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("minPayout") };
+    }
+
+    // Create payout request with the amount that was atomically deducted
     const [payout] = await db
       .insert(affiliatePayouts)
       .values({
@@ -371,15 +393,6 @@ export async function requestPayout(
       })
       .returning();
 
-    // Reset pending earnings
-    await db
-      .update(affiliates)
-      .set({
-        pendingEarnings: 0,
-        updatedAt: new Date(),
-      })
-      .where(eq(affiliates.id, affiliate.id));
-
     // Log activity
     await logActivity({
       userId: user.id,
@@ -390,6 +403,7 @@ export async function requestPayout(
     revalidatePath("/dashboard/affiliate");
     return { success: true, data: { payoutId: payout.id } };
   } catch (error) {
+    captureError(error, "requestPayout");
     console.error("[requestPayout] Error:", error);
     return { success: false, error: t("generic") };
   }

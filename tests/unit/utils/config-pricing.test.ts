@@ -115,9 +115,9 @@ describe("getCreditsForTier", () => {
     expect(getCreditsForTier("pro")).toBe(10000);
   });
 
-  it("should fallback to free tier credits for unknown tier", () => {
-    expect(getCreditsForTier("enterprise")).toBe(100);
-    expect(getCreditsForTier("")).toBe(100);
-    expect(getCreditsForTier("nonexistent")).toBe(100);
+  it("should fallback to 0 for unknown tier", () => {
+    expect(getCreditsForTier("enterprise")).toBe(0);
+    expect(getCreditsForTier("")).toBe(0);
+    expect(getCreditsForTier("nonexistent")).toBe(0);
   });
 });

@@ -205,7 +205,7 @@ describe("MFA Actions", () => {
       const result = await challengeAndVerifyMfa("factor_456", "000000");
 
       expect(result.success).toBe(false);
-      expect(result.error).toContain("Invalid");
+      expect(result.error).toBe("mfaVerifyError");
     });
   });
 

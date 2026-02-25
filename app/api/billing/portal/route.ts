@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
@@ -17,6 +17,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +37,15 @@ const portalSchema = z.object({
  * POST /api/billing/portal
  * =============================================================================
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
     const tBilling = await getTranslations("Billing.serverActions");
+
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
 
     const supabase = await createClient();
     const {

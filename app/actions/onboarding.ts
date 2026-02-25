@@ -25,6 +25,8 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { captureError } from "@/lib/system/sentry";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import {
   getOnboardingSchemas,
   type CompleteStepInput,
@@ -68,6 +70,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
 
     return { success: true, step };
   } catch (error) {
+    captureError(error, "completeOnboardingStep");
     console.error("[completeOnboardingStep] Error:", error);
     return { success: false, error: t("onboardingUpdateError") };
   }
@@ -107,6 +110,7 @@ export async function completeOnboarding() {
 
     return { success: true };
   } catch (error) {
+    captureError(error, "completeOnboarding");
     console.error("[completeOnboarding] Error:", error);
     return { success: false, error: t("onboardingCompleteError") };
   }
@@ -154,6 +158,7 @@ export async function skipOnboarding(reason?: string) {
 
     return { success: true };
   } catch (error) {
+    captureError(error, "skipOnboarding");
     console.error("[skipOnboarding] Error:", error);
     return { success: false, error: t("onboardingSkipError") };
   }
@@ -190,6 +195,7 @@ export async function saveOnboardingPreferences(
 
     return { success: true };
   } catch (error) {
+    captureError(error, "saveOnboardingPreferences");
     console.error("[saveOnboardingPreferences] Error:", error);
     return { success: false, error: t("preferencesSaveError") };
   }
@@ -211,16 +217,20 @@ export async function getOnboardingStatus() {
   }
 
   try {
+    // Use effective user ID for impersonation support
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [profile] = await db
       .select({
         step: profiles.onboardingStep,
         completed: profiles.onboardingCompleted,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     return profile || { step: 0, completed: false };
   } catch (error) {
+    captureError(error, "getOnboardingStatus");
     console.error("[getOnboardingStatus] Error:", error);
     return null;
   }

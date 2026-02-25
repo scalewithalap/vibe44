@@ -46,7 +46,7 @@ export async function POST(
     console.error("Legal document publish error:", error);
     return NextResponse.json(
       {
-        error: error instanceof Error ? error.message : t("publishFailed"),
+        error: t("publishFailed"),
       },
       { status: 500 },
     );

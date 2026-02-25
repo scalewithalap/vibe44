@@ -30,12 +30,7 @@ import { useWindowSize } from "react-use";
 import Confetti from "react-confetti";
 import { useTranslations } from "next-intl";
 
-import {
-  getPricingTier,
-  PRICING_TIERS,
-  getDigitalProduct,
-  type PricingTierId,
-} from "@/lib/config";
+import { getPricingTier, PRICING_TIERS, getDigitalProduct } from "@/lib/config";
 
 /**
  * Checkout Success Page component.
@@ -57,10 +52,7 @@ export default function CheckoutSuccessPage() {
 
   // Subscription params
   const rawPlanId = searchParams.get("plan");
-  const planId =
-    rawPlanId && rawPlanId in PRICING_TIERS
-      ? (rawPlanId as PricingTierId)
-      : null;
+  const planId = rawPlanId && rawPlanId in PRICING_TIERS ? rawPlanId : null;
   const plan = planId ? getPricingTier(planId) : null;
   const planName = plan ? plan.name : "Subscription";
 

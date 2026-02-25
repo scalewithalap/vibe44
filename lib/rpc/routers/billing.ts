@@ -16,9 +16,11 @@ import { eq, desc } from "drizzle-orm";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import {
   getPriceId,
-  type PricingTierId,
   type BillingInterval,
   config,
+  getDefaultTierId,
+  getTierZodEnum,
+  isCreditsEnabled,
 } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
 
@@ -27,7 +29,7 @@ import { getTranslations } from "next-intl/server";
 // -----------------------------------------------------------------------------
 
 const CheckoutInputSchema = z.object({
-  tierId: z.enum(["free", "starter", "pro"]),
+  tierId: z.enum(getTierZodEnum()),
   interval: z.enum(["month", "year", "one_time"]),
   successUrl: z.url().optional(),
   cancelUrl: z.url().optional(),
@@ -71,7 +73,7 @@ export const getSubscription = protectedProcedure.handler(
     }
 
     return {
-      tier: profile.subscriptionTier || "free",
+      tier: profile.subscriptionTier || getDefaultTierId(),
       status: profile.subscriptionStatus,
       customerId: profile.customerId,
       subscription,
@@ -104,7 +106,7 @@ export const createCheckout = protectedProcedure
 
     const providerType = getPaymentProviderType();
     const priceId = getPriceId(
-      input.tierId as PricingTierId,
+      input.tierId,
       input.interval as BillingInterval,
       providerType,
     );
@@ -164,8 +166,7 @@ export const createPortal = protectedProcedure
     const provider = await getPaymentProvider();
     const result = await provider.createBillingPortalSession(
       profile.customerId,
-      input.returnUrl ||
-        `${config.app.url}/dashboard/settings`,
+      input.returnUrl || `${config.app.url}/dashboard/settings`,
     );
 
     if (!result.success) {
@@ -182,6 +183,15 @@ export const createPortal = protectedProcedure
  */
 export const getUsage = protectedProcedure.handler(async ({ context }) => {
   const t = await getTranslations("Common.serverErrors");
+
+  // When credits are disabled, return zeroes without querying
+  if (!isCreditsEnabled()) {
+    return {
+      used: 0,
+      tier: getDefaultTierId(),
+    };
+  }
+
   const [profile] = await db
     .select({
       subscriptionTier: profiles.subscriptionTier,
@@ -195,7 +205,7 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
   }
 
   const used = profile.creditsUsed ?? 0;
-  const tier = profile.subscriptionTier || "free";
+  const tier = profile.subscriptionTier || getDefaultTierId();
 
   return {
     used,

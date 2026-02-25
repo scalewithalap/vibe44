@@ -3,7 +3,13 @@
  * PRICING TIERS
  * =============================================================================
  *
- * Pricing types, tier definitions, and helper functions.
+ * Single source of truth for all subscription plans.
+ *
+ * HOW TO ADD/REMOVE/RENAME TIERS:
+ * 1. Edit the `PRICING_TIERS` object below
+ * 2. Set `isDefault: true` on exactly ONE tier (the free/fallback tier)
+ * 3. Add the provider-specific price/product IDs from your dashboard
+ * 4. Done — all validations, rate limits, and billing adapt automatically
  *
  * =============================================================================
  */
@@ -13,9 +19,10 @@
 // =============================================================================
 
 /**
- * Available pricing tier IDs.
+ * Pricing tier ID — any string key defined in `PRICING_TIERS`.
+ * NOT a hardcoded union; buyers define their own tier names.
  */
-export type PricingTierId = "free" | "starter" | "pro";
+export type PricingTierId = string;
 
 /**
  * Billing interval options.
@@ -26,8 +33,8 @@ export type BillingInterval = "month" | "year" | "one_time";
  * Pricing tier definition.
  */
 export interface PricingTierConfig {
-  /** Internal tier ID */
-  id: PricingTierId;
+  /** Internal tier ID (must match the key in PRICING_TIERS) */
+  id: string;
 
   /** Display name */
   name: string;
@@ -94,11 +101,36 @@ export interface PricingTierConfig {
     storageMB: number;
   };
 
+  /**
+   * Rate limit configuration for this tier.
+   * If omitted, defaults to { requests: 100, window: "1 d" }.
+   */
+  rateLimit?: {
+    /** Max requests in the window */
+    requests: number;
+    /** Sliding window duration (e.g. "1 d", "1 h", "1 m") */
+    window: string;
+  };
+
+  /**
+   * Usage-based credits included with this tier.
+   * Only relevant when `config.billing.credits.enabled` is true.
+   * Defaults to 0 if omitted.
+   */
+  credits?: number;
+
   /** Is this the most popular/recommended tier? */
   isPopular?: boolean;
 
   /** Is this tier available for purchase? */
   isAvailable: boolean;
+
+  /**
+   * Is this the default/fallback tier?
+   * Exactly ONE tier should have this set to `true`.
+   * Used as the fallback when no subscription is active.
+   */
+  isDefault?: boolean;
 }
 
 // =============================================================================
@@ -107,9 +139,12 @@ export interface PricingTierConfig {
 
 /**
  * All pricing tiers.
- * Update the provider-specific IDs when you create products/prices.
+ *
+ * This is the SINGLE SOURCE OF TRUTH for subscription plans.
+ * To add a new plan, add a new key here. To remove one, delete it.
+ * All validations, rate limits, and billing logic adapt automatically.
  */
-export const PRICING_TIERS: Record<PricingTierId, PricingTierConfig> = {
+export const PRICING_TIERS: Record<string, PricingTierConfig> = {
   free: {
     id: "free",
     name: "Free",
@@ -128,7 +163,10 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierConfig> = {
       apiRequestsPerDay: 100,
       storageMB: 1024,
     },
+    rateLimit: { requests: 100, window: "1 d" },
+    credits: 100,
     isAvailable: true,
+    isDefault: true,
   },
 
   starter: {
@@ -176,6 +214,8 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierConfig> = {
       apiRequestsPerDay: 1000,
       storageMB: 5120,
     },
+    rateLimit: { requests: 1000, window: "1 d" },
+    credits: 1000,
     isPopular: true,
     isAvailable: true,
   },
@@ -227,6 +267,8 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierConfig> = {
       apiRequestsPerDay: 10000,
       storageMB: 25600,
     },
+    rateLimit: { requests: 10000, window: "1 d" },
+    credits: 10000,
     isAvailable: true,
   },
 };
@@ -235,10 +277,68 @@ export const PRICING_TIERS: Record<PricingTierId, PricingTierConfig> = {
 // HELPER FUNCTIONS
 // =============================================================================
 
+/** Cached default tier ID — computed once on first access. */
+let _defaultTierId: string | null = null;
+
+/**
+ * Get the default/fallback tier ID.
+ * Returns the first tier with `isDefault: true`,
+ * or the first tier with price 0, or the first tier in the config.
+ */
+export function getDefaultTierId(): string {
+  if (_defaultTierId !== null) return _defaultTierId;
+
+  const entries = Object.entries(PRICING_TIERS);
+
+  // 1. Explicit isDefault
+  const explicit = entries.find(([, t]) => t.isDefault);
+  if (explicit) {
+    _defaultTierId = explicit[0];
+    return _defaultTierId;
+  }
+
+  // 2. First free tier
+  const freeTier = entries.find(([, t]) => t.monthlyPriceInCents === 0);
+  if (freeTier) {
+    _defaultTierId = freeTier[0];
+    return _defaultTierId;
+  }
+
+  // 3. Absolute fallback — first tier
+  _defaultTierId = entries[0]?.[0] ?? "free";
+  return _defaultTierId;
+}
+
+/**
+ * Get all tier IDs defined in the config.
+ */
+export function getTierIds(): string[] {
+  return Object.keys(PRICING_TIERS);
+}
+
+/**
+ * Check if a string is a valid tier ID.
+ */
+export function isValidTierId(id: string): boolean {
+  return id in PRICING_TIERS;
+}
+
+/**
+ * Get a Zod-compatible enum tuple from the tier IDs.
+ * Returns `[firstId, ...restIds]` as required by `z.enum()`.
+ */
+export function getTierZodEnum(): [string, ...string[]] {
+  const ids = getTierIds();
+  if (ids.length === 0) {
+    throw new Error("[pricing] PRICING_TIERS must have at least one tier");
+  }
+  return ids as [string, ...string[]];
+}
+
 /**
  * Get a pricing tier by ID.
  */
-export function getPricingTier(id: PricingTierId): PricingTierConfig {
+export function getPricingTier(id: string): PricingTierConfig | undefined {
   return PRICING_TIERS[id];
 }
 
@@ -250,10 +350,29 @@ export function getAvailableTiers(): PricingTierConfig[] {
 }
 
 /**
+ * Get the rate limit config for a tier.
+ * Falls back to a sensible default if not configured.
+ */
+export function getTierRateLimit(tierId: string): {
+  requests: number;
+  window: string;
+} {
+  const tier = PRICING_TIERS[tierId];
+  return tier?.rateLimit ?? { requests: 100, window: "1 d" };
+}
+
+/**
+ * Get the usage credits for a tier.
+ */
+export function getTierCredits(tierId: string): number {
+  return PRICING_TIERS[tierId]?.credits ?? 0;
+}
+
+/**
  * Get the price ID for a tier based on the current payment provider.
  */
 export function getPriceId(
-  tierId: PricingTierId,
+  tierId: string,
   interval: BillingInterval,
   provider: "stripe" | "polar" | "lemon-squeezy" | "dodo" | "creem",
 ): string | undefined {

@@ -100,7 +100,8 @@ export async function enrollMfa(
     });
 
     if (error) {
-      return { success: false, error: error.message };
+      captureError(error, "enrollMfa");
+      return { success: false, error: t("mfaEnrollError") };
     }
 
     return {
@@ -148,7 +149,8 @@ export async function verifyMfaEnrollment(
       await supabase.auth.mfa.challenge({ factorId });
 
     if (challengeError) {
-      return { success: false, error: challengeError.message };
+      captureError(challengeError, "verifyMfaEnrollment.challenge");
+      return { success: false, error: t("mfaVerifyError") };
     }
 
     const { error: verifyError } = await supabase.auth.mfa.verify({
@@ -158,7 +160,8 @@ export async function verifyMfaEnrollment(
     });
 
     if (verifyError) {
-      return { success: false, error: verifyError.message };
+      captureError(verifyError, "verifyMfaEnrollment.verify");
+      return { success: false, error: t("mfaVerifyError") };
     }
 
     return { success: true };
@@ -193,7 +196,8 @@ export async function challengeAndVerifyMfa(
     });
 
     if (error) {
-      return { success: false, error: error.message };
+      captureError(error, "challengeAndVerifyMfa");
+      return { success: false, error: t("mfaVerifyError") };
     }
 
     return { success: true };
@@ -334,7 +338,8 @@ export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
 
     if (error) {
-      return { success: false, error: error.message };
+      captureError(error, "unenrollMfa");
+      return { success: false, error: t("mfaUnenrollError") };
     }
 
     return { success: true };

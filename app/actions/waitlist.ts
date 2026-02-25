@@ -34,12 +34,12 @@ import type { ActionResult } from "@/lib/types/action-result";
 // -----------------------------------------------------------------------------
 
 const addToWaitlistSchema = z.object({
-  email: z.email("Invalid email address").max(255),
+  email: z.email().max(255),
   source: z.string().max(100).default("website"),
 });
 
 const removeFromWaitlistSchema = z.object({
-  id: z.uuid("Invalid ID format"),
+  id: z.uuid(),
 });
 
 // -----------------------------------------------------------------------------

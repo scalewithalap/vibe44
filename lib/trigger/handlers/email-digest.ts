@@ -20,7 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
-import { config } from "@/lib/config";
+import { config, isCreditsEnabled } from "@/lib/config";
 
 /**
  * Email Digest Task.
@@ -46,7 +46,7 @@ export const emailDigestTask = schedules.task({
         email: profiles.email,
         fullName: profiles.fullName,
         subscriptionTier: profiles.subscriptionTier,
-        creditsUsed: profiles.creditsUsed,
+        ...(isCreditsEnabled() ? { creditsUsed: profiles.creditsUsed } : {}),
       })
       .from(profiles)
       .where(isNotNull(profiles.email))
@@ -148,10 +148,15 @@ export const emailDigestTask = schedules.task({
             <td style="padding:8px;font-weight:bold;">🎫 Open Tickets</td>
             <td style="padding:8px;text-align:right;">${openTickets}</td>
           </tr>
+          ${
+            isCreditsEnabled()
+              ? `
           <tr style="border-bottom:1px solid #eee;">
             <td style="padding:8px;font-weight:bold;">📈 Credits Used</td>
-            <td style="padding:8px;text-align:right;">${user.creditsUsed ?? 0}</td>
-          </tr>
+            <td style="padding:8px;text-align:right;">${(user as Record<string, unknown>).creditsUsed ?? 0}</td>
+          </tr>`
+              : ""
+          }
           <tr>
             <td style="padding:8px;font-weight:bold;">💳 Plan</td>
             <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${subStatus})</td>

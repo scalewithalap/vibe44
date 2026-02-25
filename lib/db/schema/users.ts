@@ -11,6 +11,7 @@ import {
   jsonb,
   index,
 } from "./_drizzle";
+import { getDefaultTierId } from "@/lib/config/pricing";
 
 // =============================================================================
 // PROFILES TABLE
@@ -36,14 +37,11 @@ export const profiles = pgTable(
     avatarUrl: text("avatar_url"),
     tagline: text("tagline"), // Bio / short tagline
 
-    // Subscription tier (synced from payment provider)
-    tier: text("tier").default("free"),
-
     // Payment provider customer ID (shared across providers)
     customerId: text("customer_id"),
 
     // Subscription tracking (denormalized from subscriptions table for fast lookups)
-    subscriptionTier: text("subscription_tier").default("free"),
+    subscriptionTier: text("subscription_tier").default(getDefaultTierId()),
     subscriptionId: text("subscription_id"),
     subscriptionStatus: text("subscription_status"),
 

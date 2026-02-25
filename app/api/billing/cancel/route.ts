@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getPaymentProvider } from "@/lib/payments";
 import { db } from "@/lib/db";
@@ -16,6 +16,8 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +31,16 @@ export const dynamic = "force-dynamic";
  * POST /api/billing/cancel
  * =============================================================================
  */
-export async function POST() {
+export async function POST(request: NextRequest) {
   const tBilling = await getTranslations("Billing.serverActions");
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -47,7 +55,7 @@ export async function POST() {
 
     // Get user's subscription ID
     const [profile] = await db
-      .select()
+      .select({ subscriptionId: profiles.subscriptionId })
       .from(profiles)
       .where(eq(profiles.id, user.id));
 

@@ -35,9 +35,14 @@
  * =============================================================================
  */
 
-import { Ratelimit } from "@upstash/ratelimit";
+import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { isDevMode } from "@/lib/config";
+import {
+  type PricingTierId,
+  getTierRateLimit,
+  getDefaultTierId,
+} from "@/lib/config/pricing";
 
 // =============================================================================
 // TYPES
@@ -45,8 +50,9 @@ import { isDevMode } from "@/lib/config";
 
 /**
  * Subscription Tier type definition.
+ * Re-exported from config for consumers that need it.
  */
-export type SubscriptionTier = "free" | "starter" | "pro";
+export type SubscriptionTier = PricingTierId;
 
 /**
  * Rate Limit Result interface definition.
@@ -116,50 +122,33 @@ function getRedis(): Redis {
 // =============================================================================
 
 /**
- * Rate limit configuration per subscription tier.
- * Uses sliding window algorithm for smooth rate limiting.
+ * Rate limit configuration.
+ * Tier-specific limits are derived dynamically from PRICING_TIERS.
+ * Each tier's `rateLimit` field defines `{ requests, window }`.
+ * Falls back to { requests: 100, window: "1 d" } if not configured.
  */
-const TIER_LIMITS = {
-  free: {
-    requests: 100,
-    window: "1 d", // 100 requests per day
-  },
-  starter: {
-    requests: 1000,
-    window: "1 d", // 1,000 requests per day
-  },
-  pro: {
-    requests: 10000,
-    window: "1 d", // 10,000 requests per day
-  },
-} as const;
-
-/**
- * Edge rate limit for unauthenticated requests (IP-based).
- * More restrictive than authenticated limits.
- */
-const EDGE_LIMIT = {
-  requests: 60,
-  window: "1 m", // 60 requests per minute per IP
-} as const;
 
 // =============================================================================
 // RATE LIMITER FACTORY
 // =============================================================================
 
-const rateLimiters: Map<SubscriptionTier | "edge", Ratelimit> = new Map();
+const rateLimiters: Map<string, Ratelimit> = new Map();
 
 /**
  * Get or create a rate limiter for a specific subscription tier.
+ * Derives configuration from PRICING_TIERS dynamically.
  */
 export function getRateLimiter(tier: SubscriptionTier): Ratelimit {
   const existing = rateLimiters.get(tier);
   if (existing) return existing;
 
-  const config = TIER_LIMITS[tier];
+  const config = getTierRateLimit(tier);
   const limiter = new Ratelimit({
     redis: getRedis(),
-    limiter: Ratelimit.slidingWindow(config.requests, config.window),
+    limiter: Ratelimit.slidingWindow(
+      config.requests,
+      config.window as Duration,
+    ),
     prefix: `ratelimit:${tier}`,
     analytics: true,
   });
@@ -175,9 +164,14 @@ export function getEdgeRateLimiter(): Ratelimit {
   const existing = rateLimiters.get("edge");
   if (existing) return existing;
 
+  const EDGE_LIMIT = { requests: 60, window: "1 m" };
+
   const limiter = new Ratelimit({
     redis: getRedis(),
-    limiter: Ratelimit.slidingWindow(EDGE_LIMIT.requests, EDGE_LIMIT.window),
+    limiter: Ratelimit.slidingWindow(
+      EDGE_LIMIT.requests,
+      EDGE_LIMIT.window as Duration,
+    ),
     prefix: "ratelimit:edge",
     analytics: true,
   });
@@ -286,7 +280,7 @@ export async function recordViolation(ip: string): Promise<boolean> {
  */
 export async function rateLimit(
   identifier: string,
-  tier: SubscriptionTier = "free",
+  tier: SubscriptionTier = getDefaultTierId(),
 ): Promise<RateLimitResult> {
   const limiter = getRateLimiter(tier);
   const result = await limiter.limit(identifier);

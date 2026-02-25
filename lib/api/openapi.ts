@@ -5,7 +5,7 @@
  * Used by Scalar API Reference for interactive documentation.
  */
 
-import { config } from "@/lib/config";
+import { config, getTierIds } from "@/lib/config";
 
 /**
  * Open Api Spec.
@@ -501,7 +501,7 @@ export const openApiSpec = {
           avatar_url: { type: "string" },
           subscription_tier: {
             type: "string",
-            enum: ["free", "starter", "pro"],
+            enum: getTierIds(),
           },
           role: { type: "string", enum: ["user", "admin", "super-admin"] },
           created_at: { type: "string", format: "date-time" },

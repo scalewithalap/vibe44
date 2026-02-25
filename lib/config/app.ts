@@ -9,8 +9,6 @@
  * =============================================================================
  */
 
-import type { PricingTierId } from "./pricing";
-
 /**
  * Global application configuration object.
  * Contains metadata, feature flags, and settings.
@@ -86,16 +84,10 @@ export const config = {
     aiChat: true,
     /** Enable waitlist */
     waitlist: true,
-    /** Enable one-time lifetime purchases */
-    lifetimePurchases: true,
     /** Enable organization / multi-tenancy features (sidebar, pages, actions) */
     organizations: true,
-    /** Enable seat-based billing for organizations */
-    seatBilling: true,
     /** Enable internationalization (i18n) — language switcher and translations */
     i18n: true,
-    /** Enable digital product one-time purchases (download delivery) */
-    digitalProducts: true,
   },
 
   /**
@@ -124,33 +116,72 @@ export const config = {
     } as Record<string, string>,
   },
 
-  /** Billing configuration - toggle independently */
+  /**
+   * Billing configuration.
+   *
+   * Credits and seats are INDEPENDENT systems. Each has its own `enabled`
+   * toggle. Disabling one has zero effect on the other.
+   *
+   * BUYER GUIDE:
+   * - Credits only: `credits.enabled: true, seats.enabled: false`
+   * - Seats only:   `credits.enabled: false, seats.enabled: true`
+   * - Both:         `credits.enabled: true, seats.enabled: true`
+   * - Neither:      Pure subscription billing (flat-rate plans)
+   */
   billing: {
     /**
-     * Enable subscription-based billing (monthly/yearly plans).
+     * Enable subscription-based billing (monthly/yearly/lifetime plans).
      * Set to false to disable recurring subscriptions entirely.
      */
     subscriptions: true,
+
     /**
-     * Enable usage-based billing (pay-per-use, credits, metered).
-     * Set to false to use subscriptions only.
-     * When enabled, usage overages can be charged on top of subscriptions.
+     * Credit/usage-based billing system.
+     *
+     * When enabled, each tier gets a credit allowance (defined in PRICING_TIERS).
+     * Users consume credits per action (API calls, generations, etc.).
+     * Overage fees apply when the allowance is exceeded.
+     *
+     * EXTENDING: Override `deductCredits()` in `lib/billing/usage.ts` to
+     * customize deduction logic per action type.
      */
-    usageBased: true,
+    credits: {
+      /** Master toggle — set to false to disable the entire credit system. */
+      enabled: true,
+      /**
+       * Overage rate in cents per credit over the tier limit.
+       * Example: 1 = $0.01 per credit over the limit.
+       */
+      overageRateInCents: 1,
+    },
+
     /**
-     * Credits included per tier (only used if usageBased is true).
-     * Users are charged overage fees when they exceed their tier's credits.
+     * Seat-based billing system.
+     *
+     * When enabled, organizations can purchase additional seats.
+     * The `seatCount` on the organization overrides `maxMembers` from the tier.
+     * Seat quantity is passed to the payment provider during checkout.
+     *
+     * EXTENDING: Customize seat pricing per tier by adding `seatPriceInCents`
+     * to each tier in PRICING_TIERS (pricing.ts).
      */
-    creditsPerTier: {
-      free: 100,
-      starter: 1000,
-      pro: 10000,
-    } as Record<PricingTierId, number>,
-    /**
-     * Overage rate in cents per credit (only used if usageBased is true).
-     * Example: 1 = $0.01 per credit over the limit.
-     */
-    overageRateInCents: 1,
+    seats: {
+      /** Master toggle — set to false to disable seat-based billing. */
+      enabled: true,
+      /** Price per additional seat in cents/month. */
+      pricePerSeatInCents: 1000,
+      /** Default seats included with each org. */
+      defaultSeats: 1,
+      /** Maximum seats an org can purchase (-1 for unlimited). */
+      maxSeats: 100,
+    },
+
+    /** Enable one-time lifetime purchases (lifetime deals on pricing page). */
+    lifetimePurchases: true,
+
+    /** Enable digital product one-time purchases (download delivery). */
+    digitalProducts: true,
+
     /**
      * Active payment provider (stripe, polar, lemon-squeezy, dodo, creem).
      * Defaults to Stripe if not set.
@@ -161,19 +192,6 @@ export const config = {
       | "lemon-squeezy"
       | "dodo"
       | "creem",
-    /**
-     * Seat-based billing configuration.
-     * When features.seatBilling is true, organizations can purchase additional seats.
-     * seatCount on the organization overrides maxMembers from the tier.
-     */
-    seatBilling: {
-      /** Price per additional seat in cents/month */
-      pricePerSeatInCents: 1000, // $10/seat/month
-      /** Default seats included with each org */
-      defaultSeats: 1,
-      /** Maximum seats an org can purchase (-1 for unlimited) */
-      maxSeats: 100,
-    },
   },
 
   /**
@@ -261,9 +279,9 @@ export const config = {
   /** Email configuration */
   email: {
     /** Default from address */
-    from: process.env.EMAIL_FROM || "noreply@example.com",
+    from: process.env.EMAIL_FROM,
     /** Reply-to address */
-    replyTo: process.env.EMAIL_REPLY_TO || "support@example.com",
+    replyTo: process.env.EMAIL_REPLY_TO,
   },
 
   /** Trial configuration */
@@ -271,6 +289,32 @@ export const config = {
     /** Trial period in days (0 to disable) */
     durationDays: 7,
     /** Tier to grant during trial */
-    trialTier: "pro" as PricingTierId,
+    trialTier: "pro",
   },
 } as const;
+
+// =============================================================================
+// BILLING SYSTEM HELPERS
+// =============================================================================
+
+/**
+ * Check if the credit/usage-based billing system is enabled.
+ *
+ * When this returns false, all credit-related logic (deduction, usage stats,
+ * reset handlers, usage UI) is bypassed. The `creditsUsed` DB column remains
+ * inert — no migration needed.
+ */
+export function isCreditsEnabled(): boolean {
+  return config.billing.credits.enabled;
+}
+
+/**
+ * Check if seat-based billing is enabled.
+ *
+ * When this returns false, seat management UI is hidden and
+ * `updateSeatCount` calls are skipped. The seat-related payment
+ * provider methods remain available but are not invoked.
+ */
+export function isSeatsEnabled(): boolean {
+  return config.billing.seats.enabled;
+}

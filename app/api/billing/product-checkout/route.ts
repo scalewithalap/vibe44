@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
   let createdUserId: string | null = null;
   try {
     // Feature flag check
-    if (!config.features.digitalProducts) {
+    if (!config.billing.digitalProducts) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },
@@ -138,7 +138,10 @@ export async function POST(request: NextRequest) {
           createError.status === 422;
 
         if (isExistingUser) {
-          const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
+          const { data: listData } = await supabaseAdmin.auth.admin.listUsers({
+            page: 1,
+            perPage: 1000,
+          });
           const existingUser = listData?.users?.find(
             (u) => u.email === guestEmail,
           );
@@ -242,7 +245,7 @@ export async function POST(request: NextRequest) {
 
     // 5. Build success/cancel URLs
     const baseUrl = config.app.url;
-    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true&uid=${userId}` : ""}${isNewAccount ? "&new=true" : ""}`;
+    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true` : ""}${isNewAccount ? "&new=true" : ""}`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
     // 6. Read referral cookie

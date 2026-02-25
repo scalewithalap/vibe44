@@ -167,12 +167,10 @@ export function ConversationsPanel() {
     // This bypasses RLS complexity issues with postgres_changes
     const broadcastChannel = supabase
       .channel("admin-conversations-updates")
-      .on("broadcast", { event: "new_conversation" }, (payload) => {
-        console.log("[Admin] New conversation broadcast:", payload);
+      .on("broadcast", { event: "new_conversation" }, () => {
         fetchConversations();
       })
       .on("broadcast", { event: "new_message" }, (payload) => {
-        console.log("[Admin] New message broadcast:", payload);
         fetchConversations();
 
         // If this message belongs to the currently selected conversation, refetch it
@@ -182,9 +180,6 @@ export function ConversationsPanel() {
         }
       })
       .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          console.log("[Admin] Subscribed to broadcast channel");
-        }
         if (status === "CHANNEL_ERROR") {
           console.error("[Admin] Failed to subscribe to broadcast channel");
         }
@@ -201,7 +196,6 @@ export function ConversationsPanel() {
           table: "ai_conversations",
         },
         (payload) => {
-          console.log("[Admin] Conversation deleted:", payload.old);
           const deletedConv = payload.old as { id: string };
 
           // If the deleted conversation was selected, clear the viewer
@@ -214,11 +208,7 @@ export function ConversationsPanel() {
           fetchConversations();
         },
       )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          console.log("[Admin] Subscribed to postgres_changes (DELETE)");
-        }
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(broadcastChannel);

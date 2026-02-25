@@ -28,7 +28,15 @@ export {
   getPricingTier,
   getAvailableTiers,
   getPriceId,
+  getTierIds,
+  getDefaultTierId,
+  isValidTierId,
+  getTierZodEnum,
+  getTierRateLimit,
+  getTierCredits,
 } from "./config/pricing";
+
+export { isCreditsEnabled, isSeatsEnabled } from "./config/app";
 
 export {
   isDevMode,

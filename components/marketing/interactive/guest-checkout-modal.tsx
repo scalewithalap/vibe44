@@ -63,7 +63,7 @@ interface BaseProps {
 
 interface SubscriptionCheckoutProps extends BaseProps {
   mode: "subscription";
-  tierId: "starter" | "pro";
+  tierId: string;
   interval: BillingInterval;
   productId?: never;
   productName?: never;

@@ -88,26 +88,18 @@ export default function AdminConversationsPage() {
     const channel = supabase
       .channel("admin-conversations-updates")
       .on("broadcast", { event: "new_conversation" }, () => {
-        console.log("[Stats] New conversation broadcast received");
         fetchStats();
       })
       .on("broadcast", { event: "new_message" }, () => {
-        console.log("[Stats] New message broadcast received");
         fetchStats();
       })
       .on("broadcast", { event: "conversation_escalated" }, () => {
-        console.log("[Stats] Escalation broadcast received");
         fetchStats();
       })
       .on("broadcast", { event: "new_offline_ticket" }, () => {
-        console.log("[Stats] New offline ticket broadcast received");
         fetchStats();
       })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          console.log("[Stats] Subscribed to broadcast channel");
-        }
-      });
+      .subscribe();
 
     // Also subscribe to postgres_changes for INSERT, DELETE, UPDATE on ai_conversations
     // This ensures stats update for all operations including delete
@@ -120,16 +112,11 @@ export default function AdminConversationsPage() {
           schema: "public",
           table: "ai_conversations",
         },
-        (payload) => {
-          console.log("[Stats] Postgres change detected:", payload.eventType);
+        () => {
           fetchStats();
         },
       )
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          console.log("[Stats] Subscribed to postgres_changes");
-        }
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
