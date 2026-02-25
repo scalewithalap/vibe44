@@ -21,7 +21,7 @@ test.describe("Authentication", () => {
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /sign in with email/i }),
+      page.getByRole("button", { name: /sign-in with email & password/i }),
     ).toBeVisible();
   });
 
@@ -54,7 +54,9 @@ test.describe("Authentication", () => {
     await page.locator("#password").fill("wrongpassword123");
 
     // Submit form
-    await page.getByRole("button", { name: /sign in with email/i }).click();
+    await page
+      .getByRole("button", { name: /sign-in with email & password/i })
+      .click();
 
     // Wait for: error toast appears OR we stay on login page (Supabase returns "Invalid login credentials")
     // Use proper assertion waits instead of fragile waitForTimeout

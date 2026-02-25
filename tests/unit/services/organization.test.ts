@@ -70,6 +70,7 @@ vi.mock("@/lib/config", () => ({
     };
     return tiers[tier] || null;
   }),
+  IMPERSONATION_MAX_AGE_SECONDS: 3600,
   config: {
     app: { name: "TestApp" },
     features: { organizations: true },

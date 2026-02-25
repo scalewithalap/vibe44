@@ -94,6 +94,7 @@ vi.mock("drizzle-orm", () => ({
 
 // Mock config — also mock app url via config
 vi.mock("@/lib/config", () => ({
+  IMPERSONATION_MAX_AGE_SECONDS: 3600,
   getPriceId: vi.fn().mockReturnValue("price_test_123"),
   getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
   PRICING_TIERS: {},

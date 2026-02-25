@@ -59,6 +59,9 @@ vi.mock("@/lib/email/templates/trial-expiring", () => ({
 vi.mock("@/lib/email/templates/contact-notification", () => ({
   ContactNotificationEmail: vi.fn(() => null),
 }));
+vi.mock("@/lib/email/templates/purchase-confirmation", () => ({
+  PurchaseConfirmationEmail: vi.fn(() => null),
+}));
 
 // =============================================================================
 // TESTS

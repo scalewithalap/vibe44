@@ -37,8 +37,10 @@ setup("authenticate", async ({ page }) => {
     await page.waitForSelector("form", { timeout: 10000 });
 
     await page.locator("#email").fill(testEmail);
-    await page.locator("#password").fill(testPassword);
-    await page.getByRole("button", { name: /sign in with email/i }).click();
+    // Click the actual submit button instead of just pressing Enter
+    await page
+      .getByRole("button", { name: /sign-in with email & password/i })
+      .click();
 
     // Wait for redirect to dashboard
     try {

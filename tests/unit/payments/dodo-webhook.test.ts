@@ -69,6 +69,7 @@ vi.mock("@/lib/payments/db-sync", () => ({
 }));
 
 vi.mock("@/lib/config", () => ({
+  IMPERSONATION_MAX_AGE_SECONDS: 3600,
   PRICING_TIERS: {
     free: {
       id: "free",

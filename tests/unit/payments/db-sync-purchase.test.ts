@@ -69,6 +69,7 @@ vi.mock("drizzle-orm", () => ({
 
 // Mock config
 vi.mock("@/lib/config", () => ({
+  IMPERSONATION_MAX_AGE_SECONDS: 3600,
   PRICING_TIERS: {
     free: { stripe: {} },
     starter: {

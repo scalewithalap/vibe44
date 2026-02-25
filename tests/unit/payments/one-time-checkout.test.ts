@@ -99,6 +99,7 @@ vi.mock("@/lib/config", () => ({
   getPriceId: vi.fn().mockReturnValue("price_lifetime_123"),
   getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
   PRICING_TIERS: {},
+  IMPERSONATION_MAX_AGE_SECONDS: 3600,
   config: { app: { url: "https://test.com" } },
 }));
 

@@ -34,7 +34,7 @@ test.describe("Account Deletion - Public", () => {
     await expect(page.locator("#email")).toBeVisible();
     await expect(page.locator("#password")).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /sign in with email/i }),
+      page.getByRole("button", { name: /sign-in with email & password/i }),
     ).toBeVisible();
   });
 });
