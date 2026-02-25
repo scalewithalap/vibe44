@@ -33,15 +33,15 @@ describe("mapProductNameToTier", () => {
     });
   });
 
-  describe("agency tier mapping", () => {
-    it('should return "agency" for names containing "agency"', () => {
-      expect(mapProductNameToTier("Agency Plan")).toBe("agency");
-      expect(mapProductNameToTier("agency")).toBe("agency");
+  describe("agency/enterprise → pro tier mapping", () => {
+    it('should return "pro" for names containing "agency"', () => {
+      expect(mapProductNameToTier("Agency Plan")).toBe("pro");
+      expect(mapProductNameToTier("agency")).toBe("pro");
     });
 
-    it('should return "agency" for names containing "enterprise"', () => {
-      expect(mapProductNameToTier("Enterprise")).toBe("agency");
-      expect(mapProductNameToTier("Enterprise Plan")).toBe("agency");
+    it('should return "pro" for names containing "enterprise"', () => {
+      expect(mapProductNameToTier("Enterprise")).toBe("pro");
+      expect(mapProductNameToTier("Enterprise Plan")).toBe("pro");
     });
   });
 
@@ -65,8 +65,8 @@ describe("mapProductNameToTier", () => {
       expect(mapProductNameToTier("PRO")).toBe("pro");
       expect(mapProductNameToTier("PREMIUM")).toBe("pro");
       expect(mapProductNameToTier("LIFETIME")).toBe("pro");
-      expect(mapProductNameToTier("AGENCY")).toBe("agency");
-      expect(mapProductNameToTier("ENTERPRISE")).toBe("agency");
+      expect(mapProductNameToTier("AGENCY")).toBe("pro");
+      expect(mapProductNameToTier("ENTERPRISE")).toBe("pro");
       expect(mapProductNameToTier("PrEmIuM pLaN")).toBe("pro");
     });
   });

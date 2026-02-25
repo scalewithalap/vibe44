@@ -35,13 +35,13 @@ PAYMENT_PROVIDER=stripe  # or: polar, lemon-squeezy, dodo, creem
 
 All billing features are independently configurable in `lib/config/app.ts`:
 
-| Toggle                          | Default | Controls                                            |
-| :------------------------------ | :------ | :-------------------------------------------------- |
-| `billing.subscriptions`         | `true`  | Monthly/yearly/lifetime recurring plans             |
-| `billing.credits.enabled`       | `true`  | Usage-based credit system (deduction, overage)      |
-| `billing.seats.enabled`         | `true`  | Per-seat pricing for organizations                  |
-| `billing.lifetimePurchases`     | `true`  | Lifetime deal toggle on pricing page                |
-| `billing.digitalProducts`       | `true`  | One-time digital product purchases (download flow)  |
+| Toggle                      | Default | Controls                                           |
+| :-------------------------- | :------ | :------------------------------------------------- |
+| `billing.subscriptions`     | `true`  | Monthly/yearly/lifetime recurring plans            |
+| `billing.credits.enabled`   | `true`  | Usage-based credit system (deduction, overage)     |
+| `billing.seats.enabled`     | `true`  | Per-seat pricing for organizations                 |
+| `billing.lifetimePurchases` | `true`  | Lifetime deal toggle on pricing page               |
+| `billing.digitalProducts`   | `true`  | One-time digital product purchases (download flow) |
 
 Helper functions `isCreditsEnabled()` and `isSeatsEnabled()` from `lib/config/app.ts` provide runtime guards throughout the codebase.
 
@@ -103,7 +103,7 @@ CREEM_STARTER_MONTHLY_PRODUCT_ID=prod_...
 
 ## Pricing Tiers
 
-Defined in `lib/config/pricing.ts`:
+Defined in `lib/config/pricing.ts` — the **single source of truth** for all subscription plans:
 
 | Tier    | Default Price | Features                                           |
 | :------ | :------------ | :------------------------------------------------- |
@@ -111,19 +111,37 @@ Defined in `lib/config/pricing.ts`:
 | Starter | $29/mo        | Unlimited projects, advanced AI, organizations     |
 | Pro     | $49/mo        | Everything + voice, priority support, unlimited AI |
 
-Modify `PRICING_TIERS` in `lib/config/pricing.ts` to change pricing, features, and plan names.
+### Customizing Plans
+
+All billing, rate limiting, validation, and pricing UI logic reads from `PRICING_TIERS` — no other config file needs to change.
+
+| Operation         | Steps                                                                                                                                                                                                                |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Add a tier**    | 1. Add a new key to `PRICING_TIERS` (e.g., `agency: { ... }`) with `id` matching the key. 2. Set prices in cents. 3. Add provider-specific IDs via env vars. 4. Set `features`, `limits`, `credits`, `rateLimit`.    |
+| **Change prices** | 1. Update `monthlyPriceInCents` / `yearlyPriceInCents` / `lifetimePriceInCents`. 2. Create new price entries in your payment provider dashboard (providers don't allow editing existing prices). 3. Update env vars. |
+| **Rename a tier** | Change the `name` field only (display name). Do NOT change the key name — it's stored in `profiles.subscription_tier`. If you must change the key, run a DB migration + update `mapProductNameToTier()`.             |
+| **Remove a tier** | Set `isAvailable: false` to grandfather existing subscribers, or delete the key and migrate users to another tier. Ensure exactly one tier has `isDefault: true`.                                                    |
+| **Change limits** | Edit `limits` (projects, teamMembers, apiRequestsPerDay, storageMB — use `-1` for unlimited), `credits` (AI usage), and `rateLimit` (requests per window). Enforced server-side automatically.                       |
+
+**Important rules:**
+
+- Exactly **one** tier must have `isDefault: true` (the fallback tier for users without a subscription).
+- The `id` field must match the object key (e.g., key `pro` → `id: "pro"`).
+- Prices are in **cents** (e.g., $29/mo = `2900`).
+- Provider IDs are read from env vars (e.g., `STRIPE_STARTER_MONTHLY_PRICE_ID`). Add new env vars to `.env.local` and `.env.example`.
+- `mapProductNameToTier()` in `lib/payments/utils.ts` maps incoming webhook product names to tier IDs — update it if you add tier names that don't fuzzy-match the key.
 
 ## Billing Models
 
 Credits and seats are **independent systems** — each has its own `enabled` toggle. Disabling one has zero effect on the other.
 
-| Model               | How It Works                                               | Config Toggle                     |
-| :------------------ | :--------------------------------------------------------- | :-------------------------------- |
-| Subscriptions       | Monthly or yearly recurring (cancel at period end)         | `billing.subscriptions`           |
-| One-time / Lifetime | Single purchase grants permanent access                    | `billing.lifetimePurchases`       |
-| Digital Products    | One-time purchase with download token delivery             | `billing.digitalProducts`         |
-| Usage-based Credits | AI credits deducted per use, reset via cron job            | `billing.credits.enabled`         |
-| Seat-based          | Per-org member billing (Stripe native; DB-only for others) | `billing.seats.enabled`           |
+| Model               | How It Works                                               | Config Toggle               |
+| :------------------ | :--------------------------------------------------------- | :-------------------------- |
+| Subscriptions       | Monthly or yearly recurring (cancel at period end)         | `billing.subscriptions`     |
+| One-time / Lifetime | Single purchase grants permanent access                    | `billing.lifetimePurchases` |
+| Digital Products    | One-time purchase with download token delivery             | `billing.digitalProducts`   |
+| Usage-based Credits | AI credits deducted per use, reset via cron job            | `billing.credits.enabled`   |
+| Seat-based          | Per-org member billing (Stripe native; DB-only for others) | `billing.seats.enabled`     |
 
 ## PaymentProvider Interface
 
@@ -208,8 +226,8 @@ All 5 providers call `createInvoice()` after successful one-time or subscription
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 
-| Function                 | Purpose                                                                                                                                                                                                  |
-| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Function                 | Purpose                                                                                                                                                                                                              |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `mapProductNameToTier()` | Maps provider product names/IDs to internal tier IDs (`free`/`starter`/`pro`). "Agency" and "enterprise" product names map to the `pro` tier. Used by all 5 providers to eliminate duplicated tier-resolution logic. |
 
 ## Guest Checkout
@@ -227,15 +245,15 @@ Guest checkout route: `app/api/billing/guest-checkout/route.ts`
 
 All billing API routes enforce rate limiting and follow data minimization principles:
 
-| Route                      | Hardening                                                                                              |
-| :------------------------- | :----------------------------------------------------------------------------------------------------- |
-| `checkout/route.ts`        | `checkRateLimit()` prevents spamming the payment provider API                                          |
-| `cancel/route.ts`          | `checkRateLimit()` + selects only `subscriptionId` from the profile (data minimization)                |
-| `portal/route.ts`          | `checkRateLimit()` prevents spamming portal session requests                                           |
-| `subscription/route.ts`    | Queries by `providerSubscriptionId` (not internal UUID) for correct subscription lookups               |
-| `product-checkout/route.ts`| Success URL excludes internal `userId`; `listUsers()` uses `perPage: 1000` for pagination safety       |
-| `product-purchase-status/` | Authenticated users only — guest `uid` fallback removed to prevent IDOR                                |
-| `guest-checkout/route.ts`  | `checkRateLimit()` + `listUsers()` uses `perPage: 1000` for pagination safety                          |
+| Route                       | Hardening                                                                                        |
+| :-------------------------- | :----------------------------------------------------------------------------------------------- |
+| `checkout/route.ts`         | `checkRateLimit()` prevents spamming the payment provider API                                    |
+| `cancel/route.ts`           | `checkRateLimit()` + selects only `subscriptionId` from the profile (data minimization)          |
+| `portal/route.ts`           | `checkRateLimit()` prevents spamming portal session requests                                     |
+| `subscription/route.ts`     | Queries by `providerSubscriptionId` (not internal UUID) for correct subscription lookups         |
+| `product-checkout/route.ts` | Success URL excludes internal `userId`; `listUsers()` uses `perPage: 1000` for pagination safety |
+| `product-purchase-status/`  | Authenticated users only — guest `uid` fallback removed to prevent IDOR                          |
+| `guest-checkout/route.ts`   | `checkRateLimit()` + `listUsers()` uses `perPage: 1000` for pagination safety                    |
 
 ## Server Action
 

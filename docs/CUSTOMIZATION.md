@@ -148,17 +148,33 @@ export const metadata = generatePageMetadata({
 
 ## Pricing Tiers
 
-Modify plans in `lib/config.ts`:
+All subscription plans are defined in `lib/config/pricing.ts` — the **single source of truth**. All billing, rate limiting, validation, and pricing UI logic reads from `PRICING_TIERS` — no other config file needs to change.
 
-```typescript
-export const PRICING_TIERS = {
-  free: { name: "Free", price: { monthly: 0 }, features: [...] },
-  starter: { name: "Starter", price: { monthly: 29, yearly: 290 }, features: [...] },
-  pro: { name: "Pro", price: { monthly: 49, yearly: 490 }, features: [...] },
-};
-```
+| Tier    | Default Price | Features                                           |
+| :------ | :------------ | :------------------------------------------------- |
+| Free    | $0/mo         | Basic access, limited projects, limited AI credits |
+| Starter | $29/mo        | Unlimited projects, advanced AI, organizations     |
+| Pro     | $49/mo        | Everything + voice, priority support, unlimited AI |
 
-> **Tier IDs are `"free" | "starter" | "pro"`.** Never invent new tier IDs without updating the `subscription_tier` enum in `lib/db/schema/users.ts`.
+### Customizing Plans
+
+| Operation         | Steps                                                                                                                                                                                                                |
+| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Add a tier**    | 1. Add a new key to `PRICING_TIERS` (e.g., `agency: { ... }`) with `id` matching the key. 2. Set prices in cents. 3. Add provider-specific IDs via env vars. 4. Set `features`, `limits`, `credits`, `rateLimit`.    |
+| **Change prices** | 1. Update `monthlyPriceInCents` / `yearlyPriceInCents` / `lifetimePriceInCents`. 2. Create new price entries in your payment provider dashboard (providers don't allow editing existing prices). 3. Update env vars. |
+| **Rename a tier** | Change the `name` field only (display name). Do NOT change the key name — it's stored in `profiles.subscription_tier`. If you must change the key, run a DB migration + update `mapProductNameToTier()`.             |
+| **Remove a tier** | Set `isAvailable: false` to grandfather existing subscribers, or delete the key and migrate users to another tier. Ensure exactly one tier has `isDefault: true`.                                                    |
+| **Change limits** | Edit `limits` (projects, teamMembers, apiRequestsPerDay, storageMB — use `-1` for unlimited), `credits` (AI usage), and `rateLimit` (requests per window). Enforced server-side automatically.                       |
+
+**Important rules:**
+
+- Exactly **one** tier must have `isDefault: true` (the fallback tier for users without a subscription).
+- The `id` field must match the object key (e.g., key `pro` → `id: "pro"`).
+- Prices are in **cents** (e.g., $29/mo = `2900`).
+- Provider IDs are read from env vars (e.g., `STRIPE_STARTER_MONTHLY_PRICE_ID`). Add new env vars to `.env.local` and `.env.example`.
+- Tier IDs are **dynamic strings** — you can add any tier name without schema changes. `mapProductNameToTier()` in `lib/payments/utils.ts` maps webhook product names to tier IDs.
+
+> 📖 See [PAYMENTS.md](./PAYMENTS.md) for the full payment adapter reference, billing models, and webhook handling.
 
 ---
 

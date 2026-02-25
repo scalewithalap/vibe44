@@ -1,15 +1,95 @@
 /**
  * =============================================================================
- * PRICING TIERS
+ * PRICING TIERS — Single Source of Truth
  * =============================================================================
  *
- * Single source of truth for all subscription plans.
+ * This file defines every subscription plan. All billing, rate limiting,
+ * validation, and UI logic reads from `PRICING_TIERS` — no other config
+ * file needs to change when you modify plans.
  *
- * HOW TO ADD/REMOVE/RENAME TIERS:
- * 1. Edit the `PRICING_TIERS` object below
- * 2. Set `isDefault: true` on exactly ONE tier (the free/fallback tier)
- * 3. Add the provider-specific price/product IDs from your dashboard
- * 4. Done — all validations, rate limits, and billing adapt automatically
+ * =============================================================================
+ * HOW TO: ADD A NEW TIER
+ * =============================================================================
+ *
+ * 1. Add a new key to `PRICING_TIERS` (e.g., `agency: { ... }`).
+ * 2. Set `id` to match the key name exactly (e.g., `id: "agency"`).
+ * 3. Set prices in CENTS: `monthlyPriceInCents`, `yearlyPriceInCents`,
+ *    and optionally `lifetimePriceInCents`.
+ * 4. Add provider-specific price/product IDs from your payment dashboard
+ *    for every provider you use (stripe, polar, lemonSqueezy, dodo, creem).
+ *    Use env vars: `process.env.STRIPE_AGENCY_MONTHLY_PRICE_ID`, etc.
+ * 5. Add those env vars to `.env.local` and `.env.example`.
+ * 6. Set `features` (display strings for the pricing page) and `limits`
+ *    (enforced server-side: projects, teamMembers, apiRequestsPerDay, storageMB).
+ * 7. Set `rateLimit` (requests per window) and `credits` (AI usage credits).
+ * 8. Set `isAvailable: true` to show on the pricing page.
+ * 9. Optionally set `isPopular: true` to highlight it as recommended.
+ * 10. Done — checkout, webhooks, tier mapping, rate limits, and the pricing
+ *     page all adapt automatically. No other files need changes.
+ *
+ * =============================================================================
+ * HOW TO: CHANGE PRICES
+ * =============================================================================
+ *
+ * 1. Update `monthlyPriceInCents` / `yearlyPriceInCents` / `lifetimePriceInCents`
+ *    for the tier you want to change.
+ * 2. Create new price/product entries in your payment provider dashboard
+ *    (Stripe, Polar, etc.) — providers do NOT allow editing existing prices.
+ * 3. Update the corresponding env vars with the new price/product IDs.
+ * 4. Existing subscribers keep their old price until they manually change plans.
+ *
+ * =============================================================================
+ * HOW TO: RENAME A TIER
+ * =============================================================================
+ *
+ * 1. Change the `name` field (display name) — no other changes needed.
+ * 2. Do NOT change the key name (e.g., `starter`) — it is the internal ID
+ *    stored in `profiles.subscription_tier` in the database.
+ * 3. If you MUST change the key name, you also need a database migration:
+ *    `UPDATE profiles SET subscription_tier = 'new_key' WHERE subscription_tier = 'old_key';`
+ *    Also update `mapProductNameToTier()` in `lib/payments/utils.ts`.
+ *
+ * =============================================================================
+ * HOW TO: REMOVE A TIER
+ * =============================================================================
+ *
+ * 1. Delete the tier's key from `PRICING_TIERS`.
+ * 2. Remove the corresponding env vars from `.env.local` and `.env.example`.
+ * 3. Migrate existing subscribers: either set `isAvailable: false` to
+ *    grandfather them (they keep the plan but new users can't buy it),
+ *    or run a migration to move them to a different tier.
+ * 4. Ensure another tier has `isDefault: true` (exactly ONE tier must).
+ *
+ * =============================================================================
+ * HOW TO: ADD A BILLING INTERVAL
+ * =============================================================================
+ *
+ * 1. Add the new interval to the `BillingInterval` type below.
+ * 2. Add the corresponding field to `PricingTierConfig` (e.g., `quarterlyPriceInCents`).
+ * 3. Add the provider-specific field to each provider block (e.g., `quarterlyPriceId`).
+ * 4. Update `getPriceId()` at the bottom of this file to handle the new interval.
+ * 5. Update the pricing page UI component to show the new interval toggle.
+ *
+ * =============================================================================
+ * HOW TO: CHANGE FEATURE LIMITS
+ * =============================================================================
+ *
+ * 1. Edit the `limits` object for the tier (projects, teamMembers,
+ *    apiRequestsPerDay, storageMB). Use -1 for unlimited.
+ * 2. Edit `credits` to change AI usage credits included with the tier.
+ * 3. Edit `rateLimit` to change API rate limiting (requests per window).
+ * 4. Edit `features` array to update the display strings on the pricing page.
+ * 5. Limits are enforced server-side — no client-side changes needed.
+ *
+ * =============================================================================
+ * IMPORTANT RULES
+ * =============================================================================
+ *
+ * - Exactly ONE tier must have `isDefault: true` (the fallback tier).
+ * - The `id` field MUST match the object key (e.g., key `pro` → `id: "pro"`).
+ * - Prices are in CENTS (e.g., $29/mo = 2900).
+ * - All helpers (`getDefaultTierId`, `getPriceId`, `getTierRateLimit`, etc.)
+ *   derive from this object — never hardcode tier IDs elsewhere.
  *
  * =============================================================================
  */
