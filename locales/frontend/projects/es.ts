@@ -18,6 +18,8 @@ export const messages = {
       deleteError: "Error al eliminar el proyecto",
       fetchError: "Error al obtener los proyectos",
       fetchSingleError: "Error al obtener el proyecto",
+      projectLimitReached:
+        "Has alcanzado el límite de proyectos de tu plan. Actualiza para crear más.",
     },
   },
 } as const;

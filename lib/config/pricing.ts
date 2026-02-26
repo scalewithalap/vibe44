@@ -95,7 +95,7 @@
  */
 
 // =============================================================================
-// TYPES
+// TYPES (DO NOT CHANGE)
 // =============================================================================
 
 /**
@@ -175,15 +175,24 @@ export interface PricingTierConfig {
     projects: number;
     /** Max team members (-1 for unlimited) */
     teamMembers: number;
-    /** Max API requests per day (-1 for unlimited) */
+    /** Max API requests per day (-1 for unlimited).
+     *  ⚠️ KEEP IN SYNC with `rateLimit.requests` below — that field drives
+     *  actual server-side enforcement via Upstash, while this field is used
+     *  for UI display on the billing page. */
     apiRequestsPerDay: number;
-    /** Max storage in MB (-1 for unlimited) */
+    /** Max storage in MB (-1 for unlimited).
+     *  TODO: Wire dynamic enforcement into `app/api/upload/route.ts`.
+     *  Currently deferred — per-file limits provide baseline protection. */
     storageMB: number;
   };
 
   /**
    * Rate limit configuration for this tier.
    * If omitted, defaults to { requests: 100, window: "1 d" }.
+   *
+   * ⚠️ KEEP `requests` IN SYNC with `limits.apiRequestsPerDay` above.
+   * This field drives actual Upstash enforcement; the limits field drives
+   * the UI display. Both must match to avoid user-facing confusion.
    */
   rateLimit?: {
     /** Max requests in the window */
@@ -215,6 +224,8 @@ export interface PricingTierConfig {
 
 // =============================================================================
 // TIER DEFINITIONS
+// YOU NEED TO CHANGE THE SECTION BELOW TO ADD A NEW TIER
+// OR REMOVE AN EXISTING TIER OR CHANGE ANY EXISTING TIER.
 // =============================================================================
 
 /**
@@ -354,7 +365,7 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
 };
 
 // =============================================================================
-// HELPER FUNCTIONS
+// HELPER FUNCTIONS (DO NOT CHANGE)
 // =============================================================================
 
 /** Cached default tier ID — computed once on first access. */

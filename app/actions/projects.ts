@@ -22,11 +22,12 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
+import { projects, profiles } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
-import { eq, and, desc, or, lt, gt } from "drizzle-orm";
+import { eq, and, desc, or, lt, gt, count } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { isProjectsEnabled } from "@/lib/config/app";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 import {
   getProjectSchemas,
   type CreateProjectInput,
@@ -74,6 +75,34 @@ export async function createProject(input: CreateProjectInput) {
   }
 
   try {
+    // -------------------------------------------------------------------------
+    // Enforce tier-based project limit
+    // -------------------------------------------------------------------------
+    const [profile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const tier = profile?.subscriptionTier || getDefaultTierId();
+    const tierConfig = getPricingTier(tier);
+    const projectLimit = tierConfig?.limits?.projects ?? 3;
+
+    // -1 means unlimited — skip the check
+    if (projectLimit !== -1) {
+      const [{ total }] = await db
+        .select({ total: count() })
+        .from(projects)
+        .where(eq(projects.userId, user.id));
+
+      if (total >= projectLimit) {
+        return {
+          success: false,
+          error: t_projects("projectLimitReached"),
+        };
+      }
+    }
+
     // Create project
     const [project] = await db
       .insert(projects)

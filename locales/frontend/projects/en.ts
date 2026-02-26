@@ -18,6 +18,8 @@ export const messages = {
       deleteError: "Failed to delete project",
       fetchError: "Failed to fetch projects",
       fetchSingleError: "Failed to fetch project",
+      projectLimitReached:
+        "You've reached the project limit for your plan. Please upgrade to create more.",
     },
   },
 } as const;

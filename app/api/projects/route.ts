@@ -11,11 +11,12 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { projects } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { projects, profiles } from "@/lib/db/schema";
+import { eq, count } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { isProjectsEnabled } from "@/lib/config/app";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,33 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const { title, description, status } = projectSchema.parse(body);
+
+    // -------------------------------------------------------------------------
+    // Enforce tier-based project limit
+    // -------------------------------------------------------------------------
+    const [profile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const tier = profile?.subscriptionTier || getDefaultTierId();
+    const tierConfig = getPricingTier(tier);
+    const projectLimit = tierConfig?.limits?.projects ?? 3;
+
+    if (projectLimit !== -1) {
+      const [{ total }] = await db
+        .select({ total: count() })
+        .from(projects)
+        .where(eq(projects.userId, user.id));
+
+      if (total >= projectLimit) {
+        return NextResponse.json(
+          { error: "Project limit reached for your plan. Please upgrade." },
+          { status: 403 },
+        );
+      }
+    }
 
     const [newProject] = await db
       .insert(projects)
