@@ -93,6 +93,11 @@ vi.mock("@/lib/payments/db-sync", () => ({
   logWebhookEventComplete: vi.fn().mockResolvedValue(undefined),
 }));
 
+// Mock invoice service — prevents real DB import during subscription_payment_success
+vi.mock("@/lib/invoices", () => ({
+  createInvoice: vi.fn().mockResolvedValue(undefined),
+}));
+
 // =============================================================================
 // TESTS
 // =============================================================================
@@ -331,6 +336,11 @@ describe("LemonSqueezyProvider Webhook Handling", () => {
 
   describe("Error Handling", () => {
     it("should handle malformed JSON gracefully", async () => {
+      // Suppress expected console.error from the provider's catch block
+      const consoleSpy = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
       const provider = new LemonSqueezyProvider();
       const payload = "not valid json";
       const signature = generateSignature(payload);
@@ -339,6 +349,8 @@ describe("LemonSqueezyProvider Webhook Handling", () => {
 
       expect(result.success).toBe(false);
       expect(result.error).toBeDefined();
+
+      consoleSpy.mockRestore();
     });
   });
 });

@@ -32,6 +32,31 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+// Mock next/cache — revalidateTag/revalidatePath/unstable_cache
+vi.mock("next/cache", () => ({
+  revalidateTag: vi.fn(),
+  revalidatePath: vi.fn(),
+  unstable_cache: vi.fn((fn: () => unknown) => fn),
+}));
+
+// Mock @/lib/config/cache — cachedQuery passes through the raw function
+vi.mock("@/lib/config/cache", () => ({
+  cachedQuery: (fn: () => unknown) => fn,
+  CACHE_TAGS: {
+    user: "user",
+    projects: "projects",
+    organizations: "organizations",
+    billing: "billing",
+    dashboard: "dashboard",
+    blog: "blog",
+    affiliates: "affiliates",
+    waitlist: "waitlist",
+    contacts: "contacts",
+    apiKeys: "api-keys",
+  },
+  CACHE_TTL: { short: 60, medium: 300, long: 3600, day: 86400 },
+}));
+
 // Mock redirect — non-throwing mock (vi.resetModules() removal keeps reference stable)
 const mockRedirect = vi.fn();
 vi.mock("next/navigation", () => ({
@@ -80,8 +105,12 @@ vi.mock("@/lib/db/schema", () => ({
     email: "email",
     customerId: "customerId",
     subscriptionTier: "subscriptionTier",
+    subscriptionStatus: "subscriptionStatus",
+    subscriptionId: "subscriptionId",
   },
-  subscriptions: {},
+  subscriptions: {
+    providerSubscriptionId: "providerSubscriptionId",
+  },
   purchases: {},
   organizations: {},
   invoices: {},
