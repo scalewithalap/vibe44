@@ -19,6 +19,7 @@ import {
 import { useTranslations } from "next-intl";
 
 import { config } from "@/lib/config";
+import { isTrialEnabled } from "@/lib/config/app";
 
 /**
  * @component FAQ
@@ -73,7 +74,9 @@ export function FAQ({
     },
     {
       question: t("items.1.question"),
-      answer: t("items.1.answer", { days: config.trial.durationDays }),
+      answer: isTrialEnabled()
+        ? t("items.1.answer", { days: config.trial.durationDays })
+        : t("items.1.answer_no_trial"),
     },
     {
       question: t("items.2.question"),

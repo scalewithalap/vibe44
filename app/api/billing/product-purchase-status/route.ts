@@ -18,7 +18,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { purchases } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
-import { config } from "@/lib/config";
+import { isDigitalProductsEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   try {
     const tBilling = await getTranslations("Billing.serverActions");
 
-    if (!config.billing.digitalProducts) {
+    if (!isDigitalProductsEnabled()) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },

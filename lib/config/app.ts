@@ -341,6 +341,51 @@ export function isSeatsEnabled(): boolean {
   return config.billing.seats.enabled && config.features.organizations;
 }
 
+/**
+ * Check if subscription-based billing (monthly/yearly recurring plans) is enabled.
+ *
+ * When this returns false, the checkout route rejects subscription-mode requests,
+ * and the pricing UI hides recurring plan intervals. One-time / lifetime purchases
+ * remain independently controlled by their own toggles.
+ */
+export function isSubscriptionsEnabled(): boolean {
+  return config.billing.subscriptions;
+}
+
+/**
+ * Check if one-time lifetime purchases are enabled.
+ *
+ * When this returns false, the pricing toggle hides the "Lifetime" tab,
+ * and the checkout route rejects `one_time` interval requests for tier plans.
+ * Digital product one-time purchases are independently controlled by
+ * `isDigitalProductsEnabled()`.
+ */
+export function isLifetimePurchasesEnabled(): boolean {
+  return config.billing.lifetimePurchases;
+}
+
+/**
+ * Check if digital product one-time purchases are enabled.
+ *
+ * When this returns false, the product-checkout, product-purchase-status,
+ * and download token routes return 403. The digital products section is
+ * hidden from the pricing page.
+ */
+export function isDigitalProductsEnabled(): boolean {
+  return config.billing.digitalProducts;
+}
+
+/**
+ * Check if the trial system is enabled.
+ *
+ * Returns true when `config.trial.durationDays` is greater than 0.
+ * When enabled, the checkout route passes `trialDays` to the payment
+ * provider so new subscribers start on a trial period.
+ */
+export function isTrialEnabled(): boolean {
+  return config.trial.durationDays > 0;
+}
+
 // =============================================================================
 // FEATURE FLAG HELPERS
 // =============================================================================

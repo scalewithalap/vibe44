@@ -22,7 +22,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { validateAndResolveDownloadToken } from "@/lib/downloads";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
-import { config } from "@/lib/config";
+import { isDigitalProductsEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export async function GET(
 ) {
   try {
     // Feature flag check
-    if (!config.billing.digitalProducts) {
+    if (!isDigitalProductsEnabled()) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },

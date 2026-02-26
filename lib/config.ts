@@ -36,7 +36,14 @@ export {
   getTierCredits,
 } from "./config/pricing";
 
-export { isCreditsEnabled, isSeatsEnabled } from "./config/app";
+export {
+  isCreditsEnabled,
+  isSeatsEnabled,
+  isSubscriptionsEnabled,
+  isLifetimePurchasesEnabled,
+  isDigitalProductsEnabled,
+  isTrialEnabled,
+} from "./config/app";
 
 export {
   isDevMode,

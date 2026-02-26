@@ -23,6 +23,9 @@ import {
   config,
   getDefaultTierId,
   getTierZodEnum,
+  isSubscriptionsEnabled,
+  isLifetimePurchasesEnabled,
+  isTrialEnabled,
 } from "@/lib/config";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
@@ -89,6 +92,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 3b. Feature gate: subscriptions
+    if (interval !== "one_time" && !isSubscriptionsEnabled()) {
+      return NextResponse.json(
+        { error: "Subscriptions are not enabled" },
+        { status: 403 },
+      );
+    }
+
+    // 3c. Feature gate: lifetime purchases
+    if (interval === "one_time" && !isLifetimePurchasesEnabled()) {
+      return NextResponse.json(
+        { error: "Lifetime purchases are not enabled" },
+        { status: 403 },
+      );
+    }
+
     // 4. Get user profile for existing customer ID
     const [profile] = await db
       .select()
@@ -137,6 +156,10 @@ export async function POST(request: NextRequest) {
       successUrl: finalSuccessUrl,
       cancelUrl: finalCancelUrl,
       customerId: profile.customerId || undefined,
+      // Trial: pass trialDays for subscription checkouts if trial is enabled
+      ...(interval !== "one_time" && isTrialEnabled()
+        ? { trialDays: config.trial.durationDays }
+        : {}),
     });
 
     if (!result.success) {

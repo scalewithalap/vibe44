@@ -41,7 +41,7 @@ import {
   getAvailableTiers,
   type PricingTierConfig,
   type BillingInterval,
-  config,
+  isLifetimePurchasesEnabled,
 } from "@/lib/config";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -164,7 +164,7 @@ export function PricingSection({
   }, []);
 
   const savingsPercent = 17;
-  const hasLifetime = config.billing.lifetimePurchases;
+  const hasLifetime = isLifetimePurchasesEnabled();
 
   const handleCheckout = (tier: PricingTierConfig) => {
     if (tier.monthlyPriceInCents === 0) {

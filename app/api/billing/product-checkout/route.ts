@@ -29,6 +29,7 @@ import { createClient } from "@/lib/auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import { config, getDigitalProduct, getProductPriceId } from "@/lib/config";
+import { isDigitalProductsEnabled } from "@/lib/config/app";
 import { logActivity } from "@/lib/activity";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { cookies } from "next/headers";
@@ -61,7 +62,7 @@ export async function POST(request: NextRequest) {
   let createdUserId: string | null = null;
   try {
     // Feature flag check
-    if (!config.billing.digitalProducts) {
+    if (!isDigitalProductsEnabled()) {
       return NextResponse.json(
         { error: "Digital products are not enabled" },
         { status: 403 },
