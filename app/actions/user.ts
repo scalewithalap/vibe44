@@ -23,7 +23,7 @@
 
 import { captureError } from "@/lib/system/sentry";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -37,6 +37,7 @@ import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
+import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
 
 /**
  * Get current user profile.
@@ -54,22 +55,31 @@ export async function getUser() {
   // Use effective user ID (impersonated user if active, otherwise real user)
   const effectiveUserId = await getEffectiveUserId(user.id);
 
-  const [profile] = await db
-    .select({
-      id: profiles.id,
-      email: profiles.email,
-      fullName: profiles.fullName,
-      avatarUrl: profiles.avatarUrl,
-      role: profiles.role,
-      subscriptionTier: profiles.subscriptionTier,
-      onboardingCompleted: profiles.onboardingCompleted,
-      onboardingStep: profiles.onboardingStep,
-    })
-    .from(profiles)
-    .where(eq(profiles.id, effectiveUserId))
-    .limit(1);
+  // Cache user profile lookup — invalidated by revalidateTag(CACHE_TAGS.user)
+  const getCachedProfile = cachedQuery(
+    async () => {
+      const [profile] = await db
+        .select({
+          id: profiles.id,
+          email: profiles.email,
+          fullName: profiles.fullName,
+          avatarUrl: profiles.avatarUrl,
+          role: profiles.role,
+          subscriptionTier: profiles.subscriptionTier,
+          onboardingCompleted: profiles.onboardingCompleted,
+          onboardingStep: profiles.onboardingStep,
+        })
+        .from(profiles)
+        .where(eq(profiles.id, effectiveUserId))
+        .limit(1);
 
-  return profile ?? null;
+      return profile ?? null;
+    },
+    ["user-profile", effectiveUserId],
+    { tags: [CACHE_TAGS.user], revalidate: CACHE_TTL.medium },
+  );
+
+  return getCachedProfile();
 }
 
 /**
@@ -108,6 +118,7 @@ export async function updateProfile(values: UserProfileValues) {
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/dashboard");
+    revalidateTag(CACHE_TAGS.user, "max");
 
     return { success: true };
   } catch (error) {

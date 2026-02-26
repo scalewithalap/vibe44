@@ -11,6 +11,7 @@
 "use server";
 
 import { formatCompactCurrency } from "@/lib/utils";
+import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
 
 /**
  * =============================================================================
@@ -148,10 +149,9 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
       const userId = await getEffectiveUserId(realUserId);
 
       // Cache the expensive 6-query aggregation for 60s per user.
-      // Mutations call revalidatePath("/dashboard") which busts this cache.
-      const { unstable_cache } = await import("next/cache");
-      const getCachedMetrics = unstable_cache(
-        async (uid: string) => {
+      // When cache is disabled (dev mode), runs fresh every request.
+      const getCachedMetrics = cachedQuery(
+        async () => {
           // Compute date boundaries inside the cache callback to avoid
           // stale closures when the cache TTL exceeds the useful period.
           const cacheNow = Date.now();
@@ -172,7 +172,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(invoices)
               .where(
                 and(
-                  eq(invoices.userId, uid),
+                  eq(invoices.userId, userId),
                   gte(invoices.createdAt, thirtyDaysAgo),
                 ),
               ),
@@ -183,7 +183,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(invoices)
               .where(
                 and(
-                  eq(invoices.userId, uid),
+                  eq(invoices.userId, userId),
                   gte(invoices.createdAt, sixtyDaysAgo),
                   sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
                 ),
@@ -193,7 +193,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(activityLogs)
               .where(
                 and(
-                  eq(activityLogs.userId, uid),
+                  eq(activityLogs.userId, userId),
                   gte(activityLogs.createdAt, thirtyDaysAgo),
                 ),
               ),
@@ -202,7 +202,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(activityLogs)
               .where(
                 and(
-                  eq(activityLogs.userId, uid),
+                  eq(activityLogs.userId, userId),
                   gte(activityLogs.createdAt, sixtyDaysAgo),
                   sql`${activityLogs.createdAt} < ${thirtyDaysAgo}`,
                 ),
@@ -212,7 +212,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(invoices)
               .where(
                 and(
-                  eq(invoices.userId, uid),
+                  eq(invoices.userId, userId),
                   gte(invoices.createdAt, thirtyDaysAgo),
                 ),
               ),
@@ -221,7 +221,7 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
               .from(invoices)
               .where(
                 and(
-                  eq(invoices.userId, uid),
+                  eq(invoices.userId, userId),
                   gte(invoices.createdAt, sixtyDaysAgo),
                   sql`${invoices.createdAt} < ${thirtyDaysAgo}`,
                 ),
@@ -237,12 +237,12 @@ export async function getOverviewMetrics(): Promise<MetricData[]> {
             prevInv: previousInvoices[0]?.count || 0,
           };
         },
-        [`dashboard-metrics`],
-        { revalidate: 60, tags: [`dashboard-metrics`] },
+        [`dashboard-metrics`, userId],
+        { tags: [CACHE_TAGS.dashboard], revalidate: CACHE_TTL.short },
       );
 
       const { rev, prevRev, act, prevAct, inv, prevInv } =
-        await getCachedMetrics(userId);
+        await getCachedMetrics();
 
       const calcTrend = (curr: number, prev: number) =>
         prev > 0 ? ((curr - prev) / prev) * 100 : curr > 0 ? 100 : 0;

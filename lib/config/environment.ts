@@ -62,8 +62,14 @@ export function shouldEnforceRateLimit(): boolean {
 }
 
 /**
- * Check if caching should be enabled.
- * Disabled in dev mode.
+ * Check if the data caching layer should be active.
+ *
+ * When this returns false, `cachedQuery()` in `lib/cache` bypasses
+ * `unstable_cache` entirely, so every call hits the database directly.
+ * This ensures fresh data during local development.
+ *
+ * In production/test, returns true — enabling tag-based caching with
+ * configurable TTLs per data category.
  */
 export function shouldEnableCache(): boolean {
   return !isDevMode();

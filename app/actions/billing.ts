@@ -13,6 +13,7 @@
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import { logActivity } from "@/lib/activity";
+import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
 
 /**
  * =============================================================================
@@ -26,6 +27,7 @@ import { logActivity } from "@/lib/activity";
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { revalidateTag } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import {
@@ -303,6 +305,10 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
       });
     }
 
+    // Invalidate billing and dashboard caches
+    revalidateTag(CACHE_TAGS.billing, "max");
+    revalidateTag(CACHE_TAGS.dashboard, "max");
+
     return { success: true };
   } catch (error) {
     captureError(error, "cancelSubscription");
@@ -333,17 +339,26 @@ export async function getSubscriptionStatus() {
     // Use effective user ID (impersonated user if active, otherwise real user)
     const effectiveUserId = await getEffectiveUserId(user.id);
 
-    const [profile] = await db
-      .select({
-        tier: profiles.subscriptionTier,
-        status: profiles.subscriptionStatus,
-        subscriptionId: profiles.subscriptionId,
-        customerId: profiles.customerId,
-      })
-      .from(profiles)
-      .where(eq(profiles.id, effectiveUserId));
+    // Cache subscription status — invalidated by revalidateTag(CACHE_TAGS.billing)
+    const getCachedStatus = cachedQuery(
+      async () => {
+        const [profile] = await db
+          .select({
+            tier: profiles.subscriptionTier,
+            status: profiles.subscriptionStatus,
+            subscriptionId: profiles.subscriptionId,
+            customerId: profiles.customerId,
+          })
+          .from(profiles)
+          .where(eq(profiles.id, effectiveUserId));
 
-    return profile || null;
+        return profile || null;
+      },
+      ["subscription-status", effectiveUserId],
+      { tags: [CACHE_TAGS.billing], revalidate: CACHE_TTL.medium },
+    );
+
+    return getCachedStatus();
   } catch (error) {
     captureError(error, "getSubscriptionStatus");
     console.error("[getSubscriptionStatus] Error:", error);

@@ -37,7 +37,7 @@
 
 import { Ratelimit, type Duration } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { isDevMode } from "@/lib/config";
+import { shouldEnforceRateLimit } from "@/lib/config";
 import {
   type PricingTierId,
   getTierRateLimit,
@@ -332,18 +332,15 @@ export async function edgeRateLimit(ip: string): Promise<RateLimitResult> {
 
 /**
  * Check if rate limiting is configured and should be enforced.
+ * Delegates to `shouldEnforceRateLimit()` from `lib/config/environment.ts`
+ * (the single source of truth for environment-based guards).
+ *
  * Returns false if:
  * - NODE_ENV=development (development mode)
  * - Upstash credentials are not configured
  */
 export function isRateLimitingEnabled(): boolean {
-  // Check for dev mode first (NODE_ENV is auto-set by Next.js)
-  if (isDevMode()) {
-    return false;
-  }
-  return !!(
-    process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-  );
+  return shouldEnforceRateLimit();
 }
 
 // =============================================================================
