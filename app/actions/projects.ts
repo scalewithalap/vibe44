@@ -26,6 +26,7 @@ import { projects } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc, or, lt, gt } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { isProjectsEnabled } from "@/lib/config/app";
 import {
   getProjectSchemas,
   type CreateProjectInput,
@@ -42,9 +43,15 @@ import { getTranslations } from "next-intl/server";
  * Creates a new project for the authenticated user.
  */
 export async function createProject(input: CreateProjectInput) {
+  const t_projects = await getTranslations("Projects.serverActions");
+
+  // Feature gate — projects system must be enabled
+  if (!isProjectsEnabled()) {
+    return { success: false, error: t_projects("featureDisabled") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
-  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.create.safeParse(input);
   if (!parsed.success) {
@@ -103,9 +110,15 @@ export async function createProject(input: CreateProjectInput) {
  * Updates an existing project.
  */
 export async function updateProject(input: UpdateProjectInput) {
+  const t_projects = await getTranslations("Projects.serverActions");
+
+  // Feature gate — projects system must be enabled
+  if (!isProjectsEnabled()) {
+    return { success: false, error: t_projects("featureDisabled") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
-  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.update.safeParse(input);
   if (!parsed.success) {
@@ -174,9 +187,15 @@ export async function updateProject(input: UpdateProjectInput) {
  * Deletes a project.
  */
 export async function deleteProject(input: DeleteProjectInput) {
+  const t_projects = await getTranslations("Projects.serverActions");
+
+  // Feature gate — projects system must be enabled
+  if (!isProjectsEnabled()) {
+    return { success: false, error: t_projects("featureDisabled") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
-  const t_projects = await getTranslations("Projects.serverActions");
   const projectSchemas = getProjectSchemas(t);
   const parsed = projectSchemas.delete.safeParse(input);
   if (!parsed.success) {
@@ -237,6 +256,17 @@ export async function deleteProject(input: DeleteProjectInput) {
  */
 export async function getProjects(cursor?: string, limit: number = 20) {
   const t_projects = await getTranslations("Projects.serverActions");
+
+  // Feature gate — projects system must be enabled
+  if (!isProjectsEnabled()) {
+    return {
+      success: false,
+      error: t_projects("featureDisabled"),
+      projects: [],
+      nextCursor: null,
+      hasMore: false,
+    };
+  }
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -327,6 +357,15 @@ export async function getProjects(cursor?: string, limit: number = 20) {
  */
 export async function getProject(id: string) {
   const t_projects = await getTranslations("Projects.serverActions");
+
+  // Feature gate — projects system must be enabled
+  if (!isProjectsEnabled()) {
+    return {
+      success: false,
+      error: t_projects("featureDisabled"),
+      project: null,
+    };
+  }
   // Authenticate user
   const supabase = await createClient();
   const {

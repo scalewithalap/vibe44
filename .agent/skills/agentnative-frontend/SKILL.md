@@ -386,7 +386,7 @@ import { config } from "@/lib/config";
 <span>AgentNative</span>
 ```
 
-**Key areas:** `config.app.name`, `config.features.*`, `config.billing.*`, `PRICING_TIERS`
+**Key areas:** `config.app.name`, `config.features.organizations`, `config.features.projects`, `config.billing.*`, `PRICING_TIERS`
 
 ---
 

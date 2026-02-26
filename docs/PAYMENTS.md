@@ -39,11 +39,13 @@ All billing features are independently configurable in `lib/config/app.ts`:
 | :-------------------------- | :------ | :------------------------------------------------- |
 | `billing.subscriptions`     | `true`  | Monthly/yearly/lifetime recurring plans            |
 | `billing.credits.enabled`   | `true`  | Usage-based credit system (deduction, overage)     |
-| `billing.seats.enabled`     | `true`  | Per-seat pricing for organizations                 |
+| `billing.seats.enabled`     | `true`  | Per-seat pricing for organizations (requires orgs) |
 | `billing.lifetimePurchases` | `true`  | Lifetime deal toggle on pricing page               |
 | `billing.digitalProducts`   | `true`  | One-time digital product purchases (download flow) |
 
 Helper functions `isCreditsEnabled()` and `isSeatsEnabled()` from `lib/config/app.ts` provide runtime guards throughout the codebase.
+
+> **Dependency:** `isSeatsEnabled()` auto-returns `false` when `features.organizations` is disabled, because seats are per-organization and have no entity to attach to without orgs.
 
 ### 2. Add Provider-Specific Keys
 
@@ -133,7 +135,7 @@ All billing, rate limiting, validation, and pricing UI logic reads from `PRICING
 
 ## Billing Models
 
-Credits and seats are **independent systems** — each has its own `enabled` toggle. Disabling one has zero effect on the other.
+Credits and seats are **independent systems** — each has its own `enabled` toggle. Disabling one has zero effect on the other. However, seat-based billing **depends on organizations** — `isSeatsEnabled()` returns `false` when `features.organizations` is disabled.
 
 | Model               | How It Works                                               | Config Toggle               |
 | :------------------ | :--------------------------------------------------------- | :-------------------------- |
@@ -141,7 +143,7 @@ Credits and seats are **independent systems** — each has its own `enabled` tog
 | One-time / Lifetime | Single purchase grants permanent access                    | `billing.lifetimePurchases` |
 | Digital Products    | One-time purchase with download token delivery             | `billing.digitalProducts`   |
 | Usage-based Credits | AI credits deducted per use, reset via cron job            | `billing.credits.enabled`   |
-| Seat-based          | Per-org member billing (Stripe native; DB-only for others) | `billing.seats.enabled`     |
+| Seat-based          | Per-org member billing (Stripe native; DB-only for others) | `billing.seats.enabled`\*   |
 
 ## PaymentProvider Interface
 
@@ -222,7 +224,7 @@ All 5 providers call `createInvoice()` after successful one-time or subscription
 | Dodo          | `paymentId`                                  |
 | Creem         | `order?.id`                                  |
 
-> **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
+> **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. This call is gated behind `config.features.organizations` — when orgs are disabled, seat sync is silently skipped. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 

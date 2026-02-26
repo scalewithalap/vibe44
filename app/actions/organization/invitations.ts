@@ -27,6 +27,7 @@ import {
   generateInviteToken,
   type OrgRole,
 } from "./_shared";
+import { isOrganizationsEnabled } from "@/lib/config/app";
 
 // -----------------------------------------------------------------------------
 // CREATE INVITATION
@@ -40,6 +41,12 @@ export async function createInvitation(
   email: string,
   role: OrgRole = "member",
 ): Promise<ActionResult<{ invitationId: string }>> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const tCommon = await getTranslations("Common.serverErrors");
   const tOrg = await getTranslations("Organization.errors");
   const tInvite = await getTranslations("Organization");
@@ -204,6 +211,12 @@ export async function getOrgInvitations(orgId: string): Promise<
     }>
   >
 > {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -259,6 +272,12 @@ export async function revokeInvitation(
   orgId: string,
   invitationId: string,
 ): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -312,6 +331,12 @@ export async function getInvitationByToken(token: string): Promise<
     inviterName: string | null;
   }>
 > {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
@@ -366,6 +391,12 @@ export async function getInvitationByToken(token: string): Promise<
  * Accept an invitation via token.
  */
 export async function acceptInvitation(token: string): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },

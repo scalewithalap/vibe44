@@ -86,6 +86,7 @@ export const messages = {
       loadFailed: "Failed to load billing data",
     },
     serverActions: {
+      featureDisabled: "This billing feature is not available",
       invalidInput: "Invalid input",
       unauthorized: "Unauthorized",
       freeTierCheckoutError: "Cannot create checkout for free tier",

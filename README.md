@@ -139,7 +139,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 - ✅ **Guest Checkout** — friction-free payments without prior account creation
 - ✅ **Subscription Cancellation** — AlertDialog confirmation with "Canceling" badge and period-end banner
 - ✅ **Atomic credit deduction** with PostgreSQL `FOR UPDATE` row locking
-- ✅ **Independent billing toggles** — credits and seats independently enabled via `config.billing`
+- ✅ **Independent billing toggles** — credits and seats independently enabled via `config.billing`; seat billing auto-disables when organizations are disabled
 
 ### 🎨 Glassmorphism 2.0 & Crystal UI Design System
 
@@ -336,6 +336,8 @@ Built-in team/organization system with role-based access:
 - 📨 **Invitations** — Email-based team invitations with acceptance flow
 - 🔄 **Context Switching** — Users can switch between personal and org contexts
 - 📊 **Member Limits** — Configurable per subscription tier
+- 🔀 **Feature Flags** — Organizations and Projects are independently toggleable via `config.features.organizations` and `config.features.projects` — disabling one has zero effect on the other
+- 💺 **Seat Billing Dependency** — `isSeatsEnabled()` auto-returns `false` when organizations are disabled (seats are per-org)
 
 ### 🛠️ Developer Tools
 

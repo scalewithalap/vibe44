@@ -90,15 +90,18 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## AI & Voice
 
-| Problem                 | Fix                                                              |
-| :---------------------- | :--------------------------------------------------------------- |
-| "API key not valid"     | Verify `GEMINI_API_KEY`, ensure Gemini API is enabled            |
-| Embeddings failing      | Use `apiVersion: "v1"` for `text-embedding-004`                  |
-| Chat widget not loading | Check `config.features.aiChat` is `true`                         |
-| RAG not finding docs    | Re-embed after model changes, check pgvector extension           |
-| Mic access denied       | HTTPS required (or localhost), check browser permissions         |
-| Audio playback silent   | Check `ELEVENLABS_API_KEY`, ensure user has interacted with page |
-| Duplicate messages      | Add content-based deduplication in chat widget state             |
+| Problem                  | Fix                                                               |
+| :----------------------- | :---------------------------------------------------------------- |
+| "API key not valid"      | Verify `GEMINI_API_KEY`, ensure Gemini API is enabled             |
+| Embeddings failing       | Use `apiVersion: "v1"` for `text-embedding-004`                   |
+| Chat widget not loading  | Check `config.features.aiChat` is `true`                          |
+| Projects page redirects  | Check `config.features.projects` is `true` in `lib/config/app.ts` |
+| Org pages not working    | Check `config.features.organizations` is `true`                   |
+| Seat billing not working | `isSeatsEnabled()` requires `features.organizations` to be `true` |
+| RAG not finding docs     | Re-embed after model changes, check pgvector extension            |
+| Mic access denied        | HTTPS required (or localhost), check browser permissions          |
+| Audio playback silent    | Check `ELEVENLABS_API_KEY`, ensure user has interacted with page  |
+| Duplicate messages       | Add content-based deduplication in chat widget state              |
 
 ## Frontend & Styling
 

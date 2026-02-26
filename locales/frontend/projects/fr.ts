@@ -9,6 +9,7 @@
 export const messages = {
   Projects: {
     serverActions: {
+      featureDisabled: "La gestion de projets n'est pas disponible",
       invalidInput: "Entrée invalide",
       unauthorized: "Non autorisé",
       createError: "Échec de la création du projet",

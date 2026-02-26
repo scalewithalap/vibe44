@@ -214,10 +214,11 @@ import { config, isDevMode, getEnvironment } from "@/lib/config";
 config.app.name; // App name (used in branding, emails, SEO)
 config.app.description; // Meta description
 config.features.organizations; // Toggle org/team features
+config.features.projects; // Toggle project management
 config.features.i18n; // Toggle internationalization
 config.billing.trialDays; // Free trial length
 config.billing.credits.enabled; // Toggle usage-based credits
-config.billing.seats.enabled; // Toggle seat-based billing
+config.billing.seats.enabled; // Toggle seat-based billing (requires orgs)
 config.billing.lifetimePurchases; // Toggle lifetime deals on pricing page
 config.billing.digitalProducts; // Toggle one-time digital product purchases
 PRICING_TIERS; // Plan definitions (free/starter/pro)

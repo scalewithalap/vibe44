@@ -14,9 +14,9 @@ import { getTranslations } from "next-intl/server";
 import { orgMembers, profiles, organizations } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
-import { config } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
 import type { ActionResult } from "@/lib/types/action-result";
+import { isOrganizationsEnabled } from "@/lib/config/app";
 import {
   createOrgSchema,
   updateOrgSchema,
@@ -40,7 +40,7 @@ export async function createOrganization(
   const tCommon = await getTranslations("Common.serverErrors");
   const tOrg = await getTranslations("Organization.errors");
 
-  if (!config.features.organizations) {
+  if (!isOrganizationsEnabled()) {
     return { success: false, error: tOrg("disabled") };
   }
 
@@ -120,6 +120,12 @@ export async function updateOrganization(
   orgId: string,
   data: { name?: string; logoUrl?: string; settings?: Record<string, unknown> },
 ): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const tCommon = await getTranslations("Common.serverErrors");
 
   const parsed = updateOrgSchema.safeParse({ orgId, data });
@@ -166,6 +172,12 @@ export async function updateOrganization(
  * Delete organization (owner only).
  */
 export async function deleteOrganization(orgId: string): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -222,6 +234,12 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
 export async function getOrganization(
   orgId: string,
 ): Promise<ActionResult<typeof organizations.$inferSelect>> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -269,6 +287,11 @@ export async function getUserOrganizations(): Promise<
     }>
   >
 > {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    return { success: true, data: [] };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -340,6 +363,12 @@ export async function getUserOrganizations(): Promise<
 export async function switchActiveOrganization(
   orgId: string | null,
 ): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -387,6 +416,14 @@ export async function getActiveOrgContext(): Promise<
     isOwner: boolean;
   }>
 > {
+  // Feature gate — when orgs disabled, return null context (graceful degradation)
+  if (!isOrganizationsEnabled()) {
+    return {
+      success: true,
+      data: { activeOrg: null, role: null, isOwner: false },
+    };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },

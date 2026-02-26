@@ -71,6 +71,7 @@ Toggle features in `lib/config.ts`:
 export const config = {
   features: {
     organizations: true, // Multi-tenancy / team features
+    projects: true, // Project management system
     i18n: true, // Internationalization
     waitlist: false, // Pre-launch waitlist mode
     affiliate: true, // Affiliate program
@@ -82,7 +83,15 @@ export const config = {
 Feature flags gate both **UI rendering** and **server-side logic**:
 
 - UI: `{config.features.organizations && <OrgSwitcher />}`
-- Server: `if (!config.features.i18n) return defaultLocale;`
+- UI: `{config.features.projects && <ProjectsLink />}`
+- Server: `if (!isProjectsEnabled()) return { error: t("featureDisabled") };`
+- Server: `if (!isOrganizationsEnabled()) return { error: t("disabled") };`
+
+Helper functions in `lib/config/app.ts`: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`.
+
+**Independence:** Organizations and Projects are fully decoupled. Disabling one has zero effect on the other. All server actions, API routes, sidebar links, and page components are independently guarded.
+
+**Dependency:** Seat-based billing (`billing.seats.enabled`) **requires** organizations. `isSeatsEnabled()` auto-returns `false` when organizations are disabled, because seats are per-organization.
 
 ## Internationalization (i18n)
 

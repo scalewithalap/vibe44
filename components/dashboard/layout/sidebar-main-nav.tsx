@@ -76,21 +76,23 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            tooltip={tCommon("nav.projects")}
-            isActive={pathname?.startsWith("/dashboard/projects")}
-            variant="glass"
-            asChild
-          >
-            <Link href="/dashboard/projects">
-              <Folder className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {tCommon("nav.projects")}
-              </span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        {config.features.projects && (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={tCommon("nav.projects")}
+              isActive={pathname?.startsWith("/dashboard/projects")}
+              variant="glass"
+              asChild
+            >
+              <Link href="/dashboard/projects">
+                <Folder className="size-4 transition-transform duration-300" />
+                <span className="font-medium group-data-[collapsible=icon]:hidden">
+                  {tCommon("nav.projects")}
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )}
 
         {config.features.organizations && (
           <SidebarMenuItem>

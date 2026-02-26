@@ -15,6 +15,8 @@ import { getProjects } from "@/app/actions/projects";
 import { ProjectsClient } from "@/components/dashboard/projects/projects-client";
 import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
+import { config } from "@/lib/config";
+import { redirect } from "next/navigation";
 
 /**
  * Metadata.
@@ -34,6 +36,11 @@ export async function generateMetadata() {
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
+  // Feature flag guard — redirect if projects disabled
+  if (!config.features.projects) {
+    redirect("/dashboard");
+  }
+
   const result = await getProjects();
   const projects = result.success && result.projects ? result.projects : [];
 

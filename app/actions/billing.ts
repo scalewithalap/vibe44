@@ -633,6 +633,12 @@ export async function getBillingData() {
  */
 export async function updateSeats(input: UpdateSeatsInput) {
   const t = await getTranslations("Billing.serverActions");
+
+  // Feature gate — seat billing requires organizations to be enabled
+  if (!config.features.organizations) {
+    return { success: false, error: t("featureDisabled") };
+  }
+
   // Validate input
   const parsed = billingSchemas.updateSeats.safeParse(input);
   if (!parsed.success) {

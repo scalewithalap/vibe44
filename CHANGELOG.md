@@ -49,7 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Subscription Cancellation** — AlertDialog confirmation, "Canceling" badge, period-end date banner in `billing-content.tsx`
 - **Thank-You Page** — Glassmorphism success page with deferred confetti animation (SSR-safe via `useState + useEffect` mount guard) and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing for organizations ($10/seat/mo default)
-- **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing
+- **Seat Billing Org Dependency** — `isSeatsEnabled()` auto-returns `false` when `features.organizations` is disabled — seats are per-organization with no entity to attach to without orgs; `updateSeats()` action is guarded by `config.features.organizations`
+- **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing; gated behind `config.features.organizations`
 - **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers; "agency" and "enterprise" names map to the `pro` tier
 - **Independent Billing Systems** — Credits and seats are independently toggleable via `config.billing.credits.enabled` and `config.billing.seats.enabled`; helper functions `isCreditsEnabled()` / `isSeatsEnabled()` provide runtime guards
 - **Centralized Billing Config** — `lifetimePurchases` and `digitalProducts` toggles consolidated under `config.billing` (moved from `config.features`)
@@ -97,6 +98,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Team Management** — Invite, manage, remove members with role assignments
 - **Organization Switcher** — Sidebar dropdown for context switching
 - **Email Invitations** — Unique tokens with expiry and status tracking
+- **Organization Feature Flag** — `config.features.organizations` toggle disables the entire org system (server actions, API routes, sidebar, pages) with translated error messages via `isOrganizationsEnabled()` guard
+
+### 📁 Project Management
+
+- **Project Feature Flag** — `config.features.projects` toggle enables or disables the entire project management system independently of organizations
+- **Feature Guard Architecture** — All project server actions (`createProject`, `updateProject`, `deleteProject`, `getProjects`, `getProject`), API routes (`GET`/`POST`/`DELETE`/`PATCH`), sidebar link, and page component are guarded by `isProjectsEnabled()` with translated i18n error messages
+- **Projects & Orgs Independence** — Projects and Organizations are fully decoupled — disabling one has zero effect on the other
 
 ### 🛡️ Admin Panel (Super Admin)
 

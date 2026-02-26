@@ -15,6 +15,7 @@ import { projects } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { isProjectsEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,10 @@ export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isProjectsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;
@@ -81,6 +86,10 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isProjectsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const t = await getTranslations("Common.serverErrors");
   try {
     const { id } = await params;

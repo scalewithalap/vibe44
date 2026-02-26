@@ -15,6 +15,7 @@ import { orgMembers, profiles, organizations } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import type { ActionResult } from "@/lib/types/action-result";
 import { updateMemberRoleSchema, type OrgRole } from "./_shared";
+import { isOrganizationsEnabled } from "@/lib/config/app";
 
 // -----------------------------------------------------------------------------
 // GET ORG MEMBERS
@@ -37,6 +38,12 @@ export async function getOrgMembers(orgId: string): Promise<
     }>
   >
 > {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -97,6 +104,12 @@ export async function updateMemberRole(
   memberId: string,
   newRole: OrgRole,
 ): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const tCommon = await getTranslations("Common.serverErrors");
   const tOrg = await getTranslations("Organization.errors");
 
@@ -160,6 +173,12 @@ export async function removeMember(
   orgId: string,
   memberId: string,
 ): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -219,6 +238,12 @@ export async function removeMember(
  * Self-leave an organization (non-owner only).
  */
 export async function leaveOrganization(orgId: string): Promise<ActionResult> {
+  // Feature gate — organizations system must be enabled
+  if (!isOrganizationsEnabled()) {
+    const tOrg = await getTranslations("Organization.errors");
+    return { success: false, error: tOrg("disabled") };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },

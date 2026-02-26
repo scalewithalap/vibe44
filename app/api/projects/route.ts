@@ -15,6 +15,7 @@ import { projects } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { isProjectsEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,10 @@ const projectSchema = z.object({
  * =============================================================================
  */
 export async function GET() {
+  if (!isProjectsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();
@@ -67,6 +72,10 @@ export async function GET() {
  * @returns JSON response
  */
 export async function POST(request: Request) {
+  if (!isProjectsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const t = await getTranslations("Common.serverErrors");
   try {
     const supabase = await createClient();

@@ -84,7 +84,20 @@ export const config = {
     aiChat: true,
     /** Enable waitlist */
     waitlist: true,
-    /** Enable organization / multi-tenancy features (sidebar, pages, actions) */
+    /**
+     * Enable project management (dashboard, CRUD, API routes).
+     * Independent of organizations — can be toggled without affecting orgs.
+     *
+     * FUTURE SCOPE: An optional `org_id` FK on the projects table can be
+     * added as an additive layer to enable "team projects" when both
+     * features are enabled. This does not exist today by design —
+     * projects are purely user-scoped via `user_id`.
+     */
+    projects: true,
+    /**
+     * Enable organization / multi-tenancy features (sidebar, pages, actions).
+     * Independent of projects — can be toggled without affecting projects.
+     */
     organizations: true,
     /** Enable internationalization (i18n) — language switcher and translations */
     i18n: true,
@@ -161,6 +174,10 @@ export const config = {
      * When enabled, organizations can purchase additional seats.
      * The `seatCount` on the organization overrides `maxMembers` from the tier.
      * Seat quantity is passed to the payment provider during checkout.
+     *
+     * DEPENDENCY: Requires `features.organizations` to be `true`.
+     * When organizations are disabled, `isSeatsEnabled()` returns `false`
+     * regardless of this toggle, because seats are per-organization.
      *
      * EXTENDING: Customize seat pricing per tier by adding `seatPriceInCents`
      * to each tier in PRICING_TIERS (pricing.ts).
@@ -311,10 +328,43 @@ export function isCreditsEnabled(): boolean {
 /**
  * Check if seat-based billing is enabled.
  *
+ * DEPENDENCY: Seat billing REQUIRES organizations to be enabled.
+ * Seats are per-organization — without orgs, there is no entity
+ * to attach seats to. This function auto-returns `false` when
+ * `features.organizations` is disabled, regardless of `seats.enabled`.
+ *
  * When this returns false, seat management UI is hidden and
  * `updateSeatCount` calls are skipped. The seat-related payment
  * provider methods remain available but are not invoked.
  */
 export function isSeatsEnabled(): boolean {
-  return config.billing.seats.enabled;
+  return config.billing.seats.enabled && config.features.organizations;
+}
+
+// =============================================================================
+// FEATURE FLAG HELPERS
+// =============================================================================
+
+/**
+ * Check if the project management system is enabled.
+ *
+ * When this returns false, all project CRUD actions return early with
+ * a "feature disabled" error, project routes redirect to the dashboard,
+ * and the Projects sidebar link is hidden. The `projects` DB table
+ * remains inert — no migration needed.
+ */
+export function isProjectsEnabled(): boolean {
+  return config.features.projects;
+}
+
+/**
+ * Check if the organization/multi-tenancy system is enabled.
+ *
+ * When this returns false, all org actions return early, org routes
+ * redirect to the dashboard, and the Organization sidebar link is hidden.
+ * The `organizations`, `org_members`, and `org_invitations` tables remain
+ * inert. The `profiles.active_org_id` column stays null — no migration needed.
+ */
+export function isOrganizationsEnabled(): boolean {
+  return config.features.organizations;
 }

@@ -438,9 +438,9 @@ Org roles (`org_members.role`) are **separate** from platform roles (`profiles.r
 | Update org settings   |   ❌   |    ✅     |  ✅   |     ✅      |
 | Delete org / transfer |   ❌   |    ❌     |  ✅   |     ✅      |
 
-**Seat Billing:** `org.seatCount` overrides `maxMembers`. Stripe has native seat billing; other providers use DB-only enforcement.
+**Seat Billing:** `org.seatCount` overrides `maxMembers`. Stripe has native seat billing; other providers use DB-only enforcement. `isSeatsEnabled()` auto-returns `false` when organizations are disabled — seats are per-org.
 
-**Feature Flag:** `config.features.organizations` — toggle entire org system. Removal: `/remove-org-feature` workflow.
+**Feature Flags:** `config.features.organizations` and `config.features.projects` are **fully independent** — disabling one has zero effect on the other. Helper functions: `isOrganizationsEnabled()`, `isProjectsEnabled()`. All server actions, API routes, sidebar links, and page components are guarded by their respective feature flag. Removal: `/remove-org-feature` workflow.
 
 ---
 

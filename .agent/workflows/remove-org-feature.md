@@ -17,10 +17,11 @@ In `lib/config/app.ts`, set:
 
 ```typescript
 features: {
-  organizations: false, // Disable orgs
-  seatBilling: false,   // Disable seat billing (depends on orgs)
+  organizations: false, // Disable orgs — seat billing auto-disables
 }
 ```
+
+> **Note:** `isSeatsEnabled()` auto-returns `false` when organizations are disabled. No separate seat billing toggle is needed.
 
 ## Step 2: Remove Navigation
 
@@ -65,8 +66,8 @@ Delete `app/actions/organization.ts` entirely (1200+ lines).
 
 In `app/actions/billing.ts`:
 
-- Remove the `updateSeats` server action
-- Remove any `updateOrgSeatCount` imports from `lib/payments/db-sync.ts`
+- Remove the `updateSeats` server action (already guarded by `config.features.organizations`)
+- Remove any `updateOrgSeatCount` imports from `lib/payments/db-sync.ts` (already gated behind `config.features.organizations`)
 
 ## Step 7: Clean Database Schema
 
@@ -91,8 +92,8 @@ DROP TABLE IF EXISTS organizations CASCADE;
 In `lib/config/app.ts`:
 
 - Remove `organizations` from `features`
-- Remove `seatBilling` from `features`
-- Remove `billing.seatBilling` config section
+- Remove the `isOrganizationsEnabled()` helper function
+- Remove or keep `billing.seats` section (inert when orgs disabled — `isSeatsEnabled()` returns `false`)
 - Remove `maxMembers` from pricing tier `limits` if no longer needed
 
 ## Step 9: Clean Imports

@@ -149,7 +149,13 @@ export async function syncSubscriptionToDb(
   });
 
   // Update org seat count if quantity is provided (seat-based billing)
-  if (quantity !== undefined && quantity > 0 && userId) {
+  // Only runs when the organizations feature is enabled
+  if (
+    quantity !== undefined &&
+    quantity > 0 &&
+    userId &&
+    config.features.organizations
+  ) {
     const userOrgs = await db.query.organizations.findMany({
       where: eq(organizations.ownerId, userId),
       columns: { id: true },
