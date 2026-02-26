@@ -11,6 +11,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { config } from "@/lib/config";
+import { isStorageEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,14 @@ type AllowedBucket = (typeof config.storage.allowedBuckets)[number];
  */
 export async function POST(request: Request) {
   try {
+    // Feature gate: uploads
+    if (!isStorageEnabled()) {
+      return NextResponse.json(
+        { error: "File uploads are not enabled" },
+        { status: 403 },
+      );
+    }
+
     // ── Auth ──────────────────────────────────────────────────────────────
     const supabase = await createClient();
     const {

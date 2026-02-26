@@ -40,6 +40,7 @@ import type {
   PurchaseConfirmationEmailProps,
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
+import { isEmailEnabled } from "@/lib/config/app";
 
 // Import templates
 import { WelcomeEmail } from "./templates/welcome";
@@ -154,6 +155,9 @@ async function getEmailProvider(): Promise<EmailProvider> {
 export async function sendEmail(
   options: SendEmailOptions,
 ): Promise<EmailResult> {
+  if (!isEmailEnabled()) {
+    return { success: false, error: "Email is disabled" };
+  }
   try {
     const provider = await getEmailProvider();
     return await provider.send(options);
@@ -184,6 +188,9 @@ const BATCH_CONCURRENCY_LIMIT = 10;
 export async function sendBatchEmails(
   emails: SendEmailOptions[],
 ): Promise<EmailResult[]> {
+  if (!isEmailEnabled()) {
+    return emails.map(() => ({ success: false, error: "Email is disabled" }));
+  }
   try {
     const provider = await getEmailProvider();
 

@@ -227,6 +227,8 @@ export const config = {
    * @see lib/analytics/providers/ for individual adapters
    */
   analytics: {
+    /** Master toggle — set to false to disable all analytics tracking. */
+    enabled: true,
     /** Active analytics provider */
     provider: process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER as
       | "datafast"
@@ -278,6 +280,8 @@ export const config = {
 
   /** Storage / upload configuration */
   storage: {
+    /** Master toggle — set to false to disable all file uploads (presigned URLs). */
+    enabled: true,
     /** Buckets that the upload API permits */
     allowedBuckets: ["post-images", "avatars"] as const,
     /** Maximum file size in bytes (default 50 MB) */
@@ -303,6 +307,8 @@ export const config = {
 
   /** Email configuration */
   email: {
+    /** Master toggle — set to false to disable all outbound emails. */
+    enabled: true,
     /** Default from address */
     from: process.env.EMAIL_FROM,
     /** Reply-to address */
@@ -458,4 +464,44 @@ export function isWaitlistEnabled(): boolean {
  */
 export function isI18nEnabled(): boolean {
   return config.features.i18n;
+}
+
+// =============================================================================
+// INFRASTRUCTURE HELPERS
+// =============================================================================
+
+/**
+ * Check if the analytics tracking system is enabled.
+ *
+ * When this returns false, the analytics provider script tags are not
+ * rendered, and all `trackEvent()` / `identifyUser()` calls become
+ * no-ops. The analytics adapter factory still works (for type safety)
+ * but emits nothing.
+ */
+export function isAnalyticsEnabled(): boolean {
+  return config.analytics.enabled;
+}
+
+/**
+ * Check if file uploads (presigned URLs) are enabled.
+ *
+ * When this returns false, the upload API and avatar API routes
+ * return 403. The storage configuration (buckets, sizes, MIME
+ * types) remains available for type derivation but uploads are
+ * blocked at the route level.
+ */
+export function isStorageEnabled(): boolean {
+  return config.storage.enabled;
+}
+
+/**
+ * Check if the outbound email system is enabled.
+ *
+ * When this returns false, all `sendEmail()` / `sendBatchEmails()`
+ * calls return `{ success: false, error: "Email disabled" }`
+ * without attempting provider initialisation. Useful for local
+ * development without spamming real inboxes.
+ */
+export function isEmailEnabled(): boolean {
+  return config.email.enabled;
 }

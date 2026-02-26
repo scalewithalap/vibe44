@@ -43,6 +43,9 @@ export {
   isLifetimePurchasesEnabled,
   isDigitalProductsEnabled,
   isTrialEnabled,
+  isAnalyticsEnabled,
+  isStorageEnabled,
+  isEmailEnabled,
 } from "./config/app";
 
 export {

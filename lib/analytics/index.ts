@@ -40,6 +40,7 @@
 import type { AnalyticsAdapter, AnalyticsProvider, EventParams } from "./types";
 import { DEFAULT_ANALYTICS_PROVIDER } from "./types";
 import { isDevMode } from "@/lib/config";
+import { isAnalyticsEnabled } from "@/lib/config/app";
 
 // =============================================================================
 // ADAPTER REGISTRY
@@ -175,6 +176,7 @@ export function isAnalyticsProviderActive(type: AnalyticsProvider): boolean {
  * @param params - Optional event parameters (max 10 params)
  */
 export function trackEvent(eventName: string, params?: EventParams): void {
+  if (!isAnalyticsEnabled()) return;
   try {
     getAnalyticsAdapter().trackEvent(eventName, params);
   } catch (error) {
@@ -297,6 +299,7 @@ export function identifyUser(
   userId: string,
   traits?: Record<string, string | number | boolean>,
 ): void {
+  if (!isAnalyticsEnabled()) return;
   try {
     getAnalyticsAdapter().identify(userId, traits);
   } catch (error) {
@@ -311,6 +314,7 @@ export function identifyUser(
  * Delegates to the active adapter's reset method.
  */
 export function resetAnalytics(): void {
+  if (!isAnalyticsEnabled()) return;
   try {
     getAnalyticsAdapter().reset();
   } catch (error) {

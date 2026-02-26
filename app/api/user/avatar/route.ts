@@ -15,6 +15,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { logActivity } from "@/lib/activity";
 import { config } from "@/lib/config";
+import { isStorageEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +40,14 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Feature gate: uploads
+    if (!isStorageEnabled()) {
+      return NextResponse.json(
+        { error: "File uploads are not enabled" },
+        { status: 403 },
+      );
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
