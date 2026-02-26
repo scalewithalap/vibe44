@@ -162,7 +162,7 @@ export function Header() {
             /* Authenticated: Show "Go to Dashboard" */
             <Button
               asChild
-              className="group relative overflow-hidden rounded-full bg-primary px-6 h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
+              className="group min-w-[200px] relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
             >
               <Link href="/dashboard" className="flex items-center gap-2">
                 <span>{tCommon("goToDashboard")}</span>
@@ -181,11 +181,11 @@ export function Header() {
 
               <Button
                 asChild
-                className="group min-w-28 w-auto px-6 relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
+                className="group min-w-[125px] relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
               >
                 <Link href="/signup" className="flex items-center">
                   <span>{t("createAccount")}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Button>
             </>

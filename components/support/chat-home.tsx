@@ -41,7 +41,7 @@ export function ChatHome({
   recentConversations,
 }: ChatHomeProps) {
   const t = useTranslations("Support.chat");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   // Get first name from full name
   const firstName = userName?.split(" ")[0];
   return (
