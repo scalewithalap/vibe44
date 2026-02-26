@@ -84,6 +84,8 @@ export const config = {
     aiChat: true,
     /** Enable waitlist */
     waitlist: true,
+    /** Enable internationalization (i18n) — language switcher and translations */
+    i18n: true,
     /**
      * Enable project management (dashboard, CRUD, API routes).
      * Independent of organizations — can be toggled without affecting orgs.
@@ -99,8 +101,6 @@ export const config = {
      * Independent of projects — can be toggled without affecting projects.
      */
     organizations: true,
-    /** Enable internationalization (i18n) — language switcher and translations */
-    i18n: true,
   },
 
   /**
