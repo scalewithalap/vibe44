@@ -224,7 +224,7 @@ A comprehensive audit of all 125 TypeScript files across 33 subdirectories in `l
 - ✅ No raw SQL — Drizzle ORM parameterizes all queries
 - ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards
 - ✅ All admin list queries (`getUsers`, `getOrganizations`, `getAffiliateApplications`) use cursor-based pagination
-- ✅ Health check and dashboard metrics are cached (30s in-memory / 60s `unstable_cache`)
+- ✅ Health check cached in-memory (30s); `getUser()`, `getOverviewMetrics()`, and `getSubscriptionStatus()` cached via `cachedQuery()` (`lib/cache`) with tag-based invalidation (`revalidateTag()`), gated by `shouldEnableCache()`
 
 ## Component & CI/CD Audit (35+ Files)
 

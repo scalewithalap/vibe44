@@ -43,7 +43,7 @@ All billing features are independently configurable in `lib/config/app.ts`:
 | `billing.lifetimePurchases` | `true`  | Lifetime deal toggle on pricing page               |
 | `billing.digitalProducts`   | `true`  | One-time digital product purchases (download flow) |
 
-Helper functions `isCreditsEnabled()` and `isSeatsEnabled()` from `lib/config/app.ts` provide runtime guards throughout the codebase.
+Helper functions from `lib/config/app.ts` provide runtime guards: `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`. All billing API routes use these to reject checkouts for disabled revenue models.
 
 > **Dependency:** `isSeatsEnabled()` auto-returns `false` when `features.organizations` is disabled, because seats are per-organization and have no entity to attach to without orgs.
 

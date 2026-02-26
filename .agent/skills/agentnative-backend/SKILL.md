@@ -105,6 +105,7 @@ lib/
 ├── auth/                 # Auth helpers & session utilities
 ├── billing/              # Billing logic & credit helpers
 ├── blog/                 # Blog post utilities
+├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL — gated by shouldEnableCache()
 ├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
 ├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
 ├── email/                # index.ts (factory), templates/, providers/
@@ -123,7 +124,7 @@ lib/
 ├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
-├── config.ts             # Barrel re-export from config/ (pricing, app, environment)
+├── config.ts             # Barrel re-export from config/ (pricing, app, environment, feature gates)
 └── utils.ts              # General utilities
 
 proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
@@ -159,6 +160,9 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 9. **Clean up orphaned resources on failure** — Guest checkout deletes the auth user if downstream operations (profile insert, checkout session) fail. Apply this pattern to any multi-step creation flow.
 > 10. **Rate-limit all public endpoints** — Waitlist, affiliate tracking, guest checkout, contact, and voice endpoints all enforce IP-based rate limiting. Affiliate tracking uses `edgeRateLimit()` (still redirects, skips tracking on rate limit).
 > 11. **Paginate all admin list queries** — `getWaitlist()`, `getProjects()`, `getOrganizations()`, `getAffiliateApplications()` use cursor-based pagination. `getUserInvoices()` uses offset-based. No unbounded `SELECT` is allowed.
+> 12. **Gate features with centralized helpers** — All feature toggles use `is[Feature]Enabled()` from `lib/config/app.ts`. Never check `config.features.*` or `config.billing.*` directly in server actions or API routes. Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`.
+> 13. **Enforce tier-based limits** — `createProject()` and `POST /api/projects` check `getPricingTier(tier).limits.projects` before creation. Use `getPricingTier()` and `getDefaultTierId()` from `lib/config/pricing.ts` for any limit enforcement.
+> 14. **Cache expensive reads with `cachedQuery()`** — Import from `lib/cache`. Use `CACHE_TAGS` for type-safe invalidation and `CACHE_TTL` for durations. Call `revalidateTag()` in mutation actions. Caching is gated by `shouldEnableCache()` (disabled in dev for fresh data).
 >
 > **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
 
@@ -166,13 +170,17 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
 
-| Utility           | Import                      | Purpose                                                       |
-| :---------------- | :-------------------------- | :------------------------------------------------------------ |
-| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                |
-| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                        |
-| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                |
-| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`      |
-| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)` |
+| Utility            | Import                      | Purpose                                                                     |
+| :----------------- | :-------------------------- | :-------------------------------------------------------------------------- |
+| `ActionResult<T>`  | `@/lib/types/action-result` | Canonical response type for all server actions                              |
+| `requireUser()`    | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                      |
+| `getUser()`        | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                              |
+| `verifyAdmin()`    | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                    |
+| `logActivity()`    | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`               |
+| `cachedQuery()`    | `@/lib/cache`               | Caches async functions via `unstable_cache`; gated by `shouldEnableCache()` |
+| `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation            |
+| `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL durations: `short` (60s), `medium` (300s), `long` (3600s)    |
+| `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID               |
 
 ### Server Action Template
 

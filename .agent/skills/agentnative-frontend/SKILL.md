@@ -388,7 +388,27 @@ import { config } from "@/lib/config";
 
 **Key areas:** `config.app.name`, `config.features.organizations`, `config.features.projects`, `config.billing.*`, `PRICING_TIERS`
 
----
+**Feature Gate Helpers** (from `lib/config/app.ts`) — use these in UI conditionals to show/hide components:
+
+| Helper                         | Controls                                            |
+| :----------------------------- | :-------------------------------------------------- |
+| `isProjectsEnabled()`          | Project management UI                               |
+| `isOrganizationsEnabled()`     | Multi-tenancy UI                                    |
+| `isCreditsEnabled()`           | Usage-based credit UI                               |
+| `isSeatsEnabled()`             | Per-seat billing UI (auto `false` if orgs disabled) |
+| `isSubscriptionsEnabled()`     | Recurring plan UI                                   |
+| `isLifetimePurchasesEnabled()` | Lifetime deal UI                                    |
+| `isDigitalProductsEnabled()`   | Digital products UI                                 |
+| `isTrialEnabled()`             | Trial badge/banner UI                               |
+| `isBlogEnabled()`              | Blog pages and sitemap                              |
+| `isAiChatEnabled()`            | AI chat widget                                      |
+| `isWaitlistEnabled()`          | Waitlist form UI                                    |
+| `isI18nEnabled()`              | Locale switcher                                     |
+| `isAnalyticsEnabled()`         | Analytics tracking                                  |
+| `isStorageEnabled()`           | Upload UI                                           |
+| `isEmailEnabled()`             | Email-dependent UI                                  |
+
+> ⚠️ **Never check `config.features.*` directly in components.** Always use the helper function. This ensures consistent gating across the entire stack.
 
 ## SEO Utilities
 

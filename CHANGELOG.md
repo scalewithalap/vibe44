@@ -53,7 +53,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing; gated behind `config.features.organizations`
 - **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers; "agency" and "enterprise" names map to the `pro` tier
 - **Independent Billing Systems** — Credits and seats are independently toggleable via `config.billing.credits.enabled` and `config.billing.seats.enabled`; helper functions `isCreditsEnabled()` / `isSeatsEnabled()` provide runtime guards
-- **Centralized Billing Config** — `lifetimePurchases` and `digitalProducts` toggles consolidated under `config.billing` (moved from `config.features`)
+- **Comprehensive Feature Gates** — All billing and feature toggles use centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`: `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()` — backed by both frontend UI conditionals and backend API route guards
+- **Checkout Pipeline Security** — `app/api/billing/checkout` rejects checkout attempts for disabled revenue models (subscriptions, lifetime deals) via the centralized helpers
 - **Billing Route Rate Limiting** — `checkRateLimit()` enforced on checkout, cancel, and portal API routes to prevent payment provider API abuse
 - **Subscription Lookup Safety** — `subscription/route.ts` queries by `providerSubscriptionId` (not internal UUID) for correct subscription correlation
 - **Billing Data Minimization** — `cancel/route.ts` selects only `subscriptionId` from the profile; `product-checkout/route.ts` success URL excludes internal `userId`
@@ -104,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Project Feature Flag** — `config.features.projects` toggle enables or disables the entire project management system independently of organizations
 - **Feature Guard Architecture** — All project server actions (`createProject`, `updateProject`, `deleteProject`, `getProjects`, `getProject`), API routes (`GET`/`POST`/`DELETE`/`PATCH`), sidebar link, and page component are guarded by `isProjectsEnabled()` with translated i18n error messages
+- **Tier-Based Project Limits** — `createProject()` and `POST /api/projects` enforce the `limits.projects` value from `PRICING_TIERS` (Free: 3, Starter: 10, Pro: unlimited) by counting existing projects before creation; returns localized `projectLimitReached` error when at capacity
 - **Projects & Orgs Independence** — Projects and Organizations are fully decoupled — disabling one has zero effect on the other
 
 ### 🛡️ Admin Panel (Super Admin)
@@ -148,7 +150,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Upload Size Ceiling** — 50MB absolute maximum enforced before presigned URL signing, regardless of bucket-specific limits
 - **KB Embedding Retry** — `embedding_status` column (`pending`/`ready`/`failed`) tracks embedding generation state; PATCH `regenerateEmbedding: true` retries failed embeddings
 - **Health Check Cache** — `getSystemHealth()` caches results in-memory for 30s, preventing DoS via repeated `/api/health` calls
-- **Dashboard Metrics Cache** — `getOverviewMetrics()` wraps 6-query aggregation in `unstable_cache()` with 60s revalidation, keyed per user
+- **Dashboard Metrics Cache** — `getOverviewMetrics()` wraps 6-query aggregation in `cachedQuery()` with 60s revalidation, keyed per user
+- **Data Caching Layer** — `lib/cache/index.ts` provides `cachedQuery()` (Next.js `unstable_cache` wrapper), type-safe `CACHE_TAGS`, and tiered `CACHE_TTL` durations; gated by `shouldEnableCache()` which disables caching in development for fresh data
+- **Cached Read Paths** — `getUser()`, `getSubscriptionStatus()`, and `getOverviewMetrics()` use `cachedQuery()` with tag-based invalidation via `revalidateTag()` on mutations
+- **Rate Limit Consolidation** — `shouldEnforceRateLimit()` in `lib/config/environment.ts` is the single source of truth for rate limit enablement; duplicate `isRateLimitingEnabled()` in `lib/ratelimit/index.ts` is removed
 - **Paginated Projects** — `getProjects()` uses cursor-based pagination (default 20, max 100) instead of unbounded `SELECT`
 - **Paginated Organizations** — `getOrganizations()` uses cursor-based pagination (default 50, max 100) instead of unbounded `SELECT`
 - **Paginated Affiliates** — `getAffiliateApplications()` uses cursor-based pagination (default 50, max 100)

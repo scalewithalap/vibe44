@@ -118,19 +118,19 @@ export async function createResource(
 
 Rules enforced across all 61 routes (validated via security audit):
 
-| Rule                         | Pattern                                                                       | Example                                        |
-| :--------------------------- | :---------------------------------------------------------------------------- | :--------------------------------------------- |
-| No raw error leaks           | Return generic/translated errors, never `error.message`                       | `tAuth("resetFailed")`                         |
-| Validate query params        | Zod enum before passing to Drizzle `eq()`                                     | `z.enum(["open","closed"]).safeParse(status)`  |
-| Explicit field selection     | Never `.select()` without column list on user endpoints                       | `.select({ fullName: profiles.fullName })`     |
-| Centralized admin auth       | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }`    | Never access `.id`, use `.userId`              |
-| Rate limit public endpoints  | `checkRateLimit()` on unauthenticated routes                                  | guest-checkout, waitlist, voice, affiliate     |
-| Paginate list queries        | All `getX()` admin/user queries use cursor or offset pagination               | `getProjects(cursor, 20)`                      |
-| Cache expensive aggregations | Wrap multi-query reads in `unstable_cache()` or in-memory TTL                 | `getOverviewMetrics()`, `getSystemHealth()`    |
-| Centralized activity logging | Use `logActivity()` from `lib/activity` — never raw `db.insert(activityLogs)` | `logActivity({ userId, action, description })` |
-| Atomic user cleanup          | Delete orphaned auth users if downstream operations fail                      | guest-checkout cleanup on failure              |
-| Rate limit billing routes    | `checkRateLimit()` on authenticated billing endpoints                         | checkout, cancel, portal routes                |
-| Explicit profile columns     | Profile queries select only validated columns (not blanket `select()`)        | `/api/user/profile`, `layout.tsx`              |
+| Rule                         | Pattern                                                                                                            | Example                                                        |
+| :--------------------------- | :----------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| No raw error leaks           | Return generic/translated errors, never `error.message`                                                            | `tAuth("resetFailed")`                                         |
+| Validate query params        | Zod enum before passing to Drizzle `eq()`                                                                          | `z.enum(["open","closed"]).safeParse(status)`                  |
+| Explicit field selection     | Never `.select()` without column list on user endpoints                                                            | `.select({ fullName: profiles.fullName })`                     |
+| Centralized admin auth       | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }`                                         | Never access `.id`, use `.userId`                              |
+| Rate limit public endpoints  | `checkRateLimit()` on unauthenticated routes                                                                       | guest-checkout, waitlist, voice, affiliate                     |
+| Paginate list queries        | All `getX()` admin/user queries use cursor or offset pagination                                                    | `getProjects(cursor, 20)`                                      |
+| Cache expensive aggregations | Wrap reads in `cachedQuery()` from `lib/cache` with `CACHE_TAGS` and `CACHE_TTL`; invalidate via `revalidateTag()` | `getUser()`, `getOverviewMetrics()`, `getSubscriptionStatus()` |
+| Centralized activity logging | Use `logActivity()` from `lib/activity` — never raw `db.insert(activityLogs)`                                      | `logActivity({ userId, action, description })`                 |
+| Atomic user cleanup          | Delete orphaned auth users if downstream operations fail                                                           | guest-checkout cleanup on failure                              |
+| Rate limit billing routes    | `checkRateLimit()` on authenticated billing endpoints                                                              | checkout, cancel, portal routes                                |
+| Explicit profile columns     | Profile queries select only validated columns (not blanket `select()`)                                             | `/api/user/profile`, `layout.tsx`                              |
 
 > 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (33 findings across 5 audit phases, all resolved).
 

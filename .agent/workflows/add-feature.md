@@ -42,6 +42,17 @@ Location: `app/actions/[feature-name].ts`
 
 Template (4-step pattern: auth → validate → execute → revalidate):
 
+> ⚠️ **Feature Gating:** If this feature can be toggled via `config.features.*` or `config.billing.*`, add an `is[Feature]Enabled()` helper to `lib/config/app.ts` and guard both server actions and API routes with an early return:
+>
+> ```typescript
+> if (!isFeatureEnabled())
+>   return { success: false, error: t("featureDisabled") };
+> ```
+>
+> **Tier-Based Limits:** If the feature has per-plan quotas (from `PRICING_TIERS.limits`), enforce them using `getPricingTier()` and `getDefaultTierId()` from `@/lib/config/pricing`. See `createProject()` in `app/actions/projects.ts` for the reference pattern.
+>
+> **Caching:** For expensive read paths, wrap queries with `cachedQuery()` from `@/lib/cache` using `CACHE_TAGS` and `CACHE_TTL`. Call `revalidateTag()` in mutation actions to invalidate.
+
 ```typescript
 "use server";
 
@@ -157,6 +168,9 @@ npm run lint
 ## Checklist
 
 - [ ] Feature planned with affected directories identified
+- [ ] Feature gate helper added to `lib/config/app.ts` (if toggleable)
+- [ ] Feature gate enforced in server actions AND API routes (not just UI)
+- [ ] Tier-based limits enforced if applicable (`getPricingTier().limits.*`)
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
@@ -165,6 +179,8 @@ npm run lint
 - [ ] All user-facing strings use translation keys (i18n) in all 3 locales
 - [ ] Pages have `error.tsx` and `loading.tsx` boundaries
 - [ ] Analytics tracking added for key user actions
+- [ ] Expensive reads cached with `cachedQuery()` from `@/lib/cache` (if applicable)
+- [ ] Mutation actions call `revalidateTag()` to invalidate cached data (if applicable)
 - [ ] Navigation updated
 - [ ] TypeScript compiles (`npx tsc --noEmit`)
 - [ ] Lint passes (`npm run lint`)

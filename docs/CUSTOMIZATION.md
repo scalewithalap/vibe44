@@ -87,7 +87,7 @@ Feature flags gate both **UI rendering** and **server-side logic**:
 - Server: `if (!isProjectsEnabled()) return { error: t("featureDisabled") };`
 - Server: `if (!isOrganizationsEnabled()) return { error: t("disabled") };`
 
-Helper functions in `lib/config/app.ts`: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`.
+Helper functions in `lib/config/app.ts`: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`.
 
 **Independence:** Organizations and Projects are fully decoupled. Disabling one has zero effect on the other. All server actions, API routes, sidebar links, and page components are independently guarded.
 
