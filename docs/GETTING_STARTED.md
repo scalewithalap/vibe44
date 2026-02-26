@@ -64,7 +64,7 @@ Push the Drizzle schema to your Supabase database:
 npm run db:push
 ```
 
-This creates all 27 tables, indexes, and SQL functions. See [DATABASE.md](./DATABASE.md) for the full schema.
+This creates all 28 tables, indexes, and SQL functions. See [DATABASE.md](./DATABASE.md) for the full schema.
 
 ### Apply RLS Policies
 

@@ -1,6 +1,6 @@
 # Database
 
-> Complete database reference. Covers all 27 tables, Drizzle ORM patterns, migrations, SQL functions, and RLS policies.
+> Complete database reference. Covers all 28 tables, Drizzle ORM patterns, migrations, SQL functions, and RLS policies.
 
 ## Overview
 
@@ -15,7 +15,7 @@
 | String Type | `text` (not `varchar`)                |
 | Deletion    | Hard deletes with CASCADE             |
 
-## Schema Reference (27 Tables)
+## Schema Reference (28 Tables)
 
 ### Core
 

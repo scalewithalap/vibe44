@@ -10,7 +10,7 @@
 | 2     | Authentication Middleware | `proxy.ts` validates session on every protected route                  |
 | 3     | RBAC Authorization        | Platform roles (`user`, `super-admin`) + org roles (`admin`, `member`) |
 | 4     | Input Validation          | i18n-aware Zod schemas on all API boundaries and Server Actions        |
-| 5     | Row Level Security        | Database-enforced `auth.uid()` isolation on all 27 tables              |
+| 5     | Row Level Security        | Database-enforced `auth.uid()` isolation on all 28 tables              |
 
 ## Row Level Security (RLS)
 
@@ -352,7 +352,7 @@ All app pages and UI components audited for raw error leaks, unconstrained queri
 
 ## Schema, Workflow & Root Config Audit (Phase 2)
 
-Full audit of `supabase/schema.sql` (1688 lines, 27 tables, 50+ RLS policies), `.github/workflows/` (2 files), and 16 root-level config files.
+Full audit of `supabase/schema.sql` (1688 lines, 28 tables, 50+ RLS policies), `.github/workflows/` (2 files), and 16 root-level config files.
 
 ### Findings Summary
 

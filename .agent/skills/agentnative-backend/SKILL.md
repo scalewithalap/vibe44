@@ -1,6 +1,6 @@
 ---
 name: agentnative-backend
-description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (27 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
+description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (28 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
 ---
 
 # AgentNative Backend Architecture
@@ -264,7 +264,7 @@ export const contactUpdateStatusSchema = z.object({ ... });
 
 ---
 
-## Database Schema (27 Tables)
+## Database Schema (28 Tables)
 
 > **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE (no soft deletes).
 

@@ -56,14 +56,14 @@
 | `app/(protected)/`        |    38 |       ~150 | Authenticated user pages   |
 | `components/auth/`        |     9 |       ~100 | Auth UI & logic            |
 | `components/dashboard/`   |    32 |       ~120 | Dashboard feature UI       |
-| `components/global/`      |     4 |        ~50 | Cross-layout components    |
+| `components/global/`      |     5 |        ~50 | Cross-layout components    |
 | `components/marketing/`   |    22 |       ~100 | Landing page sections      |
 | `components/providers/`   |     3 |        ~40 | Global context providers   |
 | `components/super-admin/` |    13 |       ~150 | Admin/God-Mode panels      |
-| `components/support/`     |    13 |       ~120 | Support ticketing/chat     |
+| `components/support/`     |    12 |       ~120 | Support ticketing/chat     |
 | `components/ui/`          |   57+ |        ~80 | Atomic design primitives   |
-| `lib/payments/`           |     6 |       ~150 | Provider-agnostic payments |
-| `lib/email/`              |    10 |       ~100 | Email abstraction layer    |
+| `lib/payments/`           |    10 |       ~150 | Provider-agnostic payments |
+| `lib/email/`              |    13 |       ~100 | Email abstraction layer    |
 | `lib/ai/`                 |     6 |       ~120 | Gemini, embeddings, RAG    |
 | `app/actions/`            |    25 |       ~200 | Server Actions (mutations) |
 
@@ -93,7 +93,7 @@
 - [x] Modular file structure (avg. < 200 lines/file)
 - [x] Strict TypeScript with zero `any` types
 - [x] Zod validation on all API boundaries
-- [x] Type-safe Drizzle ORM schema (27 tables)
+- [x] Type-safe Drizzle ORM schema (28 tables)
 - [x] 4-layer comment hierarchy on all files
 - [x] Universal adapters (Payments, Email, Analytics)
 - [x] i18n system (next-intl, 3 locales, localized emails)
