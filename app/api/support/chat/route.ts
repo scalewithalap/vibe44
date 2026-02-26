@@ -34,6 +34,7 @@ import { eq } from "drizzle-orm";
 import { searchKnowledgeBase, formatDocsAsContext } from "@/lib/ai/embeddings";
 import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
+import { isAiChatEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,9 @@ const ChatRequestSchema = z.object({
 // -----------------------------------------------------------------------------
 
 export async function POST(request: NextRequest) {
+  if (!isAiChatEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
 

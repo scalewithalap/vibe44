@@ -21,6 +21,7 @@ import {
 } from "@/lib/ratelimit";
 import { getClientIp } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
+import { isWaitlistEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,10 @@ const waitlistSchema = z.object({
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  if (!isWaitlistEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const t = await getTranslations("Common.serverErrors");
   try {
     // Rate limiting: 5 signups per minute per IP to prevent spam

@@ -12,11 +12,13 @@
  */
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getAllPosts, getAllCategories } from "@/lib/blog";
 import { BlogHero } from "@/components/marketing/blog/blog-hero";
 import { BlogSearch } from "@/components/marketing/blog/blog-search";
 import { config } from "@/lib/config";
+import { isBlogEnabled } from "@/lib/config/app";
 import { generatePageMetadata } from "@/lib/seo";
 
 /**
@@ -32,6 +34,8 @@ export async function generateMetadata() {
 }
 
 export default async function BlogPage() {
+  if (!isBlogEnabled()) redirect("/");
+
   const store = await cookies();
   const locale = store.get("NEXT_LOCALE")?.value || "en";
   const [posts, categories] = await Promise.all([

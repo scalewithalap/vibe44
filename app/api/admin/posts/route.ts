@@ -17,8 +17,17 @@ import { posts } from "@/lib/db/schema";
 import { desc } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { isBlogEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
+
+/** Feature gate — returns 404 when blog is disabled. */
+function blogGuard() {
+  if (!isBlogEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+  return null;
+}
 
 const createPostSchema = z.object({
   title: z.string().min(1).max(200),
@@ -37,6 +46,9 @@ const createPostSchema = z.object({
  * @returns JSON response
  */
 export async function GET() {
+  const guarded = blogGuard();
+  if (guarded) return guarded;
+
   try {
     const tCommon = await getTranslations("serverErrors");
 
@@ -70,6 +82,9 @@ export async function GET() {
  * @returns JSON response
  */
 export async function POST(request: Request) {
+  const guarded = blogGuard();
+  if (guarded) return guarded;
+
   try {
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");

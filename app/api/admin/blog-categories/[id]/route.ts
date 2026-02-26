@@ -18,8 +18,17 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { captureError } from "@/lib/system/sentry";
+import { isBlogEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
+
+/** Feature gate — returns 404 when blog is disabled. */
+function blogGuard() {
+  if (!isBlogEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+  return null;
+}
 
 const updateCategorySchema = z.object({
   name: z.string().min(1).max(100).optional(),
@@ -37,6 +46,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const guarded = blogGuard();
+  if (guarded) return guarded;
+
   try {
     const { id } = await params;
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
@@ -95,6 +107,9 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const guarded = blogGuard();
+  if (guarded) return guarded;
+
   try {
     const { id } = await params;
     const tAdmin = await getTranslations("SuperAdmin.serverActions");

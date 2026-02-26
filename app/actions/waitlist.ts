@@ -27,6 +27,7 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { verifyAdmin } from "@/lib/admin";
+import { isWaitlistEnabled } from "@/lib/config/app";
 import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
@@ -68,6 +69,10 @@ export async function addToWaitlist(
   email: string,
   source: string = "website",
 ): Promise<ActionResult> {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   try {
     const parsed = addToWaitlistSchema.safeParse({ email, source });
     if (!parsed.success) {
@@ -141,6 +146,10 @@ export async function getWaitlist(
     hasMore: boolean;
   }>
 > {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   try {
     const admin = await verifyAdmin();
     if (!admin) {
@@ -200,6 +209,10 @@ export async function getWaitlist(
  * Get total count of waitlist signups.
  */
 export async function getWaitlistCount(): Promise<ActionResult<number>> {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   try {
     const admin = await verifyAdmin();
     if (!admin) {
@@ -227,6 +240,10 @@ export async function getWaitlistCount(): Promise<ActionResult<number>> {
  * Remove an email from the waitlist.
  */
 export async function removeFromWaitlist(id: string): Promise<ActionResult> {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   try {
     const admin = await verifyAdmin();
     if (!admin) {

@@ -7,7 +7,7 @@
  */
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { getPostBySlug, getAllPosts } from "@/lib/blog";
 import { Badge } from "@/components/ui/badge";
 import { getTranslations } from "next-intl/server";
+import { isBlogEnabled } from "@/lib/config/app";
 import {
   generateArticleMetadata,
   generateArticleSchema,
@@ -80,6 +81,8 @@ const components = {
 // -----------------------------------------------------------------------------
 
 export default async function BlogPostPage({ params }: PageProps) {
+  if (!isBlogEnabled()) redirect("/");
+
   const { slug } = await params;
   const store = await cookies();
   const locale = store.get("NEXT_LOCALE")?.value || "en";

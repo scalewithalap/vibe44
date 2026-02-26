@@ -19,6 +19,7 @@ import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { LazyChatWidget as ChatWidget } from "@/components/support/lazy-chat-widget";
 import { config } from "@/lib/config";
+import { isAiChatEnabled } from "@/lib/config/app";
 import "./globals.css";
 
 // =============================================================================
@@ -148,7 +149,7 @@ export default async function RootLayout({
                 },
               }}
             />
-            <ChatWidget />
+            {isAiChatEnabled() && <ChatWidget />}
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

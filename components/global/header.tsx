@@ -13,6 +13,7 @@ import Image from "next/image";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 import { AnimatedText } from "@/components/ui/animated-text";
 import { config } from "@/lib/config";
+import { isI18nEnabled } from "@/lib/config/app";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -148,7 +149,7 @@ export function Header() {
                 />
               </Link>
             ))}
-            {config.features.i18n && (
+            {isI18nEnabled() && (
               <div className="hidden md:flex items-center">
                 <LocaleSwitcher />
               </div>
@@ -212,7 +213,7 @@ export function Header() {
           >
             {/* Mobile Theme Toggle */}
             <div className="flex justify-end mb-4 gap-2">
-              {config.features.i18n && <LocaleSwitcher />}
+              {isI18nEnabled() && <LocaleSwitcher />}
               <ThemeToggle />
             </div>
 

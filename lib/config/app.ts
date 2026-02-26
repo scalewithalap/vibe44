@@ -135,7 +135,7 @@ export const config = {
    * Credits and seats are INDEPENDENT systems. Each has its own `enabled`
    * toggle. Disabling one has zero effect on the other.
    *
-   * BUYER GUIDE:
+   * GUIDE:
    * - Credits only: `credits.enabled: true, seats.enabled: false`
    * - Seats only:   `credits.enabled: false, seats.enabled: true`
    * - Both:         `credits.enabled: true, seats.enabled: true`
@@ -209,6 +209,14 @@ export const config = {
       | "lemon-squeezy"
       | "dodo"
       | "creem",
+  },
+
+  /** Trial configuration */
+  trial: {
+    /** Trial period in days (0 to disable) */
+    durationDays: 7,
+    /** Tier to grant during trial */
+    trialTier: "pro",
   },
 
   /**
@@ -300,14 +308,6 @@ export const config = {
     /** Reply-to address */
     replyTo: process.env.EMAIL_REPLY_TO,
   },
-
-  /** Trial configuration */
-  trial: {
-    /** Trial period in days (0 to disable) */
-    durationDays: 7,
-    /** Tier to grant during trial */
-    trialTier: "pro",
-  },
 } as const;
 
 // =============================================================================
@@ -367,4 +367,50 @@ export function isProjectsEnabled(): boolean {
  */
 export function isOrganizationsEnabled(): boolean {
   return config.features.organizations;
+}
+
+/**
+ * Check if the blog system is enabled.
+ *
+ * When this returns false, blog admin API routes (posts, categories)
+ * return 404, blog pages redirect to the home page, and blog posts
+ * are excluded from the sitemap. The `posts` and `blog_categories`
+ * DB tables remain inert — no migration needed.
+ */
+export function isBlogEnabled(): boolean {
+  return config.features.blog;
+}
+
+/**
+ * Check if AI support chat is enabled.
+ *
+ * When this returns false, the floating chat widget is not rendered
+ * and chat-related API routes return 404. The `support_conversations`
+ * and `support_messages` DB tables remain inert — no migration needed.
+ */
+export function isAiChatEnabled(): boolean {
+  return config.features.aiChat;
+}
+
+/**
+ * Check if the waitlist system is enabled.
+ *
+ * When this returns false, the waitlist API route and server actions
+ * return a "feature disabled" error, and the waitlist signup form is
+ * hidden from the marketing page. The `waitlist_subscribers` DB table
+ * remains inert — no migration needed.
+ */
+export function isWaitlistEnabled(): boolean {
+  return config.features.waitlist;
+}
+
+/**
+ * Check if internationalization (i18n) is enabled.
+ *
+ * When this returns false, the language switcher is hidden from the
+ * header and the app serves only the default locale. The locale files
+ * remain on disk — no migration needed.
+ */
+export function isI18nEnabled(): boolean {
+  return config.features.i18n;
 }
