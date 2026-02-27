@@ -94,6 +94,17 @@ export async function enrollMfa(
       return { success: false, error: t("notAuthenticated") };
     }
 
+    // Clean up any stale unverified factors from previous failed attempts
+    // Supabase limits the number of unverified TOTP factors per user
+    const { data: existingFactors } = await supabase.auth.mfa.listFactors();
+    if (existingFactors?.totp) {
+      for (const factor of existingFactors.totp) {
+        if ((factor.status as string) === "unverified") {
+          await supabase.auth.mfa.unenroll({ factorId: factor.id });
+        }
+      }
+    }
+
     const { data, error } = await supabase.auth.mfa.enroll({
       factorType: "totp",
       friendlyName: friendlyName || "Authenticator App",

@@ -64,107 +64,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-
-// =============================================================================
-// SVG SANITIZER (defense-in-depth for upstream Supabase QR response)
-// =============================================================================
-
-/** Allowlisted SVG elements safe for QR code rendering. */
-const SVG_ALLOWED_ELEMENTS = new Set([
-  "svg",
-  "rect",
-  "circle",
-  "ellipse",
-  "line",
-  "polyline",
-  "polygon",
-  "path",
-  "g",
-  "defs",
-  "use",
-  "title",
-  "desc",
-]);
-
-/** Allowlisted SVG attributes safe for rendering. */
-const SVG_ALLOWED_ATTRS = new Set([
-  "viewbox",
-  "xmlns",
-  "width",
-  "height",
-  "fill",
-  "stroke",
-  "stroke-width",
-  "d",
-  "x",
-  "y",
-  "cx",
-  "cy",
-  "r",
-  "rx",
-  "ry",
-  "points",
-  "transform",
-  "style",
-  "class",
-  "id",
-  "x1",
-  "y1",
-  "x2",
-  "y2",
-  "opacity",
-  "shape-rendering",
-]);
-
-/**
- * Strip dangerous elements/attributes from SVG strings.
- * Prevents XSS from <script>, <foreignObject>, event handlers, and javascript: URIs.
- */
-function sanitizeSvg(svgString: string): string {
-  try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgString, "image/svg+xml");
-
-    // Check for parse errors
-    const parseError = doc.querySelector("parsererror");
-    if (parseError) return "";
-
-    function sanitizeNode(node: Element): void {
-      const tagName = node.tagName.toLowerCase();
-
-      // Remove disallowed elements entirely
-      if (!SVG_ALLOWED_ELEMENTS.has(tagName)) {
-        node.remove();
-        return;
-      }
-
-      // Strip disallowed attributes (event handlers, javascript: URIs, etc.)
-      const attrs = Array.from(node.attributes);
-      for (const attr of attrs) {
-        const name = attr.name.toLowerCase();
-        if (
-          !SVG_ALLOWED_ATTRS.has(name) ||
-          name.startsWith("on") ||
-          attr.value.includes("javascript:")
-        ) {
-          node.removeAttribute(attr.name);
-        }
-      }
-
-      // Recurse into children
-      const children = Array.from(node.children);
-      for (const child of children) {
-        sanitizeNode(child);
-      }
-    }
-
-    const svg = doc.documentElement;
-    sanitizeNode(svg);
-    return svg.outerHTML;
-  } catch {
-    return "";
-  }
-}
+import Image from "next/image";
 
 // =============================================================================
 // COMPONENT
@@ -319,7 +219,7 @@ export function MfaSettings() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6">
+      <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6">
         <div className="flex items-center justify-center py-8">
           <Loader2 className="size-6 animate-spin text-white/20" />
         </div>
@@ -330,14 +230,14 @@ export function MfaSettings() {
   return (
     <>
       {/* MFA STATUS CARD */}
-      <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6 transition-all duration-500 hover:bg-white/[0.07]">
+      <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 transition-all duration-500 hover:bg-background/80">
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-4">
             <div
               className={`flex size-12 items-center justify-center rounded-xl ${
                 mfaEnabled
-                  ? "bg-emerald-500/20 text-emerald-400"
-                  : "bg-white/10 text-white/40"
+                  ? "bg-primary/20 text-primary/80"
+                  : "bg-emerald-500/20 text-emerald-400"
               }`}
             >
               {mfaEnabled ? (
@@ -393,7 +293,7 @@ export function MfaSettings() {
         open={enrolling}
         onOpenChange={(open) => !open && handleCloseEnrollment()}
       >
-        <DialogContent className="max-w-md border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
+        <DialogContent className="max-w-md border-border/50 bg-background/80 backdrop-blur-2xl">
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">
               {t("enrollment.title")}
@@ -405,33 +305,38 @@ export function MfaSettings() {
 
           {enrollData ? (
             <div className="flex flex-col items-center gap-6 py-4">
-              {/* QR Code — sanitized to prevent SVG-based XSS */}
-              <div
-                className="rounded-xl bg-white p-4"
-                dangerouslySetInnerHTML={{
-                  __html: sanitizeSvg(enrollData.qrCode),
-                }}
-              />
+              {/* QR Code — Supabase returns a base64-encoded image data URI */}
+              <div className="rounded-xl bg-white p-4 flex items-center justify-center">
+                <Image
+                  src={enrollData.qrCode}
+                  alt="MFA QR Code"
+                  width={200}
+                  height={200}
+                  className="block"
+                />
+              </div>
 
               {/* Manual entry secret */}
               <div className="w-full space-y-2">
-                <p className="text-xs text-muted-foreground text-center">
-                  {t("enrollment.manualEntry")}
-                </p>
-                <div className="flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 border border-white/10">
-                  <code className="flex-1 text-xs font-mono text-foreground tracking-wider truncate">
-                    {enrollData.secret}
-                  </code>
-                  <button
-                    onClick={handleCopySecret}
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    {secretCopied ? (
-                      <Check className="size-4 text-emerald-400" />
-                    ) : (
-                      <Copy className="size-4" />
-                    )}
-                  </button>
+                <div className="flex flex-col items-start gap-1 rounded-lg bg-white/5 px-3 py-2 border border-white/10">
+                  <p className="text-sm text-muted-foreground text-center">
+                    {t("enrollment.manualEntry")}
+                  </p>
+                  <div className="flex items-center justify-between">
+                    <code className="flex-1 text-md font-mono text-foreground tracking-wider truncate">
+                      {enrollData.secret}
+                    </code>
+                    <button
+                      onClick={handleCopySecret}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {secretCopied ? (
+                        <Check className="size-4 text-emerald-400" />
+                      ) : (
+                        <Copy className="size-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -484,7 +389,7 @@ export function MfaSettings() {
 
       {/* DISABLE CONFIRMATION DIALOG */}
       <AlertDialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
-        <AlertDialogContent className="border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
+        <AlertDialogContent className="border-border/50 bg-background/80 backdrop-blur-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
               {t("disableDialog.title")}

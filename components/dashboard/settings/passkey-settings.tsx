@@ -243,7 +243,7 @@ export function PasskeySettings() {
 
   return (
     <>
-      <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6 transition-all duration-500 hover:bg-white/[0.07]">
+      <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 transition-all duration-500 hover:bg-background/80">
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-start gap-4">
@@ -283,7 +283,7 @@ export function PasskeySettings() {
 
         {/* Passkey List */}
         {passkeyList.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/10 py-8 text-center">
+          <div className="rounded-xl border border-dashed border-border/50 bg-background/30 py-8 text-center">
             <Fingerprint className="mx-auto size-10 text-white/10 mb-3" />
             <p className="text-sm text-muted-foreground">{t("empty.title")}</p>
             <p className="mt-1 text-xs text-muted-foreground/60">
@@ -295,7 +295,7 @@ export function PasskeySettings() {
             {passkeyList.map((passkey) => (
               <div
                 key={passkey.id}
-                className="flex items-center justify-between rounded-xl border border-white/5 bg-white/2 px-4 py-3 transition-colors hover:bg-white/4"
+                className="flex items-center justify-between rounded-xl border border-border/50 bg-background/50 px-4 py-3 transition-colors hover:bg-accent/50"
               >
                 <div className="flex items-center gap-3">
                   {passkey.deviceType === "multiDevice" ? (
@@ -371,7 +371,7 @@ export function PasskeySettings() {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <AlertDialogContent className="border-white/10 bg-zinc-900/95 backdrop-blur-2xl">
+        <AlertDialogContent className="border-border/50 bg-background/80 backdrop-blur-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
               {t("removeDialog.title")}
