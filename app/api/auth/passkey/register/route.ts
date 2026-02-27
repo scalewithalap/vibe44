@@ -22,7 +22,7 @@ import type {
   RegistrationResponseJSON,
   AuthenticatorTransportFuture,
 } from "@simplewebauthn/server";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, desc } from "drizzle-orm";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges } from "@/lib/db/schema";
@@ -122,6 +122,16 @@ async function handleOptions(userId: string, userEmail: string) {
     attestationType: "none",
   });
 
+  // Clean up any existing registration challenges for this user
+  await db
+    .delete(webauthnChallenges)
+    .where(
+      and(
+        eq(webauthnChallenges.userId, userId),
+        eq(webauthnChallenges.type, "registration"),
+      ),
+    );
+
   // Store challenge in DB with 5-min TTL
   await db.insert(webauthnChallenges).values({
     challenge: options.challenge,
@@ -156,7 +166,8 @@ async function handleVerify(
         gt(webauthnChallenges.expiresAt, new Date()),
       ),
     )
-    .limit(1);
+    .limit(1)
+    .orderBy(desc(webauthnChallenges.expiresAt));
 
   if (!storedChallenge) {
     return NextResponse.json(

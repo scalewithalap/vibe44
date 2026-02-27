@@ -19,6 +19,7 @@ import { CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { GlowCard } from "@/components/ui/glow-card";
 import { useTranslations } from "next-intl";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface NotificationPreferences {
   marketingEmails: boolean;
@@ -39,6 +40,7 @@ interface NotificationPreferences {
 export function SettingsNotifications() {
   const t = useTranslations("Dashboard.Settings.Notifications");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
   // --- STATE ---
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState<NotificationPreferences>({
@@ -72,7 +74,7 @@ export function SettingsNotifications() {
     setNotifications((prev) => ({ ...prev, [key]: value }));
 
     try {
-      await fetch("/api/user/notifications", {
+      await csrfFetch("/api/user/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [key]: value }),

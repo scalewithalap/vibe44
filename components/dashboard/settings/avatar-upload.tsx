@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Upload, X, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface AvatarUploadProps {
   url?: string | null;
@@ -44,6 +45,7 @@ export function AvatarUpload({
 }: AvatarUploadProps) {
   const t = useTranslations("Dashboard.Settings.profile.avatar");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
   const [preview, setPreview] = useState<string | null>(url || null);
   const [uploading, setUploading] = useState(false);
 
@@ -72,7 +74,7 @@ export function AvatarUpload({
 
       try {
         // Step 1: Get presigned URL
-        const urlRes = await fetch("/api/user/avatar", {
+        const urlRes = await csrfFetch("/api/user/avatar", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -103,7 +105,7 @@ export function AvatarUpload({
         }
 
         // Step 3: Confirm upload + update DB
-        const confirmRes = await fetch("/api/user/avatar", {
+        const confirmRes = await csrfFetch("/api/user/avatar", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ publicUrl }),
@@ -126,13 +128,13 @@ export function AvatarUpload({
         setUploading(false);
       }
     },
-    [url, onUpdate, t],
+    [url, onUpdate, t, csrfFetch],
   );
 
   const removeAvatar = useCallback(async () => {
     setUploading(true);
     try {
-      const res = await fetch("/api/user/avatar", { method: "DELETE" });
+      const res = await csrfFetch("/api/user/avatar", { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to remove avatar");
 
       setPreview("");
@@ -144,7 +146,7 @@ export function AvatarUpload({
     } finally {
       setUploading(false);
     }
-  }, [onUpdate, t]);
+  }, [onUpdate, t, csrfFetch]);
 
   return (
     <div className="flex flex-col gap-4 w-full">

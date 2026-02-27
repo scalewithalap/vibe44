@@ -47,6 +47,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useCSRF } from "@/components/providers/csrf-provider";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
 
@@ -118,6 +119,7 @@ export function AdminPostEditor({
 }) {
   const t = useTranslations("SuperAdmin.posts.editor");
   const router = useRouter();
+  const { csrfFetch } = useCSRF();
 
   const [title, setTitle] = useState(post?.title || "");
   const [slug, setSlug] = useState(post?.slug || "");
@@ -173,7 +175,7 @@ export function AdminPostEditor({
 
       const method = isNew ? "POST" : "PATCH";
 
-      const res = await fetch(url, {
+      const res = await csrfFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),

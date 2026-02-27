@@ -62,6 +62,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslations } from "next-intl";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 interface Member {
   id: string;
@@ -112,6 +113,7 @@ export function OrgSettingsTabs({
   const router = useRouter();
   const t = useTranslations("Organization.settings");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isBillingLoading, setIsBillingLoading] = useState(false);
@@ -195,7 +197,7 @@ export function OrgSettingsTabs({
   const handleOpenBillingPortal = async () => {
     setIsBillingLoading(true);
     try {
-      const response = await fetch("/api/billing/portal", {
+      const response = await csrfFetch("/api/billing/portal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ returnUrl: window.location.href }),

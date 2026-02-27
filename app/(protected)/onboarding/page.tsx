@@ -11,7 +11,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +26,7 @@ import { Progress } from "@/components/ui/progress";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 /** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
 type DynamicT = (key: string) => string;
@@ -57,9 +57,9 @@ import {
  * Onboarding Page component.
  */
 export default function OnboardingPage() {
-  const router = useRouter();
   const t = useTranslations("Onboarding");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -76,14 +76,15 @@ export default function OnboardingPage() {
   useEffect(() => {
     const checkStatus = async () => {
       try {
-        const res = await fetch("/api/user/onboarding");
+        const res = await csrfFetch("/api/user/onboarding");
         if (res.ok) {
           const data = await res.json();
           if (data.completed) {
-            router.replace("/dashboard");
+            // Use hard navigation to force server layout re-render with sidebar
+            window.location.href = "/dashboard";
           } else {
             setStep(data.currentStep || 1);
-            const profileRes = await fetch("/api/user/profile");
+            const profileRes = await csrfFetch("/api/user/profile");
             if (profileRes.ok) {
               const profile = await profileRes.json();
               setFullName(profile.fullName || "");
@@ -98,7 +99,7 @@ export default function OnboardingPage() {
       }
     };
     checkStatus();
-  }, [router]);
+  });
 
   const toggleGoal = (goalId: string) => {
     setGoals((prev) =>
@@ -113,7 +114,7 @@ export default function OnboardingPage() {
     try {
       // Save profile data on completion or when moving past step 4
       if (completed || step === 4) {
-        await fetch("/api/user/profile", {
+        const profileRes = await csrfFetch("/api/user/profile", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -125,9 +126,10 @@ export default function OnboardingPage() {
             productUsage,
           }),
         });
+        if (!profileRes.ok) throw new Error("Profile update failed");
       } else if (step === 1) {
         // Save basic profile on step 1
-        await fetch("/api/user/profile", {
+        const profileRes = await csrfFetch("/api/user/profile", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -136,14 +138,24 @@ export default function OnboardingPage() {
             tagline: tagline || null,
           }),
         });
+        if (!profileRes.ok) {
+          const errBody = await profileRes.json().catch(() => ({}));
+          console.error(
+            "[Onboarding Step 1] Profile PATCH failed:",
+            profileRes.status,
+            errBody,
+          );
+          throw new Error("Profile update failed");
+        }
       }
 
       // Update step progress
-      await fetch("/api/user/onboarding", {
+      const onboardingRes = await csrfFetch("/api/user/onboarding", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ step: newStep, completed }),
       });
+      if (!onboardingRes.ok) throw new Error("Onboarding update failed");
 
       if (completed) {
         // Trigger celebration!

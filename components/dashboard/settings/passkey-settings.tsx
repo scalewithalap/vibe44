@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useCSRF } from "@/components/providers/csrf-provider";
 import { startRegistration } from "@simplewebauthn/browser";
 import {
   listPasskeys,
@@ -68,6 +69,7 @@ interface PasskeyInfo {
 export function PasskeySettings() {
   const t = useTranslations("Security.Passkeys");
   const format = useFormatter();
+  const { csrfFetch } = useCSRF();
   const [loading, setLoading] = useState(true);
   const [passkeyList, setPasskeyList] = useState<PasskeyInfo[]>([]);
   const [registering, setRegistering] = useState(false);
@@ -108,7 +110,7 @@ export function PasskeySettings() {
     setRegistering(true);
     try {
       // Phase 1: Get options from server
-      const optionsRes = await fetch("/api/auth/passkey/register", {
+      const optionsRes = await csrfFetch("/api/auth/passkey/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phase: "options" }),
@@ -125,7 +127,7 @@ export function PasskeySettings() {
       const credential = await startRegistration({ optionsJSON: options });
 
       // Phase 3: Verify on server
-      const verifyRes = await fetch("/api/auth/passkey/register", {
+      const verifyRes = await csrfFetch("/api/auth/passkey/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -334,9 +336,9 @@ export function PasskeySettings() {
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
-                      {t("added")} {formatKeyDate(passkey.createdAt)}
+                      {t("added", { date: formatKeyDate(passkey.createdAt) })}
                       {passkey.lastUsedAt
-                        ? ` · ${t("lastUsed")} ${formatKeyDate(passkey.lastUsedAt)}`
+                        ? ` · ${t("lastUsed", { date: formatKeyDate(passkey.lastUsedAt) })}`
                         : ` · ${t("neverUsed")}`}
                     </p>
                   </div>

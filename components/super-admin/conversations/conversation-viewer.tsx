@@ -28,6 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
+import { useCSRF } from "@/components/providers/csrf-provider";
 
 // =============================================================================
 // TYPES
@@ -92,6 +93,7 @@ export function ConversationViewer({
 }: ConversationViewerProps) {
   const t = useTranslations("SuperAdmin.conversations");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
   const [inputValue, setInputValue] = React.useState("");
   const [isSending, setIsSending] = React.useState(false);
   const [localMessages, setLocalMessages] = React.useState<Message[]>([]);
@@ -204,7 +206,7 @@ export function ConversationViewer({
         await onSendMessage(message);
       } else {
         // POST to admin reply endpoint
-        const res = await fetch(
+        const res = await csrfFetch(
           `/api/admin/conversations/${conversationId}/reply`,
           {
             method: "POST",
@@ -228,7 +230,7 @@ export function ConversationViewer({
     } finally {
       setIsSending(false);
     }
-  }, [inputValue, isSending, conversationId, onSendMessage]);
+  }, [inputValue, isSending, conversationId, onSendMessage, csrfFetch]);
 
   // Handle Enter key to send
   const handleKeyDown = React.useCallback(

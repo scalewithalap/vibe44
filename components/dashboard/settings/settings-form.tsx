@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { toast } from "sonner";
+import { useCSRF } from "@/components/providers/csrf-provider";
 import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
 import { GlowCard } from "@/components/ui/glow-card";
 import {
@@ -72,6 +73,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   const t = useTranslations("Dashboard.Settings");
   const tValidations = useTranslations("Validations");
   const tCommon = useTranslations("Common");
+  const { csrfFetch } = useCSRF();
 
   // Get localized schemas
   const schemas = getSettingsSchemas(tValidations);
@@ -94,7 +96,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   async function onSubmit(data: ProfileFormValues) {
     setSaving(true);
     try {
-      const res = await fetch("/api/user/profile", {
+      const res = await csrfFetch("/api/user/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -124,7 +126,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
 
     setDeletingAccount(true);
     try {
-      const res = await fetch("/api/user/delete-account", {
+      const res = await csrfFetch("/api/user/delete-account", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmEmail: deleteConfirmEmail }),
