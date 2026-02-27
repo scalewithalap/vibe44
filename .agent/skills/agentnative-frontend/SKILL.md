@@ -147,6 +147,20 @@ Components are categorized into dedicated submodules:
 | `analytics-provider.tsx` | Universal analytics provider wrappers      |
 | `motion-provider.tsx`    | Top-level context provider for LazyMotion  |
 | `theme-provider.tsx`     | Top-level context provider for next-themes |
+| `csrf-provider.tsx`      | CSRF token context + `csrfFetch()` wrapper |
+
+### Auth UI Flow Patterns (`components/auth/`)
+
+**MFA Auto-Detection (`login-form.tsx`):**
+A `useEffect` hook runs on mount to detect pending `AAL1` sessions that require `AAL2`. If found, the login form automatically skips the password fields and renders the `MfaChallenge` component. This prevents users from bypassing TOTP by refreshing the page.
+
+**Client-Side MFA Enforcement:** After `signInWithPassword()`, the login form checks MFA status directly on the browser Supabase client (`mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()`) — NEVER via server actions — ensuring the check runs within the same authenticated session context.
+
+**MFA Challenge (`mfa-challenge.tsx`):**
+Uses `mfa.challengeAndVerify()` on the browser client directly. Glassmorphism 2.0 styling: `GlowCard` with violet glow, `ShieldCheck` icon, staggered `m.div` animations, `FloatingLabelInput` for the TOTP code.
+
+**CSRFProvider Architecture (`csrf-provider.tsx`):**
+Receives the token from `(protected)/layout.tsx` (which reads it via `getCSRFToken()`). The `csrfFetch()` wrapper auto-injects the `X-CSRF-Token` header on all mutating requests. The token is available on first render because the middleware recreates `NextResponse.next({ request })` after seeding the CSRF cookie.
 
 ### Global (`components/global/`)
 

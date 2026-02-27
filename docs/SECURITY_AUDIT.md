@@ -64,19 +64,23 @@ Audited files: `affiliate.ts`, `billing.ts`, `contact.ts`, `api-keys.ts`, `suppo
 
 ## CSRF Protection
 
-Double-submit cookie pattern on all mutating `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`):
+Double-submit cookie pattern with **response-recreation** architecture on all mutating `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`):
 
-- **Header:** `X-CSRF-Token` must match `__csrf_token` cookie
+- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` to ensure downstream Server Components receive the token via `cookies()` on the same request cycle (the original response created by `updateSession()` snapshots headers at creation time).
+- **Header Matching:** `X-CSRF-Token` header must match `__csrf_token` cookie
 - **Failure:** 403 Forbidden
 - **Exempt:** `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
-## Passkeys & MFA
+## Passkeys, MFA & Account Recovery
 
-| Feature        | Implementation                                                         |
-| :------------- | :--------------------------------------------------------------------- |
-| Passkeys       | `@simplewebauthn/server` v13, challenge-response, counter verification |
-| MFA/TOTP       | Supabase native, AAL1 → AAL2 enforcement, RFC 6238                     |
-| Password Reset | Server-side code exchange, post-reset `signOut()`                      |
+| Feature              | Implementation                                                                                                       |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| Passkeys             | `@simplewebauthn/server` v13, challenge-response, counter verification                                               |
+| MFA/TOTP             | Supabase native, AAL1 → AAL2 enforcement, RFC 6238; browser-client `mfa.challengeAndVerify()` (never server actions) |
+| AAL-Aware Middleware | `proxy.ts` inspects AAL level; blocks `/dashboard` for users requiring `AAL2` with only `AAL1`                       |
+| MFA Auto-Detection   | `useEffect` on login form auto-detects pending `AAL1` sessions requiring `AAL2` on page refresh                      |
+| Password Reset       | Server-side API route (`/api/auth/reset-password`); Service Role escalation for MFA-enabled accounts                 |
+| Session Annihilation | `signOut()` on password reset success/failure and account deletion to prevent stale session persistence              |
 
 ## oRPC API Security
 

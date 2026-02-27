@@ -359,28 +359,30 @@ await provider.createCheckoutSession({ ... });
 
 ## Authentication & Middleware
 
-**Middleware pipeline** (`proxy.ts`): IP ban check → Rate limit (Upstash) → Auth (Supabase) → CSRF check
+**Middleware pipeline** (`proxy.ts`): IP ban check → Rate limit (Upstash) → CSRF check → Auth (Supabase) → AAL enforcement
 
 **Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
 **Admin Routes:** `/admin/*` → require `role === 'super-admin'`
 
-**CSRF Protection (Double-Submit Cookie):**
-All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie.
+**CSRF Protection (Double-Submit Cookie with Response Recreation):**
+All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie. The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response.
 Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
 
-**Password Reset:** Server-side PKCE code exchange via `/auth/callback` → redirect to `/reset-password` form
+**Password Reset:** Server-side PKCE code exchange via `/auth/callback` → redirect to `/reset-password` form → form POSTs to `/api/auth/reset-password` API route (not client-side `updateUser()`) → automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing `insufficient_aal` → recovery sessions destroyed via `signOut()` on both success and failure paths.
 
 **Passkeys:** Registration + authentication via API routes (`/api/auth/passkey/*`), management via server actions. Uses `@simplewebauthn/server` v13.x (import types from `@simplewebauthn/server`, NOT `@simplewebauthn/types`).
 
-**MFA:** `enrollMfa()` → QR code → `verifyMfaEnrollment()` → Login AAL check → `challengeAndVerifyMfa()`
+**MFA:** `enrollMfa()` → QR code → `verifyMfaEnrollment()` → Login uses browser client `mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()` → `mfa.challengeAndVerify()`. **CRITICAL:** MFA status checks and TOTP verification MUST execute on the browser Supabase client — NEVER via server actions — to avoid stale cookie synchronization issues.
+
+**AAL-Aware Middleware Routing:** `proxy.ts` inspects the user's AAL level on auth routes. If a user requires `AAL2` but only has `AAL1`, the middleware blocks redirection to `/dashboard` and keeps the user on `/login`. A `useEffect` hook auto-detects pending MFA on page refresh.
 
 **Email Verification Flow:** Signup → email link → `/auth/callback` (code exchange) → `/verified` (client-side `signOut()` + Glassmorphism success UI) → redirect to `/login`. The `/verified` page clears stale HttpOnly cookies from the code exchange before the user logs in.
 
 **Signup Validation:** Real-time password matching (`passwordsNoMatch`), auto-clearing error states on input change, and duplicate email detection via empty `data.user?.identities` array → `emailAlreadyInUse` toast.
 
-**Post-Login Resilience:** `getMfaStatus()` wrapped in defensive `try/catch` in login form — cookie sync failures for new users do not block login. Login uses `window.location.href = '/dashboard'` (hard navigation) instead of `router.push()` to ensure middleware runs with fresh auth cookies.
+**Post-Login Resilience:** After `signInWithPassword()`, MFA status checks run directly on the browser Supabase client (`getAuthenticatorAssuranceLevel` + `listFactors`), avoiding stale-cookie issues inherent to server actions. Login uses `window.location.href = '/dashboard'` (hard navigation) instead of `router.push()` to ensure middleware runs with fresh auth cookies.
 
 ---
 

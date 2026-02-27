@@ -258,6 +258,11 @@ if (!parsed.success)
 - [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
 - [ ] No `as any` type casts in components — use union types or runtime guards
 - [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
+- [ ] CSRF token is available on first render after login (middleware recreates `NextResponse.next({ request })` after seeding cookie)
+- [ ] AAL-aware routing: `proxy.ts` blocks `/dashboard` for users requiring `AAL2` with only `AAL1`
+- [ ] MFA status checks and TOTP verification execute on the browser Supabase client — never via server actions
+- [ ] Password reset uses server-side `/api/auth/reset-password` API route with Service Role escalation for MFA-enabled accounts
+- [ ] Recovery sessions are destroyed via `signOut()` on password reset success AND failure paths
 - [ ] Form components use Zod + `react-hook-form` for validation (no manual string checks)
 - [ ] `useEffect` intervals/subscriptions use `useRef` for callback stability (no stale closures)
 - [ ] No production `console.log` in component files (gate behind `isDevMode()` or remove)

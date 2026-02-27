@@ -224,7 +224,9 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // 3. Refresh the session (keeps auth tokens fresh)
   // ---------------------------------------------------------------------------
-  const { supabaseResponse, user, supabase } = await updateSession(request);
+  const sessionResult = await updateSession(request);
+  let supabaseResponse = sessionResult.supabaseResponse;
+  const { user, supabase } = sessionResult;
 
   // ---------------------------------------------------------------------------
   // 4. Public route exceptions (bypass protected route check)
@@ -279,12 +281,24 @@ export async function proxy(request: NextRequest) {
           .digest("hex");
         const csrfToken = `${timestamp}.${nonceCsrf}.${signature}`;
 
-        // Set on the REQUEST so downstream Server Components (cookies())
-        // can read it on the same request — without this, the first page
-        // load after login would pass an empty token to CSRFProvider.
+        // 1. Set on the REQUEST so the cookie is part of the forwarded headers
         request.cookies.set("__csrf_token", csrfToken);
 
-        // Set on the RESPONSE so the browser persists it for future requests
+        // 2. Recreate the response with the UPDATED request.
+        //    NextResponse.next({ request }) snapshots request headers at
+        //    creation time — the original supabaseResponse was created by
+        //    updateSession() BEFORE we added __csrf_token, so downstream
+        //    Server Components (cookies()) couldn't see it. Recreating
+        //    the response captures the updated Cookie header.
+        const previousSetCookies = supabaseResponse.headers.getSetCookie();
+        supabaseResponse = NextResponse.next({ request });
+
+        // 3. Preserve all existing Set-Cookie headers (auth tokens, etc.)
+        previousSetCookies.forEach((cookie) => {
+          supabaseResponse.headers.append("Set-Cookie", cookie);
+        });
+
+        // 4. Also set the CSRF cookie on the RESPONSE for the browser
         supabaseResponse.headers.append(
           "Set-Cookie",
           `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict${!isDev ? "; Secure" : ""}`,

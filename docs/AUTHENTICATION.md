@@ -76,17 +76,19 @@ Signup → Email Sent → User Clicks Link → /auth/callback (code exchange) �
 
 ## Post-Login Resilience
 
-- **Defensive MFA Check** — The `getMfaStatus()` server action call in `login-form.tsx` is wrapped in its own `try/catch`. If it fails (e.g., cookie sync delay for freshly verified users), login proceeds without MFA verification for that session — MFA is enforced on subsequent requests.
+- **Client-Side MFA Enforcement** — After `signInWithPassword()` succeeds, the login form checks MFA status directly on the browser Supabase client (`mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()`) — never via server actions. This ensures the MFA check runs within the same session context, avoiding cookie synchronization issues.
+- **MFA Auto-Detection on Refresh** — A `useEffect` hook on the login form detects pending `AAL1` sessions that require `AAL2` elevation and automatically displays the MFA challenge screen, preventing users from bypassing TOTP by refreshing the page.
 - **Hard Navigation** — After successful login, the form uses `window.location.href = '/dashboard'` instead of `router.push()`. This forces a full page reload, ensuring the middleware runs with the freshly set auth cookies from `signInWithPassword`.
 
 ## CSRF Protection
 
 AgentNative uses the **Double-Submit Cookie** pattern for CSRF protection:
 
-1. A unique token is set as an `__csrf_token` cookie.
-2. Client-side, the `useCsrfToken()` hook reads the cookie.
-3. All mutating API requests include the token as an `X-CSRF-Token` header.
-4. Middleware validates that the header matches the cookie.
+1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request.
+2. The middleware recreates the `NextResponse.next({ request })` after setting the cookie on the request, ensuring downstream Server Components can read it via `cookies()` on the same request cycle.
+3. The `(protected)/layout.tsx` reads the token via `getCSRFToken()` and passes it to the `CSRFProvider` React context.
+4. Client-side, the `csrfFetch()` wrapper auto-injects the token as an `X-CSRF-Token` header on all mutating requests.
+5. The middleware validates that the header matches the cookie before any mutating API request is processed.
 
 ### CSRF-Exempt Routes
 
@@ -180,7 +182,7 @@ Passkeys provide passwordless biometric authentication.
 
 ## MFA (Multi-Factor Authentication)
 
-TOTP-based MFA adds a second layer of security.
+TOTP-based MFA adds a second layer of security with full Authenticator Assurance Level (AAL) enforcement.
 
 **Enrollment:**
 
@@ -188,11 +190,18 @@ TOTP-based MFA adds a second layer of security.
 enrollMfa() → QR code displayed → User scans with authenticator app → verifyMfaEnrollment()
 ```
 
+- Stale unverified factors from previous aborted attempts are automatically cleaned up before enrollment.
+- QR code rendering handles Supabase's `data:image/svg+xml;utf-8,` format via `encodeURIComponent()` wrapping.
+
 **Login with MFA:**
 
 ```
-Login (AAL1) → Check AAL level → If MFA enrolled → challengeAndVerifyMfa() → AAL2
+signInWithPassword() → Browser client checks AAL → If MFA enrolled → mfa.challengeAndVerify() → AAL2
 ```
+
+- MFA status checks and TOTP verification execute directly on the browser Supabase client — never via server actions — ensuring the challenge runs within the same session context established by `signInWithPassword()`.
+- The edge middleware (`proxy.ts`) inspects the user's AAL level on auth routes. If a user requires MFA but only has `AAL1`, the middleware blocks redirection to `/dashboard` and keeps the user on `/login` to complete the TOTP challenge.
+- Refreshing the page during a pending MFA challenge auto-detects the `AAL1` session and re-displays the TOTP input via a `useEffect` hook.
 
 ## Admin Impersonation
 
@@ -220,7 +229,9 @@ const effectiveId = await getEffectiveUserId(user.id);
 2. Link contains a PKCE code in the URL.
 3. `/api/auth/callback` exchanges the code for a session.
 4. User redirected to `/reset-password` with an active session.
-5. User sets new password via `supabase.auth.updateUser()`.
+5. The form submits the new password to the server-side `/api/auth/reset-password` API route (not client-side `updateUser()`).
+6. If the user has MFA enabled, the API automatically escalates to the Service Role client (`auth.admin.updateUserById()`) to bypass the `insufficient_aal` restriction.
+7. The recovery session is explicitly destroyed via `supabase.auth.signOut()` on both success and failure paths, preventing stale sessions from persisting.
 
 ## Adding a New OAuth Provider
 

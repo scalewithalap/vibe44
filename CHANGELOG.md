@@ -30,13 +30,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **PKCE Password Reset** — Server-side code exchange via `/auth/callback`
 - **Split-Screen Auth UI** — 50/50 layout with `AuthBranding` + testimonial carousel
 - **Passkeys / WebAuthn** — Passwordless login via platform authenticators and security keys
-- **MFA (TOTP)** — Multi-factor authentication with QR code enrollment
+- **MFA (TOTP)** — Multi-factor authentication with QR code enrollment; browser-client `mfa.challengeAndVerify()` ensures session-context integrity; stale unverified factors are auto-cleaned before enrollment
 - **Supabase Key Architecture** — Uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client-side) and `SUPABASE_SECRET_KEY` (server-side) exclusively — enables independent key rotation
 - **Email Verification Flow** — Dedicated `/verified` transition page with client-side `signOut()` for reliable session cleanup before redirecting to `/login`; Glassmorphism 2.0 UI with `GlowCard` (emerald), `CheckCircle2` icon, and `m.div` spring animations
 - **Signup Form Validation** — Real-time password matching feedback (`passwordsNoMatch` warning), automatic error state cleanup on input change, and duplicate email detection via Supabase `identities` array inspection with `emailAlreadyInUse` error toast
-- **Post-Login MFA Resilience** — `getMfaStatus()` call in login form is wrapped in a defensive `try/catch`; cookie sync failures for freshly verified users do not block login — MFA is enforced on subsequent requests
+- **Client-Side MFA Enforcement** — After `signInWithPassword()`, MFA status checks run directly on the browser Supabase client (`getAuthenticatorAssuranceLevel` + `listFactors`), avoiding stale-cookie issues inherent to server actions
+- **AAL-Aware Middleware Routing** — `proxy.ts` inspects the user's AAL level on auth routes; users requiring `AAL2` are blocked from `/dashboard` and held on `/login` to complete the TOTP challenge, even on page refresh
+- **API-Driven Password Reset** — `/api/auth/reset-password` handles password updates server-side; automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing the `insufficient_aal` restriction; recovery sessions are destroyed via `signOut()` on both success and failure paths
 - **Hard Navigation After Login** — `window.location.href = '/dashboard'` replaces `router.push()` after successful login, ensuring middleware runs with freshly set auth cookies from `signInWithPassword()`
-- **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user’s full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
+- **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user's full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
 
 ### 💳 Universal Payment Adapter
 
@@ -126,7 +128,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔒 Security
 
-- **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` for all mutating requests
+- **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` with response-recreation architecture; middleware recreates `NextResponse.next({ request })` after seeding the `__csrf_token` cookie, ensuring downstream Server Components receive the token via `cookies()` on the first render; `CSRFProvider` context auto-injects the `X-CSRF-Token` header via `csrfFetch()`
 - **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — HMAC-SHA256 signature validation per provider with full HTTP header passthrough
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only

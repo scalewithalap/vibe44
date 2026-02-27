@@ -78,9 +78,30 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 ### "Authentication error" after email verification
 
 1. Verify the `/verified` page (`app/(auth)/verified/page.tsx`) calls `supabase.auth.signOut()` on mount — this clears stale cookies from the code exchange
-2. Check that `login-form.tsx` wraps `getMfaStatus()` in its own `try/catch` — a server action failure here must not block login
+2. Check that `login-form.tsx` checks MFA status directly on the browser Supabase client (`mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()`) — never via server actions (stale cookies cause desync)
 3. Confirm `login-form.tsx` uses `window.location.href = '/dashboard'` (hard navigation), not `router.push()` — stale cookie context on soft navigation causes MFA check failures
 4. Check terminal logs: `POST /dashboard` followed by `GET /onboarding` indicates the login succeeded but the middleware redirected due to incomplete onboarding — this is expected behavior, not an error
+
+### "Passkey not found" (400 Bad Request)
+
+1. Compare the `credentialId` offered by the browser with the one stored in the `passkeys` table — they use Base64URL encoding
+2. If the IDs don't match, the OS has a **ghost passkey** — a stale credential tied to `localhost` from a previous database wipe/reset
+3. Check the server log for `[Passkey Auth] No match found. Stored credential IDs: [...]` — this confirms the mismatch
+4. **Resolution:** Purge the stale passkey from OS settings (Windows: Settings → Accounts → Passkeys; macOS: Keychain Access) and re-register via the Settings → Security page
+5. This is NOT a code bug — no changes to the authentication route are required
+
+### "Failed to delete account" / CSRF 403 on first visit
+
+1. Check that `proxy.ts` middleware recreates `NextResponse.next({ request })` **after** setting `request.cookies.set("__csrf_token", ...)` — the original response snapshots headers at creation time
+2. Verify `(protected)/layout.tsx` reads the token via `getCSRFToken(user.id)` and passes it to `CSRFProvider`
+3. Check `csrfFetch()` injects the `X-CSRF-Token` header — if the token prop is empty, the header is skipped
+4. If the issue only occurs on the first visit after login (not after page refresh), the response-recreation step is the likely culprit
+
+### MFA bypass on page refresh
+
+1. Check that `proxy.ts` inspects `mfa.getAuthenticatorAssuranceLevel()` on auth routes
+2. If the user requires `AAL2` but only has `AAL1`, the middleware blocks the redirect to `/dashboard`
+3. Verify `login-form.tsx` has a `useEffect` that auto-detects pending `AAL1` sessions and renders the MFA challenge
 
 ### Signup shows success for duplicate email
 
