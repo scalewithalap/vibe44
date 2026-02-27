@@ -149,7 +149,7 @@ export function ForgotPasswordForm() {
           </div>
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="email"
@@ -174,9 +174,9 @@ export function ForgotPasswordForm() {
                       <m.p
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="text-center text-sm font-medium text-green-600 dark:text-green-400 mt-2"
+                        className="text-start text-sm ml-1 font-medium text-violet-800 dark:text-green-400 mt-2"
                       >
-                        {t("emailSent")}
+                        {t("resetLinkSent")}
                       </m.p>
                     )}
                   </FormItem>
@@ -189,7 +189,7 @@ export function ForgotPasswordForm() {
                 disabled={isLoading || isEmailSent}
               >
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEmailSent ? t("emailSent") : t("sendResetLink")}
+                {t("sendResetLink")}
               </Button>
             </form>
           </Form>

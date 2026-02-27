@@ -45,8 +45,9 @@ const messages = {
     resetPasswordDesc:
       "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña",
     sendResetLink: "Enviar enlace",
-    emailSent: "Correo Enviado",
-    resetLinkSent: "Enlace de Recuperación Enviado",
+    emailSent: "¡El correo electrónico ha sido enviado!",
+    resetLinkSent:
+      "¡El correo electrónico con el enlace de restablecimiento de contraseña ha sido enviado!",
     backToLogin: "Volver a Iniciar Sesión",
     enterVerifiedEmail:
       "Ingresa tu correo verificado para recibir un enlace de recuperación seguro.",

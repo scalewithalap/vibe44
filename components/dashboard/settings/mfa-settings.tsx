@@ -236,7 +236,7 @@ export function MfaSettings() {
             <div
               className={`flex size-12 items-center justify-center rounded-xl ${
                 mfaEnabled
-                  ? "bg-primary/20 text-primary/80"
+                  ? "bg-primary/10 text-primary/80"
                   : "bg-emerald-500/20 text-emerald-400"
               }`}
             >
@@ -305,13 +305,22 @@ export function MfaSettings() {
 
           {enrollData ? (
             <div className="flex flex-col items-center gap-6 py-4">
-              {/* QR Code — Supabase returns a base64-encoded image data URI */}
-              <div className="rounded-xl bg-white p-4 flex items-center justify-center">
+              {/* QR Code — Support raw SVG data URIs by encoding the XML content */}
+              <div className="rounded-xl bg-white p-2 flex items-center justify-center">
                 <Image
-                  src={enrollData.qrCode}
+                  src={
+                    enrollData.qrCode.startsWith("data:image/svg+xml;utf-8,")
+                      ? `data:image/svg+xml;utf-8,${encodeURIComponent(
+                          enrollData.qrCode.replace(
+                            "data:image/svg+xml;utf-8,",
+                            "",
+                          ),
+                        )}`
+                      : enrollData.qrCode
+                  }
                   alt="MFA QR Code"
-                  width={200}
-                  height={200}
+                  width={250}
+                  height={250}
                   className="block"
                 />
               </div>
@@ -322,7 +331,7 @@ export function MfaSettings() {
                   <p className="text-sm text-muted-foreground text-center">
                     {t("enrollment.manualEntry")}
                   </p>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between w-full">
                     <code className="flex-1 text-md font-mono text-foreground tracking-wider truncate">
                       {enrollData.secret}
                     </code>

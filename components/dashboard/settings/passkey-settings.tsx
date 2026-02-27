@@ -247,7 +247,7 @@ export function PasskeySettings() {
         {/* Header */}
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-start gap-4">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-violet-500/20 text-violet-400">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-violet-500/10 text-violet-800">
               <Fingerprint className="size-6" />
             </div>
             <div>

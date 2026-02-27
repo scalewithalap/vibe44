@@ -195,16 +195,7 @@ const messages = {
     searchPlaceholder: "Buscar artículos...",
     noPostsFound: "No se encontraron artículos que coincidan con tu búsqueda.",
   },
-  Error: {
-    title: "Algo salió mal",
-    home: "Ir al Inicio",
-    description:
-      "Encontramos un error inesperado. No te preocupes, nuestro equipo ha sido notificado.",
-    errorId: "ID de Error: {digest}",
-    report: "Reportar",
-    message:
-      "Intenta recargar la página o volver al inicio. Si el problema persiste, contacta a soporte.",
-  },
+
   Pagination: {
     pagination: "Paginación",
   },

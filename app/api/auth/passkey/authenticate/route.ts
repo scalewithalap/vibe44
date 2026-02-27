@@ -211,11 +211,14 @@ async function handleVerify(
     );
   }
 
-  // Create a Supabase session via admin magic link
+  // Create a Supabase session via admin recovery link (NOT magiclink).
+  // Using "recovery" preserves the user's existing password identity.
+  // Using "magiclink" would convert the user to magiclink-only auth,
+  // effectively deleting their password hash from Supabase.
   const supabaseAdmin = await createServiceRoleClient();
   const { data: linkData, error: linkError } =
     await supabaseAdmin.auth.admin.generateLink({
-      type: "magiclink",
+      type: "recovery",
       email: userProfile.email,
     });
 
@@ -242,6 +245,6 @@ async function handleVerify(
     verified: true,
     tokenHash,
     email: userProfile.email,
-    type: "magiclink",
+    type: "recovery",
   });
 }

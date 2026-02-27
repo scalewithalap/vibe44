@@ -194,16 +194,7 @@ const messages = {
     searchPlaceholder: "Rechercher des articles...",
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
   },
-  Error: {
-    title: "Un problème est survenu",
-    home: "Aller à l'Accueil",
-    description:
-      "Nous avons rencontré une erreur inattendue. Ne vous inquiétez pas, notre équipe a été informée.",
-    errorId: "ID d'Erreur : {digest}",
-    report: "Signaler",
-    message:
-      "Essayez de rafraîchir la page ou de retourner à l'accueil. Si le problème persiste, contactez le support.",
-  },
+
   Pagination: {
     pagination: "Pagination",
   },

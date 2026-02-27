@@ -92,8 +92,8 @@ const messages = {
     enterVerifiedEmail:
       "Enter your verified email to receive a secure recovery link.",
     sendResetLink: "Send Reset Link",
-    emailSent: "Email Sent",
-    resetLinkSent: "Reset Link Sent",
+    emailSent: "Email has been sent!",
+    resetLinkSent: "Email with the password reset link has been sent!",
     setNewPassword: "Set New Password",
     chooseStrongPassword: "Choose a strong password to protect your account.",
     newPassword: "New Password",

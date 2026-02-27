@@ -187,16 +187,7 @@ const messages = {
     searchPlaceholder: "Search articles...",
     noPostsFound: "No articles found matching your search.",
   },
-  Error: {
-    title: "Something went wrong",
-    home: "Go Home",
-    description:
-      "We encountered an unexpected error. Don't worry, our team has been notified.",
-    errorId: "Error ID: {digest}",
-    report: "Report",
-    message:
-      "Try refreshing the page or going back home. If the problem persists, contact support.",
-  },
+
   Pagination: {
     pagination: "Pagination",
   },

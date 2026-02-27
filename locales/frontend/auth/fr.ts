@@ -84,8 +84,9 @@ const messages = {
     enterVerifiedEmail:
       "Saisissez votre e-mail vérifié pour recevoir un lien de récupération sécurisé.",
     sendResetLink: "Envoyer le Lien de Réinitialisation",
-    emailSent: "E-mail envoyé",
-    resetLinkSent: "Lien de Réinitialisation Envoyé",
+    emailSent: "L'e-mail a été envoyé !",
+    resetLinkSent:
+      "L'e-mail avec le lien de réinitialisation de mot de passe a été envoyé !",
     setNewPassword: "Définir un nouveau mot de passe",
     chooseStrongPassword:
       "Choisissez un mot de passe fort pour protéger votre compte.",

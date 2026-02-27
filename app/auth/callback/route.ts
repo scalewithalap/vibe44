@@ -48,6 +48,13 @@ export async function GET(request: Request) {
     }
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`);
+  // Code exchange failed or no code provided.
+  // If the user was heading to a page with its own error handling (e.g. /reset-password),
+  // redirect there so the page's session check can show a proper error UI.
+  // Otherwise, send them to login with an error indicator.
+  const errorPages = ["/reset-password"];
+  if (errorPages.includes(next)) {
+    return NextResponse.redirect(`${origin}${next}`);
+  }
+  return NextResponse.redirect(`${origin}/login?error=auth_code_error`);
 }

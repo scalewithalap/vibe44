@@ -227,11 +227,11 @@ export function LoginForm() {
       });
 
       if (error) {
-        // Fallback: try with email
+        // Fallback: try with email + recovery type
         const { error: retryError } = await supabase.auth.verifyOtp({
           email,
           token: tokenHash,
-          type: "magiclink",
+          type: "recovery",
         });
         if (retryError) {
           throw new Error(retryError.message);
