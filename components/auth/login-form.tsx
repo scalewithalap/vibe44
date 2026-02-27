@@ -41,7 +41,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startAuthentication } from "@simplewebauthn/browser";
-import { getMfaStatus } from "@/app/actions/mfa";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -104,6 +103,42 @@ export function LoginForm() {
     reValidateMode: "onChange",
   });
 
+  // Auto-detect pending MFA on page load (e.g., after a page refresh during
+  // the MFA challenge step). The middleware now allows AAL1 users with MFA
+  // enrolled to stay on /login instead of redirecting to /dashboard.
+  React.useEffect(() => {
+    const checkPendingMfa = async () => {
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      // No session = normal login page, nothing to do
+      if (!session) return;
+
+      const { data: aalData } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (
+        aalData &&
+        aalData.nextLevel === "aal2" &&
+        aalData.currentLevel !== aalData.nextLevel
+      ) {
+        const { data: factorsData } = await supabase.auth.mfa.listFactors();
+        const verifiedTotp = factorsData?.totp?.find(
+          (f) => f.status === "verified",
+        );
+
+        if (verifiedTotp) {
+          setMfaFactorId(verifiedTotp.id);
+          setShowMfaChallenge(true);
+        }
+      }
+    };
+
+    checkPendingMfa();
+  }, []);
+
   async function onSubmit(values: FormData) {
     setIsLoading(true);
     try {
@@ -118,22 +153,36 @@ export function LoginForm() {
         return;
       }
 
-      // Check if MFA is required — wrapped in its own try-catch so a
-      // server-action failure doesn't block the login flow entirely.
+      // Check MFA status using the SAME browser client that just signed in.
+      // Previously this used a server action (getMfaStatus) which reads cookies
+      // from the original request headers — those are stale and don't include
+      // the session that was just established by signInWithPassword().
       try {
-        const mfaStatus = await getMfaStatus();
-        if (
-          mfaStatus?.hasTotpFactor &&
-          mfaStatus.currentLevel === "aal1" &&
-          mfaStatus.nextLevel === "aal2"
-        ) {
-          setMfaFactorId(mfaStatus.factorId ?? null);
-          setShowMfaChallenge(true);
-          return;
+        const { data: aalData, error: aalError } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+        if (!aalError && aalData) {
+          // If nextLevel is aal2 but currentLevel is aal1, MFA challenge is needed
+          if (
+            aalData.nextLevel === "aal2" &&
+            aalData.currentLevel !== aalData.nextLevel
+          ) {
+            // Get the verified TOTP factor ID for the challenge screen
+            const { data: factorsData } = await supabase.auth.mfa.listFactors();
+            const verifiedTotp = factorsData?.totp?.find(
+              (f) => f.status === "verified",
+            );
+
+            if (verifiedTotp) {
+              setMfaFactorId(verifiedTotp.id);
+              setShowMfaChallenge(true);
+              return;
+            }
+          }
         }
       } catch {
-        // MFA check failed (likely cookie sync issue for new users).
-        // Proceed with normal login — MFA will be enforced on next request.
+        // MFA check failed — proceed with normal login.
+        // MFA will be enforced on next request via middleware/RLS.
       }
 
       toast.success(t("welcomeBack"));

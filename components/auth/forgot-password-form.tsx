@@ -76,7 +76,7 @@ export function ForgotPasswordForm() {
     defaultValues: {
       email: "",
     },
-    mode: "onSubmit",
+    mode: "onChange",
     reValidateMode: "onChange",
   });
 
@@ -133,17 +133,17 @@ export function ForgotPasswordForm() {
               await supabase.auth.signOut();
               router.push("/login");
             }}
-            className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8"
+            className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-6"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {t("backToLogin")}
           </button>
 
-          <div className="mb-8">
+          <div className="mb-4">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
               {t("resetPasswordTitle")}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {t("enterVerifiedEmail")}
             </p>
           </div>

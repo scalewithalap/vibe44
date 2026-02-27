@@ -10,6 +10,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { getAuthSchemas } from "@/lib/validations";
@@ -31,6 +32,12 @@ export const dynamic = "force-dynamic";
  *
  * Complete the password reset process.
  * Validates the session and updates the user's password.
+ *
+ * When MFA is enabled, Supabase requires AAL2 to call updateUser({ password }),
+ * but the recovery session from PKCE code exchange only provides AAL1.
+ * Since the user has already proven identity via the email recovery link,
+ * we fall back to the admin client (auth.admin.updateUserById) to bypass
+ * the AAL2 requirement.
  *
  * POST /api/auth/reset-password
  * =============================================================================
@@ -78,15 +85,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Update password
+    // Attempt to update password via regular client first
     const { error } = await supabase.auth.updateUser({ password });
 
     if (error) {
-      console.error("Password reset error:", error);
-      return NextResponse.json(
-        { error: tAuth("resetFailed") },
-        { status: 400 },
-      );
+      // When MFA is enabled, Supabase requires AAL2 (TOTP verification) to
+      // update the password. The recovery session only provides AAL1. Since
+      // the user has already proven their identity via the email recovery link,
+      // we use the admin client to bypass the AAL2 requirement.
+      if (error.code === "insufficient_aal") {
+        const admin = await createServiceRoleClient();
+        const { error: adminError } = await admin.auth.admin.updateUserById(
+          user.id,
+          { password },
+        );
+
+        if (adminError) {
+          console.error("Admin password reset error:", adminError);
+          return NextResponse.json(
+            { error: tAuth("resetFailed") },
+            { status: 400 },
+          );
+        }
+      } else {
+        console.error("Password reset error:", error);
+        return NextResponse.json(
+          { error: tAuth("resetFailed") },
+          { status: 400 },
+        );
+      }
     }
 
     // Log activity
@@ -95,6 +122,11 @@ export async function POST(request: NextRequest) {
       action: "password_change",
       description: "Password reset completed",
     });
+
+    // Invalidate the recovery session so the user must log in with the new password.
+    // Without this, the recovery session remains active and the user can navigate
+    // to /dashboard without re-authenticating.
+    await supabase.auth.signOut();
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -224,7 +224,7 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // 3. Refresh the session (keeps auth tokens fresh)
   // ---------------------------------------------------------------------------
-  const { supabaseResponse, user } = await updateSession(request);
+  const { supabaseResponse, user, supabase } = await updateSession(request);
 
   // ---------------------------------------------------------------------------
   // 4. Public route exceptions (bypass protected route check)
@@ -341,11 +341,31 @@ export async function proxy(request: NextRequest) {
 
   // ---------------------------------------------------------------------------
   // 6. Redirect authenticated users away from auth pages
+  //    Exception: Users at AAL1 who need AAL2 (MFA enrolled) must stay on /login
+  //    to complete the TOTP challenge. Without this, refreshing the MFA challenge
+  //    page would redirect them to /dashboard with only AAL1 — bypassing MFA.
   // ---------------------------------------------------------------------------
   const isAuthRoute = AUTH_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isAuthRoute && user) {
-    // User is authenticated but on an auth page
+    // Check if MFA verification is pending (AAL1 → AAL2 upgrade needed)
+    try {
+      const { data: aalData } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (
+        aalData &&
+        aalData.nextLevel === "aal2" &&
+        aalData.currentLevel !== aalData.nextLevel
+      ) {
+        // User needs to complete MFA — let them stay on /login
+        return supabaseResponse;
+      }
+    } catch {
+      // AAL check failed — fall through to redirect
+    }
+
+    // User is fully authenticated (or no MFA enrolled) — redirect away
     const redirectUrl = new URL(AUTHENTICATED_REDIRECT, request.url);
     return NextResponse.redirect(redirectUrl);
   }

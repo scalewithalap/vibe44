@@ -91,7 +91,7 @@ export function ResetPasswordForm() {
       password: "",
       confirmPassword: "",
     },
-    mode: "onSubmit",
+    mode: "onChange",
     reValidateMode: "onChange",
   });
 
@@ -117,18 +117,33 @@ export function ResetPasswordForm() {
     setError(null);
 
     try {
-      const supabase = createClient();
-      const { error } = await supabase.auth.updateUser({
-        password: values.password,
+      // Use the server-side API route instead of browser client's updateUser().
+      // The recovery session was established server-side during PKCE code exchange
+      // in /auth/callback, so the server Supabase client has reliable cookie access.
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: values.password }),
       });
 
-      if (error) {
-        toast.error(t("error"));
+      const data = await res.json();
+
+      if (!res.ok || data.error) {
+        // Kill the stale recovery session so the user isn't left
+        // authenticated and redirected to /dashboard on page refresh.
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        toast.error(data.error || t("error"));
+        setError("AuthSessionMissingError");
         return;
       }
 
       setSuccess(true);
       toast.success(t("passwordUpdated"));
+
+      // Sign out the recovery session so user logs in fresh
+      const supabase = createClient();
+      await supabase.auth.signOut();
 
       setTimeout(() => {
         router.push("/login");
@@ -229,23 +244,23 @@ export function ResetPasswordForm() {
               await supabase.auth.signOut();
               router.push("/login");
             }}
-            className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8"
+            className="flex items-center text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-4"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {t("backToLogin")}
           </button>
 
-          <div className="mb-8">
+          <div className="mb-4">
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
               {t("setNewPassword")}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {t("chooseStrongPassword")}
             </p>
           </div>
 
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="password"

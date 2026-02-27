@@ -19,13 +19,17 @@
  * After password authentication succeeds but AAL is still aal1,
  * this component prompts for the TOTP code to upgrade to aal2.
  *
+ * Uses the browser Supabase client directly (not a server action) because
+ * the session was established by the browser client's signInWithPassword(),
+ * and server actions may not have the session cookies synced yet.
+ *
  * =============================================================================
  */
 
 import { useState } from "react";
 import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
-import { challengeAndVerifyMfa } from "@/app/actions/mfa";
+import { createClient } from "@/lib/supabase/client";
 import {
   InputOTP,
   InputOTPGroup,
@@ -34,6 +38,7 @@ import {
 } from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import { m } from "motion/react";
 
 // =============================================================================
 // TYPES
@@ -65,13 +70,26 @@ export function MfaChallenge({
     if (code.length !== 6) return;
 
     setVerifying(true);
-    const result = await challengeAndVerifyMfa(factorId, code);
 
-    if (result.success) {
-      toast.success(t("mfaSuccess"));
-      onVerified();
-    } else {
-      toast.error(result.error || t("mfaInvalid"));
+    try {
+      // Use browser client directly — session was established by browser's
+      // signInWithPassword(), so mfa.challengeAndVerify must run on the
+      // same client to access the session context.
+      const supabase = createClient();
+      const { error } = await supabase.auth.mfa.challengeAndVerify({
+        factorId,
+        code,
+      });
+
+      if (error) {
+        toast.error(error.message || t("mfaInvalid"));
+        setCode("");
+      } else {
+        toast.success(t("mfaSuccess"));
+        onVerified();
+      }
+    } catch {
+      toast.error(t("mfaInvalid"));
       setCode("");
     }
 
@@ -79,10 +97,16 @@ export function MfaChallenge({
   };
 
   return (
-    <div className="flex flex-col items-center gap-6 w-full">
+    <m.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+      className="flex flex-col items-center gap-6 w-full"
+    >
       {/* Icon */}
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-400">
-        <ShieldCheck className="size-8" />
+      <div className="relative flex size-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl">
+        <div className="absolute inset-0 rounded-2xl bg-linear-to-tr from-primary/20 via-primary/5 to-transparent opacity-50" />
+        <ShieldCheck className="relative z-10 size-8 text-primary" />
       </div>
 
       {/* Heading */}
@@ -94,52 +118,89 @@ export function MfaChallenge({
       </div>
 
       {/* OTP Input */}
-      <div className="flex justify-center">
+      <m.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ delay: 0.1, duration: 0.4 }}
+        className="flex justify-center w-full"
+      >
         <InputOTP
           maxLength={6}
           value={code}
           onChange={setCode}
           onComplete={handleVerify}
+          autoFocus
         >
           <InputOTPGroup>
-            <InputOTPSlot index={0} />
-            <InputOTPSlot index={1} />
-            <InputOTPSlot index={2} />
+            <InputOTPSlot
+              index={0}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
+            <InputOTPSlot
+              index={1}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
+            <InputOTPSlot
+              index={2}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
-            <InputOTPSlot index={3} />
-            <InputOTPSlot index={4} />
-            <InputOTPSlot index={5} />
+            <InputOTPSlot
+              index={3}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
+            <InputOTPSlot
+              index={4}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
+            <InputOTPSlot
+              index={5}
+              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+            />
           </InputOTPGroup>
         </InputOTP>
-      </div>
+      </m.div>
 
       {/* Verify button */}
-      <Button
-        onClick={handleVerify}
-        disabled={code.length !== 6 || verifying}
-        className="w-full bg-indigo-600 hover:bg-indigo-500 text-white"
-        size="lg"
+      <m.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.4 }}
+        className="w-full flex justify-center mt-2"
       >
-        {verifying ? (
-          <>
-            <Loader2 className="mr-2 size-4 animate-spin" />
-            {t("mfaVerifying")}
-          </>
-        ) : (
-          t("mfaVerify")
-        )}
-      </Button>
+        <Button
+          onClick={handleVerify}
+          disabled={code.length !== 6 || verifying}
+          className="w-full group relative overflow-hidden transition-all duration-300 hover:shadow-[0_0_2rem_-0.5rem_var(--color-primary)] font-heading"
+          size="lg"
+        >
+          <div className="absolute inset-0 bg-linear-to-r from-primary/80 via-primary to-primary/80 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+          <span className="relative flex items-center justify-center">
+            {verifying ? (
+              <>
+                <Loader2 className="mr-2 size-4 animate-spin" />
+                {t("mfaVerifying")}
+              </>
+            ) : (
+              t("mfaVerify")
+            )}
+          </span>
+        </Button>
+      </m.div>
 
       {/* Back link */}
-      <button
+      <m.button
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3, duration: 0.4 }}
         onClick={onCancel}
-        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group"
       >
-        <ArrowLeft className="size-3.5" />
+        <ArrowLeft className="size-3.5 group-hover:-translate-x-1 transition-transform" />
         {t("mfaUseDifferent")}
-      </button>
-    </div>
+      </m.button>
+    </m.div>
   );
 }

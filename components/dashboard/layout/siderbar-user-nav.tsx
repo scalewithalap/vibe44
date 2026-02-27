@@ -83,83 +83,115 @@ export function NavUser({
             <SidebarMenuButton
               size="lg"
               variant="glass"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0! hover:bg-white/5 transition-all duration-300"
             >
-              <Avatar className="h-8 w-8 rounded-full group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 transition-all duration-300">
+              <Avatar className="h-8 w-8 rounded-full border border-white/10 shadow-sm group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 transition-all duration-300">
                 <AvatarImage
                   src={user.avatar}
                   alt={user.name}
                   className="rounded-full"
                 />
-                <AvatarFallback className="rounded-full">
+                <AvatarFallback className="rounded-full bg-primary/10 text-primary">
                   {user.name.charAt(0)}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate font-semibold">{user.name}</span>
-                <span className="truncate text-xs">{user.email}</span>
+                <span className="truncate font-heading font-semibold text-foreground">
+                  {user.name}
+                </span>
+                <span className="truncate font-body text-xs text-muted-foreground">
+                  {user.email}
+                </span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+              <ChevronsUpDown className="ml-auto size-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-64 rounded-xl border border-white/10 bg-background/80 backdrop-blur-2xl shadow-2xl p-2"
             side={isMobile ? "bottom" : "right"}
             align="end"
-            sideOffset={4}
+            sideOffset={8}
           >
-            <DropdownMenuLabel className="p-0 font-body">
-              <div className="flex items-center gap-2 px-1 py-1.5 text-left =text-sm">
-                <Avatar className="h-8 w-8 rounded-full">
+            <DropdownMenuLabel className="p-0 font-body mb-2">
+              <div className="flex items-center gap-3 px-2 py-2 text-left">
+                <Avatar className="h-10 w-10 rounded-full border border-white/10 shadow-md">
                   <AvatarImage
                     src={user.avatar}
                     alt={user.name}
                     className="rounded-full"
                   />
-                  <AvatarFallback className="rounded-full">
+                  <AvatarFallback className="rounded-full bg-primary/20 text-primary font-heading font-bold">
                     {user.name.charAt(0)}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">{user.name}</span>
-                  <span className="truncate text-xs">{user.email}</span>
+                  <span className="truncate font-heading font-bold text-foreground text-base">
+                    {user.name}
+                  </span>
+                  <span className="truncate font-body text-xs text-muted-foreground">
+                    {user.email}
+                  </span>
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => router.push("/pricing")}>
-                <Sparkles className="mr-2 h-4 w-4" />
-                {tCommon("upgradeToPro")}
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
+            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
             <DropdownMenuGroup>
               <DropdownMenuItem
-                onClick={() => router.push("/dashboard/settings")}
+                onClick={() => router.push("/pricing")}
+                className="group flex items-center justify-between cursor-pointer rounded-lg px-3 py-2.5 transition-all duration-300 hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary"
               >
-                <BadgeCheck className="mr-2 h-4 w-4" />
-                {tCommon("nav.account")}
+                <div className="flex items-center">
+                  <Sparkles className="mr-3 h-4 w-4 text-primary group-hover:animate-pulse" />
+                  <span className="font-heading font-medium">
+                    {tCommon("upgradeToPro")}
+                  </span>
+                </div>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push("/billing")}>
-                <CreditCard className="mr-2 h-4 w-4" />
-                {tCommon("billing")}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
+            <DropdownMenuGroup className="space-y-1">
+              <DropdownMenuItem
+                onClick={() => router.push("/dashboard/settings")}
+                className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
+              >
+                <BadgeCheck className="mr-1 h-4 w-4 text-muted-foreground" />
+                <span className="font-body font-medium text-md">
+                  {tCommon("nav.account")}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => router.push("/billing")}
+                className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
+              >
+                <CreditCard className="mr-1 h-4 w-4 text-muted-foreground" />
+                <span className="font-body font-medium text-md">
+                  {tCommon("billing")}
+                </span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push("/dashboard/settings/notifications")}
+                className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
               >
-                <Bell className="mr-2 h-4 w-4" />
-                {tCommon("nav.notifications")}
+                <Bell className="mr-1 h-4 w-4 text-muted-foreground" />
+                <span className="font-body font-medium text-md">
+                  {tCommon("nav.notifications")}
+                </span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={handleLogout} disabled={isLoading}>
+            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
+            <DropdownMenuItem
+              onClick={handleLogout}
+              disabled={isLoading}
+              className="cursor-pointer rounded-lg px-3 text-red-500 focus:text-red-700 transition-all duration-300 hover:bg-red-500/10 focus:bg-red-500/10"
+            >
               {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
               ) : (
-                <LogOut className="mr-2 h-4 w-4" />
+                <LogOut className="mr-1 h-4 w-4" />
               )}
-              {t("logout")}
+              <span className="font-body text-sm font-medium">
+                {t("logout")}
+              </span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
