@@ -116,6 +116,9 @@ async function handleVerify(
     .limit(1);
 
   if (!storedPasskey) {
+    console.warn(
+      `[Passkey Auth] Credential ID not found in DB: ${response.id}`,
+    );
     return NextResponse.json(
       { error: tAuth("passkeyNotFound") },
       { status: 400 },

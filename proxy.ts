@@ -279,6 +279,12 @@ export async function proxy(request: NextRequest) {
           .digest("hex");
         const csrfToken = `${timestamp}.${nonceCsrf}.${signature}`;
 
+        // Set on the REQUEST so downstream Server Components (cookies())
+        // can read it on the same request — without this, the first page
+        // load after login would pass an empty token to CSRFProvider.
+        request.cookies.set("__csrf_token", csrfToken);
+
+        // Set on the RESPONSE so the browser persists it for future requests
         supabaseResponse.headers.append(
           "Set-Cookie",
           `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict${!isDev ? "; Secure" : ""}`,
