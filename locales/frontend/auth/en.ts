@@ -54,7 +54,8 @@ const messages = {
     validEmail: "Please enter a valid email address.",
     passwordLength: "Password must be at least 8 characters.",
     passwordsNoMatch: "Passwords do not match",
-    acceptTerms: "You must accept the terms and conditions.",
+    twoPasswordsNotMatch: "Two passwords are not matching!",
+    acceptTerms: "⚠️ You must accept the terms & privacy policy.",
 
     /** Login form */
     welcomeBack: "Welcome back",

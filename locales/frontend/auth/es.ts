@@ -115,9 +115,10 @@ const messages = {
     privacy: "Política de Privacidad",
     and: "y",
     nameLength: "El nombre debe tener al menos 2 caracteres.",
-    acceptTerms: "Debes aceptar los términos y condiciones.",
+    acceptTerms: "⚠️ Debes aceptar los términos y política de privacidad.",
     passwordLength: "La contraseña debe tener al menos 8 caracteres.",
     passwordsNoMatch: "Las contraseñas no coinciden",
+    twoPasswordsNotMatch: "Las dos contraseñas no coinciden",
     signupButton: "Registrarse",
 
     /** Auth Branding */

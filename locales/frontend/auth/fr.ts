@@ -47,7 +47,9 @@ const messages = {
     validEmail: "Veuillez entrer une adresse email valide.",
     passwordLength: "Le mot de passe doit comporter au moins 8 caractères.",
     passwordsNoMatch: "Les mots de passe ne correspondent pas",
-    acceptTerms: "Vous devez accepter les conditions générales.",
+    twoPasswordsNotMatch: "Les deux mots de passe ne correspondent pas",
+    acceptTerms:
+      "⚠️ Vous devez accepter les termes & politique de confidentialité.",
     welcomeBack: "Bon retour",
     enterCredentials:
       "Entrez vos identifiants pour accéder à votre espace de travail.",

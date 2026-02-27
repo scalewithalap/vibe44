@@ -26,7 +26,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
@@ -39,7 +39,6 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -189,7 +188,7 @@ export function SignupForm() {
 
           {/* Form */}
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="fullName"
@@ -203,7 +202,7 @@ export function SignupForm() {
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
               />
@@ -226,7 +225,7 @@ export function SignupForm() {
                         }}
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
               />
@@ -265,7 +264,7 @@ export function SignupForm() {
                         <PasswordStrengthMeter password={field.value} />
                       </div>
                     )}
-                    <FormMessage />
+                    <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
               />
@@ -301,7 +300,15 @@ export function SignupForm() {
                         )}
                       </Button>
                     </div>
-                    <FormMessage />
+                    {form.watch("confirmPassword")?.length > 0 &&
+                      form.watch("password") !==
+                        form.watch("confirmPassword") &&
+                      !form.formState.errors.confirmPassword && (
+                        <p className="text-[0.8rem] font-medium text-destructive mt-2">
+                          {t("twoPasswordsNotMatch")}
+                        </p>
+                      )}
+                    <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
               />
@@ -310,49 +317,51 @@ export function SignupForm() {
                 control={form.control}
                 name="terms"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value === true}
-                        onCheckedChange={(checked) =>
-                          field.onChange(checked === true ? true : undefined)
-                        }
-                        className={cn(
-                          "mt-0.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary border-muted-foreground",
-                          field.value === true
-                            ? "bg-primary border-primary"
-                            : "bg-transparent",
-                        )}
-                      />
-                    </FormControl>
+                  <div className="flex flex-col gap-1 ml-0.5">
+                    <FormItem className="flex flex-row items-start space-y-0">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value === true}
+                          onCheckedChange={(checked) =>
+                            field.onChange(checked === true ? true : undefined)
+                          }
+                          className={cn(
+                            "mt-0.5 data-[state=checked]:bg-primary data-[state=checked]:border-primary border-muted-foreground",
+                            field.value === true
+                              ? "bg-primary border-primary"
+                              : "bg-transparent",
+                          )}
+                        />
+                      </FormControl>
 
-                    <FormLabel className="text-sm text-muted-foreground font-normal text-balance">
-                      {t("bySigningUp")}{" "}
-                      <Link
-                        href="/terms"
-                        target="_blank"
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {tCommon("legal.termsOfService")}
-                      </Link>{" "}
-                      {t("and")}{" "}
-                      <Link
-                        href="/privacy"
-                        target="_blank"
-                        className="font-semibold text-primary hover:underline"
-                      >
-                        {tCommon("legal.privacyPolicy")}
-                      </Link>
-                      .
-                    </FormLabel>
+                      <p className="text-sm text-muted-foreground font-normal text-balance ml-2.5">
+                        {t("bySigningUp")}{" "}
+                        <Link
+                          href="/terms"
+                          target="_blank"
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          {tCommon("legal.termsOfService")}
+                        </Link>{" "}
+                        {t("and")}{" "}
+                        <Link
+                          href="/privacy"
+                          target="_blank"
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          {tCommon("legal.privacyPolicy")}
+                        </Link>
+                        .
+                      </p>
+                    </FormItem>
                     <FormMessage />
-                  </FormItem>
+                  </div>
                 )}
               />
 
               <Button
                 type="submit"
-                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary hover:border-primary hover:border-2 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading}
               >
                 {isLoading && (
@@ -361,7 +370,12 @@ export function SignupForm() {
                     {t("creatingAccount")}
                   </span>
                 )}
-                {!isLoading && t("createAccount")}
+                {!isLoading && (
+                  <span className="flex items-center gap-2">
+                    {t("createAccount")}
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                )}
               </Button>
             </form>
           </Form>
