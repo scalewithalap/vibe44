@@ -376,6 +376,12 @@ Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/wa
 
 **MFA:** `enrollMfa()` → QR code → `verifyMfaEnrollment()` → Login AAL check → `challengeAndVerifyMfa()`
 
+**Email Verification Flow:** Signup → email link → `/auth/callback` (code exchange) → `/verified` (client-side `signOut()` + Glassmorphism success UI) → redirect to `/login`. The `/verified` page clears stale HttpOnly cookies from the code exchange before the user logs in.
+
+**Signup Validation:** Real-time password matching (`passwordsNoMatch`), auto-clearing error states on input change, and duplicate email detection via empty `data.user?.identities` array → `emailAlreadyInUse` toast.
+
+**Post-Login Resilience:** `getMfaStatus()` wrapped in defensive `try/catch` in login form — cookie sync failures for new users do not block login. Login uses `window.location.href = '/dashboard'` (hard navigation) instead of `router.push()` to ensure middleware runs with fresh auth cookies.
+
 ---
 
 ## Rate Limiting & Circuit Breaker

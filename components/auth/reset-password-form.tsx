@@ -91,6 +91,8 @@ export function ResetPasswordForm() {
       password: "",
       confirmPassword: "",
     },
+    mode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   // Verify the user session exists (set by /auth/callback)

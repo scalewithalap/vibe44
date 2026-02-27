@@ -69,7 +69,7 @@ import { config } from "@/lib/config";
  */
 export function LoginForm() {
   const t = useTranslations("Auth");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isMagicLinkLoading, setIsMagicLinkLoading] = React.useState(false);
@@ -101,7 +101,7 @@ export function LoginForm() {
       remember: false,
     },
     mode: "onSubmit",
-    reValidateMode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   async function onSubmit(values: FormData) {
@@ -118,21 +118,28 @@ export function LoginForm() {
         return;
       }
 
-      // Check if MFA is required
-      const mfaStatus = await getMfaStatus();
-      if (
-        mfaStatus?.hasTotpFactor &&
-        mfaStatus.currentLevel === "aal1" &&
-        mfaStatus.nextLevel === "aal2"
-      ) {
-        setMfaFactorId(mfaStatus.factorId ?? null);
-        setShowMfaChallenge(true);
-        return;
+      // Check if MFA is required — wrapped in its own try-catch so a
+      // server-action failure doesn't block the login flow entirely.
+      try {
+        const mfaStatus = await getMfaStatus();
+        if (
+          mfaStatus?.hasTotpFactor &&
+          mfaStatus.currentLevel === "aal1" &&
+          mfaStatus.nextLevel === "aal2"
+        ) {
+          setMfaFactorId(mfaStatus.factorId ?? null);
+          setShowMfaChallenge(true);
+          return;
+        }
+      } catch {
+        // MFA check failed (likely cookie sync issue for new users).
+        // Proceed with normal login — MFA will be enforced on next request.
       }
 
       toast.success(t("welcomeBack"));
-      router.push("/dashboard");
-      router.refresh();
+      // Hard navigation ensures middleware runs with fresh auth cookies.
+      // router.push() does client-side nav which can cause stale cookie issues.
+      window.location.href = "/dashboard";
     } catch {
       toast.error(t("error"));
     } finally {

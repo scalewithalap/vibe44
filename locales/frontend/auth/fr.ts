@@ -62,6 +62,8 @@ const messages = {
     createAccount: "Créer un compte",
     creatingAccount: "Création du compte...",
     checkEmailConfirm: "Vérifiez votre email pour confirmer votre compte !",
+    emailAlreadyInUse:
+      "Cet e-mail est déjà enregistré. Veuillez vous connecter ou utiliser un autre e-mail.",
     logInHere: "Connectez-vous ici",
     claimAccess: "Réclamez votre accès",
     getStartedFree:
@@ -74,6 +76,10 @@ const messages = {
     terms: "Conditions d'Utilisation",
     privacy: "Politique de Confidentialité",
     and: "et",
+    verifiedTitle: "E-mail Vérifié",
+    verifiedDesc:
+      "Votre e-mail a été vérifié avec succès. Bienvenue sur notre plateforme !",
+    verifiedRedirecting: "Redirection vers la page de connexion...",
     backToLogin: "Retour à la connexion",
     enterVerifiedEmail:
       "Saisissez votre e-mail vérifié pour recevoir un lien de récupération sécurisé.",

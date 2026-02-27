@@ -489,7 +489,7 @@ Edit this file and the **entire app** — from the header logo to the email foot
     /admin                 #    Admin-only endpoints
     /billing               #    Checkout, portal, subscription
     /support               #    AI chat, RAG, voice, tickets
-  /(auth)                  # 🔐 Auth Pages (login, signup, reset, magic link)
+  /(auth)                  # 🔐 Auth Pages (login, signup, reset, magic link, verified)
   /(marketing)             # 📢 Public Pages (landing, pricing, blog, legal, contact)
   /(protected)             # 🛡️ Authenticated Routes
     /dashboard             #    Home, settings, projects, support, admin

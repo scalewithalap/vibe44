@@ -70,6 +70,8 @@ const messages = {
     createAccount: "Create Account",
     creatingAccount: "Creating Account...",
     checkEmailConfirm: "Check your email to confirm your account!",
+    emailAlreadyInUse:
+      "This email is already registered. Please try logging in or use a different email.",
     logInHere: "Log in here",
     claimAccess: "Claim your access",
     getStartedFree:
@@ -80,6 +82,10 @@ const messages = {
     confirmYourPassword: "Confirm Your Password",
     bySigningUp: "By signing up, you agree to our",
     and: "and",
+    verifiedTitle: "Email Verified",
+    verifiedDesc:
+      "Your email has been successfully verified. Welcome to our platform!",
+    verifiedRedirecting: "Redirecting to login...",
 
     /** Forgot / reset password */
     backToLogin: "Back to login",

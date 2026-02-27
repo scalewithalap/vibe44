@@ -75,6 +75,19 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 3. For UI elements: ensure `isImpersonating` flag is passed and used to hide sensitive controls (Delete Account, auth provider)
 4. For sidebar: verify `effectiveIsAdmin` is computed from the impersonated user's `role`, not the super-admin's
 
+### "Authentication error" after email verification
+
+1. Verify the `/verified` page (`app/(auth)/verified/page.tsx`) calls `supabase.auth.signOut()` on mount — this clears stale cookies from the code exchange
+2. Check that `login-form.tsx` wraps `getMfaStatus()` in its own `try/catch` — a server action failure here must not block login
+3. Confirm `login-form.tsx` uses `window.location.href = '/dashboard'` (hard navigation), not `router.push()` — stale cookie context on soft navigation causes MFA check failures
+4. Check terminal logs: `POST /dashboard` followed by `GET /onboarding` indicates the login succeeded but the middleware redirected due to incomplete onboarding — this is expected behavior, not an error
+
+### Signup shows success for duplicate email
+
+1. Supabase returns a user object with empty `identities` array for duplicate signups (security best practice — prevents email enumeration)
+2. Check `signup-form.tsx` inspects `data.user?.identities` length after `signUp()`
+3. If empty, the form should show `emailAlreadyInUse` toast and abort the redirect
+
 ## 3. Debugging Tools
 
 ### Server-Side Logging

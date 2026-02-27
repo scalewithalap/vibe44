@@ -58,7 +58,7 @@ import { useTranslations } from "next-intl";
  */
 export function ForgotPasswordForm() {
   const t = useTranslations("Auth");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isEmailSent, setIsEmailSent] = React.useState(false);
@@ -77,7 +77,7 @@ export function ForgotPasswordForm() {
       email: "",
     },
     mode: "onSubmit",
-    reValidateMode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   async function onSubmit(values: FormData) {

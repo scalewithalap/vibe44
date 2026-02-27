@@ -245,7 +245,17 @@ export default function OnboardingPage() {
                   <div className="flex justify-center">
                     <AvatarUpload
                       url={avatarUrl}
-                      fallback={fullName?.[0]}
+                      fallback={
+                        fullName
+                          ? fullName
+                              .split(" ")
+                              .filter(Boolean)
+                              .map((w) => w[0])
+                              .slice(0, 2)
+                              .join("")
+                              .toUpperCase()
+                          : undefined
+                      }
                       onUpdate={setAvatarUrl}
                     />
                   </div>
@@ -276,7 +286,7 @@ export default function OnboardingPage() {
 
                 <Button
                   size="lg"
-                  className="w-full h-14 text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+                  className="w-full h-14 rounded-2xl text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
                   onClick={() => updateStep(2)}
                   disabled={!fullName.trim() || loading}
                 >
@@ -556,7 +566,7 @@ export default function OnboardingPage() {
 
                 <Button
                   size="lg"
-                  className="w-full h-16 text-xl rounded-xl bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                  className="w-full h-16 text-xl rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
                   onClick={() => updateStep(5, true)}
                   disabled={loading}
                 >

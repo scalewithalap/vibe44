@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Passkeys / WebAuthn** — Passwordless login via platform authenticators and security keys
 - **MFA (TOTP)** — Multi-factor authentication with QR code enrollment
 - **Supabase Key Architecture** — Uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client-side) and `SUPABASE_SECRET_KEY` (server-side) exclusively — enables independent key rotation
+- **Email Verification Flow** — Dedicated `/verified` transition page with client-side `signOut()` for reliable session cleanup before redirecting to `/login`; Glassmorphism 2.0 UI with `GlowCard` (emerald), `CheckCircle2` icon, and `m.div` spring animations
+- **Signup Form Validation** — Real-time password matching feedback (`passwordsNoMatch` warning), automatic error state cleanup on input change, and duplicate email detection via Supabase `identities` array inspection with `emailAlreadyInUse` error toast
+- **Post-Login MFA Resilience** — `getMfaStatus()` call in login form is wrapped in a defensive `try/catch`; cookie sync failures for freshly verified users do not block login — MFA is enforced on subsequent requests
+- **Hard Navigation After Login** — `window.location.href = '/dashboard'` replaces `router.push()` after successful login, ensuring middleware runs with freshly set auth cookies from `signInWithPassword()`
+- **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user’s full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
 
 ### 💳 Universal Payment Adapter
 
@@ -249,6 +254,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **3 Languages** — English, Spanish, French with `next-intl`
 - **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, email templates, and onboarding
+- **Auth Namespace Keys** — `passwordsNoMatch`, `emailAlreadyInUse`, `verifiedTitle`, `verifiedDesc`, `verifiedRedirecting` are translated in all three languages for complete auth flow coverage
 - **14 Domain Sub-Modules** — `locales/frontend/` splits translations into `admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, and `support/`
 - **40+ Namespaces** — Complete namespace routing table maps every namespace to its sub-module file
 - **Dedicated i18n SKILL.md** — `.agent/skills/agentnative-i18n/SKILL.md` documents the full i18n architecture, namespace routing table, usage patterns, and how-to guides for AI agents

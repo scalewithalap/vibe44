@@ -43,13 +43,16 @@ npm install
 
 ## Authentication
 
-| Problem                     | Cause                                          | Fix                                                |
-| :-------------------------- | :--------------------------------------------- | :------------------------------------------------- |
-| "Invalid login credentials" | Wrong credentials or unverified email          | Check Supabase Auth dashboard                      |
-| Magic link not arriving     | Spam folder or SMTP config                     | Check Supabase → Authentication → Logs             |
-| Session not persisting      | Incorrect `NEXT_PUBLIC_SUPABASE_URL`           | Verify env vars, test in incognito                 |
-| OAuth redirect fails        | Missing callback URL in provider               | Add `{APP_URL}/auth/callback` to provider settings |
-| Sidebar missing after login | Soft navigation doesn't trigger layout refresh | Use `window.location.href = "/dashboard"`          |
+| Problem                                   | Cause                                          | Fix                                                                                                                   |
+| :---------------------------------------- | :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| "Invalid login credentials"               | Wrong credentials or unverified email          | Check Supabase Auth dashboard                                                                                         |
+| Magic link not arriving                   | Spam folder or SMTP config                     | Check Supabase → Authentication → Logs                                                                                |
+| Session not persisting                    | Incorrect `NEXT_PUBLIC_SUPABASE_URL`           | Verify env vars, test in incognito                                                                                    |
+| OAuth redirect fails                      | Missing callback URL in provider               | Add `{APP_URL}/auth/callback` to provider settings                                                                    |
+| Sidebar missing after login               | Soft navigation doesn't trigger layout refresh | Use `window.location.href = "/dashboard"`                                                                             |
+| "Authentication error" after email verify | Stale cookies from code exchange               | `/verified` page calls `signOut()` before redirect to `/login`; login uses `window.location.href` for hard navigation |
+| Signup shows success for duplicate email  | Supabase returns empty `identities` array      | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                      |
+| Redirect to `/onboarding` after verify    | Lingering session from code exchange           | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                            |
 
 ### Password Reset: 401 / PKCE Errors
 

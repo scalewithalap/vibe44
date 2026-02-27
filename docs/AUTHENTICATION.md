@@ -37,6 +37,7 @@ Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF C
 | `/dashboard/*`   | Authenticated user                |
 | `/billing/*`     | Authenticated user                |
 | `/onboarding`    | Authenticated user                |
+| `/verified`      | Post-verification transition page |
 | `/super-admin/*` | `profiles.role === 'super-admin'` |
 
 ### Auth Flow
@@ -46,6 +47,37 @@ Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF C
 3. If no session → redirect to `/login`.
 4. If session exists → check if user needs onboarding → allow access.
 5. For admin routes → middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) and verifies `role === 'super-admin'`.
+
+## Signup Form Validation
+
+The signup form (`components/auth/signup-form.tsx`) enforces:
+
+- **Real-Time Password Matching** — "Password" and "Confirm Password" fields are validated in real-time. A `passwordsNoMatch` warning displays below the confirm password input when the values diverge.
+- **Error State Auto-Cleanup** — All input `onChange` handlers clear previous submission errors as soon as the user starts typing, providing a smoother correction flow.
+- **Duplicate Email Detection** — Supabase returns an empty `identities` array when a signup attempt uses an already-registered email. The signup form inspects `data.user?.identities` and displays an `emailAlreadyInUse` error toast instead of a false success redirect.
+
+## Email Verification Flow
+
+After signup, the user receives a verification email. The flow uses a dedicated client-side transition page for reliable session management:
+
+```
+Signup → Email Sent → User Clicks Link → /auth/callback (code exchange) → /verified → signOut() → /login
+```
+
+### `/verified` Page (`app/(auth)/verified/page.tsx`)
+
+- **Client Component** — Uses `"use client"` for reliable browser-side `signOut()`.
+- **Session Cleanup** — Calls `supabase.auth.signOut()` on the browser client to clear all HttpOnly cookies set during the code exchange. This prevents stale session state from interfering with the subsequent login.
+- **Glassmorphism 2.0 UI** — Renders a `GlowCard` (emerald) with `CheckCircle2` icon and `m.div` spring animations.
+- **i18n Keys** — Uses `verifiedTitle`, `verifiedDesc`, `verifiedRedirecting` from the `Auth` namespace.
+- **Auto-Redirect** — After a brief delay (2s), redirects the user to `/login`.
+
+> **Why not redirect to `/login` directly from `/auth/callback`?** Server-side `signOut()` in the callback route conflicts with cookie writes from the code exchange. The client-side `/verified` page cleanly separates these operations.
+
+## Post-Login Resilience
+
+- **Defensive MFA Check** — The `getMfaStatus()` server action call in `login-form.tsx` is wrapped in its own `try/catch`. If it fails (e.g., cookie sync delay for freshly verified users), login proceeds without MFA verification for that session — MFA is enforced on subsequent requests.
+- **Hard Navigation** — After successful login, the form uses `window.location.href = '/dashboard'` instead of `router.push()`. This forces a full page reload, ensuring the middleware runs with the freshly set auth cookies from `signInWithPassword`.
 
 ## CSRF Protection
 

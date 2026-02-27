@@ -102,6 +102,8 @@ const messages = {
     createAccount: "Crear Cuenta",
     creatingAccount: "Creando Cuenta...",
     checkEmailConfirm: "¡Revisa tu correo para confirmar tu cuenta!",
+    emailAlreadyInUse:
+      "Este correo electrónico ya está registrado. Intenta iniciar sesión o usa otro correo.",
     logInHere: "Inicia sesión aquí",
     claimAccess: "Reclama tu acceso",
     getStartedFree:
@@ -114,6 +116,10 @@ const messages = {
     terms: "Términos de Servicio",
     privacy: "Política de Privacidad",
     and: "y",
+    verifiedTitle: "Correo Verificado",
+    verifiedDesc:
+      "Tu correo ha sido verificado exitosamente. ¡Bienvenido a nuestra plataforma!",
+    verifiedRedirecting: "Redirigiendo a inicio de sesión...",
     nameLength: "El nombre debe tener al menos 2 caracteres.",
     acceptTerms: "⚠️ Debes aceptar los términos y política de privacidad.",
     passwordLength: "La contraseña debe tener al menos 8 caracteres.",

@@ -171,7 +171,15 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   <AvatarUpload
                     url={initialData?.avatarUrl}
                     fallback={
-                      initialData?.fullName?.slice(0, 2)?.toUpperCase() || "CN"
+                      initialData?.fullName
+                        ? initialData.fullName
+                            .split(" ")
+                            .filter(Boolean)
+                            .map((w) => w[0])
+                            .slice(0, 2)
+                            .join("")
+                            .toUpperCase()
+                        : "CN"
                     }
                   />
                   <FormField

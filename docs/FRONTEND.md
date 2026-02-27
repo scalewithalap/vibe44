@@ -188,7 +188,7 @@ export { specificFunction } from "./module";
 ```
 app/
 ├── (marketing)/          # Public: landing, pricing, blog, contact, docs
-├── (auth)/               # Login, signup, forgot/reset password, invite
+├── (auth)/               # Login, signup, forgot/reset password, invite, verified
 ├── (protected)/          # Dashboard, billing, super-admin, onboarding
 └── api/                  # API routes
 ```
@@ -199,7 +199,11 @@ app/
 | `(marketing)/layout.tsx`      | Header, Footer                           |
 | `(marketing)/docs/layout.tsx` | Nextra DocsLayout (sidebar, search, TOC) |
 | `(auth)/layout.tsx`           | Centered card layout                     |
-| `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
+
+### Avatar Initials
+
+The `AvatarUpload` component (`components/dashboard/settings/avatar-upload.tsx`) displays computed initials from the user's full name as the fallback (e.g., "Agent Native" → "AN"). Callers compute initials by splitting the name on spaces, taking the first letter of each word, and joining the first two.
+| `(protected)/layout.tsx` | Sidebar, DashboardBackground, Auth check |
 
 ## Dashboard Features
 

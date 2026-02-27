@@ -186,7 +186,7 @@ locales/frontend/
 ```
 app/
 ├── (marketing)/          # Public: landing, pricing, blog, contact, docs (Nextra V4)
-├── (auth)/               # Login, signup, forgot-password, reset-password, magic-link, invite
+├── (auth)/               # Login, signup, forgot-password, reset-password, magic-link, invite, verified
 ├── (protected)/          # Dashboard, billing, super-admin, onboarding
 └── api/                  # API routes
 ```

@@ -39,7 +39,7 @@ interface AvatarUploadProps {
  */
 export function AvatarUpload({
   url,
-  fallback = "CN",
+  fallback = "DP",
   onUpdate,
 }: AvatarUploadProps) {
   const t = useTranslations("Dashboard.Settings.profile.avatar");
@@ -149,9 +149,9 @@ export function AvatarUpload({
   return (
     <div className="flex flex-col gap-4 w-full">
       <div className="flex items-center gap-6 justify-center">
-        <Avatar className="h-24 w-24 border-2 border-white/10 shadow-xl">
+        <Avatar className="h-22 w-22 border-2 border-white/10 shadow-xl">
           <AvatarImage src={preview || url || ""} />
-          <AvatarFallback className="text-xl font-heading">
+          <AvatarFallback className="text-3xl font-heading">
             {fallback}
           </AvatarFallback>
         </Avatar>
@@ -161,7 +161,7 @@ export function AvatarUpload({
               variant="outline"
               size="sm"
               disabled={uploading}
-              className="relative overflow-hidden cursor-pointer bg-white/5 border-white/10 hover:bg-white/10 transition-colors font-heading"
+              className="relative overflow-hidden border border-black/10 cursor-pointer bg-white/5 hover:bg-white/10 transition-colors font-heading"
             >
               {uploading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

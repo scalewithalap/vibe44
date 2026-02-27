@@ -108,24 +108,30 @@ export function SignupForm() {
       terms: undefined as unknown as true,
     },
     mode: "onSubmit",
-    reValidateMode: "onSubmit",
+    reValidateMode: "onChange",
   });
 
   async function onSubmit(values: FormData) {
     setIsLoading(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: values.email.trim(),
         password: values.password,
         options: {
           data: { full_name: values.fullName },
-          emailRedirectTo: `${window.location.origin}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=/verified`,
         },
       });
 
       if (error) {
         toast.error(t("error"));
+        return;
+      }
+
+      // Supabase returns a fake user with empty identities when email already exists
+      if (data?.user?.identities && data.user.identities.length === 0) {
+        toast.error(t("emailAlreadyInUse"));
         return;
       }
 
