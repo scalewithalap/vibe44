@@ -250,37 +250,37 @@ Security isn't a feature you add later — it's baked into every layer:
 
 AgentNative is a **one-time purchase**. No monthly fees. No per-seat SaaS tax. Pay once, own the source code forever, and deploy unlimited projects.
 
-|                            | **Starter**                       | ⭐**Growth** _(MOST POPULAR)_     | **Agency Partner**                |
-| :------------------------- | :-------------------------------- | :-------------------------------- | :-------------------------------- |
-| **Price**                  | **$197** ~~$405~~                 | **$597** ~~$1,225~~               | **$997** ~~$2,045~~               |
-|                            |                                   | **Save 51%**                      | **Save 51%**                      |
-| **Developer Seats**        | 1 Developer                       | 5 Developers                      | 12 Developers                     |
-| **Deployed Projects**      | **UNLIMITED**                     | **UNLIMITED**                     | **UNLIMITED**                     |
-| **Full Source Code**       | ✅                                | ✅                                | ✅                                |
-| **Lifetime Updates**       | ✅                                | ✅                                | ✅                                |
-| **Commercial Rights**      | ✅                                | ✅                                | ✅                                |
-| **Payment Providers (5)**  | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem |
-| **AI Chat + RAG + Voice**  | ✅                                | ✅                                | ✅                                |
-| **Admin Panel + Blog CMS** | ✅                                | ✅                                | ✅                                |
-| **Multi-Tenancy (RBAC)**   | ✅                                | ✅                                | ✅                                |
-| **Affiliate System**       | ✅                                | ✅                                | ✅                                |
-| **Security Audit (OWASP)** | ✅                                | ✅                                | ✅                                |
-| **Playwright E2E Tests**   | ✅                                | ✅                                | ✅                                |
-| **Email Support**          | Standard (6 Months)               | **Priority (9 Months)**           | **Priority (12 Months)**          |
-| **Private Community**      | ✅                                | ✅                                | ✅                                |
-| **Dedicated RM**           | ❌                                | ❌                                | ✅                                |
-| **White-Label Rights**     | ✅                                | ✅                                | ✅                                |
-| **Cost per Developer**     | $197                              | **$119** _(save 40%)_             | **$83** _(save 58%)_              |
-| **Cost per Hour Saved**    | $0.41                             | **$0.25**                         | **$0.17**                         |
-| **Ideal For**              | Solo Founders                     | Small Teams & Freelancers         | Dev Shops & Agencies              |
+|                            | 🔥**Starter**                     | ⭐**Growth** _(MOST POPULAR)_     | 💸**Agency** _(Highest Value for Money)_ |
+| :------------------------- | :-------------------------------- | :-------------------------------- | :--------------------------------------- |
+| **Price**                  | **$247** ~~$405~~                 | **$667** ~~$1,215~~               | **$1087** ~~$2,225~~                     |
+|                            | **Save at least 39%**             | **Save at least 45%**             | **Save at least 51%**                    |
+| **Developer Seats**        | 1 Developer                       | 5 Developers                      | 12 Developers                            |
+| **Deployed Projects**      | **UNLIMITED**                     | **UNLIMITED**                     | **UNLIMITED**                            |
+| **Full Source Code**       | ✅                                | ✅                                | ✅                                       |
+| **Lifetime Updates**       | ✅                                | ✅                                | ✅                                       |
+| **Commercial Rights**      | ✅                                | ✅                                | ✅                                       |
+| **Payment Providers (5)**  | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem | ✅ Stripe, Polar, LS, Dodo, Creem        |
+| **AI Chat + RAG + Voice**  | ✅                                | ✅                                | ✅                                       |
+| **Admin Panel + Blog CMS** | ✅                                | ✅                                | ✅                                       |
+| **Multi-Tenancy (RBAC)**   | ✅                                | ✅                                | ✅                                       |
+| **Affiliate System**       | ✅                                | ✅                                | ✅                                       |
+| **Security Audit (OWASP)** | ✅                                | ✅                                | ✅                                       |
+| **Playwright E2E Tests**   | ✅                                | ✅                                | ✅                                       |
+| **Support**                | Standard (6 Months)               | **Priority (9 Months)**           | **Priority (12 Months)**                 |
+| **Private Community**      | ✅                                | ✅                                | ✅                                       |
+| **Dedicated RM**           | ❌                                | ❌                                | ✅                                       |
+| **White-Label Rights**     | ✅                                | ✅                                | ✅                                       |
+| **Cost per Developer**     | $247                              | **$133** _(save 46%)_             | **$91** _(save 63%)_                     |
+| **Cost per Hour Saved**    | $0.51                             | **$0.28**                         | **$0.19**                                |
+| **Ideal For**              | Solo Founders & Freelancers       | Small Teams                       | Dev Shops & Agencies                     |
 
 ### Why Growth is the Best-Seller?
 
-> At **$119/developer**, Growth gives your entire team a reusable SaaS foundation for every project. 5 developers × 480 hours saved = **2,400 hours recovered** — that's **$0.25/hour**. No boilerplate on the market comes close to that ROI.
+> At **$133/developer**, Growth gives your entire team a reusable SaaS foundation for every project. 5 developers × 480 hours saved = **2,400 hours recovered** — that's **$0.28/hour**. No boilerplate on the market comes close to that ROI.
 
 ### 💰 The Agency Arbitrage
 
-> Sell just **one** client project for $5,000, and you've covered the license cost **5x over**. The remaining **11 developer seats** are pure profit capacity. At $83/seat, 12 seats × $8,000 avg monthly output × 3 weeks saved = **$288,000/year in recovered capacity**.
+> Sell just **one** client project for $5,000, and you've covered the license cost **5x over**. The remaining **11 developer seats** are pure profit capacity. At $91/seat, 12 seats × $8,000 avg monthly output × 3 weeks saved = **$288,000/year in recovered capacity**.
 
 > 💡 **What is a "Seat"?** A seat is required for any developer who accesses, edits, or views the uncompiled source code. End users of your deployed apps do NOT require seats.
 
@@ -296,7 +296,7 @@ If you built this stack yourself, you would pay for these enterprise modules sep
 | **ElevenLabs Voice Integration** | **$800+**               | Real-time text-to-speech and speech-to-text with visualizing audio waves.  |
 | **Admin Dashboard & CMS**        | **$1,000+**             | Full CRUD for users, tickets, and content. Not just a database viewer.     |
 | **Security Audit (OWASP)**       | **$3,000+**             | A published PDF audit you can show to enterprise customers to close deals. |
-| **Total Value**                  | **$8,800+**             | **You pay: $197** (Starter) — that's **97.8% off**                         |
+| **Total Value**                  | **$8,800+**             | **You pay: $247** (Starter) — that's **97.2% off**                         |
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 

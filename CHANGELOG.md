@@ -131,101 +131,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔒 Security
 
-- **CSRF Protection** — Double-submit cookie pattern in `proxy.ts` with response-recreation architecture; middleware recreates `NextResponse.next({ request })` after seeding the `__csrf_token` cookie, ensuring downstream Server Components receive the token via `cookies()` on the first render; `CSRFProvider` context auto-injects the `X-CSRF-Token` header via `csrfFetch()`
-- **Rate Limiting** — Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
-- **Webhook Verification** — HMAC-SHA256 signature validation per provider with full HTTP header passthrough
-- **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` middleware with `'strict-dynamic'`; per-request nonce generation, `'unsafe-inline'` for `style-src` (Recharts/next-themes), `'unsafe-eval'` in dev only
-- **Webhook Handler** — Centralized webhook logic in `lib/payments/webhook-handler.ts` with provider-agnostic header passthrough (`Record<string, string>`) and structured error handling
-- **Structured Audit Logging** — Billing actions use `logActivity()` for churn tracking and audit trails
-- **Environment-Aware Logger** — `lib/system/logger.ts` provides `log.debug()` (no-op in production), `log.warn()`, and `log.error()`. All 5 payment providers + `db-sync.ts` use this logger
-- **Currency Formatting** — `formatCompactCurrency()` utility in `lib/utils.ts` standardizes monetary display across billing and dashboard components
-- **Localized Error Messages** — Admin API routes use `next-intl` keys for error strings; errors report via `Sentry.captureException`
-- **Translation Keys** — Category-related server action keys present in all three locale files (`en.ts`, `es.ts`, `fr.ts`)
+> Full audit report: [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) (33 findings across 5 phases, all resolved)
+
+- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation
+- **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
-- **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages via `next-intl`
-- **UUID Parameter Validation** — Zod UUID validation on API route parameters (e.g., `projects/[id]`) rejects malformed IDs with 400 instead of 500
-- **Centralized Admin Verification** — Single `verifyAdmin()` in `lib/admin` serves all Server Actions and API routes
-- **Log Redaction** — Sensitive data (PII, secrets) is redacted in QStash background job logs (`app/api/qstash/route.ts`)
-- **Upload Validation** — Server-side file size enforcement in `app/api/upload/route.ts` (not client-controlled)
-- **QStash Dev Bypass** — Requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var + warning log; never implicitly skips verification
-- **Error Response Sanitization** — All API routes return generic/translated errors; raw `error.message` is never exposed to clients
-- **Query Parameter Hardening** — Zod enum validation on all query parameters before passing to Drizzle `eq()` (e.g., `status`, `priority`, `type`)
-- **Data Minimization** — API endpoints select only required columns from `profiles`; `.select()` without explicit fields is prohibited on user-facing endpoints
-- **Guest Checkout Rate Limiting** — `checkRateLimit()` + `createRateLimitResponse()` on `/api/billing/guest-checkout` prevents spam account creation
-- **CSRF Future-Timestamp Guard** — `validateCSRFToken()` rejects tokens with timestamps `> now + 60s`, preventing clock-skew bypass of TTL expiration
-- **Rate Limit IP Hardening** — `getDefaultIdentifier()` prefers `x-real-ip` (trusted proxy header) over `x-forwarded-for`, validates IP format with `/^[\d.:a-fA-F]+$/`
-- **Profiles RLS Column Lock** — UPDATE policy blocks user-side writes to `subscription_tier`, `subscription_status`, `subscription_id`, `customer_id`, `credits_used`, `last_credits_reset_at` via `IS NOT DISTINCT FROM` checks
-- **Contact Form RLS Guard** — INSERT policy uses email regex + `length()` constraints for defense-in-depth at the database layer
-- **Credit Deduction Guard** — `deduct_credits()` rejects `p_amount <= 0` to prevent credit inflation via negative values
-- **Upload Size Ceiling** — 50MB absolute maximum enforced before presigned URL signing, regardless of bucket-specific limits
-- **KB Embedding Retry** — `embedding_status` column (`pending`/`ready`/`failed`) tracks embedding generation state; PATCH `regenerateEmbedding: true` retries failed embeddings
-- **Health Check Cache** — `getSystemHealth()` caches results in-memory for 30s, preventing DoS via repeated `/api/health` calls
-- **Dashboard Metrics Cache** — `getOverviewMetrics()` wraps 6-query aggregation in `cachedQuery()` with 60s revalidation, keyed per user
-- **Data Caching Layer** — `lib/cache/index.ts` provides `cachedQuery()` (Next.js `unstable_cache` wrapper), type-safe `CACHE_TAGS`, and tiered `CACHE_TTL` durations; gated by `shouldEnableCache()` which disables caching in development for fresh data
-- **Cached Read Paths** — `getUser()`, `getSubscriptionStatus()`, and `getOverviewMetrics()` use `cachedQuery()` with tag-based invalidation via `revalidateTag()` on mutations
-- **Rate Limit Consolidation** — `shouldEnforceRateLimit()` in `lib/config/environment.ts` is the single source of truth for rate limit enablement; duplicate `isRateLimitingEnabled()` in `lib/ratelimit/index.ts` is removed
-- **Paginated Projects** — `getProjects()` uses cursor-based pagination (default 20, max 100) instead of unbounded `SELECT`
-- **Paginated Organizations** — `getOrganizations()` uses cursor-based pagination (default 50, max 100) instead of unbounded `SELECT`
-- **Paginated Affiliates** — `getAffiliateApplications()` uses cursor-based pagination (default 50, max 100)
-- **Paginated Invoices** — `getUserInvoices()` uses offset-based pagination (default 50, max 200)
-- **Explicit JSON Parse Error** — `DELETE /api/user/delete-account` returns `400 Bad Request` for invalid JSON body
-- **Centralized Activity Logging** — All activity logging uses `logActivity()` from `lib/activity`; `ActivityAction` type union provides 36 typed action strings for compile-time safety
-- **Waitlist Rate Limiting** — `addToWaitlist()` enforces IP-based rate limiting via `rateLimit()` to prevent spam signups
-- **Waitlist Input Validation** — `removeFromWaitlist()` uses validated `parsed.data.id` instead of raw input
-- **UUID Parameter Hardening** — `getTicketById()` and `deleteAiConversation()` validate parameters with `z.string().uuid()`, returning 400 instead of 500 for malformed IDs
-- **Profile Data Minimization** — `getUser()` selects only 10 required columns from `profiles` (prevents sensitive data exposure to client)
-- **Upload Error Sanitization** — `/api/upload` returns generic error messages for invalid bucket/content-type
-- **Onboarding Input Validation** — `skipOnboarding()` validates `reason` parameter via Zod (500 char max, trimmed) to prevent XSS if displayed
-- **Zod Schema Leak Prevention** — `createProject()` and `updateProject()` error responses exclude `parsed.error.flatten()` details
-- **IP Header Standardization** — `impersonation.ts` and `contact.ts` prefer `x-real-ip` over `x-forwarded-for` for consistent audit logging
-- **Guest Checkout Atomicity** — `/api/billing/guest-checkout` deletes orphaned auth users if checkout session creation fails after user creation, preventing profile-less accounts
-- **Paginated Waitlist** — `getWaitlist()` uses cursor-based pagination (default 50, max 100)
-- **Affiliate Click Rate Limiting** — `/api/affiliate/track` enforces IP-based `edgeRateLimit()` to prevent click inflation; rate-limited requests still redirect but skip tracking
-- **Guest Checkout Error Sanitization** — Raw payment provider errors are logged server-side only, never forwarded to clients
-- **IDOR Prevention** — `product-purchase-status/route.ts` removes raw `uid` query parameter fallback — only authenticated users can check purchase status; guests see `pending: true` until authenticated
-- **API Key Count Optimization** — `/api/developer/keys` uses `sql\`COUNT(\*)\`` instead of fetching all key IDs for limit checks
-- **Invitation Token Validation** — `/api/invitations/[token]` validates token length (max 255 chars) before database query
-- **API Key Data Minimization** — `lib/api-keys/index.ts` `validateApiKey()` uses explicit column selection (prevents `keyHash` overfetch)
-- **Atomic Usage Counter** — `lib/api-keys/index.ts` uses `sql\`COALESCE(..., 0) + 1\`` (prevents TOCTOU race)
-- **Service Role Env Guard** — `lib/supabase/server.ts` `createServiceRoleClient()` throws descriptive error if `SUPABASE_SECRET_KEY` is missing (fail-fast)
-- **Admin Type Safety** — `lib/admin/index.ts` `verifyAdmin()` returns `id: string` (not `unknown`)
-- **Profile API Column Safety** — `/api/user/profile` uses explicit column selection in Drizzle queries, preventing crashes from non-existent database columns
-- **Profile Metadata Fallback** — Profile API and `app/(protected)/layout.tsx` fall back to Supabase `user.user_metadata` for `avatar_url` and `full_name` when the `profiles` row is incomplete (e.g., delayed OAuth triggers)
-- **Identity Provider Detection** — Settings page reads `user.app_metadata.provider` directly from Supabase Auth to correctly identify and render "Signed in via Google" (or respective provider)
-- **Avatar CORS Bypass** — `<AvatarImage />` component injects `referrerPolicy="no-referrer"` by default for external avatar URLs, bypassing Google CDN (`lh3.googleusercontent.com`) CORS/referrer restrictions
-- **Onboarding Schema Sync** — `profiles` table includes `experience_level` (TEXT), `goals` (JSONB via `jsonb().\$type<string[]>()`), and `product_usage` (TEXT) columns for onboarding data persistence
-- **Profile API JSONB Support** — `/api/user/profile` GET and PATCH handlers natively leverage PostgreSQL JSONB for the `goals` field — no `JSON.parse`/`JSON.stringify` conversions
-- **Production Log Gating** — All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` from `lib/system/logger.ts` — debug output is a no-op in production, eliminating synchronous I/O from webhook hot paths
-- **AI Prompt PII Removal** — `lib/ai/context.ts` `formatContextForAI()` excludes `userId` and `email` from prompts sent to third-party AI providers
-- **Affiliate Data Minimization** — `lib/affiliate/internal.ts` uses explicit column selection in all `db.select()` calls
-- **Invoice Data Minimization** — `lib/invoices/service.ts` uses explicit column selection; `getInvoiceWithUser()` fetches only `id`, `fullName`, `email` from profiles
-- **Ticket Reply Form Validation** — `components/support/ticket-reply-form.tsx` uses `replyToTicket` server action, controlled state, `useTransition`, and length validation
-- **Post Editor Validation** — `components/super-admin/posts/post-editor.tsx` validates input via Zod schema with slug regex (`/^[a-z0-9-]+$/`), field length limits, and URL validation
-- **Type-Safe Tab Casting** — `components/super-admin/knowledge-base/document-editor-dialog.tsx` uses `as "write" | "preview"` union type (no `any`)
-- **Ticket Dialog Zod Schema** — `components/support/create-ticket-dialog.tsx` uses `z.enum()` for category and priority validation
-- **Stale Closure Prevention** — `components/super-admin/impersonation-banner.tsx` uses `useRef` + `useCallback` pattern for stable interval callbacks
-- **Runtime Role Validation** — `components/organization/organization-dashboard.tsx` validates role values at runtime before passing to server actions
-- **Guest Checkout CSRF** — `components/marketing/guest-checkout-modal.tsx` sends `X-Requested-With: XMLHttpRequest` header for CORS-based CSRF mitigation
-- **Passkey Auth Verification** — WebAuthn verification flow in `app/api/auth/passkey/authenticate/route.ts` is fully reachable
-- **Password Reset Error Handling** — `app/api/auth/reset-password/route.ts` returns generic translated errors via `tAuth("resetFailed")`
-- **Admin Query Parameter Validation** — `app/api/admin/support-tickets/route.ts` validates `status` and `priority` via Zod enum before passing to Drizzle
-- **Legal Document Type Validation** — `app/api/admin/legal/route.ts` validates `type` against `VALID_TYPES` with 400 response for invalid values
-- **Dashboard Data Minimization** — `app/api/dashboard/stats/route.ts` selects only `fullName`, `avatarUrl`, `role`, `subscriptionTier` from profiles
-- **QStash Error Sanitization** — `app/api/qstash/route.ts` returns generic errors in webhook responses (no internal details)
-- **Knowledge Base Centralized Auth** — `app/api/admin/knowledge-base/route.ts` uses `verifyAdmin()` from `@/lib/admin` across all 4 HTTP handlers
-- **Query Column Hardening** — All `db.select().from(table)` queries in `app/(protected)/layout.tsx` and admin pages select only required columns
-- **Knowledge Base Pagination** — `.limit(100)` on `knowledgeBase` query in `app/(protected)/layout.tsx` prevents unbounded table scans
-- **Invoices INSERT Lockdown** — `invoices` INSERT policy restricts to `auth.role() = 'service_role'` — prevents user-fabricated invoice records
-- **Post-Images Folder Scoping** — `post-images` storage INSERT policy scopes uploads to user's own folder via `storage.foldername(name)[1] = auth.uid()::text`
-- **Admin DELETE Policies** — Admin-only DELETE policies on `invoices` and `activity_logs` tables for data lifecycle management
-- **Knowledge Base Auth Gate** — `knowledge_base` SELECT policy restricts reads to authenticated users (`auth.uid() IS NOT NULL`)
-- **Blog Admin Override** — `posts` INSERT/UPDATE/DELETE policies include `super-admin` override via `profiles.role` check
-- **Credit Deduction Service Bypass** — `deduct_credits()` RPC allows `service_role` to bypass IDOR check for server-side credit operations
-- **ESLint Safety Rule** — `react-hooks/exhaustive-deps` set to `"warn"` in `eslint.config.mjs` — catches stale closure bugs at lint time
-- **Dynamic Supabase Hostname** — `next.config.ts` derives Supabase Storage hostname from `NEXT_PUBLIC_SUPABASE_URL` env var
-- **Sentry PII Opt-In** — `sendDefaultPii` gated behind `SENTRY_SEND_PII` / `NEXT_PUBLIC_SENTRY_SEND_PII` env vars across all 3 Sentry configs — GDPR-safe by default
-- **Search Result Clamp** — `search_knowledge_base()` clamps `match_count` to 50 — prevents excessive result sets
-- **E2E Environment Validation** — `e2e.yml` workflow validates required GitHub Secrets (`SUPABASE_URL`, `SECRET_KEY`, `DATABASE_URL`) before `npm run build`
+- **Rate Limiting** — Upstash Redis with tier-based limits, circuit breaker (auto IP ban), and `x-real-ip` preference over `x-forwarded-for`; enforced on billing, waitlist, guest checkout, affiliate tracking, and all public endpoints
+- **Webhook Verification** — HMAC-SHA256 signature validation per provider with centralized header passthrough and idempotency via `webhook_logs`
+- **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages; UUID parameter validation on all API routes; query parameter hardening via `z.enum()`; Zod schema error details excluded from client responses
+- **Row-Level Security** — RLS policies on all 27 tables; `profiles` UPDATE policy locks billing columns (`IS NOT DISTINCT FROM`); `invoices` INSERT restricted to `service_role`; `post-images` storage scoped per user; admin-only DELETE on `invoices`/`activity_logs`; `knowledge_base` gated to authenticated users; `deduct_credits()` rejects negative amounts
+- **Data Minimization** — Explicit column selection on all profile, affiliate, invoice, dashboard, and API key queries; no blanket `.select()` on user-facing endpoints
+- **Error Sanitization** — All API routes return generic/translated errors; raw `error.message` never exposed; PII redacted in QStash logs; AI prompts exclude `userId`/`email`
+- **Pagination** — Cursor-based pagination on projects (max 100), organizations (max 100), affiliates (max 100), waitlist (max 100); offset-based on invoices (max 200); knowledge base capped at 100
+- **Caching Layer** — `cachedQuery()` wrapper with type-safe `CACHE_TAGS` and tiered `CACHE_TTL`; health check (30s), dashboard metrics (60s per user), and user/subscription reads cached with tag-based invalidation
+- **Centralized Auth** — `verifyAdmin()` in `lib/admin` serves all Server Actions and API routes; `requireUser()`/`getUser()` from `lib/auth/server` for inline auth
+- **Centralized Activity Logging** — `logActivity()` from `lib/activity` with 36 typed `ActivityAction` strings for compile-time safety
+- **Environment-Aware Logger** — `log.debug()` is no-op in production; all 5 payment providers and `db-sync.ts` use `lib/system/logger.ts`
+- **Upload Security** — 50MB server-side ceiling before presigned URL signing; generic error messages for invalid bucket/content-type
+- **Sentry PII Opt-In** — `sendDefaultPii` gated behind env vars across all 3 configs — GDPR-safe by default
+- **Guest Checkout Atomicity** — Orphaned auth users cleaned up if checkout session creation fails after user creation
+- **Profile Resilience** — Metadata fallback to Supabase `user.user_metadata` for incomplete profiles; JSONB support for `goals` field; `referrerPolicy="no-referrer"` on external avatar URLs
+- **ESLint Safety** — `react-hooks/exhaustive-deps` set to `"warn"` for stale closure detection
 
 ### 🏗️ Codebase Modularization
 
@@ -235,19 +161,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔧 Server Action Architecture
 
-- **Shared `ActionResult` type** — `lib/types/action-result.ts` is the single canonical response type for all 25 server action files (including `admin/` and `organization/` sub-modules)
-- **Centralized admin auth** — `contact.ts`, `waitlist.ts`, `impersonation.ts` use `verifyAdmin()` from `lib/admin` (no local implementations)
-- **Enhanced `verifyAdmin`** — Returns `{ userId, email, role }` for full audit logging
-- **Inline auth deduplication** — All server actions use `requireUser()` / `getUser()` from `lib/auth/server` (no inline `createClient()` + `getUser()` blocks)
-- **Standardized activity logging** — All actions use `logActivity()` from `lib/activity`
-- **Extended `ActivityAction` type** — 36 typed action strings (includes `onboarding_skipped`, `onboarding_preferences_saved`, `project_created`, `project_updated`, `project_deleted`, `ticket_created`, `ticket_updated`, `ticket_escalated`, `impersonation_start`, `impersonation_stop`, `api_key_created`, `api_key_revoked`, `affiliate_application_submitted`, `affiliate_payout_requested`, `usage_reset_triggered`, `organization_deleted`, `affiliate_approved`, and more) in `lib/activity/index.ts`
-- **`retryWebhookAction` helpers** — `WEBHOOK_SIGNATURE_HEADERS` registry + `normalizeProviderType()` + `extractSignature()` in `admin.ts`
-- **`dashboard.ts` centralized auth** — Uses `requireUser()` for all 4 data-fetching functions
-- **`handleActionError()` wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses
-- **Cursor-based pagination** — `getProjects()`, `getOrganizations()`, `getAffiliateApplications()`, `getWaitlist()` return `{ data, nextCursor, hasMore }` for infinite scroll support
-- **`unstable_cache` integration** — `getOverviewMetrics()` caches 6-query aggregation for 60s per user, busted by `revalidatePath("/dashboard")`
-- **Guest checkout atomicity** — Orphaned auth users are cleaned up if checkout session creation fails after user creation
-- **Server Action Export Compliance** — `"use server"` files export only async functions; constants like `QSTASH_PUBLISH_URL` are defined outside the server action boundary
+- **Shared `ActionResult` type** — `lib/types/action-result.ts` is the single canonical response type for all 25 server action files
+- **Centralized auth** — All server actions use `requireUser()`/`getUser()` from `lib/auth/server`; admin actions use `verifyAdmin()` from `lib/admin` (returns `{ userId, email, role }`)
+- **Standardized error handling** — `handleActionError()` wrapper in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses
+- **Standardized activity logging** — All actions use `logActivity()` from `lib/activity` with 36 typed `ActivityAction` strings
+- **Cursor-based pagination** — `getProjects()`, `getOrganizations()`, `getAffiliateApplications()`, `getWaitlist()` return `{ data, nextCursor, hasMore }` for infinite scroll
+- **`unstable_cache` integration** — `getOverviewMetrics()` caches 6-query aggregation for 60s per user
+- **Server Action Export Compliance** — `"use server"` files export only async functions; constants defined outside the server action boundary
 
 ### 🔍 SEO
 
@@ -348,26 +268,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🧪 Testing & Quality Assurance
 
 - **Unit Test Suite (Vitest)** — 42 test files, 447 tests, all passing; real application code with external dependencies mocked at module boundaries
-- **Utility Function Tests** — `client-ip.test.ts` (IP spoofing prevention), `config-env.test.ts` (environment helpers), `format-compact-currency.test.ts` (K/M suffixes), `format-context-ai.test.ts` (PII exclusion), `onboarding-constants.test.ts` (map consistency), `seo-metadata.test.ts` (OG/Twitter cards)
-- **Service Tests** — `action-error-handler.test.ts` (error capture + return shape), `payment-provider-health.test.ts` (all 5 providers), `qstash-signature.test.ts` (webhook verification), `uptime-formatted.test.ts` (duration formatting)
-- **API Tests** — `openapi-spec.test.ts` validates OpenAPI 3.0 structure, critical paths, security schemes, and all 8 schemas
-- **Validation Schema Tests** — `tests/unit/validations/project-schemas.test.ts` (12 tests) covers create, update, and delete schemas with required fields, max lengths, defaults, UUID format, and nullable fields
-- **Admin Schema Tests** — `tests/unit/utils/admin-schemas.test.ts` verifies `getAdminSchemas()` factory (updateUserRole, generateLegalDoc, publishLegalDoc) in `lib/validations/index.ts`
-- **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion
-- **Support Ticket Filters** — Optional status and priority filter actions on the tickets page via URL search params with i18n support (en/es/fr)
-- **E2E Environment Validation** — `requiresAuth()` guard checks `TEST_USER_EMAIL` env var; all tests target local dev server (no external domains)
-- **Type-Safe Env Mocking** — `vi.stubEnv()` is used for environment variable mocking (prevents cross-test pollution)
-- **Strong Test Credentials** — E2E signup uses unique, complex passwords with timestamps
-- **Key Mocking Patterns:**
-  - `redirect` from `next/navigation` uses a stable `mockRedirect` wrapper function — assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`
-  - `drizzle-orm` mock includes `sql` tagged-template for atomic SQL expressions (e.g., `COALESCE` usage counters)
-  - Auth mock exports `requireUser`, `getUser`, and `createClient` directly — matches `@/lib/auth/server` exports
-  - Class constructors (`GoogleGenAI`, `ElevenLabsClient`, `Receiver`) use `function()` or `class` syntax for `new` compatibility
-  - Module mocks use aliased paths (`@/lib/...`) matching Vitest `resolve.alias`
-  - `db.query` chain is fully mocked: `db.update().set().where()`
-  - `getTranslations` is mocked as async function returning a sync translation accessor
-  - `vi.resetModules()` is avoided — invalidates top-level mock references; use wrapper functions for stable mock access instead
-  - `vi.mock('@/lib/db')` is used to bypass `DATABASE_URL` validation when testing modules that import `@/lib/db` (e.g., health checks)
+- **Test Coverage** — Utilities (IP spoofing, env helpers, currency formatting, PII exclusion, SEO metadata), services (error handler, payment health, QStash verification), API (OpenAPI spec validation), validation schemas (project CRUD, admin schemas), and actions (auth, billing, MFA, passkeys)
+- **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion; `requiresAuth()` env guard; local dev server targeting
+- **Type-Safe Env Mocking** — `vi.stubEnv()` prevents cross-test pollution; `vi.resetModules()` avoided in favor of wrapper functions
+- **Key Mocking Principle** — _"Mock boundaries, test real code"_ — external dependencies (`db`, `supabase`, `payments`) are mocked; the function under test runs real logic. See [BACKEND.md](docs/BACKEND.md) for detailed mocking patterns
 
 ### 🔧 Infrastructure
 
