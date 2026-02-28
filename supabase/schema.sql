@@ -76,6 +76,16 @@ WITH CHECK ((select auth.uid()) = id);
 
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
 
+-- Partial index for RLS admin check patterns (used in 15+ table policies)
+-- Pattern: EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+CREATE INDEX IF NOT EXISTS idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin';
+
+-- Email lookup for admin user management queries
+CREATE INDEX IF NOT EXISTS idx_profiles_email ON profiles(email);
+
+-- Customer ID for payment webhook lookups (synced with Drizzle schema)
+CREATE INDEX IF NOT EXISTS profiles_customer_id_idx ON profiles(customer_id);
+
 -- Trigger to create profile on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
@@ -132,8 +142,10 @@ CREATE POLICY "Service role can update subscriptions"
 ON subscriptions FOR UPDATE
 USING ((SELECT auth.role()) = 'service_role');
 
-CREATE INDEX IF NOT EXISTS idx_subscriptions_user_id ON subscriptions(user_id);
-CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+-- Indexes (synced with Drizzle schema)
+CREATE INDEX IF NOT EXISTS subscriptions_user_id_idx ON subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS subscriptions_status_idx ON subscriptions(status);
+CREATE INDEX IF NOT EXISTS subscriptions_provider_subscription_id_idx ON subscriptions(provider_subscription_id);
 
 -- =============================================================================
 -- INVOICES TABLE
@@ -177,8 +189,9 @@ CREATE POLICY "Admin can delete invoices"
 ON invoices FOR DELETE
 USING (EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin'));
 
-CREATE INDEX IF NOT EXISTS idx_invoices_user_id ON invoices(user_id);
-CREATE INDEX IF NOT EXISTS idx_invoices_status ON invoices(status);
+-- Composite index for user billing history (replaces single-column idx_invoices_user_id)
+CREATE INDEX IF NOT EXISTS invoices_user_id_invoice_date_idx ON invoices(user_id, invoice_date DESC);
+CREATE INDEX IF NOT EXISTS invoices_status_idx ON invoices(status);
 
 -- Trigger for updated_at
 CREATE OR REPLACE FUNCTION public.update_invoices_updated_at()
@@ -265,8 +278,9 @@ CREATE POLICY "Admin can delete activity logs"
 ON activity_logs FOR DELETE
 USING (EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin'));
 
-CREATE INDEX IF NOT EXISTS idx_activity_logs_user_id ON activity_logs(user_id);
-CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created_at DESC);
+-- Composite index for user activity feed (replaces single-column indexes)
+CREATE INDEX IF NOT EXISTS activity_logs_user_id_created_at_idx ON activity_logs(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS activity_logs_action_idx ON activity_logs(action);
 
 -- =============================================================================
 -- API KEYS TABLE
@@ -514,8 +528,9 @@ CREATE POLICY "ai_conversations_update_policy"
     )
   );
 
-CREATE INDEX IF NOT EXISTS idx_ai_conversations_user_id ON ai_conversations(user_id);
-CREATE INDEX IF NOT EXISTS idx_ai_conversations_status ON ai_conversations(status);
+-- Composite indexes for conversation queries (replace single-column indexes)
+CREATE INDEX IF NOT EXISTS ai_conversations_user_id_status_idx ON ai_conversations(user_id, status);
+CREATE INDEX IF NOT EXISTS ai_conversations_user_id_created_at_idx ON ai_conversations(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ai_conversations_last_message ON ai_conversations(last_message_at DESC);
 
 -- Trigger for updated_at
@@ -761,12 +776,11 @@ USING (
   OR ((select auth.uid()) = user_id AND status = 'open')
 );
 
-CREATE INDEX IF NOT EXISTS idx_support_tickets_user_id ON support_tickets(user_id);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_assigned_to ON support_tickets(assigned_to);
+-- Composite indexes for ticket queries (replace single-column indexes)
+CREATE INDEX IF NOT EXISTS support_tickets_user_id_status_idx ON support_tickets(user_id, status);
+CREATE INDEX IF NOT EXISTS support_tickets_status_created_at_idx ON support_tickets(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS support_tickets_assigned_to_idx ON support_tickets(assigned_to);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_ai_conversation_id ON support_tickets(ai_conversation_id);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_priority ON support_tickets(priority);
-CREATE INDEX IF NOT EXISTS idx_support_tickets_created_at ON support_tickets(created_at DESC);
 
 -- Trigger for updated_at
 CREATE OR REPLACE FUNCTION public.update_support_tickets_updated_at()
@@ -1011,13 +1025,11 @@ CREATE POLICY "affiliate_payouts_update_policy"
     EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
   );
 
--- Indexes
-CREATE INDEX IF NOT EXISTS idx_affiliates_user_id ON affiliates(user_id);
-CREATE INDEX IF NOT EXISTS idx_affiliates_code ON affiliates(code);
+-- Indexes (composite for common query patterns, single for low-cardinality filters)
 CREATE INDEX IF NOT EXISTS idx_affiliates_status ON affiliates(status);
-CREATE INDEX IF NOT EXISTS idx_referrals_affiliate_id ON referrals(affiliate_id);
+CREATE INDEX IF NOT EXISTS referrals_affiliate_id_status_idx ON referrals(affiliate_id, status);
+CREATE INDEX IF NOT EXISTS referrals_affiliate_id_clicked_at_idx ON referrals(affiliate_id, clicked_at DESC);
 CREATE INDEX IF NOT EXISTS idx_referrals_referred_user_id ON referrals(referred_user_id);
-CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_affiliate_id ON affiliate_payouts(affiliate_id);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_status ON affiliate_payouts(status);
 CREATE INDEX IF NOT EXISTS idx_affiliate_payouts_processed_by ON affiliate_payouts(processed_by);
@@ -1223,17 +1235,16 @@ CREATE POLICY "org_invitations_delete_policy"
     OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
   );
 
--- Organization indexes
+-- Organization indexes (composite for common query patterns)
 CREATE INDEX IF NOT EXISTS idx_organizations_owner_id ON organizations(owner_id);
 CREATE INDEX IF NOT EXISTS idx_organizations_slug ON organizations(slug);
-CREATE INDEX IF NOT EXISTS idx_org_members_org_id ON org_members(org_id);
-CREATE INDEX IF NOT EXISTS idx_org_members_user_id ON org_members(user_id);
-CREATE INDEX IF NOT EXISTS idx_org_members_role ON org_members(role);
+CREATE INDEX IF NOT EXISTS org_members_org_id_user_id_idx ON org_members(org_id, user_id);
+CREATE INDEX IF NOT EXISTS org_members_user_id_idx ON org_members(user_id);
+CREATE INDEX IF NOT EXISTS org_members_org_id_role_idx ON org_members(org_id, role);
 CREATE INDEX IF NOT EXISTS idx_org_members_invited_by ON org_members(invited_by);
-CREATE INDEX IF NOT EXISTS idx_org_invitations_org_id ON org_invitations(org_id);
+CREATE INDEX IF NOT EXISTS org_invitations_org_id_status_idx ON org_invitations(org_id, status);
 CREATE INDEX IF NOT EXISTS idx_org_invitations_token ON org_invitations(token);
-CREATE INDEX IF NOT EXISTS idx_org_invitations_email ON org_invitations(email);
-CREATE INDEX IF NOT EXISTS idx_org_invitations_status ON org_invitations(status);
+CREATE INDEX IF NOT EXISTS org_invitations_email_idx ON org_invitations(email);
 CREATE INDEX IF NOT EXISTS idx_org_invitations_invited_by ON org_invitations(invited_by);
 CREATE INDEX IF NOT EXISTS idx_profiles_active_org_id ON profiles(active_org_id);
 
@@ -1289,11 +1300,10 @@ CREATE POLICY "api_usage_logs_service_insert"
   ON api_usage_logs FOR INSERT
   WITH CHECK ((SELECT auth.role()) = 'service_role');
 
--- Indexes for analytics queries
-CREATE INDEX IF NOT EXISTS idx_api_usage_logs_user_id ON api_usage_logs(user_id);
-CREATE INDEX IF NOT EXISTS idx_api_usage_logs_api_key_id ON api_usage_logs(api_key_id);
-CREATE INDEX IF NOT EXISTS idx_api_usage_logs_endpoint ON api_usage_logs(endpoint);
-CREATE INDEX IF NOT EXISTS idx_api_usage_logs_created_at ON api_usage_logs(created_at);
+-- Composite indexes for analytics queries (replace single-column indexes)
+CREATE INDEX IF NOT EXISTS api_usage_logs_user_id_created_at_idx ON api_usage_logs(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS api_usage_logs_endpoint_created_at_idx ON api_usage_logs(endpoint, created_at DESC);
+CREATE INDEX IF NOT EXISTS api_usage_logs_api_key_id_idx ON api_usage_logs(api_key_id);
 CREATE INDEX IF NOT EXISTS idx_api_usage_logs_status_code ON api_usage_logs(status_code);
 
 -- =============================================================================
@@ -1353,11 +1363,11 @@ CREATE POLICY "webhook_logs_service_insert"
   ON webhook_logs FOR INSERT
   WITH CHECK ((SELECT auth.role()) = 'service_role');
 
--- Indexes for monitoring and retry queries
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_provider ON webhook_logs(provider);
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_status ON webhook_logs(status);
+-- Composite indexes for monitoring and retry queries (replace single-column indexes)
+CREATE INDEX IF NOT EXISTS webhook_logs_status_created_at_idx ON webhook_logs(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS webhook_logs_provider_status_idx ON webhook_logs(provider, status);
+CREATE INDEX IF NOT EXISTS webhook_logs_event_id_idx ON webhook_logs(event_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_logs_event_type ON webhook_logs(event_type);
-CREATE INDEX IF NOT EXISTS idx_webhook_logs_created_at ON webhook_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_webhook_logs_next_retry_at ON webhook_logs(next_retry_at);
 
 -- =============================================================================

@@ -55,16 +55,36 @@ WITH CHECK ((select auth.uid()) = user_id);
 2. Paste the RLS policies
 3. Execute
 
-## 5. Add Database Indexes (if needed)
+## 5. Add Database Indexes
 
-For frequently queried columns:
+Follow the 3-tier indexing strategy:
+
+**Composite indexes** for common query patterns (user feeds, admin queues):
 
 ```typescript
 // In the domain file (e.g., lib/db/schema/projects.ts)
-export const newTableUserIdIdx = index("new_table_user_id_idx").on(
-  newTable.userId,
+export const newTableUserIdCreatedAtIdx = index(
+  "new_table_user_id_created_at_idx",
+).on(newTable.userId, newTable.createdAt);
+```
+
+**Partial indexes** for RLS admin check patterns:
+
+```sql
+-- Add to supabase/schema.sql alongside RLS policies
+CREATE INDEX IF NOT EXISTS idx_new_table_role_filter
+  ON new_table(id) WHERE status = 'active';
+```
+
+**Single-column indexes** only when the column is NOT the leading column of an existing composite:
+
+```typescript
+export const newTableStatusIdx = index("new_table_status_idx").on(
+  newTable.status,
 );
 ```
+
+> ⚠️ **Rule:** Never add a single-column index if the column is already the leading column of a composite index — the composite covers it. Always sync index definitions between Drizzle schema (`lib/db/schema/`) and `supabase/schema.sql`.
 
 ## 6. Generate Types
 

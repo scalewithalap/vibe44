@@ -308,7 +308,16 @@ export const contactUpdateStatusSchema = z.object({ ... });
 - `'user'` — Default authenticated user
 - `'super-admin'` — Platform owner (hyphenated, NOT `super_admin`)
 
----
+### Indexing Strategy
+
+The database uses a **3-tier indexing architecture** optimized for Supabase RLS:
+
+1. **Partial index for RLS admin checks** — `idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin'` eliminates sequential scans across 15+ table policies that use `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`
+2. **Composite indexes** — 20+ composite indexes match common query patterns (user feeds, admin queues, analytics). Leading column covers single-column lookups.
+3. **Single-column indexes** — Only for columns NOT leading a composite (e.g., `profiles.email`, `profiles.customer_id`, `invoices.status`)
+
+> [!IMPORTANT]
+> **Never add a single-column index if the column is already the leading column of a composite index.** Always sync index definitions between Drizzle schema (`lib/db/schema/`) and `supabase/schema.sql`.
 
 ## Payment Architecture
 

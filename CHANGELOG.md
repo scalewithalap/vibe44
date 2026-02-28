@@ -312,6 +312,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Postmark Batch Chunking** — `sendBatch()` auto-chunks at 500 emails with sequential processing
 - **Code Splitting** — Per-route splitting via App Router
 - **Environment-Aware Logger** — `lib/system/logger.ts` suppresses `log.debug()` in production, eliminating synchronous `console.log` I/O from all 5 payment webhook handlers and `db-sync.ts`
+- **3-Tier Database Indexing** — Partial index for RLS admin checks (`profiles.id WHERE role = 'super-admin'`), 20 composite indexes for user feeds/admin queues/analytics, and single-column indexes for low-cardinality filters
+- **RLS Admin Check Optimization** — Partial index on `profiles(id) WHERE role = 'super-admin'` eliminates sequential scans across 15+ table policies
+- **Composite Index Coverage** — `activity_logs`, `api_usage_logs`, `invoices`, `ai_conversations`, `support_tickets`, `webhook_logs`, `org_members`, `org_invitations`, and `referrals` use composite indexes matching Drizzle schema definitions
+- **Zero-Redundancy Index Policy** — Single-column indexes covered by composite leading columns are removed; index definitions sync between Drizzle schema and `supabase/schema.sql`
 
 ### 🛠️ Developer Experience
 

@@ -166,6 +166,40 @@ const tickets = await db
   .where(eq(supportTickets.userId, user.id));
 ```
 
+## Indexing Strategy
+
+The database uses a 3-tier indexing architecture optimized for Supabase RLS performance:
+
+### Partial Index for RLS Admin Checks
+
+Every RLS admin policy uses `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`. A partial index eliminates sequential scans:
+
+```sql
+CREATE INDEX idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin';
+```
+
+### Composite Indexes
+
+Composite indexes serve common query patterns (user feeds, admin queues, analytics):
+
+| Table              | Index                                                       | Pattern             |
+| :----------------- | :---------------------------------------------------------- | :------------------ |
+| `activity_logs`    | `(user_id, created_at DESC)`                                | User activity feed  |
+| `api_usage_logs`   | `(user_id, created_at DESC)`, `(endpoint, created_at DESC)` | Analytics queries   |
+| `invoices`         | `(user_id, invoice_date DESC)`                              | Billing history     |
+| `ai_conversations` | `(user_id, status)`, `(user_id, created_at DESC)`           | Conversation lists  |
+| `support_tickets`  | `(user_id, status)`, `(status, created_at DESC)`            | Ticket queues       |
+| `webhook_logs`     | `(provider, status)`, `(status, created_at DESC)`           | Monitoring/retry    |
+| `org_members`      | `(org_id, user_id)`, `(org_id, role)`                       | Membership lookups  |
+| `org_invitations`  | `(org_id, status)`                                          | Pending invites     |
+| `referrals`        | `(affiliate_id, status)`, `(affiliate_id, clicked_at DESC)` | Conversion tracking |
+
+### Single-Column Indexes
+
+Used only for low-cardinality filters or unique lookup patterns (e.g., `profiles.email`, `profiles.customer_id`, `invoices.status`).
+
+> **Rule:** Never add a single-column index if the column is already the leading column of a composite index — the composite covers it.
+
 ## Migrations
 
 ### Push Schema Changes (Development)

@@ -212,34 +212,36 @@ A full-featured admin panel at `/super-admin` — no third-party admin tools nee
 
 Security isn't a feature you add later — it's baked into every layer:
 
-| Security Layer               | Implementation                                                            | Protection Against                     |
-| :--------------------------- | :------------------------------------------------------------------------ | :------------------------------------- |
-| **Row Level Security (RLS)** | Policies on all 28 tables                                                 | Data isolation between users/tenants   |
-| **Edge Rate Limiting**       | Upstash Redis at middleware level                                         | DDoS, brute force, credential stuffing |
-| **Circuit Breaker**          | Auto IP ban after 5 violations                                            | Persistent attackers                   |
-| **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'`                    | XSS, code injection, clickjacking      |
-| **Webhook Verification**     | HMAC-SHA256 signature validation                                          | Forged webhook attacks                 |
-| **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput`                    | SQL injection, XSS, malformed data     |
-| **Session Management**       | Supabase Auth with auto-refresh                                           | Session hijacking, token expiry        |
-| **AAL Enforcement**          | Middleware inspects `AAL1`/`AAL2`; blocks `/dashboard` until TOTP done    | MFA bypass via page refresh            |
-| **CSRF Protection**          | Double-submit cookie with `NextResponse` recreation for first-render sync | Cross-site request forgery on all APIs |
-| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas                                | Search visibility, structured data     |
-| **Environment-Aware Logger** | `log.debug()` no-op in production (`lib/system/logger`)                   | Zero sync I/O in webhook hot paths     |
-| **CSRF Time Validation**     | Future-timestamp rejection + 60s clock-skew tolerance                     | Token bypass via crafted timestamps    |
-| **Credit Deduction Guard**   | `p_amount > 0` check in `deduct_credits()` RPC                            | Credit inflation via negative amounts  |
-| **Profiles Column Lock**     | RLS blocks 6 billing fields from user-side UPDATEs                        | Privilege escalation, billing bypass   |
-| **Contact Form RLS Guard**   | Email regex + length constraints on public INSERT                         | Spam, malformed data at database layer |
-| **Health Check Cache**       | 30s in-memory TTL on `getSystemHealth()`                                  | DoS via repeated health endpoint calls |
-| **Cursor Pagination**        | All admin list queries use cursor-based pagination                        | Memory exhaustion on large datasets    |
-| **Invoice RLS Lockdown**     | INSERT restricted to `service_role` only                                  | User-fabricated invoice records        |
-| **Storage Folder Scoping**   | `post-images` INSERT scoped to user's own folder                          | Cross-user file uploads                |
-| **Sentry PII Opt-In**        | `sendDefaultPii` gated behind env var (off by default)                    | GDPR/CCPA compliance violations        |
-| **Search Result Clamping**   | `search_knowledge_base()` capped at 50 results                            | Excessive result set abuse             |
-| **WebAuthn Cleanup**         | Hourly `cleanup_expired_webauthn_challenges()` via QStash + Trigger.dev   | Stale challenge token accumulation     |
-| **CI Build Gating**          | `build: needs: [quality]` — lint + type-check must pass first             | Deploying broken code to production    |
-| **Billing Route Rate Limit** | `checkRateLimit()` on checkout, cancel, portal routes                     | Payment provider API abuse             |
-| **Subscription Lookup**      | Query by `providerSubscriptionId`, not internal UUID                      | Subscription correlation failures      |
-| **IDOR Prevention**          | No raw `uid` query params — authenticated users only                      | Purchase status data exposure          |
+| Security Layer               | Implementation                                                              | Protection Against                      |
+| :--------------------------- | :-------------------------------------------------------------------------- | :-------------------------------------- |
+| **Row Level Security (RLS)** | Policies on all 28 tables                                                   | Data isolation between users/tenants    |
+| **Edge Rate Limiting**       | Upstash Redis at middleware level                                           | DDoS, brute force, credential stuffing  |
+| **Circuit Breaker**          | Auto IP ban after 5 violations                                              | Persistent attackers                    |
+| **CSP Headers**              | Nonce-based CSP via `proxy.ts` with `'strict-dynamic'`                      | XSS, code injection, clickjacking       |
+| **Webhook Verification**     | HMAC-SHA256 signature validation                                            | Forged webhook attacks                  |
+| **Input Validation**         | Zod i18n-aware factory functions +`FloatingLabelInput`                      | SQL injection, XSS, malformed data      |
+| **Session Management**       | Supabase Auth with auto-refresh                                             | Session hijacking, token expiry         |
+| **AAL Enforcement**          | Middleware inspects `AAL1`/`AAL2`; blocks `/dashboard` until TOTP done      | MFA bypass via page refresh             |
+| **CSRF Protection**          | Double-submit cookie with `NextResponse` recreation for first-render sync   | Cross-site request forgery on all APIs  |
+| **SEO Integration**          | `generatePageMetadata()` + JSON-LD schemas                                  | Search visibility, structured data      |
+| **Environment-Aware Logger** | `log.debug()` no-op in production (`lib/system/logger`)                     | Zero sync I/O in webhook hot paths      |
+| **CSRF Time Validation**     | Future-timestamp rejection + 60s clock-skew tolerance                       | Token bypass via crafted timestamps     |
+| **Credit Deduction Guard**   | `p_amount > 0` check in `deduct_credits()` RPC                              | Credit inflation via negative amounts   |
+| **Profiles Column Lock**     | RLS blocks 6 billing fields from user-side UPDATEs                          | Privilege escalation, billing bypass    |
+| **Contact Form RLS Guard**   | Email regex + length constraints on public INSERT                           | Spam, malformed data at database layer  |
+| **Health Check Cache**       | 30s in-memory TTL on `getSystemHealth()`                                    | DoS via repeated health endpoint calls  |
+| **Cursor Pagination**        | All admin list queries use cursor-based pagination                          | Memory exhaustion on large datasets     |
+| **Invoice RLS Lockdown**     | INSERT restricted to `service_role` only                                    | User-fabricated invoice records         |
+| **Storage Folder Scoping**   | `post-images` INSERT scoped to user's own folder                            | Cross-user file uploads                 |
+| **Sentry PII Opt-In**        | `sendDefaultPii` gated behind env var (off by default)                      | GDPR/CCPA compliance violations         |
+| **Search Result Clamping**   | `search_knowledge_base()` capped at 50 results                              | Excessive result set abuse              |
+| **WebAuthn Cleanup**         | Hourly `cleanup_expired_webauthn_challenges()` via QStash + Trigger.dev     | Stale challenge token accumulation      |
+| **CI Build Gating**          | `build: needs: [quality]` — lint + type-check must pass first               | Deploying broken code to production     |
+| **Billing Route Rate Limit** | `checkRateLimit()` on checkout, cancel, portal routes                       | Payment provider API abuse              |
+| **Subscription Lookup**      | Query by `providerSubscriptionId`, not internal UUID                        | Subscription correlation failures       |
+| **IDOR Prevention**          | No raw `uid` query params — authenticated users only                        | Purchase status data exposure           |
+| **RLS Index Optimization**   | Partial index on `profiles(id) WHERE role = 'super-admin'` for 15+ policies | Sequential scans on every RLS check     |
+| **Composite Index Coverage** | 20+ composite indexes matching actual query patterns in Drizzle schema      | Slow queries at scale, index redundancy |
 
 > 🔒 **Security Audit Result:** AgentNative passed a comprehensive security audit with **no critical vulnerabilities found**. See [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) for the full transparency report.
 
