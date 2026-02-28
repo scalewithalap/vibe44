@@ -239,7 +239,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
 
       <div className="flex items-center mb-6 space-x-2">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             type="search"
             placeholder={t("placeholders.search")}
