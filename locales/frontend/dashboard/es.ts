@@ -296,6 +296,7 @@ const messages = {
       },
       buttons: {
         create: "Crear Proyecto",
+        creating: "Creando Proyecto...",
       },
       toasts: {
         created: "Proyecto creado exitosamente",

@@ -22,6 +22,7 @@ import {
   MoreHorizontal,
   Trash2,
   Pencil,
+  CornerDownLeft,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -182,7 +183,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               <Button className="ml-2">
                 <Plus className="h-4 w-4" /> {t("newProject")}
               </Button>
-              </DialogTrigger>
+            </DialogTrigger>
             <DialogContent
               className="bg-white/50"
               onKeyDown={(e) => {
@@ -218,8 +219,17 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               </div>
               <DialogFooter>
                 <Button onClick={handleCreate} disabled={creating}>
-                  {t("buttons.create")}
-                  {creating && <span className="ml-0.5 animate-spin">⏳</span>}
+                  {creating ? (
+                    <>
+                      {t("buttons.creating")}
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                    </>
+                  ) : (
+                    <>
+                      {t("buttons.create")}
+                      <CornerDownLeft strokeWidth={3} />
+                    </>
+                  )}
                 </Button>
               </DialogFooter>
             </DialogContent>
