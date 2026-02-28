@@ -202,6 +202,16 @@ const messages = {
       fetchProfileError: "Échec de la récupération du profil",
     },
 
+    /** Callback error messages (shown as banner on /login after redirect) */
+    callbackErrors: {
+      otp_expired:
+        "Votre lien magique a expiré. Veuillez en demander un nouveau ci-dessous.",
+      access_denied:
+        "Accès refusé. Le lien a peut-être expiré ou a déjà été utilisé.",
+      auth_code_error:
+        "L'authentification a échoué. Veuillez réessayer de vous connecter.",
+    },
+
     /** Client-side error for Auth page */
     error: "Erreur d'authentification ! Veuillez réessayer.",
   },

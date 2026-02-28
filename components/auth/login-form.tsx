@@ -27,11 +27,19 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, Sparkles, Fingerprint, MailIcon } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Sparkles,
+  Fingerprint,
+  MailIcon,
+  AlertCircle,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/button";
@@ -60,11 +68,15 @@ export function LoginForm() {
   const t = useTranslations("Auth");
   const tCommon = useTranslations("Common");
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isMagicLinkLoading, setIsMagicLinkLoading] = React.useState(false);
   const [isMagicLinkSent, setIsMagicLinkSent] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
   const [isPasskeyLoading, setIsPasskeyLoading] = React.useState(false);
+
+  // Callback error state (e.g., expired magic link, denied OAuth)
+  const [callbackError, setCallbackError] = React.useState<string | null>(null);
 
   // MFA challenge state
   const [showMfaChallenge, setShowMfaChallenge] = React.useState(false);
@@ -90,6 +102,16 @@ export function LoginForm() {
     mode: "onSubmit",
     reValidateMode: "onChange",
   });
+
+  // ─── Read callback error from URL on mount ────────────────────────────
+  React.useEffect(() => {
+    const errorParam = searchParams.get("error");
+    if (errorParam) {
+      setCallbackError(errorParam);
+      // Clean the URL so the error doesn't persist on manual refresh
+      window.history.replaceState({}, "", "/login");
+    }
+  }, [searchParams]);
 
   // Auto-detect pending MFA on page load (e.g., after a page refresh during
   // the MFA challenge step). The middleware now allows AAL1 users with MFA
@@ -343,6 +365,41 @@ export function LoginForm() {
         <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-lg mx-auto">
+          {/* Callback Error Banner */}
+          {callbackError && (
+            <m.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="mb-6 flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p className="flex-1">
+                {(() => {
+                  const knownCodes = [
+                    "otp_expired",
+                    "access_denied",
+                    "auth_code_error",
+                  ] as const;
+                  const key = knownCodes.includes(
+                    callbackError as (typeof knownCodes)[number],
+                  )
+                    ? callbackError
+                    : "auth_code_error";
+                  return t(`callbackErrors.${key}` as Parameters<typeof t>[0]);
+                })()}
+              </p>
+              <button
+                type="button"
+                onClick={() => setCallbackError(null)}
+                className="shrink-0 rounded-md p-0.5 hover:bg-destructive/10 transition-colors"
+                aria-label="Dismiss"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </m.div>
+          )}
+
           {/* Header */}
           <div className="flex items-start justify-between mb-8">
             <div>

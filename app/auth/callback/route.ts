@@ -5,6 +5,9 @@
  *
  * Handles server-side auth code exchange for OAuth flows.
  * This is where providers like Google/Github redirect back to.
+ *
+ * Also handles Supabase error redirects (e.g., expired magic links) by
+ * forwarding the specific error_code to /login for user-facing display.
  * =============================================================================
  */
 
@@ -30,11 +33,26 @@ export async function GET(request: Request) {
     // Malformed URL — fall back to dashboard
   }
 
+  // ─── Handle Supabase error redirects (e.g., expired magic links) ──────
+  // Supabase redirects here with ?error=access_denied&error_code=otp_expired
+  // when a magic link or OTP has expired. Forward the specific code to /login.
+  const errorCode = searchParams.get("error_code");
+  const error = searchParams.get("error");
+
+  if (error || errorCode) {
+    const code = errorCode || error || "auth_callback_error";
+    return NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent(code)}`,
+    );
+  }
+
+  // ─── Exchange auth code for session ───────────────────────────────────
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error: exchangeError } =
+      await supabase.auth.exchangeCodeForSession(code);
 
-    if (!error) {
+    if (!exchangeError) {
       const forwardedHost = request.headers.get("x-forwarded-host");
       const isLocalEnv = isDevMode();
 

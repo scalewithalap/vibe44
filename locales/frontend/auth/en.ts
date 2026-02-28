@@ -219,6 +219,14 @@ const messages = {
       fetchProfileError: "Failed to fetch profile",
     },
 
+    /** Callback error messages (shown as banner on /login after redirect) */
+    callbackErrors: {
+      otp_expired: "Your link has expired. Please request a new one.",
+      access_denied:
+        "Access was denied. The link may have expired or already been used.",
+      auth_code_error: "Authentication failed. Please try signing in again.",
+    },
+
     /** Client-side error for Auth page */
     error: "Authentication error! Please try again.",
   },

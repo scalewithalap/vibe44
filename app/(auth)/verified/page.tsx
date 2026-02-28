@@ -51,7 +51,7 @@ export default function VerifiedPage() {
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         className="w-full max-w-sm"
       >
-        <GlowCard color="emerald" className="p-8 text-center">
+        <GlowCard color="violet" className="p-8 text-center">
           <m.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -66,16 +66,16 @@ export default function VerifiedPage() {
             <CheckCircle2 className="h-8 w-8 text-emerald-500" />
           </m.div>
 
-          <h1 className="font-heading mb-2 text-2xl text-foreground">
+          <h1 className="font-heading font-bold mb-2 text-2xl text-foreground">
             {t("verifiedTitle")}
           </h1>
-          <p className="font-body mb-8 text-sm text-muted-foreground">
+          <p className="font-body mb-6 text-sm text-muted-foreground">
             {t("verifiedDesc")}
           </p>
 
-          <div className="flex items-center justify-center gap-2 text-sm text-foreground/80">
+          <div className="flex items-center justify-center gap-2 text-md text-foreground">
             <span>{t("verifiedRedirecting")}</span>
-            <span className="ml-0.5 animate-spin">⏳</span>
+            <span className="animate-spin">⏳</span>
           </div>
         </GlowCard>
       </m.div>

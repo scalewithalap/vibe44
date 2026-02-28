@@ -218,6 +218,16 @@ const messages = {
       fetchProfileError: "Fallo al obtener el perfil",
     },
 
+    /** Callback error messages (shown as banner on /login after redirect) */
+    callbackErrors: {
+      otp_expired:
+        "Tu enlace mágico ha expirado. Por favor solicita uno nuevo a continuación.",
+      access_denied:
+        "Acceso denegado. El enlace puede haber expirado o ya fue utilizado.",
+      auth_code_error:
+        "La autenticación falló. Por favor intenta iniciar sesión de nuevo.",
+    },
+
     /** Client-side error for Auth page */
     error: "¡Error de autenticación! Por favor, inténtalo de nuevo.",
   },
