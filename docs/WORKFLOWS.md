@@ -68,8 +68,10 @@ Read the workflow file in `.agent/workflows/` and follow each step.
 4. Add `m.div` spring animations.
 5. Use semantic color tokens.
 6. Add `aria-label` on icon buttons.
-7. Add translation keys (no hardcoded strings).
-8. Test dark mode + mobile responsive.
+7. Add Enter key support on dialogs/modals with `CornerDownLeft` indicator.
+8. Use spinning `⏳` emoji for loading states.
+9. Add translation keys (no hardcoded strings).
+10. Test dark mode + mobile responsive.
 
 ### Database Migration (`database-migration.md`)
 
@@ -100,6 +102,7 @@ Read the workflow file in `.agent/workflows/` and follow each step.
 2. Create root aggregator `locales/frontend/{lang}.ts`.
 3. Add to `i18n/routing.ts` and `middleware.ts`.
 4. Verify 100% key parity with existing locales.
+5. Run `npx tsx scripts/find-missing-translations.ts` to confirm zero discrepancies.
 
 ### Add OAuth Provider (`add-oauth-provider.md`)
 

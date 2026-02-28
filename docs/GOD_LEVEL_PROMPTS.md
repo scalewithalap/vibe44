@@ -470,6 +470,9 @@ Before submitting, verify:
 - [ ] cn() utility for class merging
 - [ ] JSDoc documentation block
 - [ ] aria-label on icon buttons
+- [ ] Enter key support on dialogs/modals (onKeyDown handler)
+- [ ] CornerDownLeft indicator on action buttons where applicable
+- [ ] Loading states use spinning ⏳ emoji (not spinner icons)
 - [ ] Dark mode tested
 - [ ] Mobile responsive
 ```
@@ -716,6 +719,8 @@ Run this protocol when you have:
 - [ ] Added new component patterns
 - [ ] Modified the design system tokens
 - [ ] Created new workflows or API routes
+- [ ] Added/modified translation keys (run i18n validation scripts)
+- [ ] Changed keyboard accessibility patterns (Enter key, CornerDownLeft)
 
 ### Step 1: Identify Affected Documentation
 
@@ -1073,10 +1078,12 @@ When adding new UI strings to the codebase:
 
 ### Anti-Hallucination Rules
 
-- NEVER invent sub-module names. Use only the 11 listed above.
+- NEVER invent sub-module names. Use only the 14 listed in the i18n SKILL.md.
 - NEVER add keys to one locale without adding to ALL locales.
 - NEVER use string concatenation for translated strings (use interpolation: {name}).
 - NEVER translate variable names inside {curly braces}.
+- After changes, run: npx tsx scripts/find-missing-locale-keys.ts (detect used-but-undefined keys)
+- After changes, run: npx tsx scripts/find-missing-translations.ts (verify cross-locale parity)
 ```
 
 ---

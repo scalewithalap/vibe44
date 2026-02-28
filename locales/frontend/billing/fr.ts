@@ -135,9 +135,7 @@ export const messages = {
       labels: {
         name: "Nom Complet",
       },
-      placeholders: {
-        name: "Jean Dupont",
-      },
+      placeholders: {},
       disclaimer:
         "Nous allons créer un compte sécurisé pour vous. Vous recevrez un email pour définir votre mot de passe après le paiement.",
       submit: "Procéder au Paiement",

@@ -47,7 +47,6 @@ const messages = {
       makeMember: "Rendre Membre",
       removeFromTeam: "Retirer de l'équipe",
       empty: "Aucun membre pour l'instant. Invitez quelqu'un pour commencer.",
-      title: "Membres de l'Équipe",
       description: "Gérez les membres de votre équipe et leurs rôles.",
     },
     invite: {
@@ -108,7 +107,6 @@ const messages = {
     dashboard: {
       title: "Tableau de Bord de l'Organisation",
       description: "Gérez les membres de votre équipe et les permissions.",
-      membersTitle: "Membres de l'Équipe",
       membersDescription:
         "{count, plural, =0 {Aucun membre} one {1 membre} other {# membres}} dans votre organisation",
       membersEmpty: "Aucun membre pour le moment",
@@ -132,17 +130,12 @@ const messages = {
         inviteFailed: "Échec de l'envoi de l'invitation",
         invited: "Invitation envoyée à {email}",
       },
-      relativeTime: {
-        today: "aujourd'hui",
-        yesterday: "hier",
-        daysAgo: "il y a {days} jours",
-      },
     },
     settings: {
       pageTitle: "Paramètres de l'Organisation",
       noOrgSelected: "Aucune Organisation Sélectionnée",
       noOrgDescription:
-        "Veuillez sélectionner ou créer une organisation dans la barre latérale pour gérer les paramètres.",
+        "Veuillez sélectionner ou créer une organisation depuis la barre latérale pour gérer les paramètres.",
 
       tabs: {
         profile: "Profil",
@@ -576,7 +569,7 @@ const messages = {
         lastUsed: "Dernier usage {date}",
         neverUsed: "Jamais utilisé",
         deleteTitle: "Supprimer Passkey",
-        renameTitle: "Renommer",
+        renameTitle: "Renommer Passkey",
       },
       removeDialog: {
         title: "Supprimer Passkey ?",

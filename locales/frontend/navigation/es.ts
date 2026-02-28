@@ -44,7 +44,6 @@ const messages = {
     testimonials: "Testimonios",
     createAccount: "Crear cuenta",
     logoAlt: "Logo de {company}",
-    analytics: "Analíticas",
     helpSupport: "Ayuda y soporte",
     overview: "Visión general",
   },

@@ -112,7 +112,6 @@ const messages = {
     callTitle: "Llámanos",
     callDesc: "Lun-Vie de 8am a 5pm.",
     nameLabel: "Tu nombre",
-    namePlaceholder: "Juan Pérez",
     messagePlaceholder: "Cuéntanos qué estás pensando...",
     success: "¡Mensaje enviado!",
     successDesc: "Gracias por contactarnos. Te responderemos pronto.",
@@ -124,7 +123,6 @@ const messages = {
     sending: "Enviando...",
     submitting: "Enviando...",
     placeholders: {
-      name: "Juan Pérez",
       firstName: "Juan",
       lastName: "Pérez",
       phone: "+1 (555) 000-0000",

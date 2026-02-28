@@ -22,7 +22,6 @@ const messages = {
       namePlaceholder: "Alap Putatunda",
       taglineLabel: "Biografía en una línea (Opcional)",
       taglinePlaceholder: "Desarrollador Full Stack",
-      uploadAvatar: "Subir Avatar",
     },
     role: {
       title: "Cuéntanos sobre ti.",

@@ -4,13 +4,13 @@
 
 ## Auth Methods
 
-| Method           | Type         | Implementation                                    |
-| :--------------- | :----------- | :------------------------------------------------ |
-| Email + Password | Credentials  | `supabase.auth.signUp()` / `signInWithPassword()` |
-| Magic Link       | Passwordless | `supabase.auth.signInWithOtp()`                   |
-| OAuth            | Social       | Google, GitHub, Discord, Apple, Twitter           |
-| Passkeys         | WebAuthn     | `@simplewebauthn/server` v13.x                    |
-| MFA              | TOTP         | `supabase.auth.mfa.enroll()` / `verify()`         |
+| Method           | Type         | Implementation                                                                         |
+| :--------------- | :----------- | :------------------------------------------------------------------------------------- |
+| Email + Password | Credentials  | `supabase.auth.signUp()` / `signInWithPassword()`                                      |
+| Magic Link       | Passwordless | `supabase.auth.signInWithOtp()` — Enter key triggers send when password field is empty |
+| OAuth            | Social       | Google, GitHub, Discord, Apple, Twitter                                                |
+| Passkeys         | WebAuthn     | `@simplewebauthn/server` v13.x                                                         |
+| MFA              | TOTP         | `supabase.auth.mfa.enroll()` / `verify()`                                              |
 
 ## Supabase Client Matrix
 
@@ -47,6 +47,15 @@ Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF C
 3. If no session → redirect to `/login`.
 4. If session exists → check if user needs onboarding → allow access.
 5. For admin routes → middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) and verifies `role === 'super-admin'`.
+
+## Auth Branding & UI Integrity
+
+The split-screen authentication UI (`auth-branding.tsx`) enforces consistent visual integrity:
+
+- **Layout Synchronization** — Testimonial carousel and surrounding text bounds use matched widths to prevent misalignment
+- **Overflow Prevention** — X/Y scrollbars are eliminated from the testimonial slider container
+- **No "Remember Me" Toggle** — Supabase Auth uses persistent sessions natively, making a "Remember Me" checkbox redundant; the toggle is intentionally excluded from `login-form.tsx`
+- **Magic Link Enter Key** — The login form detects empty password fields and triggers Magic Link submission on Enter key press, providing frictionless passwordless authentication
 
 ## Signup Form Validation
 

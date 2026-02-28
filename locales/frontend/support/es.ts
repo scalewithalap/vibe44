@@ -94,7 +94,6 @@ const messages = {
         preview: "Conversación de invitado",
       },
       statusLabel: {
-        open: "Abierto",
         resolved: "Resuelto",
         pending: "Pendiente",
       },
@@ -158,7 +157,6 @@ const messages = {
         sendReply: "Enviar Respuesta",
         replySent: "Respuesta enviada exitosamente",
         replyError: "Error al enviar respuesta",
-        replySuccess: "Respuesta agregada exitosamente",
         replyLabel: "Responder al ticket",
         attach: "Adjuntar archivos",
       },

@@ -117,6 +117,10 @@ npm run db:generate  # Generate migration files
 npm run db:studio    # Open Drizzle Studio (visual DB editor)
 npm run test         # Run unit tests (Vitest)
 npm run test:e2e     # Run E2E tests (Playwright)
+
+# i18n validation
+npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined translation keys
+npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
 ```
 
 ## 7. Remove Mock Data (When Ready)

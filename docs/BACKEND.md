@@ -292,6 +292,10 @@ npm run db:studio    # Visual DB editor
 npm run type-check   # TypeScript strict check
 npm run test         # Unit tests (Vitest)
 npm run test:e2e     # E2E tests (Playwright)
+
+# i18n validation
+npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined keys
+npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
 ```
 
 ---

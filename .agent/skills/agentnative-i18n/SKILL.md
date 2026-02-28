@@ -422,6 +422,25 @@ npm run type-check
 
 Catches mismatched keys between locales at compile time via `as const` inference.
 
+### Discrepancy Detection Scripts
+
+Two automated scripts ensure locale integrity:
+
+```bash
+# Detect used-but-undefined translation keys across the codebase
+npx tsx scripts/find-missing-locale-keys.ts
+# Output: scripts/reports/missing-locale-keys.md
+
+# Detect missing/orphaned keys across en.ts, es.ts, fr.ts (all 14 sub-modules)
+npx tsx scripts/find-missing-translations.ts
+# Output: scripts/reports/missing-translations.md
+```
+
+- `find-missing-locale-keys.ts` scans for `useTranslations()`, `getTranslations()`, and `t()` references and cross-checks them against `en.ts` definitions
+- `find-missing-translations.ts` deep-compares key structures across all 14 sub-modules, reporting both missing and orphaned keys per locale
+
+> **Enforcement:** All 3 locales (en, es, fr) maintain 100% structural key parity across all 14 sub-modules. Run both scripts after every translation change.
+
 ---
 
 ## Security & Performance

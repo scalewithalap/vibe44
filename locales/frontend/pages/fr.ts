@@ -111,7 +111,6 @@ const messages = {
     callTitle: "Appelez-nous",
     callDesc: "Lun-Ven de 8h à 17h.",
     nameLabel: "Votre nom",
-    namePlaceholder: "Jean Dupont",
     messagePlaceholder: "Dites-nous ce que vous pensez...",
     success: "Message envoyé !",
     successDesc: "Merci de nous avoir contactés. Nous vous répondrons bientôt.",
@@ -123,7 +122,6 @@ const messages = {
     sending: "Envoi...",
     submitting: "Envoi...",
     placeholders: {
-      name: "Jean Dupont",
       firstName: "Jean",
       lastName: "Dupont",
       phone: "+1 (555) 000-0000",

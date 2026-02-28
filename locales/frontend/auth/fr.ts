@@ -31,7 +31,6 @@ const messages = {
     emailPlaceholder: "vous@exemple.com",
     passwordLabel: "Mot de passe",
     nameLabel: "Nom complet",
-    namePlaceholder: "Jean Dupont",
     rememberMe: "Se souvenir de moi",
     forgotPassword: "Mot de passe oublié ?",
     noAccount: "Pas de compte ?",
@@ -73,8 +72,6 @@ const messages = {
     createPassword: "Créer un Mot de passe",
     confirmYourPassword: "Confirmez votre Mot de passe",
     bySigningUp: "En vous inscrivant, vous acceptez nos",
-    terms: "Conditions d'Utilisation",
-    privacy: "Politique de Confidentialité",
     and: "et",
     verifiedTitle: "E-mail Vérifié",
     verifiedDesc:

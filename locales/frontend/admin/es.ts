@@ -36,7 +36,6 @@ const messages = {
       blogCategories: "Categorías del Blog",
       conversations: "Conversaciones IA",
       tickets: "Tickets de Soporte",
-      analytics: "Analíticas",
       legal: "Documentos Legales",
       knowledgeBase: "Base de Conocimiento",
       waitlist: "Lista de Espera",

@@ -42,8 +42,6 @@ const messages = {
 
     noAccount: "¿No tienes cuenta?",
     hasAccount: "¿Ya tienes cuenta?",
-    resetPasswordDesc:
-      "Introduce tu correo y te enviaremos un enlace para restablecer tu contraseña",
     sendResetLink: "Enviar enlace",
     emailSent: "¡El correo electrónico ha sido enviado!",
     resetLinkSent:
@@ -51,9 +49,6 @@ const messages = {
     backToLogin: "Volver a Iniciar Sesión",
     enterVerifiedEmail:
       "Ingresa tu correo verificado para recibir un enlace de recuperación seguro.",
-    checkEmail: "Revisa tu correo",
-    checkEmailDesc:
-      "Si existe una cuenta con ese correo, te hemos enviado instrucciones para restablecer tu contraseña.",
     setNewPassword: "Establecer Nueva Contraseña",
     chooseStrongPassword:
       "Elige una contraseña fuerte para proteger tu cuenta.",
@@ -71,23 +66,10 @@ const messages = {
     verifying: "Verificando el enlace de recuperación...",
     invalidLink: "Enlace de Recuperación Inválido",
     requestNewLink: "Solicitar Nuevo Enlace de Recuperación",
-    passwordUpdateFailed: "Error al actualizar contraseña",
-    signOut: "Cerrar Sesión",
-    verifyEmail: "Verificar Correo",
-    verifyEmailDesc: "Hemos enviado un enlace de verificación a {email}",
-    resendVerification: "Reenviar correo de verificación",
-    verificationSent: "Correo de verificación enviado",
-    magicLinkSent: "Enlace mágico enviado a tu correo",
 
     validEmail: "Correo electrónico inválido",
-    passwordMinLength: "La contraseña debe tener al menos 8 caracteres",
-    passwordsDoNotMatch: "Las contraseñas no coinciden",
 
     // Auth failures
-    signInFailed:
-      "Error al iniciar sesión. Por favor verifica tus credenciales.",
-    signUpFailed: "Error al registrarse. Por favor intenta de nuevo.",
-    generic: "Ocurrió un error inesperado",
     sessionExpired:
       "Tu sesión ha expirado. Por favor solicita un nuevo enlace.",
 
@@ -114,8 +96,6 @@ const messages = {
     createPassword: "Crear una Contraseña",
     confirmYourPassword: "Confirma tu Contraseña",
     bySigningUp: "Al registrarte, aceptas nuestros",
-    terms: "Términos de Servicio",
-    privacy: "Política de Privacidad",
     and: "y",
     verifiedTitle: "Correo Verificado",
     verifiedDesc:

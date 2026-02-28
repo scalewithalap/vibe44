@@ -116,6 +116,36 @@ import { m } from "motion/react";
 className = "text-foreground bg-background border-border";
 ```
 
+### Keyboard Accessibility
+
+All dialogs and modals support Enter key for primary action:
+
+```tsx
+onKeyDown={(e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handlePrimaryAction();
+  }
+}}
+```
+
+Action buttons display `CornerDownLeft` visual indicator:
+
+```tsx
+import { CornerDownLeft } from "lucide-react";
+<Button>
+  {t("save")} <CornerDownLeft className="ml-1 h-3 w-3 opacity-50" />
+</Button>;
+```
+
+### Loading States
+
+Use spinning emoji instead of traditional spinners:
+
+```tsx
+<span className="ml-0.5 animate-spin">⏳</span>
+```
+
 ## 5. Add to Index (if applicable)
 
 For `components/ui/`, add to `components/ui/index.ts`:
@@ -147,6 +177,9 @@ npm run lint
 - [ ] Dark mode compatible
 - [ ] Has JSDoc documentation
 - [ ] All user-facing strings use translation keys (`useTranslations` / `getTranslations`)
+- [ ] Enter key support on dialogs/modals (onKeyDown handler)
+- [ ] `CornerDownLeft` indicator on action buttons where applicable
+- [ ] Loading states use spinning `⏳` emoji
 - [ ] Exported from index file
 
 > 📖 **Reference Docs:** [FRONTEND_ARCHITECTURE.md](../../docs/FRONTEND_ARCHITECTURE.md) · [Frontend SKILL.md](../../.agent/skills/agentnative-frontend/SKILL.md) · [i18n SKILL.md](../../.agent/skills/agentnative-i18n/SKILL.md)

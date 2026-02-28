@@ -281,12 +281,7 @@ const messages = {
     marketing: "Componentes de marketing",
     updates: "Actualizaciones de por vida",
   },
-  Contact: {
-    metaTitle: "Contáctanos",
-    metaDescription:
-      "Ponte en contacto con nuestro equipo para soporte, ventas o consultas generales.",
-    phone: "+19876543210",
-  },
+
   Pricing: {
     metaTitle: "Precios",
     metaDescription:
@@ -410,9 +405,6 @@ const messages = {
     licenceCostSubLabel: "pago único, sin subs",
     disclaimer:
       "Las estimaciones son ilustrativas. Los resultados reales pueden variar con la complejidad del proyecto.",
-    // Legacy keys (kept for backward compat)
-    totalLabel: "Valor Total",
-    totalSavedDesc: "ahorrado por proyecto",
   },
   Comparison: {
     pill: "Comparación de Funcionalidades",

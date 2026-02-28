@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **GlowCard Component** — Animated shine, mesh gradients, and colored glow effects
 - **Spring Animations** — `motion/react` with `stiffness: 50`, staggered fade-ins via LazyMotion
 - **Floating Label Inputs** — Premium animated label transitions on all forms (auth, checkout, contact, onboarding, settings, projects, org, tickets, admin)
+- **Emoji Loader System** — A streamlined spinning time-emoji (`⏳`) replaces traditional spinner icons across all interaction points, including auth forms, dashboard views, billing, MFA/passkey buttons, API key generation, project creation, support chat, ticket replies, and super-admin interfaces
 - **Affiliate Application Card** — Bento Grid layout with `lucide-react` icons (Banknote, CalendarCheck, LineChart), `backdrop-blur-3xl`, iridescent shines, staggered `motion/react` spring animations, and `rounded-4xl` benefit panels
 - **Sidebar Polish** — Admin Panel / Back to Dashboard buttons match `NavMain` styling and hover bounds; Rocket icon horizontally centered when sidebar is collapsed; invite card hides when user is admin or on admin route
 
@@ -39,6 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **API-Driven Password Reset** — `/api/auth/reset-password` handles password updates server-side; automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing the `insufficient_aal` restriction; recovery sessions are destroyed via `signOut()` on both success and failure paths
 - **Hard Navigation After Login** — `window.location.href = '/dashboard'` replaces `router.push()` after successful login, ensuring middleware runs with freshly set auth cookies from `signInWithPassword()`
 - **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user's full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
+- **Auth Branding Integrity** — `auth-branding.tsx` synchronizes layout widths between the testimonial carousel and surrounding text bounds, eliminates overflow scrollbars intersecting the testimonial slider, and removes the redundant "Remember Me" toggle (Supabase Auth uses persistent sessions natively)
+- **Magic Link Enter Key** — Login form detects empty password fields and triggers Magic Link submission on Enter key press, providing frictionless passwordless authentication
 
 ### 💳 Universal Payment Adapter
 
@@ -263,6 +266,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Cookie-Based Locale Detection** — No URL prefix strategy; locale stored in `NEXT_LOCALE` cookie for clean URLs
 - **Add-Locale Workflow** — Step-by-step guide in `.agent/workflows/add-locale.md`
 - **Feature Flag Gated** — `config.features.i18n` toggle enables or disables the entire system
+- **i18n Discrepancy Detection Scripts** — Two automated TypeScript scripts in `/scripts/` proactively detect locale issues: `find-missing-locale-keys.ts` scans the codebase for `useTranslations()`, `getTranslations()`, and `t()` references and cross-checks them against `en.ts` definitions; `find-missing-translations.ts` deep-compares key structures across all 14 sub-modules between `en.ts`, `es.ts`, and `fr.ts` — both output reports to `scripts/reports/`
+- **100% Locale Key Parity** — All Spanish and French locale files maintain full structural synchronization with the English source of truth across all 14 sub-modules, verified by automated metrics
 
 ### 📧 Universal Email Adapter
 
@@ -301,6 +306,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Contact Form** — Server-action-powered with Zod validation
 - **Waitlist** — Email capture for pre-launch
 
+### ♿ Accessibility & Keyboard Navigation
+
+- **Global Enter Key Support** — All `AlertDialogContent` and `DialogContent` wrappers include `onKeyDown` listeners that trigger primary actions on Enter key press, enabling keyboard-only operation across project creation/editing, blog category management, support ticket creation, user impersonation/deletion, MFA enable/disable, passkey removal, organization deletion, and subscription cancellation
+- **CornerDownLeft Visual Indicator** — Action buttons associated with Enter key flows display a `<CornerDownLeft />` icon beside their label to visually communicate keyboard shortcut support, applied across `projects-client.tsx`, `blog-categories/page.tsx`, `create-ticket-dialog.tsx`, `mfa-settings.tsx`, `passkey-settings.tsx`, `users-table.tsx`, `organizations-table.tsx`, and `billing-content.tsx`
+- **Onboarding Form Submission** — Multi-stage `/onboarding` flow wraps step contents in `<m.form>` components with primary traversal buttons set to `type="submit"`, enabling Enter key progression through all onboarding steps without mouse interaction
+- **Dashboard Standalone Actions** — `org-settings-tabs.tsx` org-name configuration field includes an `onKeyDown` handler that triggers save on Enter key press
+
 ### ⚡ Performance
 
 - **LazyMotion** — ~85KB bundle reduction for motion features
@@ -331,6 +343,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`handleActionError()` Wrapper** — Standardized error handler in `lib/actions/error-handler.ts` for consistent `{ success, error }` responses across Server Actions
 - **Standardized File Headers** — ASCII headers + architecture summaries
 - **shadcn/ui** — 57 component primitives (you own the code)
+- **i18n Validation Scripts** — `npx tsx scripts/find-missing-locale-keys.ts` detects used-but-undefined translation keys; `npx tsx scripts/find-missing-translations.ts` detects missing/orphaned keys across locale files — both output actionable reports to `scripts/reports/`
 
 ### 🧪 Testing & Quality Assurance
 

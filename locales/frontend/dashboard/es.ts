@@ -130,11 +130,6 @@ const messages = {
         inviteFailed: "Error al enviar invitación",
         invited: "Invitación enviada a {email}",
       },
-      relativeTime: {
-        today: "hoy",
-        yesterday: "ayer",
-        daysAgo: "hace {days} días",
-      },
     },
     settings: {
       pageTitle: "Configuración de la Organización",
@@ -238,7 +233,6 @@ const messages = {
   },
   Dashboard: {
     Analytics: {
-      title: "Analítica",
       description: "Métricas detalladas de rendimiento e información",
     },
     Overview: {
@@ -568,7 +562,7 @@ const messages = {
         lastUsed: "Último uso {date}",
         neverUsed: "Nunca usado",
         deleteTitle: "Eliminar Passkey",
-        renameTitle: "Renombrar",
+        renameTitle: "Renombrar Passkey",
       },
       removeDialog: {
         title: "¿Eliminar Passkey?",

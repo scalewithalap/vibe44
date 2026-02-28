@@ -145,15 +145,16 @@ PAYMENT_PROVIDER=polar  # Was "stripe", now it's Polar — done
 
 AgentNative ships with a cohesive visual identity that makes your SaaS look like it had a dedicated design team.
 
-| Design Element          | Implementation                                                   | Why It Works                                                 |
-| :---------------------- | :--------------------------------------------------------------- | :----------------------------------------------------------- |
-| **Crystal Surfaces**    | `bg-white/5 backdrop-blur-2xl border-white/10`                   | Creates depth without heaviness — modern, premium feel       |
-| **GlowCard Component**  | Animated shine, mesh gradient, colored glow                      | Draws attention to key conversion points (pricing, CTAs)     |
-| **Spring Animations**   | `stiffness: 50`, staggered fade-ins via `motion/react`           | Feels alive and responsive, not janky or robotic             |
-| **Bento Grid Layouts**  | 8-column responsive grid system                                  | High information density without visual overload             |
-| **Tri-Font Typography** | Host Grotesk (Headings) + DM Sans (Body) + JetBrains Mono (Data) | Professional typographic hierarchy that guides the eye       |
-| **Split-Screen Auth**   | `AuthBranding` left panel + form right panel                     | Social proof + brand immersion during auth reduces drop-off  |
-| **OKLCH Color System**  | Perceptually uniform color tokens                                | Colors look consistent across screens — no "muddy" gradients |
+| Design Element          | Implementation                                                   | Why It Works                                                  |
+| :---------------------- | :--------------------------------------------------------------- | :------------------------------------------------------------ |
+| **Crystal Surfaces**    | `bg-white/5 backdrop-blur-2xl border-white/10`                   | Creates depth without heaviness — modern, premium feel        |
+| **GlowCard Component**  | Animated shine, mesh gradient, colored glow                      | Draws attention to key conversion points (pricing, CTAs)      |
+| **Spring Animations**   | `stiffness: 50`, staggered fade-ins via `motion/react`           | Feels alive and responsive, not janky or robotic              |
+| **Bento Grid Layouts**  | 8-column responsive grid system                                  | High information density without visual overload              |
+| **Tri-Font Typography** | Host Grotesk (Headings) + DM Sans (Body) + JetBrains Mono (Data) | Professional typographic hierarchy that guides the eye        |
+| **Split-Screen Auth**   | `AuthBranding` left panel + form right panel                     | Social proof + brand immersion during auth reduces drop-off   |
+| **OKLCH Color System**  | Perceptually uniform color tokens                                | Colors look consistent across screens — no "muddy" gradients  |
+| **Emoji Loader**        | Spinning `⏳` emoji replaces traditional spinner icons           | Distinctive, lightweight, and visually consistent system-wide |
 
 > 💡 **Design Tip:** The Glassmorphism 2.0 system is built on Tailwind v4 CSS custom properties. You can override any design token in your global CSS without touching component files.
 
@@ -348,7 +349,9 @@ Built-in team/organization system with role-based access:
 - 📊 **Usage Analytics** — `api_usage_logs` table for tracking API consumption
 - 📖 **API Documentation** — OpenAPI 3.0.3 specification with Scalar interactive docs
 - 🩺 **Health Endpoint** — `/api/health` for uptime monitoring with service status checks
-- 🔄 **Onboarding Flow** — Multi-step wizard with progress tracking
+- 🔄 **Onboarding Flow** — Multi-step wizard with progress tracking and Enter key progression through all steps
+- ♿ **Global Keyboard Accessibility** — Enter key support on all dialogs, modals, and forms with `CornerDownLeft` visual indicators; keyboard-only operation across the entire application
+- 🔍 **i18n Validation Scripts** — Automated locale key detection (`find-missing-locale-keys.ts`) and cross-locale parity checks (`find-missing-translations.ts`) with report output
 
 ---
 
@@ -356,22 +359,22 @@ Built-in team/organization system with role-based access:
 
 Every technology choice was made for a specific, strategic reason:
 
-| Layer          | Technology                     | Why This Specifically                                                                                                         |
-| :------------- | :----------------------------- | :---------------------------------------------------------------------------------------------------------------------------- |
-| **Framework**  | Next.js 16 (App Router)        | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for security checks at CDN level.        |
-| **Styling**    | Tailwind v4 + shadcn/ui        | Tailwind v4's native CSS approach eliminates PostCSS config. shadcn/ui gives you ownership of components (no npm dependency). |
-| **Language**   | TypeScript 5 (Strict) + Zod    | Strict mode catches errors at compile time. Zod validates at runtime boundaries. Together: zero-gap type safety.              |
-| **Database**   | Supabase (PostgreSQL 15)       | RLS for row-level security. Realtime for live updates. pgvector for embeddings. Auth built-in. All from one provider.         |
-| **ORM**        | Drizzle ORM                    | ~7.4KB gzipped. Type-safe. SQL-like syntax (no magic).`drizzle-kit push` for instant schema updates.                          |
-| **Payments**   | Universal Adapter              | Strategy Pattern wrapping Stripe, Polar, Lemon Squeezy, Dodo, Creem. Swap via env var. No vendor lock-in.                     |
-| **Email**      | Postmark / Resend (Adapter)    | Postmark for deliverability. Resend for developer experience. Swap via env var. 6 i18n-ready React Email templates.           |
-| **AI Chat**    | Google Gemini (2.5 Flash Lite) | Fast inference, large context window, cost-effective. Streaming support.                                                      |
-| **RAG**        | pgvector +`text-embedding-004` | 768-dimensional vectors stored in PostgreSQL. No separate vector DB needed. Cosine similarity search.                         |
-| **Voice**      | ElevenLabs + Web Audio API     | High-quality TTS/STT. Web Audio API for browser playback without UI framework dependencies.                                   |
-| **Queue**      | Upstash QStash                 | Serverless-native background jobs. At-least-once delivery. Built-in retry. Works on Vercel Edge.                              |
-| **Analytics**  | Universal Adapter (9 prov.)    | DataFast (default), GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.          |
-| **Rate Limit** | Upstash Redis                  | Edge-compatible. Sub-millisecond latency. Sliding window algorithm. Circuit breaker pattern.                                  |
-| **i18n**       | next-intl (3 languages)        | EN/ES/FR out of the box. Localized marketing, auth, and email templates. Cookie-based locale switcher. Add-locale workflow.   |
+| Layer          | Technology                     | Why This Specifically                                                                                                                                                |
+| :------------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Framework**  | Next.js 16 (App Router)        | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for security checks at CDN level.                                               |
+| **Styling**    | Tailwind v4 + shadcn/ui        | Tailwind v4's native CSS approach eliminates PostCSS config. shadcn/ui gives you ownership of components (no npm dependency).                                        |
+| **Language**   | TypeScript 5 (Strict) + Zod    | Strict mode catches errors at compile time. Zod validates at runtime boundaries. Together: zero-gap type safety.                                                     |
+| **Database**   | Supabase (PostgreSQL 15)       | RLS for row-level security. Realtime for live updates. pgvector for embeddings. Auth built-in. All from one provider.                                                |
+| **ORM**        | Drizzle ORM                    | ~7.4KB gzipped. Type-safe. SQL-like syntax (no magic).`drizzle-kit push` for instant schema updates.                                                                 |
+| **Payments**   | Universal Adapter              | Strategy Pattern wrapping Stripe, Polar, Lemon Squeezy, Dodo, Creem. Swap via env var. No vendor lock-in.                                                            |
+| **Email**      | Postmark / Resend (Adapter)    | Postmark for deliverability. Resend for developer experience. Swap via env var. 6 i18n-ready React Email templates.                                                  |
+| **AI Chat**    | Google Gemini (2.5 Flash Lite) | Fast inference, large context window, cost-effective. Streaming support.                                                                                             |
+| **RAG**        | pgvector +`text-embedding-004` | 768-dimensional vectors stored in PostgreSQL. No separate vector DB needed. Cosine similarity search.                                                                |
+| **Voice**      | ElevenLabs + Web Audio API     | High-quality TTS/STT. Web Audio API for browser playback without UI framework dependencies.                                                                          |
+| **Queue**      | Upstash QStash                 | Serverless-native background jobs. At-least-once delivery. Built-in retry. Works on Vercel Edge.                                                                     |
+| **Analytics**  | Universal Adapter (9 prov.)    | DataFast (default), GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.                                                 |
+| **Rate Limit** | Upstash Redis                  | Edge-compatible. Sub-millisecond latency. Sliding window algorithm. Circuit breaker pattern.                                                                         |
+| **i18n**       | next-intl (3 languages)        | EN/ES/FR out of the box. Localized marketing, auth, and email templates. Cookie-based locale switcher. Add-locale workflow. Automated discrepancy detection scripts. |
 
 ---
 

@@ -537,6 +537,8 @@ const keys = await client.developer.listKeys();
 
 **Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
 
+**Validation Scripts:** Run `npx tsx scripts/find-missing-locale-keys.ts` to detect used-but-undefined keys, and `npx tsx scripts/find-missing-translations.ts` to verify cross-locale parity across all 14 sub-modules.
+
 ---
 
 ## SEO Utilities
@@ -747,6 +749,10 @@ npm run db:studio    # Visual DB editor
 npm run type-check   # TypeScript check
 npm run test         # Unit tests
 npm run test:e2e     # Playwright E2E
+
+# i18n validation
+npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined keys
+npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
 ```
 
 ---

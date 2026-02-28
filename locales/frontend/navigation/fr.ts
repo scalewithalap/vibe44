@@ -45,13 +45,11 @@ const messages = {
     testimonials: "Témoignages",
     createAccount: "Créer un compte",
     logoAlt: "Logo {company}",
-    analytics: "Analytiques",
     helpSupport: "Aide & Support",
     overview: "Aperçu",
   },
   Footer: {
     copyright: "© {year} {company}. Tous droits réservés.",
-    terms: "Conditions d'utilisation",
     legal: "Légal",
     about: "À propos",
     careers: "Carrières",

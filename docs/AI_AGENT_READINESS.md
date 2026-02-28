@@ -97,6 +97,9 @@
 - [x] 4-layer comment hierarchy on all files
 - [x] Universal adapters (Payments, Email, Analytics)
 - [x] i18n system (next-intl, 3 locales, localized emails)
+- [x] i18n validation scripts (codebase key detection + cross-locale parity checks)
+- [x] Global keyboard accessibility (Enter key support, CornerDownLeft indicators)
+- [x] System-wide emoji loader pattern (spinning ⏳)
 - [x] RAG knowledge base with vector embeddings
 - [x] Credit-based AI usage with atomic deduction
 - [x] Voice interaction (Web Audio API + refundable credits)

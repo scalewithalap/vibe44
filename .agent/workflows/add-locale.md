@@ -74,6 +74,14 @@ npm run build
 
 Fix any missing keys flagged by `next-intl` at build time.
 
+Then run the i18n validation scripts to verify 100% cross-locale parity:
+
+```bash
+npx tsx scripts/find-missing-translations.ts
+```
+
+Fix any discrepancies reported in `scripts/reports/missing-translations.md`.
+
 ### 6. Manual Smoke Test
 
 1. Open the app in a browser.
@@ -91,6 +99,7 @@ Fix any missing keys flagged by `next-intl` at build time.
 - [ ] `NEW_LOCALE.ts` created in all 14 sub-module directories and fully translated
 - [ ] `locales/emails/NEW_LOCALE.ts` created and fully translated
 - [ ] `npm run build` passes with zero errors
+- [ ] `npx tsx scripts/find-missing-translations.ts` reports zero discrepancies
 - [ ] LocaleSwitcher shows the new language
 - [ ] Marketing, Auth, and Dashboard pages render correctly
 - [ ] Email templates send in the new language

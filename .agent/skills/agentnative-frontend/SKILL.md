@@ -245,11 +245,12 @@ const itemVariants = {
 
 ### Micro-Interactions
 
-| Interaction  | Animation                     |
-| :----------- | :---------------------------- |
-| Button Click | `scale: 0.98` → `scale: 1`    |
-| Card Hover   | `scale: 1.02`, `bg-white/10`  |
-| Modal Open   | `spring` with `stiffness: 50` |
+| Interaction   | Animation                            |
+| :------------ | :----------------------------------- |
+| Button Click  | `scale: 0.98` → `scale: 1`           |
+| Card Hover    | `scale: 1.02`, `bg-white/10`         |
+| Modal Open    | `spring` with `stiffness: 50`        |
+| Loading State | Spinning `⏳` emoji (`animate-spin`) |
 
 ---
 
@@ -276,6 +277,20 @@ function LoginForm() {
     </Form>
   );
 }
+```
+
+### Onboarding Form Submission
+
+The multi-stage `/onboarding` flow wraps each step in `<m.form>` components with `type="submit"` on primary buttons:
+
+```tsx
+<m.form onSubmit={handleNext}>
+  {/* Step content fields */}
+  <Button type="submit">{t("next")}</Button>
+  <Button type="button" onClick={handleSkip}>
+    {t("skip")}
+  </Button>
+</m.form>
 ```
 
 ---
@@ -330,19 +345,46 @@ export { specificFunction } from "./module";
 
 ## Accessibility
 
-| Category       | Standard                                                           |
-| :------------- | :----------------------------------------------------------------- |
-| Keyboard Nav   | All interactive elements focusable                                 |
-| ARIA Labels    | All icon buttons have accessible names                             |
-| Color Contrast | WCAG AA minimum (4.5:1)                                            |
-| Focus Ring     | Visible focus indicators                                           |
-| Avatar Images  | `referrerPolicy="no-referrer"` on `<AvatarImage />` for OAuth URLs |
+| Category           | Standard                                                              |
+| :----------------- | :-------------------------------------------------------------------- |
+| Keyboard Nav       | All interactive elements focusable                                    |
+| Enter Key Support  | All dialogs and modals trigger primary action on Enter key press      |
+| ARIA Labels        | All icon buttons have accessible names                                |
+| Color Contrast     | WCAG AA minimum (4.5:1)                                               |
+| Focus Ring         | Visible focus indicators                                              |
+| Avatar Images      | `referrerPolicy="no-referrer"` on `<AvatarImage />` for OAuth URLs    |
+| Keyboard Indicator | `CornerDownLeft` icon beside action buttons signals Enter key support |
 
 ```tsx
 // ✅ Accessible icon button
 <Button size="icon" aria-label="Close dialog">
   <X className="h-4 w-4" />
 </Button>
+```
+
+### Global Enter Key Pattern
+
+`AlertDialogContent` and `DialogContent` wrappers include `onKeyDown` listeners:
+
+```tsx
+onKeyDown={(e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    handlePrimaryAction();
+  }
+}}
+```
+
+### CornerDownLeft Indicator
+
+Action buttons with Enter key support display a visual indicator:
+
+```tsx
+import { CornerDownLeft } from "lucide-react";
+
+<Button>
+  {t("save")} <CornerDownLeft className="ml-1 h-3 w-3 opacity-50" />
+</Button>;
 ```
 
 ---
@@ -575,4 +617,5 @@ return <Button>Submit</Button>; // Render the submit button
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
 - [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-Requested-With`?
+- [ ] Keyboard: Enter key support on dialogs/modals? `CornerDownLeft` indicator on action buttons?
 - [ ] No production `console.log` — gate behind `isDevMode()`?

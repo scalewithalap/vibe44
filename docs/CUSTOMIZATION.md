@@ -108,6 +108,20 @@ Helper functions in `lib/config/app.ts`: `isProjectsEnabled()`, `isOrganizations
 
 > **Critical:** Zero hardcoded strings. All user-facing text MUST use translation keys. 100% key parity across all locale files is mandatory. See the i18n SKILL.md for the full namespace routing table and how-to guides.
 
+### i18n Validation Scripts
+
+Two automated TypeScript scripts detect locale discrepancies before they reach production:
+
+| Script                   | Command                                        | Output                                    |
+| :----------------------- | :--------------------------------------------- | :---------------------------------------- |
+| **Missing Locale Keys**  | `npx tsx scripts/find-missing-locale-keys.ts`  | `scripts/reports/missing-locale-keys.md`  |
+| **Missing Translations** | `npx tsx scripts/find-missing-translations.ts` | `scripts/reports/missing-translations.md` |
+
+- `find-missing-locale-keys.ts` scans the codebase for `useTranslations()`, `getTranslations()`, and `t()` references and cross-checks them against `en.ts` definitions
+- `find-missing-translations.ts` deep-compares key structures across all 14 sub-modules between `en.ts`, `es.ts`, and `fr.ts` — detects both missing and orphaned keys
+
+> **Best Practice:** Run both scripts after adding or modifying translation keys to verify 100% structural parity across all locales.
+
 ## Analytics (Universal Adapter)
 
 Switch analytics providers via one env var:

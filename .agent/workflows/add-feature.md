@@ -176,7 +176,10 @@ npm run lint
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
 - [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes
 - [ ] UI components follow Glassmorphism 2.0 design system
+- [ ] Loading states use spinning `⏳` emoji (not spinner icons)
+- [ ] Enter key support on dialogs/modals with `CornerDownLeft` indicator
 - [ ] All user-facing strings use translation keys (i18n) in all 3 locales
+- [ ] i18n validation scripts pass (`find-missing-locale-keys.ts`, `find-missing-translations.ts`)
 - [ ] Pages have `error.tsx` and `loading.tsx` boundaries
 - [ ] Analytics tracking added for key user actions
 - [ ] Expensive reads cached with `cachedQuery()` from `@/lib/cache` (if applicable)
