@@ -24,7 +24,14 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
-import { Shield, ShieldCheck, ShieldOff, Copy, Check } from "lucide-react";
+import {
+  Shield,
+  ShieldCheck,
+  ShieldOff,
+  Copy,
+  Check,
+  CornerDownLeft,
+} from "lucide-react";
 import { toast } from "sonner";
 import {
   enrollMfa,
@@ -385,7 +392,10 @@ export function MfaSettings() {
                     <span className="ml-0.5 animate-spin">⏳</span>
                   </>
                 ) : (
-                  t("buttons.verify")
+                  <>
+                    {t("buttons.verify")}
+                    <CornerDownLeft strokeWidth={3} />
+                  </>
                 )}
               </Button>
             </div>
@@ -431,7 +441,10 @@ export function MfaSettings() {
                   <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
-                t("buttons.disable")
+                <>
+                  {t("buttons.disable")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

@@ -23,6 +23,7 @@ import {
   Monitor,
   Check,
   X,
+  CornerDownLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
@@ -404,7 +405,10 @@ export function PasskeySettings() {
                   <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
-                t("buttons.remove")
+                <>
+                  {t("buttons.remove")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

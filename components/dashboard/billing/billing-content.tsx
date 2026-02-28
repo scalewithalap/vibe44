@@ -45,6 +45,7 @@ import {
   Check,
   AlertCircle,
   CreditCard,
+  CornerDownLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -572,9 +573,22 @@ export function BillingContent() {
                               </AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={handleCancelSubscription}
+                                disabled={actionLoading}
                                 className="bg-rose-600 hover:bg-rose-700 focus:ring-rose-600"
                               >
-                                {t("cancelModal.confirm")}
+                                {actionLoading ? (
+                                  <>
+                                    {t("cancelModal.confirm")}
+                                    <span className="ml-0.5 animate-spin">
+                                      ⏳
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    {t("cancelModal.confirm")}
+                                    <CornerDownLeft strokeWidth={3} />
+                                  </>
+                                )}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>

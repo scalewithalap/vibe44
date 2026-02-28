@@ -48,6 +48,7 @@ import {
   Trash2,
   Users,
   Eye,
+  CornerDownLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminDeleteOrganization } from "@/app/actions/admin";
@@ -290,7 +291,17 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={isDeleting}
             >
-              {isDeleting ? tCommon("deleting") : tCommon("deleteOrganization")}
+              {isDeleting ? (
+                <>
+                  {tCommon("deleting")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                </>
+              ) : (
+                <>
+                  {tCommon("deleteOrganization")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

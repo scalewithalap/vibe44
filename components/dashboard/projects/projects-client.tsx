@@ -366,8 +366,17 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               {tCommon("cancel")}
             </Button>
             <Button onClick={handleUpdate} disabled={updating}>
-              {tCommon("saveChanges")}
-              {updating && <span className="ml-0.5 animate-spin">⏳</span>}
+              {updating ? (
+                <>
+                  {tCommon("saving")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                </>
+              ) : (
+                <>
+                  {tCommon("saveChanges")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

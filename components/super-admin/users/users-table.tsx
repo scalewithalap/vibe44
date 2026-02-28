@@ -50,6 +50,7 @@ import {
   UserCog,
   Trash2,
   Shield,
+  CornerDownLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { startImpersonationAction } from "@/app/actions/impersonation";
@@ -336,8 +337,17 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               disabled={isPending}
               className="bg-amber-600 hover:bg-amber-700 focus:ring-amber-600"
             >
-              {tCommon("confirm")}
-              {isPending && <span className="ml-1 animate-spin">⏳</span>}
+              {isPending ? (
+                <>
+                  {tCommon("saving")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                </>
+              ) : (
+                <>
+                  {tCommon("confirm")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

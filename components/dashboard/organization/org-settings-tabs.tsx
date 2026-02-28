@@ -53,6 +53,7 @@ import {
   Trash2,
   CreditCard,
   ExternalLink,
+  CornerDownLeft,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -308,7 +309,10 @@ export function OrgSettingsTabs({
                   <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
-                t("general.save")
+                <>
+                  {t("general.save")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
               )}
             </Button>
           </div>

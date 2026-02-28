@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, CornerDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createTicket } from "@/app/actions/support-tickets";
@@ -214,8 +214,17 @@ export function CreateTicketDialog() {
             {t("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
-            {t("submit")}
-            {loading && <span className="ml-1 animate-spin">⏳</span>}
+            {loading ? (
+              <>
+                {tCommon("saving")}
+                <span className="ml-0.5 animate-spin">⏳</span>
+              </>
+            ) : (
+              <>
+                {t("submit")}
+                <CornerDownLeft strokeWidth={3} />
+              </>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

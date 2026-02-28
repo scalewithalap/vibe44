@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { format } from "date-fns";
-import { Edit, Plus, Trash2, Tag } from "lucide-react";
+import { Edit, Plus, Trash2, Tag, CornerDownLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 
@@ -336,8 +336,17 @@ export default function AdminBlogCategoriesPage() {
               {tCommon("cancel")}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving && <span className="mr-0.5 animate-spin">⏳</span>}
-              {editingCategory ? tCommon("update") : t("dialog.createBtn")}
+              {saving ? (
+                <>
+                  {tCommon("saving")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                </>
+              ) : (
+                <>
+                  {editingCategory ? tCommon("update") : t("dialog.createBtn")}
+                  <CornerDownLeft strokeWidth={3} />
+                </>
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
