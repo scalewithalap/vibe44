@@ -137,6 +137,7 @@ export const messages = {
       loginLink: "Already have an account? Log in",
       errors: {
         exists: "Account already exists. Please log in.",
+        error: "An error occurred during checkout.",
       },
     },
     success: {

@@ -95,6 +95,8 @@ const messages = {
       },
       statusLabel: {
         open: "Abierto",
+        resolved: "Resuelto",
+        pending: "Pendiente",
       },
       defaultTitle: "Conversación con IA",
       toggleChat: "Alternar chat",

@@ -621,6 +621,7 @@ const messages = {
       resetUsageError: "Error al activar restablecimiento de uso",
       fetchApiStatsError: "Error al obtener estadísticas de uso de API",
       fetchConversationError: "Error al obtener conversación",
+      updateConversationError: "Error al actualizar conversación",
       invalidStatus: "Estado inválido. Debe ser: active, resolved o escalated",
       messageContentRequired: "Contenido del mensaje requerido",
       sendReplyError: "Error al enviar respuesta",

@@ -155,7 +155,7 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
       }
     } catch (error) {
       console.error(`[GuestCheckout:${mode}] Error:`, error);
-      toast.error(error instanceof Error ? error.message : t("error"));
+      toast.error(error instanceof Error ? error.message : t("errors.error"));
     } finally {
       setIsLoading(false);
     }

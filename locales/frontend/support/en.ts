@@ -92,7 +92,10 @@ const messages = {
         yesterday: "Yesterday",
         daysAgo: "{days}d ago",
       },
-      statusLabel: {},
+      statusLabel: {
+        resolved: "Resolved",
+        pending: "Pending",
+      },
       guest: {
         preview: "Guest conversation",
       },

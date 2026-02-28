@@ -648,6 +648,7 @@ const messages = {
       fetchApiStatsError:
         "Échec de la récupération des statistiques d'utilisation de l'API",
       fetchConversationError: "Échec de la récupération de la conversation",
+      updateConversationError: "Échec de la mise à jour de la conversation",
       invalidStatus:
         "Statut invalide. Doit être : active, resolved ou escalated",
       messageContentRequired: "Le contenu du message est requis",

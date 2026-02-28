@@ -484,6 +484,8 @@ const messages = {
           "¿Qué proveedores de pago son compatibles desde el principio?",
         answer:
           "Incluimos un Adaptador de Pagos Universal conectado nativamente a Stripe, Polar, Lemon Squeezy, Dodo Payments y Creem. Puedes cambiar entre ellos al instante modificando una sola variable de entorno.",
+        answer_no_trial:
+          "Incluimos un Adaptador de Pagos Universal conectado nativamente a Stripe, Polar, Lemon Squeezy, Dodo Payments y Creem. Puedes cambiar entre ellos al instante modificando una sola variable de entorno.",
       },
       "2": {
         question: "¿Incluye integraciones de IA?",

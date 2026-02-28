@@ -630,6 +630,7 @@ const messages = {
       resetUsageError: "Failed to trigger usage reset",
       fetchApiStatsError: "Failed to fetch API usage stats",
       fetchConversationError: "Failed to fetch conversation",
+      updateConversationError: "Failed to update conversation",
       invalidStatus: "Invalid status. Must be: active, resolved, or escalated",
       messageContentRequired: "Message content is required",
       sendReplyError: "Failed to send reply",

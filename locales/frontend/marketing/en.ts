@@ -478,6 +478,8 @@ const messages = {
         question: "What payment providers are supported out of the box?",
         answer:
           "We include a Universal Payment Adapter natively wired to Stripe, Polar, Lemon Squeezy, Dodo Payments, and Creem. You can swap between them instantly by changing a single environment variable.",
+        answer_no_trial:
+          "We include a Universal Payment Adapter natively wired to Stripe, Polar, Lemon Squeezy, Dodo Payments, and Creem. You can swap between them instantly by changing a single environment variable.",
       },
       "2": {
         question: "Does it include AI integrations?",

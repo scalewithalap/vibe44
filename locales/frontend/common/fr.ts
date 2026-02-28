@@ -161,6 +161,7 @@ const messages = {
       read: "Lu",
       open: "Ouvert",
       closed: "Fermé",
+      escalated: "Escaladé",
     },
     Roles: {
       admin: "Administrateur",

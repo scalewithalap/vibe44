@@ -88,6 +88,8 @@ export const messages = {
       loadFailed: "Échec du chargement des données de facturation",
     },
     serverActions: {
+      featureDisabled:
+        "Cette fonctionnalité de facturation n'est pas disponible",
       invalidInput: "Entrée invalide",
       unauthorized: "Non autorisé",
       freeTierCheckoutError:
@@ -143,6 +145,7 @@ export const messages = {
       loginLink: "Vous avez déjà un compte ? Se connecter",
       errors: {
         exists: "Le compte existe déjà. Veuillez vous connecter.",
+        error: "Une erreur s'est produite lors du paiement.",
       },
     },
     success: {

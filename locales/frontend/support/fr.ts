@@ -93,7 +93,10 @@ const messages = {
       guest: {
         preview: "Conversation invité",
       },
-      statusLabel: {},
+      statusLabel: {
+        resolved: "Résolu",
+        pending: "En attente",
+      },
       defaultTitle: "Conversation IA",
       toggleChat: "Basculer le chat",
       startChat: "Démarrer le Chat",

@@ -414,14 +414,6 @@ const content = getEmailContent(locale); // Falls back to "en"
 
 ## Verification & Quality Assurance
 
-### Locale Parity Check
-
-```bash
-npx tsx verify-locales.ts
-```
-
-Compares ES and FR key structures against EN. Target: **0 missing keys**.
-
 ### Type Check
 
 ```bash

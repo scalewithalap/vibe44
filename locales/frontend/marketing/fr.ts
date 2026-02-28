@@ -481,6 +481,8 @@ const messages = {
           "Quels fournisseurs de paiement sont pris en charge prêts à l'emploi ?",
         answer:
           "Nous incluons un Adaptateur de Paiement Universel connecté nativement à Stripe, Polar, Lemon Squeezy, Dodo Payments et Creem. Vous pouvez passer de l'un à l'autre instantanément en modifiant une seule variable d'environnement.",
+        answer_no_trial:
+          "Nous incluons un Adaptateur de Paiement Universel connecté nativement à Stripe, Polar, Lemon Squeezy, Dodo Payments et Creem. Vous pouvez passer de l'un à l'autre instantanément en modifiant une seule variable d'environnement.",
       },
       "2": {
         question: "Inclut-il des intégrations d'IA ?",

@@ -158,6 +158,7 @@ const messages = {
       read: "Leído",
       open: "Abierto",
       closed: "Cerrado",
+      escalated: "Escalado",
     },
     Roles: {
       admin: "Administrador",

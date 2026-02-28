@@ -86,6 +86,7 @@ export const messages = {
       loadFailed: "Error al cargar datos de facturación",
     },
     serverActions: {
+      featureDisabled: "Esta función de facturación no está disponible",
       invalidInput: "Entrada inválida",
       unauthorized: "No autorizado",
       freeTierCheckoutError: "No se puede crear pago para el plan gratuito",
@@ -140,6 +141,7 @@ export const messages = {
       loginLink: "¿Ya tienes cuenta? Iniciar Sesión",
       errors: {
         exists: "La cuenta ya existe. Por favor inicia sesión.",
+        error: "Ocurrió un error duranta el pago.",
       },
     },
     success: {
