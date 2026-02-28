@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Loader2, Mic, Square } from "lucide-react";
+import { Send, Mic, Square } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 
@@ -120,7 +120,9 @@ export function ChatInput({
             )}
           >
             {isTranscribing ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="h-4 w-4 animate-spin flex justify-center items-center">
+                ⏳
+              </span>
             ) : isRecording ? (
               <Square className="h-3 w-3" />
             ) : (
@@ -144,7 +146,9 @@ export function ChatInput({
           )}
         >
           {isSending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="h-4 w-4 animate-spin flex justify-center items-center">
+              ⏳
+            </span>
           ) : (
             <Send className="h-4 w-4" />
           )}

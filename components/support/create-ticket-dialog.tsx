@@ -31,7 +31,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createTicket } from "@/app/actions/support-tickets";
@@ -115,7 +115,15 @@ export function CreateTicketDialog() {
           {tCommon("create")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+      <DialogContent
+        className="sm:max-w-[500px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !(e.target instanceof HTMLTextAreaElement)) {
+            e.preventDefault();
+            handleSubmit();
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t("createTitle")}</DialogTitle>
           <DialogDescription>{t("createDesc")}</DialogDescription>
@@ -206,8 +214,8 @@ export function CreateTicketDialog() {
             {t("cancel")}
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t("submit")}
+            {loading && <span className="ml-1 animate-spin">⏳</span>}
           </Button>
         </DialogFooter>
       </DialogContent>

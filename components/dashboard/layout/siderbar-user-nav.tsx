@@ -17,7 +17,6 @@ import {
   Bell,
   ChevronsUpDown,
   CreditCard,
-  Loader2,
   LogOut,
   Sparkles,
 } from "lucide-react";
@@ -184,13 +183,12 @@ export function NavUser({
               disabled={isLoading}
               className="cursor-pointer rounded-lg px-3 text-red-500 focus:text-red-700 transition-all duration-300 hover:bg-red-500/10 focus:bg-red-500/10"
             >
-              {isLoading ? (
-                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-              ) : (
-                <LogOut className="mr-1 h-4 w-4" />
-              )}
+              {!isLoading && <LogOut className="mr-1 h-4 w-4" />}
               <span className="font-body text-sm font-medium">
                 {t("logout")}
+                {isLoading && (
+                  <span className="ml-1 inline-block animate-spin">⏳</span>
+                )}
               </span>
             </DropdownMenuItem>
           </DropdownMenuContent>

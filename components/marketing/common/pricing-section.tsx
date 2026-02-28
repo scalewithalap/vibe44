@@ -23,7 +23,6 @@ import * as React from "react";
 import { useState, useTransition } from "react";
 import {
   Check,
-  Loader2,
   Sparkles,
   CreditCard,
   Layers,
@@ -419,8 +418,8 @@ export function PricingSection({
                     <span className="relative z-20 flex items-center justify-center gap-2 font-heading tracking-wide">
                       {isLoading ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
                           {t("Section.processing")}
+                          <span className="ml-0.5 animate-spin">⏳</span>
                         </>
                       ) : unavailableInLifetime ? (
                         t("Section.unavailable")

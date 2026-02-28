@@ -16,7 +16,7 @@
 import { useState, useCallback } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useCSRF } from "@/components/providers/csrf-provider";
@@ -158,19 +158,16 @@ export function AvatarUpload({
           </AvatarFallback>
         </Avatar>
         <div className="flex flex-col gap-2">
-          <div className="flex items-start flex-col gap-2">
+          <div className="flex items-start gap-2">
             <Button
               variant="outline"
               size="sm"
               disabled={uploading}
               className="relative overflow-hidden border border-black/10 cursor-pointer bg-white/5 hover:bg-white/10 transition-colors font-heading"
             >
-              {uploading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Upload className="mr-2 h-4 w-4" />
-              )}
+              {!uploading && <Upload className="mr-0.5 h-4 w-4" />}
               {uploading ? t("uploading") : t("uploadNew")}
+              {uploading && <span className="ml-0.5 animate-spin">⏳</span>}
               <input
                 type="file"
                 className="absolute inset-0 opacity-0 cursor-pointer"
@@ -185,14 +182,14 @@ export function AvatarUpload({
                 size="sm"
                 onClick={removeAvatar}
                 disabled={uploading}
-                className="text-destructive hover:text-destructive/90 hover:bg-destructive/10 font-heading"
+                className="text-destructive hover:text-destructive/90 bg-destructive/5 hover:bg-destructive/10 font-heading"
               >
-                <X className="mr-2 h-4 w-4" />
+                <X className="h-4 w-4" />
                 {tCommon("remove")}
               </Button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground font-body">
+          <p className="text-sm text-muted-foreground font-body">
             {t("helper")}
           </p>
         </div>

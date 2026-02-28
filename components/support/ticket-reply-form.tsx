@@ -14,7 +14,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Paperclip, Send, Loader2 } from "lucide-react";
+import { Paperclip, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { replyToTicket } from "@/app/actions/support-tickets";
 import { toast } from "sonner";
@@ -91,7 +91,9 @@ export function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
           disabled={isPending || !content.trim()}
         >
           {isPending ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <span className="h-4 w-4 animate-spin flex justify-center items-center">
+              ⏳
+            </span>
           ) : (
             <Send className="h-4 w-4" />
           )}

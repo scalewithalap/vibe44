@@ -26,7 +26,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Loader2, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
@@ -371,9 +371,9 @@ export function SignupForm() {
                 disabled={isLoading}
               >
                 {isLoading && (
-                  <span className="flex items-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />{" "}
+                  <span className="flex items-center gap-1">
                     {t("creatingAccount")}
+                    <span className="ml-0.5 animate-spin">⏳</span>
                   </span>
                 )}
                 {!isLoading && (

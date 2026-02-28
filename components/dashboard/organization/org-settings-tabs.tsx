@@ -53,7 +53,6 @@ import {
   Trash2,
   CreditCard,
   ExternalLink,
-  Loader2,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -274,6 +273,12 @@ export function OrgSettingsTabs({
                 placeholder={t("general.nameLabel")}
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !isSaving) {
+                    e.preventDefault();
+                    handleSaveChanges();
+                  }
+                }}
                 className="bg-white/5 border-white/10 h-12"
               />
             </div>
@@ -299,8 +304,8 @@ export function OrgSettingsTabs({
             <Button onClick={handleSaveChanges} disabled={isSaving}>
               {isSaving ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   {tCommon("saving")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
                 t("general.save")
@@ -322,8 +327,8 @@ export function OrgSettingsTabs({
                   <Button variant="destructive" size="sm" disabled={isDeleting}>
                     {isDeleting ? (
                       <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         {tCommon("deleting")}
+                        <span className="ml-0.5 animate-spin">⏳</span>
                       </>
                     ) : (
                       <>
@@ -486,8 +491,8 @@ export function OrgSettingsTabs({
                 >
                   {isBillingLoading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       {t("billing.opening")}
+                      <span className="ml-0.5 animate-spin">⏳</span>
                     </>
                   ) : (
                     <>

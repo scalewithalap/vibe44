@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, X, DollarSign, Users, Loader2, Ban } from "lucide-react";
+import { Check, X, DollarSign, Users, Ban } from "lucide-react";
 import { toast } from "sonner";
 import {
   approveAffiliate,
@@ -404,7 +404,7 @@ export function AdminAffiliateClient({
                                 disabled={processingIds.has(app.id)}
                               >
                                 {processingIds.has(app.id) ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <span className="animate-spin">⏳</span>
                                 ) : (
                                   <Check className="h-4 w-4" />
                                 )}
@@ -417,7 +417,7 @@ export function AdminAffiliateClient({
                                 disabled={processingIds.has(app.id)}
                               >
                                 {processingIds.has(app.id) ? (
-                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  <span className="animate-spin">⏳</span>
                                 ) : (
                                   <X className="h-4 w-4" />
                                 )}
@@ -507,7 +507,7 @@ export function AdminAffiliateClient({
                               disabled={processingIds.has(payout.id)}
                             >
                               {processingIds.has(payout.id) ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <span className="animate-spin">⏳</span>
                               ) : (
                                 t("payouts.table.process")
                               )}

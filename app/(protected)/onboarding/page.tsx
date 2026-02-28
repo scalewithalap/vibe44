@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Loader2, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -87,7 +87,7 @@ export default function OnboardingPage() {
             const profileRes = await csrfFetch("/api/user/profile");
             if (profileRes.ok) {
               const profile = await profileRes.json();
-              setFullName(profile.fullName || "");
+              setFullName(profile.fullName || "Full Name");
               setAvatarUrl(profile.avatarUrl || null);
             }
           }
@@ -99,6 +99,41 @@ export default function OnboardingPage() {
       }
     };
     checkStatus();
+  }, [csrfFetch]);
+
+  // Handle "Enter" key to advance steps seamlessly
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if modifier keys are pressed
+      if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey)
+        return;
+
+      // Ignore if loading, initially loading, or already completed
+      if (loading || initialLoading || step > 4) return;
+
+      // Ignore if the user is focused on a native button or textarea
+      // (prevents double-firing if they natively "click" it with Enter)
+      if (
+        e.target instanceof HTMLButtonElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return;
+
+      e.preventDefault();
+
+      if (step === 1 && fullName.trim()) {
+        updateStep(2);
+      } else if (step === 2) {
+        updateStep(3);
+      } else if (step === 3 && goals.length > 0) {
+        updateStep(4);
+      } else if (step === 4) {
+        updateStep(5, true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
   const toggleGoal = (goalId: string) => {
@@ -195,7 +230,7 @@ export default function OnboardingPage() {
   if (initialLoading) {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-zinc-50">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="animate-spin text-3xl">⏳</span>
       </div>
     );
   }
@@ -236,13 +271,17 @@ export default function OnboardingPage() {
           <AnimatePresence mode="wait">
             {/* STEP 1: WELCOME & PROFILE */}
             {step === 1 && (
-              <m.div
+              <m.form
                 key="step-1"
                 variants={stepVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="space-y-6"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (fullName.trim() && !loading) updateStep(2);
+                }}
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
@@ -299,27 +338,33 @@ export default function OnboardingPage() {
                 <Button
                   size="lg"
                   className="w-full h-14 rounded-2xl text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
-                  onClick={() => updateStep(2)}
                   disabled={!fullName.trim() || loading}
+                  type="submit"
                 >
                   {loading ? (
-                    <Loader2 className="animate-spin" />
+                    <span className="animate-spin flex items-center justify-center">
+                      ⏳
+                    </span>
                   ) : (
                     t("navigation.next")
                   )}
                 </Button>
-              </m.div>
+              </m.form>
             )}
 
             {/* STEP 2: ROLE & EXPERIENCE */}
             {step === 2 && (
-              <m.div
+              <m.form
                 key="step-2"
                 variants={stepVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="space-y-6"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!loading) updateStep(3);
+                }}
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold text-slate-900">
@@ -398,29 +443,40 @@ export default function OnboardingPage() {
                     className="w-1/3 h-14"
                     onClick={() => setStep(1)}
                     disabled={loading}
+                    type="button"
                   >
                     {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg font-semibold shadow-lg shadow-primary/20"
-                    onClick={() => updateStep(3)}
                     disabled={loading}
+                    type="submit"
                   >
-                    {t("navigation.continue")}
+                    {loading ? (
+                      <span className="animate-spin flex items-center justify-center">
+                        ⏳
+                      </span>
+                    ) : (
+                      t("navigation.continue")
+                    )}
                   </Button>
                 </div>
-              </m.div>
+              </m.form>
             )}
 
             {/* STEP 3: GOALS (Multi-select) */}
             {step === 3 && (
-              <m.div
+              <m.form
                 key="step-3"
                 variants={stepVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="space-y-6"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!loading && goals.length > 0) updateStep(4);
+                }}
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
@@ -472,29 +528,40 @@ export default function OnboardingPage() {
                     className="w-1/3 h-14"
                     onClick={() => setStep(2)}
                     disabled={loading}
+                    type="button"
                   >
                     {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
-                    onClick={() => updateStep(4)}
                     disabled={loading || goals.length === 0}
+                    type="submit"
                   >
-                    {t("navigation.continue")}
+                    {loading ? (
+                      <span className="animate-spin flex items-center justify-center">
+                        ⏳
+                      </span>
+                    ) : (
+                      t("navigation.continue")
+                    )}
                   </Button>
                 </div>
-              </m.div>
+              </m.form>
             )}
 
             {/* STEP 4: PRODUCT USAGE */}
             {step === 4 && (
-              <m.div
+              <m.form
                 key="step-4"
                 variants={stepVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="space-y-6"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!loading) updateStep(5);
+                }}
               >
                 <div className="text-center space-y-2">
                   <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
@@ -539,29 +606,40 @@ export default function OnboardingPage() {
                     className="w-1/3 h-14"
                     onClick={() => setStep(3)}
                     disabled={loading}
+                    type="button"
                   >
                     {tCommon("actions.back")}
                   </Button>
                   <Button
                     className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20"
-                    onClick={() => updateStep(5)}
                     disabled={loading}
+                    type="submit"
                   >
-                    {t("navigation.complete")}
+                    {loading ? (
+                      <span className="animate-spin flex items-center justify-center">
+                        ⏳
+                      </span>
+                    ) : (
+                      t("navigation.complete")
+                    )}
                   </Button>
                 </div>
-              </m.div>
+              </m.form>
             )}
 
             {/* STEP 5: FINAL CELEBRATION */}
             {step === 5 && (
-              <m.div
+              <m.form
                 key="step-5"
                 variants={stepVariants}
                 initial="hidden"
                 animate="visible"
                 exit="exit"
                 className="space-y-8 text-center pt-8"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!loading) updateStep(5, true);
+                }}
               >
                 <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-green-100 mb-6 animate-pulse">
                   <CheckCircle2 className="h-12 w-12 text-green-600" />
@@ -579,14 +657,19 @@ export default function OnboardingPage() {
                 <Button
                   size="lg"
                   className="w-full h-16 text-xl rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold shadow-xl shadow-primary/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                  onClick={() => updateStep(5, true)}
                   disabled={loading}
+                  type="submit"
                 >
-                  {loading && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                   {tCommon("goToDashboard")}
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  {loading ? (
+                    <span className="ml-0.5 animate-spin flex items-center justify-center">
+                      ⏳
+                    </span>
+                  ) : (
+                    <ArrowRight className="ml-1 h-5 w-5" />
+                  )}
                 </Button>
-              </m.div>
+              </m.form>
             )}
           </AnimatePresence>
         </div>

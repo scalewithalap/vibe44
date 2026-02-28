@@ -11,7 +11,7 @@
 
 "use client";
 
-import { MessageCircle, X, ChevronLeft, Loader2 } from "lucide-react";
+import { MessageCircle, X, ChevronLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ChatMessages } from "./chat-messages";
@@ -163,10 +163,10 @@ export function ChatWidget() {
                   {isLoading ? (
                     <div className="flex-1 flex items-center justify-center">
                       <div className="flex flex-col items-center gap-3">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
                         <span className="text-sm text-muted-foreground">
                           {t("connecting")}
                         </span>
+                        <span className="ml-0.5 animate-spin text-3xl">⏳</span>
                       </div>
                     </div>
                   ) : error ? (

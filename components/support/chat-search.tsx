@@ -12,7 +12,7 @@
 
 import * as React from "react";
 import { Input } from "@/components/ui/input";
-import { Search, FileText, ChevronRight, Loader2 } from "lucide-react";
+import { Search, FileText, ChevronRight } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useTranslations } from "next-intl";
 
@@ -53,7 +53,7 @@ export function ChatSearch({ onArticleClick }: ChatSearchProps) {
       <ScrollArea className="flex-1 p-4">
         {isLoading ? (
           <div className="flex justify-center p-8">
-            <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            <span className="animate-spin text-xl">⏳</span>
           </div>
         ) : (
           <div className="space-y-2">

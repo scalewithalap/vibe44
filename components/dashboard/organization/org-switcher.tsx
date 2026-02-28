@@ -11,7 +11,7 @@
 "use client";
 
 import * as React from "react";
-import { ChevronsUpDown, Check, Loader2 } from "lucide-react";
+import { ChevronsUpDown, Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -151,7 +151,7 @@ export function OrgSwitcher({
         )}
         disabled
       >
-        <Loader2 className="h-4 w-4 animate-spin" />
+        <span className="ml-0.5 animate-spin">⏳</span>
       </Button>
     );
   }
@@ -180,7 +180,7 @@ export function OrgSwitcher({
           </Avatar>
           <span className="truncate">{displayName}</span>
           {switching ? (
-            <Loader2 className="ml-auto h-4 w-4 shrink-0 animate-spin" />
+            <span className="ml-auto shrink-0 animate-spin">⏳</span>
           ) : (
             <ChevronsUpDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
           )}

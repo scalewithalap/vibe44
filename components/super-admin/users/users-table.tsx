@@ -50,7 +50,6 @@ import {
   UserCog,
   Trash2,
   Shield,
-  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { startImpersonationAction } from "@/app/actions/impersonation";
@@ -307,7 +306,14 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
         open={!!impersonatingUserId}
         onOpenChange={(open) => !open && setImpersonatingUserId(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !isPending) {
+              e.preventDefault();
+              handleImpersonate();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>
               {t("table.impersonateConfirmTitle")}
@@ -330,8 +336,8 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               disabled={isPending}
               className="bg-amber-600 hover:bg-amber-700 focus:ring-amber-600"
             >
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {tCommon("confirm")}
+              {isPending && <span className="ml-1 animate-spin">⏳</span>}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -342,7 +348,14 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
         open={!!deletingUserId}
         onOpenChange={(open) => !open && setDeletingUserId(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !isPending) {
+              e.preventDefault();
+              handleDelete();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>{t("table.deleteConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -363,8 +376,8 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               disabled={isPending}
               className="bg-destructive hover:bg-destructive/90 focus:ring-destructive"
             >
-              {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {t("table.deleteUser")}
+              {isPending && <span className="ml-1 animate-spin">⏳</span>}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

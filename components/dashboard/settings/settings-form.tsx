@@ -319,7 +319,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                         </div>
                       )}
                       {initialData?.goals && initialData.goals.length > 0 && (
-                        <div className="space-y-1 pt-2">
+                        <div className="py-1 flex justify-between items-center">
                           <span className="text-sm font-medium text-slate-600 font-body">
                             {t("otherInfo.goals")}
                           </span>
@@ -401,10 +401,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     }
                     className="w-full bg-red-600 hover:bg-red-700 font-heading"
                   >
-                    {deletingAccount && (
-                      <span className="mr-2 animate-spin">⏳</span>
-                    )}
                     {t("deleteAccount.button")}
+                    {deletingAccount && (
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                    )}
                   </Button>
                 </DialogFooter>
               </DialogContent>

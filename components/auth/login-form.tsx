@@ -27,14 +27,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  Loader2,
-  Eye,
-  EyeOff,
-  Sparkles,
-  Fingerprint,
-  MailIcon,
-} from "lucide-react";
+import { Eye, EyeOff, Sparkles, Fingerprint, MailIcon } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
@@ -47,11 +40,8 @@ import {
   FormControl,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Checkbox } from "@/components/ui/checkbox";
-import { cn } from "@/lib/utils";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { AuthBranding } from "@/components/auth/auth-branding";
@@ -87,7 +77,6 @@ export function LoginForm() {
     password: z.string().min(8, {
       message: t("passwordLength"),
     }),
-    remember: z.boolean().default(false).optional(),
   });
 
   type FormData = z.infer<typeof formSchema>;
@@ -97,7 +86,6 @@ export function LoginForm() {
     defaultValues: {
       email: "",
       password: "",
-      remember: false,
     },
     mode: "onSubmit",
     reValidateMode: "onChange",
@@ -405,6 +393,15 @@ export function LoginForm() {
                           setIsMagicLinkSent(false);
                           form.clearErrors("email");
                         }}
+                        onKeyDown={(e) => {
+                          if (
+                            e.key === "Enter" &&
+                            !form.getValues("password")
+                          ) {
+                            e.preventDefault();
+                            handleMagicLinkLogin();
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage />
@@ -455,30 +452,7 @@ export function LoginForm() {
                 )}
               />
 
-              <div className="flex items-center justify-between">
-                <FormField
-                  control={form.control}
-                  name="remember"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-2 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className={cn(
-                            "data-[state=checked]:bg-primary data-[state=checked]:border-primary border-muted-foreground",
-                            field.value
-                              ? "bg-primary border-primary"
-                              : "bg-transparent",
-                          )}
-                        />
-                      </FormControl>
-                      <FormLabel className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                        {t("rememberMe")}
-                      </FormLabel>
-                    </FormItem>
-                  )}
-                />
+              <div className="flex justify-end -mt-2.5">
                 <Link
                   href="/forgot-password"
                   className="text-sm font-medium text-primary hover:underline hover:text-primary/80"
@@ -492,12 +466,9 @@ export function LoginForm() {
                 className="w-full h-12 text-base font-bold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
               >
-                {isLoading ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <MailIcon className="mr-1 h-5 w-5" />
-                )}
+                {!isLoading && <MailIcon className="mr-1 h-5 w-5" />}
                 {t("signInEmail")}
+                {isLoading && <span className="ml-0.5 animate-spin">⏳</span>}
               </Button>
 
               {/* Magic Link */}
@@ -508,12 +479,11 @@ export function LoginForm() {
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handleMagicLinkLogin}
               >
-                {isMagicLinkLoading ? (
-                  <Loader2 className="mr-1 h-5 w-5 animate-spin" />
-                ) : (
-                  <Sparkles className="mr-1 h-5 w-5" />
-                )}
+                {!isMagicLinkLoading && <Sparkles className="mr-1 h-5 w-5" />}
                 {t("signInMagic")}
+                {isMagicLinkLoading && (
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                )}
               </Button>
 
               {/* Passkey */}
@@ -523,12 +493,11 @@ export function LoginForm() {
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handlePasskeyLogin}
               >
-                {isPasskeyLoading ? (
-                  <Loader2 className="mr-1 h-5 w-5 animate-spin" />
-                ) : (
-                  <Fingerprint className="mr-1 h-5 w-5" />
-                )}
+                {!isPasskeyLoading && <Fingerprint className="mr-1 h-5 w-5" />}
                 {t("signInPasskey")}
+                {isPasskeyLoading && (
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                )}
               </Button>
             </form>
           </Form>

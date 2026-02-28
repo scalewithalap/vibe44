@@ -24,14 +24,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useEffect, useCallback } from "react";
-import {
-  Shield,
-  ShieldCheck,
-  ShieldOff,
-  Loader2,
-  Copy,
-  Check,
-} from "lucide-react";
+import { Shield, ShieldCheck, ShieldOff, Copy, Check } from "lucide-react";
 import { toast } from "sonner";
 import {
   enrollMfa,
@@ -221,7 +214,7 @@ export function MfaSettings() {
     return (
       <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6">
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="size-6 animate-spin text-white/20" />
+          <span className="animate-spin text-2xl">⏳</span>
         </div>
       </div>
     );
@@ -293,7 +286,15 @@ export function MfaSettings() {
         open={enrolling}
         onOpenChange={(open) => !open && handleCloseEnrollment()}
       >
-        <DialogContent className="max-w-md border-border/50 bg-background/80 backdrop-blur-2xl">
+        <DialogContent
+          className="max-w-md border-border/50 bg-background/80 backdrop-blur-2xl"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && verifyCode.length === 6 && !verifying) {
+              e.preventDefault();
+              handleVerifyEnrollment();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle className="font-heading text-xl">
               {t("enrollment.title")}
@@ -380,8 +381,8 @@ export function MfaSettings() {
               >
                 {verifying ? (
                   <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
                     {t("buttons.verifying")}
+                    <span className="ml-0.5 animate-spin">⏳</span>
                   </>
                 ) : (
                   t("buttons.verify")
@@ -390,7 +391,7 @@ export function MfaSettings() {
             </div>
           ) : (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="size-8 animate-spin text-white/20" />
+              <span className="animate-spin text-3xl">⏳</span>
             </div>
           )}
         </DialogContent>
@@ -398,7 +399,15 @@ export function MfaSettings() {
 
       {/* DISABLE CONFIRMATION DIALOG */}
       <AlertDialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
-        <AlertDialogContent className="border-border/50 bg-background/80 backdrop-blur-2xl">
+        <AlertDialogContent
+          className="border-border/50 bg-background/80 backdrop-blur-2xl"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !disabling) {
+              e.preventDefault();
+              handleDisableMfa();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
               {t("disableDialog.title")}
@@ -418,8 +427,8 @@ export function MfaSettings() {
             >
               {disabling ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
                   {t("buttons.disabling")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
                 t("buttons.disable")

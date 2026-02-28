@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { format } from "date-fns";
-import { Edit, Plus, Trash2, Loader2, Tag } from "lucide-react";
+import { Edit, Plus, Trash2, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 
@@ -186,7 +186,7 @@ export default function AdminBlogCategoriesPage() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <span className="animate-spin text-2xl">⏳</span>
       </div>
     );
   }
@@ -267,9 +267,16 @@ export default function AdminBlogCategoriesPage() {
         </Table>
       </div>
 
-      {/* Create / Edit Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent
+          className="sm:max-w-[425px]"
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleSave();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>
               {editingCategory
@@ -329,7 +336,7 @@ export default function AdminBlogCategoriesPage() {
               {tCommon("cancel")}
             </Button>
             <Button onClick={handleSave} disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <span className="mr-0.5 animate-spin">⏳</span>}
               {editingCategory ? tCommon("update") : t("dialog.createBtn")}
             </Button>
           </DialogFooter>

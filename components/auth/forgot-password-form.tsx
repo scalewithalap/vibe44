@@ -24,7 +24,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -188,8 +188,8 @@ export function ForgotPasswordForm() {
                 className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading || isEmailSent}
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("sendResetLink")}
+                {isLoading && <span className="ml-0.5 animate-spin">⏳</span>}
               </Button>
             </form>
           </Form>

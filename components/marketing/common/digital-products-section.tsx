@@ -23,13 +23,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import {
-  Check,
-  Loader2,
-  Download,
-  ArrowRight,
-  ShoppingBag,
-} from "lucide-react";
+import { Check, Download, ArrowRight, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { m } from "motion/react";
 import { toast } from "sonner";
@@ -268,8 +262,8 @@ export function DigitalProductsSection({
                     <span className="relative z-20 flex items-center justify-center gap-2 font-heading tracking-wide">
                       {isLoading ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
                           {t("processing")}
+                          <span className="ml-0.5 animate-spin">⏳</span>
                         </>
                       ) : (
                         <>

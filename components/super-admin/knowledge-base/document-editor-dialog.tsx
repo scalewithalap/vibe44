@@ -15,7 +15,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import ReactMarkdown from "react-markdown";
-import { Loader2, Save, Eye, PenLine } from "lucide-react";
+import { Save, Eye, PenLine } from "lucide-react";
 import { KnowledgeBaseDoc, KnowledgeCategory } from "@/lib/db/schema";
 import { Button } from "@/components/ui/button";
 import {
@@ -323,8 +323,8 @@ export function DocumentEditorDialog({
                 >
                   {isSaving ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       {t("editor.saving")}
+                      <span className="ml-1 animate-spin">⏳</span>
                     </>
                   ) : (
                     <>

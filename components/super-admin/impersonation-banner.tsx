@@ -12,7 +12,7 @@
 
 import { useState, useEffect, useCallback, useRef, useTransition } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, AlertTriangle, Clock } from "lucide-react";
+import { AlertTriangle, Clock } from "lucide-react";
 import { stopImpersonationAction } from "@/app/actions/impersonation";
 import { toast } from "sonner";
 import { m, AnimatePresence } from "motion/react";
@@ -104,8 +104,12 @@ export function ImpersonationBanner({
           disabled={isPending}
           className="h-7 px-3 text-xs hover:bg-amber-500/20 hover:text-amber-500"
         >
-          {isPending ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : null}
           {t("stop")}
+          {isPending ? (
+            <span className="ml-1 h-3 w-3 animate-spin inline-flex items-center justify-center">
+              ⏳
+            </span>
+          ) : null}
         </Button>
       </m.div>
     </AnimatePresence>

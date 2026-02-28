@@ -24,14 +24,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  Loader2,
-  Eye,
-  EyeOff,
-  CheckCircle2,
-  XCircle,
-  ArrowLeft,
-} from "lucide-react";
+import { Eye, EyeOff, CheckCircle2, XCircle, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
@@ -186,8 +179,8 @@ export function ResetPasswordForm() {
   if (isVerifying) {
     return (
       <div className="flex min-h-screen w-full flex-col items-center justify-center bg-background">
-        <Loader2 className="h-10 w-10 animate-spin text-primary" />
         <p className="mt-4 text-muted-foreground">{t("verifying")}</p>
+        <span className="ml-0.5 animate-spin text-4xl">⏳</span>
       </div>
     );
   }
@@ -341,8 +334,8 @@ export function ResetPasswordForm() {
                 className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
                 disabled={isLoading}
               >
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t("updatePassword")}
+                {isLoading && <span className="ml-0.5 animate-spin">⏳</span>}
               </Button>
             </form>
           </Form>

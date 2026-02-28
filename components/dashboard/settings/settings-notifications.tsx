@@ -12,7 +12,7 @@
 
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { Loader2, Bell } from "lucide-react";
+import { Bell } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { CardContent } from "@/components/ui/card";
@@ -88,7 +88,7 @@ export function SettingsNotifications() {
   if (loading) {
     return (
       <div className="flex h-40 items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-white/20" />
+        <span className="animate-spin text-2xl">⏳</span>
       </div>
     );
   }

@@ -20,7 +20,6 @@ import {
   Search,
   Folder,
   MoreHorizontal,
-  Loader2,
   Trash2,
   Pencil,
 } from "lucide-react";
@@ -183,8 +182,16 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               <Button className="ml-2">
                 <Plus className="h-4 w-4" /> {t("newProject")}
               </Button>
-            </DialogTrigger>
-            <DialogContent className="bg-white/50">
+              </DialogTrigger>
+            <DialogContent
+              className="bg-white/50"
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleCreate();
+                }
+              }}
+            >
               <DialogHeader>
                 <DialogTitle>{t("createTitle")}</DialogTitle>
                 <DialogDescription>{t("createDesc")}</DialogDescription>
@@ -211,10 +218,8 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               </div>
               <DialogFooter>
                 <Button onClick={handleCreate} disabled={creating}>
-                  {creating && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
                   {t("buttons.create")}
+                  {creating && <span className="ml-0.5 animate-spin">⏳</span>}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -310,12 +315,18 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
         </div>
       )}
 
-      {/* Edit Dialog */}
       <Dialog
         open={!!editingProject}
         onOpenChange={(open) => !open && setEditingProject(null)}
       >
-        <DialogContent>
+        <DialogContent
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              handleUpdate();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t("editTitle")}</DialogTitle>
             <DialogDescription>{t("editDesc")}</DialogDescription>
@@ -345,8 +356,8 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               {tCommon("cancel")}
             </Button>
             <Button onClick={handleUpdate} disabled={updating}>
-              {updating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {tCommon("saveChanges")}
+              {updating && <span className="ml-0.5 animate-spin">⏳</span>}
             </Button>
           </DialogFooter>
         </DialogContent>

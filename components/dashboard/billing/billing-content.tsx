@@ -44,7 +44,6 @@ import {
   Filter,
   Check,
   AlertCircle,
-  Loader2,
   CreditCard,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -551,7 +550,14 @@ export function BillingContent() {
                               {t("actions.cancel")}
                             </button>
                           </AlertDialogTrigger>
-                          <AlertDialogContent>
+                          <AlertDialogContent
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !actionLoading) {
+                                e.preventDefault();
+                                handleCancelSubscription();
+                              }
+                            }}
+                          >
                             <AlertDialogHeader>
                               <AlertDialogTitle>
                                 {t("cancelModal.title")}
@@ -896,7 +902,9 @@ export function BillingContent() {
             >
               <div className="w-14 h-14 rounded-full bg-background shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-white/80 dark:ring-white/10 dark:group-hover:ring-white/20">
                 {actionLoading ? (
-                  <Loader2 className="w-6 h-6 text-slate-400 animate-spin" />
+                  <span className="w-6 h-6 text-slate-400 animate-spin flex items-center justify-center text-xl">
+                    ⏳
+                  </span>
                 ) : (
                   <Plus className="w-6 h-6 text-slate-400 group-hover:text-slate-600" />
                 )}

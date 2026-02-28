@@ -14,7 +14,6 @@
 // IMPORTS
 // =============================================================================
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
 import { useState, ReactNode } from "react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -228,14 +227,15 @@ export function SocialButtons({ isLoading, action }: SocialButtonsProps) {
             onClick={() => handleOAuthLogin(provider.id)}
             className="w-full h-12 text-base font-semibold rounded-lg bg-white text-muted-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
           >
-            {isProviderLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
+            {!isProviderLoading && (
               <span className="flex h-4 w-4 items-center justify-center">
                 {provider.icon}
               </span>
             )}
             {prefix} {provider.label}
+            {isProviderLoading && (
+              <span className="ml-0.5 animate-spin">⏳</span>
+            )}
           </Button>
         );
       })}

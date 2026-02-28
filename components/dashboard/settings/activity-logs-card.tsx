@@ -14,7 +14,7 @@ import { useTranslations, useFormatter } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Activity } from "lucide-react";
+import { Activity } from "lucide-react";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -110,7 +110,7 @@ export function ActivityLogsCard() {
     return (
       <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm h-full">
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <span className="animate-spin text-xl">⏳</span>
         </CardContent>
       </Card>
     );

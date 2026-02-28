@@ -25,7 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Loader2, Check, ExternalLink, RefreshCw } from "lucide-react";
+import { Check, ExternalLink, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { useCSRF } from "@/components/providers/csrf-provider";
@@ -227,7 +227,7 @@ export default function LegalGeneratorPage() {
                     className="gap-2"
                   >
                     {generating ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="animate-spin">⏳</span>
                     ) : (
                       <RefreshCw className="h-4 w-4" />
                     )}

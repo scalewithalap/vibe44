@@ -27,7 +27,7 @@
  */
 
 import { useState } from "react";
-import { ShieldCheck, Loader2, ArrowLeft } from "lucide-react";
+import { ShieldCheck, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -180,8 +180,8 @@ export function MfaChallenge({
           <span className="relative flex items-center justify-center">
             {verifying ? (
               <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
                 {t("mfaVerifying")}
+                <span className="ml-0.5 animate-spin">⏳</span>
               </>
             ) : (
               t("mfaVerify")

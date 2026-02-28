@@ -15,7 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { m } from "motion/react";
-import { Loader2, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { addToWaitlist } from "@/app/actions/waitlist";
@@ -139,7 +139,7 @@ export function WaitlistForm() {
           >
             {isPending ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <span className="ml-0.5 animate-spin">⏳</span>
                 <span className="sr-only">{t("joining")}</span>
               </>
             ) : (

@@ -269,7 +269,14 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         open={!!orgToDelete}
         onOpenChange={(open) => !open && setOrgToDelete(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !isDeleting) {
+              e.preventDefault();
+              handleDelete();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle>{t("table.deleteConfirmTitle")}</AlertDialogTitle>
             <AlertDialogDescription>

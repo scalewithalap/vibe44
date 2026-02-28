@@ -22,7 +22,7 @@ import { getOrgMembers } from "@/app/actions/organization";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Loader2, Mail, Shield, User } from "lucide-react";
+import { Mail, Shield, User } from "lucide-react";
 import { toast } from "sonner";
 
 interface OrgDetailSheetProps {
@@ -91,7 +91,7 @@ export function OrgDetailSheet({
 
         {isLoading ? (
           <div className="flex items-center justify-center h-40">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+            <span className="animate-spin text-3xl">⏳</span>
           </div>
         ) : (
           <ScrollArea className="h-[calc(100vh-10rem)] pr-4">

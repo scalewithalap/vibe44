@@ -19,7 +19,6 @@ import {
   Plus,
   Trash2,
   Pencil,
-  Loader2,
   Smartphone,
   Monitor,
   Check,
@@ -235,7 +234,7 @@ export function PasskeySettings() {
     return (
       <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-2xl p-6">
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="size-6 animate-spin text-white/20" />
+          <span className="animate-spin text-2xl">⏳</span>
         </div>
       </div>
     );
@@ -269,8 +268,8 @@ export function PasskeySettings() {
           >
             {registering ? (
               <>
-                <Loader2 className="mr-2 size-4 animate-spin" />
                 {t("buttons.registering")}
+                <span className="ml-0.5 animate-spin">⏳</span>
               </>
             ) : (
               <>
@@ -371,7 +370,15 @@ export function PasskeySettings() {
         open={!!deleteTarget}
         onOpenChange={(open) => !open && setDeleteTarget(null)}
       >
-        <AlertDialogContent className="border-border/50 bg-background/80 backdrop-blur-2xl">
+        <AlertDialogContent
+          className="border-border/50 bg-background/80 backdrop-blur-2xl"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !deleting) {
+              e.preventDefault();
+              handleDelete();
+            }
+          }}
+        >
           <AlertDialogHeader>
             <AlertDialogTitle className="font-heading">
               {t("removeDialog.title")}
@@ -393,8 +400,8 @@ export function PasskeySettings() {
             >
               {deleting ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
                   {t("buttons.removing")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
                 t("buttons.remove")

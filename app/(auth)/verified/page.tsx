@@ -20,7 +20,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { GlowCard } from "@/components/ui/glow-card";
@@ -74,8 +74,8 @@ export default function VerifiedPage() {
           </p>
 
           <div className="flex items-center justify-center gap-2 text-sm text-foreground/80">
-            <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
             <span>{t("verifiedRedirecting")}</span>
+            <span className="ml-0.5 animate-spin">⏳</span>
           </div>
         </GlowCard>
       </m.div>

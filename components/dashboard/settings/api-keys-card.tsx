@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Check, Copy, Plus, Trash2, Loader2, Key } from "lucide-react";
+import { Check, Copy, Plus, Trash2, Key } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 import { useTranslations, useFormatter } from "next-intl";
@@ -177,7 +177,7 @@ export function ApiKeysCard() {
     return (
       <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
         <CardContent className="flex items-center justify-center py-12">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <span className="animate-spin">⏳</span>
         </CardContent>
       </Card>
     );
@@ -267,7 +267,7 @@ export function ApiKeysCard() {
                   disabled={deleting === k.id}
                 >
                   {deleting === k.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span className="h-4 w-4 animate-spin">⏳</span>
                   ) : (
                     <Trash2 className="h-4 w-4" />
                   )}
@@ -364,10 +364,10 @@ export function ApiKeysCard() {
                     disabled={creating}
                     className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
                   >
-                    {creating && (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    )}
                     {t("buttons.create")}
+                    {creating && (
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                    )}
                   </Button>
                 </DialogFooter>
               </>

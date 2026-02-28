@@ -20,7 +20,6 @@ import {
   Clock,
   Rocket,
   Ban,
-  Loader2,
   Banknote,
   CalendarCheck,
   LineChart,
@@ -95,10 +94,8 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               onClick={onSubmit}
               disabled={isPending}
             >
-              {isPending ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : null}
               {t("buttons.reapply")}
+              {isPending && <span className="ml-0.5 animate-spin">⏳</span>}
             </Button>
           </div>
         </m.div>
@@ -142,12 +139,9 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
                 onClick={onSubmit}
                 disabled={isPending}
               >
-                {isPending ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Rocket className="h-5 w-5 fill-background" />
-                )}
+                {!isPending && <Rocket className="h-5 w-5 fill-background" />}
                 {t("buttons.join")}
+                {isPending && <span className="ml-0.5 animate-spin">⏳</span>}
               </Button>
             </div>
           </div>

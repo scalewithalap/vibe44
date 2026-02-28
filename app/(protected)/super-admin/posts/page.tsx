@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { Edit, Plus, Trash2, Eye, Loader2 } from "lucide-react";
+import { Edit, Plus, Trash2, Eye } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -104,7 +104,7 @@ export default function AdminPostsPage() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <span className="animate-spin text-3xl">⏳</span>
       </div>
     );
   }

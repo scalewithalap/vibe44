@@ -43,7 +43,6 @@ import {
   Code,
   Save,
   Send,
-  Loader2,
   ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -389,7 +388,9 @@ export function AdminPostEditor({
             disabled={loading}
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="h-4 w-4 animate-spin flex items-center justify-center">
+                ⏳
+              </span>
             ) : (
               <Save className="h-4 w-4" />
             )}
@@ -406,7 +407,9 @@ export function AdminPostEditor({
             disabled={loading}
           >
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="h-4 w-4 animate-spin flex items-center justify-center">
+                ⏳
+              </span>
             ) : (
               <Send className="h-4 w-4" />
             )}

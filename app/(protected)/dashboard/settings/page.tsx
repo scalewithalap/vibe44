@@ -21,7 +21,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Loader2, User, Bell, Code, Activity, Shield } from "lucide-react";
+import { User, Bell, Code, Activity, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SettingsForm } from "@/components/dashboard/settings/settings-form";
 import { SettingsNotifications } from "@/components/dashboard/settings/settings-notifications";
@@ -89,7 +89,7 @@ export default function SettingsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center p-20 min-h-[60vh]">
-        <Loader2 className="size-8 animate-spin text-white/20" />
+        <span className="animate-spin text-2xl">⏳</span>
       </div>
     );
   }

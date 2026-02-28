@@ -40,7 +40,7 @@ export function TestimonialCarousel() {
   const avatar = QUOTES[current].avatar;
 
   return (
-    <div className="relative w-full max-w-xl">
+    <div className="relative w-full">
       <AnimatePresence mode="wait">
         <m.div
           key={current}
@@ -48,7 +48,7 @@ export function TestimonialCarousel() {
           animate={{ opacity: 1, scale: 1, x: 0 }}
           exit={{ opacity: 0, scale: 0.9, x: 100 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="relative z-10 p-8 rounded-3xl bg-linear-to-br from-white/20 to-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl"
+          className="relative w-full z-10 p-8 rounded-3xl bg-linear-to-br from-white/20 to-white/5 backdrop-blur-2xl border border-white/10 shadow-2xl"
         >
           {/* Stars */}
           <div className="flex gap-1 mb-6">

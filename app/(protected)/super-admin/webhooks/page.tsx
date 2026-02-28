@@ -39,7 +39,6 @@ import {
   ChevronDown,
   ChevronRight,
   AlertTriangle,
-  Loader2,
 } from "lucide-react";
 import {
   getWebhookLogsAction,
@@ -100,7 +99,7 @@ function StatusBadge({ status }: { status: string }) {
   const icons: Record<string, React.ReactNode> = {
     success: <CheckCircle2 className="h-3 w-3" />,
     pending: <Clock className="h-3 w-3" />,
-    processing: <Loader2 className="h-3 w-3 animate-spin" />,
+    processing: <span className="animate-spin text-xs">⏳</span>,
     failed: <XCircle className="h-3 w-3" />,
   };
 
@@ -177,7 +176,7 @@ function WebhookLogRow({
               disabled={isPending}
             >
               {isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <span className="animate-spin">⏳</span>
               ) : (
                 <RefreshCw className="h-4 w-4" />
               )}
@@ -394,7 +393,7 @@ export default function WebhookLogsPage() {
         <CardContent className="overflow-x-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
-              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <span className="animate-spin text-3xl">⏳</span>
             </div>
           ) : logs.length > 0 ? (
             <Table>

@@ -29,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Copy, Trash2, Loader2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { removeFromWaitlist, WaitlistEntry } from "@/app/actions/waitlist";
 import { useTranslations } from "next-intl";
@@ -143,7 +143,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
                     title={t("remove")}
                   >
                     {deletingId === entry.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span className="animate-spin">⏳</span>
                     ) : (
                       <Trash2 className="h-4 w-4" />
                     )}

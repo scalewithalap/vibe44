@@ -30,7 +30,6 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { useTransition } from "react";
-import { Loader2 } from "lucide-react";
 
 /**
  * Contact Form component.
@@ -285,8 +284,8 @@ export function ContactForm() {
             >
               {isPending ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   {t("sending")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
                 tCommon("sendMessage")

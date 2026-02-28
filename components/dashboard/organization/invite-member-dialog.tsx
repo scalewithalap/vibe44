@@ -30,7 +30,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UserPlus, Loader2 } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -66,7 +66,7 @@ export function InviteMemberDialog({
   showTrigger = true,
 }: InviteMemberDialogProps) {
   const t = useTranslations("Organization.invite");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const [internalOpen, setInternalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("member");
@@ -146,8 +146,8 @@ export function InviteMemberDialog({
           {tCommon("cancel")}
         </Button>
         <Button onClick={handleSubmit} disabled={isLoading}>
-          {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {t("submit")}
+          {isLoading && <span className="ml-0.5 animate-spin">⏳</span>}
         </Button>
       </DialogFooter>
     </DialogContent>

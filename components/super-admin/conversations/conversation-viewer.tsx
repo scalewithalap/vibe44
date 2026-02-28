@@ -17,14 +17,7 @@ import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Send,
-  MoreVertical,
-  Phone,
-  Video,
-  ArrowLeft,
-  Loader2,
-} from "lucide-react";
+import { Send, MoreVertical, Phone, Video, ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
@@ -345,7 +338,9 @@ export function ConversationViewer({
             disabled={isSending || !inputValue.trim()}
           >
             {isSending ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <span className="h-4 w-4 animate-spin flex items-center justify-center">
+                ⏳
+              </span>
             ) : (
               <Send className="h-4 w-4" />
             )}
