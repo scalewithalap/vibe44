@@ -109,13 +109,13 @@ export async function markWebhookFailed(
     .from(webhookLogs)
     .where(eq(webhookLogs.id, logId));
 
-  const attempts = (current?.attempts || 1) + 1;
+  const newAttempts = (current?.attempts ?? 0) + 1;
   const maxAttempts = current?.maxAttempts || 3;
 
-  // Calculate next retry with exponential backoff (1min, 5min, 15min)
-  const backoffMinutes = Math.pow(3, attempts - 1);
+  // Calculate next retry with exponential backoff (1min, 3min, 9min)
+  const backoffMinutes = Math.pow(3, newAttempts - 1);
   const nextRetryAt =
-    attempts <= maxAttempts
+    newAttempts <= maxAttempts
       ? new Date(Date.now() + backoffMinutes * 60 * 1000)
       : null;
 
@@ -125,7 +125,7 @@ export async function markWebhookFailed(
       status: "failed" as WebhookLogStatus,
       errorMessage,
       httpStatus,
-      attempts,
+      attempts: newAttempts,
       lastAttemptAt: new Date(),
       nextRetryAt,
     })

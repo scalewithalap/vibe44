@@ -75,11 +75,16 @@ export interface UsageStats {
 // SUPABASE CLIENT (for RPC calls)
 // =============================================================================
 
+let _supabaseClient: ReturnType<typeof createClient<any>> | null = null;
+
 /**
  * Get Supabase client for RPC calls.
  * Uses service role for atomic operations that bypass RLS.
+ * Cached at module level to avoid re-creation on every call.
  */
 function getSupabaseClient() {
+  if (_supabaseClient) return _supabaseClient;
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
 
@@ -89,7 +94,8 @@ function getSupabaseClient() {
     );
   }
 
-  return createClient(url, key);
+  _supabaseClient = createClient(url, key);
+  return _supabaseClient;
 }
 
 // =============================================================================

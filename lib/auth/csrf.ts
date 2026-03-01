@@ -92,7 +92,7 @@ export async function generateCSRFToken(userId: string): Promise<string> {
   // Set as HTTP-only cookie for double-submit validation
   const cookieStore = await cookies();
   cookieStore.set(CSRF_COOKIE_NAME, token, {
-    httpOnly: false,
+    httpOnly: true,
     secure: !isDevMode(),
     sameSite: "strict",
     maxAge: CSRF_TOKEN_TTL,

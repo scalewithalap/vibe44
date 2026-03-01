@@ -96,8 +96,8 @@ export function hashApiKey(key: string): string {
  * 3. Check expiration date if set
  * 4. Update last_used_at and usage_count (fire-and-forget)
  *
- * SECURITY: Uses AND conditions on hash + prefix to prevent timing attacks
- * and ensure we're matching the exact key, not just any key with same hash.
+ * SECURITY: Uses AND conditions on hash + prefix to ensure we're matching
+ * the exact key, not just any key with the same hash.
  *
  * @param key - The full API key from Authorization header
  * @returns User ID and scopes if valid, null if invalid/expired
@@ -140,8 +140,8 @@ export async function validateApiKey(
     return null;
   }
 
-  // Update last used timestamp and usage count
-  await db
+  // Update last used timestamp and usage count (true fire-and-forget — no await)
+  void db
     .update(apiKeys)
     .set({
       lastUsedAt: new Date(),

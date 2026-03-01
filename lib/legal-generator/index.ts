@@ -338,29 +338,32 @@ export async function publishLegalDocument(id: string) {
     throw new Error("Document not found");
   }
 
-  // Unpublish any currently published doc of same type
-  await db
-    .update(generatedLegalDocs)
-    .set({ isPublished: false, publishedAt: null })
-    .where(
-      and(
-        eq(generatedLegalDocs.type, doc.type as LegalDocType),
-        eq(generatedLegalDocs.isPublished, true),
-      ),
-    );
+  // Atomic transaction: unpublish old → publish new (prevents TOCTOU race)
+  return db.transaction(async (tx) => {
+    // Unpublish any currently published doc of same type
+    await tx
+      .update(generatedLegalDocs)
+      .set({ isPublished: false, publishedAt: null })
+      .where(
+        and(
+          eq(generatedLegalDocs.type, doc.type as LegalDocType),
+          eq(generatedLegalDocs.isPublished, true),
+        ),
+      );
 
-  // Publish the new one
-  const [published] = await db
-    .update(generatedLegalDocs)
-    .set({
-      isPublished: true,
-      publishedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(generatedLegalDocs.id, id))
-    .returning();
+    // Publish the new one
+    const [published] = await tx
+      .update(generatedLegalDocs)
+      .set({
+        isPublished: true,
+        publishedAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(generatedLegalDocs.id, id))
+      .returning();
 
-  return published;
+    return published;
+  });
 }
 
 /**

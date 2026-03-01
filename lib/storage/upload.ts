@@ -134,6 +134,9 @@ async function uploadToSignedUrl(
     xhr.open("PUT", signedUrl);
     xhr.setRequestHeader("Content-Type", file.type);
     xhr.setRequestHeader("x-upsert", "true");
+    if (token) {
+      xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    }
 
     if (options?.onProgress) {
       xhr.upload.onprogress = (e) => {

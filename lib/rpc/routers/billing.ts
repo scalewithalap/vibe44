@@ -182,8 +182,6 @@ export const createPortal = protectedProcedure
  * Get Usage.
  */
 export const getUsage = protectedProcedure.handler(async ({ context }) => {
-  const t = await getTranslations("Common.serverErrors");
-
   // When credits are disabled, return zeroes without querying
   if (!isCreditsEnabled()) {
     return {
@@ -191,6 +189,8 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
       tier: getDefaultTierId(),
     };
   }
+
+  const t = await getTranslations("Common.serverErrors");
 
   const [profile] = await db
     .select({

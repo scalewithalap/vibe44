@@ -15,6 +15,15 @@
 import { db } from "@/lib/db";
 import { affiliates, referrals } from "@/lib/db/schema";
 import { eq, and, sql } from "drizzle-orm";
+import { createHash } from "crypto";
+
+/**
+ * Anonymize an IP address by hashing it (GDPR compliance).
+ * Preserves uniqueness for analytics while making the IP non-reversible.
+ */
+function anonymizeIp(ip: string): string {
+  return createHash("sha256").update(ip).digest("hex").substring(0, 16);
+}
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -63,7 +72,7 @@ export async function trackReferralClick(
       .insert(referrals)
       .values({
         affiliateId: affiliate.id,
-        ipAddress,
+        ipAddress: ipAddress ? anonymizeIp(ipAddress) : undefined,
         userAgent,
         landingPage,
         status: "clicked",

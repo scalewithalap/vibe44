@@ -84,6 +84,10 @@ describe("MFA Actions", () => {
 
   describe("enrollMfa", () => {
     it("should return QR code and secret on successful enrollment", async () => {
+      mockMfaListFactors.mockResolvedValue({
+        data: { totp: [] },
+        error: null,
+      });
       mockMfaEnroll.mockResolvedValue({
         data: {
           id: "factor_123",
@@ -107,6 +111,10 @@ describe("MFA Actions", () => {
     });
 
     it("should return error when enrollment fails", async () => {
+      mockMfaListFactors.mockResolvedValue({
+        data: { totp: [] },
+        error: null,
+      });
       mockMfaEnroll.mockResolvedValue({
         data: null,
         error: { message: "MFA enrollment failed" },

@@ -21,6 +21,7 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import type { RouterClient } from "@orpc/server";
 import type { router } from "./router";
+import { config } from "../config";
 
 // -----------------------------------------------------------------------------
 // TYPE
@@ -35,10 +36,7 @@ type Client = RouterClient<typeof router>;
 
 /** Default link for same-origin browser calls */
 const link = new RPCLink({
-  url:
-    typeof window !== "undefined"
-      ? "/api/rpc"
-      : "http://localhost:3000/api/rpc",
+  url: typeof window !== "undefined" ? "/api/rpc" : `${config.app.url}/api/rpc`,
   headers: async () => {
     if (typeof window !== "undefined") {
       return {};

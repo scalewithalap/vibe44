@@ -131,9 +131,18 @@ export async function getUser() {
  * Gets the current session.
  * Returns null if no active session.
  *
+ * @deprecated Use `getUser()` instead — `getSession()` reads from local
+ * cookies only and does NOT validate the JWT against the Auth server.
+ * Session data can be spoofed by a malicious client.
+ *
  * @returns Session object or null
  */
 export async function getSession() {
+  if (process.env.NODE_ENV === "development") {
+    console.warn(
+      "[AUTH] getSession() is deprecated. Use getUser() instead — getSession() does not validate the JWT.",
+    );
+  }
   const supabase = await createClient();
   const {
     data: { session },

@@ -65,6 +65,7 @@ export function formatCurrency(
  * formatCompactCurrency(500)     // "$500"
  */
 export function formatCompactCurrency(value: number): string {
+  if (value < 0) return "-" + formatCompactCurrency(Math.abs(value));
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(1)}M`;
   if (value >= 1_000) return `$${(value / 1_000).toFixed(1)}K`;
   return `$${value.toFixed(0)}`;
@@ -100,7 +101,18 @@ import type { NextRequest } from "next/server";
 // IPv4: 1.2.3.4
 // IPv6: ::1, fe80::1, 2001:db8::1, etc.
 const IPV4_REGEX = /^\d{1,3}(\.\d{1,3}){3}$/;
-const IPV6_REGEX = /^[0-9a-fA-F:]+$/;
+const IPV6_CHARS = /^[0-9a-fA-F:]+$/;
+
+/**
+ * Structural IPv6 validation — accepts all standard forms
+ * (full, abbreviated with ::, loopback ::1, etc.) while
+ * rejecting injection payloads and bare hex strings.
+ */
+function isValidIpv6(ip: string): boolean {
+  if (!IPV6_CHARS.test(ip)) return false;
+  if (!ip.includes(":")) return false;
+  return ip.includes("::") || ip.split(":").length >= 3;
+}
 
 /**
  * Validates that a string looks like a plausible IP address.
@@ -109,7 +121,7 @@ const IPV6_REGEX = /^[0-9a-fA-F:]+$/;
 function isValidIp(ip: string): boolean {
   const trimmed = ip.trim();
   if (trimmed.length === 0 || trimmed.length > 45) return false; // Max IPv6 length
-  return IPV4_REGEX.test(trimmed) || IPV6_REGEX.test(trimmed);
+  return IPV4_REGEX.test(trimmed) || isValidIpv6(trimmed);
 }
 
 /**
@@ -143,7 +155,7 @@ export function getClientIp(
     return realIp.trim();
   }
 
-  // 3. x-forwarded-for (first entry = client IP in managed infra)
+  // 2. x-forwarded-for (first entry = client IP in managed infra)
   const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
     const firstIp = forwardedFor.split(",")[0]?.trim();

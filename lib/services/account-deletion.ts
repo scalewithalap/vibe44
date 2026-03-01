@@ -21,7 +21,7 @@
 
 import { db } from "@/lib/db";
 import { profiles, activityLogs, subscriptions } from "@/lib/db/schema";
-import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
@@ -104,7 +104,7 @@ export async function performAccountDeletion(
     // Step 4: Clean up avatar files in Supabase Storage
     // -------------------------------------------------------------------------
     try {
-      const supabase = await createClient();
+      const supabase = createServiceRoleClient();
       await supabase.storage
         .from("avatars")
         .remove([

@@ -104,6 +104,8 @@ async function checkPaymentProvider(
     stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
     polar: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET"],
     "lemon-squeezy": ["LEMON_SQUEEZY_API_KEY", "LEMON_SQUEEZY_WEBHOOK_SECRET"],
+    dodo: ["DODO_API_KEY", "DODO_WEBHOOK_KEY"],
+    creem: ["CREEM_API_KEY", "CREEM_WEBHOOK_SECRET"],
   };
   const vars = requiredEnvVars[provider] || requiredEnvVars.stripe;
   const missing = vars.filter((v) => !process.env[v]);

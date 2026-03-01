@@ -53,7 +53,7 @@ describe("formatCompactCurrency", () => {
     });
 
     it("should format negative values below K threshold", () => {
-      expect(formatCompactCurrency(-500)).toBe("$-500");
+      expect(formatCompactCurrency(-500)).toBe("-$500");
     });
 
     it("should format 999 as $999 (just below K threshold)", () => {

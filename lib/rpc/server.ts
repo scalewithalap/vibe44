@@ -63,7 +63,7 @@ export const publicProcedure = base;
 import { getTranslations } from "next-intl/server";
 
 const authMiddleware = base.middleware(async ({ next }) => {
-  const t = await getTranslations("serverErrors");
+  const t = await getTranslations("Common.serverErrors");
   const supabase = await createServerClient();
   const {
     data: { user },
@@ -105,7 +105,7 @@ export const protectedProcedure = base.use(authMiddleware);
 // -----------------------------------------------------------------------------
 
 const adminMiddleware = base.middleware(async ({ context, next }) => {
-  const t = await getTranslations("serverErrors");
+  const t = await getTranslations("Common.serverErrors");
   // Auth middleware already ran → context.user is guaranteed
   const ctx = context as { user: AuthenticatedUser };
 

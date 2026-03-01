@@ -8,10 +8,12 @@
  */
 
 import { z } from "zod";
+import { ORPCError } from "@orpc/server";
 import { protectedProcedure } from "../server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { getTranslations } from "next-intl/server";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -40,13 +42,14 @@ const UpdateProfileSchema = z.object({
  * Get Profile.
  */
 export const getProfile = protectedProcedure.handler(async ({ context }) => {
+  const t = await getTranslations("Common.serverErrors");
   const [profile] = await db
     .select()
     .from(profiles)
     .where(eq(profiles.id, context.user.id));
 
   if (!profile) {
-    throw new Error("Profile not found");
+    throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
   }
 
   return profile;

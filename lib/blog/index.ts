@@ -15,7 +15,7 @@
  * =============================================================================
  */
 
-import { db } from "@/lib/db/drizzle";
+import { db } from "@/lib/db";
 import { posts, profiles, blogCategories } from "@/lib/db/schema";
 import { eq, desc, and, asc } from "drizzle-orm";
 import { config } from "@/lib/config";

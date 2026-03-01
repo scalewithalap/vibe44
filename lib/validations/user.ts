@@ -23,7 +23,7 @@ type TranslationFn = (key: string) => string;
  */
 export function getUserProfileSchema(t: TranslationFn) {
   return z.object({
-    fullName: z.string().min(3, t("profileNameMin")),
+    fullName: z.string().min(2, t("profileNameMin")),
     email: z.email().optional(),
   });
 }
