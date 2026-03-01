@@ -2,7 +2,7 @@
  * Email Provider & Template Types
  *
  * Provider-agnostic interface for email services.
- * Currently supports: Resend. Easy to add: SendGrid, Mailgun, Postmark, etc.
+ * Currently supports: Postmark, Resend. Easy to add: SendGrid, Mailgun, etc.
  *
  * Also defines all template prop interfaces. Every template receives an
  * `EmailTemplateContent` via the `content` prop (inherited from

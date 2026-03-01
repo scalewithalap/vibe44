@@ -118,6 +118,16 @@ export class PostmarkProvider implements EmailProvider {
             }))
           : undefined,
         Tag: options.tags?.[0]?.value,
+        // Postmark only supports a single tag per message.
+        // Log a warning if multiple tags were provided so callers know data is lost.
+        ...(options.tags && options.tags.length > 1
+          ? (() => {
+              console.warn(
+                `[PostmarkProvider] Only 1 tag supported per message, but ${options.tags.length} provided. Using first tag: "${options.tags[0]?.value}"`,
+              );
+              return {};
+            })()
+          : {}),
         MessageStream: "outbound",
       };
 

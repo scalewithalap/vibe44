@@ -23,11 +23,21 @@ import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 
+/** Escape HTML entities to prevent XSS in email templates. */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // =============================================================================
 // TYPES
 // =============================================================================
 
-import type { TaskPayload } from "@/app/api/qstash/route";
+import type { TaskPayload } from "@/lib/qstash";
 
 // =============================================================================
 // HANDLER
@@ -84,7 +94,7 @@ export async function handleSubscriptionReminder(
       action === "renewal"
         ? `
           <h1>Subscription Renewal Reminder</h1>
-          <p>Hi ${user.fullName || "there"},</p>
+          <p>Hi ${escapeHtml(user.fullName || "there")},</p>
           <p>Your <strong>${planName}</strong> subscription will automatically renew in <strong>${daysUntil} days</strong>.</p>
           <p>If you'd like to make any changes to your subscription, please visit your billing settings.</p>
           <p>Thanks for being a valued customer!</p>
@@ -97,12 +107,23 @@ export async function handleSubscriptionReminder(
           <p>We'd love to have you stay!</p>
         `;
 
-    // Send email
-    await sendEmail({
+    // Send email and verify result
+    const emailResult = await sendEmail({
       to: user.email,
       subject,
       html,
     });
+
+    if (!emailResult.success) {
+      console.error(
+        `[SubscriptionReminder] Email send failed for ${user.email}:`,
+        emailResult.error,
+      );
+      return {
+        success: false,
+        message: `Failed to send ${action} reminder to ${user.email}: ${emailResult.error}`,
+      };
+    }
 
     console.log(
       `[SubscriptionReminder] Sent ${action} reminder to ${user.email}`,

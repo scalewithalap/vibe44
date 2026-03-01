@@ -24,6 +24,12 @@ import { db } from "@/lib/db";
 import { aiConversations, aiMessages, profiles } from "@/lib/db/schema";
 import { eq, desc, and, sql } from "drizzle-orm";
 
+/**
+ * Default title for new AI conversations.
+ * Extracted as a constant for easier i18n and configuration.
+ */
+const DEFAULT_CONVERSATION_TITLE = "New Conversation";
+
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -68,7 +74,7 @@ export async function createConversation(
     .insert(aiConversations)
     .values({
       userId,
-      title: title || "New Conversation",
+      title: title || DEFAULT_CONVERSATION_TITLE,
       status: "active",
       messageCount: 0,
     })

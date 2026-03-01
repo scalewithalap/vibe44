@@ -170,4 +170,11 @@ export async function getEmailContent(
 /**
  * Email Template Type type definition.
  */
-export type EmailTemplateType = string;
+export type EmailTemplateType =
+  | "welcome"
+  | "passwordReset"
+  | "subscriptionConfirmed"
+  | "paymentReceipt"
+  | "trialExpiring"
+  | "contactNotification"
+  | "purchaseConfirmation";

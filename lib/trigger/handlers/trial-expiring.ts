@@ -28,6 +28,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendTrialExpiringEmail } from "@/lib/email";
 import { config } from "@/lib/config";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 const TrialExpiringPayload = z.object({
   userId: z.string().min(1),
@@ -64,17 +65,19 @@ export const trialExpiringTask = task({
 
     const baseUrl = config.app.url;
 
+    // Resolve tier config from PRICING_TIERS (single source of truth)
+    const tierId = user.subscriptionTier ?? getDefaultTierId();
+    const tierConfig = getPricingTier(tierId);
+    const planName = tierConfig?.name ?? tierId;
+    const features = tierConfig?.features ?? [];
+
     await sendTrialExpiringEmail({
       to: user.email,
-      name: user.fullName || "there",
+      name: user.fullName || "buddy",
       daysRemaining: parsed.daysLeft,
-      planName: "Pro",
+      planName,
       upgradeUrl: `${baseUrl}/pricing`,
-      features: [
-        "Unlimited projects",
-        "Priority support",
-        "Advanced analytics",
-      ],
+      features,
     });
 
     logger.info("Trial expiring email sent", {

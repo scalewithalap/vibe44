@@ -29,6 +29,16 @@ import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 
+/** Escape HTML entities to prevent XSS in email templates. */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 const SubscriptionReminderPayload = z.object({
   userId: z.string().min(1),
   action: z.enum(["renewal", "expiration"]).default("renewal"),
@@ -81,20 +91,28 @@ export const subscriptionReminderTask = task({
       parsed.action === "renewal"
         ? `
           <h1>Subscription Renewal Reminder</h1>
-          <p>Hi ${user.fullName || "there"},</p>
+          <p>Hi ${escapeHtml(user.fullName || "buddy")},</p>
           <p>Your <strong>${planName}</strong> subscription will automatically renew in <strong>${parsed.daysUntil} days</strong>.</p>
           <p>If you'd like to make any changes to your subscription, please visit your billing settings.</p>
           <p>Thanks for being a valued customer!</p>
         `
         : `
           <h1>Subscription Expiring Soon</h1>
-          <p>Hi ${user.fullName || "there"},</p>
+          <p>Hi ${escapeHtml(user.fullName || "buddy")},</p>
           <p>Your <strong>${planName}</strong> subscription will expire in <strong>${parsed.daysUntil} days</strong>.</p>
           <p>To continue enjoying all features, please renew your subscription.</p>
           <p>We'd love to have you stay!</p>
         `;
 
-    await sendEmail({ to: user.email, subject, html });
+    const emailResult = await sendEmail({ to: user.email, subject, html });
+
+    if (!emailResult.success) {
+      logger.error("Subscription reminder email send failed", {
+        userId: parsed.userId,
+        error: emailResult.error,
+      });
+      return { success: false, email: user.email, action: parsed.action };
+    }
 
     logger.info("Subscription reminder sent", {
       userId: parsed.userId,

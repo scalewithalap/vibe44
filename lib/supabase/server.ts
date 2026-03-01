@@ -8,10 +8,8 @@
  * =============================================================================
  */
 
-import {
-  createServerClient as createSSRClient,
-  type CookieOptions,
-} from "@supabase/ssr";
+import { createServerClient as createSSRClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -31,7 +29,7 @@ export async function createServerClient() {
         cookiesToSet: {
           name: string;
           value: string;
-          options: CookieOptions;
+          options: Record<string, unknown>;
         }[],
       ) {
         try {
@@ -50,9 +48,14 @@ export async function createServerClient() {
 /**
  * Creates a Supabase client with service role key.
  * Use this for admin operations that need to bypass RLS.
+ *
  * WARNING: Only use in server-side code, never expose to client.
+ *
+ * NOTE: This client does NOT use cookies. It authenticates solely via
+ * the service role key and is safe to call from background jobs,
+ * cron handlers, and other non-request contexts.
  */
-export async function createServiceRoleClient() {
+export function createServiceRoleClient() {
   const secretKey = process.env.SUPABASE_SECRET_KEY;
   if (!secretKey) {
     throw new Error(
@@ -61,28 +64,18 @@ export async function createServiceRoleClient() {
     );
   }
 
-  const cookieStore = await cookies();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!supabaseUrl) {
+    throw new Error(
+      "NEXT_PUBLIC_SUPABASE_URL is required. " +
+        "Get it from: Supabase Dashboard > Settings > API > Project URL",
+    );
+  }
 
-  return createSSRClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secretKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(
-        cookiesToSet: {
-          name: string;
-          value: string;
-          options: CookieOptions;
-        }[],
-      ) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => {
-            cookieStore.set(name, value, options);
-          });
-        } catch {
-          // Ignore
-        }
-      },
+  return createClient(supabaseUrl, secretKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
     },
   });
 }

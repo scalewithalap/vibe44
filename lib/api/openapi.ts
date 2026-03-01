@@ -24,7 +24,10 @@ export const openApiSpec = {
   servers: [
     {
       url: `${config.app.url}/api`,
-      description: "Production server",
+      description:
+        process.env.NODE_ENV === "production"
+          ? "Production server"
+          : "Development server",
     },
   ],
   tags: [
@@ -43,6 +46,7 @@ export const openApiSpec = {
         description:
           "Returns the health status of all critical dependencies (Database, Redis, Payment Provider, QStash). Returns 503 if any dependency is unhealthy.",
         operationId: "getHealth",
+        security: [], // Public endpoint — no auth required
         responses: {
           "200": {
             description: "System healthy or degraded",

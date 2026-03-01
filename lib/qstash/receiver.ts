@@ -56,6 +56,12 @@ function getReceiver(): Receiver {
 /**
  * Verify QStash webhook signature.
  *
+ * IMPORTANT: This function clones the request before reading the body,
+ * so the original request stream remains unconsumed for downstream handlers.
+ *
+ * Note: `Receiver.verify()` returns `true` on success and **throws** on failure
+ * (it never returns `false`). The catch block handles this behavior.
+ *
  * @param request - Incoming Request object
  * @returns True if signature is valid
  *
@@ -78,7 +84,9 @@ export async function verifyQStashSignature(
       return false;
     }
 
-    const body = await request.text();
+    // Clone the request to avoid consuming the body stream.
+    // The caller can still read the original request's body after verification.
+    const body = await request.clone().text();
 
     const isValid = await receiver.verify({
       signature,

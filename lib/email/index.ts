@@ -1,7 +1,7 @@
 /**
  * Email System (i18n-aware)
  *
- * Provider-agnostic email utilities with Resend as the default provider.
+ * Provider-agnostic email utilities with Postmark as the default provider.
  * Includes pre-built transactional sender functions for common SaaS emails.
  *
  * i18n FLOW:

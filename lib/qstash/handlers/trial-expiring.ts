@@ -21,8 +21,9 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendTrialExpiringEmail } from "@/lib/email";
-import type { TaskPayload } from "@/app/api/qstash/route";
+import type { TaskPayload } from "@/lib/qstash";
 import { config } from "@/lib/config";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 // =============================================================================
 // HANDLER
@@ -61,18 +62,19 @@ export async function handleTrialExpiring(
     // Get base URL for upgrade link
     const baseUrl = config.app.url;
 
-    // Send trial expiring email
+    // Resolve tier config from PRICING_TIERS (single source of truth)
+    const tierId = user.subscriptionTier ?? getDefaultTierId();
+    const tierConfig = getPricingTier(tierId);
+    const planName = tierConfig?.name ?? tierId;
+    const features = tierConfig?.features ?? [];
+
     await sendTrialExpiringEmail({
       to: user.email,
-      name: user.fullName || "there",
+      name: user.fullName || "buddy",
       daysRemaining: daysLeft,
-      planName: "Pro",
+      planName,
       upgradeUrl: `${baseUrl}/pricing`,
-      features: [
-        "Unlimited projects",
-        "Priority support",
-        "Advanced analytics",
-      ],
+      features,
     });
 
     console.log(

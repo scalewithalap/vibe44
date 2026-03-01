@@ -32,7 +32,7 @@ import { isUsageBasedBillingEnabled } from "@/lib/billing/usage";
 // TYPES
 // =============================================================================
 
-import type { TaskPayload } from "@/app/api/qstash/route";
+import type { TaskPayload } from "@/lib/qstash";
 
 // =============================================================================
 // HANDLER

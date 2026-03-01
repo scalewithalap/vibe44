@@ -20,7 +20,8 @@
 
 export { db, schema } from "./drizzle";
 
-// Re-export schema types for convenience
+// Re-export commonly used schema types for convenience.
+// For the full set of 28+ tables and 40+ types, import from "@/lib/db/schema" directly.
 export type {
   Profile,
   NewProfile,
@@ -30,5 +31,5 @@ export type {
   NewPost,
 } from "./schema";
 
-// Re-export schema tables
+// Re-export commonly used schema tables
 export { profiles, subscriptions, posts } from "./schema";

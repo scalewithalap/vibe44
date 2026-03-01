@@ -174,10 +174,14 @@ export class ResendProvider implements EmailProvider {
         }));
       }
 
-      // Map results
-      return (data?.data || []).map((result) => ({
-        success: true,
-        id: result.id,
+      // Map results — ensure array length matches input for correct correlation
+      const results = data?.data || [];
+      return emails.map((_, i) => ({
+        success: i < results.length,
+        id: results[i]?.id,
+        ...(i >= results.length
+          ? { error: "No result returned from Resend for this email" }
+          : {}),
       }));
     } catch (error) {
       console.error("[ResendProvider] Batch unexpected error:", error);

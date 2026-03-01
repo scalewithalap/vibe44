@@ -25,7 +25,7 @@ import { lt, and, eq } from "drizzle-orm";
 // TYPES
 // =============================================================================
 
-import type { TaskPayload } from "@/app/api/qstash/route";
+import type { TaskPayload } from "@/lib/qstash";
 
 // =============================================================================
 // HANDLER

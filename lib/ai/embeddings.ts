@@ -21,7 +21,7 @@
  * =============================================================================
  */
 
-import { GoogleGenAI } from "@google/genai";
+import { getGeminiClient } from "./client";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 // -----------------------------------------------------------------------------
@@ -31,21 +31,8 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 const EMBEDDING_MODEL = "gemini-embedding-001";
 const EMBEDDING_DIMENSIONS = 768; // Gemini embedding dimension
 
-// Lazy singleton — initialized on first use, fails fast if key is missing
-let _genai: GoogleGenAI | null = null;
-
-function getGenAIClient(): GoogleGenAI {
-  if (!_genai) {
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      throw new Error(
-        "[Embeddings] GEMINI_API_KEY is required. Set the environment variable before using embeddings.",
-      );
-    }
-    _genai = new GoogleGenAI({ apiKey });
-  }
-  return _genai;
-}
+// Use the shared singleton from client.ts
+const getGenAIClient = getGeminiClient;
 
 // -----------------------------------------------------------------------------
 // TYPES

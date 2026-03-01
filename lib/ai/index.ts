@@ -8,6 +8,9 @@
  * =============================================================================
  */
 
+// Shared Gemini Client
+export { getGeminiClient, isGeminiEnabled } from "./client";
+
 // Gemini AI Chat
 export { chat, chatStream } from "./gemini";
 export type { ChatMessage, ChatResponse } from "./gemini";

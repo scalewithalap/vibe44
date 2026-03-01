@@ -22,6 +22,16 @@ import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import { config, isCreditsEnabled } from "@/lib/config";
 
+/** Escape HTML entities to prevent XSS in email templates. */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
  * Email Digest Task.
  */
@@ -137,7 +147,7 @@ export const emailDigestTask = schedules.task({
 
       const html = `
         <h1>Your Weekly Digest</h1>
-        <p>Hi ${user.fullName || "there"}, here's your activity summary for the past week:</p>
+        <p>Hi ${escapeHtml(user.fullName || "there")}, here's your activity summary for the past week:</p>
         
         <table style="width:100%;border-collapse:collapse;margin:16px 0;">
           <tr style="border-bottom:1px solid #eee;">
@@ -196,13 +206,17 @@ export const emailDigestTask = schedules.task({
 
       for (let j = 0; j < results.length; j++) {
         const result = results[j];
-        if (result.status === "fulfilled") {
+        if (result.status === "fulfilled" && result.value.success) {
           stats.sent++;
         } else {
           stats.errors++;
+          const reason =
+            result.status === "rejected"
+              ? (result as PromiseRejectedResult).reason
+              : (result.value.error ?? "Unknown send failure");
           logger.error("Failed to send digest", {
             userId: batch[j].userId,
-            error: String(result.reason),
+            error: String(reason),
           });
         }
       }

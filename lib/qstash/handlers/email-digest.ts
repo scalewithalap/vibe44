@@ -26,8 +26,18 @@ import {
 } from "@/lib/db/schema";
 import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
-import type { TaskPayload } from "@/app/api/qstash/route";
+import type { TaskPayload } from "@/lib/qstash";
 import { config, isCreditsEnabled } from "@/lib/config";
+
+/** Escape HTML entities to prevent XSS in email templates. */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 // =============================================================================
 // HANDLER
@@ -152,7 +162,7 @@ export async function handleEmailDigest(
         subject: `Your Weekly Summary — ${activityCount} events this week`,
         html: `
           <h1>Your Weekly Digest</h1>
-          <p>Hi ${user.fullName || "there"}, here's your activity summary for the past week:</p>
+          <p>Hi ${escapeHtml(user.fullName || "there")}, here's your activity summary for the past week:</p>
           
           <table style="width:100%;border-collapse:collapse;margin:16px 0;">
             <tr style="border-bottom:1px solid #eee;">
@@ -203,13 +213,18 @@ export async function handleEmailDigest(
       );
 
       for (let j = 0; j < results.length; j++) {
-        if (results[j].status === "fulfilled") {
+        const result = results[j];
+        if (result.status === "fulfilled" && result.value.success) {
           stats.sent++;
         } else {
           stats.errors++;
+          const reason =
+            result.status === "rejected"
+              ? (result as PromiseRejectedResult).reason
+              : (result.value.error ?? "Unknown send failure");
           console.error(
             `[EmailDigest] Failed for user ${batch[j].userId}:`,
-            (results[j] as PromiseRejectedResult).reason,
+            reason,
           );
         }
       }
