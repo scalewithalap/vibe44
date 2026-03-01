@@ -232,7 +232,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-body tracking-tight;
+    @apply bg-background text-foreground font-body tracking-tighter;
   }
   h1,
   h2,
@@ -249,18 +249,12 @@
   [type="submit"],
   [type="reset"],
   [role="button"] {
-    @apply cursor-pointer tracking-tighter;
+    @apply font-heading cursor-pointer tracking-[0.35px];
   }
 
-  button,
-  input,
   textarea,
-  select,
-  label,
-  [type="button"],
-  [type="submit"],
-  [type="reset"],
-  [role="button"] {
+  input,
+  select {
     @apply font-body tracking-tighter;
   }
 }

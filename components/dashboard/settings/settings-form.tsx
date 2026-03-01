@@ -412,12 +412,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       deletingAccount ||
                       deleteConfirmEmail !== initialData?.email
                     }
-                    className="w-full bg-red-600 hover:bg-red-700 font-heading"
+                    className="w-full bg-red-600 hover:bg-red-700 text-md"
                   >
                     {t("deleteAccount.button")}
-                    {!deletingAccount && (
-                      <CornerDownLeft className="ml-1 inline h-3 w-3 opacity-50" />
-                    )}
+                    {!deletingAccount && <CornerDownLeft strokeWidth={3} />}
                     {deletingAccount && (
                       <span className="ml-0.5 animate-spin">⏳</span>
                     )}
