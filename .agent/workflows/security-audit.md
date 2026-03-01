@@ -192,9 +192,14 @@ trackEvent("user_action", { password: "...", token: "..." });
 trackEvent("user_action", { feature: "billing", action: "upgrade" });
 ```
 
-- [ ] No PII (email, phone, address) in `trackEvent()` params
+- [ ] No PII (email, phone, address) in `trackEvent()` params — `trackSignup()` excludes email
 - [ ] No auth tokens or API keys in event data
 - [ ] `EventParams` type enforces `string | number | boolean` only
+- [ ] Analytics provider tokens validated (regex) before initialization — prevents script injection
+- [ ] PostHog and Mixpanel use NPM SDKs (`posthog-js`, `mixpanel-browser`) — not CDN scripts
+- [ ] Host URLs (PostHog, Umami) validated for `https:` protocol before DOM injection
+- [ ] `SSR_NOOP_ADAPTER` prevents analytics from instantiating on server (no mutable state leakage)
+- [ ] `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, `errorMessage` from frontend responses
 
 ## 12. Error Response Sanitization
 
@@ -252,9 +257,14 @@ if (!parsed.success)
 - [ ] Query parameters validated (Zod enum) before passing to Drizzle ORM
 - [ ] Database queries select only required columns — never `select()` without explicit fields
 - [ ] Admin API routes use centralized `verifyAdmin()` — no local auth functions
-- [ ] Service-role clients have env guards (fail-fast if key missing)
+- [ ] Service-role clients have env guards (fail-fast if key missing); `createServiceRoleClient()` is synchronous
 - [ ] Counter updates use atomic SQL expressions (no read-increment-write)
 - [ ] AI prompts exclude PII (no `userId`/`email` sent to third-party providers)
+- [ ] Webhook HMAC verification uses `crypto.timingSafeEqual` (Creem) or provider SDK verification
+- [ ] All payment provider errors captured via `captureError()` from `@sentry/nextjs` — never raw `console.error`
+- [ ] QStash `verifyQStashSignature` clones request before consuming body stream (`req.clone()`)
+- [ ] `lib/db/drizzle.ts` uses `Proxy` for lazy init (safe during Next.js builds without `DATABASE_URL`)
+- [ ] Browser Supabase client validates `NEXT_PUBLIC_SUPABASE_URL` and `PUBLISHABLE_KEY` before creation
 - [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
 - [ ] No `as any` type casts in components — use union types or runtime guards
 - [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)

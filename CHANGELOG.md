@@ -74,12 +74,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Subscription Lookup Safety** — `subscription/route.ts` queries by `providerSubscriptionId` (not internal UUID) for correct subscription correlation
 - **Billing Data Minimization** — `cancel/route.ts` selects only `subscriptionId` from the profile; `product-checkout/route.ts` success URL excludes internal `userId`
 - **Pagination Safety** — `guest-checkout/route.ts` and `product-checkout/route.ts` use `listUsers({ perPage: 1000 })` to avoid missing users beyond the Supabase Admin API default 50-user limit
+- **Creem HMAC-SHA256 Verification** — `crypto.timingSafeEqual` signature verification on all incoming Creem webhooks; all 5 subscription lifecycle events reliably call `syncSubscriptionToDb` and `updateProfileSubscription`; `resolveProductIdToTier()` falls back to `"free"` instead of invalid `"unknown"`; dynamic currency extraction from webhook payloads
+- **Creem Customer Persistence** — `getOrCreateCustomer()` checks database (`getCustomerIdByUserId`) before API calls and persists new customer IDs via `saveCustomerId`
+- **Dodo User Safety Guard** — `syncSubscriptionToDb` logic is guarded with a strict `if (userId)` check to eliminate orphaned database records; the Dodo SDK client is reused as a singleton (no per-webhook instantiation)
+- **Dodo Immediate Cancellation** — `cancelSubscription()` supports the `immediate` parameter for instant cancellation, conforming to the Universal Adapter interface
+- **Dodo Customer Persistence** — Customer IDs are persisted in the database, reducing redundant API lookups
+- **Polar Event Routing** — `mapPolarEventType()` handles `checkout.updated`, `order.created`, and `order.paid` events with clear internal routing logic
+- **Sentry Error Capture** — All `console.error` calls across payment providers are replaced with `captureError()` from `@sentry/nextjs` and `log.warn()` from `lib/system/logger.ts`
+- **Config Toggle Compliance** — `db-sync.ts` uses `isOrganizationsEnabled()` wrapper instead of direct `config.features.organizations` boolean access
 
 ### 🧠 AI & Intelligence
 
 - **Language-Agnostic AI Chat** — The AI Support Agent communicates in 100+ languages natively, detecting the user's input language and responding in kind
 - **AI-Powered Intent Classification** — `classifyIntent()` in `lib/ai/gemini.ts` uses a single Gemini call that detects escalation intent, yes/no confirmation, and ticket priority in any language
 - **Gemini 2.5 Flash Lite** — Fast, cost-effective model for support chat with `temperature: 0` for deterministic intent classification
+- **Shared Gemini Singleton** — `getGeminiClient()` in `lib/ai/client.ts` provides a single `GoogleGenAI` instance shared by `gemini.ts` and `embeddings.ts`, eliminating duplicate client initialization
+- **Centralized Conversation Title** — `DEFAULT_CONVERSATION_TITLE` constant in `lib/ai/conversations.ts` replaces hardcoded strings for i18n readiness
+- **Feature Gate Helper** — `isGeminiEnabled()` export from `lib/ai/index.ts` for AI feature flag checks
 - **RAG Pipeline** — `text-embedding-004` + pgvector (768 dimensions) for grounded answers
 - **Knowledge Base** — Admin-managed documents with vector embeddings
 - **ElevenLabs Multilingual Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v1`) with Web Audio API
@@ -106,7 +117,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **9 Providers** — DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
 - **Zero-Code Switching** — `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var
 - **10 Event Helpers** — `trackSignup()`, `trackPurchase()`, `trackPageView()`, etc.
-- **Lazy Loading** — Factory pattern with `require()` imports — zero bundle bloat
+- **Modern Module Loading** — Factory pattern with async `import()` statements (not `require()`) for tree-shaking and standards compliance
+- **NPM SDK Integration** — PostHog and Mixpanel use official NPM packages (`posthog-js`, `mixpanel-browser`) instead of CDN script injection, eliminating XSS attack surface
+- **Token Validation** — All provider tokens and API keys are validated (regex format checks) before initialization to prevent script injection
+- **Host URL Validation** — PostHog and Umami host URLs are validated for `https:` protocol before injection into DOM
+- **Auto-Track No-Ops** — Plausible, Pirsch, and DataFast `trackPageView()` methods are no-ops to prevent duplicate billable events (these providers auto-track via their scripts)
+- **GA4-Only Regex** — Measurement ID validation exclusively accepts GA4 `G-` prefixed IDs, rejecting legacy `UA-` property IDs
+- **SSR Safety Guard** — `SSR_NOOP_ADAPTER` prevents client-side analytics adapters from instantiating on the server, avoiding mutable state leakage during SSR
+- **PII Protection** — `trackSignup()` excludes user email from event payloads for GDPR/CCPA compliance
+- **Umami V2 API Compliance** — `identify()` passes a single merged object `{ id: userId, ...traits }` matching Umami's V2 API signature
+- **Unhandled Promise Guards** — VemetricAdapter async tracking calls include `.catch()` handlers to prevent unhandled promise rejection crashes
+- **Secure API Usage Queries** — `getRecentApiLogs()` uses explicit column projection excluding `ipAddress`, `userAgent`, and `errorMessage` from frontend responses
+- **Complete Auth Method Types** — `trackSignup` and `trackLogin` parameter unions include all backend-supported auth providers (`discord`, `apple`, `twitter`, `passkey`)
+- **19 Analytics Unit Tests** — `tests/unit/services/analytics.test.ts` covers all validation logic, SSR guards, and PII protection mechanisms
 
 ### 🏢 Organizations (Multi-Tenancy)
 
@@ -142,10 +165,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Rate Limiting** — Upstash Redis with tier-based limits, circuit breaker (auto IP ban), and `x-real-ip` preference over `x-forwarded-for`; enforced on billing, waitlist, guest checkout, affiliate tracking, and all public endpoints
-- **Webhook Verification** — HMAC-SHA256 signature validation per provider with centralized header passthrough and idempotency via `webhook_logs`
+- **Webhook Verification** — HMAC-SHA256 signature validation per provider (Creem uses `crypto.timingSafeEqual`) with centralized header passthrough and idempotency via `webhook_logs`
 - **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages; UUID parameter validation on all API routes; query parameter hardening via `z.enum()`; Zod schema error details excluded from client responses
 - **Row-Level Security** — RLS policies on all 27 tables; `profiles` UPDATE policy locks billing columns (`IS NOT DISTINCT FROM`); `invoices` INSERT restricted to `service_role`; `post-images` storage scoped per user; admin-only DELETE on `invoices`/`activity_logs`; `knowledge_base` gated to authenticated users; `deduct_credits()` rejects negative amounts
-- **Data Minimization** — Explicit column selection on all profile, affiliate, invoice, dashboard, and API key queries; no blanket `.select()` on user-facing endpoints
+- **Data Minimization** — Explicit column selection on all profile, affiliate, invoice, dashboard, API key, and analytics API usage queries; no blanket `.select()` on user-facing endpoints
 - **Error Sanitization** — All API routes return generic/translated errors; raw `error.message` never exposed; PII redacted in QStash logs; AI prompts exclude `userId`/`email`
 - **Pagination** — Cursor-based pagination on projects (max 100), organizations (max 100), affiliates (max 100), waitlist (max 100); offset-based on invoices (max 200); knowledge base capped at 100
 - **Caching Layer** — `cachedQuery()` wrapper with type-safe `CACHE_TAGS` and tiered `CACHE_TTL`; health check (30s), dashboard metrics (60s per user), and user/subscription reads cached with tag-based invalidation
@@ -158,6 +181,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Profile Resilience** — Metadata fallback to Supabase `user.user_metadata` for incomplete profiles; JSONB support for `goals` field; `referrerPolicy="no-referrer"` on external avatar URLs
 - **ESLint Safety** — `react-hooks/exhaustive-deps` set to `"warn"` for stale closure detection
 - **Dependency Vulnerability Mitigation** — `minimatch`, `next-mdx-remote` (arbitrary code execution), `rollup` (path traversal), and `serialize-javascript` vulnerabilities are resolved; deprecated loaders (`@esbuild-kit/esm-loader`, `@esbuild-kit/core-utils`, `node-domexception`, `glob`, `mathjax-full`) are replaced with current alternatives
+- **Analytics XSS Prevention** — All 9 analytics provider tokens/API keys and host URLs are validated before DOM injection; PostHog and Mixpanel use NPM SDKs instead of CDN scripts; Umami host validation enforces `https:` protocol
+- **Analytics PII Protection** — `trackSignup()` excludes email from event payloads; `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, and `errorMessage` from frontend responses
+- **QStash Stream Protection** — `verifyQStashSignature` clones the incoming request (`req.clone()`) before consuming the body stream, protecting downstream Next.js route handlers from processing empty request bodies
+- **Synchronous Service Role Client** — `createServiceRoleClient()` executes synchronously using standard `@supabase/supabase-js`, preventing privilege escalation from user session cookie injection
+- **Resilient Drizzle Initialization** — `lib/db/drizzle.ts` uses a `Proxy` for lazy connection initialization, preventing module-level crashes during Next.js builds when `DATABASE_URL` is missing
+- **Browser Client Env Validation** — Runtime guards verify `NEXT_PUBLIC_SUPABASE_URL` and `PUBLISHABLE_KEY` before `createBrowserClient` invocation
 
 ### 🏗️ Codebase Modularization
 
@@ -197,10 +226,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 📧 Universal Email Adapter
 
-- **2 Providers** — Postmark / Resend via `EMAIL_PROVIDER` env var
+- **2 Providers** — Postmark (default) / Resend via `EMAIL_PROVIDER` env var
 - **6 React Email Templates** — Welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
+- **Strict Template Types** — `EmailTemplateType` is a union of 7 specific template names (`"welcome" | "verification" | ...`), not an open `string`
 - **i18n Content** — `getEmailContent(locale)` with TypeScript catalogs per locale
-- **Batch Processing** — Postmark `sendBatch()` in `lib/email/providers/postmark.ts` chunks to max 500 emails with sequential processing
+- **Batch Processing** — Postmark `sendBatch()` in `lib/email/providers/postmark.ts` chunks to max 500 emails with sequential processing; Resend `sendBatch` includes precise `Promise.allSettled` mapping metrics
+- **Postmark Tag Warning** — Warning block in `lib/email/providers/postmark.ts` for operations containing multiple tags (Postmark does not support multiple tags in its payload)
+- **XSS-Safe Email Templates** — `escapeHtml()` utility sanitizes user names (`user.fullName`) in HTML email templates for weekly digest, trial-expiring, and subscription-reminder handlers
+- **Validated Email Delivery** — `sendEmail` results are checked with `result.value.success` validation before recording stats, preventing "invisible failures" where failed sends are logged as successful
+- **Dynamic Pricing in Emails** — Trial-expiring and subscription-reminder handlers dynamically resolve plan names and features from `getPricingTier()` using `user.subscriptionTier ?? getDefaultTierId()` — no hardcoded plan or feature strings
 
 ### 📡 Real-Time Broadcast
 
@@ -276,8 +310,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🧪 Testing & Quality Assurance
 
-- **Unit Test Suite (Vitest)** — 42 test files, 447 tests, all passing; real application code with external dependencies mocked at module boundaries
-- **Test Coverage** — Utilities (IP spoofing, env helpers, currency formatting, PII exclusion, SEO metadata), services (error handler, payment health, QStash verification), API (OpenAPI spec validation), validation schemas (project CRUD, admin schemas), and actions (auth, billing, MFA, passkeys)
+- **Unit Test Suite (Vitest)** — 43 test files, 466 tests, all passing; real application code with external dependencies mocked at module boundaries
+- **Test Coverage** — Utilities (IP spoofing, env helpers, currency formatting, PII exclusion, SEO metadata), services (error handler, payment health, QStash verification, analytics validation), API (OpenAPI spec validation), validation schemas (project CRUD, admin schemas), and actions (auth, billing, MFA, passkeys)
+- **Analytics Test Suite** — 19 dedicated unit tests in `tests/unit/services/analytics.test.ts` covering token validation, SSR guards, PII protection, and provider initialization
 - **E2E Tests (Playwright)** — 6 test files covering auth, admin, billing, checkout, org invites, and account deletion; `requiresAuth()` env guard; local dev server targeting
 - **Type-Safe Env Mocking** — `vi.stubEnv()` prevents cross-test pollution; `vi.resetModules()` avoided in favor of wrapper functions
 - **Key Mocking Principle** — _"Mock boundaries, test real code"_ — external dependencies (`db`, `supabase`, `payments`) are mocked; the function under test runs real logic. See [BACKEND.md](docs/BACKEND.md) for detailed mocking patterns
@@ -291,6 +326,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Trigger.dev Env Var** — `trigger.config.ts` uses `TRIGGER_PROJECT_ID` env var
 - **Type Package Hygiene** — `@types/canvas-confetti` is in `devDependencies` (not `dependencies`)
 - **Gitignore Coverage** — `.env.production`, `.env.staging`, `.env*.local` are excluded from version control
+- **QStash Import Isolation** — All 6 QStash handlers import `TaskPayload` definitions from `lib/qstash/` (not from `app/api/` boundary), preventing import layer violations
+- **OpenAPI Security Metadata** — `/health` routes include explicit `security: []` array in OpenAPI spec indicating zero-auth requirements; endpoint descriptions dynamically reflect "Development server" or "Production server" based on `NODE_ENV`
 
 ---
 

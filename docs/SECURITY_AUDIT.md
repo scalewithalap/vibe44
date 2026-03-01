@@ -103,7 +103,7 @@ Middleware chain: `public → authMiddleware → adminMiddleware`
 | Dodo          | HMAC-SHA256 | `/api/webhooks/dodo`          |
 | Creem         | HMAC-SHA256 | `/api/webhooks/creem`         |
 
-All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and replay protection. Webhook logic is centralized in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling.
+All webhooks use timing-safe comparison (`crypto.timingSafeEqual` for Creem; provider SDK verification for others), idempotency via `webhook_logs`, and replay protection. Webhook logic is centralized in `lib/payments/webhook-handler.ts` with provider-agnostic signature verification and structured error handling. All payment provider errors are captured via `captureError()` from `@sentry/nextjs` — never raw `console.error`.
 
 ## Input Hardening
 
@@ -119,6 +119,11 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 | Upload Validation   | Server-side file size enforcement in `/api/upload` (not client-controlled)                                                                  |
 | Auth Error Handling | `/auth/callback` parses `error`, `error_code`, `error_description` from URL params and redirects to `/login` with toast instead of crashing |
 | Dependency Auditing | `minimatch`, `next-mdx-remote`, `rollup`, and `serialize-javascript` vulnerabilities resolved; deprecated loaders replaced                  |
+| Analytics XSS       | All 9 provider tokens validated (regex); PostHog + Mixpanel use NPM SDKs (not CDN scripts); host URLs validated for `https:` protocol       |
+| Analytics PII       | `trackSignup()` excludes email; `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, `errorMessage` from frontend responses              |
+| QStash Streaming    | `verifyQStashSignature` clones incoming request (`req.clone()`) before consuming body stream, protecting downstream route handlers          |
+| Supabase Clients    | `createServiceRoleClient()` executes synchronously (no user session injection); browser client validates env vars before initialization     |
+| Drizzle Init        | `lib/db/drizzle.ts` uses `Proxy` for lazy connection — prevents module-level crashes during Next.js builds when `DATABASE_URL` is missing   |
 
 ## AI & Storage Security
 
@@ -229,9 +234,10 @@ A comprehensive audit of all 125 TypeScript files across 33 subdirectories in `l
 - ✅ All validations use centralized Zod schema factories with i18n
 - ✅ Credit system uses atomic deduction via `SELECT FOR UPDATE`
 - ✅ No raw SQL — Drizzle ORM parameterizes all queries
-- ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards
+- ✅ All service clients (Gemini, ElevenLabs) use lazy init + env guards; Gemini uses a shared singleton (`getGeminiClient()` in `lib/ai/client.ts`)
 - ✅ All admin list queries (`getUsers`, `getOrganizations`, `getAffiliateApplications`) use cursor-based pagination
 - ✅ Health check cached in-memory (30s); `getUser()`, `getOverviewMetrics()`, and `getSubscriptionStatus()` cached via `cachedQuery()` (`lib/cache`) with tag-based invalidation (`revalidateTag()`), gated by `shouldEnableCache()`
+- ✅ Analytics adapter factory uses async `import()` (ESM-compliant) with `SSR_NOOP_ADAPTER` for server-side safety
 
 ## Component & CI/CD Audit (35+ Files)
 

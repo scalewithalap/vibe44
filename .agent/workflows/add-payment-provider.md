@@ -100,6 +100,12 @@ export async function POST(request: Request) {
 > - Use **entity-ID-only** idempotency keys (e.g., `entity.id`) — do NOT prefix with event type
 > - Call `createInvoice()` with `providerInvoiceId` to link invoices back to the provider's transaction
 > - Use `isWebhookEventProcessed()` and `logWebhookEventStart()` from `lib/payments/db-sync.ts` for idempotency
+> - Call `logWebhookEventComplete()` on both success and failure paths
+> - Guard `syncSubscriptionToDb` with `if (userId)` check to prevent orphaned records
+> - Persist customer IDs in database (`saveCustomerId`) to reduce redundant API lookups
+> - Use `crypto.timingSafeEqual` for HMAC signature comparison (not `===`)
+> - Use `captureError()` from `@sentry/nextjs` for error capture — never raw `console.error`
+> - Support `immediate` parameter in `cancelSubscription()` for instant cancellation
 
 ## 6. Add Price ID Environment Variables
 
@@ -151,6 +157,14 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Uses `mapProductNameToTier()` from `lib/payments/utils.ts` for tier resolution
 - [ ] Passes `quantity` to `syncSubscription()` for seat-based billing
 - [ ] Uses `log.debug()` / `log.warn()` from `lib/system/logger.ts` — **never** raw `console.log` / `console.warn`
+- [ ] Uses `captureError()` from `@sentry/nextjs` for all error capture — **never** raw `console.error`
+- [ ] Webhook HMAC uses `crypto.timingSafeEqual` (not string `===` comparison)
+- [ ] `syncSubscriptionToDb` guarded with `if (userId)` to prevent orphaned DB records
+- [ ] Customer IDs persisted in DB via `saveCustomerId` to reduce API lookups
+- [ ] `logWebhookEventComplete()` called on both success and failure paths
+- [ ] `cancelSubscription()` supports `immediate` parameter
+- [ ] `resolveProductIdToTier()` fallback returns `"free"` (not `"unknown"`)
+- [ ] `isOrganizationsEnabled()` wrapper used (not direct `config.features.organizations` access)
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Documentation updated in `docs/BACKEND_SETUP.md`
 - [ ] Webhook URL documented in deployment guides

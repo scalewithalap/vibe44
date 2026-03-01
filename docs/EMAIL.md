@@ -22,7 +22,13 @@ await sendEmail({
 | Postmark | `postmark` | Deliverability-focused, recommended default |
 | Resend   | `resend`   | Developer-friendly, React email templates   |
 
-> **Batch Limit:** Postmark's `sendBatch()` API caps at **500 emails per request**. The Postmark provider in `lib/email/providers/postmark.ts` automatically chunks larger batches and processes them sequentially to stay within limits.
+> **Batch Limit:** Postmark's `sendBatch()` API caps at **500 emails per request**. The Postmark provider in `lib/email/providers/postmark.ts` automatically chunks larger batches and processes them sequentially to stay within limits. Resend's `sendBatch` includes precise `Promise.allSettled` mapping metrics for tracking delivery results per recipient.
+
+> **Tag Warning:** Postmark does not support multiple tags in its payload. A warning block in `lib/email/providers/postmark.ts` flags operations containing multiple tags.
+
+### Type Safety
+
+`EmailTemplateType` is a **strict union** of 7 specific template names (`"welcome" | "verification" | "password-reset" | "magic-link" | "org-invite" | "ticket-notification" | "trial-expiring"`) — not an open `string`. This prevents typos and ensures compile-time validation when sending emails.
 
 ## Configuration
 
@@ -91,6 +97,14 @@ Follow the [add-email-template workflow](../.agent/workflows/add-email-template.
 1. Define the template content in `locales/emails/{lang}.ts` (all 3 languages)
 2. Create a function in `lib/email/templates.ts` that renders the template
 3. Trigger the email from the appropriate Server Action or background task
+
+## Background Email Handlers
+
+Trial-expiring, subscription-reminder, and email-digest background handlers (both QStash and Trigger.dev) include the following safeguards:
+
+- **XSS Prevention** — `escapeHtml()` utility sanitizes `user.fullName` before injecting into raw HTML email templates
+- **Validated Delivery** — `sendEmail` results are checked with `result.value.success` validation before recording stats, preventing "invisible failures" where failed sends are logged as successful
+- **Dynamic Pricing** — Plan names and features are dynamically resolved from `getPricingTier()` using `user.subscriptionTier ?? getDefaultTierId()` — no hardcoded "Pro" or feature strings
 
 ---
 

@@ -98,7 +98,7 @@ lib/
 ├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
-├── ai/                   # gemini.ts, embeddings.ts, elevenlabs.ts, conversations.ts, context.ts, index.ts
+├── ai/                   # client.ts (shared singleton), gemini.ts, embeddings.ts, elevenlabs.ts, conversations.ts, context.ts, index.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
@@ -107,7 +107,7 @@ lib/
 ├── blog/                 # Blog post utilities
 ├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL — gated by shouldEnableCache()
 ├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
-├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
+├── db/                   # index.ts (Drizzle client — Proxy-based lazy init), schema.ts (barrel), schema/ (14 domain files)
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
@@ -120,7 +120,7 @@ lib/
 ├── rpc/                  # server.ts, router.ts, client.ts, routers/
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
 ├── storage/              # File upload presigned URL utilities
-├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
+├── supabase/             # client.ts (browser — env-validated), server.ts (SSR + synchronous service role), admin.ts
 ├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
@@ -335,8 +335,8 @@ await provider.createCheckoutSession({ ... });
 
 - `createCheckoutSession()` / `createBillingPortalSession()`
 - `handleWebhook(payload, headers: string | Record<string, string>)` — full header passthrough for HMAC verification
-- `getSubscription()` / `cancelSubscription()`
-- `getOrCreateCustomer()`
+- `getSubscription()` / `cancelSubscription(subscriptionId, options?: { immediate: boolean })` — `immediate` flag for instant cancel (Dodo)
+- `getOrCreateCustomer()` — checks DB first (`getCustomerIdByUserId`), persists via `saveCustomerId`
 
 **Pricing Tiers** (`lib/config/pricing.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
 
@@ -351,18 +351,29 @@ await provider.createCheckoutSession({ ... });
 - `isWebhookEventProcessed(provider, eventId)` — checks `webhook_logs` for duplicate entity-ID-only keys
 - `logWebhookEventStart({ provider, eventId, eventType, payload })` — logs event start for tracking
 - **Entity-ID-only keys** — e.g., `entity.id` not `${eventType}_${entity.id}` — deduplicates consecutive events for the same entity
+- `logWebhookEventComplete({ provider, eventId, success })` — logs event completion on both success and failure paths
 - Always verify signatures → check idempotency → sync DB → create invoice → return 200 quickly
 - Use Service Role client (webhooks have no user context)
 
+**Provider-Specific Hardening:**
+
+| Provider | Security                                                                                         | Notes                                                    |
+| :------- | :----------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| Creem    | `crypto.timingSafeEqual` HMAC-SHA256; dynamic currency extraction; all 5 lifecycle events synced | `resolveProductIdToTier()` falls back to `"free"`        |
+| Dodo     | `syncSubscriptionToDb` guarded with `if (userId)` to prevent orphaned records; SDK singleton     | Customer IDs persisted in DB, reducing redundant lookups |
+| Polar    | `mapPolarEventType()` handles `checkout.updated`, `order.created`, `order.paid`                  | Clear internal routing logic for event types             |
+
+> All payment providers use `captureError()` from `@sentry/nextjs` and `log.warn()` from `lib/system/logger.ts` — never raw `console.error`.
+
 **DB Sync Utilities** (`lib/payments/db-sync.ts`):
-`savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`, `isWebhookEventProcessed()`, `logWebhookEventStart()`
+`savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`, `isWebhookEventProcessed()`, `logWebhookEventStart()`, `logWebhookEventComplete()`
 
 **Invoice Creation** (`lib/invoices/service.ts`): All 5 providers call `createInvoice()` with `providerInvoiceId` to link invoices back to the provider's transaction ID.
 
 **Shared Utilities** (`lib/payments/utils.ts`):
 `mapProductNameToTier()` — maps provider product names/IDs to internal tier IDs. Used by all 5 providers.
 
-**Webhook Quantity Passthrough:** All providers pass `quantity` to `syncSubscription()`. When present, `syncSubscription()` auto-calls `updateOrgSeatCount()` to keep org seat limits in sync.
+**Webhook Quantity Passthrough:** All providers pass `quantity` to `syncSubscription()`. When present, `syncSubscription()` auto-calls `updateOrgSeatCount()` to keep org seat limits in sync. This call is gated behind `isOrganizationsEnabled()` — when orgs are disabled, seat sync is silently skipped.
 
 ---
 
@@ -425,6 +436,10 @@ const TIER_LIMITS = {
 
 **Language-Agnostic Design:** The system prompt includes a `CRITICAL LANGUAGE RULE` that enforces language mirroring. `classifyIntent()` detects escalation, confirmation, and priority in any language via a single Gemini call at `temperature: 0`.
 
+**Shared Client:** `getGeminiClient()` in `lib/ai/client.ts` returns a singleton `GoogleGenAI` instance — used by both `gemini.ts` (chat) and `embeddings.ts` (vector generation). `isGeminiEnabled()` feature gate checks `GEMINI_API_KEY`.
+
+**Centralized Constants:** `DEFAULT_CONVERSATION_TITLE` in `lib/ai/conversations.ts` — single source of truth for new conversation titles.
+
 **RAG Pipeline:** `generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 
 **Voice Playback:** Web Audio API (`AudioContext.decodeAudioData()`) for cross-browser reliability
@@ -435,16 +450,22 @@ const TIER_LIMITS = {
 
 **Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (postmark/resend).
 
+**Type Safety:** `EmailTemplateType` is a strict union of 7 template names — not an open `string`.
+
 **6 Templates** (`lib/email/templates/`): welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
 
 **i18n:** `getEmailContent(locale)` from `locales/emails/{locale}.ts` — falls back to English
+
+**Background Email Handlers:** Trial-expiring, subscription-reminder, and email-digest handlers include XSS prevention (`escapeHtml()` on `user.fullName`), validated delivery (`result.value.success` check), and dynamic pricing resolution via `getPricingTier()` — no hardcoded plan names.
 
 ---
 
 ## Analytics (Universal Adapter)
 
 **9 Providers:** DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
-**Switch:** `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var. Lazy `require()` imports — only active provider loaded.
+**Switch:** `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var. Async `import()` factory (ESM-compliant) — only active provider loaded. `SSR_NOOP_ADAPTER` prevents client analytics from instantiating on the server.
+
+**Security:** All provider tokens validated (regex) before initialization. PostHog and Mixpanel use NPM SDKs (`posthog-js`, `mixpanel-browser`) — not CDN scripts. Host URLs validated for `https:` protocol. `trackSignup()` excludes email. `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, `errorMessage` from frontend responses.
 
 **Pre-built events:** `trackSignup()`, `trackCheckout()`, `trackPageView()`, `identifyUser()`, `resetAnalytics()`, etc.
 
@@ -711,7 +732,7 @@ Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live
 
 **Principle:** _"Mock boundaries, test real code."_ Import the actual function under test. Mock only its external dependencies (`@/lib/db`, `@/lib/supabase/server`, `@/lib/payments`, `next/navigation`, etc.) at the module level using `vi.mock`.
 
-**Test Inventory (42 files, 447 tests):**
+**Test Inventory (43 files, 466 tests):**
 
 | Category    | Files                                                                                                                                                                                                                                 | Count |
 | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
@@ -719,7 +740,7 @@ Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live
 | API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
 | Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
 | Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`                       | 13    |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`, `analytics`          | 14    |
 | Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
 | Hooks       | —                                                                                                                                                                                                                                     | 0     |
 | Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |

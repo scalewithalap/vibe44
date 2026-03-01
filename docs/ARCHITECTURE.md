@@ -46,7 +46,7 @@ lib/
 ├── activity/             # logActivity() — centralized audit logging
 ├── admin/                # verifyAdmin() + impersonation helpers
 ├── affiliate/            # Affiliate & referral tracking logic
-├── ai/                   # Gemini AI, embeddings, ElevenLabs, conversations
+├── ai/                   # Gemini AI (shared singleton), embeddings, ElevenLabs, conversations
 ├── analytics/            # Universal analytics adapter (9 providers)
 ├── api/                  # OpenAPI spec generation
 ├── api-keys/             # API key management (CRUD, hashing, usage)
@@ -57,7 +57,7 @@ lib/
 ├── config.ts             # ⭐ Central config barrel export
 ├── constants/            # Mock data, breakpoints, chart colors, onboarding
 ├── db/
-│   ├── index.ts          # Drizzle client
+│   ├── index.ts          # Drizzle client (Proxy-based lazy init for build safety)
 │   └── schema.ts         # ⭐ All 27 database table definitions
 ├── downloads/            # Digital product file delivery
 ├── email/                # Universal email adapter (2 providers)

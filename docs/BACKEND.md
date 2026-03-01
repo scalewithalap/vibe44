@@ -6,14 +6,14 @@
 
 > ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
 
-| Utility           | Import                      | Purpose                                                                                                                                                        |
-| :---------------- | :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                                                                                                 |
-| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                                                                                                         |
-| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                                                                                                                 |
-| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                       |
-| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`                                                                                                  |
-| `log`             | `@/lib/system/logger`       | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log` in `lib/payments/`.** |
+| Utility           | Import                      | Purpose                                                                                                                                                                                                                                       |
+| :---------------- | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                                                                                                                                                                                |
+| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                                                                                                                                                                                        |
+| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                                                                                                                                                                                                |
+| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                                                                                                      |
+| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`                                                                                                                                                                                 |
+| `log`             | `@/lib/system/logger`       | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log`/`console.error` in `lib/payments/` — use `captureError()` from `@sentry/nextjs` for error capture.** |
 
 ## Server Action Template
 
@@ -253,7 +253,7 @@ Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
 
 Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in `tests/unit/` and import real application code — external dependencies are mocked at module boundaries.
 
-**Test Inventory (42 files, 447 tests):**
+**Test Inventory (43 files, 466 tests):**
 
 | Category    | Files                                                                                                                                                                                                                                 | Count |
 | :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
@@ -261,7 +261,7 @@ Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in 
 | API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
 | Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
 | Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`                       | 13    |
+| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`, `analytics`          | 14    |
 | Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
 | Hooks       | —                                                                                                                                                                                                                                     | 0     |
 | Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |

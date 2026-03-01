@@ -20,7 +20,7 @@ await provider.createCheckoutSession({ ... });
 | Polar         | `polar`         | Open-source focused, developer tools       |
 | Lemon Squeezy | `lemon-squeezy` | Digital products, MoR (Merchant of Record) |
 | Dodo Payments | `dodo`          | Simple API, emerging markets               |
-| Creem         | `creem`         | Creator economy, test mode support         |
+| Creem         | `creem`         | Creator economy, global tax compliance     |
 
 ## Configuration
 
@@ -158,9 +158,13 @@ interface PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult>;
   getSubscription(subscriptionId): Promise<Subscription>;
-  cancelSubscription(subscriptionId): Promise<void>;
+  cancelSubscription(subscriptionId, options?): Promise<void>;
   getOrCreateCustomer(params): Promise<Customer>;
 }
+```
+
+> **Note:** `cancelSubscription()` supports an optional `{ immediate: boolean }` parameter. The Dodo provider uses this to immediately cancel subscriptions instead of deferring cancellation to the end of the billing period.
+
 ```
 
 ## Webhook Handling
@@ -170,14 +174,16 @@ Each provider has its own webhook route: `app/api/webhooks/{provider}/route.ts`
 ### Webhook Flow
 
 ```
+
 Payment Provider → POST /api/webhooks/{provider}
-    ├── 1. Build full headers record (all HTTP headers)
-    ├── 2. Verify signature (provider-specific HMAC)
-    ├── 3. Check idempotency (webhook_logs table, entity-ID key)
-    ├── 4. Sync database (service role client!)
-    ├── 5. Create invoice (providerInvoiceId linkage)
-    └── 6. Return 200 immediately
-```
+├── 1. Build full headers record (all HTTP headers)
+├── 2. Verify signature (provider-specific HMAC)
+├── 3. Check idempotency (webhook_logs table, entity-ID key)
+├── 4. Sync database (service role client!)
+├── 5. Create invoice (providerInvoiceId linkage)
+└── 6. Return 200 immediately
+
+````
 
 > **Header Passthrough:** The centralized `handleProviderWebhook()` in `lib/payments/webhook-handler.ts` builds a flat `Record<string, string>` of all incoming HTTP headers and passes it to `provider.handleWebhook()`. This is required for providers like Polar and Dodo that need multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification.
 
@@ -198,7 +204,9 @@ if (alreadyProcessed) return { success: true };
 
 await logWebhookEventStart({ provider: "stripe", eventId, eventType, payload });
 // ... process event
-```
+// ... on complete:
+await logWebhookEventComplete({ provider: "stripe", eventId, success: true });
+````
 
 ### DB Sync Utilities (`lib/payments/db-sync.ts`)
 
@@ -211,6 +219,7 @@ await logWebhookEventStart({ provider: "stripe", eventId, eventType, payload });
 | `updateOrgSeatCount()`       | Update org seat count after purchase                   |
 | `isWebhookEventProcessed()`  | Idempotency check (entity-ID key)                      |
 | `logWebhookEventStart()`     | Log webhook event start for tracking                   |
+| `logWebhookEventComplete()`  | Log webhook event completion (success/failure path)    |
 
 ### Invoice Creation (`lib/invoices/service.ts`)
 
@@ -224,7 +233,19 @@ All 5 providers call `createInvoice()` after successful one-time or subscription
 | Dodo          | `paymentId`                                  |
 | Creem         | `order?.id`                                  |
 
-> **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. This call is gated behind `config.features.organizations` — when orgs are disabled, seat sync is silently skipped. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
+> **Seat-Count Auto-Sync:** When `syncSubscription()` receives a `quantity` field in the webhook payload, it automatically calls `updateOrgSeatCount()` to keep organization seat limits in sync with the subscription. This call is gated behind `isOrganizationsEnabled()` — when orgs are disabled, seat sync is silently skipped. All providers (Stripe, Polar, Lemon Squeezy, Dodo) pass `quantity` through their webhook handlers.
+
+### Provider-Specific Security & Behavior
+
+| Provider | Security                                                                                                          | Customer Resolution                                                                              |
+| :------- | :---------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
+| Creem    | `crypto.timingSafeEqual` HMAC-SHA256 signature verification; all 5 lifecycle events call `syncSubscriptionToDb`   | `getOrCreateCustomer()` checks DB (`getCustomerIdByUserId`) first, persists via `saveCustomerId` |
+| Dodo     | `syncSubscriptionToDb` guarded with `if (userId)` to prevent orphaned records; SDK client reused as singleton     | Customer IDs persisted in DB, reducing redundant API lookups                                     |
+| Polar    | `mapPolarEventType()` handles `checkout.updated`, `order.created`, `order.paid` with clear internal routing logic | —                                                                                                |
+
+> **Error Capture:** All payment providers use `captureError()` from `@sentry/nextjs` and `log.warn()` from `lib/system/logger.ts` instead of raw `console.error`. This ensures all payment errors are tracked in Sentry.
+
+> **Currency Extraction:** The Creem provider dynamically extracts currency from webhook payloads instead of hardcoding `"usd"`. `resolveProductIdToTier()` falls back to `"free"` (not `"unknown"`) when a product cannot be mapped to a tier.
 
 ### Shared Utilities (`lib/payments/utils.ts`)
 
@@ -272,6 +293,9 @@ Follow the [add-payment-provider workflow](../.agent/workflows/add-payment-provi
 3. Create `app/api/webhooks/{name}/route.ts`
 4. Add env vars to `.env.example`
 5. Add product IDs to `lib/config/pricing.ts`
+6. Ensure webhook signature verification uses `crypto.timingSafeEqual` for HMAC comparison
+7. Use `captureError()` from `@sentry/nextjs` for all error capture — never raw `console.error`
+8. Implement `logWebhookEventComplete()` on both success and failure paths for idempotency tracking
 
 ---
 

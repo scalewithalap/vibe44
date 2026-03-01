@@ -53,6 +53,8 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 2. Verify payload is raw (not parsed)
 3. Check signature header name matches provider
 4. Ensure full HTTP headers are passed to `provider.handleWebhook()` — providers like Polar/Dodo need `webhook-id`, `webhook-timestamp`, `webhook-signature`
+5. For Creem: verify `CREEM_WEBHOOK_SECRET` and check that `crypto.timingSafeEqual` HMAC verification is working
+6. For Dodo: verify the SDK client is instantiated as a singleton (not per-webhook)
 
 ### "Duplicate purchases or invoices"
 
@@ -139,7 +141,7 @@ log.debug("[FunctionName] Debug:", { variable });
 log.warn("[FunctionName] Warning:", details);
 ```
 
-> ⚠️ **Rule:** All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` exclusively. Raw `console.log` is prohibited in `lib/payments/`.
+> ⚠️ **Rule:** All payment providers and `db-sync.ts` use `log.debug()` / `log.warn()` exclusively. Raw `console.log` is prohibited in `lib/payments/`. All error capture uses `captureError()` from `@sentry/nextjs` — never raw `console.error`.
 
 ### Client-Side Debugging
 
@@ -233,6 +235,19 @@ If DataFast events aren't appearing in the dashboard:
 // In development, analytics events log to console:
 // [Analytics] Event: signup { email: "...", method: "google" }
 ```
+
+### Provider-Specific Debugging
+
+| Provider         | Issue                       | Check                                                                                   |
+| :--------------- | :-------------------------- | :-------------------------------------------------------------------------------------- |
+| PostHog          | Events not tracking         | Uses NPM SDK (`posthog-js`); host URL must start with `https:`                          |
+| Mixpanel         | Not initializing            | Uses NPM SDK (`mixpanel-browser`); token validated with regex                           |
+| GA4              | Measurement ID rejected     | Only `G-` prefix accepted; legacy `UA-` IDs are rejected                                |
+| Plausible/Pirsch | Duplicate page views        | `trackPageView()` is a no-op — these providers auto-track via their scripts             |
+| Umami            | `identify()` fails          | V2 API requires single merged object `{ id: userId, ...traits }`                        |
+| Vemetric         | Unhandled promise rejection | Async tracking calls include `.catch()` handlers                                        |
+| SSR              | Analytics running on server | `SSR_NOOP_ADAPTER` prevents instantiation; verify `"use client"` directive              |
+| All              | PII in events               | `trackSignup()` excludes email; `getRecentApiLogs()` excludes IP/UA/error from frontend |
 
 ## Escalation Path
 

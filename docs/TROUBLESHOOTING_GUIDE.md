@@ -79,12 +79,15 @@ The reset link `code` must be exchanged server-side. Verify:
 
 ## Payments
 
-| Problem                     | Fix                                                               |
-| :-------------------------- | :---------------------------------------------------------------- |
-| Webhook not processing      | Verify `{PROVIDER}_WEBHOOK_SECRET`, check provider dashboard logs |
-| "Customer not found"        | Check `stripe_customer_id` in profiles table                      |
-| Subscription not updating   | Enable required webhook events in provider dashboard              |
-| Test mode works, live fails | Switch to live API keys, update webhook endpoint URL              |
+| Problem                     | Fix                                                                                                       |
+| :-------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| Webhook not processing      | Verify `{PROVIDER}_WEBHOOK_SECRET`, check provider dashboard logs                                         |
+| "Customer not found"        | Check `stripe_customer_id` in profiles table                                                              |
+| Subscription not updating   | Enable required webhook events in provider dashboard                                                      |
+| Test mode works, live fails | Switch to live API keys, update webhook endpoint URL                                                      |
+| Creem webhook 401           | Verify `CREEM_WEBHOOK_SECRET` matches the secret in Creem dashboard; check `crypto.timingSafeEqual` HMAC  |
+| Dodo orphaned records       | The `syncSubscriptionToDb` logic requires a valid `userId`; check webhook payload contains user reference |
+| Sentry not capturing errors | Verify `@sentry/nextjs` is installed; all providers use `captureError()` not `console.error`              |
 
 **Local webhook testing (Stripe):**
 
@@ -94,18 +97,33 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## AI & Voice
 
-| Problem                  | Fix                                                               |
-| :----------------------- | :---------------------------------------------------------------- |
-| "API key not valid"      | Verify `GEMINI_API_KEY`, ensure Gemini API is enabled             |
-| Embeddings failing       | Use `apiVersion: "v1"` for `text-embedding-004`                   |
-| Chat widget not loading  | Check `config.features.aiChat` is `true`                          |
-| Projects page redirects  | Check `config.features.projects` is `true` in `lib/config/app.ts` |
-| Org pages not working    | Check `config.features.organizations` is `true`                   |
-| Seat billing not working | `isSeatsEnabled()` requires `features.organizations` to be `true` |
-| RAG not finding docs     | Re-embed after model changes, check pgvector extension            |
-| Mic access denied        | HTTPS required (or localhost), check browser permissions          |
-| Audio playback silent    | Check `ELEVENLABS_API_KEY`, ensure user has interacted with page  |
-| Duplicate messages       | Add content-based deduplication in chat widget state              |
+| Problem                    | Fix                                                                                                                |
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------- |
+| "API key not valid"        | Verify `GEMINI_API_KEY`, ensure Gemini API is enabled                                                              |
+| Embeddings failing         | Use `apiVersion: "v1"` for `text-embedding-004`                                                                    |
+| Chat widget not loading    | Check `config.features.aiChat` is `true`                                                                           |
+| Projects page redirects    | Check `config.features.projects` is `true` in `lib/config/app.ts`                                                  |
+| Org pages not working      | Check `config.features.organizations` is `true`                                                                    |
+| Seat billing not working   | `isSeatsEnabled()` requires `features.organizations` to be `true`                                                  |
+| AI client not initializing | `getGeminiClient()` singleton in `lib/ai/client.ts` requires `GEMINI_API_KEY`; calls `isGeminiEnabled()` to verify |
+| RAG not finding docs       | Re-embed after model changes, check pgvector extension                                                             |
+| Mic access denied          | HTTPS required (or localhost), check browser permissions                                                           |
+| Audio playback silent      | Check `ELEVENLABS_API_KEY`, ensure user has interacted with page                                                   |
+| Duplicate messages         | Add content-based deduplication in chat widget state                                                               |
+
+## Analytics
+
+| Problem                            | Fix                                                                                                            |
+| :--------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| Analytics not loading              | Verify `NEXT_PUBLIC_ANALYTICS_PROVIDER` matches a valid provider name (e.g., `posthog`, `mixpanel`, `ga4`)     |
+| PostHog events not tracking        | PostHog uses NPM SDK (`posthog-js`); verify host URL starts with `https:`                                      |
+| Mixpanel not initializing          | Mixpanel uses NPM SDK (`mixpanel-browser`); token must pass regex validation                                   |
+| GA4 measurement ID rejected        | Only `G-` prefixed IDs are accepted; legacy `UA-` property IDs are rejected                                    |
+| Duplicate `trackPageView()` events | Plausible, Pirsch, and DataFast auto-track page views — `trackPageView()` is a no-op for these providers       |
+| SSR hydration errors               | `SSR_NOOP_ADAPTER` prevents client analytics from instantiating on the server; verify `"use client"` directive |
+| PII in analytics events            | `trackSignup()` excludes email; `getRecentApiLogs()` excludes IP/UA/error from frontend                        |
+| Umami `identify()` fails           | Ensure single merged object `{ id: userId, ...traits }` (V2 API signature)                                     |
+| Unhandled promise rejection        | Vemetric tracking calls include `.catch()` handlers; check other async providers                               |
 
 ## Frontend & Styling
 

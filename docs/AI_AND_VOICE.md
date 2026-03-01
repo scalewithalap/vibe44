@@ -50,15 +50,16 @@ The `classifyIntent()` function runs at `temperature: 0` for deterministic resul
 
 ### Key Files
 
-| File                      | Purpose                                          |
-| :------------------------ | :----------------------------------------------- |
-| `lib/ai/gemini.ts`        | Gemini client, system prompt, `classifyIntent()` |
-| `lib/ai/embeddings.ts`    | Embedding generation (text-embedding-004)        |
-| `lib/ai/conversations.ts` | Conversation CRUD and message persistence        |
-| `lib/ai/context.ts`       | RAG context retrieval and prompt construction    |
-| `lib/ai/index.ts`         | Main chat handler (orchestrates all above)       |
-| `lib/ai/elevenlabs.ts`    | TTS/STT client                                   |
-| `app/api/support/`        | Chat API routes (POST messages, GET history)     |
+| File                      | Purpose                                                              |
+| :------------------------ | :------------------------------------------------------------------- |
+| `lib/ai/client.ts`        | Shared `getGeminiClient()` singleton — single `GoogleGenAI` instance |
+| `lib/ai/gemini.ts`        | Chat handler, system prompt, `classifyIntent()` (uses shared client) |
+| `lib/ai/embeddings.ts`    | Embedding generation via `text-embedding-004` (uses shared client)   |
+| `lib/ai/conversations.ts` | Conversation CRUD, `DEFAULT_CONVERSATION_TITLE` centralized constant |
+| `lib/ai/context.ts`       | RAG context retrieval and prompt construction                        |
+| `lib/ai/index.ts`         | Main chat handler + `isGeminiEnabled()` feature gate export          |
+| `lib/ai/elevenlabs.ts`    | TTS/STT client                                                       |
+| `app/api/support/`        | Chat API routes (POST messages, GET history)                         |
 
 ### Chat API Routes
 
