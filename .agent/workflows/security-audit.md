@@ -234,73 +234,48 @@ if (!parsed.success)
 
 ## Audit Checklist
 
-- [ ] All server actions check authentication
-- [ ] All mutations verify resource ownership
-- [ ] All inputs validated with Zod
-- [ ] No raw SQL queries (Drizzle parameterizes automatically)
-- [ ] RLS policies on all user-facing tables
-- [ ] Webhook signatures verified (full header passthrough via `Record<string, string>`)
-- [ ] Webhook idempotency uses entity-ID-only keys (no event type prefix)
-- [ ] `createInvoice()` includes `providerInvoiceId` for all payment events
-- [ ] Rate limiting on public endpoints
-- [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
-- [ ] Nonce-based CSP configured in `proxy.ts` (no `unsafe-eval` in production)
-- [ ] Analytics events don't contain PII or secrets
-- [ ] Background job logs redact sensitive data
-- [ ] File uploads enforce server-side size validation
+### Authentication & Authorization
+
+- [ ] All server actions / API routes verify auth (`requireUser()` or `verifyAdmin()`)
+- [ ] All mutations verify resource ownership (RLS + application-level checks)
+- [ ] Use `getUser()` for JWT-verified sessions — never `getSession()` (deprecated, cookie-only)
+- [ ] MFA/TOTP verification runs on browser Supabase client — never via server actions
+- [ ] CSRF token cookie is `httpOnly: true`; token delivered via SSR `generateCSRFToken()`
+- [ ] AAL-aware middleware blocks `/dashboard` for users with `AAL1` when `AAL2` required
+- [ ] Recovery sessions destroyed via `signOut()` on both success and failure paths
+
+### Input Validation & Data Exposure
+
+- [ ] All inputs validated with Zod — query params use `z.enum()` before Drizzle `eq()`
 - [ ] Error responses use generic/translated messages — never expose raw `error.message`
-- [ ] Toggleable features use `is[Feature]Enabled()` helpers from `lib/config/app.ts`
-- [ ] Features with per-plan quotas enforce `getPricingTier().limits.*` before creation
-- [ ] Expensive reads use `cachedQuery()` from `lib/cache` — never raw `unstable_cache()` inline
-- [ ] Mutation actions call `revalidateTag()` to invalidate related caches
-- [ ] Rate limit logic uses `shouldEnforceRateLimit()` from `lib/config/environment.ts`
-- [ ] Query parameters validated (Zod enum) before passing to Drizzle ORM
-- [ ] Database queries select only required columns — never `select()` without explicit fields
-- [ ] Admin API routes use centralized `verifyAdmin()` — no local auth functions
-- [ ] Service-role clients have env guards (fail-fast if key missing); `createServiceRoleClient()` is synchronous
-- [ ] Counter updates use atomic SQL expressions (no read-increment-write)
-- [ ] AI prompts exclude PII (no `userId`/`email` sent to third-party providers)
-- [ ] Webhook HMAC verification uses `crypto.timingSafeEqual` (Creem) or provider SDK verification
-- [ ] All payment provider errors captured via `captureError()` from `@sentry/nextjs` — never raw `console.error`
-- [ ] QStash `verifyQStashSignature` clones request before consuming body stream (`req.clone()`)
-- [ ] `lib/db/drizzle.ts` uses `Proxy` for lazy init (safe during Next.js builds without `DATABASE_URL`)
-- [ ] Browser Supabase client validates `NEXT_PUBLIC_SUPABASE_URL` and `PUBLISHABLE_KEY` before creation
-- [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
-- [ ] No `as any` type casts in components — use union types or runtime guards
-- [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
-- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`); `__csrf_token` cookie set with `httpOnly: true` to prevent XSS theft; token explicitly returned by `generateCSRFToken()` for SSR delivery
-- [ ] AAL-aware routing: `proxy.ts` blocks `/dashboard` for users requiring `AAL2` with only `AAL1`
-- [ ] MFA status checks and TOTP verification execute on the browser Supabase client — never via server actions
-- [ ] Password reset uses server-side `/api/auth/reset-password` API route with Service Role escalation for MFA-enabled accounts
-- [ ] Recovery sessions are destroyed via `signOut()` on password reset success AND failure paths
-- [ ] Form components use Zod + `react-hook-form` for validation (no manual string checks)
-- [ ] `useEffect` intervals/subscriptions use `useRef` for callback stability (no stale closures)
-- [ ] No production `console.log` in component files (gate behind `isDevMode()` or remove)
-- [ ] Server-side logging uses `log.debug()` / `log.warn()` from `lib/system/logger.ts`
+- [ ] Database queries select only required columns — never bare `.select()`
+- [ ] AI prompts exclude PII (`userId`, `email`) — display name and tier only
+- [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
+- [ ] No `as any` type casts — use union types or runtime guards
+
+### Webhooks & Payments
+
+- [ ] Webhook signatures verified via `timingSafeEqual` (Creem) or provider SDK
+- [ ] Idempotency uses entity-ID-only keys (no event type prefix)
+- [ ] Payment errors captured via `captureError()` — never `console.error`
+- [ ] Multi-step creation flows clean up orphaned resources on failure
+
+### Infrastructure & Performance
+
+- [ ] RLS policies on all user-facing tables; `service_role` bypass where needed
+- [ ] Rate limiting on all public endpoints; tier-based limits on authenticated routes
+- [ ] Nonce-based CSP in `proxy.ts` — no `unsafe-eval` in production
+- [ ] Counter updates use atomic SQL (`COALESCE + 1`) — no read-increment-write
+- [ ] Multi-step DB mutations wrapped in `db.transaction()` to prevent TOCTOU races
 - [ ] Admin/user list queries use cursor or offset pagination — no unbounded `SELECT`
-- [ ] API route `request.json()` calls use explicit try/catch with 400 response — never `.catch(() => ({}))`
-- [ ] Activity logging uses centralized `logActivity()` from `lib/activity`
-- [ ] Guest checkout cleans up orphaned auth users if checkout session creation fails
-- [ ] All unsanitized string inputs are validated via Zod with `max()` and `.trim()` constraints
-- [ ] Sentry `sendDefaultPii` is gated behind `SENTRY_SEND_PII` env var (defaults to `false` for GDPR)
-- [ ] `eslint.config.mjs` has `react-hooks/exhaustive-deps` set to `"warn"` (not `"off"`)
-- [ ] E2E workflow (`e2e.yml`) validates required env vars before `npm run build`
-- [ ] Test files use `vi.stubEnv()` for env vars — never direct `process.env` mutation
-- [ ] Auth callback route (`/auth/callback`) gracefully handles error query params (`error`, `error_code`, `error_description`) and redirects to `/login` with toast messages
-- [ ] `AvatarImage` receives `undefined` (not empty string) when no URL is available — prevents React empty-`src` warnings
-- [ ] `getSession()` is `@deprecated` with dev-mode console warning — use `getUser()` for JWT-verified sessions
-- [ ] Affiliate click tracking anonymizes IPs via SHA-256 hashing before database storage (GDPR compliance)
-- [ ] `publishLegalDocument()` uses `db.transaction()` for atomic read-unpublish-insert (no TOCTOU races)
-- [ ] File uploads pass Bearer auth token in `XMLHttpRequest` headers for RLS enforcement
-- [ ] Account deletion avatar cleanup uses `createServiceRoleClient()` (user session already invalidated)
-- [ ] oRPC routes use `ORPCError` with correct HTTP status codes — no raw `throw new Error()`
-- [ ] oRPC translation namespace uses `Common.serverErrors` (not bare `serverErrors`)
-- [ ] `lib/rpc/client.ts` derives RPC origin from `config.app.url` (not hardcoded `localhost:3000`)
-- [ ] `lib/billing/usage.ts` caches Service Role client at module scope (no per-call instantiation)
-- [ ] Webhook retry attempt counting uses `(attempts ?? 0) + 1` (not `attempts || 1`)
-- [ ] `fullName` validation minimum is `min(2)` across both `validations/user.ts` and `validations/index.ts`
-- [ ] `trackApiKeyUsage()` runs as `void` (fire-and-forget) — no `await`
-- [ ] Health check includes Dodo and Creem env var mappings in `requiredEnvVars`
-- [ ] IPv6 validation uses structural `isValidIpv6()` — not regex-only
+- [ ] File uploads enforce server-side size validation and pass Bearer auth in XHR headers
+- [ ] `createServiceRoleClient()` is synchronous with env guard — never inject user sessions
+
+### GDPR & Privacy
+
+- [ ] Analytics events exclude PII; `trackSignup()` excludes email
+- [ ] Affiliate click tracking anonymizes IPs via SHA-256 before storage
+- [ ] Sentry `sendDefaultPii` gated behind `SENTRY_SEND_PII` env var (defaults `false`)
+- [ ] Background job logs redact sensitive data; no production `console.log`
 
 > 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)
