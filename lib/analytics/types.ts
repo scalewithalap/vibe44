@@ -178,26 +178,8 @@ declare global {
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
 
-    /** PostHog */
-    posthog?: {
-      capture: (eventName: string, properties?: EventParams) => void;
-      identify: (
-        userId: string,
-        properties?: Record<string, string | number | boolean>,
-      ) => void;
-      reset: () => void;
-    };
-
-    /** Mixpanel */
-    mixpanel?: {
-      track: (eventName: string, properties?: EventParams) => void;
-      identify: (userId: string) => void;
-      people: {
-        set: (properties: Record<string, string | number | boolean>) => void;
-      };
-      reset: () => void;
-      init: (token: string, config?: Record<string, unknown>) => void;
-    };
+    // NOTE: PostHog and Mixpanel use npm SDKs (posthog-js, mixpanel-browser)
+    // and are initialized programmatically, not via window globals.
 
     /** Pirsch */
     pirsch?: (
@@ -212,10 +194,10 @@ declare global {
           callback: (props: Record<string, unknown>) => Record<string, unknown>,
         ) => void) &
         (() => void);
-      identify: (
-        idOrData: string | Record<string, unknown>,
-        data?: Record<string, unknown>,
-      ) => void;
+      identify: (data: string | Record<string, unknown>) => void;
     };
+
+    // NOTE: Vemetric (@vemetric/web) and Vercel (@vercel/analytics) use npm
+    // SDKs and do not expose window globals.
   }
 }

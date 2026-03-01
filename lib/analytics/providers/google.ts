@@ -21,10 +21,12 @@ import type {
 } from "../types";
 
 /**
- * GA Measurement IDs follow the pattern: G-XXXXXXXXXX or UA-XXXXXXX-X.
+ * GA4 Measurement IDs follow the pattern: G-XXXXXXXXXX.
+ * Universal Analytics (UA-) properties were sunset July 2024 and no longer
+ * process data — only GA4 IDs are accepted.
  * Validating format prevents script injection via compromised env vars.
  */
-const MEASUREMENT_ID_REGEX = /^(G-[A-Z0-9]{6,12}|UA-\d{4,10}-\d{1,4})$/;
+const MEASUREMENT_ID_REGEX = /^G-[A-Z0-9]{6,12}$/;
 
 /**
  * GoogleAnalyticsAdapter class.

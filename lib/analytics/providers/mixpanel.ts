@@ -3,9 +3,18 @@
  * MIXPANEL ANALYTICS ADAPTER
  * =============================================================================
  *
- * Mixpanel product analytics integration via CDN.
- * Script: https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js
+ * Mixpanel product analytics integration via mixpanel-browser npm SDK.
+ * Uses lazy initialization to avoid loading the SDK until needed.
  * Env: NEXT_PUBLIC_MIXPANEL_TOKEN
+ *
+ * SECURITY:
+ * - Token is validated against the 32-char hex format before use.
+ * - No inline script interpolation — SDK-based initialization eliminates XSS.
+ *
+ * DEPRECATION NOTE:
+ * Previously used CDN snippet (mixpanel-2-latest.min.js) with legacy __SV=1.2
+ * stub. Migrated to npm package to avoid /decide endpoint deprecation (April 2026)
+ * and to ensure version pinning.
  *
  * @see https://docs.mixpanel.com/docs/tracking-methods/sdks/javascript
  * @module lib/analytics/providers/mixpanel
@@ -17,6 +26,35 @@ import type {
   EventParams,
 } from "../types";
 
+// =============================================================================
+// VALIDATION
+// =============================================================================
+
+/**
+ * Mixpanel project tokens are 32-character hexadecimal strings.
+ * Validating format prevents script injection via compromised env vars.
+ */
+const MIXPANEL_TOKEN_REGEX = /^[a-f0-9]{32}$/i;
+
+// =============================================================================
+// LAZY SDK INSTANCE
+// =============================================================================
+
+/** Lazy-loaded Mixpanel instance */
+let mixpanelInstance: typeof import("mixpanel-browser") | null = null;
+let initialized = false;
+
+async function getMixpanel() {
+  if (!mixpanelInstance) {
+    mixpanelInstance = await import("mixpanel-browser");
+  }
+  return mixpanelInstance;
+}
+
+// =============================================================================
+// ADAPTER
+// =============================================================================
+
 /**
  * MixpanelAdapter class.
  */
@@ -26,56 +64,71 @@ export class MixpanelAdapter implements AnalyticsAdapter {
   private readonly token: string;
 
   constructor() {
-    this.token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN ?? "";
+    const raw = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN ?? "";
+    // Validate token format — reject malformed values to prevent misuse
+    this.token = MIXPANEL_TOKEN_REGEX.test(raw) ? raw : "";
+  }
+
+  private async ensureInit(): Promise<
+    typeof import("mixpanel-browser") | null
+  > {
+    if (typeof window === "undefined" || !this.token) return null;
+
+    const mp = await getMixpanel();
+    if (!initialized) {
+      mp.init(this.token, {
+        track_pageview: false,
+        persistence: "localStorage",
+      });
+      initialized = true;
+    }
+    return mp;
   }
 
   getScriptProps(): AnalyticsScriptConfig | null {
-    if (!this.token) return null;
-
-    return {
-      src: "https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js",
-      strategy: "afterInteractive",
-      inlineScript: [
-        "(function(f,b){if(!b.__SV){var e,g,i,h;",
-        "window.mixpanel=b;b._i=[];b.init=function(e,f,c){",
-        'function g(a,d){var b=d.split(".");2==b.length&&(a=a[b[0]],d=b[1]);',
-        "a[d]=function(){a.push([d].concat(Array.prototype.slice.call(arguments,0)))}}",
-        'var a=b;"undefined"!==typeof c?a=b[c]=[]:c="mixpanel";',
-        'a.people=a.people||[];a.toString=function(a){var d="mixpanel";',
-        '"mixpanel"!==c&&(d+="."+c);a||(d+=" (stub)");return d};',
-        'a.people.toString=function(){return a.toString(1)+".people (stub)"};',
-        'i="disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");',
-        "for(h=0;h<i.length;h++)g(a,i[h]);",
-        "b._i.push([e,f,c])};b.__SV=1.2;",
-        "}})(document,window.mixpanel||[]);",
-        `mixpanel.init('${this.token}',{track_pageview:false,persistence:'localStorage'});`,
-      ].join(""),
-    };
+    // Mixpanel uses the npm SDK, not a CDN script tag.
+    return null;
   }
 
   trackEvent(name: string, params?: EventParams): void {
-    if (typeof window === "undefined" || !window.mixpanel) return;
-    window.mixpanel.track(name, params);
+    void this.ensureInit()
+      .then((mp) => {
+        if (!mp) return;
+        mp.track(name, params);
+      })
+      .catch(() => {});
   }
 
   trackPageView(url: string): void {
-    if (typeof window === "undefined" || !window.mixpanel) return;
-    window.mixpanel.track("$mp_web_page_view", { current_url: url });
+    void this.ensureInit()
+      .then((mp) => {
+        if (!mp) return;
+        mp.track("$mp_web_page_view", { current_url: url });
+      })
+      .catch(() => {});
   }
 
   identify(
     userId: string,
     traits?: Record<string, string | number | boolean>,
   ): void {
-    if (typeof window === "undefined" || !window.mixpanel) return;
-    window.mixpanel.identify(userId);
-    if (traits) {
-      window.mixpanel.people.set(traits);
-    }
+    void this.ensureInit()
+      .then((mp) => {
+        if (!mp) return;
+        mp.identify(userId);
+        if (traits) {
+          mp.people.set(traits);
+        }
+      })
+      .catch(() => {});
   }
 
   reset(): void {
-    if (typeof window === "undefined" || !window.mixpanel) return;
-    window.mixpanel.reset();
+    void this.ensureInit()
+      .then((mp) => {
+        if (!mp) return;
+        mp.reset();
+      })
+      .catch(() => {});
   }
 }

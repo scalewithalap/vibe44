@@ -46,9 +46,9 @@ export class PlausibleAdapter implements AnalyticsAdapter {
     window.plausible(name, { props: params });
   }
 
-  trackPageView(url: string): void {
-    if (typeof window === "undefined" || !window.plausible) return;
-    window.plausible("pageview", { props: { url } });
+  trackPageView(): void {
+    // Plausible auto-tracks page views via script.js inclusion.
+    // Manual calls would create duplicate billable custom events.
   }
 
   identify(): void {

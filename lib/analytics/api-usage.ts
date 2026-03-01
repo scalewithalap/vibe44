@@ -210,6 +210,9 @@ export async function getApiUsageStats(options?: {
 
 /**
  * Get recent API usage logs for a user or globally.
+ *
+ * SECURITY: Explicit column selection excludes sensitive fields
+ * (ipAddress, userAgent, errorMessage) from user-facing responses.
  */
 export async function getRecentApiLogs(options?: {
   userId?: string;
@@ -220,7 +223,18 @@ export async function getRecentApiLogs(options?: {
   const conditions = userId ? eq(apiUsageLogs.userId, userId) : undefined;
 
   return db
-    .select()
+    .select({
+      id: apiUsageLogs.id,
+      userId: apiUsageLogs.userId,
+      apiKeyId: apiUsageLogs.apiKeyId,
+      endpoint: apiUsageLogs.endpoint,
+      method: apiUsageLogs.method,
+      statusCode: apiUsageLogs.statusCode,
+      responseTimeMs: apiUsageLogs.responseTimeMs,
+      requestSize: apiUsageLogs.requestSize,
+      responseSize: apiUsageLogs.responseSize,
+      createdAt: apiUsageLogs.createdAt,
+    })
     .from(apiUsageLogs)
     .where(conditions)
     .orderBy(desc(apiUsageLogs.createdAt))

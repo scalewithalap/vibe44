@@ -46,9 +46,9 @@ export class DataFastAdapter implements AnalyticsAdapter {
     window.datafast(name, params);
   }
 
-  trackPageView(url: string): void {
-    if (typeof window === "undefined" || !window.datafast) return;
-    window.datafast("pageview", { url });
+  trackPageView(): void {
+    // DataFast auto-tracks page views via script.js inclusion.
+    // Manual calls would create duplicate custom events.
   }
 
   identify(): void {

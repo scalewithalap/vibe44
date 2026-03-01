@@ -47,9 +47,9 @@ export class PirschAdapter implements AnalyticsAdapter {
     window.pirsch(name, { meta: params });
   }
 
-  trackPageView(url: string): void {
-    if (typeof window === "undefined" || !window.pirsch) return;
-    window.pirsch("pageview", { meta: { url } });
+  trackPageView(): void {
+    // Pirsch auto-tracks page views via pa.js inclusion.
+    // The pirsch() function is exclusively for custom events.
   }
 
   identify(): void {

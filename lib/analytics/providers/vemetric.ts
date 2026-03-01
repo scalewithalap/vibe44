@@ -62,12 +62,14 @@ export class VemetricAdapter implements AnalyticsAdapter {
   }
 
   trackEvent(name: string, params?: EventParams): void {
-    void this.ensureInit().then((vm) => {
-      if (!vm) return;
-      void vm.trackEvent(name, {
-        eventData: params as Record<string, string | number | boolean>,
-      });
-    });
+    void this.ensureInit()
+      .then((vm) => {
+        if (!vm) return;
+        void vm.trackEvent(name, {
+          eventData: params as Record<string, string | number | boolean>,
+        });
+      })
+      .catch(() => {});
   }
 
   trackPageView(): void {
@@ -79,21 +81,25 @@ export class VemetricAdapter implements AnalyticsAdapter {
     userId: string,
     traits?: Record<string, string | number | boolean>,
   ): void {
-    void this.ensureInit().then((vm) => {
-      if (!vm) return;
-      void vm.identify({
-        identifier: userId,
-        ...(traits?.displayName
-          ? { displayName: String(traits.displayName) }
-          : {}),
-      });
-    });
+    void this.ensureInit()
+      .then((vm) => {
+        if (!vm) return;
+        void vm.identify({
+          identifier: userId,
+          ...(traits?.displayName
+            ? { displayName: String(traits.displayName) }
+            : {}),
+        });
+      })
+      .catch(() => {});
   }
 
   reset(): void {
-    void this.ensureInit().then((vm) => {
-      if (!vm) return;
-      void vm.resetUser();
-    });
+    void this.ensureInit()
+      .then((vm) => {
+        if (!vm) return;
+        void vm.resetUser();
+      })
+      .catch(() => {});
   }
 }
