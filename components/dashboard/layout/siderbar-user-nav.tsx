@@ -90,8 +90,14 @@ export function NavUser({
                   alt={user.name}
                   className="rounded-full"
                 />
-                <AvatarFallback className="rounded-full bg-primary/10 text-primary">
-                  {user.name.charAt(0)}
+                <AvatarFallback className="rounded-full bg-primary/10 text-primary font-medium font-heading">
+                  {user.name
+                    .split(" ")
+                    .filter(Boolean)
+                    .map((w) => w[0])
+                    .slice(0, 2)
+                    .join("")
+                    .toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
@@ -119,8 +125,14 @@ export function NavUser({
                     alt={user.name}
                     className="rounded-full"
                   />
-                  <AvatarFallback className="rounded-full bg-primary/20 text-primary font-heading font-bold">
-                    {user.name.charAt(0)}
+                  <AvatarFallback className="rounded-full bg-primary/10 text-primary font-medium font-heading">
+                    {user.name
+                      .split(" ")
+                      .filter(Boolean)
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join("")
+                      .toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">

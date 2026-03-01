@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/exhaustive-deps */
 /**
  * =============================================================================
  * ONBOARDING
@@ -10,7 +11,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
@@ -95,7 +96,6 @@ export default function OnboardingPage() {
       }
     };
     checkStatus();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Handle "Enter" key to advance steps seamlessly
@@ -107,16 +107,6 @@ export default function OnboardingPage() {
 
       // Ignore if loading, initially loading, or already completed
       if (loading || initialLoading || step > 4) return;
-
-      // Ignore if the user is focused on a native button or textarea
-      // (prevents double-firing if they natively "click" it with Enter)
-      if (
-        e.target instanceof HTMLButtonElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return;
-
-      e.preventDefault();
 
       if (step === 1 && fullName.trim()) {
         updateStep(2);
@@ -131,7 +121,7 @@ export default function OnboardingPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  });
+  }, [step, fullName, goals, loading, initialLoading]);
 
   const toggleGoal = (goalId: string) => {
     setGoals((prev) =>
@@ -141,78 +131,92 @@ export default function OnboardingPage() {
     );
   };
 
-  const updateStep = async (newStep: number, completed = false) => {
-    setLoading(true);
-    try {
-      // Save profile data on completion or when moving past step 4
-      if (completed || step === 4) {
-        const profileRes = await csrfFetch("/api/user/profile", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName,
-            avatarUrl,
-            tagline: tagline || null,
-            experienceLevel,
-            goals: goals.length > 0 ? goals : null,
-            productUsage,
-          }),
-        });
-        if (!profileRes.ok) throw new Error("Profile update failed");
-      } else if (step === 1) {
-        // Save basic profile on step 1
-        const profileRes = await csrfFetch("/api/user/profile", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName,
-            avatarUrl,
-            tagline: tagline || null,
-          }),
-        });
-        if (!profileRes.ok) {
-          const errBody = await profileRes.json().catch(() => ({}));
-          console.error(
-            "[Onboarding Step 1] Profile PATCH failed:",
-            profileRes.status,
-            errBody,
-          );
-          throw new Error("Profile update failed");
+  const updateStep = useCallback(
+    async (newStep: number, completed = false) => {
+      setLoading(true);
+      try {
+        // Save profile data on completion or when moving past step 4
+        if (completed || step === 4) {
+          const profileRes = await csrfFetch("/api/user/profile", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fullName,
+              avatarUrl,
+              tagline: tagline || null,
+              experienceLevel,
+              goals: goals.length > 0 ? goals : null,
+              productUsage,
+            }),
+          });
+          if (!profileRes.ok) throw new Error("Profile update failed");
+        } else if (step === 1) {
+          // Save basic profile on step 1
+          const profileRes = await csrfFetch("/api/user/profile", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fullName,
+              avatarUrl,
+              tagline: tagline || null,
+            }),
+          });
+          if (!profileRes.ok) {
+            const errBody = await profileRes.json().catch(() => ({}));
+            console.error(
+              "[Onboarding Step 1] Profile PATCH failed:",
+              profileRes.status,
+              errBody,
+            );
+            throw new Error("Profile update failed");
+          }
         }
-      }
 
-      // Update step progress
-      const onboardingRes = await csrfFetch("/api/user/onboarding", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ step: newStep, completed }),
-      });
-      if (!onboardingRes.ok) throw new Error("Onboarding update failed");
-
-      if (completed) {
-        // Trigger celebration!
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
+        // Update step progress
+        const onboardingRes = await csrfFetch("/api/user/onboarding", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ step: newStep, completed }),
         });
+        if (!onboardingRes.ok) throw new Error("Onboarding update failed");
 
-        setTimeout(() => {
-          toast.success(
-            t("completion.title", { name: fullName.split(" ")[0] }),
-          );
-          // Use hard navigation to force server layout re-render with sidebar
-          window.location.href = "/dashboard";
-        }, 1500);
-      } else {
-        setStep(newStep);
+        if (completed) {
+          // Trigger celebration!
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 },
+          });
+
+          setTimeout(() => {
+            toast.success(
+              t("completion.title", { name: fullName.split(" ")[0] }),
+            );
+            // Use hard navigation to force server layout re-render with sidebar
+            window.location.href = "/dashboard";
+          }, 1500);
+        } else {
+          setStep(newStep);
+        }
+      } catch {
+        toast.error(tCommon("error"));
+      } finally {
+        if (!completed) setLoading(false);
       }
-    } catch {
-      toast.error(tCommon("error"));
-    } finally {
-      if (!completed) setLoading(false);
-    }
-  };
+    },
+    [
+      step,
+      fullName,
+      avatarUrl,
+      tagline,
+      experienceLevel,
+      goals,
+      productUsage,
+      csrfFetch,
+      t,
+      tCommon,
+    ],
+  );
 
   const stepVariants: Variants = {
     hidden: { opacity: 0, x: 20 },
@@ -492,9 +496,8 @@ export default function OnboardingPage() {
 
                 <div className="grid gap-3">
                   {GOALS.map((goal) => (
-                    <div
+                    <Label
                       key={goal.id}
-                      onClick={() => toggleGoal(goal.id)}
                       className={cn(
                         "flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
                         goals.includes(goal.id)
@@ -520,10 +523,9 @@ export default function OnboardingPage() {
                       <Checkbox
                         checked={goals.includes(goal.id)}
                         onCheckedChange={() => toggleGoal(goal.id)}
-                        onClick={(e) => e.stopPropagation()}
                         className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
-                    </div>
+                    </Label>
                   ))}
                 </div>
 
@@ -671,7 +673,6 @@ export default function OnboardingPage() {
                   disabled={loading}
                   type="submit"
                 >
-                  
                   {loading ? (
                     <span className="ml-0.5 animate-spin flex items-center justify-center">
                       ⏳

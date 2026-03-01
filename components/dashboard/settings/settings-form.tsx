@@ -36,7 +36,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Mail, User } from "lucide-react";
+import { Mail, User, CornerDownLeft } from "lucide-react";
 import { GOALS_MAP } from "@/lib/constants/onboarding";
 import { useTranslations } from "next-intl";
 import { getSettingsSchemas, type ProfileFormValues } from "@/lib/validations";
@@ -181,7 +181,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                             .slice(0, 2)
                             .join("")
                             .toUpperCase()
-                        : "CN"
+                        : "AP"
                     }
                   />
                   <FormField
@@ -372,7 +372,20 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   {t("deleteAccount.button")}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-white dark:bg-zinc-950 border-border/40 text-foreground sm:max-w-md">
+              <DialogContent
+                className="bg-white dark:bg-zinc-950 border-border/40 text-foreground sm:max-w-md"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    if (
+                      !deletingAccount &&
+                      deleteConfirmEmail === initialData?.email
+                    ) {
+                      handleDeleteAccount();
+                    }
+                  }
+                }}
+              >
                 <DialogHeader>
                   <DialogTitle>{t("deleteAccount.title")}</DialogTitle>
                   <DialogDescription className="text-muted-foreground font-body">
@@ -402,6 +415,9 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                     className="w-full bg-red-600 hover:bg-red-700 font-heading"
                   >
                     {t("deleteAccount.button")}
+                    {!deletingAccount && (
+                      <CornerDownLeft className="ml-1 inline h-3 w-3 opacity-50" />
+                    )}
                     {deletingAccount && (
                       <span className="ml-0.5 animate-spin">⏳</span>
                     )}

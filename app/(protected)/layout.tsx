@@ -135,6 +135,8 @@ export default async function DashboardLayout({
   const effectiveIsAdmin = effectiveProfile?.role === "super-admin";
 
   // Transform user data for sidebar — use effective (impersonated) profile
+  // Database profile is the single source of truth for avatar.
+  // Only fall back to OAuth metadata if no profile record exists.
   const userData = {
     name:
       effectiveProfile?.fullName ||
@@ -143,11 +145,11 @@ export default async function DashboardLayout({
       effectiveEmail.split("@")[0] ||
       "User",
     email: effectiveEmail,
-    avatar:
-      effectiveProfile?.avatarUrl ||
-      (effectiveMeta.avatar_url as string) ||
-      (effectiveMeta.picture as string) ||
-      "",
+    avatar: effectiveProfile
+      ? effectiveProfile.avatarUrl || ""
+      : (effectiveMeta.avatar_url as string) ||
+        (effectiveMeta.picture as string) ||
+        "",
   };
 
   // Hide sidebar on onboarding pages

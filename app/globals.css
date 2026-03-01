@@ -240,7 +240,7 @@
   h4,
   h5,
   h6 {
-    @apply font-heading;
+    @apply font-heading tracking-tight;
   }
 
   button,
@@ -249,7 +249,7 @@
   [type="submit"],
   [type="reset"],
   [role="button"] {
-    @apply cursor-pointer;
+    @apply cursor-pointer tracking-tighter;
   }
 
   button,
@@ -261,7 +261,7 @@
   [type="submit"],
   [type="reset"],
   [role="button"] {
-    @apply font-body;
+    @apply font-body tracking-tighter;
   }
 }
 

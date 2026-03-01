@@ -153,7 +153,7 @@ export function AvatarUpload({
       <div className="flex items-center gap-6 justify-center">
         <Avatar className="h-22 w-22 border-2 border-white/10 shadow-xl">
           <AvatarImage src={preview || url || ""} />
-          <AvatarFallback className="text-3xl font-heading">
+          <AvatarFallback className="text-3xl font-heading bg-primary/10 text-primary font-medium">
             {fallback}
           </AvatarFallback>
         </Avatar>
