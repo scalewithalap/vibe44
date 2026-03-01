@@ -96,8 +96,10 @@ AgentNative uses the **Double-Submit Cookie** pattern for CSRF protection:
 1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request.
 2. The middleware clones the incoming request headers, manually appends the newly generated CSRF cookie to the `Cookie` header string, and injects it into `NextResponse.next({ request: { headers } })`. This ensures downstream Server Components receive the token on the first render cycle — without this step, the original response snapshots headers at creation time and the token would be missing until the next request.
 3. The `(protected)/layout.tsx` reads the token via `getCSRFToken()` and passes it to the `CSRFProvider` React context.
-4. Client-side, the `csrfFetch()` wrapper auto-injects the token as an `X-CSRF-Token` header on all mutating requests.
+4. Client-side, the `CSRFProvider` uses the server-rendered token prop. If the prop is empty (e.g., after a layout `redirect()` that discards the middleware's `Set-Cookie` headers), the provider reads the `__csrf_token` cookie directly from `document.cookie` via a `useEffect` fallback. The `csrfFetch()` wrapper auto-injects the resolved token as an `X-CSRF-Token` header on all mutating requests.
 5. The middleware validates that the header matches the cookie before any mutating API request is processed.
+
+> **Non-HttpOnly Cookie:** The `__csrf_token` cookie is intentionally set without `HttpOnly` so client-side JavaScript can read it as a fallback. The CSRF token is NOT a session credential — it is a nonce for origin verification. The security guarantee comes from the SameSite=Strict attribute and the double-submit validation, not from cookie opacity.
 
 ### CSRF-Exempt Routes
 

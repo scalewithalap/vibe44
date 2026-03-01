@@ -21,9 +21,9 @@ import {
   Pencil,
   Smartphone,
   Monitor,
-  Check,
   X,
   CornerDownLeft,
+  CheckCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
@@ -245,7 +245,7 @@ export function PasskeySettings() {
     <>
       <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 transition-all duration-500 hover:bg-background/80">
         {/* Header */}
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex items-center justify-between mb-6">
           <div className="flex items-start gap-4">
             <div className="flex size-12 items-center justify-center rounded-xl bg-violet-500/10 text-violet-800">
               <Fingerprint className="size-6" />
@@ -265,7 +265,7 @@ export function PasskeySettings() {
             size="sm"
             onClick={handleRegister}
             disabled={registering}
-            className="border-violet-500/30 text-violet-400 hover:bg-violet-500/10"
+            className="bg-violet-500/10 text-violet-700 hover:bg-violet-500/20 hover:text-violet-900 font-semibold"
           >
             {registering ? (
               <>
@@ -274,7 +274,7 @@ export function PasskeySettings() {
               </>
             ) : (
               <>
-                <Plus className="mr-2 size-4" />
+                <Plus className="ml-0.5 size-4" />
                 {t("buttons.add")}
               </>
             )}
@@ -299,9 +299,9 @@ export function PasskeySettings() {
               >
                 <div className="flex items-center gap-3">
                   {passkey.deviceType === "multiDevice" ? (
-                    <Monitor className="size-5 text-violet-400/60" />
+                    <Smartphone className="size-5 text-violet-500" />
                   ) : (
-                    <Smartphone className="size-5 text-violet-400/60" />
+                    <Monitor className="size-5 text-violet-500" />
                   )}
                   <div>
                     {renamingId === passkey.id ? (
@@ -319,15 +319,15 @@ export function PasskeySettings() {
                         <button
                           onClick={handleRename}
                           disabled={savingRename}
-                          className="text-emerald-400 hover:text-emerald-300"
+                          className="text-emerald-600 hover:text-emerald-400"
                         >
-                          <Check className="size-4" />
+                          <CheckCircle className="ml-0.5 size-4" />
                         </button>
                         <button
                           onClick={cancelRename}
-                          className="text-muted-foreground hover:text-foreground"
+                          className="text-red-600 hover:text-red-400"
                         >
-                          <X className="size-4" />
+                          <X className="ml-0.5 size-4" />
                         </button>
                       </div>
                     ) : (
@@ -335,11 +335,11 @@ export function PasskeySettings() {
                         {passkey.friendlyName || t("unnamed")}
                       </p>
                     )}
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground mt-0.5 ml-0.5">
                       {t("added", { date: formatKeyDate(passkey.createdAt) })}
                       {passkey.lastUsedAt
-                        ? ` · ${t("lastUsed", { date: formatKeyDate(passkey.lastUsedAt) })}`
-                        : ` · ${t("neverUsed")}`}
+                        ? `  ·  ${t("lastUsed", { date: formatKeyDate(passkey.lastUsedAt) })}`
+                        : `  ·  ${t("neverUsed")}`}
                     </p>
                   </div>
                 </div>
@@ -347,17 +347,17 @@ export function PasskeySettings() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => startRename(passkey)}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-slate-400/10 hover:text-slate-600"
                     title={t("list.renameTitle")}
                   >
-                    <Pencil className="size-3.5" />
+                    <Pencil className="size-4" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(passkey)}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-red-500/10 hover:text-red-400"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-red-400/10 hover:text-red-600"
                     title={t("list.deleteTitle")}
                   >
-                    <Trash2 className="size-3.5" />
+                    <Trash2 className="ml-0.5 size-4" />
                   </button>
                 </div>
               </div>

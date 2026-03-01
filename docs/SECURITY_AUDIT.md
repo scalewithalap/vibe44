@@ -66,7 +66,8 @@ Audited files: `affiliate.ts`, `billing.ts`, `contact.ts`, `api-keys.ts`, `suppo
 
 Double-submit cookie pattern with **response-recreation** architecture on all mutating `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`):
 
-- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request, then clones the incoming request headers and manually appends the CSRF cookie to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })` — this ensures downstream Server Components receive the token via `cookies()` on the first render cycle (the original response snapshots headers at creation time).
+- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie (non-HttpOnly, SameSite=Strict) for authenticated users on the first protected page request, then clones the incoming request headers and manually appends the CSRF cookie to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })` — this ensures downstream Server Components receive the token via `cookies()` on the first render cycle (the original response snapshots headers at creation time).
+- **Client-Side Fallback:** The `CSRFProvider` reads the token from `document.cookie` via `useEffect` when the server-rendered prop is empty (e.g., after a layout `redirect()` that discards middleware `Set-Cookie` headers). The cookie is intentionally non-HttpOnly to enable this fallback.
 - **Header Matching:** `X-CSRF-Token` header must match `__csrf_token` cookie
 - **Failure:** 403 Forbidden
 - **Exempt:** `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`

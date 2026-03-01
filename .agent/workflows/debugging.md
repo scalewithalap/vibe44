@@ -94,8 +94,9 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 
 1. Check that `proxy.ts` middleware recreates `NextResponse.next({ request })` **after** setting `request.cookies.set("__csrf_token", ...)` — the original response snapshots headers at creation time
 2. Verify `(protected)/layout.tsx` reads the token via `getCSRFToken(user.id)` and passes it to `CSRFProvider`
-3. Check `csrfFetch()` injects the `X-CSRF-Token` header — if the token prop is empty, the header is skipped
-4. If the issue only occurs on the first visit after login (not after page refresh), the response-recreation step is the likely culprit
+3. Check `csrfFetch()` injects the `X-CSRF-Token` header — if the token prop is empty, the `CSRFProvider` reads `document.cookie` as a fallback (requires \***\*non-HttpOnly\*\*** cookie)
+4. If the issue only occurs on the first visit after login (not after page refresh), verify the `__csrf_token` cookie is non-HttpOnly in both `proxy.ts` (Set-Cookie header) and `csrf.ts` (`httpOnly: false`)
+5. Layout `redirect()` discards middleware `Set-Cookie` headers — the `CSRFProvider`'s `useEffect` fallback handles this by reading the cookie directly from the browser
 
 ### "Maximum update depth exceeded" in onboarding or client components
 

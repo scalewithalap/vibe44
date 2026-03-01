@@ -138,7 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Full audit report: [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) (33 findings across 5 phases, all resolved)
 
-- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation; `proxy.ts` middleware clones incoming request headers and manually appends newly generated CSRF cookies to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })`, ensuring the `CSRFProvider` receives the token on first render after login
+- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation; `proxy.ts` middleware clones incoming request headers and manually appends newly generated CSRF cookies to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })`; the `__csrf_token` cookie is non-HttpOnly so the `CSRFProvider` can read it from `document.cookie` as a fallback when the server-rendered token prop is empty (e.g., after layout `redirect()` discards middleware `Set-Cookie` headers)
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Rate Limiting** — Upstash Redis with tier-based limits, circuit breaker (auto IP ban), and `x-real-ip` preference over `x-forwarded-for`; enforced on billing, waitlist, guest checkout, affiliate tracking, and all public endpoints

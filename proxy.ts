@@ -309,7 +309,7 @@ export async function proxy(request: NextRequest) {
         // 4. Also set the CSRF cookie on the RESPONSE for the browser
         supabaseResponse.headers.append(
           "Set-Cookie",
-          `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict${!isDev ? "; Secure" : ""}`,
+          `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; SameSite=Strict${!isDev ? "; Secure" : ""}`,
         );
       }
     }

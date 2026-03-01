@@ -258,7 +258,7 @@ if (!parsed.success)
 - [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
 - [ ] No `as any` type casts in components — use union types or runtime guards
 - [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
-- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`)
+- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`); cookie is non-HttpOnly so `CSRFProvider` can read `document.cookie` as fallback after layout `redirect()`
 - [ ] AAL-aware routing: `proxy.ts` blocks `/dashboard` for users requiring `AAL2` with only `AAL1`
 - [ ] MFA status checks and TOTP verification execute on the browser Supabase client — never via server actions
 - [ ] Password reset uses server-side `/api/auth/reset-password` API route with Service Role escalation for MFA-enabled accounts

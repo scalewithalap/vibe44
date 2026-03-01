@@ -373,8 +373,8 @@ await provider.createCheckoutSession({ ... });
 **Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
 **Admin Routes:** `/admin/*` → require `role === 'super-admin'`
 
-**CSRF Protection (Double-Submit Cookie with Response Recreation):**
-All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie. The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response.
+**CSRF Protection (Double-Submit Cookie with Client-Side Fallback):**
+All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie (non-HttpOnly, SameSite=Strict). The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response. The `CSRFProvider` uses a `useEffect` fallback to read the cookie from `document.cookie` when the server-rendered token prop is empty (e.g., after a layout `redirect()` that discards middleware `Set-Cookie` headers). The cookie is intentionally non-HttpOnly to enable this fallback — it is NOT a session credential but a nonce for origin verification.
 Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
@@ -601,7 +601,7 @@ SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
 8. ✅ No `as any` in components — use union types or `z.enum()` runtime guards
 9. ✅ `useCallback`/`useEffect` deps include all referenced closures (`t`, `config`, state)
-10. ✅ Client-side `fetch()` to mutating endpoints includes CSRF header (`X-Requested-With`)
+10. ✅ Client-side `fetch()` to mutating endpoints includes CSRF header via `csrfFetch()` — `CSRFProvider` reads `document.cookie` as fallback when server prop is empty
 
 ---
 

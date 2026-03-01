@@ -231,13 +231,13 @@ export function MfaSettings() {
     <>
       {/* MFA STATUS CARD */}
       <div className="rounded-2xl border border-border/50 bg-background/50 backdrop-blur-xl p-6 transition-all duration-500 hover:bg-background/80">
-        <div className="flex items-start justify-between">
+        <div className="flex items-center justify-between">
           <div className="flex items-start gap-4">
             <div
               className={`flex size-12 items-center justify-center rounded-xl ${
                 mfaEnabled
                   ? "bg-primary/10 text-primary/80"
-                  : "bg-emerald-500/20 text-emerald-400"
+                  : "bg-emerald-500/10 text-emerald-700"
               }`}
             >
               {mfaEnabled ? (
@@ -247,20 +247,22 @@ export function MfaSettings() {
               )}
             </div>
             <div>
-              <h3 className="font-heading text-lg font-semibold text-foreground">
-                {t("title")}
-              </h3>
+              <div className="flex items-center gap-3">
+                <h3 className="font-heading text-lg font-semibold text-foreground">
+                  {t("title")}
+                </h3>
+                {mfaEnabled && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-500 font-semibold ring-1 ring-emerald-500/50">
+                    <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    {t("active")}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">
                 {mfaEnabled
                   ? t("descriptionEnabled")
                   : t("descriptionDisabled")}
               </p>
-              {mfaEnabled && (
-                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400 ring-1 ring-emerald-500/20">
-                  <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  {t("active")}
-                </span>
-              )}
             </div>
           </div>
 
@@ -269,9 +271,9 @@ export function MfaSettings() {
               variant="outline"
               size="sm"
               onClick={() => setShowDisableDialog(true)}
-              className="border-red-500/20 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+              className="bg-red-500/10 text-red-500 hover:bg-red-500/20 hover:text-red-700"
             >
-              <ShieldOff className="mr-2 size-4" />
+              <ShieldOff className="ml-0.5 size-4" />
               {t("buttons.disable")}
             </Button>
           ) : (
@@ -279,9 +281,9 @@ export function MfaSettings() {
               variant="outline"
               size="sm"
               onClick={handleStartEnrollment}
-              className="border-indigo-500/30 text-indigo-400 hover:bg-indigo-500/10"
+              className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-900 font-semibold"
             >
-              <Shield className="mr-2 size-4" />
+              <Shield className="ml-0.5 size-4" />
               {t("buttons.enable")}
             </Button>
           )}

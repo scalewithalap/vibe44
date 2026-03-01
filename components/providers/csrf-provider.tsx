@@ -26,7 +26,15 @@
 // ```
 // =============================================================================
 
-import { createContext, useContext, useCallback, useMemo, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 // =============================================================================
 // CONTEXT
@@ -58,27 +66,42 @@ interface CSRFProviderProps {
  * C S R F Provider component.
  */
 export function CSRFProvider({ token, children }: CSRFProviderProps) {
+  // Fallback: If the server-side token prop is empty (e.g., after a redirect
+  // that discards Set-Cookie headers), read the __csrf_token cookie directly
+  // from the browser after mount. The middleware always sets this cookie on the
+  // response, so it should be available after the first page load.
+  const [cookieToken, setCookieToken] = useState("");
+
+  useEffect(() => {
+    if (!token) {
+      const match = document.cookie
+        .split("; ")
+        .find((c) => c.startsWith("__csrf_token="));
+      if (match) {
+        setCookieToken(match.split("=").slice(1).join("="));
+      }
+    }
+  }, [token]);
+
+  const resolvedToken = token || cookieToken;
+
   const csrfFetch: typeof fetch = useCallback(
     (input: RequestInfo | URL, init?: RequestInit) => {
       const headers = new Headers(init?.headers);
-      if (token) {
-        headers.set("X-CSRF-Token", token);
+      if (resolvedToken) {
+        headers.set("X-CSRF-Token", resolvedToken);
       }
       return fetch(input, { ...init, headers });
     },
-    [token],
+    [resolvedToken],
   );
 
   const value = useMemo<CSRFContextValue>(
-    () => ({ token, csrfFetch }),
-    [token, csrfFetch],
+    () => ({ token: resolvedToken || null, csrfFetch }),
+    [resolvedToken, csrfFetch],
   );
 
-  return (
-    <CSRFContext.Provider value={value}>
-      {children}
-    </CSRFContext.Provider>
-  );
+  return <CSRFContext.Provider value={value}>{children}</CSRFContext.Provider>;
 }
 
 // =============================================================================
