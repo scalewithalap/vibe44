@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2, CornerDownLeft } from "lucide-react";
 import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import {
+  GOALS,
+  ROLES,
+  EXPERIENCE_LEVELS,
+  USAGE_TYPES,
+} from "@/lib/constants/onboarding";
 
 /** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */
 type DynamicT = (key: string) => string;
@@ -46,16 +52,6 @@ type DynamicT = (key: string) => string;
  * 5. Completion (Celebration)
  */
 
-import {
-  GOALS,
-  ROLES,
-  EXPERIENCE_LEVELS,
-  USAGE_TYPES,
-} from "@/lib/constants/onboarding";
-
-/**
- * Onboarding Page component.
- */
 export default function OnboardingPage() {
   const t = useTranslations("Onboarding");
   const tCommon = useTranslations("Common");
@@ -99,7 +95,8 @@ export default function OnboardingPage() {
       }
     };
     checkStatus();
-  }, [csrfFetch]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Handle "Enter" key to advance steps seamlessly
   useEffect(() => {
@@ -346,7 +343,10 @@ export default function OnboardingPage() {
                       ⏳
                     </span>
                   ) : (
-                    t("navigation.next")
+                    <>
+                      {t("navigation.next")}
+                      <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
+                    </>
                   )}
                 </Button>
               </m.form>
@@ -457,7 +457,10 @@ export default function OnboardingPage() {
                         ⏳
                       </span>
                     ) : (
-                      t("navigation.continue")
+                      <>
+                        {t("navigation.continue")}
+                        <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
+                      </>
                     )}
                   </Button>
                 </div>
@@ -516,6 +519,8 @@ export default function OnboardingPage() {
                       </div>
                       <Checkbox
                         checked={goals.includes(goal.id)}
+                        onCheckedChange={() => toggleGoal(goal.id)}
+                        onClick={(e) => e.stopPropagation()}
                         className="border-2 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                     </div>
@@ -542,7 +547,10 @@ export default function OnboardingPage() {
                         ⏳
                       </span>
                     ) : (
-                      t("navigation.continue")
+                      <>
+                        {t("navigation.continue")}
+                        <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
+                      </>
                     )}
                   </Button>
                 </div>
@@ -620,7 +628,10 @@ export default function OnboardingPage() {
                         ⏳
                       </span>
                     ) : (
-                      t("navigation.complete")
+                      <>
+                        {t("navigation.complete")}
+                        <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
+                      </>
                     )}
                   </Button>
                 </div>
@@ -660,13 +671,16 @@ export default function OnboardingPage() {
                   disabled={loading}
                   type="submit"
                 >
-                  {tCommon("goToDashboard")}
+                  
                   {loading ? (
                     <span className="ml-0.5 animate-spin flex items-center justify-center">
                       ⏳
                     </span>
                   ) : (
-                    <ArrowRight className="ml-1 h-5 w-5" />
+                    <>
+                      {tCommon("goToDashboard")}
+                      <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
+                    </>
                   )}
                 </Button>
               </m.form>

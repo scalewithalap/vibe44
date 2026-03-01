@@ -26,7 +26,7 @@
 // ```
 // =============================================================================
 
-import { createContext, useContext, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useCallback, useMemo, type ReactNode } from "react";
 
 // =============================================================================
 // CONTEXT
@@ -69,8 +69,13 @@ export function CSRFProvider({ token, children }: CSRFProviderProps) {
     [token],
   );
 
+  const value = useMemo<CSRFContextValue>(
+    () => ({ token, csrfFetch }),
+    [token, csrfFetch],
+  );
+
   return (
-    <CSRFContext.Provider value={{ token, csrfFetch }}>
+    <CSRFContext.Provider value={value}>
       {children}
     </CSRFContext.Provider>
   );
