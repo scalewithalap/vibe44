@@ -28,12 +28,14 @@ import {
   logWebhookEventStart,
   logWebhookEventComplete,
   getUserIdByCustomerId,
+  getCustomerIdByUserId,
   savePurchase,
   convertAffiliateReferral,
   saveCustomerId,
 } from "../db-sync";
 import { PRICING_TIERS } from "@/lib/config";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // DODO CLIENT SINGLETON
@@ -55,6 +57,7 @@ function getDodoClient(): DodoPayments {
 
     dodoClient = new DodoPayments({
       bearerToken: apiKey,
+      webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
       environment: isLiveMode ? "live_mode" : "test_mode",
     });
   }
@@ -167,7 +170,7 @@ function extractCustomerId(data: Record<string, unknown>): string {
  * DodoProvider class.
  */
 export class DodoProvider implements PaymentProvider {
-  readonly name = "dodo" as const;
+  readonly name = "Dodo" as const;
 
   // ---------------------------------------------------------------------------
   // CHECKOUT
@@ -282,17 +285,10 @@ export class DodoProvider implements PaymentProvider {
         "webhook-timestamp": parsedPayload.webhook_timestamp || "",
       };
 
-      // Verify signature using a client configured with the webhook key
-      const verifiedClient = new DodoPayments({
-        bearerToken: process.env.DODO_PAYMENTS_API_KEY!,
-        webhookKey,
-        environment:
-          process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
-            ? "live_mode"
-            : "test_mode",
-      });
+      // Verify signature using the singleton client (configured with webhookKey)
+      const client = getDodoClient();
 
-      verifiedClient.webhooks.unwrap(rawBody, { headers: webhookHeaders });
+      client.webhooks.unwrap(rawBody, { headers: webhookHeaders });
 
       const eventType: string = parsedPayload.type || parsedPayload.event_type;
       const eventData = parsedPayload.data;
@@ -397,23 +393,23 @@ export class DodoProvider implements PaymentProvider {
 
     const tier = resolveProductIdToTier(productId || "");
 
-    await syncSubscriptionToDb({
-      provider: "dodo",
-      subscriptionId,
-      customerId,
-      userId,
-      status: "active",
-      priceId: productId || "",
-      currentPeriodStart: data.current_period_start
-        ? new Date(data.current_period_start as string)
-        : new Date(),
-      currentPeriodEnd: data.current_period_end
-        ? new Date(data.current_period_end as string)
-        : undefined,
-      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
-    });
-
     if (userId) {
+      await syncSubscriptionToDb({
+        provider: "dodo",
+        subscriptionId,
+        customerId,
+        userId,
+        status: "active",
+        priceId: productId || "",
+        currentPeriodStart: data.current_period_start
+          ? new Date(data.current_period_start as string)
+          : new Date(),
+        currentPeriodEnd: data.current_period_end
+          ? new Date(data.current_period_end as string)
+          : undefined,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
+      });
+
       await updateProfileSubscription({
         userId,
         subscriptionTier: tier,
@@ -421,6 +417,11 @@ export class DodoProvider implements PaymentProvider {
         customerId,
         subscriptionStatus: "active",
       });
+    } else {
+      log.warn(
+        `[DodoProvider] No userId found for subscription.active. ` +
+          `Customer ID: ${customerId}. Subscription will not be synced.`,
+      );
     }
 
     return {
@@ -444,23 +445,23 @@ export class DodoProvider implements PaymentProvider {
 
     const tier = resolveProductIdToTier(productId || "");
 
-    await syncSubscriptionToDb({
-      provider: "dodo",
-      subscriptionId,
-      customerId,
-      userId,
-      status: "active",
-      priceId: productId || "",
-      currentPeriodStart: data.current_period_start
-        ? new Date(data.current_period_start as string)
-        : new Date(),
-      currentPeriodEnd: data.current_period_end
-        ? new Date(data.current_period_end as string)
-        : undefined,
-      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
-    });
-
     if (userId) {
+      await syncSubscriptionToDb({
+        provider: "dodo",
+        subscriptionId,
+        customerId,
+        userId,
+        status: "active",
+        priceId: productId || "",
+        currentPeriodStart: data.current_period_start
+          ? new Date(data.current_period_start as string)
+          : new Date(),
+        currentPeriodEnd: data.current_period_end
+          ? new Date(data.current_period_end as string)
+          : undefined,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
+      });
+
       await updateProfileSubscription({
         userId,
         subscriptionTier: tier,
@@ -468,6 +469,11 @@ export class DodoProvider implements PaymentProvider {
         customerId,
         subscriptionStatus: "active",
       });
+    } else {
+      log.warn(
+        `[DodoProvider] No userId found for subscription.updated. ` +
+          `Customer ID: ${customerId}. Subscription will not be synced.`,
+      );
     }
 
     return {
@@ -489,23 +495,23 @@ export class DodoProvider implements PaymentProvider {
     const userId =
       metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
 
-    await syncSubscriptionToDb({
-      provider: "dodo",
-      subscriptionId,
-      customerId,
-      userId,
-      status: "canceled",
-      priceId: productId || "",
-      currentPeriodStart: data.current_period_start
-        ? new Date(data.current_period_start as string)
-        : new Date(),
-      currentPeriodEnd: data.current_period_end
-        ? new Date(data.current_period_end as string)
-        : undefined,
-      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
-    });
-
     if (userId) {
+      await syncSubscriptionToDb({
+        provider: "dodo",
+        subscriptionId,
+        customerId,
+        userId,
+        status: "canceled",
+        priceId: productId || "",
+        currentPeriodStart: data.current_period_start
+          ? new Date(data.current_period_start as string)
+          : new Date(),
+        currentPeriodEnd: data.current_period_end
+          ? new Date(data.current_period_end as string)
+          : undefined,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
+      });
+
       await updateProfileSubscription({
         userId,
         subscriptionTier: "free",
@@ -513,6 +519,11 @@ export class DodoProvider implements PaymentProvider {
         customerId,
         subscriptionStatus: "canceled",
       });
+    } else {
+      log.warn(
+        `[DodoProvider] No userId found for subscription.cancelled. ` +
+          `Customer ID: ${customerId}. Subscription will not be synced.`,
+      );
     }
 
     return {
@@ -533,21 +544,28 @@ export class DodoProvider implements PaymentProvider {
     const userId =
       metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
 
-    await syncSubscriptionToDb({
-      provider: "dodo",
-      subscriptionId,
-      customerId,
-      userId,
-      status: "paused",
-      priceId: productId || "",
-      currentPeriodStart: data.current_period_start
-        ? new Date(data.current_period_start as string)
-        : new Date(),
-      currentPeriodEnd: data.current_period_end
-        ? new Date(data.current_period_end as string)
-        : undefined,
-      quantity: typeof data.quantity === "number" ? data.quantity : undefined,
-    });
+    if (userId) {
+      await syncSubscriptionToDb({
+        provider: "dodo",
+        subscriptionId,
+        customerId,
+        userId,
+        status: "paused",
+        priceId: productId || "",
+        currentPeriodStart: data.current_period_start
+          ? new Date(data.current_period_start as string)
+          : new Date(),
+        currentPeriodEnd: data.current_period_end
+          ? new Date(data.current_period_end as string)
+          : undefined,
+        quantity: typeof data.quantity === "number" ? data.quantity : undefined,
+      });
+    } else {
+      log.warn(
+        `[DodoProvider] No userId found for subscription.on_hold. ` +
+          `Customer ID: ${customerId}. Subscription will not be synced.`,
+      );
+    }
 
     return {
       success: true,
@@ -635,10 +653,11 @@ export class DodoProvider implements PaymentProvider {
                 undefined,
             });
           } catch (invoiceError) {
-            console.error(
-              "[DodoProvider] Failed to create invoice:",
+            captureError(
               invoiceError,
+              "DodoProvider.handlePaymentSucceeded.invoice",
             );
+            log.error("[DodoProvider] Failed to create invoice:", invoiceError);
           }
         }
 
@@ -656,10 +675,8 @@ export class DodoProvider implements PaymentProvider {
           paymentAmount: amount,
         };
       } catch (error) {
-        console.error(
-          "[DodoProvider] Failed to process one-time payment:",
-          error,
-        );
+        captureError(error, "DodoProvider.handlePaymentSucceeded");
+        log.error("[DodoProvider] Failed to process one-time payment:", error);
       }
     }
 
@@ -713,11 +730,21 @@ export class DodoProvider implements PaymentProvider {
     }
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<void> {
+  async cancelSubscription(
+    subscriptionId: string,
+    immediate?: boolean,
+  ): Promise<void> {
     const client = getDodoClient();
     await client.subscriptions.update(subscriptionId, {
       status: "cancelled",
     });
+
+    if (immediate) {
+      log.debug(
+        `[DodoProvider] Requested immediate cancellation for ${subscriptionId}. ` +
+          `Note: Dodo processes all cancellations as immediate.`,
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -725,6 +752,12 @@ export class DodoProvider implements PaymentProvider {
   // ---------------------------------------------------------------------------
 
   async getOrCreateCustomer(userId: string, email: string): Promise<string> {
+    // Check if we already have a customer ID for this user
+    const existingCustomerId = await getCustomerIdByUserId(userId);
+    if (existingCustomerId) {
+      return existingCustomerId;
+    }
+
     const client = getDodoClient();
 
     // Search for existing customer by email
@@ -733,6 +766,7 @@ export class DodoProvider implements PaymentProvider {
         email,
       })) {
         if (customer.email === email) {
+          await saveCustomerId(userId, customer.customer_id);
           return customer.customer_id;
         }
       }
@@ -746,6 +780,7 @@ export class DodoProvider implements PaymentProvider {
       name: email.split("@")[0],
     });
 
+    await saveCustomerId(userId, newCustomer.customer_id);
     return newCustomer.customer_id;
   }
 
@@ -805,7 +840,8 @@ export class DodoProvider implements PaymentProvider {
           expYear: pm.card!.exp_year ?? 0,
         }));
     } catch (error) {
-      console.error("[DodoProvider] getPaymentMethods error:", error);
+      captureError(error, "DodoProvider.getPaymentMethods");
+      log.error("[DodoProvider] getPaymentMethods error:", error);
       return [];
     }
   }

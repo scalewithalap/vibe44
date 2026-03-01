@@ -11,6 +11,8 @@
  * - 'stripe' (default)
  * - 'polar'
  * - 'lemon-squeezy'
+ * - 'dodo'
+ * - 'creem'
  *
  * LOOSE COUPLING PRINCIPLE:
  * If you delete any provider file, just don't set that provider in env.
@@ -52,6 +54,11 @@ export type {
  * Lazy-loaded provider instances.
  * We only import providers when they're actually requested.
  * This enables tree-shaking and prevents errors if a provider file is deleted.
+ *
+ * NOTE: In serverless environments (e.g. Vercel), this cache persists across
+ * requests in warm containers. Each provider instance holds SDK client state
+ * (API keys, session data). The cache is safe for concurrent reads, but
+ * provider methods should not mutate shared instance state.
  */
 const providerCache: Partial<Record<PaymentProviderType, PaymentProvider>> = {};
 

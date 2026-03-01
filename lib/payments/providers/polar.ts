@@ -287,6 +287,10 @@ export class PolarProvider implements PaymentProvider {
 
       switch (eventType) {
         case "checkout.created":
+        // NOTE: checkout.updated and order.created also route here.
+        // checkout.updated covers cart modifications; the handler checks
+        // for status === "open" before granting access, so premature
+        // grants are prevented.
         case "checkout.updated":
           result = await this.handleCheckoutCreated(eventData);
           break;
@@ -789,6 +793,9 @@ export class PolarProvider implements PaymentProvider {
   private mapPolarEventType(type: string): WebhookEventType | undefined {
     const eventMap: Record<string, WebhookEventType> = {
       "checkout.created": "checkout.completed",
+      "checkout.updated": "checkout.completed",
+      "order.created": "purchase.completed",
+      "order.paid": "invoice.paid",
       "subscription.created": "subscription.created",
       "subscription.updated": "subscription.updated",
       "subscription.canceled": "subscription.deleted",

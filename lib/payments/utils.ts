@@ -13,10 +13,11 @@
  * Maps a product/variant name to a subscription tier.
  *
  * Used by Stripe, Polar, and Lemon Squeezy providers for one-time purchase
- * tier resolution. Dodo and Creem use product-ID-based resolution instead.
+ * tier resolution via product name matching. Dodo and Creem use product-ID-based
+ * resolution instead (see resolveProductIdToTier in each provider).
  *
  * @param productName - The product or variant name from the payment provider
- * @returns The subscription tier: "pro" | "agency" | "starter"
+ * @returns The subscription tier: "pro" | "starter"
  */
 export function mapProductNameToTier(productName: string): string {
   const name = productName.toLowerCase();

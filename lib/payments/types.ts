@@ -254,8 +254,8 @@ export interface PaymentMethod {
 /**
  * The core payment provider interface.
  *
- * All payment providers (Stripe, Polar, Lemon Squeezy) MUST implement this
- * interface. This ensures:
+ * All payment providers (Stripe, Polar, Lemon Squeezy, Dodo, Creem) MUST
+ * implement this interface. This ensures:
  *
  * 1. LOOSE COUPLING: The app never imports concrete providers directly.
  * 2. SWAPPABILITY: Change providers by updating one environment variable.

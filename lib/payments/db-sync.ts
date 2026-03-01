@@ -34,6 +34,7 @@ import {
   config,
   isDevMode,
   getDefaultTierId,
+  isOrganizationsEnabled,
 } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 
@@ -154,7 +155,7 @@ export async function syncSubscriptionToDb(
     quantity !== undefined &&
     quantity > 0 &&
     userId &&
-    config.features.organizations
+    isOrganizationsEnabled()
   ) {
     const userOrgs = await db.query.organizations.findMany({
       where: eq(organizations.ownerId, userId),

@@ -66,6 +66,23 @@ vi.mock("@/lib/payments/db-sync", () => ({
     mockLogWebhookEventComplete(...args),
   getUserIdByCustomerId: (...args: unknown[]) =>
     mockGetUserIdByCustomerId(...args),
+  getCustomerIdByUserId: vi.fn().mockResolvedValue(null),
+  savePurchase: vi.fn().mockResolvedValue(undefined),
+  convertAffiliateReferral: vi.fn().mockResolvedValue(undefined),
+  saveCustomerId: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock("@/lib/system/sentry", () => ({
+  captureError: vi.fn(),
+}));
+
+vi.mock("@/lib/system/logger", () => ({
+  log: {
+    debug: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+  },
 }));
 
 vi.mock("@/lib/config", () => ({

@@ -42,6 +42,7 @@ export {
   isSubscriptionsEnabled,
   isLifetimePurchasesEnabled,
   isDigitalProductsEnabled,
+  isOrganizationsEnabled,
   isTrialEnabled,
   isAnalyticsEnabled,
   isStorageEnabled,

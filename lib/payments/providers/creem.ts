@@ -22,7 +22,9 @@
  * =============================================================================
  */
 
+import { createHmac, timingSafeEqual } from "crypto";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import type {
   PaymentProvider,
   CheckoutParams,
@@ -37,10 +39,15 @@ import type {
 } from "../types";
 import {
   saveCustomerId,
+  getCustomerIdByUserId,
+  getUserIdByCustomerId,
   savePurchase,
   convertAffiliateReferral,
+  syncSubscriptionToDb,
+  updateProfileSubscription,
   isWebhookEventProcessed,
   logWebhookEventStart,
+  logWebhookEventComplete,
 } from "../db-sync";
 // Creem SDK types available if needed: FlatCheckoutCompleted, FlatSubscriptionEvent, etc.
 // We use raw fetch() + typed responses instead of the SDK's route helpers.
@@ -105,6 +112,14 @@ function mapCreemEventType(
 // HELPER: RESOLVE PRODUCT ID → TIER
 // =============================================================================
 
+/**
+ * Resolves a Creem product ID to a subscription tier.
+ *
+ * NOTE: Unlike Stripe/Polar/LS which use the centralized PRICING_TIERS config,
+ * Creem maps product IDs to tiers via individual environment variables
+ * (e.g., CREEM_STARTER_MONTHLY_PRODUCT_ID). This is because Creem's API
+ * does not expose product metadata in the same way as other providers.
+ */
 function resolveProductIdToTier(productId: string): string {
   const envMap: Record<string, string> = {
     [process.env.CREEM_STARTER_MONTHLY_PRODUCT_ID || ""]: "starter",
@@ -114,7 +129,7 @@ function resolveProductIdToTier(productId: string): string {
     [process.env.CREEM_PRO_YEARLY_PRODUCT_ID || ""]: "pro",
     [process.env.CREEM_PRO_LIFETIME_PRODUCT_ID || ""]: "pro",
   };
-  return envMap[productId] || "unknown";
+  return envMap[productId] || "free";
 }
 
 // =============================================================================
@@ -144,9 +159,14 @@ function mapCreemStatus(status: string): SubscriptionStatus {
 
 /**
  * CreemProvider class.
+ *
+ * NOTE: Unlike Stripe/Polar/Dodo (which use SDK client singletons),
+ * Creem uses raw fetch() calls with helper functions (getApiBase, getApiKey).
+ * This is intentional — the Creem SDK does not provide route helpers that
+ * match our needs, so we use typed fetch responses instead.
  */
 export class CreemProvider implements PaymentProvider {
-  readonly name = "creem" as const;
+  readonly name = "Creem" as const;
 
   // ---------------------------------------------------------------------------
   // CHECKOUT
@@ -268,15 +288,17 @@ export class CreemProvider implements PaymentProvider {
     payload: string | Buffer,
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
+    const startTime = Date.now();
+    let logId: string | undefined;
+
     try {
+      const webhookSecret = process.env.CREEM_WEBHOOK_SECRET;
+      if (!webhookSecret) {
+        throw new Error("CREEM_WEBHOOK_SECRET is not configured");
+      }
+
       const body =
         typeof payload === "string" ? payload : payload.toString("utf-8");
-      const event = JSON.parse(body) as {
-        id: string;
-        event_type: string;
-        created_at: number;
-        data: Record<string, unknown>;
-      };
 
       // Extract signature from headers object or use directly
       const signature =
@@ -284,15 +306,36 @@ export class CreemProvider implements PaymentProvider {
           ? headers
           : headers["x-creem-signature"] || headers["creem-signature"] || "";
 
-      log.debug(
-        `[Creem] Received webhook (sig: ${signature.substring(0, 8)}...)`,
-      );
+      // Verify HMAC-SHA256 signature
+      const hmac = createHmac("sha256", webhookSecret);
+      const digest = hmac.update(body).digest("hex");
+
+      const signatureBuffer = Buffer.from(signature, "utf-8");
+      const digestBuffer = Buffer.from(digest, "utf-8");
+
+      if (
+        signatureBuffer.length !== digestBuffer.length ||
+        !timingSafeEqual(signatureBuffer, digestBuffer)
+      ) {
+        return {
+          success: false,
+          error: "Invalid webhook signature",
+        };
+      }
+
+      const event = JSON.parse(body) as {
+        id: string;
+        event_type: string;
+        created_at: number;
+        data: Record<string, unknown>;
+      };
+
       const eventType = event.event_type;
       const internalType = mapCreemEventType(eventType);
       const data = event.data;
 
       if (internalType === "unknown") {
-        log.debug(`[Creem] Unhandled event type: ${eventType}`);
+        log.debug(`[CreemProvider] Unhandled event type: ${eventType}`);
         return { success: true };
       }
 
@@ -304,7 +347,7 @@ export class CreemProvider implements PaymentProvider {
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("creem", eventId);
       if (alreadyProcessed) {
-        log.debug(`[Creem] Skipping duplicate event: ${eventId}`);
+        log.debug(`[CreemProvider] Skipping duplicate event: ${eventId}`);
         return {
           success: true,
           eventType: internalType,
@@ -312,7 +355,7 @@ export class CreemProvider implements PaymentProvider {
       }
 
       // Log event start for tracking
-      await logWebhookEventStart({
+      logId = await logWebhookEventStart({
         provider: "creem",
         eventId,
         eventType,
@@ -320,34 +363,62 @@ export class CreemProvider implements PaymentProvider {
       });
 
       // Route to handler based on event type
+      let result: WebhookResult;
       switch (eventType) {
         case "checkout.completed":
-          return await this.handleCheckoutCompleted(data);
+          result = await this.handleCheckoutCompleted(data);
+          break;
 
         case "subscription.active":
         case "subscription.trialing":
-          return this.handleSubscriptionActive(data, eventType);
+          result = await this.handleSubscriptionActive(data, eventType);
+          break;
 
         case "subscription.paid":
-          return this.handleSubscriptionPaid(data);
+          result = await this.handleSubscriptionPaid(data);
+          break;
 
         case "subscription.canceled":
         case "subscription.expired":
-          return this.handleSubscriptionCancelled(data, eventType);
+          result = await this.handleSubscriptionCancelled(data, eventType);
+          break;
 
         case "subscription.paused":
         case "subscription.update":
-          return this.handleSubscriptionUpdated(data, eventType);
+          result = await this.handleSubscriptionUpdated(data, eventType);
+          break;
 
         case "subscription.past_due":
         case "subscription.unpaid":
-          return this.handleSubscriptionFailed(data, eventType);
+          result = await this.handleSubscriptionFailed(data, eventType);
+          break;
 
         default:
-          return { success: true };
+          result = { success: true };
       }
+
+      // Log successful completion
+      await logWebhookEventComplete(
+        logId,
+        true,
+        undefined,
+        Date.now() - startTime,
+      );
+      return result;
     } catch (error) {
-      console.error("[Creem] Webhook handling error:", error);
+      captureError(error, "CreemProvider.handleWebhook");
+      log.error("[CreemProvider] Webhook handling error:", error);
+
+      // Log failure if we started tracking
+      if (logId) {
+        await logWebhookEventComplete(
+          logId,
+          false,
+          error instanceof Error ? error.message : "Unknown error",
+          Date.now() - startTime,
+        );
+      }
+
       return {
         success: false,
         error:
@@ -367,14 +438,20 @@ export class CreemProvider implements PaymentProvider {
     const customer = data.customer as { id: string; email: string } | undefined;
     const subscription = data.subscription as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
-    const order = data.order as { id: string; amount: number } | undefined;
+    const order = data.order as
+      | { id: string; amount: number; currency?: string }
+      | undefined;
 
     const userId = metadata?.userId || "";
     const referralId = metadata?.referralId;
     const customerId = customer?.id || "";
     const productId = product?.id || "";
     const tier = resolveProductIdToTier(productId);
-    log.debug(`[Creem] Checkout completed: tier=${tier}, userId=${userId}`);
+    const currency =
+      order?.currency || (data.currency as string | undefined) || "usd";
+    log.debug(
+      `[CreemProvider] Checkout completed: tier=${tier}, userId=${userId}`,
+    );
     const isOneTime = !subscription;
 
     // For one-time payments, save purchase record (required for download tokens)
@@ -386,20 +463,14 @@ export class CreemProvider implements PaymentProvider {
         const productName =
           product?.name ?? metadata?.productId ?? "One-time purchase";
 
-        // Update user profile with tier
-        const { db } = await import("@/lib/db");
-        const { profiles } = await import("@/lib/db/schema");
-        const { eq } = await import("drizzle-orm");
-
-        await db
-          .update(profiles)
-          .set({
-            subscriptionTier: tier,
-            customerId,
-            subscriptionStatus: "active",
-            updatedAt: new Date(),
-          })
-          .where(eq(profiles.id, userId));
+        // Update user profile with tier via shared utility
+        await updateProfileSubscription({
+          userId,
+          subscriptionTier: tier,
+          subscriptionId: order?.id || "",
+          customerId,
+          subscriptionStatus: "active",
+        });
 
         await savePurchase({
           userId,
@@ -408,7 +479,7 @@ export class CreemProvider implements PaymentProvider {
           providerCustomerId: customerId,
           tierGranted: tier,
           amount,
-          currency: "usd",
+          currency,
           productName,
           referralId,
           productId: metadata?.productId,
@@ -426,18 +497,26 @@ export class CreemProvider implements PaymentProvider {
             await createInvoice({
               userId,
               amount,
-              currency: "usd",
+              currency,
               description: productName,
               providerInvoiceId: order?.id || undefined,
               providerCustomerId: customerId,
               billingEmail: customer?.email || undefined,
             });
           } catch (invoiceError) {
-            console.error("[Creem] Failed to create invoice:", invoiceError);
+            captureError(
+              invoiceError,
+              "CreemProvider.handleCheckoutCompleted.invoice",
+            );
+            log.error(
+              "[CreemProvider] Failed to create invoice:",
+              invoiceError,
+            );
           }
         }
       } catch (error) {
-        console.error("[Creem] Failed to save purchase record:", error);
+        captureError(error, "CreemProvider.handleCheckoutCompleted.purchase");
+        log.error("[CreemProvider] Failed to save purchase record:", error);
       }
     }
 
@@ -465,27 +544,67 @@ export class CreemProvider implements PaymentProvider {
     };
   }
 
-  private handleSubscriptionActive(
+  private async handleSubscriptionActive(
     data: Record<string, unknown>,
     eventType: string,
-  ): WebhookResult {
+  ): Promise<WebhookResult> {
     const product = data.product as { id: string } | undefined;
     const customer = data.customer as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
     const id = data.id as string;
     const status = data.status as string;
+    const customerId = customer?.id || "";
+    const productId = product?.id || "";
+    const tier = resolveProductIdToTier(productId);
+
+    // Resolve userId: prefer metadata, fallback to DB lookup
+    const userId =
+      metadata?.userId ||
+      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "creem",
+        subscriptionId: id,
+        customerId,
+        status: mapCreemStatus(status),
+        priceId: productId,
+        currentPeriodStart: data.current_period_start_date
+          ? new Date(data.current_period_start_date as string)
+          : undefined,
+        currentPeriodEnd: data.current_period_end_date
+          ? new Date(data.current_period_end_date as string)
+          : undefined,
+      });
+
+      await updateProfileSubscription({
+        userId,
+        subscriptionTier: tier,
+        subscriptionId: id,
+        customerId,
+        subscriptionStatus: mapCreemStatus(status),
+      });
+
+      await saveCustomerId(userId, customerId);
+    } else {
+      log.warn(
+        `[CreemProvider] No userId found for subscription.active. ` +
+          `Customer ID: ${customerId}. Subscription will not be synced.`,
+      );
+    }
 
     return {
       success: true,
       eventType: mapCreemEventType(eventType) as WebhookEventType,
       customerId: customer?.id,
-      userId: metadata?.userId,
+      userId: userId || undefined,
       subscription: {
         id,
-        customerId: customer?.id || "",
-        userId: metadata?.userId || "",
+        customerId,
+        userId,
         status: mapCreemStatus(status),
-        priceId: product?.id || "",
+        priceId: productId,
         currentPeriodStart: data.current_period_start_date
           ? new Date(data.current_period_start_date as string)
           : undefined,
@@ -497,101 +616,211 @@ export class CreemProvider implements PaymentProvider {
     };
   }
 
-  private handleSubscriptionPaid(data: Record<string, unknown>): WebhookResult {
+  private async handleSubscriptionPaid(
+    data: Record<string, unknown>,
+  ): Promise<WebhookResult> {
     const customer = data.customer as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
+    const product = data.product as { id: string } | undefined;
     const id = data.id as string;
+    const customerId = customer?.id || "";
+    const productId = product?.id || "";
     const lastTransaction = data.last_transaction as
       | { amount: number }
       | undefined;
+
+    // Resolve userId: prefer metadata, fallback to DB lookup
+    const userId =
+      metadata?.userId ||
+      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+
+    // Sync subscription renewal to DB
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "creem",
+        subscriptionId: id,
+        customerId,
+        status: "active",
+        priceId: productId,
+        currentPeriodStart: data.current_period_start_date
+          ? new Date(data.current_period_start_date as string)
+          : undefined,
+        currentPeriodEnd: data.current_period_end_date
+          ? new Date(data.current_period_end_date as string)
+          : undefined,
+      });
+    }
 
     return {
       success: true,
       eventType: "invoice.paid",
       customerId: customer?.id,
-      userId: metadata?.userId,
+      userId: userId || undefined,
       paymentAmount: lastTransaction?.amount,
       subscription: {
         id,
-        customerId: customer?.id || "",
-        userId: metadata?.userId || "",
+        customerId,
+        userId,
         status: "active",
-        priceId: "",
+        priceId: productId,
         cancelAtPeriodEnd: false,
       },
     };
   }
 
-  private handleSubscriptionCancelled(
+  private async handleSubscriptionCancelled(
     data: Record<string, unknown>,
     eventType: string,
-  ): WebhookResult {
+  ): Promise<WebhookResult> {
     const customer = data.customer as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
+    const product = data.product as { id: string } | undefined;
     const id = data.id as string;
+    const customerId = customer?.id || "";
+    const productId = product?.id || "";
+
+    // Resolve userId: prefer metadata, fallback to DB lookup
+    const userId =
+      metadata?.userId ||
+      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "creem",
+        subscriptionId: id,
+        customerId,
+        status: "canceled",
+        priceId: productId,
+      });
+
+      // Downgrade to free tier
+      await updateProfileSubscription({
+        userId,
+        subscriptionTier: "free",
+        subscriptionId: id,
+        customerId,
+        subscriptionStatus: "canceled",
+      });
+    }
 
     return {
       success: true,
       eventType: mapCreemEventType(eventType) as WebhookEventType,
       customerId: customer?.id,
-      userId: metadata?.userId,
+      userId: userId || undefined,
       subscription: {
         id,
-        customerId: customer?.id || "",
-        userId: metadata?.userId || "",
+        customerId,
+        userId,
         status: "canceled",
-        priceId: "",
+        priceId: productId,
         cancelAtPeriodEnd: true,
       },
     };
   }
 
-  private handleSubscriptionUpdated(
+  private async handleSubscriptionUpdated(
     data: Record<string, unknown>,
     eventType: string,
-  ): WebhookResult {
+  ): Promise<WebhookResult> {
     const customer = data.customer as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
     const id = data.id as string;
     const status = data.status as string;
     const product = data.product as { id: string } | undefined;
+    const customerId = customer?.id || "";
+    const productId = product?.id || "";
+    const tier = resolveProductIdToTier(productId);
+
+    // Resolve userId: prefer metadata, fallback to DB lookup
+    const userId =
+      metadata?.userId ||
+      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "creem",
+        subscriptionId: id,
+        customerId,
+        status: mapCreemStatus(status),
+        priceId: productId,
+        currentPeriodStart: data.current_period_start_date
+          ? new Date(data.current_period_start_date as string)
+          : undefined,
+        currentPeriodEnd: data.current_period_end_date
+          ? new Date(data.current_period_end_date as string)
+          : undefined,
+      });
+
+      await updateProfileSubscription({
+        userId,
+        subscriptionTier: tier,
+        subscriptionId: id,
+        customerId,
+        subscriptionStatus: mapCreemStatus(status),
+      });
+    }
 
     return {
       success: true,
       eventType: mapCreemEventType(eventType) as WebhookEventType,
       customerId: customer?.id,
-      userId: metadata?.userId,
+      userId: userId || undefined,
       subscription: {
         id,
-        customerId: customer?.id || "",
-        userId: metadata?.userId || "",
+        customerId,
+        userId,
         status: mapCreemStatus(status),
-        priceId: product?.id || "",
+        priceId: productId,
         cancelAtPeriodEnd: status === "paused",
       },
     };
   }
 
-  private handleSubscriptionFailed(
+  private async handleSubscriptionFailed(
     data: Record<string, unknown>,
     eventType: string,
-  ): WebhookResult {
+  ): Promise<WebhookResult> {
     const customer = data.customer as { id: string } | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
+    const product = data.product as { id: string } | undefined;
     const id = data.id as string;
     const status = data.status as string;
+    const customerId = customer?.id || "";
+    const productId = product?.id || "";
+    const mappedStatus: SubscriptionStatus =
+      status === "unpaid" ? "unpaid" : "past_due";
+
+    // Resolve userId: prefer metadata, fallback to DB lookup
+    const userId =
+      metadata?.userId ||
+      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+
+    if (userId) {
+      await syncSubscriptionToDb({
+        userId,
+        provider: "creem",
+        subscriptionId: id,
+        customerId,
+        status: mappedStatus,
+        priceId: productId,
+      });
+    }
 
     return {
       success: true,
       eventType: mapCreemEventType(eventType) as WebhookEventType,
       customerId: customer?.id,
-      userId: metadata?.userId,
+      userId: userId || undefined,
       subscription: {
         id,
-        customerId: customer?.id || "",
-        userId: metadata?.userId || "",
-        status: status === "unpaid" ? "unpaid" : "past_due",
-        priceId: "",
+        customerId,
+        userId,
+        status: mappedStatus,
+        priceId: productId,
         cancelAtPeriodEnd: false,
       },
     };
@@ -639,7 +868,8 @@ export class CreemProvider implements PaymentProvider {
         cancelAtPeriodEnd: data.canceled_at !== null,
       };
     } catch (error) {
-      console.error("[Creem] getSubscription error:", error);
+      captureError(error, "CreemProvider.getSubscription");
+      log.error("[CreemProvider] getSubscription error:", error);
       return null;
     }
   }
@@ -665,6 +895,12 @@ export class CreemProvider implements PaymentProvider {
   // ---------------------------------------------------------------------------
 
   async getOrCreateCustomer(userId: string, email: string): Promise<string> {
+    // Check if we already have a customer ID for this user
+    const existingCustomerId = await getCustomerIdByUserId(userId);
+    if (existingCustomerId) {
+      return existingCustomerId;
+    }
+
     // Search for existing customer by email
     try {
       const response = await fetch(
@@ -679,7 +915,10 @@ export class CreemProvider implements PaymentProvider {
           items?: Array<{ id: string; email: string }>;
         };
         const existing = data.items?.find((c) => c.email === email);
-        if (existing) return existing.id;
+        if (existing) {
+          await saveCustomerId(userId, existing.id);
+          return existing.id;
+        }
       }
     } catch {
       // If search fails, proceed to create
@@ -704,6 +943,7 @@ export class CreemProvider implements PaymentProvider {
     }
 
     const newCustomer = (await response.json()) as { id: string };
+    await saveCustomerId(userId, newCustomer.id);
     return newCustomer.id;
   }
 
@@ -731,7 +971,8 @@ export class CreemProvider implements PaymentProvider {
       // Creem does not expose card details in the customer object
       return [];
     } catch (error) {
-      console.error("[CreemProvider] getPaymentMethods error:", error);
+      captureError(error, "CreemProvider.getPaymentMethods");
+      log.error("[CreemProvider] getPaymentMethods error:", error);
       return [];
     }
   }
