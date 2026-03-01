@@ -19,9 +19,10 @@
  */
 
 import { db } from "@/lib/db";
-import { profiles, subscriptions } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 /** Escape HTML entities to prevent XSS in email templates. */
 function escapeHtml(str: string): string {
@@ -74,15 +75,9 @@ export async function handleSubscriptionReminder(
       return { success: false, message: `User ${userId} has no email` };
     }
 
-    // Get subscription details (status from subscriptions table)
-    const [subscription] = await db
-      .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.userId, userId))
-      .limit(1);
-
-    // Use profile's subscription tier or subscription status as plan name
-    const planName = user.subscriptionTier || subscription?.status || "Free";
+    // Resolve display name from PRICING_TIERS (single source of truth)
+    const tierId = user.subscriptionTier ?? getDefaultTierId();
+    const planName = getPricingTier(tierId)?.name ?? tierId;
 
     // Compose email based on action type
     const subject =

@@ -25,9 +25,10 @@
 import { task, logger } from "@trigger.dev/sdk";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { profiles, subscriptions } from "@/lib/db/schema";
+import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 /** Escape HTML entities to prevent XSS in email templates. */
 function escapeHtml(str: string): string {
@@ -73,14 +74,9 @@ export const subscriptionReminderTask = task({
       return { success: false, reason: "no_email" };
     }
 
-    // Get subscription details
-    const [subscription] = await db
-      .select()
-      .from(subscriptions)
-      .where(eq(subscriptions.userId, parsed.userId))
-      .limit(1);
-
-    const planName = user.subscriptionTier || subscription?.status || "Free";
+    // Resolve display name from PRICING_TIERS (single source of truth)
+    const tierId = user.subscriptionTier ?? getDefaultTierId();
+    const planName = getPricingTier(tierId)?.name ?? tierId;
 
     const subject =
       parsed.action === "renewal"

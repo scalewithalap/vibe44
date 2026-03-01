@@ -28,6 +28,7 @@ import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import type { TaskPayload } from "@/lib/qstash";
 import { config, isCreditsEnabled } from "@/lib/config";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
 /** Escape HTML entities to prevent XSS in email templates. */
 function escapeHtml(str: string): string {
@@ -184,7 +185,7 @@ export async function handleEmailDigest(
             }
             <tr>
               <td style="padding:8px;font-weight:bold;">💳 Plan</td>
-              <td style="padding:8px;text-align:right;">${user.subscriptionTier || "Free"} (${subStatus})</td>
+              <td style="padding:8px;text-align:right;">${getPricingTier(user.subscriptionTier ?? getDefaultTierId())?.name ?? user.subscriptionTier ?? getDefaultTierId()} (${subStatus})</td>
             </tr>
           </table>
 
