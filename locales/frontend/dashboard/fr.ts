@@ -359,7 +359,7 @@ const messages = {
           bio: "Je code des trucs.",
         },
         avatar: {
-          uploadNew: "Télécharger nouveau",
+          uploadNew: "Télécharger Avatar",
           uploading: "Téléchargement...",
           helper: "JPG, PNG, WebP ou GIF. 5 Mo max.",
           toasts: {

@@ -356,7 +356,7 @@ const messages = {
           bio: "Programo cosas.",
         },
         avatar: {
-          uploadNew: "Subir nuevo",
+          uploadNew: "Subir Avatar",
           uploading: "Subiendo...",
 
           helper: "JPG, PNG, WebP o GIF. Máx 5MB.",

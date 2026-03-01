@@ -323,7 +323,7 @@ export default function OnboardingPage() {
                         value={fullName}
                         required
                         onChange={(e) => setFullName(e.target.value)}
-                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all"
                       />
 
                       <FloatingLabelInput
@@ -332,7 +332,7 @@ export default function OnboardingPage() {
                         placeholder={t("profile.taglinePlaceholder")}
                         value={tagline}
                         onChange={(e) => setTagline(e.target.value)}
-                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all font-semibold"
+                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all"
                       />
                     </div>
                   </div>

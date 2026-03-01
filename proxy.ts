@@ -284,6 +284,10 @@ export async function proxy(request: NextRequest) {
         // 1. Set on the REQUEST so the cookie is part of the forwarded headers
         request.cookies.set("__csrf_token", csrfToken);
 
+        // 1.5 Update the underlying Headers object so Server Components see it
+        const requestHeaders = new Headers(request.headers);
+        requestHeaders.set("cookie", request.cookies.toString());
+
         // 2. Recreate the response with the UPDATED request.
         //    NextResponse.next({ request }) snapshots request headers at
         //    creation time — the original supabaseResponse was created by
@@ -291,7 +295,11 @@ export async function proxy(request: NextRequest) {
         //    Server Components (cookies()) couldn't see it. Recreating
         //    the response captures the updated Cookie header.
         const previousSetCookies = supabaseResponse.headers.getSetCookie();
-        supabaseResponse = NextResponse.next({ request });
+        supabaseResponse = NextResponse.next({
+          request: {
+            headers: requestHeaders,
+          },
+        });
 
         // 3. Preserve all existing Set-Cookie headers (auth tokens, etc.)
         previousSetCookies.forEach((cookie) => {

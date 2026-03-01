@@ -152,7 +152,7 @@ export function AvatarUpload({
     <div className="flex flex-col gap-4 w-full">
       <div className="flex items-center gap-6 justify-center">
         <Avatar className="h-22 w-22 border-2 border-white/10 shadow-xl">
-          <AvatarImage src={preview || url || ""} />
+          <AvatarImage src={preview || url || undefined} />
           <AvatarFallback className="text-3xl font-heading bg-primary/10 text-primary font-medium">
             {fallback}
           </AvatarFallback>
@@ -163,11 +163,19 @@ export function AvatarUpload({
               variant="outline"
               size="sm"
               disabled={uploading}
-              className="relative overflow-hidden border border-black/10 cursor-pointer bg-white/5 hover:bg-white/10 transition-colors font-heading"
+              className="relative cursor-pointer overflow-hidden border border-black/10 bg-white/5 hover:bg-white/10 transition-colors font-heading"
             >
-              {!uploading && <Upload className="mr-0.5 h-4 w-4" />}
-              {uploading ? t("uploading") : t("uploadNew")}
-              {uploading && <span className="ml-0.5 animate-spin">⏳</span>}
+              {uploading ? (
+                <>
+                  <span className="mr-0.5 animate-spin">⏳</span>
+                  {t("uploading")}
+                </>
+              ) : (
+                <>
+                  <Upload className="mr-0.5 h-4 w-4" />
+                  {t("uploadNew")}
+                </>
+              )}
               <input
                 type="file"
                 className="absolute inset-0 opacity-0 cursor-pointer"

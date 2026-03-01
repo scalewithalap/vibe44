@@ -246,16 +246,17 @@
   button,
   label,
   [type="button"],
+  [type="file"],
   [type="submit"],
   [type="reset"],
   [role="button"] {
-    @apply font-heading cursor-pointer tracking-[0.35px];
+    @apply font-heading cursor-pointer tracking-tighter;
   }
 
   textarea,
   input,
   select {
-    @apply font-body tracking-tighter;
+    @apply font-heading -tracking-[0.3px] font-medium;
   }
 }
 
