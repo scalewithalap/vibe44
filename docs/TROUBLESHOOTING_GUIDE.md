@@ -54,6 +54,7 @@ npm install
 | Signup shows success for duplicate email  | Supabase returns empty `identities` array      | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                       |
 | Redirect to `/onboarding` after verify    | Lingering session from code exchange           | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                             |
 | `/auth/callback` crash on error           | Missing error query param parsing              | Route parses `error`, `error_code`, `error_description` from URL, redirects to `/login` with toast instead of crashing |
+| `getSession()` returns unverified user    | Reads cookies without JWT validation           | `getSession()` is `@deprecated` — use `getUser()` for cryptographically verified sessions                              |
 
 ### Password Reset: 401 / PKCE Errors
 
@@ -79,15 +80,16 @@ The reset link `code` must be exchanged server-side. Verify:
 
 ## Payments
 
-| Problem                     | Fix                                                                                                       |
-| :-------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| Webhook not processing      | Verify `{PROVIDER}_WEBHOOK_SECRET`, check provider dashboard logs                                         |
-| "Customer not found"        | Check `stripe_customer_id` in profiles table                                                              |
-| Subscription not updating   | Enable required webhook events in provider dashboard                                                      |
-| Test mode works, live fails | Switch to live API keys, update webhook endpoint URL                                                      |
-| Creem webhook 401           | Verify `CREEM_WEBHOOK_SECRET` matches the secret in Creem dashboard; check `crypto.timingSafeEqual` HMAC  |
-| Dodo orphaned records       | The `syncSubscriptionToDb` logic requires a valid `userId`; check webhook payload contains user reference |
-| Sentry not capturing errors | Verify `@sentry/nextjs` is installed; all providers use `captureError()` not `console.error`              |
+| Problem                     | Fix                                                                                                                                     |
+| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Webhook not processing      | Verify `{PROVIDER}_WEBHOOK_SECRET`, check provider dashboard logs                                                                       |
+| "Customer not found"        | Check `stripe_customer_id` in profiles table                                                                                            |
+| Subscription not updating   | Enable required webhook events in provider dashboard                                                                                    |
+| Test mode works, live fails | Switch to live API keys, update webhook endpoint URL                                                                                    |
+| Creem webhook 401           | Verify `CREEM_WEBHOOK_SECRET` matches the secret in Creem dashboard; check `crypto.timingSafeEqual` HMAC                                |
+| Dodo orphaned records       | The `syncSubscriptionToDb` logic requires a valid `userId`; check webhook payload contains user reference                               |
+| Sentry not capturing errors | Verify `@sentry/nextjs` is installed; all providers use `captureError()` not `console.error`                                            |
+| Health check false-positive | If using Dodo or Creem, ensure `DODO_PAYMENTS_API_KEY` / `CREEM_API_KEY` env vars are set; `checkPaymentProvider()` maps these natively |
 
 **Local webhook testing (Stripe):**
 
@@ -180,11 +182,15 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## oRPC API
 
-| Problem                  | Fix                                            |
-| :----------------------- | :--------------------------------------------- |
-| `/api/rpc/*` returns 404 | Verify `app/api/rpc/[...path]/route.ts` exists |
-| Type errors              | Regenerate types:`npm run db:push`             |
-| Input validation fails   | Check Zod schema matches client payload        |
+| Problem                    | Fix                                                                                         |
+| :------------------------- | :------------------------------------------------------------------------------------------ |
+| `/api/rpc/*` returns 404   | Verify `app/api/rpc/[...path]/route.ts` exists                                              |
+| Type errors                | Regenerate types: `npm run db:push`                                                         |
+| Input validation fails     | Check Zod schema matches client payload                                                     |
+| Generic 500 on all errors  | `ORPCError("NOT_FOUND")` with i18n messaging replaces `throw new Error()` for correct codes |
+| Wrong RPC base URL         | `lib/rpc/client.ts` derives origin from `config.app.url` (not hardcoded `localhost:3000`)   |
+| i18n overhead on disabled  | `lib/rpc/routers/billing.ts` defers `getTranslations()` until after `isCreditsEnabled()`    |
+| Translation namespace miss | RPC server uses `Common.serverErrors` namespace (not bare `serverErrors`)                   |
 
 ## Unit Testing (Vitest)
 
@@ -198,6 +204,9 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 | `getTranslations` signature mismatch           | Mock as `vi.fn().mockImplementation(async () => (key: string) => key)` — async wrapper, sync accessor                                       |
 | `drizzle-orm` `sql` not mocked                 | Add `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`                                      |
 | Auth mocks missing `requireUser`/`getUser`     | Export all three (`requireUser`, `getUser`, `createClient`) from `@/lib/auth/server` mock                                                   |
+| MFA `enrollMfa` test fails on `listFactors`    | Mock `mfa.listFactors()` to return `data: { totp: [] }` in enrollment test describes — prevents `undefined` destructure crash               |
+| `isValidIp()` rejects valid IPv6               | `isValidIpv6()` uses structural validation (not regex); accepts `::1` and `2001:db8::1`                                                     |
+| `formatCompactCurrency(-500)` returns `$-500`  | `Math.abs()` mapping ensures negative sign precedes dollar sign (`-$500`)                                                                   |
 
 **Quick diagnostic:**
 

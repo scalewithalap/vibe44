@@ -102,8 +102,8 @@ lib/
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
-├── auth/                 # Auth helpers & session utilities
-├── billing/              # Billing logic & credit helpers
+├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified), getSession() (@deprecated — cookie-only, dev warning)
+├── billing/              # Billing logic, credit helpers, module-scoped Supabase client cache (_supabaseClient)
 ├── blog/                 # Blog post utilities
 ├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL — gated by shouldEnableCache()
 ├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
@@ -111,15 +111,15 @@ lib/
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
-├── legal-generator/      # AI legal document generation
+├── legal-generator/      # AI legal docs; publishLegalDocument() uses db.transaction() for atomic publish
 ├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
 ├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/ — 6 handlers incl. cleanup-webauthn)
 ├── trigger/              # Trigger.dev background jobs (index.ts, handlers/ — mirrors QStash handlers)
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
-├── rpc/                  # server.ts, router.ts, client.ts, routers/
+├── rpc/                  # server.ts (Common.serverErrors namespace), router.ts, client.ts (config.app.url origin), routers/
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
-├── storage/              # File upload presigned URL utilities
+├── storage/              # File upload presigned URL utilities; uploadFile() passes Bearer auth header in XHR
 ├── supabase/             # client.ts (browser — env-validated), server.ts (SSR + synchronous service role), admin.ts
 ├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
 ├── validations/          # Shared Zod schemas
@@ -163,6 +163,14 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 12. **Gate features with centralized helpers** — All feature toggles use `is[Feature]Enabled()` from `lib/config/app.ts`. Never check `config.features.*` or `config.billing.*` directly in server actions or API routes. Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`.
 > 13. **Enforce tier-based limits** — `createProject()` and `POST /api/projects` check `getPricingTier(tier).limits.projects` before creation. Use `getPricingTier()` and `getDefaultTierId()` from `lib/config/pricing.ts` for any limit enforcement.
 > 14. **Cache expensive reads with `cachedQuery()`** — Import from `lib/cache`. Use `CACHE_TAGS` for type-safe invalidation and `CACHE_TTL` for durations. Call `revalidateTag()` in mutation actions. Caching is gated by `shouldEnableCache()` (disabled in dev for fresh data).
+> 15. **Webhook retry counting** — Use `(attempts ?? 0) + 1` (nullish-coalescing), not `attempts || 1` — the latter drops index 0.
+> 16. **IPv6 validation** — `isValidIp()` uses structural `isValidIpv6()` (not regex-only); accepts `::1` and collapsed addresses.
+> 17. **Negative currency formatting** — `formatCompactCurrency()` uses `Math.abs()` mapping for correct `-$500` output (not `$-500`).
+> 18. **Fire-and-forget tracking** — `trackApiKeyUsage()` runs as `void` (not `await`) to avoid unnecessary latency.
+> 19. **Health check coverage** — `checkPaymentProvider()` includes native env var mappings for `dodo` and `creem` providers.
+> 20. **Validation consistency** — `fullName` minimum is `min(2)` across both `validations/user.ts` and `validations/index.ts`.
+> 21. **GDPR IP anonymization** — Affiliate click tracking hashes IPs via SHA-256 (`crypto`) before storage.
+> 22. **Import barrel compliance** — Always import from `@/lib/db` (not `@/lib/db/drizzle`) and `@/lib/config` (not internal files).
 >
 > **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
 
@@ -384,8 +392,8 @@ await provider.createCheckoutSession({ ... });
 **Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
 **Admin Routes:** `/admin/*` → require `role === 'super-admin'`
 
-**CSRF Protection (Double-Submit Cookie with Client-Side Fallback):**
-All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie (non-HttpOnly, SameSite=Strict). The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response. The `CSRFProvider` uses a `useEffect` fallback to read the cookie from `document.cookie` when the server-rendered token prop is empty (e.g., after a layout `redirect()` that discards middleware `Set-Cookie` headers). The cookie is intentionally non-HttpOnly to enable this fallback — it is NOT a session credential but a nonce for origin verification.
+**CSRF Protection (Double-Submit Cookie — HttpOnly):**
+All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie (`httpOnly: true`, SameSite=Strict). The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response. The token is explicitly returned by `generateCSRFToken()` and passed to `CSRFProvider` via server rendering — the cookie is `httpOnly: true` to prevent XSS theft.
 Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)

@@ -268,7 +268,7 @@ if (!parsed.success)
 - [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
 - [ ] No `as any` type casts in components — use union types or runtime guards
 - [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
-- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`); cookie is non-HttpOnly so `CSRFProvider` can read `document.cookie` as fallback after layout `redirect()`
+- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`); `__csrf_token` cookie set with `httpOnly: true` to prevent XSS theft; token explicitly returned by `generateCSRFToken()` for SSR delivery
 - [ ] AAL-aware routing: `proxy.ts` blocks `/dashboard` for users requiring `AAL2` with only `AAL1`
 - [ ] MFA status checks and TOTP verification execute on the browser Supabase client — never via server actions
 - [ ] Password reset uses server-side `/api/auth/reset-password` API route with Service Role escalation for MFA-enabled accounts
@@ -288,5 +288,19 @@ if (!parsed.success)
 - [ ] Test files use `vi.stubEnv()` for env vars — never direct `process.env` mutation
 - [ ] Auth callback route (`/auth/callback`) gracefully handles error query params (`error`, `error_code`, `error_description`) and redirects to `/login` with toast messages
 - [ ] `AvatarImage` receives `undefined` (not empty string) when no URL is available — prevents React empty-`src` warnings
+- [ ] `getSession()` is `@deprecated` with dev-mode console warning — use `getUser()` for JWT-verified sessions
+- [ ] Affiliate click tracking anonymizes IPs via SHA-256 hashing before database storage (GDPR compliance)
+- [ ] `publishLegalDocument()` uses `db.transaction()` for atomic read-unpublish-insert (no TOCTOU races)
+- [ ] File uploads pass Bearer auth token in `XMLHttpRequest` headers for RLS enforcement
+- [ ] Account deletion avatar cleanup uses `createServiceRoleClient()` (user session already invalidated)
+- [ ] oRPC routes use `ORPCError` with correct HTTP status codes — no raw `throw new Error()`
+- [ ] oRPC translation namespace uses `Common.serverErrors` (not bare `serverErrors`)
+- [ ] `lib/rpc/client.ts` derives RPC origin from `config.app.url` (not hardcoded `localhost:3000`)
+- [ ] `lib/billing/usage.ts` caches Service Role client at module scope (no per-call instantiation)
+- [ ] Webhook retry attempt counting uses `(attempts ?? 0) + 1` (not `attempts || 1`)
+- [ ] `fullName` validation minimum is `min(2)` across both `validations/user.ts` and `validations/index.ts`
+- [ ] `trackApiKeyUsage()` runs as `void` (fire-and-forget) — no `await`
+- [ ] Health check includes Dodo and Creem env var mappings in `requiredEnvVars`
+- [ ] IPv6 validation uses structural `isValidIpv6()` — not regex-only
 
 > 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)

@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Split-Screen Auth UI** — 50/50 layout with `AuthBranding` + testimonial carousel
 - **Passkeys / WebAuthn** — Passwordless login via platform authenticators and security keys
 - **MFA (TOTP)** — Multi-factor authentication with QR code enrollment; browser-client `mfa.challengeAndVerify()` ensures session-context integrity; stale unverified factors are auto-cleaned before enrollment
+- **Deprecated `getSession()` Guard** — `getSession()` in `lib/auth/server.ts` is marked `@deprecated` with a development-mode console warning; reads cookie-based user context without JWT verification — developers must use `getUser()` for cryptographically verified sessions
 - **Supabase Key Architecture** — Uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client-side) and `SUPABASE_SECRET_KEY` (server-side) exclusively — enables independent key rotation
 - **Email Verification Flow** — Dedicated `/verified` transition page with client-side `signOut()` for reliable session cleanup before redirecting to `/login`; Glassmorphism 2.0 UI with `GlowCard` (emerald), `CheckCircle2` icon, and `m.div` spring animations
 - **Signup Form Validation** — Real-time password matching feedback (`passwordsNoMatch` warning), automatic error state cleanup on input change, and duplicate email detection via Supabase `identities` array inspection with `emailAlreadyInUse` error toast
@@ -161,18 +162,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Full audit report: [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) (33 findings across 5 phases, all resolved)
 
-- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation; `proxy.ts` middleware clones incoming request headers and manually appends newly generated CSRF cookies to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })`; the `__csrf_token` cookie is non-HttpOnly so the `CSRFProvider` can read it from `document.cookie` as a fallback when the server-rendered token prop is empty (e.g., after layout `redirect()` discards middleware `Set-Cookie` headers)
+- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation; `proxy.ts` middleware clones incoming request headers and manually appends newly generated CSRF cookies to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })`; the `__csrf_token` cookie is set with `httpOnly: true` to prevent XSS token theft; the token is explicitly returned by `generateCSRFToken()` for secure SSR delivery
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Rate Limiting** — Upstash Redis with tier-based limits, circuit breaker (auto IP ban), and `x-real-ip` preference over `x-forwarded-for`; enforced on billing, waitlist, guest checkout, affiliate tracking, and all public endpoints
-- **Webhook Verification** — HMAC-SHA256 signature validation per provider (Creem uses `crypto.timingSafeEqual`) with centralized header passthrough and idempotency via `webhook_logs`
-- **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages; UUID parameter validation on all API routes; query parameter hardening via `z.enum()`; Zod schema error details excluded from client responses
+- **Webhook Verification** — HMAC-SHA256 signature validation per provider (Creem uses `crypto.timingSafeEqual`) with centralized header passthrough and idempotency via `webhook_logs`; webhook retry attempt counting uses nullish-coalescing (`attempts ?? 0`) for accurate tracking
+- **Input Validation** — Zod schema factory functions (`getXxxSchemas(t)`) with i18n-aware error messages; UUID parameter validation on all API routes; query parameter hardening via `z.enum()`; Zod schema error details excluded from client responses; `fullName` validation minimum is `min(2)` for consistency across `validations/user.ts` and `validations/index.ts`
 - **Row-Level Security** — RLS policies on all 27 tables; `profiles` UPDATE policy locks billing columns (`IS NOT DISTINCT FROM`); `invoices` INSERT restricted to `service_role`; `post-images` storage scoped per user; admin-only DELETE on `invoices`/`activity_logs`; `knowledge_base` gated to authenticated users; `deduct_credits()` rejects negative amounts
 - **Data Minimization** — Explicit column selection on all profile, affiliate, invoice, dashboard, API key, and analytics API usage queries; no blanket `.select()` on user-facing endpoints
 - **Error Sanitization** — All API routes return generic/translated errors; raw `error.message` never exposed; PII redacted in QStash logs; AI prompts exclude `userId`/`email`
 - **Pagination** — Cursor-based pagination on projects (max 100), organizations (max 100), affiliates (max 100), waitlist (max 100); offset-based on invoices (max 200); knowledge base capped at 100
 - **Caching Layer** — `cachedQuery()` wrapper with type-safe `CACHE_TAGS` and tiered `CACHE_TTL`; health check (30s), dashboard metrics (60s per user), and user/subscription reads cached with tag-based invalidation
 - **Centralized Auth** — `verifyAdmin()` in `lib/admin` serves all Server Actions and API routes; `requireUser()`/`getUser()` from `lib/auth/server` for inline auth
+- **Legal Document Atomicity** — `publishLegalDocument()` wraps the read-unpublish-insert sequence in a `db.transaction()` to prevent TOCTOU race conditions during concurrent publish operations
+- **Account Deletion Storage Cleanup** — Avatar image cleanup during account deletion uses `createServiceRoleClient()` to bypass RLS (user session is already invalidated at that point)
+- **File Upload Authorization** — `uploadFile()` passes the auth `token` as a `Bearer` header in `XMLHttpRequest` requests, ensuring presigned URL uploads are validated against RLS policies
+- **GDPR IP Anonymization** — Affiliate click tracking anonymizes IP addresses via inline SHA-256 hashing (`crypto`) before storage, preventing the retention of raw identifiable user IPs
+- **IPv6 Validation** — `isValidIp()` uses a structural `isValidIpv6()` validator that accepts abbreviated loopback (`::1`), collapsed addresses (`2001:db8::1`), and rejects bare hex strings and SQL injection payloads
+- **Negative Currency Formatting** — `formatCompactCurrency()` places the negative sign before the dollar sign (`-$500` not `$-500`) using `Math.abs()` mapping
 - **Centralized Activity Logging** — `logActivity()` from `lib/activity` with 36 typed `ActivityAction` strings for compile-time safety
 - **Environment-Aware Logger** — `log.debug()` is no-op in production; all 5 payment providers and `db-sync.ts` use `lib/system/logger.ts`
 - **Upload Security** — 50MB server-side ceiling before presigned URL signing; generic error messages for invalid bucket/content-type
@@ -187,6 +194,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Synchronous Service Role Client** — `createServiceRoleClient()` executes synchronously using standard `@supabase/supabase-js`, preventing privilege escalation from user session cookie injection
 - **Resilient Drizzle Initialization** — `lib/db/drizzle.ts` uses a `Proxy` for lazy connection initialization, preventing module-level crashes during Next.js builds when `DATABASE_URL` is missing
 - **Browser Client Env Validation** — Runtime guards verify `NEXT_PUBLIC_SUPABASE_URL` and `PUBLISHABLE_KEY` before `createBrowserClient` invocation
+- **API Key Fire-and-Forget** — `trackApiKeyUsage()` runs as `void` (not `await`), eliminating unnecessary latency on API key validation paths
+- **Health Check Provider Coverage** — `checkPaymentProvider()` includes native env var mappings for `dodo` and `creem` providers, preventing false-positive "unhealthy" states
 
 ### 🏗️ Codebase Modularization
 
@@ -283,6 +292,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Bulk Email Digest** — 3 bulk queries + O(1) map lookups via `inArray` + `groupBy` (no per-user queries)
 - **Batch Usage Reset** — `reset-usage.ts` uses batch `inArray` operations (no per-user updates)
 - **Postmark Batch Chunking** — `sendBatch()` auto-chunks at 500 emails with sequential processing
+- **Module-Scoped Supabase Client** — `lib/billing/usage.ts` caches the Service Role client at module scope (`_supabaseClient`), reducing I/O friction on metered credit deduction operations
 - **Code Splitting** — Per-route splitting via App Router
 - **Environment-Aware Logger** — `lib/system/logger.ts` suppresses `log.debug()` in production, eliminating synchronous `console.log` I/O from all 5 payment webhook handlers and `db-sync.ts`
 - **3-Tier Database Indexing** — Partial index for RLS admin checks (`profiles.id WHERE role = 'super-admin'`), 20 composite indexes for user feeds/admin queues/analytics, and single-column indexes for low-cardinality filters
@@ -328,6 +338,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Gitignore Coverage** — `.env.production`, `.env.staging`, `.env*.local` are excluded from version control
 - **QStash Import Isolation** — All 6 QStash handlers import `TaskPayload` definitions from `lib/qstash/` (not from `app/api/` boundary), preventing import layer violations
 - **OpenAPI Security Metadata** — `/health` routes include explicit `security: []` array in OpenAPI spec indicating zero-auth requirements; endpoint descriptions dynamically reflect "Development server" or "Production server" based on `NODE_ENV`
+- **oRPC Standardized Errors** — All oRPC user routes use `ORPCError` with correct HTTP status codes (`NOT_FOUND`, `INTERNAL_SERVER_ERROR`) and i18n messaging instead of raw `throw new Error()`; `Common.serverErrors` namespace for consistent error resolution
+- **oRPC Dynamic Client Origin** — `lib/rpc/client.ts` derives the RPC base URL from `config.app.url` instead of hardcoded `http://localhost:3000`
+- **oRPC Lazy i18n Loading** — `lib/rpc/routers/billing.ts` defers `getTranslations()` until after `isCreditsEnabled()` early-return check, avoiding unnecessary i18n overhead on disabled features
+- **Blog Import Consolidation** — `lib/blog/index.ts` imports from the barrel `@/lib/db` instead of the internal `@/lib/db/drizzle` path, maintaining standardized database access patterns
+- **Comprehensive `lib/` Audit** — Deep audit across 42 files in 20+ `lib/` subdirectories with 22 fixes applied covering security (CSRF, TOCTOU, GDPR), performance (client caching, fire-and-forget), correctness (IPv6, currency, webhook counting), and standards compliance (oRPC, import paths)
 
 ---
 

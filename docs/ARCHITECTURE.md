@@ -50,8 +50,8 @@ lib/
 ├── analytics/            # Universal analytics adapter (9 providers)
 ├── api/                  # OpenAPI spec generation
 ├── api-keys/             # API key management (CRUD, hashing, usage)
-├── auth/                 # requireUser(), getUser() — centralized auth helpers
-├── billing/              # Credit helpers & billing logic
+├── auth/                 # requireUser(), getUser() — centralized auth; getSession() @deprecated
+├── billing/              # Credit helpers, billing logic, module-scoped Supabase client cache
 ├── blog/                 # Blog post helpers
 ├── config/               # App, pricing, products, environment config
 ├── config.ts             # ⭐ Central config barrel export
@@ -63,15 +63,15 @@ lib/
 ├── email/                # Universal email adapter (2 providers)
 ├── i18n/                 # Locale routing & request config
 ├── invoices/             # Invoice generation & PDF export
-├── legal-generator/      # AI-powered legal document generation
+├── legal-generator/      # AI-powered legal docs; publishLegalDocument() uses db.transaction()
 ├── payments/             # Universal payment adapter (5 providers)
 ├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/)
 ├── ratelimit/            # Tier-based rate limits + circuit breaker
 ├── realtime/             # Supabase Realtime channel helpers
-├── rpc/                  # oRPC type-safe API layer
+├── rpc/                  # oRPC type-safe API (ORPCError + i18n, config.app.url origin)
 ├── seo/                  # Metadata generators & JSON-LD schemas
 ├── services/             # Shared service utilities
-├── storage/              # File upload (presigned URLs)
+├── storage/              # File upload (presigned URLs, Bearer auth header in XHR)
 ├── supabase/             # Client + Server + Service Role clients
 ├── system/               # Logger, health checks, system utilities
 ├── trigger/              # Trigger.dev background jobs (index.ts, handlers/)

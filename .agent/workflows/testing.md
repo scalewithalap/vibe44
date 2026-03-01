@@ -292,6 +292,18 @@ beforeEach(() => {
 });
 ```
 
+### Mock MFA `listFactors`
+
+```typescript
+// ✅ CORRECT — mock listFactors in MFA enrollment describes
+const mockMfaListFactors = vi.fn().mockResolvedValue({
+  data: { totp: [] },
+  error: null,
+});
+// Add to auth mock: mfa: { listFactors: mockMfaListFactors }
+// Prevents destructure crash on `undefined` when enrollMfa calls listFactors
+```
+
 ## 8. Pre-Commit Checklist
 
 // turbo
