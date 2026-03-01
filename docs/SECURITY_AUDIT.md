@@ -66,7 +66,7 @@ Audited files: `affiliate.ts`, `billing.ts`, `contact.ts`, `api-keys.ts`, `suppo
 
 Double-submit cookie pattern with **response-recreation** architecture on all mutating `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`):
 
-- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` to ensure downstream Server Components receive the token via `cookies()` on the same request cycle (the original response created by `updateSession()` snapshots headers at creation time).
+- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request, then clones the incoming request headers and manually appends the CSRF cookie to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })` — this ensures downstream Server Components receive the token via `cookies()` on the first render cycle (the original response snapshots headers at creation time).
 - **Header Matching:** `X-CSRF-Token` header must match `__csrf_token` cookie
 - **Failure:** 403 Forbidden
 - **Exempt:** `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
@@ -106,16 +106,18 @@ All webhooks use timing-safe comparison, idempotency via `webhook_logs`, and rep
 
 ## Input Hardening
 
-| Control            | Implementation                                                                                              |
-| :----------------- | :---------------------------------------------------------------------------------------------------------- |
-| Zod Validation     | i18n-aware factory schemas on all boundaries                                                                |
-| Drizzle ORM        | Parameterized queries, no raw SQL                                                                           |
-| Security Headers   | Nonce-based CSP via `proxy.ts` (`'strict-dynamic'`), X-Frame-Options: DENY, nosniff, strict Referrer-Policy |
-| Rate Limiting      | Edge-first (before auth), sliding window, tiered by plan                                                    |
-| Env Centralization | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access                                               |
-| QStash Bypass      | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var                                         |
-| Log Redaction      | QStash background job logs redact sensitive data (PII, secrets)                                             |
-| Upload Validation  | Server-side file size enforcement in `/api/upload` (not client-controlled)                                  |
+| Control             | Implementation                                                                                                                              |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| Zod Validation      | i18n-aware factory schemas on all boundaries                                                                                                |
+| Drizzle ORM         | Parameterized queries, no raw SQL                                                                                                           |
+| Security Headers    | Nonce-based CSP via `proxy.ts` (`'strict-dynamic'`), X-Frame-Options: DENY, nosniff, strict Referrer-Policy                                 |
+| Rate Limiting       | Edge-first (before auth), sliding window, tiered by plan                                                                                    |
+| Env Centralization  | `isDevMode()` / `getEnvironment()` — no raw `NODE_ENV` access                                                                               |
+| QStash Bypass       | Dev bypass requires explicit `QSTASH_ALLOW_DEV_BYPASS=true` env var                                                                         |
+| Log Redaction       | QStash background job logs redact sensitive data (PII, secrets)                                                                             |
+| Upload Validation   | Server-side file size enforcement in `/api/upload` (not client-controlled)                                                                  |
+| Auth Error Handling | `/auth/callback` parses `error`, `error_code`, `error_description` from URL params and redirects to `/login` with toast instead of crashing |
+| Dependency Auditing | `minimatch`, `next-mdx-remote`, `rollup`, and `serialize-javascript` vulnerabilities resolved; deprecated loaders replaced                  |
 
 ## AI & Storage Security
 

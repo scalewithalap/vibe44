@@ -97,6 +97,19 @@ SELECT * FROM table_name WHERE user_id = auth.uid();
 3. Check `csrfFetch()` injects the `X-CSRF-Token` header — if the token prop is empty, the header is skipped
 4. If the issue only occurs on the first visit after login (not after page refresh), the response-recreation step is the likely culprit
 
+### "Maximum update depth exceeded" in onboarding or client components
+
+1. Check for functions passed as props that recreate on every render — the React Compiler optimizes dependency arrays aggressively
+2. Wrap dynamic functions in `useCallback` with explicit dependency arrays
+3. Verify `useEffect` dependencies reference stable refs, not recreated closures
+4. Check checkbox groups use `onCheckedChange` (not `onChange`) with `e.stopPropagation()` to prevent bubbling-induced state loops
+5. Defensively memoize context values (e.g., `CSRFContext` state) to prevent cascading re-renders
+
+### React warning: "Empty string passed to src attribute"
+
+1. Pass `undefined` (not `""`) to `<AvatarImage src>` when no URL/preview is available
+2. This prevents a redundant network request and properly triggers the `AvatarFallback` component
+
 ### MFA bypass on page refresh
 
 1. Check that `proxy.ts` inspects `mfa.getAuthenticatorAssuranceLevel()` on auth routes

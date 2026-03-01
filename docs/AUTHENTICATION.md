@@ -94,7 +94,7 @@ Signup → Email Sent → User Clicks Link → /auth/callback (code exchange) �
 AgentNative uses the **Double-Submit Cookie** pattern for CSRF protection:
 
 1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request.
-2. The middleware recreates the `NextResponse.next({ request })` after setting the cookie on the request, ensuring downstream Server Components can read it via `cookies()` on the same request cycle.
+2. The middleware clones the incoming request headers, manually appends the newly generated CSRF cookie to the `Cookie` header string, and injects it into `NextResponse.next({ request: { headers } })`. This ensures downstream Server Components receive the token on the first render cycle — without this step, the original response snapshots headers at creation time and the token would be missing until the next request.
 3. The `(protected)/layout.tsx` reads the token via `getCSRFToken()` and passes it to the `CSRFProvider` React context.
 4. Client-side, the `csrfFetch()` wrapper auto-injects the token as an `X-CSRF-Token` header on all mutating requests.
 5. The middleware validates that the header matches the cookie before any mutating API request is processed.
@@ -250,6 +250,17 @@ Follow the [add-oauth-provider workflow](../.agent/workflows/add-oauth-provider.
 2. Add the provider config to `lib/config.ts`.
 3. Update `components/auth/social-buttons.tsx`.
 4. Add translations to locale files.
+
+## Auth Callback Error Handling
+
+The `/auth/callback` route gracefully handles authentication failures (e.g., expired OTP, denied access):
+
+1. The route parses `error`, `error_code`, and `error_description` from URL query parameters.
+2. If an error is detected, the user is redirected to `/login` with the error details as query parameters.
+3. The login form reads these parameters and displays a localized toast message instead of showing a raw application error.
+4. Supported error codes include `access_denied`, `otp_expired`, and generic auth failures.
+
+> This prevents the `/auth/callback` route from crashing when Supabase returns an error (e.g., expired magic link, denied OAuth consent).
 
 ---
 

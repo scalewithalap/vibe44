@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Emoji Loader System** — A streamlined spinning time-emoji (`⏳`) replaces traditional spinner icons across all interaction points, including auth forms, dashboard views, billing, MFA/passkey buttons, API key generation, project creation, support chat, ticket replies, and super-admin interfaces
 - **Affiliate Application Card** — Bento Grid layout with `lucide-react` icons (Banknote, CalendarCheck, LineChart), `backdrop-blur-3xl`, iridescent shines, staggered `motion/react` spring animations, and `rounded-4xl` benefit panels
 - **Sidebar Polish** — Admin Panel / Back to Dashboard buttons match `NavMain` styling and hover bounds; Rocket icon horizontally centered when sidebar is collapsed; invite card hides when user is admin or on admin route
+- **Search Icon Alignment** — Search icons are vertically centered in all searchbar instances across global search, `/super-admin/users`, `/super-admin/invoices`, and `/super-admin/organizations`
+- **Input Typography Refinement** — Global CSS applies `font-heading` with `-tracking-[0.3px]` and `font-medium` to inputs/selects; `[type="file"]` elements inherit button tracking (`tracking-tighter`)
 
 ### 🔐 Authentication & Authorization
 
@@ -40,8 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **API-Driven Password Reset** — `/api/auth/reset-password` handles password updates server-side; automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing the `insufficient_aal` restriction; recovery sessions are destroyed via `signOut()` on both success and failure paths
 - **Hard Navigation After Login** — `window.location.href = '/dashboard'` replaces `router.push()` after successful login, ensuring middleware runs with freshly set auth cookies from `signInWithPassword()`
 - **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user's full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
+- **Avatar Display Synchronization** — Dashboard sidebar and user navigation strictly prioritize the database `profiles.avatarUrl` as the primary source of truth, falling back to OAuth metadata only if no profile record exists; two-character initials are consistent across sidebar nav and settings page
+- **Avatar Upload Loading State** — `AvatarUpload` component shows a spinner with "Uploading..." text during image processing; `AvatarImage` receives `undefined` (not empty string) when no URL is available, preventing React empty-`src` warnings
 - **Auth Branding Integrity** — `auth-branding.tsx` synchronizes layout widths between the testimonial carousel and surrounding text bounds, eliminates overflow scrollbars intersecting the testimonial slider, and removes the redundant "Remember Me" toggle (Supabase Auth uses persistent sessions natively)
 - **Magic Link Enter Key** — Login form detects empty password fields and triggers Magic Link submission on Enter key press, providing frictionless passwordless authentication
+- **Auth Callback Graceful Degradation** — `/auth/callback` parses `error`, `error_code`, and `error_description` from URL query strings (e.g., `access_denied`, `otp_expired`) and displays localized toast messages instead of raw application errors
 
 ### 💳 Universal Payment Adapter
 
@@ -133,7 +138,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 > Full audit report: [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) (33 findings across 5 phases, all resolved)
 
-- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation
+- **CSRF Protection** — Double-submit cookie pattern with future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token` via `csrfFetch()`; guest checkout uses `X-Requested-With` CORS mitigation; `proxy.ts` middleware clones incoming request headers and manually appends newly generated CSRF cookies to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })`, ensuring the `CSRFProvider` receives the token on first render after login
 - **CSP Headers** — Nonce-based `Content-Security-Policy` via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — `Strict-Transport-Security` with 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Rate Limiting** — Upstash Redis with tier-based limits, circuit breaker (auto IP ban), and `x-real-ip` preference over `x-forwarded-for`; enforced on billing, waitlist, guest checkout, affiliate tracking, and all public endpoints
@@ -152,6 +157,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Guest Checkout Atomicity** — Orphaned auth users cleaned up if checkout session creation fails after user creation
 - **Profile Resilience** — Metadata fallback to Supabase `user.user_metadata` for incomplete profiles; JSONB support for `goals` field; `referrerPolicy="no-referrer"` on external avatar URLs
 - **ESLint Safety** — `react-hooks/exhaustive-deps` set to `"warn"` for stale closure detection
+- **Dependency Vulnerability Mitigation** — `minimatch`, `next-mdx-remote` (arbitrary code execution), `rollup` (path traversal), and `serialize-javascript` vulnerabilities are resolved; deprecated loaders (`@esbuild-kit/esm-loader`, `@esbuild-kit/core-utils`, `node-domexception`, `glob`, `mathjax-full`) are replaced with current alternatives
 
 ### 🏗️ Codebase Modularization
 
@@ -230,8 +236,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Global Enter Key Support** — All `AlertDialogContent` and `DialogContent` wrappers include `onKeyDown` listeners that trigger primary actions on Enter key press, enabling keyboard-only operation across project creation/editing, blog category management, support ticket creation, user impersonation/deletion, MFA enable/disable, passkey removal, organization deletion, and subscription cancellation
 - **CornerDownLeft Visual Indicator** — Action buttons associated with Enter key flows display a `<CornerDownLeft />` icon beside their label to visually communicate keyboard shortcut support, applied across `projects-client.tsx`, `blog-categories/page.tsx`, `create-ticket-dialog.tsx`, `mfa-settings.tsx`, `passkey-settings.tsx`, `users-table.tsx`, `organizations-table.tsx`, and `billing-content.tsx`
-- **Onboarding Form Submission** — Multi-stage `/onboarding` flow wraps step contents in `<m.form>` components with primary traversal buttons set to `type="submit"`, enabling Enter key progression through all onboarding steps without mouse interaction
+- **Onboarding Form Submission** — Multi-stage `/onboarding` flow wraps step contents in `<m.form>` components with primary traversal buttons set to `type="submit"`, enabling Enter key progression through all onboarding steps (Step 1 → Step 2 → ... → Step 5 → Complete) without mouse interaction
 - **Dashboard Standalone Actions** — `org-settings-tabs.tsx` org-name configuration field includes an `onKeyDown` handler that triggers save on Enter key press
+- **Delete Account Keyboard Support** — Settings delete-account `DialogContent` includes an `onKeyDown` listener that triggers deletion on Enter after the confirmation email is typed; `CornerDownLeft` icon visually indicates keyboard shortcut availability
 
 ### ⚡ Performance
 
@@ -248,6 +255,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **RLS Admin Check Optimization** — Partial index on `profiles(id) WHERE role = 'super-admin'` eliminates sequential scans across 15+ table policies
 - **Composite Index Coverage** — `activity_logs`, `api_usage_logs`, `invoices`, `ai_conversations`, `support_tickets`, `webhook_logs`, `org_members`, `org_invitations`, and `referrals` use composite indexes matching Drizzle schema definitions
 - **Zero-Redundancy Index Policy** — Single-column indexes covered by composite leading columns are removed; index definitions sync between Drizzle schema and `supabase/schema.sql`
+- **React Compiler Stability** — `updateStep` in the onboarding flow is wrapped in `useCallback` with explicit dependency arrays, ensuring deterministic function references; `CSRFContext` state is defensively memoized to prevent contextual render cascades; checkbox groups use `onCheckedChange` with `e.stopPropagation()` to eliminate state conflict loops
+- **Dynamic App Name References** — Hardcoded app name strings in the onboarding flow are replaced with `config.app.shortName` for consistent branding
 
 ### 🛠️ Developer Experience
 

@@ -258,7 +258,7 @@ if (!parsed.success)
 - [ ] Component `useCallback`/`useMemo` dependency arrays include all referenced closures
 - [ ] No `as any` type casts in components — use union types or runtime guards
 - [ ] Client-side `fetch()` to mutating endpoints includes CSRF headers (`X-Requested-With` or token)
-- [ ] CSRF token is available on first render after login (middleware recreates `NextResponse.next({ request })` after seeding cookie)
+- [ ] CSRF token is available on first render after login (middleware clones request headers and appends CSRF cookie to `Headers.cookie` before `NextResponse.next({ request: { headers } })`)
 - [ ] AAL-aware routing: `proxy.ts` blocks `/dashboard` for users requiring `AAL2` with only `AAL1`
 - [ ] MFA status checks and TOTP verification execute on the browser Supabase client — never via server actions
 - [ ] Password reset uses server-side `/api/auth/reset-password` API route with Service Role escalation for MFA-enabled accounts
@@ -276,5 +276,7 @@ if (!parsed.success)
 - [ ] `eslint.config.mjs` has `react-hooks/exhaustive-deps` set to `"warn"` (not `"off"`)
 - [ ] E2E workflow (`e2e.yml`) validates required env vars before `npm run build`
 - [ ] Test files use `vi.stubEnv()` for env vars — never direct `process.env` mutation
+- [ ] Auth callback route (`/auth/callback`) gracefully handles error query params (`error`, `error_code`, `error_description`) and redirects to `/login` with toast messages
+- [ ] `AvatarImage` receives `undefined` (not empty string) when no URL is available — prevents React empty-`src` warnings
 
 > 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)

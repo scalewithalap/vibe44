@@ -43,16 +43,17 @@ npm install
 
 ## Authentication
 
-| Problem                                   | Cause                                          | Fix                                                                                                                   |
-| :---------------------------------------- | :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| "Invalid login credentials"               | Wrong credentials or unverified email          | Check Supabase Auth dashboard                                                                                         |
-| Magic link not arriving                   | Spam folder or SMTP config                     | Check Supabase → Authentication → Logs                                                                                |
-| Session not persisting                    | Incorrect `NEXT_PUBLIC_SUPABASE_URL`           | Verify env vars, test in incognito                                                                                    |
-| OAuth redirect fails                      | Missing callback URL in provider               | Add `{APP_URL}/auth/callback` to provider settings                                                                    |
-| Sidebar missing after login               | Soft navigation doesn't trigger layout refresh | Use `window.location.href = "/dashboard"`                                                                             |
-| "Authentication error" after email verify | Stale cookies from code exchange               | `/verified` page calls `signOut()` before redirect to `/login`; login uses `window.location.href` for hard navigation |
-| Signup shows success for duplicate email  | Supabase returns empty `identities` array      | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                      |
-| Redirect to `/onboarding` after verify    | Lingering session from code exchange           | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                            |
+| Problem                                   | Cause                                          | Fix                                                                                                                    |
+| :---------------------------------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
+| "Invalid login credentials"               | Wrong credentials or unverified email          | Check Supabase Auth dashboard                                                                                          |
+| Magic link not arriving                   | Spam folder or SMTP config                     | Check Supabase → Authentication → Logs                                                                                 |
+| Session not persisting                    | Incorrect `NEXT_PUBLIC_SUPABASE_URL`           | Verify env vars, test in incognito                                                                                     |
+| OAuth redirect fails                      | Missing callback URL in provider               | Add `{APP_URL}/auth/callback` to provider settings                                                                     |
+| Sidebar missing after login               | Soft navigation doesn't trigger layout refresh | Use `window.location.href = "/dashboard"`                                                                              |
+| "Authentication error" after email verify | Stale cookies from code exchange               | `/verified` page calls `signOut()` before redirect to `/login`; login uses `window.location.href` for hard navigation  |
+| Signup shows success for duplicate email  | Supabase returns empty `identities` array      | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                       |
+| Redirect to `/onboarding` after verify    | Lingering session from code exchange           | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                             |
+| `/auth/callback` crash on error           | Missing error query param parsing              | Route parses `error`, `error_code`, `error_description` from URL, redirects to `/login` with toast instead of crashing |
 
 ### Password Reset: 401 / PKCE Errors
 
@@ -108,15 +109,18 @@ stripe listen --forward-to localhost:3000/api/webhooks/stripe
 
 ## Frontend & Styling
 
-| Problem                   | Fix                                                                       |
-| :------------------------ | :------------------------------------------------------------------------ |
-| Hydration mismatch        | Wrap client-only values in `useEffect`, or use `suppressHydrationWarning` |
-| Styles not applying       | Import from `@/components/ui/`, restart dev server                        |
-| Dark mode broken          | Use `bg-background` / `text-foreground`, not hardcoded colors             |
-| Card styling inconsistent | Use `GlowCard` component, not inline glassmorphism styles                 |
-| Chart colors wrong        | Use `CHART_COLORS` from `@/lib/constants/chart-colors`                    |
-| Fonts not loading         | Check layout.tsx font definitions, verify Tailwind config                 |
-| Motion bloat              | `import { m } from "motion/react"` (not `framer-motion`)                  |
+| Problem                      | Fix                                                                         |
+| :--------------------------- | :-------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Hydration mismatch           | Wrap client-only values in `useEffect`, or use `suppressHydrationWarning`   |
+| Styles not applying          | Import from `@/components/ui/`, restart dev server                          |
+| Dark mode broken             | Use `bg-background` / `text-foreground`, not hardcoded colors               |
+| Card styling inconsistent    | Use `GlowCard` component, not inline glassmorphism styles                   |
+| Chart colors wrong           | Use `CHART_COLORS` from `@/lib/constants/chart-colors`                      |
+| Fonts not loading            | Check layout.tsx font definitions, verify Tailwind config                   |
+| Motion bloat                 | `import { m } from "motion/react"` (not `framer-motion`)                    |
+| Empty `src` React warning    | Pass `undefined` to `<AvatarImage src>`, not `""`, when no URL is available |
+| React Compiler infinite loop | `useCallback`/`useMemo` missing on functions passed as props                | Wrap functions with `useCallback` and explicit dependency arrays; ensure `useEffect` dependencies reference stable refs |
+| Onboarding skips steps       | `handleKeyDown` fires completion on wrong step                              | Step progression logic must be sequential: Step 4 → Step 5 → Complete; never set `completed: true` from Step 4          |
 
 ## Build & Deployment
 
