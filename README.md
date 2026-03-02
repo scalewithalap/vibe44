@@ -27,7 +27,7 @@
 
 ## 🚀 Why Choose AgentNative?
 
-Most SaaS boilerplates ship a landing page and a Stripe integration — then leave you to architect everything else from scratch. **AgentNative** is different. It's a **production-grade operating system** for your SaaS, engineered by experienced founders who've built and shipped real products.
+Most SaaS boilerplates ship a landing page and a Stripe integration — then leave you to architect everything else from scratch. **AgentNative** is different. It's a **production-grade SaaS/AI tool boilerplate** — the complete infrastructure layer your product runs on — engineered by experienced founders who've built and shipped real products.
 
 > 💡 **The Core Principle:** Every line of code in AgentNative exists because it solves a real problem that founders encounter between "idea" and "$10K MRR." Nothing is included for vanity. Everything is included for velocity.
 

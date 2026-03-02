@@ -10,7 +10,7 @@
 I am launching a product called **AgentNative** under my brand **Scale with Alap** (scalewithalap.com). Launch date: March 9th, 2026.
 
 **What AgentNative is:**
-A production-grade Next.js 16 SaaS boilerplate — NOT a landing page template. It's a full operating system for SaaS founders. One-time purchase, lifetime ownership, unlimited deployments.
+A production-grade Next.js 16 SaaS/AI tool boilerplate — NOT a landing page template. It's a complete SaaS engine — the infrastructure layer your product runs on. One-time purchase, lifetime ownership, unlimited deployments.
 
 **Core differentiators (use ALL of these — they are verified features):**
 1. **Universal Payment Adapter** — 5 providers (Stripe, Polar, Lemon Squeezy, Dodo, Creem) swappable via a single env var. Zero code changes. Strategy pattern architecture.
@@ -65,7 +65,7 @@ Write the complete landing page copy for **AgentNative** (scalewithalap.com/agen
 
 **1. Hero Section**
 - Headline must address the core pain: "You shouldn't spend 3 months building auth, payments, and admin panels before writing a single line of your actual product."
-- Sub-headline positions the product as a "production-grade operating system for SaaS"
+- Sub-headline positions the product as a "production-grade SaaS engine — not a landing page template"
 - Two CTAs: "See the Code" (demo) + "Buy Now" (pricing anchor)
 - Include the stat: "480+ hours of engineering, pre-built. Ship your SaaS in days, not months."
 
@@ -134,7 +134,7 @@ Write a 7-email automated sequence for **AgentNative** (by Scale with Alap). The
 **Email 1 — Welcome + Positioning (Day 0, immediate)**
 - Subject line A/B test options (3 variants)
 - Position against "boilerplate fatigue" — most ship a landing page + Stripe integration, then you're on your own
-- Introduce the "operating system for SaaS" framing
+- Introduce the "SaaS engine" framing — the complete infrastructure layer your product runs on
 - Single CTA: Watch a 2-minute demo/overview
 
 **Email 2 — The Payment Lock-In Problem (Day 2)**
@@ -552,7 +552,7 @@ Paint the specific pain of the DYI SaaS journey:
 
 **4. The Solution (AgentNative Introduction)**
 - "What if all of that was done — on Day 1?"
-- Brief product description positioning it as an "operating system" not a "template"
+- Brief product description positioning it as a "SaaS engine" — the complete infrastructure layer — not a "template"
 
 **5. Feature Stack (build the "pile" of value)**
 Present each feature cluster with its standalone market value:
