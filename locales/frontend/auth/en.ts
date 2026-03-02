@@ -39,6 +39,8 @@ const messages = {
     forgotPassword: "Forgot password?",
     noAccount: "Don't have an account?",
     hasAccount: "Already have an account?",
+    notOnWaitlist: "Didn't apply to join the waitlist?",
+    applyNow: "Apply now",
     signupButton: "Create one now",
     orContinueWith: "Or continue with",
 
@@ -226,7 +228,7 @@ const messages = {
         "Access was denied. The link may have expired or already been used.",
       auth_code_error: "Authentication failed. Please try signing in again.",
       waitlist_not_approved:
-        "Your account is still on the waitlist. We'll notify you when you're approved.",
+        "Please join the waitlist first to get early access. If you've already joined, we'll notify you when you're approved!",
     },
 
     /** Client-side error for Auth page */

@@ -42,6 +42,7 @@ const messages = {
       waitlist: "Liste d'attente",
       contacts: "Soumissions de Contact",
       users: "Utilisateurs",
+      apiAnalytics: "Analyses API",
       organizations: "Organisations",
       webhooks: "Webhooks",
       system: "Santé du Système",
@@ -589,6 +590,8 @@ const messages = {
       description: "Gérer les inscriptions à la liste d'attente.",
       descriptionWithCount:
         "Gérer les inscriptions à la liste d'attente ({count} au total).",
+      fetchError:
+        "Échec de la récupération des utilisateurs de la liste d'attente.",
       table: {
         copy: "Copier",
         copyAll: "Tout Copier",
@@ -596,8 +599,11 @@ const messages = {
         copySuccess: "Email copié",
         email: "Email",
         empty: "La liste d'attente est vide",
+        fetchError:
+          "Échec de la récupération des utilisateurs de la liste d'attente",
         remove: "Supprimer",
         removedSuccess: "Supprimé avec succès",
+        removeError: "Échec de la suppression",
         signedUp: "Inscrit",
         source: "Source",
         statusApproved: "Approuvé",
@@ -613,6 +619,7 @@ const messages = {
         filterApproved: "Approuvés",
         filterRejected: "Rejetés",
         name: "Nom",
+        status: "Statut",
         copyAllEmail: "Copier E-mails",
       },
     },

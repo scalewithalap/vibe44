@@ -36,6 +36,7 @@ import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { config } from "@/lib/config";
+import { isAffiliatesEnabled } from "@/lib/config/app";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -60,6 +61,10 @@ const requestPayoutSchema = z.object({
 export async function applyForAffiliate(
   applicationNote?: string,
 ): Promise<ActionResult<{ affiliateId: string }>> {
+  if (!isAffiliatesEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   const t = await getTranslations("Common.serverErrors");
   const parsed = applyForAffiliateSchema.safeParse({ applicationNote });
   if (!parsed.success) {

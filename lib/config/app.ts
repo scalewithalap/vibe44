@@ -83,7 +83,7 @@ export const config = {
     /** Enable AI support chat */
     aiChat: true,
     /** Enable waitlist */
-    waitlist: true,
+    waitlist: false,
     /** Enable internationalization (i18n) — language switcher and translations */
     i18n: true,
     /**
@@ -101,6 +101,14 @@ export const config = {
      * Independent of projects — can be toggled without affecting projects.
      */
     organizations: true,
+    /** Enable affiliate/referral program (dashboard + admin panel) */
+    affiliates: true,
+    /** Enable support ticket system (dashboard + admin panel) */
+    supportTickets: true,
+    /** Enable Nextra documentation site (/docs) */
+    docs: true,
+    /** Enable API reference page (/docs/api) */
+    apiReference: true,
   },
 
   /**
@@ -464,6 +472,48 @@ export function isWaitlistEnabled(): boolean {
  */
 export function isI18nEnabled(): boolean {
   return config.features.i18n;
+}
+
+/**
+ * Check if the affiliate/referral program is enabled.
+ *
+ * When this returns false, the affiliate dashboard page and admin affiliates
+ * page redirect to their respective dashboards, the sidebar links are hidden,
+ * and affiliate API routes return 404.
+ */
+export function isAffiliatesEnabled(): boolean {
+  return config.features.affiliates;
+}
+
+/**
+ * Check if the support ticket system is enabled.
+ *
+ * When this returns false, the ticket pages redirect to the dashboard,
+ * ticket sidebar links are hidden, support ticket server actions return
+ * early, and admin ticket API routes return 404.
+ */
+export function isSupportTicketsEnabled(): boolean {
+  return config.features.supportTickets;
+}
+
+/**
+ * Check if the Nextra documentation site is enabled.
+ *
+ * When this returns false, the /docs route redirects to the home page,
+ * and "Docs" links are hidden from the header, footer, and sidebar.
+ */
+export function isDocsEnabled(): boolean {
+  return config.features.docs;
+}
+
+/**
+ * Check if the API reference page is enabled.
+ *
+ * When this returns false, /docs/api redirects to the home page.
+ * Requires `docs` to also be enabled for the parent route to work.
+ */
+export function isApiReferenceEnabled(): boolean {
+  return config.features.apiReference && config.features.docs;
 }
 
 // =============================================================================

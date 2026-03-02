@@ -22,6 +22,11 @@ import {
   Building2,
 } from "lucide-react";
 import { config } from "@/lib/config";
+import {
+  isAffiliatesEnabled,
+  isSupportTicketsEnabled,
+  isDocsEnabled,
+} from "@/lib/config/app";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -128,21 +133,23 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            tooltip={tCommon("nav.affiliates")}
-            isActive={pathname?.startsWith("/dashboard/affiliate")}
-            variant="glass"
-            asChild
-          >
-            <Link href="/dashboard/affiliate">
-              <Users className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
-                {tCommon("nav.affiliates")}
-              </span>
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        {isAffiliatesEnabled() && (
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              tooltip={tCommon("nav.affiliates")}
+              isActive={pathname?.startsWith("/dashboard/affiliate")}
+              variant="glass"
+              asChild
+            >
+              <Link href="/dashboard/affiliate">
+                <Users className="size-4 transition-transform duration-300" />
+                <span className="font-medium group-data-[collapsible=icon]:hidden">
+                  {tCommon("nav.affiliates")}
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )}
 
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -176,44 +183,50 @@ export function NavMain() {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        <Collapsible asChild className="group/collapsible">
-          <SidebarMenuItem>
-            <CollapsibleTrigger asChild>
-              <SidebarMenuButton
-                tooltip={t("helpSupport")}
-                isActive={pathname?.startsWith("/dashboard/tickets")}
-                variant="glass"
-                asChild
-              >
-                <Link href="#">
-                  <HelpCircle className="size-4 transition-transform duration-300" />
-                  <span className="group-data-[collapsible=icon]:hidden">
-                    {t("helpSupport")}
-                  </span>
-                  <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
-                </Link>
-              </SidebarMenuButton>
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <SidebarMenuSub>
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton asChild>
-                    <Link href="/dashboard/tickets">
-                      <span>{t("myTickets")}</span>
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-                <SidebarMenuSubItem>
-                  <SidebarMenuSubButton asChild>
-                    <Link href="/docs" target="_blank">
-                      <span>{t("docs")}</span>
-                    </Link>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              </SidebarMenuSub>
-            </CollapsibleContent>
-          </SidebarMenuItem>
-        </Collapsible>
+        {(isSupportTicketsEnabled() || isDocsEnabled()) && (
+          <Collapsible asChild className="group/collapsible">
+            <SidebarMenuItem>
+              <CollapsibleTrigger asChild>
+                <SidebarMenuButton
+                  tooltip={t("helpSupport")}
+                  isActive={pathname?.startsWith("/dashboard/tickets")}
+                  variant="glass"
+                  asChild
+                >
+                  <Link href="#">
+                    <HelpCircle className="size-4 transition-transform duration-300" />
+                    <span className="group-data-[collapsible=icon]:hidden">
+                      {t("helpSupport")}
+                    </span>
+                    <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                  </Link>
+                </SidebarMenuButton>
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <SidebarMenuSub>
+                  {isSupportTicketsEnabled() && (
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild>
+                        <Link href="/dashboard/tickets">
+                          <span>{t("myTickets")}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  )}
+                  {isDocsEnabled() && (
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild>
+                        <Link href="/docs" target="_blank">
+                          <span>{t("docs")}</span>
+                        </Link>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  )}
+                </SidebarMenuSub>
+              </CollapsibleContent>
+            </SidebarMenuItem>
+          </Collapsible>
+        )}
       </SidebarMenu>
     </SidebarGroup>
   );

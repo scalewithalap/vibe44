@@ -14,6 +14,8 @@ import { TicketList } from "@/components/support/ticket-list";
 import { TicketFilters } from "@/components/support/ticket-filters";
 import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 /**
  * Metadata.
@@ -50,6 +52,8 @@ export default async function SupportTicketsPage({
 }: {
   searchParams: Promise<{ status?: string; priority?: string }>;
 }) {
+  if (!isSupportTicketsEnabled()) redirect("/dashboard");
+
   const result = await getTickets();
   const allTickets = result.success && result.data ? result.data : [];
   const t = await getTranslations("Support.tickets");

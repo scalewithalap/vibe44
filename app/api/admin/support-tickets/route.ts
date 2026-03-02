@@ -17,6 +17,7 @@ import { supportTickets, profiles } from "@/lib/db/schema";
 import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 const statusSchema = z
   .enum(["open", "in_progress", "waiting", "resolved", "closed"])
@@ -31,6 +32,10 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function GET(request: NextRequest) {
+  if (!isSupportTicketsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const tAdmin = await getTranslations("SuperAdmin.serverActions");
   const tCommon = await getTranslations("serverErrors");
 

@@ -270,13 +270,7 @@ const messages = {
     ctaCta: "Empieza a construir gratis",
     noCreditCard: "No se requiere tarjeta de crédito.",
   },
-  Waitlist: {
-    success: "¡Has sido añadido a la lista de espera!",
-    error:
-      "Error al unirse a la lista de espera. Por favor, inténtalo de nuevo.",
-    emailPlaceholder: "Ingresa tu dirección de correo electrónico",
-    join: "Unirse a la lista de espera",
-  },
+
   Features: {
     marketing: "Componentes de marketing",
     updates: "Actualizaciones de por vida",

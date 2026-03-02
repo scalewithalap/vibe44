@@ -45,7 +45,7 @@ Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF C
 1. User hits a protected route.
 2. Middleware checks for a valid Supabase session.
 3. If no session → redirect to `/login`.
-4. If session exists → check if user needs onboarding → allow access.
+4. If session exists → check AAL level (if `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirect to `/login?mfa=pending`) → check if user needs onboarding → allow access.
 5. For admin routes → middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) and verifies `role === 'super-admin'`.
 
 ## Auth Branding & UI Integrity
@@ -93,13 +93,13 @@ Signup → Email Sent → User Clicks Link → /auth/callback (code exchange) �
 
 AgentNative uses the **Double-Submit Cookie** pattern for CSRF protection:
 
-1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie for authenticated users on the first protected page request.
+1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie (`httpOnly: true`, SameSite=Strict) for authenticated users on the first protected page request.
 2. The middleware clones the incoming request headers, manually appends the newly generated CSRF cookie to the `Cookie` header string, and injects it into `NextResponse.next({ request: { headers } })`. This ensures downstream Server Components receive the token on the first render cycle — without this step, the original response snapshots headers at creation time and the token would be missing until the next request.
 3. The `(protected)/layout.tsx` reads the token via `getCSRFToken()` and passes it to the `CSRFProvider` React context.
-4. Client-side, the `CSRFProvider` uses the server-rendered token prop. If the prop is empty (e.g., after a layout `redirect()` that discards the middleware's `Set-Cookie` headers), the provider reads the `__csrf_token` cookie directly from `document.cookie` via a `useEffect` fallback. The `csrfFetch()` wrapper auto-injects the resolved token as an `X-CSRF-Token` header on all mutating requests.
+4. The token is explicitly returned by `generateCSRFToken()` and injected into `CSRFProvider` via server rendering. The `csrfFetch()` wrapper auto-injects the resolved token as an `X-CSRF-Token` header on all mutating requests.
 5. The middleware validates that the header matches the cookie before any mutating API request is processed.
 
-> **Non-HttpOnly Cookie:** The `__csrf_token` cookie is intentionally set without `HttpOnly` so client-side JavaScript can read it as a fallback. The CSRF token is NOT a session credential — it is a nonce for origin verification. The security guarantee comes from the SameSite=Strict attribute and the double-submit validation, not from cookie opacity.
+> **HttpOnly Cookie:** The `__csrf_token` cookie is set with `httpOnly: true` to prevent XSS token theft. The token is delivered to the client exclusively via server rendering (`generateCSRFToken()` → `CSRFProvider` prop), not via `document.cookie`.
 
 ### CSRF-Exempt Routes
 
@@ -211,7 +211,8 @@ signInWithPassword() → Browser client checks AAL → If MFA enrolled → mfa.c
 ```
 
 - MFA status checks and TOTP verification execute directly on the browser Supabase client — never via server actions — ensuring the challenge runs within the same session context established by `signInWithPassword()`.
-- The edge middleware (`proxy.ts`) inspects the user's AAL level on auth routes. If a user requires MFA but only has `AAL1`, the middleware blocks redirection to `/dashboard` and keeps the user on `/login` to complete the TOTP challenge.
+- The edge middleware (`proxy.ts`) queries `getAuthenticatorAssuranceLevel()` for every authenticated user on protected routes. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, the middleware redirects to `/login?mfa=pending` — this enforces MFA universally across all auth vectors (email/password, OAuth, magic link, passkeys).
+- **Passkey AAL Optimization** — `handlePasskeyLogin()` checks the AAL level after WebAuthn `verifyOtp()` and before routing to `/dashboard`. If `nextLevel === 'aal2'`, the router push is aborted and the `MfaChallenge` component mounts inline, preventing the jarring redirect flash that would occur if relying solely on middleware interception.
 - Refreshing the page during a pending MFA challenge auto-detects the `AAL1` session and re-displays the TOTP input via a `useEffect` hook.
 
 ## Admin Impersonation

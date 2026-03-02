@@ -14,6 +14,8 @@ import { Metadata } from "next";
 import { AdminPageShell } from "@/components/super-admin/page-shell";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
+import { redirect } from "next/navigation";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 /**
  * Generate Metadata.
@@ -45,6 +47,8 @@ export const dynamic = "force-dynamic";
  * - **Glassmorphism 2.0**: Updated cards to use `bg-white/50` and `backdrop-blur-2xl`.
  */
 export default async function AdminTicketsPage() {
+  if (!isSupportTicketsEnabled()) redirect("/super-admin");
+
   const t = await getTranslations("SuperAdmin.tickets");
   // Fetch tickets. Admin sees all tickets due to RLS/Action logic.
   const result = await getTickets();

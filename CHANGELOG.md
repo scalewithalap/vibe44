@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Emoji Loader System** — A streamlined spinning time-emoji (`⏳`) replaces traditional spinner icons across all interaction points, including auth forms, dashboard views, billing, MFA/passkey buttons, API key generation, project creation, support chat, ticket replies, and super-admin interfaces
 - **Affiliate Application Card** — Bento Grid layout with `lucide-react` icons (Banknote, CalendarCheck, LineChart), `backdrop-blur-3xl`, iridescent shines, staggered `motion/react` spring animations, and `rounded-4xl` benefit panels
 - **Sidebar Polish** — Admin Panel / Back to Dashboard buttons match `NavMain` styling and hover bounds; Rocket icon horizontally centered when sidebar is collapsed; invite card hides when user is admin or on admin route
+- **Sidebar Hydration Safety** — Resolved Radix UI `useId` hydration mismatches inside tooltips and collapsible primitives in `sidebar-main-nav.tsx` and `sidebar-user-nav.tsx` that caused client DOM trees to crash against Next.js server payloads
+- **Server-Driven Feature Stripping** — Disabled features (Blog, Affiliates, Tickets, Docs, API) are removed from the React virtual DOM entirely via `if (!is[Feature]Enabled()) return null` in `header.tsx`, `footer.tsx`, `sidebar-main-nav.tsx`, and `super-admin-sidebar.tsx` — no hidden DOM nodes, no bundle bloat
 - **Search Icon Alignment** — Search icons are vertically centered in all searchbar instances across global search, `/super-admin/users`, `/super-admin/invoices`, and `/super-admin/organizations`
 - **Input Typography Refinement** — Global CSS applies `font-heading` with `-tracking-[0.3px]` and `font-medium` to inputs/selects; `[type="file"]` elements inherit button tracking (`tracking-tighter`)
 
@@ -39,7 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Email Verification Flow** — Dedicated `/verified` transition page with client-side `signOut()` for reliable session cleanup before redirecting to `/login`; Glassmorphism 2.0 UI with `GlowCard` (emerald), `CheckCircle2` icon, and `m.div` spring animations
 - **Signup Form Validation** — Real-time password matching feedback (`passwordsNoMatch` warning), automatic error state cleanup on input change, and duplicate email detection via Supabase `identities` array inspection with `emailAlreadyInUse` error toast
 - **Client-Side MFA Enforcement** — After `signInWithPassword()`, MFA status checks run directly on the browser Supabase client (`getAuthenticatorAssuranceLevel` + `listFactors`), avoiding stale-cookie issues inherent to server actions
-- **AAL-Aware Middleware Routing** — `proxy.ts` inspects the user's AAL level on auth routes; users requiring `AAL2` are blocked from `/dashboard` and held on `/login` to complete the TOTP challenge, even on page refresh
+- **AAL-Aware Middleware Routing** — `proxy.ts` inspects the user's AAL level on auth routes; users requiring `AAL2` are blocked from `/dashboard` and held on `/login` to complete the TOTP challenge, even on page refresh; applies universally across all auth vectors (email/password, OAuth, magic link, passkeys)
+- **Universal MFA Enforcement** — Edge middleware (`proxy.ts`) queries `getAuthenticatorAssuranceLevel()` for all authenticated users on protected routes; if `nextLevel` is `aal2` but `currentLevel` is not `aal2`, the request redirects to `/login?mfa=pending` regardless of auth method — eliminates bypass via OAuth, magic link, or passkey
+- **Passkey Post-Auth AAL Check** — `handlePasskeyLogin()` in `login-form.tsx` checks AAL level after WebAuthn `verifyOtp()` and before routing to `/dashboard`; if `nextLevel === "aal2"`, the router push is aborted and the `MfaChallenge` component mounts inline — no redirect flash
 - **API-Driven Password Reset** — `/api/auth/reset-password` handles password updates server-side; automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing the `insufficient_aal` restriction; recovery sessions are destroyed via `signOut()` on both success and failure paths
 - **Hard Navigation After Login** — `window.location.href = '/dashboard'` replaces `router.push()` after successful login, ensuring middleware runs with freshly set auth cookies from `signInWithPassword()`
 - **Avatar Initials** — `AvatarUpload` fallback computes two-letter initials from the user's full name (e.g., "Agent Native" → "AN") instead of slicing the first character(s)
@@ -48,6 +52,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Auth Branding Integrity** — `auth-branding.tsx` synchronizes layout widths between the testimonial carousel and surrounding text bounds, eliminates overflow scrollbars intersecting the testimonial slider, and removes the redundant "Remember Me" toggle (Supabase Auth uses persistent sessions natively)
 - **Magic Link Enter Key** — Login form detects empty password fields and triggers Magic Link submission on Enter key press, providing frictionless passwordless authentication
 - **Auth Callback Graceful Degradation** — `/auth/callback` parses `error`, `error_code`, and `error_description` from URL query strings (e.g., `access_denied`, `otp_expired`) and displays localized toast messages instead of raw application errors
+- **Auth Error Toast Duration** — Error toasts related to authentication failures (non-waitlisted OAuth/magic link, callback errors) display for 5 seconds minimum, giving users adequate time to read the message before any redirect
+- **Waitlist Auth Toast Clarity** — Non-waitlisted users attempting OAuth or Magic Link login receive descriptive, user-friendly toast messages explaining waitlist-only access
+- **Dashboard Sidebar i18n Context** — `AppSidebar` resolves `NextIntlClientProvider` context correctly, preventing `Failed to call useTranslations` errors when the sidebar renders outside a locale provider boundary
 
 ### 💳 Universal Payment Adapter
 
@@ -69,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Webhook Quantity Passthrough** — All providers pass `quantity` to `syncSubscription()`, auto-calling `updateOrgSeatCount()` for seat-based billing; gated behind `config.features.organizations`
 - **Shared Tier Mapping** — `mapProductNameToTier()` in `lib/payments/utils.ts` resolves product names to tier IDs across all 5 providers; "agency" and "enterprise" names map to the `pro` tier
 - **Independent Billing Systems** — Credits and seats are independently toggleable via `config.billing.credits.enabled` and `config.billing.seats.enabled`; helper functions `isCreditsEnabled()` / `isSeatsEnabled()` provide runtime guards
-- **Comprehensive Feature Gates** — All billing and feature toggles use centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`: `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()` — backed by both frontend UI conditionals and backend API route guards
+- **Comprehensive Feature Gates** — All billing and feature toggles use centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`: `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()` — backed by both frontend UI conditionals and backend API route guards
 - **Checkout Pipeline Security** — `app/api/billing/checkout` rejects checkout attempts for disabled revenue models (subscriptions, lifetime deals) via the centralized helpers
 - **Billing Route Rate Limiting** — `checkRateLimit()` enforced on checkout, cancel, and portal API routes to prevent payment provider API abuse
 - **Subscription Lookup Safety** — `subscription/route.ts` queries by `providerSubscriptionId` (not internal UUID) for correct subscription correlation
@@ -106,6 +113,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Ticket System** — Full CRUD with status, priority, category, and admin assignment
 - **Human Escalation** — AI-to-ticket workflow with conversation context; AI detects escalation intent in any language via `classifyIntent()`
 - **Message Deduplication** — Client-side + event ID tracking
+- **Support Tickets Feature Flag** — `config.features.supportTickets` toggle disables the entire ticket system; `isSupportTicketsEnabled()` guards dashboard sidebar links, super-admin sidebar links, `/dashboard/tickets` and `/super-admin/tickets` route guards (server-side redirect), `createTicket()` server action (early exit), and `/api/admin/support-tickets` API routes (404 response)
+- **Help & Support Group Collapse** — Dashboard sidebar dynamically hides the entire "Help & Support" collapsible group when both `supportTickets` and `docs` features are disabled
 
 ### 💻 Dashboard & Analytics
 
@@ -150,6 +159,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### 🛡️ Admin Panel (Super Admin)
 
 - **12 Admin Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs
+- **Dynamic Admin Sidebar** — `filteredAdminItems` in `super-admin-sidebar.tsx` respects feature visibility flags (`isBlogEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`); disabled modules are stripped from the sidebar entirely and sorted by display order
+- **Admin Sidebar Iconography** — High-fidelity `lucide-react` icons for all admin modules: `NotebookTabs` (Waitlist), `BotMessageSquare` (Conversations), `Scale` (Legal), `BookOpen` (Knowledge Base), `Building` (Organizations), `Webhook` (Webhooks)
 - **User Impersonation** — Cookie-based context-switch with 1-hour auto-expiry and audit trail
 - **Effective User ID Pattern** — `getEffectiveUserId()` resolves data-fetching context switching; all read operations (dashboard, settings, projects, invoices) use the impersonated user's ID while write operations remain on the super-admin's `user.id` to prevent accidental data modification
 - **Impersonation UI Safeguards** — Delete Account button is hidden, "Signed in via" auth provider is hidden, and the Admin Panel sidebar link dynamically reflects the impersonated user's role (hidden when target is non-admin)
@@ -225,6 +236,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, email templates, and onboarding
 - **Auth Namespace Keys** — `passwordsNoMatch`, `emailAlreadyInUse`, `verifiedTitle`, `verifiedDesc`, `verifiedRedirecting` are translated in all three languages for complete auth flow coverage
 - **14 Domain Sub-Modules** — `locales/frontend/` splits translations into `admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, and `support/`
+- **Admin Navigation Keys** — Localized navigation strings for all admin modules across `en`, `es`, and `fr`: `apiAnalytics`, `waitlist`, `organizations`, `webhooks`, `conversations`, `knowledgeBase`, `legal`, `posts`, `contacts` — replaces ambiguous `api` key with context-specific naming
 - **40+ Namespaces** — Complete namespace routing table maps every namespace to its sub-module file
 - **Dedicated i18n SKILL.md** — `.agent/skills/agentnative-i18n/SKILL.md` documents the full i18n architecture, namespace routing table, usage patterns, and how-to guides for AI agents
 - **Cookie-Based Locale Detection** — No URL prefix strategy; locale stored in `NEXT_LOCALE` cookie for clean URLs
@@ -256,6 +268,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Click Tracking** — `affiliates` table with unique referral codes
 - **Conversion Attribution** — `referrals` table linking clicks to signups/purchases
 - **Payout Management** — `affiliate_payouts` with status tracking
+- **Affiliate Feature Flag** — `config.features.affiliates` toggle disables the entire affiliate system; `isAffiliatesEnabled()` guards dashboard sidebar, super-admin sidebar, `/dashboard/affiliate` and `/super-admin/affiliates` route guards (server-side redirect), `applyForAffiliate()` server action (early exit), and `/api/affiliate/track` API route (404 response)
 
 ### 📚 Documentation
 
@@ -263,6 +276,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
 - **3 SKILL.md Files** — Authoritative architecture docs for backend, frontend design system, and i18n in `.agent/skills/`
 - **14 Agent Workflows** — Step-by-step playbooks in `.agent/workflows/`
+- **Docs Feature Flag** — `config.features.docs` toggle disables the `/docs` Nextra pages; `isDocsEnabled()` guards dashboard sidebar link, header/footer navigation links, and `/docs/layout.tsx` (server-side redirect to `/`)
+- **API Reference Feature Flag** — `config.features.apiReference` toggle disables the `/docs/api` page; `isApiReferenceEnabled()` guards the API reference page with a client-side `useEffect` redirect
 
 ### 📢 Marketing Pages
 

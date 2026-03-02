@@ -66,22 +66,23 @@ Audited files: `affiliate.ts`, `billing.ts`, `contact.ts`, `api-keys.ts`, `suppo
 
 Double-submit cookie pattern with **response-recreation** architecture on all mutating `/api/*` requests (`POST`, `PUT`, `PATCH`, `DELETE`):
 
-- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie (non-HttpOnly, SameSite=Strict) for authenticated users on the first protected page request, then clones the incoming request headers and manually appends the CSRF cookie to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })` — this ensures downstream Server Components receive the token via `cookies()` on the first render cycle (the original response snapshots headers at creation time).
-- **Client-Side Fallback:** The `CSRFProvider` reads the token from `document.cookie` via `useEffect` when the server-rendered prop is empty (e.g., after a layout `redirect()` that discards middleware `Set-Cookie` headers). The cookie is intentionally non-HttpOnly to enable this fallback.
+- **Token Generation:** Edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie (`httpOnly: true`, SameSite=Strict) for authenticated users on the first protected page request, then clones the incoming request headers and manually appends the CSRF cookie to `Headers.cookie` before injecting into `NextResponse.next({ request: { headers } })` — this ensures downstream Server Components receive the token via `cookies()` on the first render cycle.
+- **SSR Token Delivery:** The token is explicitly returned by `generateCSRFToken()` and passed to `CSRFProvider` via server rendering — the cookie is `httpOnly: true` to prevent XSS theft.
 - **Header Matching:** `X-CSRF-Token` header must match `__csrf_token` cookie
 - **Failure:** 403 Forbidden
 - **Exempt:** `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
 ## Passkeys, MFA & Account Recovery
 
-| Feature              | Implementation                                                                                                       |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| Passkeys             | `@simplewebauthn/server` v13, challenge-response, counter verification                                               |
-| MFA/TOTP             | Supabase native, AAL1 → AAL2 enforcement, RFC 6238; browser-client `mfa.challengeAndVerify()` (never server actions) |
-| AAL-Aware Middleware | `proxy.ts` inspects AAL level; blocks `/dashboard` for users requiring `AAL2` with only `AAL1`                       |
-| MFA Auto-Detection   | `useEffect` on login form auto-detects pending `AAL1` sessions requiring `AAL2` on page refresh                      |
-| Password Reset       | Server-side API route (`/api/auth/reset-password`); Service Role escalation for MFA-enabled accounts                 |
-| Session Annihilation | `signOut()` on password reset success/failure and account deletion to prevent stale session persistence              |
+| Feature              | Implementation                                                                                                                                                                                                                                                         |
+| :------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Passkeys             | `@simplewebauthn/server` v13, challenge-response, counter verification                                                                                                                                                                                                 |
+| MFA/TOTP             | Supabase native, AAL1 → AAL2 enforcement, RFC 6238; browser-client `mfa.challengeAndVerify()` (never server actions)                                                                                                                                                   |
+| AAL-Aware Middleware | `proxy.ts` queries `getAuthenticatorAssuranceLevel()` for every authenticated user on protected routes; redirects to `/login?mfa=pending` if `nextLevel === 'aal2'` but `currentLevel !== 'aal2'` — covers email/password, OAuth, magic link, and passkeys universally |
+| MFA Auto-Detection   | `useEffect` on login form auto-detects pending `AAL1` sessions requiring `AAL2` on page refresh                                                                                                                                                                        |
+| Passkey AAL Check    | `handlePasskeyLogin()` checks AAL after WebAuthn `verifyOtp()` and mounts `MfaChallenge` inline if `AAL2` required — prevents redirect flash                                                                                                                           |
+| Password Reset       | Server-side API route (`/api/auth/reset-password`); Service Role escalation for MFA-enabled accounts                                                                                                                                                                   |
+| Session Annihilation | `signOut()` on password reset success/failure and account deletion to prevent stale session persistence                                                                                                                                                                |
 
 ## oRPC API Security
 

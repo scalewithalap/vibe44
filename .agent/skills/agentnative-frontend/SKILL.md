@@ -176,7 +176,7 @@ Receives the token from `(protected)/layout.tsx` (which reads it via `getCSRFTok
 ```
 locales/frontend/
 ├── en.ts / es.ts / fr.ts   ← Aggregator entry points (spread all sub-modules)
-├── admin/                   ← SuperAdmin, Impersonation
+├── admin/                   ← SuperAdmin, Impersonation, Admin navigation
 ├── auth/                    ← Auth (login, signup, MFA, reset)
 ├── common/                  ← Common (shared UI strings)
 ├── dashboard/               ← Organization, Dashboard, Checkout, Billing
@@ -321,6 +321,11 @@ export function InteractiveComponent({ data }) {
 }
 ```
 
+### Hydration Safety
+
+- **Radix UI `useId`** — Tooltips and collapsible primitives in `sidebar-main-nav.tsx` and `sidebar-user-nav.tsx` use stable IDs to prevent SSR/CSR hydration mismatches. Never wrap Radix primitives in conditional renders that change between server and client.
+- **`NextIntlClientProvider` Boundary** — All client components using `useTranslations()` must be rendered inside a `NextIntlClientProvider`. If `AppSidebar` or any sidebar component crashes with `Failed to call useTranslations`, verify the provider boundary in the parent layout.
+
 ---
 
 ## Bundle Optimization
@@ -463,8 +468,16 @@ import { config } from "@/lib/config";
 | `isAnalyticsEnabled()`         | Analytics tracking                                  |
 | `isStorageEnabled()`           | Upload UI                                           |
 | `isEmailEnabled()`             | Email-dependent UI                                  |
+| `isAffiliatesEnabled()`        | Affiliate program UI + admin module                 |
+| `isSupportTicketsEnabled()`    | Support ticket UI + admin module                    |
+| `isDocsEnabled()`              | Nextra docs pages + sidebar/header/footer links     |
+| `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)  |
 
 > ⚠️ **Never check `config.features.*` directly in components.** Always use the helper function. This ensures consistent gating across the entire stack.
+
+### Server-Driven Feature Stripping
+
+Disabled features are **removed from the React virtual DOM entirely** — not hidden with CSS. Use `if (!is[Feature]Enabled()) return null` in conditional renders across `header.tsx`, `footer.tsx`, `sidebar-main-nav.tsx`, and `super-admin-sidebar.tsx`. This prevents bundle bloat, eliminates hidden DOM nodes, and avoids navigation errors to disabled routes.
 
 ## SEO Utilities
 

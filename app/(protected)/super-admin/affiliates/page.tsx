@@ -14,6 +14,8 @@ import {
 } from "@/app/actions/admin";
 import { AdminAffiliateClient } from "./affiliates-client";
 import { generatePageMetadata } from "@/lib/seo";
+import { redirect } from "next/navigation";
+import { isAffiliatesEnabled } from "@/lib/config/app";
 
 // Force dynamic rendering as this route uses cookies for auth
 /**
@@ -31,6 +33,7 @@ export const metadata = generatePageMetadata({
 });
 
 export default async function AdminAffiliatePage() {
+  if (!isAffiliatesEnabled()) redirect("/super-admin");
   const [appsResult, payoutsResult] = await Promise.all([
     getAffiliateApplications(),
     getAffiliatePendingPayouts(),

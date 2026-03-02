@@ -94,7 +94,7 @@ export async function GET(request: Request) {
             await supabase.auth.signOut();
 
             return NextResponse.redirect(
-              `${origin}/login?error=waitlist_not_approved`,
+              `${origin}/signup?error=waitlist_not_approved`,
             );
           }
         }

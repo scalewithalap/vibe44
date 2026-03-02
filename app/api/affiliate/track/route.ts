@@ -14,6 +14,7 @@ import { trackReferralClick } from "@/lib/affiliate/internal";
 import { isDevMode } from "@/lib/config";
 import { getClientIp } from "@/lib/utils";
 import { edgeRateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
+import { isAffiliatesEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,10 @@ function sanitizeRedirectUrl(url: string): string {
  * @returns JSON response
  */
 export async function GET(request: NextRequest) {
+  if (!isAffiliatesEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const searchParams = request.nextUrl.searchParams;
   const code = searchParams.get("ref");
   const rawRedirect = searchParams.get("redirect") || "/";

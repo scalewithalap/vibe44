@@ -13,6 +13,9 @@
 import dynamic from "next/dynamic";
 import { openApiSpec } from "@/lib/api/openapi";
 import { config } from "@/lib/config";
+import { isApiReferenceEnabled } from "@/lib/config/app";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 // Dynamically import Scalar API Reference to avoid SSR issues (Vue-based wrapper)
 const ApiReferenceReact = dynamic(
@@ -34,6 +37,11 @@ import { useTranslations } from "next-intl";
  */
 export default function ApiDocsPage() {
   const t = useTranslations("ApiDocs");
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isApiReferenceEnabled()) router.replace("/");
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-background">

@@ -13,7 +13,7 @@ import Image from "next/image";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 import { AnimatedText } from "@/components/ui/animated-text";
 import { config } from "@/lib/config";
-import { isI18nEnabled } from "@/lib/config/app";
+import { isBlogEnabled, isDocsEnabled, isI18nEnabled } from "@/lib/config/app";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -50,6 +50,7 @@ const NAV_KEYS = [
 export function Header() {
   const t = useTranslations("Nav");
   const tCommon = useTranslations("Common");
+  const tWaitlist = useTranslations("Waitlist");
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
@@ -131,7 +132,11 @@ export function Header() {
               </AnimatePresence>
             </div>
 
-            {NAV_KEYS.map((item) => (
+            {NAV_KEYS.filter(
+              (item) =>
+                (item.key !== "blog" || isBlogEnabled()) &&
+                (item.key !== "docs" || isDocsEnabled()),
+            ).map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
@@ -185,7 +190,11 @@ export function Header() {
                 className="group min-w-[125px] relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
               >
                 <Link href="/signup" className="flex items-center">
-                  <span>{t("createAccount")}</span>
+                  <span>
+                    {config.features.waitlist
+                      ? tWaitlist("join")
+                      : t("createAccount")}
+                  </span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </Button>
@@ -232,7 +241,11 @@ export function Header() {
                 </Link>
               ))}
               <div className="h-px bg-border/50 my-1" />
-              {NAV_KEYS.map((item) => (
+              {NAV_KEYS.filter(
+                (item) =>
+                  (item.key !== "blog" || isBlogEnabled()) &&
+                  (item.key !== "docs" || isDocsEnabled()),
+              ).map((item) => (
                 <Link
                   key={item.key}
                   href={item.href}
@@ -264,7 +277,11 @@ export function Header() {
                     asChild
                     className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
                   >
-                    <Link href="/signup">{tCommon("getStarted")}</Link>
+                    <Link href="/signup">
+                      {config.features.waitlist
+                        ? tWaitlist("join")
+                        : tCommon("getStarted")}
+                    </Link>
                   </Button>
                 </>
               )}

@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { supportTickets, ticketReplies, profiles } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isSupportTicketsEnabled()) {
+    return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
+  }
+
   const tCommon = await getTranslations("serverErrors");
 
   try {

@@ -171,8 +171,14 @@ export function LoginForm() {
 
         if (!approved) {
           await supabase.auth.signOut();
-          toast.error(t("callbackErrors.waitlist_not_approved"));
+          toast.error(t("callbackErrors.waitlist_not_approved"), {
+            duration: 5000,
+          });
           setIsLoading(false);
+          // Wait 5 seconds so the user can read the toast, then redirect
+          setTimeout(() => {
+            window.location.href = "/signup";
+          }, 5000);
           return;
         }
       }
@@ -235,11 +241,31 @@ export function LoginForm() {
 
     setIsMagicLinkLoading(true);
     try {
+      // ─── WAITLIST GATING ──────────────────────────────────────────
+      // Block magic link send for unapproved users and auto-add to waitlist
+      if (config.features.waitlist) {
+        const { checkWaitlistApproval } =
+          await import("@/app/actions/waitlist");
+        const { approved } = await checkWaitlistApproval(email);
+
+        if (!approved) {
+          toast.error(t("callbackErrors.waitlist_not_approved"), {
+            duration: 5000,
+          });
+          setIsMagicLinkLoading(false);
+          // Wait 5 seconds so the user can read the toast, then redirect
+          setTimeout(() => {
+            window.location.href = "/signup";
+          }, 5000);
+          return;
+        }
+      }
+
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          shouldCreateUser: config.features.waitlist ? true : false,
+          shouldCreateUser: false,
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
@@ -343,8 +369,14 @@ export function LoginForm() {
 
         if (!approved) {
           await supabase.auth.signOut();
-          toast.error(t("callbackErrors.waitlist_not_approved"));
+          toast.error(t("callbackErrors.waitlist_not_approved"), {
+            duration: 5000,
+          });
           setIsPasskeyLoading(false);
+          // Wait 5 seconds so the user can read the toast, then redirect
+          setTimeout(() => {
+            window.location.href = "/signup";
+          }, 5000);
           return;
         }
       }
@@ -613,12 +645,16 @@ export function LoginForm() {
           </Form>
 
           <div className="mt-8 text-center text-sm">
-            <span className="text-muted-foreground">{t("noAccount")} </span>
+            <span className="text-muted-foreground">
+              {config.features.waitlist
+                ? t("notOnWaitlist")
+                : t("noAccount")}{" "}
+            </span>
             <Link
               href="/signup"
               className="font-medium text-primary hover:underline underline-offset-4"
             >
-              {t("signupButton")}
+              {config.features.waitlist ? t("applyNow") : t("signupButton")}
             </Link>
           </div>
         </div>

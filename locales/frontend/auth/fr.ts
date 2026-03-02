@@ -35,6 +35,8 @@ const messages = {
     forgotPassword: "Mot de passe oublié ?",
     noAccount: "Pas de compte ?",
     hasAccount: "Vous avez déjà un compte ?",
+    notOnWaitlist: "Vous n'avez pas demandé à rejoindre la liste d'attente ?",
+    applyNow: "Postuler maintenant",
     signupButton: "S'inscrire",
     orContinueWith: "Ou continuer avec",
     google: "Google",
@@ -213,7 +215,7 @@ const messages = {
       auth_code_error:
         "L'authentification a échoué. Veuillez réessayer de vous connecter.",
       waitlist_not_approved:
-        "Votre compte est toujours sur la liste d'attente. Nous vous informerons de son approbation.",
+        "Veuillez d'abord rejoindre la liste d'attente pour obtenir un accès anticipé. Si vous l'avez déjà rejointe, nous vous informerons dès que vous serez approuvé !",
     },
 
     /** Client-side error for Auth page */

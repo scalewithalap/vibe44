@@ -24,6 +24,8 @@ import {
   Building2,
   Tag,
   LayoutDashboardIcon,
+  NotebookTabs,
+  BotMessageSquare,
 } from "lucide-react";
 
 import {
@@ -36,6 +38,14 @@ import {
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import {
+  isAiChatEnabled,
+  isAffiliatesEnabled,
+  isBlogEnabled,
+  isOrganizationsEnabled,
+  isSupportTicketsEnabled,
+  isWaitlistEnabled,
+} from "@/lib/config/app";
 
 /**
  * @component SuperAdminSidebar
@@ -62,49 +72,25 @@ export function SuperAdminSidebar() {
       icon: Users,
     },
     {
+      name: t("waitlist"),
+      url: "/super-admin/waitlist",
+      icon: NotebookTabs,
+    },
+    {
       name: t("organizations"),
       url: "/super-admin/organizations",
       icon: Building2,
-    },
-    {
-      name: tCommon("nav.analytics"),
-      url: "/super-admin/analytics",
-      icon: BarChart3,
     },
     {
       name: tCommon("nav.affiliates"),
       url: "/super-admin/affiliates",
       icon: UserPlus,
     },
-    {
-      name: t("tickets"),
-      url: "/super-admin/tickets",
-      icon: Ticket,
-    },
+
     {
       name: t("conversations"),
       url: "/super-admin/conversations",
-      icon: MessageSquare,
-    },
-    {
-      name: t("contacts"),
-      url: "/super-admin/contacts",
-      icon: MessageSquare,
-    },
-    {
-      name: t("waitlist"),
-      url: "/super-admin/waitlist",
-      icon: Users,
-    },
-    {
-      name: t("posts"),
-      url: "/super-admin/posts",
-      icon: FileText,
-    },
-    {
-      name: t("blogCategories"),
-      url: "/super-admin/blog-categories",
-      icon: Tag,
+      icon: BotMessageSquare,
     },
     {
       name: t("knowledgeBase"),
@@ -117,9 +103,34 @@ export function SuperAdminSidebar() {
       icon: Scale,
     },
     {
+      name: t("tickets"),
+      url: "/super-admin/tickets",
+      icon: Ticket,
+    },
+    {
+      name: t("contacts"),
+      url: "/super-admin/contacts",
+      icon: MessageSquare,
+    },
+    {
+      name: t("posts"),
+      url: "/super-admin/posts",
+      icon: FileText,
+    },
+    {
+      name: t("blogCategories"),
+      url: "/super-admin/blog-categories",
+      icon: Tag,
+    },
+    {
       name: t("system"),
       url: "/super-admin/system",
       icon: Activity,
+    },
+    {
+      name: t("apiAnalytics"),
+      url: "/super-admin/analytics",
+      icon: BarChart3,
     },
     {
       name: t("webhooks"),
@@ -128,11 +139,50 @@ export function SuperAdminSidebar() {
     },
   ];
 
+  const filteredAdminItems = adminItems.filter((item) => {
+    if (
+      !isBlogEnabled() &&
+      ["/super-admin/posts", "/super-admin/blog-categories"].includes(item.url)
+    ) {
+      return false;
+    }
+    if (
+      !isAiChatEnabled() &&
+      ["/super-admin/knowledge-base", "/super-admin/conversations"].includes(
+        item.url,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !isOrganizationsEnabled() &&
+      ["/super-admin/organizations"].includes(item.url)
+    ) {
+      return false;
+    }
+    if (!isWaitlistEnabled() && ["/super-admin/waitlist"].includes(item.url)) {
+      return false;
+    }
+    if (
+      !isAffiliatesEnabled() &&
+      ["/super-admin/affiliates"].includes(item.url)
+    ) {
+      return false;
+    }
+    if (
+      !isSupportTicketsEnabled() &&
+      ["/super-admin/tickets"].includes(item.url)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{t("menu")}</SidebarGroupLabel>
       <SidebarMenu>
-        {adminItems.map((item) => (
+        {filteredAdminItems.map((item) => (
           <SidebarMenuItem key={item.url}>
             <SidebarMenuButton
               tooltip={item.name}

@@ -14,12 +14,13 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 interface TicketPageProps {
   params: Promise<{
@@ -40,6 +41,8 @@ interface TicketPageProps {
  * - **Component Composition**: Wraps `TicketDetail` which handles the real-time chat UI.
  */
 export default async function TicketPage({ params }: TicketPageProps) {
+  if (!isSupportTicketsEnabled()) redirect("/dashboard");
+
   const { id } = await params;
   const result = await getTicketById(id);
   const user = await getUser();

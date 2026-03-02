@@ -41,6 +41,7 @@ const messages = {
       waitlist: "Lista de Espera",
       contacts: "Envíos de Contacto",
       users: "Usuarios",
+      apiAnalytics: "Analíticas de API",
       organizations: "Organizaciones",
       webhooks: "Webhooks",
       system: "Salud del Sistema",
@@ -519,6 +520,7 @@ const messages = {
       description: "Gestionar inscripciones de la lista de espera.",
       descriptionWithCount:
         "Gestionar inscripciones de la lista de espera ({count} total).",
+      fetchError: "Error al obtener usuarios de la lista de espera.",
       table: {
         copy: "Copiar",
         copyAll: "Copiar Todos",
@@ -526,6 +528,7 @@ const messages = {
         copySuccess: "Correo copiado",
         email: "Correo",
         empty: "La lista de espera está vacía",
+        fetchError: "Error al obtener usuarios de la lista de espera",
         remove: "Eliminar",
         removedSuccess: "Eliminado correctamente",
         removeError: "Fallo al eliminar",
@@ -544,6 +547,7 @@ const messages = {
         filterApproved: "Aprobados",
         filterRejected: "Rechazados",
         name: "Nombre",
+        status: "Estado",
         copyAllEmail: "Copiar Correos",
       },
     },

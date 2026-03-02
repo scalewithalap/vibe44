@@ -42,6 +42,8 @@ const messages = {
 
     noAccount: "¿No tienes cuenta?",
     hasAccount: "¿Ya tienes cuenta?",
+    notOnWaitlist: "¿No te has unido a la lista de espera?",
+    applyNow: "Solicitar ahora",
     sendResetLink: "Enviar enlace",
     emailSent: "¡El correo electrónico ha sido enviado!",
     resetLinkSent:
@@ -227,7 +229,7 @@ const messages = {
       auth_code_error:
         "La autenticación falló. Por favor intenta iniciar sesión de nuevo.",
       waitlist_not_approved:
-        "Tu cuenta todavía está en la lista de espera. Te notificaremos cuando seas aprobado.",
+        "Por favor, únete a la lista de espera primero para obtener acceso anticipado. Si ya te uniste, te notificaremos cuando seas aprobado.",
     },
 
     /** Client-side error for Auth page */

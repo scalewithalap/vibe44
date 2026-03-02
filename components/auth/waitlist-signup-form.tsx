@@ -30,6 +30,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { m, AnimatePresence } from "motion/react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -51,14 +52,28 @@ import { addToWaitlist } from "@/app/actions/waitlist";
 export function WaitlistSignupForm() {
   const t = useTranslations("Waitlist");
   const tAuth = useTranslations("Auth");
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSuccess, setIsSuccess] = React.useState(false);
+
+  // Show toast when redirected from OAuth/magic link with waitlist error
+  React.useEffect(() => {
+    const errorParam = searchParams.get("error");
+    if (errorParam === "waitlist_not_approved") {
+      toast.error(tAuth("callbackErrors.waitlist_not_approved"), {
+        duration: 5000,
+      });
+      window.history.replaceState({}, "", "/signup");
+    }
+  }, [searchParams, tAuth]);
 
   // We reuse some Auth translations for common elements (like "Back to Login")
   // and specific Waitlist translations for the rest.
 
   const formSchema = z.object({
-    fullName: z.string().optional(),
+    fullName: z.string().min(2, {
+      message: tAuth("nameLength"),
+    }),
     email: z.email({
       message: tAuth("validEmail"),
     }),
@@ -92,9 +107,7 @@ export function WaitlistSignupForm() {
 
       // Success!
       setIsSuccess(true);
-      toast.success(
-        t("joinSuccess", { fallback: "You've been added to the waitlist!" }),
-      );
+      toast.success(t("joinSuccess"));
     } catch {
       toast.error(tAuth("error"));
     } finally {
@@ -106,12 +119,9 @@ export function WaitlistSignupForm() {
     <div className="flex min-h-screen w-full">
       {/* Left Panel - Branding */}
       <AuthBranding
-        title={t("waitlistSignupTitle", { fallback: "Request Early Access" })}
-        highlight={t("waitlistHighlight", { fallback: "Join the Waitlist" })}
-        description={t("waitlistSignupDesc", {
-          fallback:
-            "We're currently in closed beta. Join the waitlist and we'll let you know as soon as a spot opens up.",
-        })}
+        title={t("waitlistSignupTitle")}
+        highlight={t("waitlistHighlight")}
+        description={t("waitlistSignupDesc")}
       />
 
       {/* Right Panel - Form / Success State */}
@@ -138,13 +148,10 @@ export function WaitlistSignupForm() {
                 <div className="flex items-start justify-between mb-8">
                   <div>
                     <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
-                      {t("joinHeading", { fallback: "Join the Waitlist" })}
+                      {t("joinHeading")}
                     </h1>
                     <p className="mt-2 text-sm text-muted-foreground">
-                      {t("joinDescription", {
-                        fallback:
-                          "Enter your details below to secure your spot.",
-                      })}
+                      {t("joinDescription")}
                     </p>
                   </div>
                 </div>
@@ -163,9 +170,7 @@ export function WaitlistSignupForm() {
                           <FormControl>
                             <FloatingLabelInput
                               id="fullName"
-                              label={t("namePlaceholder", {
-                                fallback: "Your Full Name (optional)",
-                              })}
+                              label={t("namePlaceholder")}
                               className="h-12 border-input rounded-lg"
                               {...field}
                             />
@@ -205,12 +210,12 @@ export function WaitlistSignupForm() {
                     >
                       {isLoading ? (
                         <span className="flex items-center gap-1">
-                          {t("joining", { fallback: "Joining..." })}
+                          {t("joining")}
                           <span className="ml-0.5 animate-spin">⏳</span>
                         </span>
                       ) : (
                         <span className="flex items-center gap-2">
-                          {t("joinButton", { fallback: "Join Waitlist" })}
+                          {t("joinButton")}
                           <ArrowRight className="h-4 w-4" />
                         </span>
                       )}
@@ -220,9 +225,7 @@ export function WaitlistSignupForm() {
 
                 <div className="mt-8 text-center text-sm">
                   <span className="text-muted-foreground">
-                    {t("alreadyApproved", {
-                      fallback: "Already approved?",
-                    })}{" "}
+                    {t("alreadyApproved")}{" "}
                   </span>
                   <Link
                     href="/login"
@@ -243,22 +246,17 @@ export function WaitlistSignupForm() {
                   <CheckCircle2 className="h-12 w-12 text-green-500" />
                 </div>
                 <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground mb-2">
-                  {t("successHeading", { fallback: "You're on the list!" })}
+                  {t("successHeading")}
                 </h2>
                 <p className="text-muted-foreground text-balance max-w-sm mb-8">
-                  {t("successDescription", {
-                    fallback:
-                      "Thanks for your interest. We'll send you an email as soon as your account is approved.",
-                  })}
+                  {t("successDescription")}
                 </p>
                 <Button
                   asChild
                   variant="outline"
                   className="h-11 px-8 rounded-lg"
                 >
-                  <Link href="/">
-                    {t("backToHome", { fallback: "Back to Home" })}
-                  </Link>
+                  <Link href="/">{t("backToHome")}</Link>
                 </Button>
               </m.div>
             )}

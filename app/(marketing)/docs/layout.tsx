@@ -18,8 +18,10 @@ import { Layout } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 import { config } from "@/lib/config";
+import { isDocsEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
+import { redirect } from "next/navigation";
 
 const baseMetadata = generatePageMetadata({
   title: `Documentation | ${config.app.name}`,
@@ -42,6 +44,7 @@ export default async function DocsLayout({
 }: {
   children: React.ReactNode;
 }) {
+  if (!isDocsEnabled()) redirect("/");
   // Fetch translations for Docs namespace
   const t = await getTranslations("Docs");
 

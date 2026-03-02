@@ -54,6 +54,7 @@ import type {
 } from "@/lib/validations";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
+import { isSupportTicketsEnabled } from "@/lib/config/app";
 
 // =============================================================================
 // CREATE TICKET
@@ -65,6 +66,10 @@ import type { ActionResult } from "@/lib/types/action-result";
 export async function createTicket(
   input: CreateTicketInput,
 ): Promise<ActionResult<{ id: string }>> {
+  if (!isSupportTicketsEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
   const t = await getTranslations("Validations");
   const t_support = await getTranslations("Support.serverActions");
   try {

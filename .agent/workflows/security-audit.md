@@ -242,6 +242,9 @@ if (!parsed.success)
 - [ ] MFA/TOTP verification runs on browser Supabase client — never via server actions
 - [ ] CSRF token cookie is `httpOnly: true`; token delivered via SSR `generateCSRFToken()`
 - [ ] AAL-aware middleware blocks `/dashboard` for users with `AAL1` when `AAL2` required
+- [ ] MFA enforcement applies universally across all auth vectors (OAuth, magic link, passkeys) — not just email/password
+- [ ] Passkey login checks AAL after `verifyOtp()` and mounts `MfaChallenge` inline before routing to `/dashboard`
+- [ ] Feature toggle route guards redirect disabled modules (affiliates, tickets, docs, API) via server-side `redirect()` or client-side `useEffect`
 - [ ] Recovery sessions destroyed via `signOut()` on both success and failure paths
 
 ### Input Validation & Data Exposure

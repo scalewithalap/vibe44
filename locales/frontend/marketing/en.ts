@@ -278,12 +278,7 @@ const messages = {
     ctaCta: "Start building for free",
     noCreditCard: "No credit card required.",
   },
-  Waitlist: {
-    success: "You have been added to the waitlist!",
-    error: "Failed to join waitlist. Please try again.",
-    emailPlaceholder: "Enter your email address",
-    join: "Join Waitlist",
-  },
+
   Features: {
     marketing: "Marketing Components",
     updates: "Lifetime Updates",

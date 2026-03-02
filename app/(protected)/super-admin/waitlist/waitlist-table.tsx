@@ -176,6 +176,19 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
     }
   };
 
+  const formatSource = (source: string | null) => {
+    if (!source) return "Website";
+    const sourceMap: Record<string, string> = {
+      waitlist_page: "Signup Page",
+      magic_link: "Magic Link",
+      oauth: "OAuth Login",
+    };
+    return (
+      sourceMap[source] ??
+      source.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
+    );
+  };
+
   return (
     <div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-white/10 gap-4">
@@ -236,7 +249,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
                   </TableCell>
                   <TableCell>{getStatusBadge(entry.status)}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {entry.source || "website"}
+                    {formatSource(entry.source)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatDate(entry.createdAt)}

@@ -13,6 +13,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { config } from "@/lib/config";
+import { isBlogEnabled, isDocsEnabled } from "@/lib/config/app";
 import { ArrowRight, Send, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
@@ -184,7 +185,9 @@ export function Footer() {
               <FooterLink href="#features">{t("features")}</FooterLink>
               <FooterLink href="/pricing">{t("pricing")}</FooterLink>
               <FooterLink href="/changelog">{t("changelog")}</FooterLink>
-              <FooterLink href="/docs">{t("docs")}</FooterLink>
+              {isDocsEnabled() && (
+                <FooterLink href="/docs">{t("docs")}</FooterLink>
+              )}
             </ul>
           </m.div>
 
@@ -200,7 +203,9 @@ export function Footer() {
             </h4>
             <ul className="space-y-4 text-sm">
               <FooterLink href="/about">{t("about")}</FooterLink>
-              <FooterLink href="/blog">{tCommon("blog")}</FooterLink>
+              {isBlogEnabled() && (
+                <FooterLink href="/blog">{tCommon("blog")}</FooterLink>
+              )}
               <FooterLink href="/careers">{t("careers")}</FooterLink>
               <FooterLink href="/contact">{t("contact")}</FooterLink>
             </ul>

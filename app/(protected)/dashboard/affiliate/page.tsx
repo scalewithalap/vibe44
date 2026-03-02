@@ -22,8 +22,12 @@ import { ReferralLink } from "@/components/dashboard/affiliate/referral-link";
 import { StatsGrid } from "@/components/dashboard/affiliate/stats-grid";
 import { PayoutHistory } from "@/components/dashboard/affiliate/payout-history";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
+import { isAffiliatesEnabled } from "@/lib/config/app";
 
 export default async function AffiliatePage() {
+  if (!isAffiliatesEnabled()) redirect("/dashboard");
+
   const t = await getTranslations("Affiliate.dashboard");
   // 1. Check status first
   const statusResult = await getAffiliateStatus();

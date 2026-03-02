@@ -43,18 +43,23 @@ npm install
 
 ## Authentication
 
-| Problem                                   | Cause                                          | Fix                                                                                                                    |
-| :---------------------------------------- | :--------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------- |
-| "Invalid login credentials"               | Wrong credentials or unverified email          | Check Supabase Auth dashboard                                                                                          |
-| Magic link not arriving                   | Spam folder or SMTP config                     | Check Supabase → Authentication → Logs                                                                                 |
-| Session not persisting                    | Incorrect `NEXT_PUBLIC_SUPABASE_URL`           | Verify env vars, test in incognito                                                                                     |
-| OAuth redirect fails                      | Missing callback URL in provider               | Add `{APP_URL}/auth/callback` to provider settings                                                                     |
-| Sidebar missing after login               | Soft navigation doesn't trigger layout refresh | Use `window.location.href = "/dashboard"`                                                                              |
-| "Authentication error" after email verify | Stale cookies from code exchange               | `/verified` page calls `signOut()` before redirect to `/login`; login uses `window.location.href` for hard navigation  |
-| Signup shows success for duplicate email  | Supabase returns empty `identities` array      | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                       |
-| Redirect to `/onboarding` after verify    | Lingering session from code exchange           | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                             |
-| `/auth/callback` crash on error           | Missing error query param parsing              | Route parses `error`, `error_code`, `error_description` from URL, redirects to `/login` with toast instead of crashing |
-| `getSession()` returns unverified user    | Reads cookies without JWT validation           | `getSession()` is `@deprecated` — use `getUser()` for cryptographically verified sessions                              |
+| Problem                                   | Cause                                           | Fix                                                                                                                      |
+| :---------------------------------------- | :---------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| "Invalid login credentials"               | Wrong credentials or unverified email           | Check Supabase Auth dashboard                                                                                            |
+| Magic link not arriving                   | Spam folder or SMTP config                      | Check Supabase → Authentication → Logs                                                                                   |
+| Session not persisting                    | Incorrect `NEXT_PUBLIC_SUPABASE_URL`            | Verify env vars, test in incognito                                                                                       |
+| OAuth redirect fails                      | Missing callback URL in provider                | Add `{APP_URL}/auth/callback` to provider settings                                                                       |
+| Sidebar missing after login               | Soft navigation doesn't trigger layout refresh  | Use `window.location.href = "/dashboard"`                                                                                |
+| "Authentication error" after email verify | Stale cookies from code exchange                | `/verified` page calls `signOut()` before redirect to `/login`; login uses `window.location.href` for hard navigation    |
+| Signup shows success for duplicate email  | Supabase returns empty `identities` array       | Signup form inspects `data.user?.identities` and shows `emailAlreadyInUse` toast                                         |
+| Redirect to `/onboarding` after verify    | Lingering session from code exchange            | `/verified` page clears session via client-side `signOut()` before redirecting to `/login`                               |
+| `/auth/callback` crash on error           | Missing error query param parsing               | Route parses `error`, `error_code`, `error_description` from URL, redirects to `/login` with toast instead of crashing   |
+| `getSession()` returns unverified user    | Reads cookies without JWT validation            | `getSession()` is `@deprecated` — use `getUser()` for cryptographically verified sessions                                |
+| MFA bypassed via OAuth/magic link/passkey | Middleware only checked user existence          | `proxy.ts` queries `getAuthenticatorAssuranceLevel()` and redirects to `/login?mfa=pending` if AAL2 required but not met |
+| Passkey login flashes redirect on MFA     | No AAL check before `router.push('/dashboard')` | `handlePasskeyLogin()` checks AAL after `verifyOtp()` and mounts `MfaChallenge` inline if `nextLevel === "aal2"`         |
+| Feature-disabled page still accessible    | Missing route guard redirect                    | All feature modules (affiliates, tickets, docs, API) have server-side redirect guards checking `is[Feature]Enabled()`    |
+| Sidebar hydration mismatch crash          | Radix UI `useId` generates dynamic IDs          | Tooltips and collapsible primitives in `sidebar-main-nav.tsx` / `sidebar-user-nav.tsx` use stable IDs to match SSR output |
+| `Failed to call useTranslations`          | `NextIntlClientProvider` missing in render tree | Ensure `AppSidebar` and all client components using `useTranslations` are rendered inside a `NextIntlClientProvider`      |
 
 ### Password Reset: 401 / PKCE Errors
 

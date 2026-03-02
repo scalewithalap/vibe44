@@ -517,10 +517,58 @@ export async function proxy(request: NextRequest) {
   supabaseResponse.headers.set("Content-Security-Policy", cspHeaderValue);
   supabaseResponse.headers.set("x-nonce", nonce);
 
-  // ---------------------------------------------------------------------------
   // 10. Continue with the request (session cookies updated)
+  // return supabaseResponse;
+
   // ---------------------------------------------------------------------------
-  return supabaseResponse;
+  // 10. Pass Custom Request Headers to Server Components
+  // ---------------------------------------------------------------------------
+  // Build a new Headers object cloning the incoming request headers
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+  requestHeaders.set("x-nonce", nonce);
+
+  if (user && profile?.active_org_id) {
+    requestHeaders.set("x-org-id", profile.active_org_id);
+  }
+
+  const impersonationUserId = supabaseResponse.headers.get(
+    "x-impersonating-user-id",
+  );
+  if (impersonationUserId) {
+    requestHeaders.set("x-impersonating-user-id", impersonationUserId);
+    requestHeaders.set(
+      "x-impersonating-email",
+      supabaseResponse.headers.get("x-impersonating-email")!,
+    );
+  }
+
+  // Preserve the CSRF cookie if it was added to the request earlier
+  requestHeaders.set("cookie", request.cookies.toString());
+
+  const previousHeaders = new Headers(supabaseResponse.headers);
+
+  // Recreate the response with the updated request headers so Server Components can see them
+  const finalResponse = NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
+
+  // Preserve all existing response headers (CSP, non-cookie headers)
+  previousHeaders.forEach((value, key) => {
+    if (key.toLowerCase() !== "set-cookie") {
+      finalResponse.headers.set(key, value);
+    }
+  });
+
+  // Preserve existing Set-Cookie headers
+  const previousSetCookies = supabaseResponse.headers.getSetCookie();
+  previousSetCookies.forEach((cookie) => {
+    finalResponse.headers.append("Set-Cookie", cookie);
+  });
+
+  return finalResponse;
 }
 
 // =============================================================================
