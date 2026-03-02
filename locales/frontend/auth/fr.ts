@@ -212,6 +212,8 @@ const messages = {
         "Accès refusé. Le lien a peut-être expiré ou a déjà été utilisé.",
       auth_code_error:
         "L'authentification a échoué. Veuillez réessayer de vous connecter.",
+      waitlist_not_approved:
+        "Votre compte est toujours sur la liste d'attente. Nous vous informerons de son approbation.",
     },
 
     /** Client-side error for Auth page */

@@ -226,6 +226,8 @@ const messages = {
         "Acceso denegado. El enlace puede haber expirado o ya fue utilizado.",
       auth_code_error:
         "La autenticación falló. Por favor intenta iniciar sesión de nuevo.",
+      waitlist_not_approved:
+        "Tu cuenta todavía está en la lista de espera. Te notificaremos cuando seas aprobado.",
     },
 
     /** Client-side error for Auth page */

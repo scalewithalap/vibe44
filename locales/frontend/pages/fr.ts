@@ -173,6 +173,21 @@ const messages = {
     addAnother: "Ajouter un autre e-mail",
     errorJoin: "Échec de l'inscription à la liste d'attente",
     errorGeneric: "Un problème est survenu. Veuillez réessayer.",
+    joinSuccess: "Vous avez été ajouté à la liste d'attente !",
+    waitlistSignupTitle: "Demander un accès anticipé",
+    waitlistHighlight: "Rejoindre la liste d'attente",
+    waitlistSignupDesc:
+      "Nous sommes actuellement en version bêta fermée. Rejoignez la liste d'attente et nous vous informerons dès qu'une place se libère.",
+    joinHeading: "Rejoindre la liste d'attente",
+    joinDescription:
+      "Entrez vos coordonnées ci-dessous pour réserver votre place.",
+    namePlaceholder: "Votre nom complet (facultatif)",
+    joinButton: "Rejoindre la liste d'attente",
+    alreadyApproved: "Déjà approuvé ?",
+    successHeading: "Vous êtes sur la liste !",
+    successDescription:
+      "Merci de votre intérêt. Nous vous enverrons un e-mail dès que votre compte sera approuvé.",
+    backToHome: "Retour à l'accueil",
   },
   Blog: {
     title: "Blog",

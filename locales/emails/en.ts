@@ -155,6 +155,22 @@ const messages = {
       "If you have any questions about this purchase, please reply to this email or contact our support team.",
     signOff: "The {{appName}} Team",
   },
+
+  /** Notification email sent when a waitlist entry is approved */
+  waitlistApproved: {
+    subject: "You're in! Welcome to {{appName}} 🎉",
+    previewText: "Your waitlist request has been approved!",
+    heading: "You're Approved! 🎉",
+    greeting: "Hi {{name}},",
+    body: [
+      "Great news! Your request to join the waitlist has been approved. You now have full access to create your account and start using the platform.",
+      "Click the button below to log in and get started:",
+    ],
+    primaryCta: "Log In Now →",
+    footer:
+      "If you didn't sign up for the waitlist, you can safely ignore this email.",
+    signOff: "Welcome aboard!\nThe {{appName}} Team",
+  },
 } as const;
 
 export default messages;

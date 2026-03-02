@@ -390,7 +390,10 @@ CREATE TRIGGER projects_updated_at
 CREATE TABLE IF NOT EXISTS waitlist_subscribers (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT NOT NULL UNIQUE,
+  full_name TEXT,
   source TEXT DEFAULT 'landing',
+  status TEXT DEFAULT 'pending' NOT NULL,
+  approved_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -411,6 +414,23 @@ WITH CHECK (
   email IS NOT NULL AND 
   email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
 );
+
+-- Admin-only UPDATE (approve/reject entries)
+CREATE POLICY "Admin can update waitlist subscribers"
+ON waitlist_subscribers FOR UPDATE
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+);
+
+-- Admin-only DELETE
+CREATE POLICY "Admin can delete waitlist subscribers"
+ON waitlist_subscribers FOR DELETE
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+);
+
+-- Index for admin panel status filtering
+CREATE INDEX IF NOT EXISTS idx_waitlist_subscribers_status ON waitlist_subscribers(status);
 
 -- Public RPC function for safe count access (no PII exposure)
 CREATE OR REPLACE FUNCTION public.get_waitlist_count()

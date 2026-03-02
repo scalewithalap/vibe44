@@ -136,6 +136,22 @@ const messages = {
       "Si tienes alguna pregunta sobre esta compra, responde a este correo o contacta a nuestro equipo de soporte.",
     signOff: "El equipo de {{appName}}",
   },
+
+  /** Correo de notificación de aprobación de lista de espera */
+  waitlistApproved: {
+    subject: "¡Estás dentro! Bienvenido a {{appName}} 🎉",
+    previewText: "¡Tu solicitud de lista de espera ha sido aprobada!",
+    heading: "¡Estás aprobado! 🎉",
+    greeting: "Hola {{name}},",
+    body: [
+      "¡Buenas noticias! Tu solicitud para unirte a la lista de espera ha sido aprobada. Ahora tienes acceso completo para crear tu cuenta y comenzar a usar la plataforma.",
+      "Haz clic en el botón de abajo para iniciar sesión y comenzar:",
+    ],
+    primaryCta: "Iniciar sesión →",
+    footer:
+      "Si no te inscribiste en la lista de espera, puedes ignorar este correo.",
+    signOff: "¡Bienvenido a bordo!\nEl equipo de {{appName}}",
+  },
 } as const;
 
 export default messages;

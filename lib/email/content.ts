@@ -127,6 +127,7 @@ export async function getEmailContent(
     trialExpiring: { primary: "/pricing", secondary: "/pricing" },
     contactNotification: { primary: "/super-admin" },
     purchaseConfirmation: { primary: "/checkout/success" },
+    waitlistApproved: { primary: "/login" },
   };
 
   const result: Record<string, EmailTemplateContent> = {};
@@ -177,4 +178,5 @@ export type EmailTemplateType =
   | "paymentReceipt"
   | "trialExpiring"
   | "contactNotification"
-  | "purchaseConfirmation";
+  | "purchaseConfirmation"
+  | "waitlistApproved";

@@ -274,6 +274,18 @@ export interface PurchaseConfirmationEmailProps extends BaseEmailProps {
   downloadExpiryHours: number;
 }
 
+/**
+ * Waitlist approved email template props.
+ * Sent when an admin approves a user's waitlist entry.
+ */
+export interface WaitlistApprovedEmailProps extends BaseEmailProps {
+  /** User's name for personalization */
+  name: string;
+
+  /** Login page URL */
+  loginUrl: string;
+}
+
 // ---------------------------------------------------------------------------
 // CONFIGURATION
 // ---------------------------------------------------------------------------

@@ -173,6 +173,21 @@ const messages = {
     addAnother: "Añadir otro correo",
     errorJoin: "Fallo al unirse a la lista de espera",
     errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
+    joinSuccess: "¡Has sido añadido a la lista de espera!",
+    waitlistSignupTitle: "Solicitar Acceso Anticipado",
+    waitlistHighlight: "Únete a la lista de espera",
+    waitlistSignupDesc:
+      "Actualmente estamos en beta cerrada. Únete a la lista de espera y te avisaremos en cuanto haya un lugar disponible.",
+    joinHeading: "Únete a la lista de espera",
+    joinDescription:
+      "Introduce tus datos a continuación para asegurar tu lugar.",
+    namePlaceholder: "Tu Nombre Completo (opcional)",
+    joinButton: "Unirse a la lista de espera",
+    alreadyApproved: "¿Ya estás aprobado?",
+    successHeading: "¡Estás en la lista!",
+    successDescription:
+      "Gracias por tu interés. Te enviaremos un correo electrónico tan pronto como tu cuenta sea aprobada.",
+    backToHome: "Volver al inicio",
   },
   Blog: {
     title: "Blog",

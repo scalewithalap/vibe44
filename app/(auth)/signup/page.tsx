@@ -11,17 +11,21 @@
  */
 
 import { SignupForm } from "@/components/auth/signup-form";
+import { WaitlistSignupForm } from "@/components/auth/waitlist-signup-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
+import { isWaitlistEnabled } from "@/lib/config/app";
 
 /**
  * Generate Metadata.
  */
 export async function generateMetadata() {
-  const t = await getTranslations("AuthHeader");
+  const t = await getTranslations(
+    isWaitlistEnabled() ? "Waitlist" : "AuthHeader",
+  );
   return generatePageMetadata({
-    title: t("signupTitle"),
-    description: t("signupDesc"),
+    title: t(isWaitlistEnabled() ? "waitlistSignupTitle" : "signupTitle"),
+    description: t(isWaitlistEnabled() ? "waitlistSignupDesc" : "signupDesc"),
     noIndex: true,
   });
 }
@@ -30,5 +34,8 @@ export async function generateMetadata() {
  * Signup Page component.
  */
 export default function SignupPage() {
+  if (isWaitlistEnabled()) {
+    return <WaitlistSignupForm />;
+  }
   return <SignupForm />;
 }

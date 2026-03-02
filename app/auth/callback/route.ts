@@ -8,12 +8,20 @@
  *
  * Also handles Supabase error redirects (e.g., expired magic links) by
  * forwarding the specific error_code to /login for user-facing display.
+ *
+ * WAITLIST GATING:
+ * When config.features.waitlist is enabled, this route checks if the
+ * authenticated user's email has been approved on the waitlist.
+ * If NOT approved, the newly-created auth user is deleted (via service_role)
+ * and the user is redirected to /login?error=waitlist_not_approved.
  * =============================================================================
  */
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { isDevMode } from "@/lib/config";
+import { isWaitlistEnabled } from "@/lib/config/app";
+import { checkWaitlistApproval } from "@/app/actions/waitlist";
 
 /**
  * G E T.
@@ -53,6 +61,45 @@ export async function GET(request: Request) {
       await supabase.auth.exchangeCodeForSession(code);
 
     if (!exchangeError) {
+      // ─── Waitlist gating ────────────────────────────────────────────
+      // When waitlist is enabled, check if this user's email is approved.
+      // If NOT approved, delete the auth user and redirect with error.
+      if (isWaitlistEnabled()) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (user?.email) {
+          const { approved } = await checkWaitlistApproval(user.email);
+
+          if (!approved) {
+            // Delete the newly-created user via service_role client
+            // (Supabase creates the auth.user BEFORE our callback runs)
+            try {
+              const { createClient: createAdminClient } =
+                await import("@supabase/supabase-js");
+              const adminClient = createAdminClient(
+                process.env.NEXT_PUBLIC_SUPABASE_URL!,
+                process.env.SUPABASE_SERVICE_ROLE_KEY!,
+              );
+              await adminClient.auth.admin.deleteUser(user.id);
+            } catch (deleteError) {
+              console.error(
+                "[auth/callback] Failed to delete unapproved user:",
+                deleteError,
+              );
+            }
+
+            // Sign out the current session so no stale session remains
+            await supabase.auth.signOut();
+
+            return NextResponse.redirect(
+              `${origin}/login?error=waitlist_not_approved`,
+            );
+          }
+        }
+      }
+
       const forwardedHost = request.headers.get("x-forwarded-host");
       const isLocalEnv = isDevMode();
 

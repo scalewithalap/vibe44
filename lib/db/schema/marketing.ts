@@ -13,7 +13,10 @@ import { pgTable, uuid, text, timestamp } from "./_drizzle";
 export const waitlistSubscribers = pgTable("waitlist_subscribers", {
   id: uuid("id").primaryKey().defaultRandom(),
   email: text("email").notNull().unique(),
+  fullName: text("full_name"),
   source: text("source").default("landing"), // Where signup came from
+  status: text("status").default("pending").notNull(), // 'pending' | 'approved' | 'rejected'
+  approvedAt: timestamp("approved_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

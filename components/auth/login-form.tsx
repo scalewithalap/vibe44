@@ -163,6 +163,20 @@ export function LoginForm() {
         return;
       }
 
+      // ─── WAITLIST GATING ────────────────────────────────────────────
+      if (config.features.waitlist) {
+        const { checkWaitlistApproval } =
+          await import("@/app/actions/waitlist");
+        const { approved } = await checkWaitlistApproval(values.email);
+
+        if (!approved) {
+          await supabase.auth.signOut();
+          toast.error(t("callbackErrors.waitlist_not_approved"));
+          setIsLoading(false);
+          return;
+        }
+      }
+
       // Check MFA status using the SAME browser client that just signed in.
       // Previously this used a server action (getMfaStatus) which reads cookies
       // from the original request headers — those are stale and don't include
@@ -225,7 +239,7 @@ export function LoginForm() {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          shouldCreateUser: false,
+          shouldCreateUser: config.features.waitlist ? true : false,
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
@@ -321,6 +335,20 @@ export function LoginForm() {
         // MFA check failed — middleware will enforce
       }
 
+      // ─── WAITLIST GATING ────────────────────────────────────────────
+      if (config.features.waitlist) {
+        const { checkWaitlistApproval } =
+          await import("@/app/actions/waitlist");
+        const { approved } = await checkWaitlistApproval(email);
+
+        if (!approved) {
+          await supabase.auth.signOut();
+          toast.error(t("callbackErrors.waitlist_not_approved"));
+          setIsPasskeyLoading(false);
+          return;
+        }
+      }
+
       toast.success(t("welcomeBack"));
       router.push("/dashboard");
       router.refresh();
@@ -404,6 +432,7 @@ export function LoginForm() {
                     "otp_expired",
                     "access_denied",
                     "auth_code_error",
+                    "waitlist_not_approved",
                   ] as const;
                   const key = knownCodes.includes(
                     callbackError as (typeof knownCodes)[number],

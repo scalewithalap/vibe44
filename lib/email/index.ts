@@ -38,6 +38,7 @@ import type {
   TrialExpiringEmailProps,
   ContactNotificationEmailProps,
   PurchaseConfirmationEmailProps,
+  WaitlistApprovedEmailProps,
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
 import { isEmailEnabled } from "@/lib/config/app";
@@ -50,6 +51,7 @@ import { PaymentReceiptEmail } from "./templates/payment-receipt";
 import { TrialExpiringEmail } from "./templates/trial-expiring";
 import { ContactNotificationEmail } from "./templates/contact-notification";
 import { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";
+import { WaitlistApprovedEmail } from "./templates/waitlist-approved";
 
 // ---------------------------------------------------------------------------
 // PROVIDER MANAGEMENT
@@ -536,6 +538,45 @@ export async function sendPurchaseConfirmationEmail(
 }
 
 // ---------------------------------------------------------------------------
+
+interface SendWaitlistApprovedEmailParams extends WaitlistApprovedEmailProps {
+  to: string;
+  /** User's preferred locale for i18n content. Defaults to "en". */
+  locale?: string;
+}
+
+/**
+ * Send a waitlist approval notification email.
+ *
+ * @example
+ * ```typescript
+ * await sendWaitlistApprovedEmail({
+ *   to: 'user@example.com',
+ *   name: 'John',
+ *   loginUrl: 'https://app.example.com/login',
+ *   locale: 'fr',
+ * });
+ * ```
+ */
+export async function sendWaitlistApprovedEmail(
+  params: SendWaitlistApprovedEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.waitlistApproved;
+  const subject = content
+    ? interpolate(content.subject, { appName })
+    : `You're approved! Welcome to ${appName} 🎉`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(WaitlistApprovedEmail, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // RE-EXPORTS
 // ---------------------------------------------------------------------------
 
@@ -550,6 +591,7 @@ export type {
   TrialExpiringEmailProps,
   ContactNotificationEmailProps,
   PurchaseConfirmationEmailProps,
+  WaitlistApprovedEmailProps,
 } from "./types";
 
 // Export templates for direct use
@@ -560,3 +602,4 @@ export { PaymentReceiptEmail } from "./templates/payment-receipt";
 export { TrialExpiringEmail } from "./templates/trial-expiring";
 export { ContactNotificationEmail } from "./templates/contact-notification";
 export { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";
+export { WaitlistApprovedEmail } from "./templates/waitlist-approved";

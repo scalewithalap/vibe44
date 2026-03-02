@@ -168,6 +168,20 @@ const messages = {
     addAnother: "Add another email",
     errorJoin: "Failed to join waitlist",
     errorGeneric: "Something went wrong. Please try again.",
+    joinSuccess: "You've been added to the waitlist!",
+    waitlistSignupTitle: "Request Early Access",
+    waitlistHighlight: "Join the Waitlist",
+    waitlistSignupDesc:
+      "We're currently in closed beta. Join the waitlist and we'll let you know as soon as a spot opens up.",
+    joinHeading: "Join the Waitlist",
+    joinDescription: "Enter your details below to secure your spot.",
+    namePlaceholder: "Your Full Name (optional)",
+    joinButton: "Join Waitlist",
+    alreadyApproved: "Already approved?",
+    successHeading: "You're on the list!",
+    successDescription:
+      "Thanks for your interest. We'll send you an email as soon as your account is approved.",
+    backToHome: "Back to Home",
   },
   Blog: {
     title: "Blog",

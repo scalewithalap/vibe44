@@ -136,7 +136,7 @@ const messages = {
     mfaSuccess: "Verification successful!",
     mfaInvalid: "Invalid code! Please try again.",
     mfaUseDifferent: "Use a different method to login",
-    
+
     /** Password strength indicator */
     strengthTitle: "Password strength",
     strengthWeak: "Weak",
@@ -225,6 +225,8 @@ const messages = {
       access_denied:
         "Access was denied. The link may have expired or already been used.",
       auth_code_error: "Authentication failed. Please try signing in again.",
+      waitlist_not_approved:
+        "Your account is still on the waitlist. We'll notify you when you're approved.",
     },
 
     /** Client-side error for Auth page */

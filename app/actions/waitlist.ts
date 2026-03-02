@@ -15,8 +15,15 @@
  * WAITLIST SERVER ACTIONS
  * =============================================================================
  *
- * Handles waitlist signups for pre-launch marketing.
+ * Handles waitlist signups and admin approval workflow.
  * Data is stored in the `waitlist_subscribers` table and displayed in admin panel.
+ *
+ * FLOW:
+ * 1. User submits email (+ optional name) via waitlist form → addToWaitlist()
+ * 2. Admin reviews entries in /super-admin/waitlist → getWaitlist()
+ * 3. Admin approves/rejects → approveWaitlistEntry() / rejectWaitlistEntry()
+ * 4. On approval, an automated email is sent → sendWaitlistApprovedEmail()
+ * 5. Auth flow checks approval status → checkWaitlistApproval()
  */
 
 import { z } from "zod";
@@ -28,6 +35,7 @@ import { getTranslations } from "next-intl/server";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { verifyAdmin } from "@/lib/admin";
 import { isWaitlistEnabled } from "@/lib/config/app";
+import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
@@ -36,10 +44,11 @@ import type { ActionResult } from "@/lib/types/action-result";
 
 const addToWaitlistSchema = z.object({
   email: z.email().max(255),
+  fullName: z.string().max(200).optional(),
   source: z.string().max(100).default("website"),
 });
 
-const removeFromWaitlistSchema = z.object({
+const entryIdSchema = z.object({
   id: z.uuid(),
 });
 
@@ -48,12 +57,20 @@ const removeFromWaitlistSchema = z.object({
 // -----------------------------------------------------------------------------
 
 /**
+ * Waitlist subscriber status.
+ */
+export type WaitlistStatus = "pending" | "approved" | "rejected";
+
+/**
  * Represents a waitlist subscriber.
  */
 export interface WaitlistEntry {
   id: string;
   email: string;
+  fullName: string | null;
   source: string | null;
+  status: string;
+  approvedAt: Date | null;
   createdAt: Date | null;
 }
 
@@ -67,6 +84,7 @@ export interface WaitlistEntry {
  */
 export async function addToWaitlist(
   email: string,
+  fullName?: string,
   source: string = "website",
 ): Promise<ActionResult> {
   if (!isWaitlistEnabled()) {
@@ -74,7 +92,7 @@ export async function addToWaitlist(
   }
 
   try {
-    const parsed = addToWaitlistSchema.safeParse({ email, source });
+    const parsed = addToWaitlistSchema.safeParse({ email, fullName, source });
     if (!parsed.success) {
       const tCommon = await getTranslations("Common.serverErrors");
       return {
@@ -115,6 +133,7 @@ export async function addToWaitlist(
     // Insert new entry
     await db.insert(waitlistSubscribers).values({
       email: normalizedEmail,
+      fullName: parsed.data.fullName?.trim() || null,
       source: parsed.data.source,
     });
 
@@ -233,6 +252,119 @@ export async function getWaitlistCount(): Promise<ActionResult<number>> {
 }
 
 // -----------------------------------------------------------------------------
+// APPROVE WAITLIST ENTRY (ADMIN)
+// -----------------------------------------------------------------------------
+
+/**
+ * Approve a waitlist entry and send notification email.
+ * Sets status to 'approved' and records the approval timestamp.
+ */
+export async function approveWaitlistEntry(id: string): Promise<ActionResult> {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
+  try {
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
+    }
+
+    const parsed = entryIdSchema.safeParse({ id });
+    if (!parsed.success) {
+      const tCommon = await getTranslations("Common.serverErrors");
+      return { success: false, error: tCommon("invalidInput") };
+    }
+
+    // Get entry before updating (for email)
+    const [entry] = await db
+      .select()
+      .from(waitlistSubscribers)
+      .where(eq(waitlistSubscribers.id, parsed.data.id))
+      .limit(1);
+
+    if (!entry) {
+      return { success: false, error: "Entry not found" };
+    }
+
+    if (entry.status === "approved") {
+      return { success: true }; // Already approved
+    }
+
+    // Update status
+    await db
+      .update(waitlistSubscribers)
+      .set({
+        status: "approved",
+        approvedAt: new Date(),
+      })
+      .where(eq(waitlistSubscribers.id, parsed.data.id));
+
+    // Send approval email (fire-and-forget to not block the response)
+    try {
+      const { sendWaitlistApprovedEmail } = await import("@/lib/email");
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      await sendWaitlistApprovedEmail({
+        to: entry.email,
+        name: entry.fullName || entry.email.split("@")[0],
+        loginUrl: `${appUrl}/login`,
+      });
+    } catch (emailError) {
+      // Log but don't fail the approval — the status is already updated
+      console.error("[approveWaitlistEntry] Email send failed:", emailError);
+    }
+
+    revalidatePath("/super-admin/waitlist");
+    return { success: true };
+  } catch (error) {
+    console.error("[approveWaitlistEntry] Error:", error);
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// REJECT WAITLIST ENTRY (ADMIN)
+// -----------------------------------------------------------------------------
+
+/**
+ * Reject a waitlist entry.
+ * Sets status to 'rejected'.
+ */
+export async function rejectWaitlistEntry(id: string): Promise<ActionResult> {
+  if (!isWaitlistEnabled()) {
+    return { success: false, error: "Feature disabled" };
+  }
+
+  try {
+    const admin = await verifyAdmin();
+    if (!admin) {
+      const t = await getTranslations("Common.serverErrors");
+      return { success: false, error: t("forbidden") };
+    }
+
+    const parsed = entryIdSchema.safeParse({ id });
+    if (!parsed.success) {
+      const tCommon = await getTranslations("Common.serverErrors");
+      return { success: false, error: tCommon("invalidInput") };
+    }
+
+    await db
+      .update(waitlistSubscribers)
+      .set({ status: "rejected" })
+      .where(eq(waitlistSubscribers.id, parsed.data.id));
+
+    revalidatePath("/super-admin/waitlist");
+    return { success: true };
+  } catch (error) {
+    console.error("[rejectWaitlistEntry] Error:", error);
+    const t = await getTranslations("Common.serverErrors");
+    return { success: false, error: t("generic") };
+  }
+}
+
+// -----------------------------------------------------------------------------
 // REMOVE FROM WAITLIST (ADMIN)
 // -----------------------------------------------------------------------------
 
@@ -251,7 +383,7 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
       return { success: false, error: t("forbidden") };
     }
 
-    const parsed = removeFromWaitlistSchema.safeParse({ id });
+    const parsed = entryIdSchema.safeParse({ id });
     if (!parsed.success) {
       const tCommon = await getTranslations("Common.serverErrors");
       return {
@@ -263,10 +395,48 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
     await db
       .delete(waitlistSubscribers)
       .where(eq(waitlistSubscribers.id, parsed.data.id));
+
+    revalidatePath("/super-admin/waitlist");
     return { success: true };
   } catch (error) {
     console.error("[removeFromWaitlist] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
+  }
+}
+
+// -----------------------------------------------------------------------------
+// CHECK WAITLIST APPROVAL (AUTH FLOW)
+// -----------------------------------------------------------------------------
+
+/**
+ * Check if an email has been approved on the waitlist.
+ * Used by the auth flow to block unapproved users when waitlist is enabled.
+ *
+ * Returns:
+ * - { approved: true } if waitlist is OFF or email is approved
+ * - { approved: false } if waitlist is ON and email is not approved
+ */
+export async function checkWaitlistApproval(
+  email: string,
+): Promise<{ approved: boolean }> {
+  if (!isWaitlistEnabled()) {
+    return { approved: true }; // Waitlist is off — everyone is allowed
+  }
+
+  try {
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const [entry] = await db
+      .select({ status: waitlistSubscribers.status })
+      .from(waitlistSubscribers)
+      .where(eq(waitlistSubscribers.email, normalizedEmail))
+      .limit(1);
+
+    return { approved: entry?.status === "approved" };
+  } catch (error) {
+    console.error("[checkWaitlistApproval] Error:", error);
+    // Fail-open: if we can't check, don't block login
+    return { approved: true };
   }
 }
