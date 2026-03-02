@@ -131,7 +131,6 @@ All webhooks use timing-safe comparison (`crypto.timingSafeEqual` for Creem; pro
 | File Upload Auth    | `uploadFile()` passes Bearer token in `XMLHttpRequest` headers for presigned URL RLS enforcement                                            |
 | Legal Atomicity     | `publishLegalDocument()` wraps read-unpublish-insert in `db.transaction()` to prevent TOCTOU race conditions                                |
 | Account Deletion    | Avatar cleanup uses `createServiceRoleClient()` (user session already invalidated at that point)                                            |
-| Session Deprecation | `getSession()` marked `@deprecated` with dev-mode warning — reads cookies without JWT verification; use `getUser()` instead                 |
 
 ## AI & Storage Security
 
@@ -249,30 +248,30 @@ A deep audit of 42 files across 20+ `lib/` subdirectories (auth, api-keys, affil
 
 ### Resolved Findings
 
-| ID  | Severity | File                           | Issue                                                         | Fix                                                                             |
-| :-- | :------- | :----------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------ |
-| C-1 | Critical | `auth/server.ts`               | `getSession()` reads cookies without JWT verification         | `@deprecated` tag + dev-mode console warning; use `getUser()` instead           |
-| C-2 | Critical | `auth/csrf.ts`                 | CSRF token cookie accessible to client-side scripts (XSS)     | `httpOnly: true` on cookie; token returned by `generateCSRFToken()` for SSR     |
-| C-3 | Critical | `legal-generator/index.ts`     | TOCTOU race in `publishLegalDocument()` (sequential ops)      | Wrapped in `db.transaction()` for atomic read-unpublish-insert                  |
-| H-1 | High     | `api-keys/index.ts`            | Misleading timing-attack comment on prefix validation         | Removed incorrect comment                                                       |
-| H-2 | High     | `api-keys/index.ts`            | `trackApiKeyUsage` blocked with `await` (unnecessary latency) | Changed to `void` (fire-and-forget)                                             |
-| H-3 | High     | `services/account-deletion.ts` | Avatar cleanup fails (user session already deleted)           | Swapped to `createServiceRoleClient()` for storage cleanup                      |
-| H-4 | High     | `storage/upload.ts`            | Auth token not passed in `XMLHttpRequest` headers             | Added `xhr.setRequestHeader("Authorization", "Bearer " + token)`                |
-| H-5 | High     | `system/health.ts`             | Missing Dodo/Creem env vars in health check                   | Added `dodo` and `creem` to `requiredEnvVars` map                               |
-| H-6 | High     | `rpc/routers/user.ts`          | Raw `throw new Error()` (wrong HTTP status codes)             | Replaced with `ORPCError("NOT_FOUND")` with i18n messaging                      |
-| M-1 | Medium   | `rpc/server.ts`                | Invalid `"serverErrors"` translation namespace                | Corrected to `"Common.serverErrors"` matching next-intl routing                 |
-| M-2 | Medium   | `blog/index.ts`                | Import from internal `@/lib/db/drizzle`                       | Changed to barrel `@/lib/db`                                                    |
-| M-3 | Medium   | `affiliate/internal.ts`        | Raw IP stored in plain text (GDPR risk)                       | SHA-256 hashing via `crypto` before storage                                     |
-| M-4 | Medium   | `utils.ts` (currency)          | Negative sign after dollar sign (`$-500`)                     | `Math.abs()` mapping for correct `-$500` output                                 |
-| M-5 | Medium   | `utils.ts` (IP)                | IPv6 regex rejects valid abbreviated addresses                | Structural `isValidIpv6()` validator with `::` support                          |
-| M-6 | Medium   | `billing/usage.ts`             | Supabase client re-instantiated on every call                 | Module-scoped `_supabaseClient` cache                                           |
-| M-7 | Medium   | `rpc/routers/billing.ts`       | Unnecessary `getTranslations()` before early-return           | Deferred i18n load after `isCreditsEnabled()` check                             |
-| L-1 | Low      | `webhooks/logs.ts`             | Attempt counting: `attempts \|\| 1` drops index 0             | Nullish-coalescing `(attempts ?? 0) + 1`                                        |
-| L-2 | Low      | `utils.ts`                     | Typo in comment numbering                                     | Corrected step numbering in IPv4 extractor                                      |
-| L-3 | Low      | `rpc/client.ts`                | Hardcoded `http://localhost:3000` RPC origin                  | Uses `config.app.url` for dynamic derivation                                    |
-| L-4 | Low      | `validations/user.ts`          | `fullName` min(3) inconsistent with `validations/index.ts`    | Unified to `min(2)` across both files                                           |
-| L-5 | Low      | `rpc/routers/health.ts`        | Health route imported incorrectly                             | Aligned with `lib/system/health.ts` function                                    |
-| L-6 | Low      | `billing/usage.ts` (type)      | Strict Supabase client type blocked `rpc()` calls             | Relaxed to `ReturnType<typeof createClient<any>>` for unstructured RPC bindings |
+| ID  | Severity | File | Issue | Fix |
+| :-- | :------- | :--- | :---- | :-- |
+
+| C-2 | Critical | `auth/csrf.ts` | CSRF token cookie accessible to client-side scripts (XSS) | `httpOnly: true` on cookie; token returned by `generateCSRFToken()` for SSR |
+| C-3 | Critical | `legal-generator/index.ts` | TOCTOU race in `publishLegalDocument()` (sequential ops) | Wrapped in `db.transaction()` for atomic read-unpublish-insert |
+| H-1 | High | `api-keys/index.ts` | Misleading timing-attack comment on prefix validation | Removed incorrect comment |
+| H-2 | High | `api-keys/index.ts` | `trackApiKeyUsage` blocked with `await` (unnecessary latency) | Changed to `void` (fire-and-forget) |
+| H-3 | High | `services/account-deletion.ts` | Avatar cleanup fails (user session already deleted) | Swapped to `createServiceRoleClient()` for storage cleanup |
+| H-4 | High | `storage/upload.ts` | Auth token not passed in `XMLHttpRequest` headers | Added `xhr.setRequestHeader("Authorization", "Bearer " + token)` |
+| H-5 | High | `system/health.ts` | Missing Dodo/Creem env vars in health check | Added `dodo` and `creem` to `requiredEnvVars` map |
+| H-6 | High | `rpc/routers/user.ts` | Raw `throw new Error()` (wrong HTTP status codes) | Replaced with `ORPCError("NOT_FOUND")` with i18n messaging |
+| M-1 | Medium | `rpc/server.ts` | Invalid `"serverErrors"` translation namespace | Corrected to `"Common.serverErrors"` matching next-intl routing |
+| M-2 | Medium | `blog/index.ts` | Import from internal `@/lib/db/drizzle` | Changed to barrel `@/lib/db` |
+| M-3 | Medium | `affiliate/internal.ts` | Raw IP stored in plain text (GDPR risk) | SHA-256 hashing via `crypto` before storage |
+| M-4 | Medium | `utils.ts` (currency) | Negative sign after dollar sign (`$-500`) | `Math.abs()` mapping for correct `-$500` output |
+| M-5 | Medium | `utils.ts` (IP) | IPv6 regex rejects valid abbreviated addresses | Structural `isValidIpv6()` validator with `::` support |
+| M-6 | Medium | `billing/usage.ts` | Supabase client re-instantiated on every call | Module-scoped `_supabaseClient` cache |
+| M-7 | Medium | `rpc/routers/billing.ts` | Unnecessary `getTranslations()` before early-return | Deferred i18n load after `isCreditsEnabled()` check |
+| L-1 | Low | `webhooks/logs.ts` | Attempt counting: `attempts \|\| 1` drops index 0 | Nullish-coalescing `(attempts ?? 0) + 1` |
+| L-2 | Low | `utils.ts` | Typo in comment numbering | Corrected step numbering in IPv4 extractor |
+| L-3 | Low | `rpc/client.ts` | Hardcoded `http://localhost:3000` RPC origin | Uses `config.app.url` for dynamic derivation |
+| L-4 | Low | `validations/user.ts` | `fullName` min(3) inconsistent with `validations/index.ts` | Unified to `min(2)` across both files |
+| L-5 | Low | `rpc/routers/health.ts` | Health route imported incorrectly | Aligned with `lib/system/health.ts` function |
+| L-6 | Low | `billing/usage.ts` (type) | Strict Supabase client type blocked `rpc()` calls | Relaxed to `ReturnType<typeof createClient<any>>` for unstructured RPC bindings |
 
 ### Key Patterns Validated (Pass)
 

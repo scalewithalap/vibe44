@@ -96,9 +96,8 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // IMPORTANT: Do not use getSession() here.
+  // IMPORTANT: Do not use getSession() here. Because it just reads from local storage and can be spoofed.
   // getUser() validates the token with the Supabase Auth server.
-  // getSession() just reads from local storage and can be spoofed.
   const {
     data: { user },
   } = await supabase.auth.getUser();

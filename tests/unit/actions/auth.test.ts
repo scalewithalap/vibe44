@@ -3,7 +3,7 @@
  * AUTH SERVER UTILITIES UNIT TESTS
  * =============================================================================
  *
- * Tests for lib/auth/server.ts utilities (getUser, getSession, requireUser).
+ * Tests for lib/auth/server.ts utilities (getUser, requireUser).
  * Mocks Supabase SSR client and Next.js cookies.
  *
  * =============================================================================
@@ -31,14 +31,12 @@ vi.mock("next/headers", () => ({
 
 // Track the mocked auth calls
 const mockGetUser = vi.fn();
-const mockGetSession = vi.fn();
 
 // Mock @supabase/ssr to return our controlled client
 vi.mock("@supabase/ssr", () => ({
   createServerClient: vi.fn(() => ({
     auth: {
       getUser: mockGetUser,
-      getSession: mockGetSession,
     },
   })),
 }));
@@ -94,53 +92,6 @@ describe("Auth Server Utilities", () => {
       const user = await getUser();
 
       expect(user).toBeNull();
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // getSession
-  // ---------------------------------------------------------------------------
-
-  describe("getSession", () => {
-    it("should return session when active", async () => {
-      const mockSession = {
-        access_token: "token_abc",
-        user: { id: "user_123" },
-      };
-      mockGetSession.mockResolvedValue({
-        data: { session: mockSession },
-        error: null,
-      });
-
-      const { getSession } = await import("@/lib/auth/server");
-      const session = await getSession();
-
-      expect(session).toEqual(mockSession);
-      expect(mockGetSession).toHaveBeenCalledOnce();
-    });
-
-    it("should return null when no session", async () => {
-      mockGetSession.mockResolvedValue({
-        data: { session: null },
-        error: null,
-      });
-
-      const { getSession } = await import("@/lib/auth/server");
-      const session = await getSession();
-
-      expect(session).toBeNull();
-    });
-
-    it("should return null on session error", async () => {
-      mockGetSession.mockResolvedValue({
-        data: { session: null },
-        error: { message: "Session expired" },
-      });
-
-      const { getSession } = await import("@/lib/auth/server");
-      const session = await getSession();
-
-      expect(session).toBeNull();
     });
   });
 

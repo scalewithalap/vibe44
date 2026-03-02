@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Split-Screen Auth UI** — 50/50 layout with `AuthBranding` + testimonial carousel
 - **Passkeys / WebAuthn** — Passwordless login via platform authenticators and security keys
 - **MFA (TOTP)** — Multi-factor authentication with QR code enrollment; browser-client `mfa.challengeAndVerify()` ensures session-context integrity; stale unverified factors are auto-cleaned before enrollment
-- **Deprecated `getSession()` Guard** — `getSession()` in `lib/auth/server.ts` is marked `@deprecated` with a development-mode console warning; reads cookie-based user context without JWT verification — developers must use `getUser()` for cryptographically verified sessions
+
 - **Supabase Key Architecture** — Uses `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client-side) and `SUPABASE_SECRET_KEY` (server-side) exclusively — enables independent key rotation
 - **Email Verification Flow** — Dedicated `/verified` transition page with client-side `signOut()` for reliable session cleanup before redirecting to `/login`; Glassmorphism 2.0 UI with `GlowCard` (emerald), `CheckCircle2` icon, and `m.div` spring animations
 - **Signup Form Validation** — Real-time password matching feedback (`passwordsNoMatch` warning), automatic error state cleanup on input change, and duplicate email detection via Supabase `identities` array inspection with `emailAlreadyInUse` error toast

@@ -120,11 +120,11 @@ export function LoginForm() {
     const checkPendingMfa = async () => {
       const supabase = createClient();
       const {
-        data: { session },
-      } = await supabase.auth.getSession();
+        data: { user },
+      } = await supabase.auth.getUser();
 
-      // No session = normal login page, nothing to do
-      if (!session) return;
+      // No user = normal login page, nothing to do
+      if (!user) return;
 
       const { data: aalData } =
         await supabase.auth.mfa.getAuthenticatorAssuranceLevel();

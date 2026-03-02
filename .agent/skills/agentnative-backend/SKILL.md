@@ -102,7 +102,7 @@ lib/
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
-├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified), getSession() (@deprecated — cookie-only, dev warning)
+├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified)
 ├── billing/              # Billing logic, credit helpers, module-scoped Supabase client cache (_supabaseClient)
 ├── blog/                 # Blog post utilities
 ├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL — gated by shouldEnableCache()

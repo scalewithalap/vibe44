@@ -6,15 +6,15 @@
 
 > ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
 
-| Utility           | Import                      | Purpose                                                                                                                                                                                                                                       |
-| :---------------- | :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                                                                                                                                                                                |
-| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                                                                                                                                                                                        |
-| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated; cryptographically verifies JWT                                                                                                                                                                |
-| `getSession()`    | `@/lib/auth/server`         | **`@deprecated`** — reads cookies without JWT verification; use `getUser()` instead; emits a dev-mode console warning                                                                                                                         |
-| `verifyAdmin()`   | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                                                                                                      |
-| `logActivity()`   | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`                                                                                                                                                                                 |
-| `log`             | `@/lib/system/logger`       | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log`/`console.error` in `lib/payments/` — use `captureError()` from `@sentry/nextjs` for error capture.** |
+| Utility           | Import                      | Purpose                                                                        |
+| :---------------- | :-------------------------- | :----------------------------------------------------------------------------- |
+| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                 |
+| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                         |
+| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated; cryptographically verifies JWT |
+
+| `verifyAdmin()` | `@/lib/admin` | Admin auth — returns `{ userId, email, role }` or `null` |
+| `logActivity()` | `@/lib/activity` | Activity logging — never use inline `db.insert(activityLogs)` |
+| `log` | `@/lib/system/logger` | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log`/`console.error` in `lib/payments/` — use `captureError()` from `@sentry/nextjs` for error capture.** |
 
 ## Server Action Template
 

@@ -238,7 +238,7 @@ if (!parsed.success)
 
 - [ ] All server actions / API routes verify auth (`requireUser()` or `verifyAdmin()`)
 - [ ] All mutations verify resource ownership (RLS + application-level checks)
-- [ ] Use `getUser()` for JWT-verified sessions — never `getSession()` (deprecated, cookie-only)
+- [ ] Use `getUser()` for JWT-verified sessions — never `getSession()` (deprecated)
 - [ ] MFA/TOTP verification runs on browser Supabase client — never via server actions
 - [ ] CSRF token cookie is `httpOnly: true`; token delivered via SSR `generateCSRFToken()`
 - [ ] AAL-aware middleware blocks `/dashboard` for users with `AAL1` when `AAL2` required

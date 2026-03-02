@@ -50,7 +50,7 @@ lib/
 ├── analytics/            # Universal analytics adapter (9 providers)
 ├── api/                  # OpenAPI spec generation
 ├── api-keys/             # API key management (CRUD, hashing, usage)
-├── auth/                 # requireUser(), getUser() — centralized auth; getSession() @deprecated
+├── auth/                 # requireUser(), getUser() — centralized auth
 ├── billing/              # Credit helpers, billing logic, module-scoped Supabase client cache
 ├── blog/                 # Blog post helpers
 ├── config/               # App, pricing, products, environment config
