@@ -297,6 +297,30 @@ export function LoginForm() {
         }
       }
 
+      // ── MFA check (same pattern as password login) ──────────────────
+      try {
+        const { data: aalData } =
+          await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+        if (
+          aalData &&
+          aalData.nextLevel === "aal2" &&
+          aalData.currentLevel !== aalData.nextLevel
+        ) {
+          const { data: factorsData } = await supabase.auth.mfa.listFactors();
+          const verifiedTotp = factorsData?.totp?.find(
+            (f) => f.status === "verified",
+          );
+          if (verifiedTotp) {
+            setMfaFactorId(verifiedTotp.id);
+            setShowMfaChallenge(true);
+            return;
+          }
+        }
+      } catch {
+        // MFA check failed — middleware will enforce
+      }
+
       toast.success(t("welcomeBack"));
       router.push("/dashboard");
       router.refresh();

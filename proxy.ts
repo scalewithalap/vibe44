@@ -258,6 +258,31 @@ export async function proxy(request: NextRequest) {
   }
 
   // ---------------------------------------------------------------------------
+  // 5a. MFA Enforcement — redirect AAL1 users with enrolled MFA to /login
+  // ---------------------------------------------------------------------------
+  // After OAuth, Magic Link, or Passkey login, the user has a valid session
+  // (AAL1) but may need AAL2 (MFA enrolled). The LoginForm's checkPendingMfa()
+  // will auto-detect the pending challenge and show the TOTP UI.
+  if (isProtectedRoute && !isPublicApiRoute && user) {
+    try {
+      const { data: aalData } =
+        await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+      if (
+        aalData &&
+        aalData.nextLevel === "aal2" &&
+        aalData.currentLevel !== aalData.nextLevel
+      ) {
+        const mfaUrl = new URL(LOGIN_REDIRECT, request.url);
+        mfaUrl.searchParams.set("mfa", "pending");
+        return NextResponse.redirect(mfaUrl);
+      }
+    } catch {
+      // AAL check failed — allow through (fail-open for non-MFA users)
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // 5b. CSRF Cookie Seeding (for authenticated page routes)
   // ---------------------------------------------------------------------------
   // Server Components cannot set cookies, so we generate the CSRF token here
