@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.0.0] - 1st March, 2026
+## [1.0.0] - 9th March, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 

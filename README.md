@@ -112,7 +112,7 @@ AgentNative follows a **React Server Components (RSC) + Server Actions** archite
 
 ## ✨ Features
 
-### 💳 Universal Payment Adapter ("The Trinity Pattern")
+### 💳 Universal Payment Adapter
 
 _Vendor lock-in is dead._ Switch payment providers with **one environment variable** — zero code changes required.
 
