@@ -116,11 +116,13 @@ const messages = {
     mfaTitle: "Vérification en deux étapes",
     mfaDesc:
       "Entrez le code à 6 chiffres de votre application d'authentification pour compléter la connexion.",
-    mfaVerify: "Vérifier",
-    mfaVerifying: "Vérification...",
+    mfaVerify: "Vérifier et Entrer",
+    mfaVerifying: "Vérification TOTP...",
     mfaSuccess: "Vérification réussie !",
-    mfaInvalid: "Code invalide. Veuillez réessayer.",
-    mfaUseDifferent: "Utiliser une autre méthode de connexion",
+    mfaInvalid: "Code invalide ! Veuillez réessayer.",
+    mfaUseDifferent: "Utiliser une autre méthode pour se connecter",
+
+    /** Password strength indicator */
     strengthTitle: "Force du mot de passe",
     strengthWeak: "Faible",
     strengthFair: "Moyen",

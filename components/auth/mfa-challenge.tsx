@@ -27,7 +27,7 @@
  */
 
 import { useState } from "react";
-import { ShieldCheck, ArrowLeft } from "lucide-react";
+import { ShieldCheck, ArrowLeft, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -184,7 +184,10 @@ export function MfaChallenge({
                 <span className="ml-0.5 animate-spin">⏳</span>
               </>
             ) : (
-              t("mfaVerify")
+              <>
+                {t("mfaVerify")}
+                <LogIn className="ml-0.5 w-4 h-4" />
+              </>
             )}
           </span>
         </Button>

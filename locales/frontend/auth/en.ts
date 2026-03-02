@@ -131,12 +131,12 @@ const messages = {
     mfaTitle: "Two-Step Verification",
     mfaDesc:
       "Enter the 6-digit code from your authenticator app to complete sign in.",
-    mfaVerify: "Verify",
-    mfaVerifying: "Verifying...",
+    mfaVerify: "Verify & Enter",
+    mfaVerifying: "Verifying TOTP...",
     mfaSuccess: "Verification successful!",
-    mfaInvalid: "Invalid code. Please try again.",
-    mfaUseDifferent: "Use a different sign in method",
-
+    mfaInvalid: "Invalid code! Please try again.",
+    mfaUseDifferent: "Use a different method to login",
+    
     /** Password strength indicator */
     strengthTitle: "Password strength",
     strengthWeak: "Weak",

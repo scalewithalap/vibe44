@@ -126,11 +126,11 @@ const messages = {
     mfaTitle: "Verificación en dos pasos",
     mfaDesc:
       "Introduce el código de 6 dígitos de tu aplicación de autenticación.",
-    mfaVerify: "Verificar",
-    mfaVerifying: "Verificando...",
+    mfaVerify: "Verificar y Entrar",
+    mfaVerifying: "Verificando TOTP...",
     mfaSuccess: "¡Verificación exitosa!",
-    mfaInvalid: "Código inválido. Inténtalo de nuevo.",
-    mfaUseDifferent: "Usar otro método de inicio de sesión",
+    mfaInvalid: "Código inválido. ¡Inténtalo de nuevo!",
+    mfaUseDifferent: "Usar otro método para iniciar sesión",
 
     /** Password Strength */
     strengthTitle: "Fortaleza de contraseña",
