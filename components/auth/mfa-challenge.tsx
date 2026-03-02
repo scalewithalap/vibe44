@@ -180,13 +180,13 @@ export function MfaChallenge({
           <span className="relative flex items-center justify-center">
             {verifying ? (
               <>
+                <span className="mr-1 animate-spin">⏳</span>
                 {t("mfaVerifying")}
-                <span className="ml-0.5 animate-spin">⏳</span>
               </>
             ) : (
               <>
                 {t("mfaVerify")}
-                <LogIn className="ml-0.5 w-4 h-4" />
+                <LogIn className="ml-1 w-5 h-5" />
               </>
             )}
           </span>
