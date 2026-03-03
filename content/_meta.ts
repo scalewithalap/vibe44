@@ -26,7 +26,6 @@ const meta: MetaRecord = {
   projects: "Projects",
   organizations: "Organizations & Teams",
   "ai-chat": "AI Chat & Voice",
-  "knowledge-base": "Knowledge Base",
   tickets: "Support Tickets",
 
   // --- Billing ---

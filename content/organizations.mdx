@@ -1,6 +1,6 @@
 ---
 title: Organizations & Teams
-description: Create organizations, invite team members, and manage roles and permissions.
+description: Create organizations, invite team members, manage roles, seat billing, and context switching.
 ---
 
 # Organizations & Teams
@@ -11,12 +11,14 @@ Organizations let you collaborate with others. Invite team members, assign roles
 
 Organizations are available on **Starter** and **Pro** plans. If you're on the Free plan, [upgrade](/docs/billing) to unlock team features.
 
+> **Note:** The maximum number of members in your organization depends on your subscription tier. Seat limits are configurable per plan.
+
 ## Creating an Organization
 
 1. Go to **Dashboard → Organization**.
 2. Click **Create Organization**.
 3. Enter your organization name.
-4. Click **Create**.
+4. Click **Create** (or press **Enter**).
 
 You're automatically assigned the **Owner** role for any organization you create.
 
@@ -39,12 +41,30 @@ The invited person receives an email with a link to join your organization. The 
 | Invite members      | ✓     | ✓     | —      |
 | Remove members      | ✓     | ✓     | —      |
 | Change member roles | ✓     | ✓     | —      |
-| Delete organization | ✓     | —     | —      |
 | Manage billing      | ✓     | ✓     | —      |
+| Delete organization | ✓     | —     | —      |
 
-## Seat Limits
+> **Note:** The **Owner** is the organization creator and has full control. Owners cannot be removed or demoted by Admins.
 
-The maximum number of members in your organization depends on your subscription plan. When you reach your seat limit, you'll need to [upgrade your plan](/docs/billing) to invite more members.
+## Context Switching
+
+You can switch between your **personal context** and any **organization context** using the sidebar dropdown:
+
+1. Click the organization/user switcher in the sidebar.
+2. Select the context you want to work in — personal or any of your organizations.
+3. The dashboard, projects, and features update to reflect the selected context.
+
+This lets you maintain separate projects and settings for personal use and each organization you belong to.
+
+## Seat Billing
+
+If seat-based billing is enabled, your organization is billed per member:
+
+- Each member in the organization counts as a **seat**.
+- Your plan tier determines the maximum number of seats.
+- When you reach the seat limit, you'll need to [upgrade your plan](/docs/billing) or remove a member to invite someone new.
+
+> **Note:** Seat billing is automatically disabled if organizations are disabled in the platform configuration.
 
 ## Managing Members
 
@@ -80,3 +100,7 @@ Only the organization **Owner** can delete it:
 3. Confirm the deletion.
 
 > **Warning:** This is irreversible. All organization data and member associations are permanently removed.
+
+## Feature Independence
+
+Organizations and Projects are **independently toggleable**. Disabling organizations has zero effect on your projects, and vice versa.

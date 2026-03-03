@@ -1,6 +1,6 @@
 ---
 title: Security & Privacy
-description: How we protect your data, privacy practices, and security measures.
+description: How we protect your data — OWASP-compliant, RLS on all 29 tables, and comprehensive privacy practices.
 ---
 
 # Security & Privacy
@@ -16,24 +16,45 @@ Your data security is our top priority. This page outlines the measures we take 
 
 We use industry-standard authentication to keep your account safe:
 
-- **Email & Password** — Passwords are hashed using bcrypt; we never store plain-text passwords.
+- **Email & Password** — Passwords are hashed using bcrypt; we never store plain-text passwords. A password strength meter helps you create strong passwords.
 - **Social Login** — Sign in with Google, GitHub, Discord, Apple, or Twitter via secure OAuth 2.0 flows.
+- **Magic Links** — Passwordless email login with single-use links.
 - **Passkeys (WebAuthn)** — Passwordless biometric login using fingerprint or face recognition.
-- **Multi-Factor Authentication (MFA)** — Optional TOTP-based second factor via authenticator apps.
+- **Multi-Factor Authentication (MFA)** — Optional TOTP-based second factor via authenticator apps. When enabled, MFA is **enforced universally** — across email login, social login, magic links, and passkeys.
 - **Email Verification** — New accounts require email verification before full access.
+
+> **Note:** MFA cannot be bypassed regardless of your login method. This applies to all authentication vectors.
 
 ## Security Hardening
 
 - **Content Security Policy (CSP)** — Nonce-based CSP with `strict-dynamic` prevents cross-site scripting (XSS) attacks.
 - **CSRF Protection** — Double-submit cookie pattern protects all form submissions against cross-site request forgery.
-- **Edge Rate Limiting** — Upstash Redis-based rate limiting at the middleware layer blocks brute-force and DDoS attempts.
+- **HSTS** — Strict Transport Security with a 2-year max-age, including subdomains and preload.
+- **Edge Rate Limiting** — Redis-based rate limiting at the middleware layer blocks brute-force and DDoS attempts.
 - **Circuit Breaker** — Automatic IP banning after repeated rate limit violations (5 strikes → temporary ban).
 - **Webhook Verification** — All payment webhooks are verified with HMAC-SHA256 signatures to prevent forged requests.
+- **Input Validation** — All user inputs are validated server-side before processing. Invalid or malformed data is rejected before reaching the database.
+- **SSRF Protection** — Server-side request forgery defense blocks access to private IPs, cloud metadata endpoints, and non-HTTP schemes.
 
 ## Access Control
 
-- **Row-Level Security (RLS)** — Database-level policies ensure you can only access your own data.
-- **Role-Based Permissions** — Organization features use role-based access (Admin, Member) to control who can do what.
+- **Row-Level Security (RLS)** — Database-level policies on **all 29 tables** ensure you can only access your own data. Even if a query is malformed, the database itself prevents unauthorized access.
+- **Role-Based Permissions** — Organization features use role-based access (Owner, Admin, Member) to control who can do what. → [Full permissions table](/docs/organizations#roles--permissions)
+
+## OWASP Compliance
+
+The platform is audited against the **OWASP Top 10 (2025)** security risks with zero critical vulnerabilities:
+
+- ✅ Broken Access Control — Database-level enforcement on all tables
+- ✅ Security Misconfiguration — Build-time environment validation
+- ✅ Supply Chain — Automated dependency auditing
+- ✅ Cryptographic Failures — Secure random generation for all server-side operations
+- ✅ SSRF — Defense-in-depth with private IP blocking
+- ✅ Insecure Design — Threat model with abuse case scenarios
+- ✅ Auth Failures — Password strength meter + universal MFA enforcement
+- ✅ Data Integrity — Subresource integrity on external scripts
+- ✅ Logging & Alerting — Append-only auth event logging with brute-force detection
+- ✅ Exceptional Conditions — Fail-closed MFA, rate limiter, and payment timeouts
 
 ## Privacy Practices
 
@@ -47,7 +68,14 @@ We use industry-standard authentication to keep your account safe:
 
 - ❌ Sell your personal data to third parties
 - ❌ Share your data with advertisers
-- ❌ Access your documents in the Knowledge Base for any purpose other than powering your AI responses
+- ❌ Store personally identifiable information from affiliate click tracking (IPs are anonymized via SHA-256 hashing)
+
+### Analytics Privacy
+
+Our analytics system excludes personally identifiable information (PII) from tracking:
+
+- Email addresses are never included in signup tracking events.
+- IP addresses, user agents, and error messages are excluded from frontend-facing data.
 
 ### Data Retention
 
@@ -60,7 +88,7 @@ You have the right to:
 
 - **Access** your personal data at any time via your account settings
 - **Export** your data upon request
-- **Delete** your account and all associated data by contacting support
+- **Delete** your account and all associated data directly from **Dashboard → Settings** → [Full guide](/docs/account#delete-account)
 - **Opt out** of non-essential communications
 
 ## Legal Documents

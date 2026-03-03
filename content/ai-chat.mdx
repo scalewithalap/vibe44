@@ -1,6 +1,6 @@
 ---
 title: AI Chat & Voice
-description: Chat with our AI assistant for instant answers. Use text or voice input.
+description: Chat with our AI assistant in 100+ languages. Use text or voice input for instant, context-aware answers.
 ---
 
 # AI Chat & Voice
@@ -15,6 +15,8 @@ The AI Chat assistant is available throughout the platform. It supports **100+ l
 
 The AI responds in real time. You can have a natural, multi-turn conversation — it remembers the context of your current chat session.
 
+> **Tip:** Conversations are created on your first message, not when you open the widget. No empty records are stored.
+
 ## Voice Input
 
 Prefer to speak? Use voice input for hands-free interaction:
@@ -24,11 +26,27 @@ Prefer to speak? Use voice input for hands-free interaction:
 3. Speak your question clearly.
 4. The AI transcribes your voice and responds with both text and voice playback.
 
+### Voice Details
+
+Voice features are powered by **ElevenLabs** and support **29+ languages** with high-quality text-to-speech and speech-to-text.
+
 > **Tip:** Voice features work best in a quiet environment with a good microphone.
 
-### Voice Availability
+## Guest Access
 
-Voice features are powered by ElevenLabs and support **29+ languages**. Voice input and playback are available on **Starter** and **Pro** plans. Free plan users have access to text-only chat.
+You don't need an account to use the AI Chat. **Guest users** (not signed in) can chat freely — messages are saved locally on their device so the conversation persists between page visits.
+
+Logged-in users get server-side conversation history that syncs across devices.
+
+## Smart Intent Detection
+
+The AI doesn't just answer questions — it **classifies intent** in any language:
+
+- **Escalation detection** — Recognizes when an issue needs human attention.
+- **Priority classification** — Identifies urgent vs. routine questions.
+- **Automatic ticket creation** — Complex or critical issues are escalated to a [support ticket](/docs/tickets) automatically, preserving the full conversation context.
+
+You don't need to manually create tickets for complex issues — the AI does it for you.
 
 ## What Can You Ask?
 
@@ -38,16 +56,12 @@ The AI assistant can help with a wide range of tasks:
 - **Feature guidance** — "What plan do I need for voice input?"
 - **Troubleshooting** — "Why can't I see my organization?"
 - **Recommendations** — "What's the best way to structure my projects?"
+- **Multilingual queries** — Ask in any of 100+ languages and get a reply in the same language.
 
 ## Conversation History
 
-Your chat history is preserved for the current session. When you close and reopen the widget, your recent conversations are available.
-
-> **Note:** Conversation history is stored on the server for logged-in users. Guest users (not signed in) can also use the chat — their messages are saved locally on their device so the conversation persists between page visits.
-
-## Knowledge Base Context
-
-If your account has documents in the [Knowledge Base](/docs/knowledge-base), the AI can reference them when answering your questions. This means more accurate, context-aware responses tailored to your specific needs.
+- **Logged-in users** — Conversations are stored on the server and synced in real time. Your history is available across sessions and devices.
+- **Guest users** — Messages are stored locally on your device (localStorage) and persist between page visits.
 
 ## Tips for Better Results
 
@@ -55,13 +69,8 @@ If your account has documents in the [Knowledge Base](/docs/knowledge-base), the
 2. **Provide context** — "I'm on the Free plan and want to add team members" gives the AI enough info to give a precise answer.
 3. **Ask follow-ups** — The chat supports multi-turn conversations, so feel free to dive deeper.
 4. **Use voice for speed** — Voice input can be faster than typing for longer questions.
+5. **Use your language** — The AI natively supports 100+ languages. No need to translate.
 
 ## Rate Limits
 
-To ensure fair usage, the AI has usage limits based on your plan:
-
-| Plan    | Messages per Day |
-| ------- | ---------------- |
-| Free    | Limited          |
-| Starter | Generous         |
-| Pro     | Unlimited        |
+To ensure fair usage, the AI has usage limits based on your plan. Limits are configurable by the platform administrator. If you hit a limit, you'll receive a message indicating when you can resume.

@@ -1,6 +1,6 @@
 ---
 title: Account & Profile
-description: Manage your profile information, avatar, password, and account preferences.
+description: Manage your profile information, avatar, password, MFA, passkeys, and account preferences.
 ---
 
 # Account & Profile
@@ -15,7 +15,7 @@ Your display name is visible to team members and in any interactions. To update 
 
 1. Go to **Dashboard → Settings**.
 2. Edit the **Display Name** field.
-3. Click **Save Changes**.
+3. Click **Save Changes** (or press **Enter**).
 
 ### Avatar
 
@@ -23,10 +23,10 @@ Personalize your profile with a custom avatar:
 
 1. Go to **Dashboard → Settings**.
 2. Click on your current avatar or the upload area.
-3. Select an image from your device (JPG, PNG, or WebP — max 5 MB).
-4. Your new avatar appears instantly.
+3. Select an image from your device (JPG, PNG, or WebP).
+4. Your new avatar appears instantly after upload.
 
-> **Tip:** If you don't upload an avatar, the system generates a unique one based on your initials.
+> **Tip:** If you don't upload an avatar, the system generates a unique two-letter fallback from your full name (e.g., "Agent Native" → "AN").
 
 ## Email Address
 
@@ -48,6 +48,8 @@ Your email is used for login, notifications, and account recovery. To change it:
 3. Enter your current password and your new password.
 4. Click **Save**.
 
+A password strength meter helps you create a strong password.
+
 ### Forgot Your Password?
 
 1. Go to the [Login](/login) page.
@@ -55,6 +57,8 @@ Your email is used for login, notifications, and account recovery. To change it:
 3. Enter the email associated with your account.
 4. Check your inbox for a reset link.
 5. Click the link and set a new password.
+
+> **Note:** If you have MFA enabled, the password reset flow handles it securely — your MFA requirement remains intact after resetting.
 
 ## Multi-Factor Authentication (MFA)
 
@@ -65,7 +69,9 @@ Add an extra layer of security to your account with TOTP-based MFA:
 3. Click **Enable MFA** and scan the QR code with an authenticator app (e.g., Google Authenticator, Authy).
 4. Enter the 6-digit code to verify.
 
-Once enabled, you'll be asked for a code on every login.
+Once enabled, MFA is **enforced universally across all login methods** — whether you sign in with email, OAuth (Google, GitHub, etc.), magic link, or passkeys. There is no way to bypass MFA regardless of how you authenticate.
+
+> **Important:** MFA applies on every login. Make sure you have access to your authenticator app before enabling it.
 
 ## Passkeys (Biometric Login)
 
@@ -78,6 +84,8 @@ Passkeys let you sign in using your fingerprint, face recognition, or device PIN
 
 You can register multiple passkeys and remove them at any time.
 
+> **Note:** If you have MFA enabled, passkey login will also prompt for your TOTP code to maintain full security.
+
 ## Connected Accounts
 
 If you signed up with a social provider (Google, GitHub, Discord, Apple, or Twitter), your account is linked automatically. You can see your connected accounts in **Dashboard → Settings**.
@@ -89,7 +97,7 @@ You can delete your account directly from the platform:
 1. Go to **Dashboard → Settings**.
 2. Scroll to the **Danger Zone** section.
 3. Click **Delete Account**.
-4. Type your email address to confirm.
+4. Type your email address to confirm (press **Enter** to submit).
 5. Click **Permanently Delete**.
 
-> **Warning:** Account deletion is permanent and cannot be undone. All your data, projects, and organization memberships will be removed.
+> **Warning:** Account deletion is permanent and cannot be undone. All your data, projects, organization memberships, and uploaded files are permanently removed.

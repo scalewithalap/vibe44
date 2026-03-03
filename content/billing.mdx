@@ -1,6 +1,6 @@
 ---
 title: Plans & Billing
-description: Understand your subscription plan, manage billing, view invoices, and upgrade or cancel.
+description: Understand your subscription plan, manage billing, credits, seat billing, invoices, and payment methods.
 ---
 
 # Plans & Billing
@@ -9,15 +9,14 @@ Manage everything related to your subscription from the [Billing](/billing) page
 
 ## Available Plans
 
-| Feature          | Free    | Starter   | Pro              |
-| ---------------- | ------- | --------- | ---------------- |
-| Projects         | Limited | Unlimited | Unlimited        |
-| AI Chat          | Basic   | Advanced  | Advanced + Voice |
-| Organization     | —       | ✓         | ✓                |
-| Knowledge Base   | —       | Limited   | Unlimited        |
-| Priority Support | —       | —         | ✓                |
+| Feature          | Free      | Starter ($29/mo) | Pro ($49/mo) |
+| ---------------- | --------- | ---------------- | ------------ |
+| Projects         | 3         | 10               | Unlimited    |
+| AI Chat          | Text-only | Text + Voice     | Text + Voice |
+| Organization     | —         | ✓                | ✓            |
+| Priority Support | —         | —                | ✓            |
 
-> **Note:** Plan details and pricing are shown on the [Pricing](/pricing) page. Features vary based on your current plan.
+> **Note:** Plan details and pricing are shown on the [Pricing](/pricing) page. Monthly and yearly billing cycles are available — yearly plans include a discount.
 
 ## Viewing Your Current Plan
 
@@ -53,7 +52,27 @@ Ready for more features? Upgrading is instant:
 
 1. Go to **Billing**.
 2. Scroll to the **Billing History** section.
-3. Click on any invoice to view or download it.
+3. Click on any invoice to view or download it as PDF.
+
+## Credits
+
+Some plans support **usage-based credits** for on-demand features:
+
+- Credits are deducted automatically when you use credit-based features.
+- Your remaining balance is visible on the Billing page.
+- Credits are managed atomically — no double-spending or race conditions.
+
+> **Note:** Credits and subscriptions operate independently. You can use one, both, or neither.
+
+## Seat-Based Billing
+
+If your organization has seat-based billing enabled:
+
+- Each team member counts as a **seat**.
+- Seats are billed per member at the configured rate.
+- Adding or removing members automatically adjusts your bill.
+
+> **Note:** Seat billing is only available when organizations are enabled. → [Learn more about Organizations](/docs/organizations)
 
 ## Canceling Your Subscription
 
@@ -67,15 +86,21 @@ Ready for more features? Upgrading is instant:
 
 ## Guest Checkout
 
-Some plans support one-time purchases without creating an account. If you completed a guest checkout and want to link your purchase to an account, [contact our support team](/contact) with your order confirmation email.
+You can purchase a plan **without creating an account first**:
+
+1. Select a plan on the [Pricing](/pricing) page.
+2. Complete payment as a guest.
+3. After purchase, you'll be prompted to create an account and link your purchase.
+
+> **Note:** If you already have an account, sign in first to ensure the purchase is linked automatically.
 
 ## Common Questions
 
 **Will I lose my data if I downgrade?**
-No. Your data is preserved. However, features exclusive to higher tiers become unavailable.
+No. Your data is preserved. However, features exclusive to higher tiers become unavailable. For example, if you downgrade from Starter to Free, you'll keep your existing projects but won't be able to create new ones beyond the free limit.
 
 **Can I switch billing from monthly to annual?**
-Yes. Go to **Billing** and toggle your billing cycle. Annual plans typically include a discount.
+Yes. Go to **Billing** and toggle your billing cycle. Annual plans include a discount.
 
 **What payment methods do you accept?**
-We support multiple payment providers to serve customers worldwide. Accepted methods include credit and debit cards, with additional options (such as local payment methods and digital wallets) varying by region.
+We support multiple payment providers to serve customers worldwide. Accepted methods include credit and debit cards, with additional options (such as local payment methods and digital wallets) varying by region and provider.
