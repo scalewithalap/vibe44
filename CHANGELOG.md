@@ -153,7 +153,7 @@
 
 ### 🛡️ Admin Panel (Super Admin)
 
-- **13 Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs, Security Dashboard
+- **14 Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs, Security Dashboard, Waitlist Management
 - **Dynamic Sidebar** — `filteredAdminItems` respects feature flags; disabled modules stripped entirely
 - **Iconography** — High-fidelity `lucide-react` icons per module
 - **User Impersonation** — Cookie-based with 1-hour auto-expiry and audit trail
