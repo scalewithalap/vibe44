@@ -1,39 +1,41 @@
 # Customization
 
-> Branding, theming, internationalization, analytics, and feature flags.
+> Branding, theming, feature flags, i18n, analytics, SEO, and pricing — all configurable from centralized files with zero architectural changes.
 
 ## Branding (White-Label)
 
-All branding is centralized in `lib/config.ts`. Change these values to rebrand the entire app:
+All brand identity is centralized in `lib/config.ts`. Change these values once and it propagates to 50+ files:
 
 ```typescript
-// lib/config.ts
 export const config = {
   app: {
     name: "Your SaaS Name",
+    shortName: "YSN",
     description: "Your tagline",
     url: process.env.NEXT_PUBLIC_APP_URL,
-    version: "1.0.0",
-    supportEmail: "support@yourdomain.com",
+    author: { name: "Your Company", url: "https://yourcompany.com" },
+    legal: { companyName: "Your Company LLC", email: "legal@yourdomain.com" },
+    links: { twitter: "...", github: "..." },
   },
-  // ...
 };
 ```
+
+This single config propagates to: header, footer, email templates, SEO metadata, legal pages, AI chat system prompt, and OpenAPI docs.
 
 ### Branding Checklist
 
 | Item               | File                           | What to Change                                    |
 | :----------------- | :----------------------------- | :------------------------------------------------ |
-| App name & tagline | `lib/config.ts`                | `config.app.name`, `config.app.description`       |
+| App name + tagline | `lib/config.ts`                | `config.app.name`, `config.app.description`       |
 | Logo               | `public/`                      | Replace `logo.svg`, `favicon.ico`, `og-image.png` |
-| Fonts              | `app/layout.tsx`               | Swap Google Fonts imports                         |
-| Colors             | `app/globals.css`              | Change OKLCH color tokens                         |
+| Fonts              | `app/layout.tsx`               | Import new Google Fonts via `next/font/google`    |
+| Colors             | `app/globals.css`              | Edit OKLCH tokens (both `:root` and `.dark`)      |
 | Email sender       | `.env.local`                   | `EMAIL_FROM`, `EMAIL_FROM_NAME`                   |
-| Social links       | `components/global/footer.tsx` | Update footer links                               |
-| Legal pages        | `/super-admin/legal`           | Generate via admin panel                          |
-| OG image           | `public/og-image.png`          | Replace for social sharing                        |
+| Social links       | `components/global/footer.tsx` | Update footer link URLs                           |
+| Legal pages        | `/super-admin/legal`           | Generate via AI Legal Generator in admin panel    |
+| OG image           | `public/og-image.png`          | Replace for social sharing preview                |
 
-> **Rule:** Never hardcode app names. Always use `config.app.name`. The config is referenced across 50+ files including emails, SEO metadata, and UI components.
+> **Rule:** Never hardcode app names. Always use `config.app.name`.
 
 ## Theming (Colors & Dark Mode)
 
@@ -44,22 +46,20 @@ Colors use **OKLCH** tokens defined in `app/globals.css`:
   --background: oklch(0.985 0.005 260);
   --foreground: oklch(0.2 0.02 260);
   --primary: oklch(46.5% 0.24 302);
-  /* ... */
 }
 
 .dark {
   --background: oklch(0.18 0.04 260);
   --foreground: oklch(0.98 0.01 260);
   --primary: oklch(56% 0.29 301);
-  /* ... */
 }
 ```
 
 **To change the color scheme:**
 
-1. Edit the OKLCH values in `app/globals.css`.
-2. Keep both `:root` (light) and `.dark` (dark) in sync.
-3. Always use semantic tokens (`bg-primary`, `text-foreground`), never raw colors.
+1. Edit OKLCH values in `app/globals.css`
+2. Keep `:root` (light) and `.dark` (dark) in sync
+3. Use semantic tokens only (`bg-primary`, `text-foreground`) — never raw colors
 
 Dark mode is handled by `next-themes` via `ThemeProvider` in `app/layout.tsx`.
 
@@ -68,59 +68,70 @@ Dark mode is handled by `next-themes` via `ThemeProvider` in `app/layout.tsx`.
 Toggle features in `lib/config.ts`:
 
 ```typescript
-export const config = {
-  features: {
-    organizations: true, // Multi-tenancy / team features
-    projects: true, // Project management system
-    i18n: true, // Internationalization
-    waitlist: false, // Pre-launch waitlist mode
-    affiliate: true, // Affiliate program
-    guestCheckout: true, // Purchase without account
-  },
-};
+features: {
+  organizations: true,    // Multi-tenancy / team features
+  projects: true,         // Project management
+  i18n: true,             // Internationalization
+  waitlist: false,         // Pre-launch waitlist mode
+  affiliate: true,         // Affiliate program
+  guestCheckout: true,     // Purchase without account
+  aiChat: true,            // AI chat widget
+  blog: true,              // Blog system
+}
 ```
 
 Feature flags gate both **UI rendering** and **server-side logic**:
 
-- UI: `{config.features.organizations && <OrgSwitcher />}`
-- UI: `{config.features.projects && <ProjectsLink />}`
-- Server: `if (!isProjectsEnabled()) return { error: t("featureDisabled") };`
-- Server: `if (!isOrganizationsEnabled()) return { error: t("disabled") };`
+```typescript
+// UI
+{config.features.organizations && <OrgSwitcher />}
 
-Helper functions in `lib/config/app.ts`: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`.
+// Server
+if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
+```
 
-**Independence:** Organizations and Projects are fully decoupled. Disabling one has zero effect on the other. All server actions, API routes, sidebar links, and page components are independently guarded.
+### Helper Functions
 
-**Dependency:** Seat-based billing (`billing.seats.enabled`) **requires** organizations. `isSeatsEnabled()` auto-returns `false` when organizations are disabled, because seats are per-organization.
+`isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`
+
+### Independence & Dependencies
+
+- **Organizations and Projects** are fully decoupled. Disabling one has zero effect on the other.
+- **Seat-based billing** requires organizations. `isSeatsEnabled()` auto-returns `false` when organizations are disabled.
 
 ## Internationalization (i18n)
 
-> **Full documentation:** [`.agent/skills/agentnative-i18n/SKILL.md`](../.agent/skills/agentnative-i18n/SKILL.md) — the authoritative reference for all i18n work.
+| Property     | Value                                   |
+| :----------- | :-------------------------------------- |
+| Library      | `next-intl`                             |
+| Locales      | `en`, `es`, `fr`                        |
+| Feature gate | `config.features.i18n`                  |
+| Strategy     | Cookie-based (no URL prefix)            |
+| Sub-modules  | 14 domain groupings with 40+ namespaces |
 
-**Library:** `next-intl` | **Locales:** en, es, fr | **Gate:** `config.features.i18n` | **Strategy:** Cookie-based (no URL prefix)
+**Full reference:** See `.agent/skills/agentnative-i18n/SKILL.md` for the complete namespace routing table.
 
-**Quick Reference:**
+### Quick Reference
 
-- Client: `useTranslations("Namespace")` → Server: `getTranslations("Namespace")`
-- 14 domain sub-modules with 40+ namespaces in `locales/frontend/`
-- Email templates: `locales/emails/{locale}.ts` via `getEmailContent(locale)`
-- Adding a language: follow [`.agent/workflows/add-locale.md`](../.agent/workflows/add-locale.md)
+```typescript
+// Client components
+import { useTranslations } from "next-intl";
+const t = useTranslations("dashboard");
+<h1>{t("overview")}</h1>
 
-> **Critical:** Zero hardcoded strings. All user-facing text MUST use translation keys. 100% key parity across all locale files is mandatory. See the i18n SKILL.md for the full namespace routing table and how-to guides.
+// Server components
+import { getTranslations } from "next-intl/server";
+const t = await getTranslations("dashboard");
+```
 
-### i18n Validation Scripts
+### Validation Scripts
 
-Two automated TypeScript scripts detect locale discrepancies before they reach production:
+| Script               | Command                                        | Detects                             |
+| :------------------- | :--------------------------------------------- | :---------------------------------- |
+| Missing locale keys  | `npx tsx scripts/find-missing-locale-keys.ts`  | Used-but-undefined translation keys |
+| Missing translations | `npx tsx scripts/find-missing-translations.ts` | Cross-locale key parity gaps        |
 
-| Script                   | Command                                        | Output                                    |
-| :----------------------- | :--------------------------------------------- | :---------------------------------------- |
-| **Missing Locale Keys**  | `npx tsx scripts/find-missing-locale-keys.ts`  | `scripts/reports/missing-locale-keys.md`  |
-| **Missing Translations** | `npx tsx scripts/find-missing-translations.ts` | `scripts/reports/missing-translations.md` |
-
-- `find-missing-locale-keys.ts` scans the codebase for `useTranslations()`, `getTranslations()`, and `t()` references and cross-checks them against `en.ts` definitions
-- `find-missing-translations.ts` deep-compares key structures across all 14 sub-modules between `en.ts`, `es.ts`, and `fr.ts` — detects both missing and orphaned keys
-
-> **Best Practice:** Run both scripts after adding or modifying translation keys to verify 100% structural parity across all locales.
+> Run both scripts after modifying translation keys to verify 100% parity across all locales.
 
 ## Analytics (Universal Adapter)
 
@@ -132,23 +143,19 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=datafast
 
 ### Supported Providers
 
-| Provider               | Env Var                                 | Type          |
+| Provider               | Env Var(s)                              | Integration   |
 | :--------------------- | :-------------------------------------- | :------------ |
 | DataFast               | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`       | CDN script    |
 | Google Analytics (GA4) | `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | CDN script    |
-| Mixpanel               | `NEXT_PUBLIC_MIXPANEL_TOKEN`            | CDN script    |
-| PostHog                | `NEXT_PUBLIC_POSTHOG_KEY` + `HOST`      | CDN script    |
+| Mixpanel               | `NEXT_PUBLIC_MIXPANEL_TOKEN`            | NPM SDK       |
+| PostHog                | `NEXT_PUBLIC_POSTHOG_KEY` + `HOST`      | NPM SDK       |
 | Plausible              | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`          | CDN script    |
 | Pirsch                 | `NEXT_PUBLIC_PIRSCH_CODE`               | CDN script    |
 | Umami                  | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` + `HOST` | CDN script    |
-| Vercel Analytics       | — (auto-detected)                       | npm component |
-| Vemetric               | `NEXT_PUBLIC_VEMETRIC_TOKEN`            | npm component |
+| Vercel Analytics       | — (auto-detected)                       | NPM component |
+| Vemetric               | `NEXT_PUBLIC_VEMETRIC_TOKEN`            | NPM component |
 
-### Configure
-
-1. Set `NEXT_PUBLIC_ANALYTICS_PROVIDER` to your provider name.
-2. Add the provider-specific env vars.
-3. The `<AnalyticsProvider />` in `app/layout.tsx` handles injection automatically.
+The `<AnalyticsProvider />` in `app/layout.tsx` handles automatic injection based on the configured provider.
 
 ## SEO
 
@@ -161,43 +168,43 @@ NEXT_PUBLIC_ANALYTICS_PROVIDER=datafast
 
 ```typescript
 import { generatePageMetadata } from "@/lib/seo";
+
 export const metadata = generatePageMetadata({
   title: "Dashboard",
   description: "Your performance overview.",
   path: "/dashboard",
-  noIndex: true, // Protected pages
+  noIndex: true, // Protected pages excluded from search
 });
 ```
 
 ## Pricing Tiers
 
-All subscription plans are defined in `lib/config/pricing.ts` — the **single source of truth**. All billing, rate limiting, validation, and pricing UI logic reads from `PRICING_TIERS` — no other config file needs to change.
+All plans are defined in `lib/config/pricing.ts` — the single source of truth:
 
-| Tier    | Default Price | Features                                           |
+| Tier    | Default Price | Key Limits                                         |
 | :------ | :------------ | :------------------------------------------------- |
-| Free    | $0/mo         | Basic access, limited projects, limited AI credits |
-| Starter | $29/mo        | Unlimited projects, advanced AI, organizations     |
+| Free    | $0/mo         | 3 projects, 50 AI credits/mo, 100MB storage        |
+| Starter | $29/mo        | Unlimited projects, advanced AI, org support       |
 | Pro     | $49/mo        | Everything + voice, priority support, unlimited AI |
 
 ### Customizing Plans
 
-| Operation         | Steps                                                                                                                                                                                                                |
-| :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Add a tier**    | 1. Add a new key to `PRICING_TIERS` (e.g., `agency: { ... }`) with `id` matching the key. 2. Set prices in cents. 3. Add provider-specific IDs via env vars. 4. Set `features`, `limits`, `credits`, `rateLimit`.    |
-| **Change prices** | 1. Update `monthlyPriceInCents` / `yearlyPriceInCents` / `lifetimePriceInCents`. 2. Create new price entries in your payment provider dashboard (providers don't allow editing existing prices). 3. Update env vars. |
-| **Rename a tier** | Change the `name` field only (display name). Do NOT change the key name — it's stored in `profiles.subscription_tier`. If you must change the key, run a DB migration + update `mapProductNameToTier()`.             |
-| **Remove a tier** | Set `isAvailable: false` to grandfather existing subscribers, or delete the key and migrate users to another tier. Ensure exactly one tier has `isDefault: true`.                                                    |
-| **Change limits** | Edit `limits` (projects, teamMembers, apiRequestsPerDay, storageMB — use `-1` for unlimited), `credits` (AI usage), and `rateLimit` (requests per window). Enforced server-side automatically.                       |
+| Operation     | Steps                                                                                             |
+| :------------ | :------------------------------------------------------------------------------------------------ |
+| Add a tier    | Add key to `PRICING_TIERS` with `id` matching the key, prices in cents, limits, provider env vars |
+| Change prices | Update cents values, create new price entries in provider dashboard, update env vars              |
+| Rename tier   | Change `name` field only. Do NOT change the key — it's stored in `profiles.subscription_tier`     |
+| Remove tier   | Set `isAvailable: false` to grandfather existing subscribers                                      |
+| Change limits | Edit `limits`, `credits`, `rateLimit` — enforced server-side automatically                        |
 
-**Important rules:**
+**Rules:**
 
-- Exactly **one** tier must have `isDefault: true` (the fallback tier for users without a subscription).
-- The `id` field must match the object key (e.g., key `pro` → `id: "pro"`).
-- Prices are in **cents** (e.g., $29/mo = `2900`).
-- Provider IDs are read from env vars (e.g., `STRIPE_STARTER_MONTHLY_PRICE_ID`). Add new env vars to `.env.local` and `.env.example`.
-- Tier IDs are **dynamic strings** — you can add any tier name without schema changes. `mapProductNameToTier()` in `lib/payments/utils.ts` maps webhook product names to tier IDs.
+- Exactly one tier must have `isDefault: true`
+- The `id` field must match the object key (e.g., key `pro` → `id: "pro"`)
+- Prices are in cents ($29/mo = `2900`)
+- Provider IDs come from env vars (`STRIPE_STARTER_MONTHLY_PRICE_ID`, etc.)
 
-> 📖 See [PAYMENTS.md](./PAYMENTS.md) for the full payment adapter reference, billing models, and webhook handling.
+> See [PAYMENTS.md](./PAYMENTS.md) for the full payment adapter reference and webhook handling.
 
 ---
 

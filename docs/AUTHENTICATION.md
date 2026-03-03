@@ -1,269 +1,245 @@
 # Authentication
 
-> Complete auth reference. Covers methods, middleware pipeline, RBAC, CSRF protection, passkeys, MFA, and Supabase client usage.
+> Supabase Auth integration with 5 sign-in methods, universal MFA enforcement, passkeys, RLS, and session lifecycle management.
 
-## Auth Methods
+## Sign-In Methods
 
-| Method           | Type         | Implementation                                                                         |
-| :--------------- | :----------- | :------------------------------------------------------------------------------------- |
-| Email + Password | Credentials  | `supabase.auth.signUp()` / `signInWithPassword()`                                      |
-| Magic Link       | Passwordless | `supabase.auth.signInWithOtp()` — Enter key triggers send when password field is empty |
-| OAuth            | Social       | Google, GitHub, Discord, Apple, Twitter                                                |
-| Passkeys         | WebAuthn     | `@simplewebauthn/server` v13.x                                                         |
-| MFA              | TOTP         | `supabase.auth.mfa.enroll()` / `verify()`                                              |
+| Method              | Implementation                                                | MFA Enforced? |
+| :------------------ | :------------------------------------------------------------ | :------------ |
+| Email + Password    | Supabase `signInWithPassword()`, Zod validation (min 8 chars) | Yes           |
+| OAuth (5 providers) | Google, GitHub, Discord, Twitter/X, LinkedIn via Supabase     | Yes           |
+| Magic Link          | Supabase `signInWithOtp()`, email delivery via Supabase       | Yes           |
+| Passkey (WebAuthn)  | Challenge-response, 60s expiry, `passkeys` table storage      | Yes           |
+| TOTP MFA            | Authenticator app, `getAuthenticatorAssuranceLevel()` check   | —             |
 
-## Supabase Client Matrix
-
-| Context                   | Client                      | Import                  |
-| :------------------------ | :-------------------------- | :---------------------- |
-| Server Component / Action | `createClient()`            | `@/lib/supabase/server` |
-| Browser Component         | `createClient()`            | `@/lib/supabase/client` |
-| Webhook / Service Role    | `createServiceRoleClient()` | `@/lib/supabase/server` |
-
-> **Critical:** Webhooks run without user context. Always use `createServiceRoleClient()` in webhook handlers, never `createClient()`.
-
-## Middleware Pipeline
-
-The middleware (`proxy.ts`) processes every request through this pipeline:
+## Authentication Flow
 
 ```
-Request → IP Ban Check → Rate Limit (Upstash) → Auth (Supabase) → CSRF Check → Route
+User submits credentials
+    ↓
+Supabase Auth validates (server-side)
+    ↓
+PKCE code exchange at /auth/callback
+    ↓
+Session created (httpOnly, secure, sameSite=lax cookies)
+    ↓
+proxy.ts middleware intercepts every subsequent request:
+    ├── Refreshes session token if needed
+    ├── Checks if user has MFA enabled (AAL2 required)
+    │   ├── If AAL2 met → continue to protected route
+    │   └── If AAL2 NOT met → redirect to /login?mfa=pending
+    ├── Checks feature flag redirects (disabled modules → /dashboard)
+    └── Applies rate limiting (per-tier from pricing config)
+    ↓
+Protected page renders with authenticated context
 ```
-
-### Protected Routes
-
-| Route Pattern    | Requirement                       |
-| :--------------- | :-------------------------------- |
-| `/dashboard/*`   | Authenticated user                |
-| `/billing/*`     | Authenticated user                |
-| `/onboarding`    | Authenticated user                |
-| `/verified`      | Post-verification transition page |
-| `/super-admin/*` | `profiles.role === 'super-admin'` |
-
-### Auth Flow
-
-1. User hits a protected route.
-2. Middleware checks for a valid Supabase session.
-3. If no session → redirect to `/login`.
-4. If session exists → check AAL level (if `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirect to `/login?mfa=pending`) → check if user needs onboarding → allow access.
-5. For admin routes → middleware reads `profiles.role` using `SUPABASE_SECRET_KEY` (bypasses RLS) and verifies `role === 'super-admin'`.
-
-## Auth Branding & UI Integrity
-
-The split-screen authentication UI (`auth-branding.tsx`) enforces consistent visual integrity:
-
-- **Layout Synchronization** — Testimonial carousel and surrounding text bounds use matched widths to prevent misalignment
-- **Overflow Prevention** — X/Y scrollbars are eliminated from the testimonial slider container
-- **No "Remember Me" Toggle** — Supabase Auth uses persistent sessions natively, making a "Remember Me" checkbox redundant; the toggle is intentionally excluded from `login-form.tsx`
-- **Magic Link Enter Key** — The login form detects empty password fields and triggers Magic Link submission on Enter key press, providing frictionless passwordless authentication
-
-## Signup Form Validation
-
-The signup form (`components/auth/signup-form.tsx`) enforces:
-
-- **Real-Time Password Matching** — "Password" and "Confirm Password" fields are validated in real-time. A `passwordsNoMatch` warning displays below the confirm password input when the values diverge.
-- **Error State Auto-Cleanup** — All input `onChange` handlers clear previous submission errors as soon as the user starts typing, providing a smoother correction flow.
-- **Duplicate Email Detection** — Supabase returns an empty `identities` array when a signup attempt uses an already-registered email. The signup form inspects `data.user?.identities` and displays an `emailAlreadyInUse` error toast instead of a false success redirect.
-
-## Email Verification Flow
-
-After signup, the user receives a verification email. The flow uses a dedicated client-side transition page for reliable session management:
-
-```
-Signup → Email Sent → User Clicks Link → /auth/callback (code exchange) → /verified → signOut() → /login
-```
-
-### `/verified` Page (`app/(auth)/verified/page.tsx`)
-
-- **Client Component** — Uses `"use client"` for reliable browser-side `signOut()`.
-- **Session Cleanup** — Calls `supabase.auth.signOut()` on the browser client to clear all HttpOnly cookies set during the code exchange. This prevents stale session state from interfering with the subsequent login.
-- **Glassmorphism 2.0 UI** — Renders a `GlowCard` (emerald) with `CheckCircle2` icon and `m.div` spring animations.
-- **i18n Keys** — Uses `verifiedTitle`, `verifiedDesc`, `verifiedRedirecting` from the `Auth` namespace.
-- **Auto-Redirect** — After a brief delay (2s), redirects the user to `/login`.
-
-> **Why not redirect to `/login` directly from `/auth/callback`?** Server-side `signOut()` in the callback route conflicts with cookie writes from the code exchange. The client-side `/verified` page cleanly separates these operations.
-
-## Post-Login Resilience
-
-- **Client-Side MFA Enforcement** — After `signInWithPassword()` succeeds, the login form checks MFA status directly on the browser Supabase client (`mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()`) — never via server actions. This ensures the MFA check runs within the same session context, avoiding cookie synchronization issues.
-- **MFA Auto-Detection on Refresh** — A `useEffect` hook on the login form detects pending `AAL1` sessions that require `AAL2` elevation and automatically displays the MFA challenge screen, preventing users from bypassing TOTP by refreshing the page.
-- **Hard Navigation** — After successful login, the form uses `window.location.href = '/dashboard'` instead of `router.push()`. This forces a full page reload, ensuring the middleware runs with the freshly set auth cookies from `signInWithPassword`.
-
-## CSRF Protection
-
-AgentNative uses the **Double-Submit Cookie** pattern for CSRF protection:
-
-1. The edge middleware (`proxy.ts`) generates a signed `__csrf_token` cookie (`httpOnly: true`, SameSite=Strict) for authenticated users on the first protected page request.
-2. The middleware clones the incoming request headers, manually appends the newly generated CSRF cookie to the `Cookie` header string, and injects it into `NextResponse.next({ request: { headers } })`. This ensures downstream Server Components receive the token on the first render cycle — without this step, the original response snapshots headers at creation time and the token would be missing until the next request.
-3. The `(protected)/layout.tsx` reads the token via `getCSRFToken()` and passes it to the `CSRFProvider` React context.
-4. The token is explicitly returned by `generateCSRFToken()` and injected into `CSRFProvider` via server rendering. The `csrfFetch()` wrapper auto-injects the resolved token as an `X-CSRF-Token` header on all mutating requests.
-5. The middleware validates that the header matches the cookie before any mutating API request is processed.
-
-> **HttpOnly Cookie:** The `__csrf_token` cookie is set with `httpOnly: true` to prevent XSS token theft. The token is delivered to the client exclusively via server rendering (`generateCSRFToken()` → `CSRFProvider` prop), not via `document.cookie`.
-
-### CSRF-Exempt Routes
-
-These routes skip CSRF validation (they use their own authentication):
-
-- `/api/webhooks/*` — Signature-verified by payment providers
-- `/api/auth/*` — OAuth callbacks
-- `/api/health` — Public health check
-- `/api/qstash` — QStash signature verification
-- `/api/waitlist` — Public form
-- `/api/affiliate/track` — Public tracking pixel
-- `/api/billing/guest-checkout` — Guest checkout flow
-
-### Client-Side Usage
-
-```typescript
-import { useCsrfToken } from "@/hooks/use-csrf-token";
-
-function MyComponent() {
-  const csrfToken = useCsrfToken();
-
-  const handleAction = async () => {
-    await fetch("/api/something", {
-      method: "POST",
-      headers: {
-        "X-CSRF-Token": csrfToken,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-  };
-}
-```
-
-## Rate Limiting & Circuit Breaker
-
-```typescript
-// Tier-based limits (per user, per minute)
-const TIER_LIMITS = {
-  free: { requests: 100, window: "1 m" },
-  starter: { requests: 500, window: "1 m" },
-  pro: { requests: 2000, window: "1 m" },
-};
-
-// Edge limit (per IP, before auth)
-const EDGE_LIMIT = { requests: 60, window: "1 m" };
-
-// Circuit Breaker: 5 violations in 5 min → 1 hour IP ban
-```
-
-## RBAC (Role-Based Access Control)
-
-### Platform Roles (`profiles.role`)
-
-| Role            | Access                                                      |
-| :-------------- | :---------------------------------------------------------- |
-| `'user'`        | Standard authenticated user — dashboard, billing, projects  |
-| `'super-admin'` | Full platform access — admin panel, impersonation, all data |
-
-### Organization Roles (`org_members.role`)
-
-| Action                | Member | Org Admin | Owner | Super-Admin |
-| :-------------------- | :----: | :-------: | :---: | :---------: |
-| View org data         |   ✅   |    ✅     |  ✅   |     ✅      |
-| Invite/remove members |   ❌   |    ✅     |  ✅   |     ✅      |
-| Update org settings   |   ❌   |    ✅     |  ✅   |     ✅      |
-| Delete org / transfer |   ❌   |    ❌     |  ✅   |     ✅      |
-
-> **Important:** Org roles and platform roles are independent. A user can be a `'member'` in an org while being a `'super-admin'` on the platform.
-
-## Passkeys (WebAuthn)
-
-Passkeys provide passwordless biometric authentication.
-
-**Registration flow:**
-
-1. User clicks "Add Passkey" in settings.
-2. Server generates a challenge (`/api/auth/passkey/registration/options`).
-3. Browser prompts for biometric verification.
-4. Client sends attestation to server for verification.
-5. Passkey stored in the `passkeys` table.
-
-**Authentication flow:**
-
-1. User clicks "Sign in with Passkey" on login.
-2. Server generates an authentication challenge.
-3. Browser prompts for biometric.
-4. Server verifies assertion and creates a session.
-
-> **Import Note:** Use `@simplewebauthn/server` v13.x. Import types from `@simplewebauthn/server`, NOT `@simplewebauthn/types`.
 
 ## MFA (Multi-Factor Authentication)
 
-TOTP-based MFA adds a second layer of security with full Authenticator Assurance Level (AAL) enforcement.
+### Universal Enforcement
 
-**Enrollment:**
-
-```
-enrollMfa() → QR code displayed → User scans with authenticator app → verifyMfaEnrollment()
-```
-
-- Stale unverified factors from previous aborted attempts are automatically cleaned up before enrollment.
-- QR code rendering handles Supabase's `data:image/svg+xml;utf-8,` format via `encodeURIComponent()` wrapping.
-
-**Login with MFA:**
-
-```
-signInWithPassword() → Browser client checks AAL → If MFA enrolled → mfa.challengeAndVerify() → AAL2
-```
-
-- MFA status checks and TOTP verification execute directly on the browser Supabase client — never via server actions — ensuring the challenge runs within the same session context established by `signInWithPassword()`.
-- The edge middleware (`proxy.ts`) queries `getAuthenticatorAssuranceLevel()` for every authenticated user on protected routes. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, the middleware redirects to `/login?mfa=pending` — this enforces MFA universally across all auth vectors (email/password, OAuth, magic link, passkeys).
-- **Passkey AAL Optimization** — `handlePasskeyLogin()` checks the AAL level after WebAuthn `verifyOtp()` and before routing to `/dashboard`. If `nextLevel === 'aal2'`, the router push is aborted and the `MfaChallenge` component mounts inline, preventing the jarring redirect flash that would occur if relying solely on middleware interception.
-- Refreshing the page during a pending MFA challenge auto-detects the `AAL1` session and re-displays the TOTP input via a `useEffect` hook.
-
-## Admin Impersonation
-
-Super-admins can impersonate any user for debugging:
+MFA enforcement is handled in `proxy.ts` middleware — it applies to **every authentication method**, not just email/password:
 
 ```typescript
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+const {
+  data: { currentLevel, nextLevel },
+} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 
-// In data-fetching actions:
-const effectiveId = await getEffectiveUserId(user.id);
-// Returns impersonated user's ID if active, otherwise the admin's own ID
+if (nextLevel === "aal2" && currentLevel !== nextLevel) {
+  // User has MFA enabled but hasn't completed the challenge
+  return NextResponse.redirect(new URL("/login?mfa=pending", request.url));
+}
 ```
 
-**Constraints:**
+This covers:
 
-- Cannot impersonate other super-admins
-- Cannot impersonate self
-- 1-hour auto-expiry
-- Full audit trail logged
-- Amber banner displayed during impersonation
+- Email/password login → redirected to MFA challenge before dashboard access
+- OAuth login (Google, GitHub, etc.) → redirected to MFA challenge after OAuth callback
+- Magic link login → redirected to MFA challenge after code exchange
+- Passkey login → inline MFA challenge mounted in the login component after `verifyOtp()`
+
+### MFA Enrollment
+
+Users enable MFA via Dashboard → Settings → Security:
+
+1. `supabase.auth.mfa.enroll({ factorType: "totp" })` generates a QR code
+2. User scans with authenticator app (Google Authenticator, Authy, etc.)
+3. User enters verification code to confirm enrollment
+4. Future logins require TOTP code after primary authentication
+
+### MFA Challenge Component
+
+The `MfaChallenge` component handles TOTP verification:
+
+- 6-digit code input with auto-submit
+- `supabase.auth.mfa.challengeAndVerify()` validates the code
+- On success: `window.location.href = "/dashboard"` (hard navigation to trigger layout refresh)
+- Rate limited by Supabase Auth (prevents brute force)
+
+## Passkeys (WebAuthn)
+
+### Registration
+
+```
+User clicks "Add Passkey" in Settings → Security
+    ↓
+Server generates challenge via /api/auth/passkey/register/options
+    ├── Challenge stored in webauthn_challenges table (60s TTL)
+    └── rpID set to current domain, rpName from config
+    ↓
+Browser prompts biometric/security key (navigator.credentials.create)
+    ↓
+Client sends credential to /api/auth/passkey/register/verify
+    ↓
+Server validates: challenge matches, credential is new
+    ↓
+credential_id + public_key stored in passkeys table
+```
+
+### Authentication
+
+```
+User clicks "Sign in with Passkey" on login page
+    ↓
+Server generates challenge via /api/auth/passkey/login/options
+    ↓
+Browser prompts biometric (navigator.credentials.get)
+    ↓
+Client sends assertion to /api/auth/passkey/login/verify
+    ↓
+Server validates signature against stored public_key, increments counter
+    ↓
+Supabase session created
+    ↓
+If user has MFA enabled → MfaChallenge mounted inline (AAL check)
+    ↓
+Redirect to /dashboard
+```
+
+### Requirements
+
+- HTTPS required (or localhost for development)
+- Browser support: Chrome 67+, Firefox 60+, Safari 14+, Edge 79+
+- `rpID` must match the current domain (configured automatically)
+
+## OAuth Configuration
+
+### Supported Providers
+
+| Provider  | Callback URL              | Scopes Required              |
+| :-------- | :------------------------ | :--------------------------- |
+| Google    | `{APP_URL}/auth/callback` | `email`, `profile`           |
+| GitHub    | `{APP_URL}/auth/callback` | `user:email`                 |
+| Discord   | `{APP_URL}/auth/callback` | `identify`, `email`          |
+| Twitter/X | `{APP_URL}/auth/callback` | `tweet.read`, `users.read`   |
+| LinkedIn  | `{APP_URL}/auth/callback` | `openid`, `profile`, `email` |
+
+### Setup
+
+1. Create an OAuth app in the provider's developer console
+2. Set redirect URL to `{APP_URL}/auth/callback`
+3. Copy Client ID and Client Secret
+4. Enable the provider in Supabase Dashboard → Auth → Providers
+5. Paste credentials
+
+All OAuth flows use the same `/auth/callback` route, which handles code exchange and redirects to dashboard (or MFA challenge if enabled).
 
 ## Password Reset
 
-1. User clicks "Forgot Password" → email with reset link sent.
-2. Link contains a PKCE code in the URL.
-3. `/api/auth/callback` exchanges the code for a session.
-4. User redirected to `/reset-password` with an active session.
-5. The form submits the new password to the server-side `/api/auth/reset-password` API route (not client-side `updateUser()`).
-6. If the user has MFA enabled, the API automatically escalates to the Service Role client (`auth.admin.updateUserById()`) to bypass the `insufficient_aal` restriction.
-7. The recovery session is explicitly destroyed via `supabase.auth.signOut()` on both success and failure paths, preventing stale sessions from persisting.
+```
+User clicks "Forgot Password" → submits email
+    ↓
+signInWithOtp() with redirectTo: {APP_URL}/auth/callback?next=/reset-password
+    ↓
+User clicks email link → /auth/callback exchanges code for session
+    ↓
+Redirect to /reset-password (NOT in AUTH_ROUTES — allows authenticated access)
+    ↓
+User submits new password → updateUser({ password })
+    ↓
+signOut() called → session invalidated
+    ↓
+Redirect to /login with success toast
+```
 
-## Adding a New OAuth Provider
+**Key detail:** `/reset-password` must NOT be in `AUTH_ROUTES` in `proxy.ts`, otherwise the middleware redirects the user away before they can set a new password.
 
-Follow the [add-oauth-provider workflow](../.agent/workflows/add-oauth-provider.md):
+## Session Management
 
-1. Enable the provider in Supabase Dashboard → Auth → Providers.
-2. Add the provider config to `lib/config.ts`.
-3. Update `components/auth/social-buttons.tsx`.
-4. Add translations to locale files.
+| Property          | Value                                                                    |
+| :---------------- | :----------------------------------------------------------------------- |
+| Token type        | JWT (access token) + refresh token                                       |
+| Storage           | `httpOnly`, `secure`, `sameSite=lax` cookies                             |
+| Refresh           | Automatic in `proxy.ts` middleware (transparent to user)                 |
+| Expiry            | Configured in Supabase Dashboard (default: 1 hour access, 7 day refresh) |
+| Invalidation      | `signOut()` clears cookies and revokes refresh token                     |
+| Post-verification | `/verified` page calls `signOut()` to clear stale session                |
+| Login navigation  | `window.location.href` (hard navigation forces layout refresh)           |
+
+## Role-Based Access Control
+
+### Platform Roles
+
+| Role          | Access                                                   |
+| :------------ | :------------------------------------------------------- |
+| `user`        | Dashboard, billing, settings, projects, orgs, AI chat    |
+| `super-admin` | Everything above + 14-module admin panel + impersonation |
+
+The role column is `profiles.role`. The value `super-admin` is **hyphenated** — `admin` and `super_admin` are invalid.
+
+### Organization Roles
+
+| Role     | Permissions                       |
+| :------- | :-------------------------------- |
+| `owner`  | Full control, billing, delete org |
+| `admin`  | Manage members, settings          |
+| `member` | View and participate              |
+
+Org roles are stored in `org_members.role` and are independent of platform roles.
+
+### Super-Admin Protections
+
+- Super-admin accounts cannot be deleted through the admin UI
+- User impersonation: cookie-based, 1-hour auto-expiry, `getEffectiveUserId()` read/write isolation
+- All admin actions logged to `activity_logs` (36 typed action categories)
+- Admin panel pages check `role === 'super-admin'` on every request
+
+## Row-Level Security (RLS)
+
+RLS is enabled on all 28 tables. Policies are defined in `supabase/schema.sql`.
+
+### Policy Patterns
+
+```sql
+-- Users read their own data
+CREATE POLICY "Users can view own data"
+  ON [table] FOR SELECT
+  USING ((select auth.uid()) = user_id);
+
+-- Users write their own data
+CREATE POLICY "Users can insert own data"
+  ON [table] FOR INSERT
+  WITH CHECK ((select auth.uid()) = user_id);
+
+-- Admin override
+CREATE POLICY "Admins can view all"
+  ON [table] FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+  );
+```
+
+**Performance note:** Always use `(select auth.uid())` (subquery) instead of `auth.uid()` directly. The subquery is cached once per query, not evaluated per row.
+
+## Signup & Duplicate Email Handling
+
+- Supabase returns an empty `identities` array when a user signs up with an already-registered email
+- The signup form inspects `data.user?.identities` and shows an "email already in use" toast
+- This prevents account enumeration — Supabase returns 200 in both cases
 
 ## Auth Callback Error Handling
 
-The `/auth/callback` route gracefully handles authentication failures (e.g., expired OTP, denied access):
-
-1. The route parses `error`, `error_code`, and `error_description` from URL query parameters.
-2. If an error is detected, the user is redirected to `/login` with the error details as query parameters.
-3. The login form reads these parameters and displays a localized toast message instead of showing a raw application error.
-4. Supported error codes include `access_denied`, `otp_expired`, and generic auth failures.
-
-> This prevents the `/auth/callback` route from crashing when Supabase returns an error (e.g., expired magic link, denied OAuth consent).
+The `/auth/callback` route parses `error`, `error_code`, and `error_description` from the URL query params. On error, it redirects to `/login` with a descriptive toast instead of crashing.
 
 ---
 

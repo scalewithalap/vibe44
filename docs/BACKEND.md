@@ -1,304 +1,262 @@
 # Backend
 
-> Server Actions, API routes, validation patterns, security checklist, and code commenting standards.
+> Server Actions, API routes, oRPC procedures, middleware, rate limiting, background jobs, and server-side patterns.
 
-## Centralized Server Action Utilities
+## Server Actions
 
-> ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
+### The 4-Step Pattern
 
-| Utility           | Import                      | Purpose                                                                        |
-| :---------------- | :-------------------------- | :----------------------------------------------------------------------------- |
-| `ActionResult<T>` | `@/lib/types/action-result` | Canonical response type for all server actions                                 |
-| `requireUser()`   | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                         |
-| `getUser()`       | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated; cryptographically verifies JWT |
-
-| `verifyAdmin()` | `@/lib/admin` | Admin auth — returns `{ userId, email, role }` or `null` |
-| `logActivity()` | `@/lib/activity` | Activity logging — never use inline `db.insert(activityLogs)` |
-| `log` | `@/lib/system/logger` | Environment-aware logger — `log.debug()` is no-op in production; `log.warn()` / `log.error()` always emit. **Never use raw `console.log`/`console.error` in `lib/payments/` — use `captureError()` from `@sentry/nextjs` for error capture.** |
-
-## Server Action Template
-
-Every Server Action follows the same 4-step pattern:
+Every Server Action in `app/actions/` follows this exact sequence:
 
 ```typescript
 "use server";
-import { requireUser } from "@/lib/auth/server";
+
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
 import { revalidatePath } from "next/cache";
-import { getTranslations } from "next-intl/server";
-import { getProjectSchemas, type CreateProjectInput } from "@/lib/validations";
-import { logActivity } from "@/lib/activity";
-import type { ActionResult } from "@/lib/types/action-result";
 
-export async function createResource(
-  input: CreateProjectInput,
-): Promise<ActionResult<{ id: string }>> {
-  // 1. Auth — use centralized requireUser (throws if unauthed)
-  const user = await requireUser();
+const schema = z.object({
+  title: z.string().min(1).max(200),
+});
 
-  // 2. Validate — i18n-aware Zod schemas
-  const t = await getTranslations("Validations");
-  const schemas = getProjectSchemas(t);
-  const parsed = schemas.create.safeParse(input);
-  if (!parsed.success) return { success: false, error: parsed.error.message };
+export async function createResource(input: z.infer<typeof schema>) {
+  // 1. Auth check
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "Unauthorized" };
 
-  // 3. DB operation — Drizzle query
-  const result = await db
-    .insert(resources)
-    .values({ userId: user.id, name: parsed.data.title })
+  // 2. Zod validation
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "Invalid input" };
+
+  // 3. Drizzle operation
+  const [result] = await db
+    .insert(table)
+    .values({
+      ...parsed.data,
+      userId: user.id,
+    })
     .returning();
 
-  // 4. Activity log + Revalidate — bust Next.js cache
-  await logActivity({
-    userId: user.id,
-    action: "profile_update",
-    description: "Created resource",
-  });
-  revalidatePath("/dashboard");
-  return { success: true, data: { id: result[0].id } };
+  // 4. Cache invalidation
+  revalidatePath("/dashboard/resources");
+  return { success: true, data: result };
 }
 ```
 
-## Server Actions Inventory (25 files)
+### Action File Inventory
 
-| File                          | Purpose                                  |
-| :---------------------------- | :--------------------------------------- |
-| `affiliate.ts`                | Affiliate system (apply, track, payouts) |
-| `api-keys.ts`                 | API key CRUD                             |
-| `billing.ts`                  | Subscription / checkout management       |
-| `contact.ts`                  | Contact form submission                  |
-| `dashboard.ts`                | Dashboard data fetching                  |
-| `impersonation.ts`            | Admin user impersonation                 |
-| `mfa.ts`                      | MFA enrollment / verification            |
-| `onboarding.ts`               | Post-signup onboarding                   |
-| `passkeys.ts`                 | WebAuthn credential management           |
-| `projects.ts`                 | Project CRUD                             |
-| `support-tickets.ts`          | Support ticket system                    |
-| `user.ts`                     | Profile operations                       |
-| `waitlist.ts`                 | Waitlist signup                          |
-| **`admin/`**                  |                                          |
-| `admin/_shared.ts`            | Shared admin utilities & helpers         |
-| `admin/affiliates.ts`         | Admin affiliate management               |
-| `admin/organizations.ts`      | Admin organization management            |
-| `admin/system.ts`             | System-level admin operations            |
-| `admin/users.ts`              | Admin user management (roles, bans)      |
-| `admin/webhooks.ts`           | Admin webhook management                 |
-| **`organization/`**           |                                          |
-| `organization/_shared.ts`     | Shared org utilities & helpers           |
-| `organization/core.ts`        | Organization CRUD                        |
-| `organization/invitations.ts` | Org invite management                    |
-| `organization/members.ts`     | Org member management                    |
+| File                          | Actions                                                                      |
+| :---------------------------- | :--------------------------------------------------------------------------- |
+| `user.ts`                     | Profile CRUD, avatar upload, account deletion with full cascade              |
+| `billing.ts`                  | Checkout session, billing portal, credit deduction, subscription sync        |
+| `organization.ts`             | Org CRUD, member invite/remove/role change, org deletion with member cascade |
+| `project.ts`                  | Project CRUD with org or user ownership                                      |
+| `admin.ts`                    | Admin-only operations: user management, impersonation, role changes          |
+| `support.ts`                  | Ticket CRUD, replies, status transitions, admin-specific ticket operations   |
+| `knowledge-base.ts`           | KB entry CRUD, embedding generation, re-embedding                            |
+| `ai-conversation.ts`          | Conversation CRUD, message creation with AI response, context injection      |
+| `api-keys.ts`                 | Key generation (SHA-256 hashed), revocation, usage tracking                  |
+| `blog.ts`                     | Post CRUD, publish/unpublish, category management                            |
+| `legal.ts`                    | AI-powered legal document generation, consent tracking                       |
+| `contact.ts`                  | Contact form submission handling                                             |
+| `affiliate.ts`                | Affiliate registration, referral tracking, payout processing                 |
+| `waitlist.ts`                 | Pre-launch waitlist signup                                                   |
+| `notification-preferences.ts` | Email preference toggles (marketing, security)                               |
+| `analytics.ts`                | Usage data fetching for dashboard charts                                     |
+| `onboarding.ts`               | Goal selection, profile completion percentage tracking                       |
+| `activity-log.ts`             | Activity history with type-safe action categories (36 types)                 |
+| `storage.ts`                  | File upload/download with signed URLs, per-tier storage limits               |
+| `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                                     |
+| `passkeys.ts`                 | WebAuthn registration and login                                              |
 
-> ⚠️ **Impersonation Pattern:** All data-fetching Server Actions (e.g., `dashboard.ts`, `projects.ts`) must call `getEffectiveUserId(user.id)` from `@/lib/admin/impersonation` to resolve the correct user ID during impersonation. Write operations (mutations) intentionally use the raw `user.id` to prevent accidental modification of impersonated user data.
+### Return Pattern
 
-## API Routes Inventory (20 groups)
-
-| Route                  | Purpose                                                |
-| :--------------------- | :----------------------------------------------------- |
-| `admin/`               | Admin endpoints (7 sub-routes)                         |
-| `affiliate/track/`     | Affiliate click tracking                               |
-| `analytics/`           | Dashboard data (activity, overview, revenue, sales)    |
-| `auth/`                | OAuth callbacks, passkey ceremonies, password reset    |
-| `billing/`             | Checkout, portal, cancel, subscription, guest-checkout |
-| `dashboard/`           | Dashboard stats                                        |
-| `developer/keys/`      | API key management                                     |
-| `downloads/[token]/`   | Digital product file delivery                          |
-| `health/`              | System health check (30s cached)                       |
-| `invitations/[token]/` | Org invite acceptance                                  |
-| `invoices/[id]/`       | Invoice PDF generation                                 |
-| `legal/[type]/`        | Legal document generation                              |
-| `projects/[id]/`       | Project CRUD                                           |
-| `qstash/`              | Background job handlers                                |
-| `rpc/[[...rest]]/`     | oRPC catch-all handler                                 |
-| `support/`             | AI chat, conversations, history, voice TTS/STT         |
-| `upload/`              | File upload (presigned URLs)                           |
-| `user/`                | Profile, avatar, activity                              |
-| `waitlist/`            | Waitlist signup                                        |
-| `webhooks/`            | Payment webhooks (per provider)                        |
-
-### API Route Security Rules
-
-Rules enforced across all 61 routes (validated via security audit):
-
-| Rule                         | Pattern                                                                                                            | Example                                                        |
-| :--------------------------- | :----------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------- |
-| No raw error leaks           | Return generic/translated errors, never `error.message`                                                            | `tAuth("resetFailed")`                                         |
-| Validate query params        | Zod enum before passing to Drizzle `eq()`                                                                          | `z.enum(["open","closed"]).safeParse(status)`                  |
-| Explicit field selection     | Never `.select()` without column list on user endpoints                                                            | `.select({ fullName: profiles.fullName })`                     |
-| Centralized admin auth       | Use `verifyAdmin()` from `@/lib/admin` — returns `{ userId, email, role }`                                         | Never access `.id`, use `.userId`                              |
-| Rate limit public endpoints  | `checkRateLimit()` on unauthenticated routes                                                                       | guest-checkout, waitlist, voice, affiliate                     |
-| Paginate list queries        | All `getX()` admin/user queries use cursor or offset pagination                                                    | `getProjects(cursor, 20)`                                      |
-| Cache expensive aggregations | Wrap reads in `cachedQuery()` from `lib/cache` with `CACHE_TAGS` and `CACHE_TTL`; invalidate via `revalidateTag()` | `getUser()`, `getOverviewMetrics()`, `getSubscriptionStatus()` |
-| Centralized activity logging | Use `logActivity()` from `lib/activity` — never raw `db.insert(activityLogs)`                                      | `logActivity({ userId, action, description })`                 |
-| Atomic user cleanup          | Delete orphaned auth users if downstream operations fail                                                           | guest-checkout cleanup on failure                              |
-| Rate limit billing routes    | `checkRateLimit()` on authenticated billing endpoints                                                              | checkout, cancel, portal routes                                |
-| Explicit profile columns     | Profile queries select only validated columns (not blanket `select()`)                                             | `/api/user/profile`, `layout.tsx`                              |
-
-> 📖 See [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) for the full audit report (33 findings across 5 audit phases, all resolved).
-
-## Validation Architecture
-
-All schemas with user-facing error messages use **i18n-aware factory functions**:
-
-| Factory Function          | Schemas                                    | Used In               |
-| :------------------------ | :----------------------------------------- | :-------------------- |
-| `getUserSchemas(t)`       | `updateProfile`, `notificationPreferences` | `actions/user.ts`     |
-| `getUserProfileSchema(t)` | profile form                               | `actions/user.ts`     |
-| `getProjectSchemas(t)`    | `create`, `update`, `delete`               | `actions/projects.ts` |
-| `getApiKeySchemas(t)`     | `create`, `revoke`, `update`               | `actions/api-keys.ts` |
-| `getContactSchemas(t)`    | `submit`, `updateStatus`                   | `actions/contact.ts`  |
-| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/tickets.ts`  |
-| `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts` |
-
-**Server Action pattern:**
+All Server Actions return a consistent shape:
 
 ```typescript
-const t = await getTranslations("Validations");
-const schemas = getXxxSchemas(t);
+type ActionResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
 ```
 
-**Client Component pattern:**
+No action throws exceptions to the client. Error messages use i18n keys via `getTranslations()`.
 
-```typescript
-const t = useTranslations("Validations");
-const schemas = getXxxSchemas(t);
+## oRPC API Layer
+
+### Overview
+
+Type-safe RPC endpoints exposed at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3 spec. Interactive API docs via Scalar at `/docs/api`.
+
+### Architecture
+
+```
+lib/api/
+├── procedures.ts        # baseProcedure, authedProcedure, adminProcedure
+├── middleware.ts         # Auth middleware, rate limiting
+├── contract.ts          # OpenAPI spec generation
+└── routers/
+    ├── billing.ts       # Credit balance, usage stats
+    ├── health.ts        # Service health checks
+    └── [feature].ts     # Feature-specific procedures
 ```
 
-**Type inference (no runtime instantiation needed):**
+### Procedure Types
+
+| Procedure         | Auth Required | Use Case                 |
+| :---------------- | :------------ | :----------------------- |
+| `baseProcedure`   | No            | Public endpoints, health |
+| `authedProcedure` | Yes           | User-specific data       |
+| `adminProcedure`  | Yes + Admin   | Admin operations         |
+
+### Error Handling
+
+oRPC uses typed error codes with i18n messages:
 
 ```typescript
-type SchemasReturn = ReturnType<typeof getProjectSchemas>;
-export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
+throw new ORPCError("NOT_FOUND", {
+  message: t("Common.serverErrors.notFound"),
+});
 ```
 
-**Static schemas** (no user-facing messages): `billingSchemas`, `onboardingSchemas`, `supportSchemas`, `adminSchemas`
+Available codes: `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `INTERNAL_SERVER_ERROR`.
 
-## oRPC Type-Safe API
-
-An additive API layer that coexists with Server Actions and API routes.
-
-**3 Procedure Types:**
-
-- `publicProcedure` — No auth required
-- `protectedProcedure` — JWT verification + profile loaded
-- `adminProcedure` — Super-admin check
-
-**6 Routers:** `health`, `user`, `developer`, `billing`, `support`, `admin`
+### Client Usage
 
 ```typescript
-// Client usage
 import { client } from "@/lib/rpc/client";
-const keys = await client.developer.listKeys();
+
+// Type-safe call
+const balance = await client.billing.getBalance();
 ```
 
-## Trigger.dev Background Tasks
+The RPC client derives its base URL from `config.app.url` — no hardcoded `localhost:3000`.
 
-| Task                  | Type      | Schedule               | Purpose                              |
-| :-------------------- | :-------- | :--------------------- | :----------------------------------- |
-| cleanup-sessions      | Cron      | Daily midnight         | Delete old logs, revoke expired keys |
-| cleanup-webauthn      | Cron      | Hourly (0 \* \* \* \*) | Purge expired WebAuthn challenges    |
-| reset-usage           | Cron      | Daily 1 AM             | Reset billing credits                |
-| email-digest          | Cron      | Weekly Sunday 9 AM     | Activity summary email               |
-| trial-expiring        | On-demand | —                      | Trial expiration notification        |
-| subscription-reminder | On-demand | —                      | Renewal/expiration reminder          |
+## Edge Middleware (proxy.ts)
 
-## Security Checklist
+The middleware runs on every request before the App Router. It handles:
 
-Apply to **every** new feature:
+1. **Route classification** — categorizes routes into public, auth, protected, admin, API
+2. **Rate limiting** — Upstash Redis, per-tier limits from `lib/config/pricing.ts`
+3. **Circuit breaker** — auto IP ban after 5 violations (configurable)
+4. **CSP nonce generation** — per-request cryptographic nonce, `strict-dynamic`
+5. **CSRF validation** — double-submit cookie with future-timestamp guard
+6. **Session refresh** — automatic Supabase token rotation
+7. **MFA enforcement** — checks `getAuthenticatorAssuranceLevel()`, redirects if AAL2 not met
+8. **Feature flag redirects** — disabled modules redirect to `/dashboard`
 
-1. ✅ Auth check at start of every Server Action
-2. ✅ Zod validation on ALL inputs
-3. ✅ Ownership verification before mutations (`userId === resource.userId`)
-4. ✅ RLS policies on any new table
-5. ✅ Rate limiting on public endpoints
-6. ✅ Generic error messages to client (never expose stack traces)
-7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
-8. ✅ Environment checks via `isDevMode()` / `getEnvironment()` — never raw `process.env.NODE_ENV`
+### Route Classification
 
-## Error Handling
+| Route Group | Pattern                          | Behavior                           |
+| :---------- | :------------------------------- | :--------------------------------- |
+| Public      | `/`, `/pricing`, `/blog/*`       | No auth required, rate limited     |
+| Auth        | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
+| Protected   | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
+| Admin       | `/super-admin/*`                 | Require `role = 'super-admin'`     |
+| API         | `/api/*`                         | Rate limiting, CORS headers        |
 
-Server Actions use a standardized error wrapper from `lib/actions/error-handler.ts`:
+## API Routes
+
+| Route                          | Method | Purpose                                    |
+| :----------------------------- | :----- | :----------------------------------------- |
+| `/api/auth/callback`           | GET    | OAuth/magic link code exchange (PKCE)      |
+| `/api/health`                  | GET    | Service health check (DB, auth, payments)  |
+| `/api/rpc/[...path]`           | ALL    | oRPC handler for typed API procedures      |
+| `/api/webhooks/stripe`         | POST   | Stripe webhook processing                  |
+| `/api/webhooks/polar`          | POST   | Polar webhook processing                   |
+| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhook processing           |
+| `/api/webhooks/dodo`           | POST   | Dodo Payments webhook processing           |
+| `/api/webhooks/creem`          | POST   | Creem webhook processing                   |
+| `/api/auth/passkey/register/*` | POST   | WebAuthn registration (options + verify)   |
+| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication (options + verify) |
+| `/api/chat`                    | POST   | AI chat (streaming via Server-Sent Events) |
+| `/api/voice/*`                 | POST   | TTS and STT endpoints (ElevenLabs)         |
+
+## Webhook Processing
+
+### Universal Pattern
+
+All webhook routes follow the same pattern:
 
 ```typescript
-import { handleActionError } from "@/lib/actions/error-handler";
+export async function POST(request: NextRequest) {
+  const body = await request.text();
+  const headers = Object.fromEntries(request.headers);
 
-export async function someAction(input: Input) {
-  try {
-    // ... auth, validate, mutate
-    return { success: true, data: result };
-  } catch (error) {
-    return handleActionError(error); // Returns { success: false, error: "..." }
+  const provider = getPaymentProvider();
+  const event = await provider.handleWebhook(body, headers);
+  // HMAC-SHA256 verification happens inside handleWebhook()
+
+  await processWebhookEvent(event.id, providerName, async () => {
+    // Idempotent event handling
+    await syncSubscriptionToDb(event);
+  });
+
+  return NextResponse.json({ received: true });
+}
+```
+
+### Idempotency
+
+The `processWebhookEvent()` wrapper:
+
+1. Checks `webhook_logs` for existing `event_id` + `provider` → skips if found
+2. Executes the handler
+3. Records success/failure with error message and attempt count
+
+This prevents duplicate mutations from webhook retries (common in production).
+
+## Background Jobs
+
+### Trigger.dev
+
+```
+trigger/
+├── trial-expiring.ts         # Notify users 3 days before trial ends
+├── subscription-reminder.ts  # Renewal reminder emails
+└── email-digest.ts           # Weekly activity digest
+```
+
+### QStash (Alternative)
+
+```
+app/api/cron/
+├── trial-expiring/route.ts
+├── subscription-reminder/route.ts
+└── email-digest/route.ts
+```
+
+### Job Safeguards
+
+All background email handlers include:
+
+- **XSS prevention** — `escapeHtml()` sanitizes user names before HTML injection
+- **Validated delivery** — `result.value.success` checked before recording stats
+- **Dynamic pricing** — plan names resolved from `getPricingTier()` at runtime, never hardcoded
+
+## Health Check
+
+`GET /api/health` returns status for all services:
+
+```json
+{
+  "status": "healthy",
+  "services": {
+    "database": "connected",
+    "auth": "connected",
+    "payments": "configured",
+    "email": "configured",
+    "ai": "configured",
+    "analytics": "configured"
   }
 }
 ```
 
-This ensures consistent `{ success: boolean, error?: string }` responses across all Server Actions.
-
-## Code Commenting Standards
-
-Every `.ts`/`.tsx` file follows a **4-layer hierarchy**:
-
-| Layer                     | Format                | When                    |
-| :------------------------ | :-------------------- | :---------------------- |
-| L1 — File Header          | `/** ... */` block    | Every file              |
-| L2 — Section Separator    | `// ===...===` banner | Group related exports   |
-| L3 — Declaration Doc      | `/** ... */` TSDoc    | Every exported function |
-| L4 — Inline Clarification | `// ...` single-line  | Non-obvious logic       |
-
-**Key principles:**
-
-- **WHY over WHAT** — never restate code, explain constraints
-- **TSDoc tags** — `@param`, `@returns`, `@example`, `@see`, `@throws`
-- **No noise** — never `// increment counter` or `// return result`
-
-## Unit Test Architecture
-
-Test runner: **Vitest** with path aliases via `vitest.config.ts`. Tests live in `tests/unit/` and import real application code — external dependencies are mocked at module boundaries.
-
-**Test Inventory (43 files, 466 tests):**
-
-| Category    | Files                                                                                                                                                                                                                                 | Count |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                                  | 4     |
-| API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
-| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`, `analytics`          | 14    |
-| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
-| Hooks       | —                                                                                                                                                                                                                                     | 0     |
-| Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |
-
-**Critical Mocking Patterns:**
-
-| Pattern              | Implementation                                                                                               | Why                                                                 |
-| :------------------- | :----------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| `redirect` (Next.js) | Stable wrapper: `const mockRedirect = vi.fn(); vi.mock(...)` with `redirect: (...args) => mockRedirect(...)` | Assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`         |
-| Class Constructors   | `const GoogleGenAI = function(this: unknown) { ... }`                                                        | Arrow functions cannot be used with `new` — use `function()` syntax |
-| Module Paths         | `vi.mock("@/lib/email/providers/postmark", ...)`                                                             | Must use aliased paths matching `vitest.config.ts` `resolve.alias`  |
-| DB Query Chains      | `mockDbUpdate.mockReturnValue({ set: vi.fn().mockReturnValue({ where: vi.fn() }) })`                         | Drizzle chains require the full `update().set().where()` mock       |
-| `drizzle-orm` `sql`  | `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`           | Required for atomic SQL expressions (e.g., `COALESCE` counters)     |
-| `getTranslations`    | `vi.fn().mockImplementation(async () => (key: string) => key)`                                               | Returns async function that resolves to a sync accessor             |
-| Auth Mocking         | Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock                                | Must match actual module exports — actions import these directly    |
-| `vi.resetModules()`  | **AVOID** — invalidates top-level mock references                                                            | Use wrapper functions for stable mock access instead                |
-| `vi.stubEnv()`       | Use `vi.stubEnv("KEY", "value")` instead of `process.env.KEY = "value"`                                      | Prevents env leakage across test files — auto-cleaned by Vitest     |
-| MFA `listFactors`    | Mock `mfa.listFactors()` returning `data: { totp: [] }` in MFA enrollment describes                          | Prevents destructure crash on `mockMfaListFactors` stub             |
-
-**Principle:** _"Mock boundaries, test real code."_ Never mock the function under test — mock its external dependencies (`db`, `supabase`, `payments`, etc.) and verify the real logic.
-
-## Development Commands
-
-```bash
-npm run dev          # Start dev server
-npm run db:push      # Push schema to DB
-npm run db:generate  # Generate migration
-npm run db:studio    # Visual DB editor
-npm run type-check   # TypeScript strict check
-npm run test         # Unit tests (Vitest)
-npm run test:e2e     # E2E tests (Playwright)
-
-# i18n validation
-npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined keys
-npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
-```
+If a service is not configured (env var missing), it returns `"not_configured"` instead of failing.
 
 ---
 

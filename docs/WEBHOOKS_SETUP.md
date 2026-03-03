@@ -1,17 +1,24 @@
-# Payment Provider Webhook Setup Guide
+# Webhook Setup
 
-Based on the [PAYMENTS.md](../../../docs/PAYMENTS.md) documentation and the webhook event listeners implemented in the `lib/payments/providers/` folder, here is the complete guide to configuring webhooks in each payment provider's dashboard.
+> Configure payment provider webhooks to receive real-time events. Each provider needs a webhook URL, specific events, and a signing secret.
 
-> **Note on Webhook URL:** Replace `<YOUR_APP_URL>` with your actual production or staging domain (e.g., `https://my-saas.com`). In local development, use tools like Ngrok or Stripe CLI to expose your local server.
+## Webhook URLs
+
+Replace `<YOUR_DOMAIN>` with your production domain. For local development, use tools like ngrok or the Stripe CLI.
+
+| Provider      | Webhook URL                                        |
+| :------------ | :------------------------------------------------- |
+| Stripe        | `https://<YOUR_DOMAIN>/api/webhooks/stripe`        |
+| Polar         | `https://<YOUR_DOMAIN>/api/webhooks/polar`         |
+| Lemon Squeezy | `https://<YOUR_DOMAIN>/api/webhooks/lemon-squeezy` |
+| Dodo Payments | `https://<YOUR_DOMAIN>/api/webhooks/dodo`          |
+| Creem         | `https://<YOUR_DOMAIN>/api/webhooks/creem`         |
 
 ---
 
 ## 1. Stripe
 
-**Webhook Endpoint URL:**  
-`https://<YOUR_APP_URL>/api/webhooks/stripe`
-
-**Events to Listen For:**
+**Events to listen for:**
 
 - `checkout.session.completed`
 - `customer.subscription.created`
@@ -20,17 +27,19 @@ Based on the [PAYMENTS.md](../../../docs/PAYMENTS.md) documentation and the webh
 - `invoice.paid`
 - `invoice.payment_failed`
 
-**After Setup:**
-Copy the Webhook Signing Secret (`whsec_...`) and add it to your `.env.local` as `STRIPE_WEBHOOK_SECRET`.
+**After setup:** Copy the Webhook Signing Secret (`whsec_...`) → add to `.env.local` as `STRIPE_WEBHOOK_SECRET`.
+
+**Local testing:**
+
+```bash
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+```
 
 ---
 
 ## 2. Polar
 
-**Webhook Endpoint URL:**  
-`https://<YOUR_APP_URL>/api/webhooks/polar`
-
-**Events to Listen For:**
+**Events to listen for:**
 
 - `checkout.created`
 - `checkout.updated`
@@ -40,17 +49,13 @@ Copy the Webhook Signing Secret (`whsec_...`) and add it to your `.env.local` as
 - `subscription.canceled`
 - `subscription.active`
 
-**After Setup:**
-Copy the Webhook Secret and add it to your `.env.local` as `POLAR_WEBHOOK_SECRET`.
+**After setup:** Copy the Webhook Secret → add to `.env.local` as `POLAR_WEBHOOK_SECRET`.
 
 ---
 
 ## 3. Lemon Squeezy
 
-**Webhook Endpoint URL:**  
-`https://<YOUR_APP_URL>/api/webhooks/lemon-squeezy`
-
-**Events to Listen For:**
+**Events to listen for:**
 
 - `order_created`
 - `subscription_created`
@@ -61,17 +66,13 @@ Copy the Webhook Secret and add it to your `.env.local` as `POLAR_WEBHOOK_SECRET
 - `subscription_payment_success`
 - `subscription_payment_failed`
 
-**After Setup:**
-Copy the generated Webhook Secret and add it to your `.env.local` as `LEMON_SQUEEZY_WEBHOOK_SECRET`.
+**After setup:** Copy the Webhook Secret → add to `.env.local` as `LEMON_SQUEEZY_WEBHOOK_SECRET`.
 
 ---
 
 ## 4. Dodo Payments
 
-**Webhook Endpoint URL:**  
-`https://<YOUR_APP_URL>/api/webhooks/dodo`
-
-**Events to Listen For:**
+**Events to listen for:**
 
 - `payment.succeeded`
 - `payment.failed`
@@ -84,17 +85,13 @@ Copy the generated Webhook Secret and add it to your `.env.local` as `LEMON_SQUE
 - `subscription.expired`
 - `subscription.on_hold`
 
-**After Setup:**
-Copy the Webhook Secret and add it to your `.env.local` as `DODO_PAYMENTS_WEBHOOK_KEY`.
+**After setup:** Copy the Webhook Secret → add to `.env.local` as `DODO_PAYMENTS_WEBHOOK_KEY`.
 
 ---
 
 ## 5. Creem
 
-**Webhook Endpoint URL:**  
-`https://<YOUR_APP_URL>/api/webhooks/creem`
-
-**Events to Listen For:**
+**Events to listen for:**
 
 - `checkout.completed`
 - `subscription.active`
@@ -107,15 +104,23 @@ Copy the Webhook Secret and add it to your `.env.local` as `DODO_PAYMENTS_WEBHOO
 - `subscription.past_due`
 - `subscription.unpaid`
 
-**After Setup:**
-Copy the Webhook Secret and add it to your `.env.local` as `CREEM_WEBHOOK_SECRET`.
+**After setup:** Copy the Webhook Secret → add to `.env.local` as `CREEM_WEBHOOK_SECRET`.
 
 ---
 
-## Universal Checklist for All Providers
+## Universal Checklist
 
-1. Ensure the webhook URL ends with the correct provider name: _(stripe, polar, lemon-squeezy, dodo, or creem)_.
-2. Select ONLY the events listed above. Selecting unnecessary events works because the system ignores unhandled ones, but causes unnecessary database reads (`isWebhookEventProcessed` idempotency checks).
-3. Ensure the corresponding webhook secret from the dashboard has been added to your `.env.local`.
-4. Ensure your server is running (`npm run dev`) and accessible to the internet if testing webhooks locally.
-5. The centralized webhook handler passes the **full HTTP headers** to each provider — providers like Polar and Dodo require multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification.
+After configuring any provider:
+
+1. **URL format** — Endpoint must end with the correct provider name: `stripe`, `polar`, `lemon-squeezy`, `dodo`, or `creem`
+2. **Events** — Select only the events listed above. Unhandled events are ignored but cause unnecessary `webhook_logs` lookups
+3. **Secret** — Webhook signing secret must be added to `.env.local` with the correct env var name
+4. **Accessibility** — Server must be running and accessible to the internet (use ngrok for local testing)
+5. **Headers** — Polar and Dodo require multiple headers (`webhook-id`, `webhook-timestamp`, `webhook-signature`) for HMAC verification. The webhook handler passes the full HTTP headers to each provider automatically
+
+---
+
+**_Built with ❤️ by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

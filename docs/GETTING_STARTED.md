@@ -1,15 +1,15 @@
 # Getting Started
 
-> Set up AgentNative in under 10 minutes. This guide covers prerequisites, installation, environment configuration, and your first run.
+> From zero to running in under 10 minutes. Prerequisites, installation, environment setup, database initialization, and first run.
 
 ## Prerequisites
 
-| Requirement      | Version | Verify Command                       |
+| Requirement      | Version | Verify                               |
 | :--------------- | :------ | :----------------------------------- |
 | Node.js          | 20+     | `node -v`                            |
 | npm              | 10+     | `npm -v`                             |
 | Git              | Latest  | `git --version`                      |
-| Supabase Account | —       | [supabase.com](https://supabase.com) |
+| Supabase account | —       | [supabase.com](https://supabase.com) |
 
 ## 1. Clone & Install
 
@@ -21,8 +21,6 @@ npm install
 
 ## 2. Environment Configuration
 
-Copy the example environment file:
-
 ```bash
 cp .env.example .env.local
 ```
@@ -32,7 +30,7 @@ cp .env.example .env.local
 These are the **only** variables needed to get the app running locally:
 
 ```bash
-# Supabase (get from Dashboard → Settings → API)
+# Supabase (Dashboard → Settings → API)
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 SUPABASE_SECRET_KEY=sb_secret_...
@@ -42,19 +40,19 @@ DATABASE_URL=postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supaba
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-> **Note:** All other variables are optional for local development. The app gracefully degrades when services are unavailable — payments, AI, email, analytics, and voice features simply won't be active until configured.
+Everything else is optional for local development. The app gracefully degrades when services are unavailable — payments, AI, email, analytics, and voice features simply won't be active until configured.
 
-### Optional Services (Enable When Ready)
+### Optional Services
 
-| Service          | Env Var                            | Get It From                                                   |
-| :--------------- | :--------------------------------- | :------------------------------------------------------------ |
-| Payments         | `PAYMENT_PROVIDER` + provider keys | See[PAYMENTS.md](./PAYMENTS.md)                               |
-| AI Chat          | `GEMINI_API_KEY`                   | [aistudio.google.com](https://aistudio.google.com/app/apikey) |
-| Voice            | `ELEVENLABS_API_KEY`               | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)  |
-| Email            | `EMAIL_PROVIDER` + API key         | See[EMAIL.md](./EMAIL.md)                                     |
-| Rate Limiting    | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)      |
-| Analytics        | `NEXT_PUBLIC_ANALYTICS_PROVIDER`   | See[CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics)           |
-| Error Monitoring | `SENTRY_DSN`                       | [sentry.io](https://sentry.io)                                |
+| Service          | Env Var                            | Setup Guide                                                        |
+| :--------------- | :--------------------------------- | :----------------------------------------------------------------- |
+| Payments         | `PAYMENT_PROVIDER` + provider keys | [PAYMENTS.md](./PAYMENTS.md)                                       |
+| AI Chat          | `GEMINI_API_KEY`                   | [aistudio.google.com](https://aistudio.google.com/app/apikey)      |
+| Voice            | `ELEVENLABS_API_KEY`               | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)       |
+| Email            | `EMAIL_PROVIDER` + API key         | [EMAIL.md](./EMAIL.md)                                             |
+| Rate Limiting    | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)           |
+| Analytics        | `NEXT_PUBLIC_ANALYTICS_PROVIDER`   | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter) |
+| Error Monitoring | `SENTRY_DSN`                       | [sentry.io](https://sentry.io)                                     |
 
 ## 3. Database Setup
 
@@ -64,17 +62,17 @@ Push the Drizzle schema to your Supabase database:
 npm run db:push
 ```
 
-This creates all 28 tables, indexes, and SQL functions. See [DATABASE.md](./DATABASE.md) for the full schema.
+This creates all 28 tables, indexes, and SQL functions. See [DATABASE.md](./DATABASE.md) for the full schema reference.
 
 ### Apply RLS Policies
 
-Run the SQL in `supabase/schema.sql` against your Supabase database (via the SQL Editor in the Supabase Dashboard). This enables Row-Level Security so users can only access their own data.
+Run `supabase/schema.sql` in your Supabase Dashboard → SQL Editor. This enables Row-Level Security so users can only access their own data.
 
 ## 4. Create Your Admin Account
 
 1. Start the dev server: `npm run dev`
-2. Go to `http://localhost:3000/signup` and create an account.
-3. Verify your email.
+2. Navigate to `http://localhost:3000/signup` and create an account
+3. Verify your email (check Supabase Auth dashboard if email doesn't arrive)
 4. Promote yourself to super-admin:
 
 ```sql
@@ -90,11 +88,11 @@ UPDATE profiles SET role = 'super-admin' WHERE email = 'your@email.com';
 npm run dev
 ```
 
-Visit `http://localhost:3000`. You should see the landing page.
+Visit `http://localhost:3000`.
 
 ### Key URLs
 
-| URL            | What It Does                    |
+| URL            | Purpose                         |
 | :------------- | :------------------------------ |
 | `/`            | Marketing landing page          |
 | `/login`       | Sign in                         |
@@ -105,45 +103,50 @@ Visit `http://localhost:3000`. You should see the landing page.
 | `/docs`        | Documentation (Nextra)          |
 | `/docs/api`    | API reference (Scalar)          |
 
-## 6. Available Commands
+## 6. Commands Reference
 
 ```bash
-npm run dev          # Start development server (http://localhost:3000)
+# Development
+npm run dev          # Start dev server (http://localhost:3000)
 npm run build        # Production build
 npm run start        # Start production server
-npm run type-check   # TypeScript strict mode check
-npm run db:push      # Push schema changes to database
-npm run db:generate  # Generate migration files
-npm run db:studio    # Open Drizzle Studio (visual DB editor)
-npm run test         # Run unit tests (Vitest)
-npm run test:e2e     # Run E2E tests (Playwright)
+npm run type-check   # TypeScript strict mode validation
 
-# i18n validation
-npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined translation keys
-npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
+# Database
+npm run db:push      # Push schema to Supabase
+npm run db:generate  # Generate migration SQL files
+npm run db:studio    # Open Drizzle Studio (visual DB editor)
+
+# Testing
+npm run test         # Unit tests (Vitest)
+npm run test:e2e     # E2E tests (Playwright)
+
+# i18n Validation
+npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined keys
+npx tsx scripts/find-missing-translations.ts  # Verify cross-locale parity
 ```
 
 ## 7. Remove Mock Data (When Ready)
 
-AgentNative includes demo data so the dashboard looks populated out of the box. When you have real data in your database, you can disable it:
+AgentNative includes demo data so the dashboard looks populated out of the box. When you have real data:
 
-**Quick toggle** — set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`. The dashboard will show real data (or empty states) instead of demo values.
+**Quick toggle:** Set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`.
 
-**Full removal** — follow the `/remove-mock-data` workflow for step-by-step instructions to delete the mock data file and clean up all 6 consumer files.
+**Full removal:** Follow the `/remove-mock-data` workflow for step-by-step instructions to clean up all consumer files.
 
-> **Note:** Mock data only appears when your database tables are empty. Once you create real invoices, activity logs, and subscriptions, the dashboard automatically displays your data.
+> Mock data only appears when your database tables are empty. Once you create real data, the dashboard automatically displays it.
 
 ## What's Next?
 
-| If You Want To...            | Read...                                |
-| :--------------------------- | :------------------------------------- |
-| Understand the architecture  | [ARCHITECTURE.md](./ARCHITECTURE.md)   |
-| Customize branding & theming | [CUSTOMIZATION.md](./CUSTOMIZATION.md) |
-| Set up payments              | [PAYMENTS.md](./PAYMENTS.md)           |
-| Configure email              | [EMAIL.md](./EMAIL.md)                 |
-| Deploy to production         | [DEPLOYMENT.md](./DEPLOYMENT.md)       |
-| Remove demo/mock data        | Workflow: `/remove-mock-data`          |
-| Add a new feature            | [WORKFLOWS.md](./WORKFLOWS.md)         |
+| Goal                         | Read                                     |
+| :--------------------------- | :--------------------------------------- |
+| Understand the architecture  | [ARCHITECTURE.md](./ARCHITECTURE.md)     |
+| Customize branding & theming | [CUSTOMIZATION.md](./CUSTOMIZATION.md)   |
+| Set up payments              | [PAYMENTS.md](./PAYMENTS.md)             |
+| Configure email              | [EMAIL.md](./EMAIL.md)                   |
+| Deploy to production         | [DEPLOYMENT.md](./DEPLOYMENT.md)         |
+| Add a new feature            | [WORKFLOWS.md](./WORKFLOWS.md)           |
+| Run a security audit         | [SECURITY_AUDIT.md](./SECURITY_AUDIT.md) |
 
 ---
 

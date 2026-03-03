@@ -1,258 +1,295 @@
 # Database
 
-> Complete database reference. Covers all 28 tables, Drizzle ORM patterns, migrations, SQL functions, and RLS policies.
+> PostgreSQL 15 via Supabase. 28 tables managed by Drizzle ORM. RLS on every table. pgvector for RAG.
 
-## Overview
+## Schema Overview
 
-| Property    | Value                                 |
-| :---------- | :------------------------------------ |
-| Database    | PostgreSQL (Supabase)                 |
-| ORM         | Drizzle ORM                           |
-| Schema File | `lib/db/schema.ts` (barrel re-export) |
-| Tables      | 27                                    |
-| PK Strategy | UUID                                  |
-| Timestamps  | `timestamptz` (timezone-aware)        |
-| String Type | `text` (not `varchar`)                |
-| Deletion    | Hard deletes with CASCADE             |
+### Core Domain
 
-## Schema Reference (28 Tables)
+| Table                      | Purpose                                  | Key Columns                                                                                     |
+| :------------------------- | :--------------------------------------- | :---------------------------------------------------------------------------------------------- |
+| `profiles`                 | User identity + subscription state       | `role`, `subscription_tier`, `ai_credits_balance`, `stripe_customer_id`, `onboarding_completed` |
+| `activity_logs`            | Audit trail (36 typed action categories) | `user_id`, `action`, `entity_type`, `entity_id`, `metadata`                                     |
+| `notification_preferences` | Email opt-in/out settings                | `user_id`, `marketing_emails`, `security_emails`                                                |
 
-### Core
+### Billing Domain
 
-| Table                      | Purpose                                | Key Columns                                                                                                                 |
-| :------------------------- | :------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`                 | User profiles (linked to `auth.users`) | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id`, `experience_level`, `goals` (JSONB), `product_usage` |
-| `projects`                 | User projects                          | `user_id`, `title`, `status`                                                                                                |
-| `activity_logs`            | User audit trail                       | `action`, `metadata`, `ip_address`                                                                                          |
-| `notification_preferences` | Email notification settings            | `marketing_emails`, `security_emails`                                                                                       |
+| Table           | Purpose                              | Key Columns                                                                                           |
+| :-------------- | :----------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| `subscriptions` | Active subscription records          | `user_id`, `provider_subscription_id`, `status`, `tier`, `current_period_end`, `cancel_at_period_end` |
+| `purchases`     | Lifetime + digital product purchases | `user_id`, `product_id`, `provider`, `amount_in_cents`                                                |
+| `invoices`      | Payment receipts                     | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                           |
+| `webhook_logs`  | Event audit + idempotency            | `event_id` (unique per provider), `provider`, `status`, `error_message`, `attempts`                   |
 
-### Billing
+### Content Domain
 
-| Table           | Purpose                                | Key Columns                                                                               |
-| :-------------- | :------------------------------------- | :---------------------------------------------------------------------------------------- |
-| `subscriptions` | Active subscriptions (provider-synced) | `provider`, `provider_subscription_id`, `status`                                          |
-| `purchases`     | One-time payment records               | `provider`, `tier_granted`, `amount`, `referral_id`                                       |
-| `invoices`      | Invoice records for PDF generation     | `invoice_number`, `amount`, `line_items` (JSONB). INSERT: service_role only, admin DELETE |
+| Table                 | Purpose                  | Key Columns                                                            |
+| :-------------------- | :----------------------- | :--------------------------------------------------------------------- |
+| `posts`               | Blog articles            | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
+| `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                         |
+| `contact_submissions` | Contact form entries     | `name`, `email`, `message`, `status`                                   |
+| `waitlist`            | Pre-launch email capture | `email`, `referral_source`                                             |
 
-### Content & Blog
+### AI & Support Domain
 
-| Table                  | Purpose                      | Key Columns                                     |
-| :--------------------- | :--------------------------- | :---------------------------------------------- |
-| `posts`                | Blog CMS entries             | `slug`, `content`, `published`, `author_id`     |
-| `blog_categories`      | Post categorization          | `name`, `slug`                                  |
-| `waitlist`             | Pre-launch email signups     | `email`, `source`                               |
-| `contact_submissions`  | Contact form inbox           | `name`, `email`, `subject`, `message`, `status` |
-| `generated_legal_docs` | AI-generated legal documents | `type`, `content`, `version`, `is_published`    |
+| Table                  | Purpose                      | Key Columns                                                            |
+| :--------------------- | :--------------------------- | :--------------------------------------------------------------------- |
+| `ai_conversations`     | Chat sessions                | `user_id` (nullable for guests), `title`, `language`                   |
+| `ai_messages`          | Individual messages          | `conversation_id`, `role`, `content`, `token_count`                    |
+| `knowledge_base`       | RAG document store           | `title`, `content`, `embedding` (vector 768), `category`, `source_url` |
+| `support_tickets`      | Help desk tickets            | `user_id`, `subject`, `status`, `priority`, `assigned_to`              |
+| `ticket_replies`       | Ticket conversation thread   | `ticket_id`, `user_id`, `content`, `is_admin_reply`                    |
+| `generated_legal_docs` | AI-generated legal documents | `type`, `content`, `generated_by`                                      |
 
-### AI & Support
+### Organization Domain
 
-| Table              | Purpose                  | Key Columns                                    |
-| :----------------- | :----------------------- | :--------------------------------------------- |
-| `ai_conversations` | Chat threads             | `user_id`, `status`, `message_count`           |
-| `ai_messages`      | Individual chat messages | `conversation_id`, `role`, `content`           |
-| `support_tickets`  | Support ticket records   | `subject`, `priority`, `status`, `assigned_to` |
-| `ticket_replies`   | Ticket thread replies    | `ticket_id`, `content`, `is_internal`          |
-| `knowledge_base`   | RAG vector storage       | `title`, `content`, `embedding` (vector 768)   |
+| Table             | Purpose                   | Key Columns                                           |
+| :---------------- | :------------------------ | :---------------------------------------------------- |
+| `organizations`   | Team/company entities     | `name`, `slug`, `owner_id`, `logo_url`                |
+| `org_members`     | Many-to-many users ↔ orgs | `org_id`, `user_id`, `role` (owner/admin/member)      |
+| `org_invitations` | Pending team invites      | `org_id`, `email`, `role`, `invited_by`, `expires_at` |
 
-### Organizations
+### Developer Tools Domain
 
-| Table             | Purpose                 | Key Columns                                             |
-| :---------------- | :---------------------- | :------------------------------------------------------ |
-| `organizations`   | Multi-tenant teams      | `name`, `slug`, `owner_id`, `max_members`, `seat_count` |
-| `org_members`     | Organization membership | `org_id`, `user_id`, `role` (owner/admin/member)        |
-| `org_invitations` | Pending invitations     | `email`, `token`, `status`, `expires_at`                |
+| Table            | Purpose                     | Key Columns                                                           |
+| :--------------- | :-------------------------- | :-------------------------------------------------------------------- |
+| `api_keys`       | API key management          | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`     |
+| `api_usage_logs` | API request tracking        | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms` |
+| `projects`       | User/org project management | `user_id`, `org_id`, `name`, `description`, `status`                  |
 
-### Affiliate System
+### Security Domain
 
-| Table               | Purpose                   | Key Columns                                   |
-| :------------------ | :------------------------ | :-------------------------------------------- |
-| `affiliates`        | Affiliate partners        | `code`, `commission_rate`, `total_earnings`   |
-| `referrals`         | Click/conversion tracking | `affiliate_id`, `status`, `commission_amount` |
-| `affiliate_payouts` | Payout records            | `amount`, `status`, `payment_method`          |
+| Table                 | Purpose                    | Key Columns                                                        |
+| :-------------------- | :------------------------- | :----------------------------------------------------------------- |
+| `passkeys`            | WebAuthn credentials       | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
+| `webauthn_challenges` | Temporary challenges (60s) | `challenge`, `user_id`, `expires_at`                               |
+| `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`              |
 
-| Table                 | Purpose                           | Key Columns                                             |
-| :-------------------- | :-------------------------------- | :------------------------------------------------------ |
-| `api_keys`            | Developer API keys                | `key_hash`, `scopes`, `rate_limit`, `usage_count`       |
-| `api_usage_logs`      | API request analytics             | `endpoint`, `method`, `status_code`, `response_time_ms` |
-| `passkeys`            | WebAuthn credentials              | `credential_id`, `public_key`, `counter`                |
-| `webauthn_challenges` | Temporary passkey auth challenges | `challenge`, `user_id`, `expires_at`                    |
-| `webhook_logs`        | Webhook idempotency tracking      | `event_id`, `provider`, `status`, `attempts`            |
+### Affiliate Domain
 
-> **Schema Drift Note:** `blog_categories` and `posts` tables are defined in both Drizzle schema (`lib/db/schema/`) and `supabase/schema.sql` with full RLS policies. `blog_categories` is defined before `posts` to satisfy FK constraints.
+| Table               | Purpose                 | Key Columns                                                |
+| :------------------ | :---------------------- | :--------------------------------------------------------- |
+| `affiliates`        | Affiliate accounts      | `user_id`, `code`, `commission_rate`, `status`             |
+| `referrals`         | Tracked referral visits | `affiliate_id`, `referred_user_id`, `ip_hash`, `converted` |
+| `affiliate_payouts` | Commission payments     | `affiliate_id`, `amount_in_cents`, `status`                |
 
-## Role Values
+## Drizzle ORM
 
-The `profiles.role` column uses these values:
+### Schema Organization
 
-| Value           | Description                                              |
-| :-------------- | :------------------------------------------------------- |
-| `'user'`        | Default authenticated user                               |
-| `'super-admin'` | Platform owner/admin (**hyphenated**, NOT `super_admin`) |
+```
+lib/db/
+├── index.ts              # Drizzle client (drizzle(pool, { schema }))
+└── schema/
+    ├── index.ts           # Barrel re-export of all domain files
+    ├── users.ts           # profiles, activity_logs, notification_preferences
+    ├── billing.ts         # subscriptions, purchases, invoices, webhook_logs
+    ├── content.ts         # posts, blog_categories, contact_submissions, waitlist
+    ├── ai-support.ts      # ai_conversations, ai_messages, knowledge_base, support_tickets, ticket_replies, generated_legal_docs
+    ├── organizations.ts   # organizations, org_members, org_invitations
+    ├── api-keys.ts        # api_keys, api_usage_logs, projects
+    ├── security.ts        # passkeys, webauthn_challenges, user_legal_consents
+    └── affiliates.ts      # affiliates, referrals, affiliate_payouts
+```
 
-Organization roles (`org_members.role`) are **separate** from platform roles:
-
-| Value      | Description                     |
-| :--------- | :------------------------------ |
-| `'owner'`  | Organization creator            |
-| `'admin'`  | Can manage members and settings |
-| `'member'` | Can view and participate        |
-
-## SQL Functions
-
-Two critical functions exist as stored procedures:
-
-### `deduct_credits(user_id, amount, action)`
-
-Atomically deducts AI credits with a `FOR UPDATE` row lock to prevent race conditions.
-
-### `search_knowledge_base(query_embedding, threshold, count)`
-
-Performs cosine similarity search using pgvector's IVFFlat index. Returns the most relevant knowledge base entries for RAG context injection.
-
-## Drizzle ORM Usage
-
-### Client Setup
+### Usage Patterns
 
 ```typescript
 import { db } from "@/lib/db";
-import { profiles, projects } from "@/lib/db/schema";
-```
+import { profiles, subscriptions } from "@/lib/db/schema";
+import { eq, and, desc } from "drizzle-orm";
 
-### Common Patterns
-
-**Insert:**
-
-```typescript
-const [project] = await db
-  .insert(projects)
-  .values({ userId: user.id, title: "New Project" })
-  .returning();
-```
-
-**Select with filter:**
-
-```typescript
-const userProjects = await db
+// Select with filter
+const user = await db
   .select()
-  .from(projects)
-  .where(eq(projects.userId, user.id))
-  .orderBy(desc(projects.createdAt));
-```
+  .from(profiles)
+  .where(eq(profiles.id, userId))
+  .limit(1);
 
-**Update:**
+// Join
+const userWithSub = await db
+  .select()
+  .from(profiles)
+  .leftJoin(subscriptions, eq(profiles.id, subscriptions.userId))
+  .where(eq(profiles.id, userId));
 
-```typescript
+// Insert
+const [newProject] = await db
+  .insert(projects)
+  .values({ name: "My Project", userId: user.id })
+  .returning();
+
+// Update with ownership
 await db
-  .update(profiles)
-  .set({ displayName: "New Name" })
-  .where(eq(profiles.id, user.id));
-```
+  .update(projects)
+  .set({ name: "Updated" })
+  .where(
+    and(
+      eq(projects.id, projectId),
+      eq(projects.userId, user.id), // Ownership gate
+    ),
+  );
 
-**Delete:**
-
-```typescript
+// Delete with ownership
 await db
   .delete(projects)
   .where(and(eq(projects.id, projectId), eq(projects.userId, user.id)));
 ```
 
-**Join:**
+### Design Conventions
 
-```typescript
-const tickets = await db
-  .select()
-  .from(supportTickets)
-  .leftJoin(ticketReplies, eq(ticketReplies.ticketId, supportTickets.id))
-  .where(eq(supportTickets.userId, user.id));
+| Convention                 | Rationale                                                   |
+| :------------------------- | :---------------------------------------------------------- |
+| UUID primary keys          | Globally unique, no sequential enumeration                  |
+| `timestamptz` for dates    | Timezone-aware, no UTC conversion bugs                      |
+| `text` not `varchar`       | PostgreSQL treats them identically, avoids arbitrary limits |
+| Hard deletes + CASCADE     | Simpler model; `activity_logs` preserves history            |
+| JSONB for metadata         | Flexible extension (goals, product_usage, line_items)       |
+| Indexes inside `pgTable()` | Drizzle #5064: standalone indexes crash Turbopack builds    |
+
+## SQL Functions
+
+### deduct_credits
+
+Atomic credit deduction with `FOR UPDATE` row locking:
+
+```sql
+CREATE OR REPLACE FUNCTION deduct_credits(p_user_id UUID, p_cost INTEGER)
+RETURNS INTEGER AS $$
+DECLARE
+  current_balance INTEGER;
+BEGIN
+  SELECT ai_credits_balance INTO current_balance
+  FROM profiles WHERE id = p_user_id FOR UPDATE;
+
+  IF current_balance < p_cost THEN
+    RAISE EXCEPTION 'Insufficient credits';
+  END IF;
+
+  UPDATE profiles SET ai_credits_balance = ai_credits_balance - p_cost
+  WHERE id = p_user_id;
+
+  RETURN current_balance - p_cost;
+END;
+$$ LANGUAGE plpgsql;
+```
+
+### search_knowledge_base
+
+pgvector cosine similarity search for RAG:
+
+```sql
+CREATE OR REPLACE FUNCTION search_knowledge_base(
+  query_embedding vector(768),
+  match_threshold float DEFAULT 0.7,
+  match_count int DEFAULT 5
+)
+RETURNS TABLE (id UUID, title TEXT, content TEXT, similarity float) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT kb.id, kb.title, kb.content,
+    1 - (kb.embedding <=> query_embedding) AS similarity
+  FROM knowledge_base kb
+  WHERE 1 - (kb.embedding <=> query_embedding) > match_threshold
+  ORDER BY kb.embedding <=> query_embedding
+  LIMIT match_count;
+END;
+$$ LANGUAGE plpgsql;
 ```
 
 ## Indexing Strategy
 
-The database uses a 3-tier indexing architecture optimized for Supabase RLS performance:
-
-### Partial Index for RLS Admin Checks
-
-Every RLS admin policy uses `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`. A partial index eliminates sequential scans:
+### Composite Indexes (Multi-Column)
 
 ```sql
-CREATE INDEX idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin';
+-- API usage: filter by key + time range
+CREATE INDEX idx_api_usage_logs_key_created ON api_usage_logs(api_key_id, created_at);
+
+-- Referrals: affiliate lookup + date range
+CREATE INDEX idx_referrals_affiliate_created ON referrals(affiliate_id, created_at);
+
+-- Org members: lookup by org + user
+CREATE INDEX idx_org_members_org_user ON org_members(org_id, user_id);
 ```
 
-### Composite Indexes
+### Partial Indexes (Conditional)
 
-Composite indexes serve common query patterns (user feeds, admin queues, analytics):
+```sql
+-- Only index active subscriptions (skip cancelled/expired)
+CREATE INDEX idx_subscriptions_active ON subscriptions(user_id)
+  WHERE status IN ('active', 'trialing');
 
-| Table              | Index                                                       | Pattern             |
-| :----------------- | :---------------------------------------------------------- | :------------------ |
-| `activity_logs`    | `(user_id, created_at DESC)`                                | User activity feed  |
-| `api_usage_logs`   | `(user_id, created_at DESC)`, `(endpoint, created_at DESC)` | Analytics queries   |
-| `invoices`         | `(user_id, invoice_date DESC)`                              | Billing history     |
-| `ai_conversations` | `(user_id, status)`, `(user_id, created_at DESC)`           | Conversation lists  |
-| `support_tickets`  | `(user_id, status)`, `(status, created_at DESC)`            | Ticket queues       |
-| `webhook_logs`     | `(provider, status)`, `(status, created_at DESC)`           | Monitoring/retry    |
-| `org_members`      | `(org_id, user_id)`, `(org_id, role)`                       | Membership lookups  |
-| `org_invitations`  | `(org_id, status)`                                          | Pending invites     |
-| `referrals`        | `(affiliate_id, status)`, `(affiliate_id, clicked_at DESC)` | Conversion tracking |
+-- Only index published blog posts
+CREATE INDEX idx_posts_published ON posts(published_at)
+  WHERE published_at IS NOT NULL;
 
-### Single-Column Indexes
-
-Used only for low-cardinality filters or unique lookup patterns (e.g., `profiles.email`, `profiles.customer_id`, `invoices.status`).
-
-> **Rule:** Never add a single-column index if the column is already the leading column of a composite index — the composite covers it.
-
-## Migrations
-
-### Push Schema Changes (Development)
-
-```bash
-npm run db:push
+-- Only index pending invitations
+CREATE INDEX idx_org_invitations_pending ON org_invitations(email)
+  WHERE accepted_at IS NULL AND expires_at > NOW();
 ```
 
-This directly applies schema changes to the database. Use this during development for fast iteration.
+### RLS-Optimized Indexes
 
-### Generate Migration Files (Production)
-
-```bash
-npm run db:generate
+```sql
+-- Admin check: profiles role lookup (used in every RLS admin policy)
+CREATE INDEX idx_profiles_role ON profiles(id, role);
 ```
 
-This generates SQL migration files that can be reviewed and version-controlled. Use this before deploying to production.
+### Vector Index
 
-### Visual Database Editor
-
-```bash
-npm run db:studio
+```sql
+-- pgvector cosine similarity
+CREATE INDEX idx_knowledge_base_embedding ON knowledge_base
+  USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100);
 ```
-
-Opens Drizzle Studio — a visual database browser at `https://local.drizzle.studio`.
 
 ## Row-Level Security (RLS)
 
-Every table has RLS policies defined in `supabase/schema.sql`. Key patterns:
+All policies are defined in `supabase/schema.sql` and applied via the Supabase SQL Editor.
 
 ```sql
--- Users can only read their own data
-CREATE POLICY "Users can view own profile"
-  ON profiles FOR SELECT
-  USING ((select auth.uid()) = id);
+-- Enable RLS
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
 
--- Users can only update their own data
-CREATE POLICY "Users can update own profile"
-  ON profiles FOR UPDATE
-  USING ((select auth.uid()) = id);
+-- Users read own data
+CREATE POLICY "Users can view own projects"
+  ON projects FOR SELECT
+  USING ((select auth.uid()) = user_id);
+
+-- Users create own data
+CREATE POLICY "Users can create projects"
+  ON projects FOR INSERT
+  WITH CHECK ((select auth.uid()) = user_id);
+
+-- Users update own data
+CREATE POLICY "Users can update own projects"
+  ON projects FOR UPDATE
+  USING ((select auth.uid()) = user_id);
+
+-- Admin override
+CREATE POLICY "Admins can view all projects"
+  ON projects FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+  );
 ```
 
-> **Note:** Always use `(select auth.uid())` (with subquery) instead of `auth.uid()` directly. The subquery is cached and evaluated once per query, not per row.
+**Performance:** Use `(select auth.uid())` (subquery) — cached once per query, not evaluated per row.
 
-## Adding a New Table
+## Migration Commands
 
-Follow the [database-migration workflow](../.agent/workflows/database-migration.md):
+```bash
+npm run db:push      # Push schema changes directly to Supabase (development)
+npm run db:generate  # Generate migration SQL files (production deployments)
+npm run db:studio    # Open Drizzle Studio (visual database editor at localhost:4983)
+```
 
-1. Define the table in the appropriate domain file under `lib/db/schema/` (e.g., `users.ts`, `billing.ts`, `support.ts`), then re-export from `lib/db/schema.ts`
-2. Add RLS policies in `supabase/schema.sql`
-3. Run `npm run db:push` (dev) or `npm run db:generate` (prod)
-4. Add corresponding Server Actions in `app/actions/`
-5. Add Zod validation schemas in `lib/validations/`
+### Production Migrations
+
+1. Make schema changes in `lib/db/schema/` domain files
+2. `npm run db:generate` → creates versioned SQL in `drizzle/` directory
+3. Review generated SQL
+4. Apply to production via Supabase Dashboard → SQL Editor or CI pipeline
 
 ---
 

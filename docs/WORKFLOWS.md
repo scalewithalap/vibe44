@@ -1,176 +1,100 @@
 # Workflows
 
-> 14 agent workflows for common development tasks. Each workflow is a step-by-step guide located in `.agent/workflows/`.
+> 14 step-by-step playbooks in `.agent/workflows/` that guide AI coding agents through complex operations. Each workflow is a decision tree — not a tutorial — designed to produce correct output on the first attempt.
 
-## Workflow Reference
+## How Workflows Work
 
-| Workflow             | File                      | Purpose                             |
-| :------------------- | :------------------------ | :---------------------------------- |
-| Add Feature          | `add-feature.md`          | End-to-end feature scaffolding      |
-| Add API Route        | `add-api-route.md`        | New API route with validation       |
-| Add UI Component     | `add-ui-component.md`     | Component following design system   |
-| Add Payment Provider | `add-payment-provider.md` | New provider for Universal Adapter  |
-| Add Email Template   | `add-email-template.md`   | New email with i18n content         |
-| Add Locale           | `add-locale.md`           | New language with 100% key parity   |
-| Add OAuth Provider   | `add-oauth-provider.md`   | Social login (Google, GitHub, etc.) |
-| Database Migration   | `database-migration.md`   | Schema changes + RLS policies       |
-| Deploy               | `deploy.md`               | Production deployment checklist     |
-| Debugging            | `debugging.md`            | Troubleshooting common issues       |
-| Security Audit       | `security-audit.md`       | Security review checklist           |
-| Testing              | `testing.md`              | Unit + E2E test creation            |
-| Remove Org Feature   | `remove-org-feature.md`   | Remove multi-tenancy cleanly        |
-| Remove Mock Data     | `remove-mock-data.md`     | Remove demo data for production     |
+Workflows are markdown files in `.agent/workflows/` that AI coding agents read before performing a task. Each workflow:
 
-## Using Workflows
+1. **Loads context** — directs the agent to read specific SKILL.md sections and source files
+2. **Defines the procedure** — step-by-step instructions with decision points
+3. **Enforces patterns** — references actual code conventions, not abstract guidelines
+4. **Includes verification** — a checklist to validate the output
 
-Workflows are designed for AI agents (like GitHub Copilot, Cursor, or Antigravity) to follow step-by-step. They can also be followed manually.
+## Workflow Inventory
 
-### With AI Agents
+| Workflow             | File                      | Purpose                                                      |
+| :------------------- | :------------------------ | :----------------------------------------------------------- |
+| Add Feature          | `add-feature.md`          | Full-stack feature: schema → action → UI → RLS → i18n        |
+| Add API Route        | `add-api-route.md`        | oRPC procedure or Route Handler with auth + validation       |
+| Add UI Component     | `add-ui-component.md`     | Glassmorphism 2.0 component with motion and accessibility    |
+| Add Payment Provider | `add-payment-provider.md` | New provider implementing PaymentProvider interface          |
+| Add Email Template   | `add-email-template.md`   | Email template with i18n content across all 3 locales        |
+| Add Locale           | `add-locale.md`           | New language with 100% key parity verification               |
+| Add OAuth Provider   | `add-oauth-provider.md`   | Supabase OAuth configuration + callback handling             |
+| Database Migration   | `database-migration.md`   | Schema change → Drizzle push → RLS policies                  |
+| Deploy               | `deploy.md`               | Vercel/Railway deployment with env var checklist             |
+| Debugging            | `debugging.md`            | Systematic triage: logs → classify → fix → verify            |
+| Security Audit       | `security-audit.md`       | OWASP-aligned audit: auth → RLS → input → webhooks → headers |
+| Testing              | `testing.md`              | E2E (Playwright) + Unit (Vitest) test creation               |
+| Remove Org Feature   | `remove-org-feature.md`   | Safely disable multi-tenancy without breaking the app        |
+| Remove Mock Data     | `remove-mock-data.md`     | Clean up demo data for production launch                     |
 
-Use the slash command in your AI coding assistant:
+## Usage
 
-```
-/add-feature
-/database-migration
-/deploy
-```
+### With AI Coding Agents
 
-### Manually
+Reference workflows directly in your prompts:
 
-Read the workflow file in `.agent/workflows/` and follow each step.
-
-## Workflow Summaries
-
-### Add Feature (`add-feature.md`)
-
-1. Define feature scope and data model.
-2. Add database tables (Drizzle schema + RLS).
-3. Create Server Actions with validation.
-4. Build UI components with Glass 2.0.
-5. Add translations (all 3 locales).
-6. Add tests (unit + E2E).
-7. Update documentation.
-
-### Add API Route (`add-api-route.md`)
-
-1. Create route file in `app/api/{name}/route.ts`.
-2. Add auth check (if protected).
-3. Add Zod validation on request body.
-4. Implement rate limiting.
-5. Add CSRF exemption if needed.
-6. Add to oRPC router (if applicable).
-
-### Add UI Component (`add-ui-component.md`)
-
-1. Create component in `components/{area}/`.
-2. Apply Glass 2.0 surface system.
-3. Use `font-heading` / `font-body` typography.
-4. Add `m.div` spring animations.
-5. Use semantic color tokens.
-6. Add `aria-label` on icon buttons.
-7. Add Enter key support on dialogs/modals with `CornerDownLeft` indicator.
-8. Use spinning `⏳` emoji for loading states.
-9. Add translation keys (no hardcoded strings).
-10. Test dark mode + mobile responsive.
-
-### Database Migration (`database-migration.md`)
-
-1. Define table in the appropriate `lib/db/schema/` domain file (e.g., `users.ts`, `billing.ts`).
-2. Add RLS policies in `supabase/schema.sql`.
-3. Run `npm run db:push` (dev) or `npm run db:generate` (prod).
-4. Create Server Actions for CRUD.
-5. Add Zod validation schemas.
-
-### Add Payment Provider (`add-payment-provider.md`)
-
-1. Create `lib/payments/providers/{name}.ts`.
-2. Implement `PaymentProvider` interface.
-3. Register in factory (`lib/payments/index.ts`).
-4. Create webhook route (`app/api/webhooks/{name}/route.ts`).
-5. Add env vars to `.env.example`.
-6. Add product ID mappings.
-
-### Add Email Template (`add-email-template.md`)
-
-1. Define content in `locales/emails/{lang}.ts` (all 3 languages).
-2. Create render function in `lib/email/templates.ts`.
-3. Trigger from Server Action or background task.
-
-### Add Locale (`add-locale.md`)
-
-1. Create `{lang}.ts` in each sub-module of `locales/frontend/`.
-2. Create root aggregator `locales/frontend/{lang}.ts`.
-3. Add to `i18n/routing.ts` and `middleware.ts`.
-4. Verify 100% key parity with existing locales.
-5. Run `npx tsx scripts/find-missing-translations.ts` to confirm zero discrepancies.
-
-### Add OAuth Provider (`add-oauth-provider.md`)
-
-1. Enable provider in Supabase Dashboard → Auth → Providers.
-2. Add to `lib/config/app.ts` social auth config.
-3. Update `components/auth/social-buttons.tsx`.
-4. Add translations to locale files.
-
-### Deploy (`deploy.md`)
-
-1. Push to main branch.
-2. Verify environment variables in Vercel/Railway.
-3. Run post-deploy checklist (auth, payments, webhooks, email).
-
-### Debugging (`debugging.md`)
-
-Common patterns:
-
-- **Build errors:** Check `npm run type-check` output.
-- **Auth issues:** Verify Supabase URL + keys, check RLS policies.
-- **Payment webhooks:** Check `webhook_logs` table, verify webhook secret.
-- **Email not sending:** Verify API key, check provider logs.
-
-### Security Audit (`security-audit.md`)
-
-1. Auth check on every Server Action.
-2. Zod validation on all inputs.
-3. Ownership verification before mutations.
-4. RLS policies on all tables.
-5. Rate limiting on public endpoints.
-6. Generic error messages (no stack traces).
-7. CSRF protection on mutating endpoints.
-
-### Testing (`testing.md`)
-
-**Unit Tests (Vitest):**
-
-```bash
-npm run test
+```text
+Read .agent/workflows/add-feature.md, then build a [feature name] feature.
 ```
 
-**E2E Tests (Playwright):**
+The workflow tells the agent exactly which files to read, what pattern to follow, and how to verify the output.
 
-```bash
-npm run test:e2e
+### With Slash Commands
+
+If your IDE supports slash commands, each workflow maps to a command:
+
+```
+/add-feature       → Build a full-stack feature
+/add-api-route     → Create an API endpoint
+/add-ui-component  → Build a design system component
+/database-migration → Modify the database schema
+/deploy            → Deploy to production
+/debugging         → Troubleshoot an issue
+/security-audit    → Run a security review
+/testing           → Write tests
 ```
 
-Priority test targets: Auth flow, checkout, dashboard data loading, AI chat.
+## Workflow Structure
 
-### Remove Org Feature (`remove-org-feature.md`)
+Every workflow follows this template:
 
-Cleanly removes multi-tenancy if you don't need it:
+```markdown
+---
+description: [What this workflow does]
+---
 
-1. Remove org-related tables from schema.
-2. Remove org components and pages.
-3. Remove org Server Actions.
-4. Update middleware (remove org context).
-5. Clean locale files.
+## Pre-Work
 
-### Remove Mock Data (`remove-mock-data.md`)
+Read: [specific SKILL.md sections and source files]
 
-Removes all demo/mock data when your database has real data:
+## Steps
 
-1. Set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`.
-2. Delete `lib/constants/mock-data.ts` if no longer needed.
-3. Remove mock data imports from all 6 consumer files.
-4. Verify dashboard displays empty states or real data.
-5. Run `npm run type-check` to confirm no broken imports.
+1. [Action with specific file paths and patterns]
+2. [Decision point: if X, do Y; if Z, do W]
+3. ...
+
+## Verification
+
+- [ ] TypeScript compiles: npx tsc --noEmit
+- [ ] Lint passes: npm run lint
+- [ ] [Feature-specific checks]
+```
+
+## Relationship to SKILL.md Files
+
+Workflows reference SKILL.md files for context but don't duplicate them:
+
+| Resource                              | Contains                          | Used For                   |
+| :------------------------------------ | :-------------------------------- | :------------------------- |
+| `.agent/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context injection  |
+| `.agent/skills/agentnative-frontend/` | Design system, components, motion | Frontend context injection |
+| `.agent/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context injection     |
+| `.agent/workflows/`                   | Step-by-step procedures           | Task execution playbooks   |
+
+SKILL.md = "what the architecture looks like" | Workflows = "how to change it safely"
 
 ---
 

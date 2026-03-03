@@ -1,311 +1,327 @@
 # Frontend
 
-> Design system, component inventory, motion physics, typography, and SSR/RSC patterns.
+> Design system, component architecture, motion physics, SSR/RSC patterns, form handling, and accessibility.
 
 ## Design System: Glassmorphism 2.0
 
-Every surface in AgentNative uses layered glass with prismatic overlays. This is non-negotiable.
+### Surface System
 
-### Glass Surface System
-
-| Layer          | Tailwind Classes                                       | Purpose               |
-| :------------- | :----------------------------------------------------- | :-------------------- |
-| Base Container | `bg-white/50 backdrop-blur-2xl border border-white/10` | Cards, panels         |
-| Hover Effect   | `hover:bg-white/10 transition-all duration-500`        | Interaction feedback  |
-| Inner Card     | `bg-white/50 backdrop-blur-md border border-white/20`  | Nested elements       |
-| Shadows        | `shadow-xl shadow-primary/5`                           | Colored ambient depth |
-
-### Crystal Card Pattern
+Every elevated surface uses the Crystal Card pattern — a translucent glass panel with an iridescent light refraction overlay:
 
 ```tsx
-<div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 backdrop-blur-2xl bg-white/50 hover:bg-white/10 transition-all duration-500">
-  {/* Iridescent Shine Overlay */}
+<div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 backdrop-blur-2xl bg-white/5 hover:bg-white/10 transition-all duration-500">
+  {/* Iridescent shine overlay */}
   <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+  {/* Content */}
   <div className="relative z-10">{children}</div>
 </div>
 ```
 
+### Glass Surface Tokens
+
+| Layer              | Class                                                                     | Use Case           |
+| :----------------- | :------------------------------------------------------------------------ | :----------------- |
+| Crystal Card       | `bg-white/5 backdrop-blur-2xl border-white/10`                            | Primary containers |
+| Crystal Card Hover | `hover:bg-white/10 transition-all duration-500`                           | Interactive cards  |
+| Depth Layer        | `bg-white/[0.02] backdrop-blur-xl border-white/[0.06]`                    | Nested panels      |
+| Elevated           | `bg-white/10 backdrop-blur-3xl border-white/15`                           | Modals, dropdowns  |
+| Iridescent Overlay | `bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20` | Light refraction   |
+
 ### GlowCard Component
+
+For cards that need an animated gradient glow on hover, use the `GlowCard` component from `components/ui/glow-card`:
 
 ```tsx
 import { GlowCard } from "@/components/ui/glow-card";
-<GlowCard color="violet">{/* content */}</GlowCard>;
-// Colors: blue, green, emerald, amber, violet, cyan, rose, indigo, sky
+
+<GlowCard>
+  <h3 className="font-heading font-bold">Feature</h3>
+  <p className="font-body text-muted-foreground">Description</p>
+</GlowCard>;
 ```
 
-### Emoji Loader Pattern
+## Typography
 
-All loading states use a spinning time-emoji instead of traditional spinner icons:
+### Tri-Font System
 
-```tsx
-<span className="ml-0.5 animate-spin">⏳</span>
-```
+| Font          | CSS Variable     | Class          | Usage                      |
+| :------------ | :--------------- | :------------- | :------------------------- |
+| Host Grotesk  | `--font-heading` | `font-heading` | Headlines, CTAs, nav items |
+| DM Sans       | `--font-body`    | `font-body`    | Body text, descriptions    |
+| Fragment Mono | `--font-mono`    | `font-mono`    | Code, data, metrics, IDs   |
 
-This applies system-wide across all auth forms, dashboard views, billing actions, MFA/passkey buttons, API key generation, project creation, support chat, ticket replies, and super-admin interfaces.
+### Scale
 
-## Typography (Tri-Font System)
+| Element              | Classes                                                          |
+| :------------------- | :--------------------------------------------------------------- |
+| Page title (h1)      | `font-heading text-4xl md:text-5xl font-bold tracking-tight`     |
+| Section heading (h2) | `font-heading text-2xl md:text-3xl font-semibold tracking-tight` |
+| Card title (h3)      | `font-heading text-lg font-semibold`                             |
+| Body text            | `font-body text-base leading-relaxed`                            |
+| Caption              | `font-body text-sm text-muted-foreground`                        |
+| Metric / data        | `font-mono text-xs uppercase tracking-wider`                     |
 
-| Scope     | Font          | Class          | Usage                  |
-| :-------- | :------------ | :------------- | :--------------------- |
-| Headings  | Host Grotesk  | `font-heading` | H1–H6, card headers    |
-| Body      | DM Sans       | `font-body`    | Paragraphs, UI text    |
-| Data/Code | Fragment Mono | `font-mono`    | Prices, API keys, code |
+## Color Palette
+
+### OKLCH Semantic Tokens
+
+All colors are defined as OKLCH values in `app/globals.css` with both `:root` (light) and `.dark` (dark) variants.
 
 **Rules:**
 
-- Always use `font-heading` for headings, never `font-sans`.
-- Never mix: mono for headings or heading font for paragraphs = a bug.
-- Fonts are defined in `app/layout.tsx`, auto-applied via `app/globals.css`.
-- Global CSS applies `font-heading` with `-tracking-[0.3px]` and `font-medium` to `input`, `textarea`, and `select` elements.
-- `[type="file"]` elements inherit button tracking (`tracking-tighter`).
+- ✅ Use semantic tokens: `text-foreground`, `bg-background`, `text-muted-foreground`, `bg-primary`, `text-primary-foreground`
+- ❌ Never use hardcoded colors: `text-white`, `bg-black`, `text-gray-500` (breaks dark mode)
 
-## Color Palette (OKLCH)
+### Key Tokens
 
-Always use **semantic tokens**. Raw colors break dark mode.
+| Token           | Light Mode                       | Dark Mode                             |
+| :-------------- | :------------------------------- | :------------------------------------ |
+| `--background`  | Near-white                       | Deep blue-black                       |
+| `--foreground`  | Near-black                       | Near-white                            |
+| `--primary`     | Purple (`oklch(46.5% 0.24 302)`) | Bright purple (`oklch(56% 0.29 301)`) |
+| `--muted`       | Light gray                       | Dark gray                             |
+| `--destructive` | Red                              | Red (adjusted for dark)               |
+
+Dark mode is handled by `next-themes` via `ThemeProvider` in `app/layout.tsx`.
+
+## Component Inventory
+
+57 shadcn/ui components — you own the source code in `components/ui/`:
+
+| Category   | Components                                                                                                                                        |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout     | `card`, `separator`, `scroll-area`, `sheet`, `sidebar`, `tabs`, `accordion`, `collapsible`                                                        |
+| Forms      | `button`, `input`, `floating-label-input`, `textarea`, `checkbox`, `radio-group`, `select`, `switch`, `slider`, `calendar`, `date-picker`, `form` |
+| Feedback   | `alert`, `alert-dialog`, `badge`, `progress`, `skeleton`, `sonner` (toasts), `tooltip`                                                            |
+| Navigation | `breadcrumb`, `dropdown-menu`, `menubar`, `navigation-menu`, `pagination`, `command`                                                              |
+| Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
+| Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
+| Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
+
+### Key Component Rules
+
+| Rule               | Detail                                                           |
+| :----------------- | :--------------------------------------------------------------- |
+| Forms use          | `FloatingLabelInput` (not separate `Input` + `Label`)            |
+| Loading indicators | Spinning `⏳` emoji (`<span className="animate-spin">⏳</span>`) |
+| Dialogs            | Enter key support via `onKeyDown` handler                        |
+| Action buttons     | `CornerDownLeft` icon indicator                                  |
+| Icon-only buttons  | Must have `aria-label`                                           |
+| Class merging      | Always use `cn()` from `@/lib/utils`                             |
+
+## Motion & Animation
+
+### Library
+
+`motion/react` (NOT `framer-motion`) with `LazyMotion` for bundle optimization (~15KB vs ~100KB).
 
 ```tsx
 // ✅ Correct
-<div className="bg-background text-foreground" />
-<button className="bg-primary text-primary-foreground" />
-
-// ❌ Wrong (breaks dark mode)
-<div className="bg-white text-black" />
-```
-
-| Token          | Light                    | Dark                   |
-| :------------- | :----------------------- | :--------------------- |
-| `--background` | `oklch(0.985 0.005 260)` | `oklch(0.18 0.04 260)` |
-| `--foreground` | `oklch(0.2 0.02 260)`    | `oklch(0.98 0.01 260)` |
-| `--primary`    | `oklch(46.5% 0.24 302)`  | `oklch(56% 0.29 301)`  |
-
-## Component Inventory (57 shadcn/ui)
-
-| Category   | Components                                                                              |
-| :--------- | :-------------------------------------------------------------------------------------- |
-| Forms      | Button, Input,**FloatingLabelInput**, Textarea, Select, Checkbox, Radio, Switch, Slider |
-| Display    | Card, Badge, Avatar, Skeleton, Progress, Separator,**GlowCard**                         |
-| Feedback   | Alert, AlertDialog, Dialog, Sheet, Drawer, Tooltip                                      |
-| Navigation | Tabs, Accordion, Breadcrumb, Pagination, NavigationMenu                                 |
-| Data       | Table, Calendar, Chart                                                                  |
-| Overlay    | Popover, HoverCard, ContextMenu, DropdownMenu, Command                                  |
-| Layout     | Sidebar, ScrollArea, Resizable, Collapsible                                             |
-
-> **FloatingLabelInput** is the standard across all forms (auth, checkout, contact, settings, projects, org, tickets). Do NOT use `Input` + `FormLabel` separately.
-
-## Motion Physics
-
-> **Package:** `motion` (v11+), NOT `framer-motion`. Use `m.div`, NOT `motion.div`.
-
-```tsx
 import { m } from "motion/react";
+<m.div animate={{ opacity: 1 }} />;
+
+// ❌ Wrong — bloats bundle
+import { motion } from "framer-motion";
+<motion.div animate={{ opacity: 1 }} />;
 ```
 
-Wrapped in **LazyMotion** (`components/providers/motion-provider.tsx`) with `domAnimation` feature flag (~15KB vs ~100KB).
-
-### FadeInStagger Pattern (Required for lists/grids)
+### Staggered Fade-In Pattern
 
 ```tsx
 const containerVariants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 },
+  },
 };
+
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", stiffness: 300, damping: 30 },
+  },
 };
 
-<m.ul variants={containerVariants} initial="hidden" animate="show">
-  <m.li variants={itemVariants}>Item</m.li>
-</m.ul>;
+<m.div variants={containerVariants} initial="hidden" animate="show">
+  {items.map((item) => (
+    <m.div key={item.id} variants={itemVariants}>
+      {item.content}
+    </m.div>
+  ))}
+</m.div>;
 ```
 
-### Micro-Interactions
+### Physics Defaults
 
-| Interaction  | Animation                     |
-| :----------- | :---------------------------- |
-| Button Click | `scale: 0.98` → `scale: 1`    |
-| Card Hover   | `scale: 1.02`, `bg-white/10`  |
-| Modal Open   | `spring` with `stiffness: 50` |
+| Animation Type | Config                                            |
+| :------------- | :------------------------------------------------ |
+| Enter          | `{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }`      |
+| Spring         | `{ type: "spring", stiffness: 300, damping: 30 }` |
+| Stagger        | `{ staggerChildren: 0.1 }`                        |
+| Hover          | `{ scale: 1.02, transition: { duration: 0.2 } }`  |
 
-## SSR/RSC Patterns
+## SSR / RSC Patterns
 
-**Default to Server Components.** Only add `"use client"` when needed.
+### Server Components (Default)
 
-| Use Case                           | RSC or Client? |
-| :--------------------------------- | :------------- |
-| Data fetching, static rendering    | RSC            |
-| `useState`, `useEffect`, `onClick` | Client         |
-| Motion animations (`m.div`)        | Client         |
-| Supabase Realtime subscriptions    | Client         |
+Pages are Server Components by default. Data fetching happens on the server:
 
 ```tsx
-// Page (RSC) — fetch data on server
+// app/(protected)/dashboard/page.tsx — Server Component
+export default async function DashboardPage() {
+  const data = await getDashboardData(); // Server Action
+  return <DashboardClient data={data} />;
+}
+```
+
+### Client Components (Opt-In)
+
+Only add `"use client"` when the component needs:
+
+- `useState`, `useEffect`, `useRef`
+- Event handlers (`onClick`, `onChange`)
+- Browser APIs (`window`, `localStorage`)
+- Animation (`m.div` from `motion/react`)
+
+### Client Island Pattern
+
+Split large components into a Server Component wrapper + small Client Island:
+
+```tsx
+// Server (zero JS shipped)
 export default async function Page() {
-  const data = await fetchData();
-  return <InteractiveComponent data={data} />;
+  const data = await getData();
+  return <InteractiveWidget data={data} />;
 }
 
-// Component (Client) — interactive UI only
-"use client";
-export function InteractiveComponent({ data }: Props) {
-  const [state, setState] = useState();
-  return <m.div animate={{ opacity: 1 }}>{...}</m.div>;
+// Client (minimal JS)
+("use client");
+export function InteractiveWidget({ data }: Props) {
+  const [state, setState] = useState(data);
+  return <m.div>{/* Interactive UI */}</m.div>;
 }
 ```
 
 ## Form Patterns
 
-**Stack:** Zod (validation) + React Hook Form (state) + `@hookform/resolvers` (bridge)
+### Zod + React Hook Form
 
 ```tsx
+"use client";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 
-const schema = z.object({ email: z.email(), password: z.string().min(8) });
-type FormData = z.infer<typeof schema>;
+const schema = z.object({
+  name: z.string().min(1, "Required").max(100),
+  email: z.string().email("Invalid email"),
+});
 
-function LoginForm() {
-  const form = useForm<FormData>({ resolver: zodResolver(schema) });
+export function MyForm() {
+  const form = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { name: "", email: "" },
+  });
+
+  async function onSubmit(data: z.infer<typeof schema>) {
+    const result = await serverAction(data);
+    if (!result.success) toast.error(result.error);
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormField name="email" render={...} />
-        <Button type="submit">Login</Button>
+        <FloatingLabelInput label="Name" {...form.register("name")} />
+        <FloatingLabelInput label="Email" {...form.register("email")} />
+        <Button type="submit" disabled={form.formState.isSubmitting}>
+          {form.formState.isSubmitting ? (
+            <span className="animate-spin">⏳</span>
+          ) : (
+            "Submit"
+          )}
+        </Button>
       </form>
     </Form>
   );
 }
 ```
 
-### Onboarding Form Submission
-
-The multi-stage `/onboarding` flow wraps each step in `<m.form>` components with primary navigation buttons set to `type="submit"`, enabling Enter key progression through all steps (Step 1 → Step 2 → ... → Step 5 → Complete):
-
-```tsx
-<m.form onSubmit={handleNext}>
-  {/* Step content fields */}
-  <Button type="submit">{t("next")}</Button>
-  <Button type="button" onClick={handleSkip}>
-    {t("skip")}
-  </Button>
-</m.form>
-```
-
-**React Compiler stability:** The `updateStep` function is wrapped in `useCallback` with explicit dependency arrays to ensure deterministic, stable function references. Checkbox groups use `onCheckedChange` with `e.stopPropagation()` to prevent state conflict loops. Hardcoded app names are replaced with `config.app.shortName`.
-
 ## Bundle Optimization
 
-| Library                 | Size     | Strategy                                      |
-| :---------------------- | :------- | :-------------------------------------------- |
-| `recharts`              | ~200KB   | Dynamic imports (`charts/dynamic-charts.tsx`) |
-| `motion/react`          | ~100KB   | LazyMotion + domAnimation (~15KB)             |
-| `@react-pdf/renderer`   | Heavy    | Server-only import                            |
-| `@scalar/api-reference` | Heavy    | Dynamic import on API docs page               |
-| `lucide-react`          | Variable | Named imports only                            |
+| Strategy                   | Implementation                                     |
+| :------------------------- | :------------------------------------------------- |
+| LazyMotion                 | `domAnimation` features loaded on demand           |
+| Named imports              | `import { Button } from "@/components/ui/button"`  |
+| No barrel re-exports in UI | Import from specific component files               |
+| Dynamic imports            | `next/dynamic` for heavy components below the fold |
+| Tree-shaking icons         | `import { Search } from "lucide-react"` (not `*`)  |
+| Image optimization         | `next/image` with explicit `width`/`height`        |
+| Font optimization          | `next/font/google` with `display: "swap"`          |
 
-```tsx
-// ❌ Barrel exports (kills tree-shaking)
-export * from "./module";
+## Accessibility Standards
 
-// ✅ Named exports
-export { specificFunction } from "./module";
-```
+| Standard          | Implementation                                        |
+| :---------------- | :---------------------------------------------------- |
+| WCAG AA           | Minimum contrast ratios, keyboard navigation          |
+| Enter key support | All dialogs and action buttons respond to Enter       |
+| aria-label        | Required on icon-only buttons                         |
+| Focus management  | `autoFocus` on primary actions in modals              |
+| Screen reader     | Semantic HTML (`<main>`, `<nav>`, `<section>`)        |
+| Color contrast    | OKLCH tokens designed for AA compliance in both modes |
+| CornerDownLeft    | Visual indicator on action buttons (`lucide-react`)   |
 
 ## Route Structure
 
 ```
 app/
-├── (marketing)/          # Public: landing, pricing, blog, contact, docs
-├── (auth)/               # Login, signup, forgot/reset password, invite, verified
-├── (protected)/          # Dashboard, billing, super-admin, onboarding
-└── api/                  # API routes
+├── (marketing)/          # Public — SSR, SEO-optimized
+│   ├── page.tsx          # Landing page
+│   ├── pricing/          # Pricing page
+│   ├── blog/             # Blog listing + individual posts
+│   ├── contact/          # Contact form
+│   ├── about/            # About page
+│   ├── docs/             # Documentation (Nextra)
+│   └── docs/api/         # API reference (Scalar)
+├── (auth)/               # Auth — split-screen layout
+│   ├── login/
+│   ├── signup/
+│   ├── forgot-password/
+│   └── reset-password/
+└── (protected)/          # Dashboard — sidebar layout
+    └── dashboard/
+        ├── page.tsx      # Overview
+        ├── analytics/
+        ├── billing/
+        ├── organizations/
+        ├── projects/
+        ├── settings/
+        └── super-admin/  # 14 admin modules
 ```
 
-| Layout                        | Provides                                 |
-| :---------------------------- | :--------------------------------------- |
-| `app/layout.tsx`              | Fonts, ThemeProvider, MotionProvider     |
-| `(marketing)/layout.tsx`      | Header, Footer                           |
-| `(marketing)/docs/layout.tsx` | Nextra DocsLayout (sidebar, search, TOC) |
-| `(auth)/layout.tsx`           | Centered card layout                     |
+## SEO
 
-### Avatar Initials
+```typescript
+import { generatePageMetadata } from "@/lib/seo";
 
-The `AvatarUpload` component (`components/dashboard/settings/avatar-upload.tsx`) displays computed initials from the user's full name as the fallback (e.g., "Agent Native" → "AN"). Callers compute initials by splitting the name on spaces, taking the first letter of each word, and joining the first two.
-
-**Avatar Display Synchronization:** The dashboard sidebar and user navigation strictly prioritize the database `profiles.avatarUrl` as the primary source of truth. OAuth metadata (`user_metadata.avatar_url`) is used only if no profile record exists. Two-character initials are consistent across sidebar nav and settings page.
-
-**Loading State:** During upload, the component shows a spinner with "Uploading..." text. `AvatarImage` receives `undefined` (not empty string) when no URL is available, preventing React empty-`src` warnings.
-
-| `(protected)/layout.tsx` | Sidebar, DashboardBackground, Auth check |
-
-## Dashboard Features
-
-### Activity Log
-
-Users can view a chronological audit trail of their account actions in **Dashboard → Settings → Activity** tab. The `ActivityLogsCard` component (`components/dashboard/settings/activity-logs-card.tsx`) renders entries from the `activity_logs` database table.
-
-Tracked events include: logins, profile updates, billing changes, project CRUD, API key operations, and support ticket submissions.
-
-### Analytics Charts
-
-The main dashboard and the dedicated Analytics page (`/dashboard/analytics`) display interactive Recharts visualizations:
-
-| Component      | File                                             | Data                    |
-| :------------- | :----------------------------------------------- | :---------------------- |
-| Activity Chart | `components/dashboard/charts/activity-chart.tsx` | User activity over time |
-| Revenue Chart  | Dynamically imported                             | Revenue metrics         |
-
-Charts are dynamically imported to keep the initial bundle small (~200KB savings).
-
-## Accessibility (WCAG AA)
-
-| Category           | Standard                                                              |
-| :----------------- | :-------------------------------------------------------------------- |
-| Keyboard Nav       | All interactive elements focusable                                    |
-| Enter Key Support  | All dialogs and modals trigger primary action on Enter key press      |
-| ARIA Labels        | All icon buttons have accessible names                                |
-| Color Contrast     | WCAG AA minimum (4.5:1)                                               |
-| Focus Ring         | Visible focus indicators                                              |
-| Keyboard Indicator | `CornerDownLeft` icon beside action buttons signals Enter key support |
-
-### Global Enter Key Pattern
-
-`AlertDialogContent` and `DialogContent` wrappers include `onKeyDown` listeners for Enter key:
-
-```tsx
-onKeyDown={(e) => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    handlePrimaryAction();
-  }
-}}
+export const metadata = generatePageMetadata({
+  title: "Dashboard",
+  description: "Your performance overview.",
+  path: "/dashboard",
+  noIndex: true, // Protected pages excluded from search
+});
 ```
 
-This pattern is applied across project creation/editing, blog category management, support ticket creation, user impersonation/deletion, MFA enable/disable, passkey removal, organization deletion, subscription cancellation, and delete account confirmation.
-
-### CornerDownLeft Indicator
-
-Action buttons with Enter key support display a visual indicator:
-
-```tsx
-import { CornerDownLeft } from "lucide-react";
-
-<Button>
-  {t("save")} <CornerDownLeft className="ml-1 h-3 w-3 opacity-50" />
-</Button>;
-```
-
-## Adding a New Component
-
-Follow the [add-ui-component workflow](../.agent/workflows/add-ui-component.md):
-
-1. Check the Glass 2.0 surface system.
-2. Use `font-heading` for titles, `font-body` for text.
-3. Semantic color tokens only (`bg-background`, `text-foreground`).
-4. Add `m.div` animations with spring transitions.
-5. Add `aria-label` on icon buttons.
-6. Test dark mode and mobile.
-7. Use translation keys, not hardcoded strings.
+| Function                       | Use Case             |
+| :----------------------------- | :------------------- |
+| `generatePageMetadata()`       | Standard pages       |
+| `generateArticleMetadata()`    | Blog posts           |
+| `generateOrganizationSchema()` | Landing page JSON-LD |
+| `generateProductSchema()`      | Pricing page JSON-LD |
 
 ---
 
