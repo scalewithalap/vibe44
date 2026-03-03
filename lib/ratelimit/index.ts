@@ -316,18 +316,24 @@ export async function rateLimit(
  * ```
  */
 export async function edgeRateLimit(ip: string): Promise<RateLimitResult> {
-  const limiter = getEdgeRateLimiter();
-  const result = await limiter.limit(ip);
+  try {
+    const limiter = getEdgeRateLimiter();
+    const result = await limiter.limit(ip);
 
-  return {
-    success: result.success,
-    limit: result.limit,
-    remaining: result.remaining,
-    reset: result.reset,
-    retryAfter: result.success
-      ? undefined
-      : Math.ceil((result.reset - Date.now()) / 1000),
-  };
+    return {
+      success: result.success,
+      limit: result.limit,
+      remaining: result.remaining,
+      reset: result.reset,
+      retryAfter: result.success
+        ? undefined
+        : Math.ceil((result.reset - Date.now()) / 1000),
+    };
+  } catch (error) {
+    // Fail closed: deny request when Redis is unavailable
+    console.error("[RATELIMIT] Redis unavailable, failing closed:", error);
+    return { success: false, limit: 0, remaining: 0, reset: 0, retryAfter: 60 };
+  }
 }
 
 /**

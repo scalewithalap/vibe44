@@ -1,0 +1,382 @@
+# 🔒 Security Audit
+
+> Transparency report from a comprehensive OWASP-aligned security audit. Share this with enterprise prospects, compliance teams, and security-conscious customers as proof of production-grade posture.
+
+## Audit Summary
+
+| Property            | Value                                    |
+| :------------------ | :--------------------------------------- |
+| Scope               | Full-stack: frontend, backend, database  |
+| Standard            | OWASP Top 10 (2025)                      |
+| Critical Issues     | 0                                        |
+| High Issues         | 0                                        |
+| Medium Issues       | 0                                        |
+| Low / Informational | 0 actionable                             |
+| Tables Audited      | 29                                       |
+| Server Actions      | 25                                       |
+| API Routes          | 14                                       |
+| Webhook Endpoints   | 5 (one per payment provider)             |
+| Unit Tests          | 466 across 43 files                      |
+| E2E Tests           | 6 suites (Playwright)                    |
+| Result              | **PASS — Zero Critical Vulnerabilities** |
+
+---
+
+## 🔐 Authentication Layer
+
+### Audit Scope
+
+Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (WebAuthn), TOTP MFA, full session lifecycle (creation, refresh, destruction).
+
+### Findings
+
+| Control               | Status | Implementation                                                                                                           |
+| :-------------------- | :----- | :----------------------------------------------------------------------------------------------------------------------- |
+| Session management    | ✅     | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                            |
+| Password requirements | ✅     | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                     |
+| OAuth callback        | ✅     | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                 |
+| MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Covers OAuth, magic link, passkey, email/password. |
+| Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.       |
+| Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                     |
+| Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                  |
+| Callback errors       | ✅     | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                     |
+
+### Server Action Auth Pattern
+
+Every Server Action follows this exact sequence:
+
+```typescript
+const supabase = await createClient();
+const {
+  data: { user },
+  error,
+} = await supabase.auth.getUser();
+if (error || !user) {
+  return { success: false, error: "Unauthorized" };
+}
+```
+
+**Verified:** All 25 Server Action files implement this. No action trusts client-provided user IDs. No action uses `cookies()` for auth.
+
+---
+
+## 🛡️ Authorization & Access Control
+
+### Row-Level Security (RLS)
+
+All 29 tables have RLS enabled with data isolation policies.
+
+| Pattern              | SQL                                                                                         |
+| :------------------- | :------------------------------------------------------------------------------------------ |
+| User reads own data  | `USING ((select auth.uid()) = user_id)`                                                     |
+| User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                |
+| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`            |
+| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = auth.uid())` |
+
+**Verified:** Every table uses `(select auth.uid())` subquery form for per-query caching.
+
+### Ownership Verification
+
+Every mutation includes ownership gates:
+
+```typescript
+.where(and(
+  eq(table.id, resourceId),
+  eq(table.userId, user.id)  // Ownership gate
+))
+```
+
+**Verified:** No mutation modifies resources without ownership check.
+
+### Super-Admin Protection
+
+- Self-shielding — super-admin accounts cannot be deleted via admin UI
+- Impersonation — cookie-based tokens, 1-hour auto-expiry, audit trail
+- `getEffectiveUserId()` — read/write isolation during impersonation
+- Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
+
+### 🛡️ SSRF Protection (A01 / A05)
+
+`lib/security/ssrf.ts` — `isAllowedUrl()` + `sanitizeUrl()`:
+
+- Blocks private IPs (`10.x`, `172.16-31.x`, `192.168.x`, `127.x`)
+- Blocks cloud metadata (`169.254.169.254`, Azure IMDS, GCP)
+- Rejects non-HTTP(S) schemes (`file://`, `ftp://`, `gopher://`, `data:`)
+- Detects numeric IP obfuscation (octal, hex, decimal)
+- 25+ unit tests covering all bypass techniques
+
+**Verified:** No outbound user-URL fetches exist. SSRF protection deployed as defense-in-depth.
+
+### 🔐 Cryptographic Security (A04)
+
+`lib/security/crypto.ts` — centralized secure random generation:
+
+| Function                     | Backing                         | Used In                                |
+| :--------------------------- | :------------------------------ | :------------------------------------- |
+| `secureRandomString(length)` | `crypto.randomBytes()` → base36 | Affiliate referral codes, upload paths |
+| `secureRandomHex(length)`    | `crypto.randomBytes()` → hex    | Dodo webhook event IDs                 |
+
+**Verified:** Zero `Math.random()` in security-sensitive server code. All randomness uses `crypto.randomBytes()`.
+
+---
+
+## ✅ Input Validation
+
+### Zod on Every Boundary
+
+Every Server Action and API route validates input with Zod before any DB operation.
+
+```typescript
+const schema = z.object({
+  title: z.string().min(1).max(200),
+  description: z.string().max(2000).optional(),
+});
+const parsed = schema.safeParse(input);
+if (!parsed.success) {
+  return { success: false, error: "Invalid input" };
+}
+```
+
+**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement.
+
+### XSS Prevention in Emails
+
+`escapeHtml()` sanitizes user-provided data (`user.fullName`) before HTML email template injection.
+
+---
+
+## 🔗 Webhook Security
+
+### HMAC-SHA256 Verification
+
+All 5 providers verify request authenticity:
+
+| Provider      | Header(s)                                                | Algorithm   |
+| :------------ | :------------------------------------------------------- | :---------- |
+| Stripe        | `stripe-signature`                                       | HMAC-SHA256 |
+| Polar         | `webhook-id` + `webhook-timestamp` + `webhook-signature` | HMAC-SHA256 |
+| Lemon Squeezy | `x-signature`                                            | HMAC-SHA256 |
+| Dodo          | `webhook-id` + `webhook-timestamp` + `webhook-signature` | HMAC-SHA256 |
+| Creem         | `x-creem-signature`                                      | HMAC-SHA256 |
+
+**Verified:** No webhook processes payload without signature validation. `crypto.timingSafeEqual()` for constant-time comparison.
+
+### Idempotency
+
+`webhook_logs` tracks every event by `event_id` + `provider`:
+
+1. Check `event_id` exists → skip if processed
+2. Execute handler
+3. Record success/failure with attempt count
+
+**Verified:** Duplicate deliveries cause zero duplicate mutations.
+
+---
+
+## 🌐 Transport & Headers
+
+### CSP (Content Security Policy)
+
+Nonce-based via `proxy.ts`:
+
+```
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'nonce-{RANDOM}' 'strict-dynamic';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https:;
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+```
+
+- Per-request cryptographic nonce
+- `strict-dynamic` allows trusted script chains
+- Inline styles permitted (Tailwind CSS requirement)
+
+### CSRF Protection
+
+Double-submit cookie + future-timestamp guard:
+
+1. Server generates token → `httpOnly` cookie
+2. Client sends via `X-CSRF-Token` header (`csrfFetch()` auto-injection)
+3. Server validates cookie ↔ header match
+4. Future-timestamp guard rejects clock skew attacks
+
+**Verified:** All state-mutating requests CSRF-protected.
+
+### Security Headers
+
+| Header                      | Value                                          | Purpose                     |
+| :-------------------------- | :--------------------------------------------- | :-------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                                      | MIME sniffing prevention    |
+| `X-Frame-Options`           | `DENY`                                         | Clickjacking prevention     |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`              | Referrer leakage            |
+| `Permissions-Policy`        | Restrictive                                    | Unused browser API lockdown |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | HSTS                        |
+
+---
+
+## ⚡ Rate Limiting & DDoS
+
+### Edge Rate Limiting
+
+Upstash Redis in `proxy.ts` middleware:
+
+| Tier    | Requests/Window | Window   |
+| :------ | :-------------- | :------- |
+| Free    | Configured      | Per-tier |
+| Starter | Configured      | Per-tier |
+| Pro     | Configured      | Per-tier |
+
+Limits defined in `lib/config/pricing.ts` — single source of truth.
+
+### Circuit Breaker
+
+1. Track violation count per IP in Redis
+2. 5 violations → auto-ban for configurable duration
+3. Banned IPs get `429` without touching app layer
+
+**Verified:** Rate limiting applied before auth — protects the auth layer itself from brute force.
+
+---
+
+## 🗄️ Database Security
+
+### Connection Security
+
+- TLS on all connections
+- Supabase pooler (port 6543, transaction mode for serverless)
+- Drizzle ORM parameterizes all queries — zero SQL injection surface
+
+### Sensitive Data
+
+| Data             | Protection                                              |
+| :--------------- | :------------------------------------------------------ |
+| Passwords        | Argon2id (Supabase Auth) — never in app                 |
+| API keys         | SHA-256 hashed (`key_hash`), original shown once        |
+| Webhook secrets  | Env vars only — never in DB or client                   |
+| IP addresses     | SHA-256 hashing before affiliate storage (GDPR)         |
+| PII in analytics | Email excluded from `trackSignup()`. Sentry PII opt-in. |
+| Passkey keys     | Public key only — private key never leaves device       |
+
+### Pagination & Memory
+
+All list queries cursor-based, max 100 per page. Admin queries enforce this limit.
+
+### Atomic Operations
+
+`deduct_credits()` uses `FOR UPDATE` row locking — prevents race conditions in concurrent AI usage.
+
+### 📋 Security Logging (A09)
+
+`auth_events` table — append-only RLS:
+
+| Event               | Trigger          | Data                 |
+| :------------------ | :--------------- | :------------------- |
+| `login_success`     | Successful auth  | User ID, IP, method  |
+| `login_failure`     | Failed auth      | IP, email, reason    |
+| `mfa_challenge`     | MFA initiated    | User ID, factor type |
+| `mfa_failure`       | MFA failed       | User ID, IP          |
+| `ip_banned`         | Circuit breaker  | IP, violation count  |
+| `brute_force_alert` | Threshold breach | IP, attempts, window |
+
+`logAuthEvent()` records all events. `checkAndAlertBruteForce()` triggers on sliding window threshold breach.
+
+**Security Dashboard** — real-time in Super Admin: stat cards, paginated event table with severity badges, time-range filtering (24h/7d/30d).
+
+---
+
+## 🚨 Error Handling
+
+### Sanitization
+
+- API errors return user-friendly messages — never stack traces or internal paths
+- oRPC uses `ORPCError` with typed codes and i18n messages
+- Sentry captures full details server-side; clients see safe messages only
+- Error boundaries on route segments prevent full-page crashes
+
+### Environment Variables
+
+**Verified:** No server secrets (`SUPABASE_SECRET_KEY`, `STRIPE_SECRET_KEY`, etc.) in client bundles. Only `NEXT_PUBLIC_*` exposed.
+
+---
+
+## 🔑 Key Rotation Policy
+
+> OWASP A04:2025 — Cryptographic Failures
+
+| Secret                      | Rotation                | Owner          | Notes                                |
+| :-------------------------- | :---------------------- | :------------- | :----------------------------------- |
+| `SUPABASE_SECRET_KEY`       | On compromise           | Platform admin | Dashboard → Settings → API           |
+| `SUPABASE_SERVICE_ROLE_KEY` | On compromise           | Platform admin | Regenerates both keys                |
+| Stripe API key              | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
+| Creem API key               | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
+| Polar access token          | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
+| Dodo API key                | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
+| LemonSqueezy API key        | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
+| Webhook secrets (×5)        | On compromise           | Billing admin  | Update provider + env simultaneously |
+| `CSRF_SECRET`               | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
+| `GEMINI_API_KEY`            | On compromise           | AI admin       | Cloud Console → Credentials          |
+| Upstash Redis creds         | On compromise           | Platform admin | Upstash Console → Database           |
+| JWT signing key             | Managed by Supabase     | N/A            | Auto-rotated internally              |
+
+**Rotation Procedure:**
+
+1. Generate new secret in provider dashboard
+2. Update env var in Vercel (production + preview)
+3. Trigger deployment
+4. Verify via health check endpoint
+5. Revoke old key in provider dashboard
+6. Log rotation in `activity_logs`
+
+---
+
+## 🧪 Testing Coverage
+
+| Suite         | Tool       | Files | Tests | Coverage                                   |
+| :------------ | :--------- | ----: | ----: | :----------------------------------------- |
+| Unit          | Vitest     |    43 |   466 | Actions, utilities, config, payments, auth |
+| E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions             |
+| E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                 |
+| E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal            |
+| E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection             |
+| E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members             |
+| E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination     |
+
+### CI Pipeline
+
+1. `npm run lint` — ESLint
+2. `npx tsc --noEmit` — TypeScript strict (zero `any`)
+3. `npm run build` — Production build
+4. Tests must pass before merge
+5. `npm audit --audit-level=high` — Dependency scanning (A03)
+6. CycloneDX SBOM generation + GitHub Actions artifact
+7. Dependabot for automated security PRs
+
+---
+
+## 📋 Compliance Readiness
+
+| Framework    | Status     | Evidence                                                 |
+| :----------- | :--------- | :------------------------------------------------------- |
+| OWASP Top 10 | **Full**   | All 10 categories — A01 through A10                      |
+| GDPR         | Partial    | PII opt-in analytics, IP anonymization, consent tracking |
+| SOC 2        | Foundation | Audit trail, access controls, encryption in transit      |
+| PCI DSS      | Delegated  | Payment processing via PCI-compliant providers           |
+
+> Full GDPR, SOC 2, and PCI DSS compliance requires organizational policies beyond these technical controls.
+
+---
+
+## 📌 How to Use This Report
+
+- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 29 tables + OWASP compliance addresses procurement requirements.
+- **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
+- **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
+- **Developers** — Run `.agent/workflows/security-audit.md` after architectural changes.
+
+---
+
+**_Built with_ ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

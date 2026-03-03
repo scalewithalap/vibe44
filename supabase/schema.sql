@@ -283,6 +283,44 @@ CREATE INDEX IF NOT EXISTS activity_logs_user_id_created_at_idx ON activity_logs
 CREATE INDEX IF NOT EXISTS activity_logs_action_idx ON activity_logs(action);
 
 -- =============================================================================
+-- AUTH EVENTS TABLE (Security Logging & Alerting)
+-- =============================================================================
+-- Dedicated security event table for authentication and authorization events.
+-- Append-only by design: RLS prevents UPDATE and DELETE for all roles.
+
+CREATE TABLE IF NOT EXISTS auth_events (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  event_type TEXT NOT NULL,
+  severity TEXT NOT NULL DEFAULT 'info',
+  email TEXT,
+  user_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
+  ip_address TEXT,
+  user_agent TEXT,
+  metadata TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE auth_events ENABLE ROW LEVEL SECURITY;
+
+-- SECURITY: Admin-only read access to security events
+CREATE POLICY "Admin can view auth events"
+ON auth_events FOR SELECT
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+);
+
+-- SECURITY: Service-role only INSERT (server-side logging only)
+CREATE POLICY "Service role can insert auth events"
+ON auth_events FOR INSERT
+WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+-- SECURITY: No UPDATE or DELETE policies — append-only table (tamper protection)
+
+CREATE INDEX IF NOT EXISTS auth_events_event_type_created_at_idx ON auth_events(event_type, created_at DESC);
+CREATE INDEX IF NOT EXISTS auth_events_ip_address_created_at_idx ON auth_events(ip_address, created_at DESC);
+CREATE INDEX IF NOT EXISTS auth_events_email_event_type_idx ON auth_events(email, event_type);
+
+-- =============================================================================
 -- API KEYS TABLE
 -- =============================================================================
 

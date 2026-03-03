@@ -72,6 +72,24 @@ function isTestMode(): boolean {
   return process.env.CREEM_TEST_MODE === "true";
 }
 
+/**
+ * Fetch with 45s timeout. Prevents indefinite hangs when Creem API is unresponsive.
+ */
+const CREEM_TIMEOUT_MS = 45_000;
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), CREEM_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // =============================================================================
 // WEBHOOK EVENT MAPPING
 // =============================================================================
@@ -184,7 +202,7 @@ export class CreemProvider implements PaymentProvider {
         metadata.mode = params.mode;
       }
 
-      const response = await fetch(`${getApiBase()}/checkouts`, {
+      const response = await fetchWithTimeout(`${getApiBase()}/checkouts`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -245,7 +263,7 @@ export class CreemProvider implements PaymentProvider {
 
   async createBillingPortalSession(customerId: string): Promise<PortalResult> {
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${getApiBase()}/customers/${customerId}/billing-portal`,
         {
           method: "POST",
@@ -832,7 +850,7 @@ export class CreemProvider implements PaymentProvider {
 
   async getSubscription(subscriptionId: string): Promise<Subscription | null> {
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${getApiBase()}/subscriptions/${subscriptionId}`,
         {
           headers: { "x-api-key": getApiKey() },
@@ -875,7 +893,7 @@ export class CreemProvider implements PaymentProvider {
   }
 
   async cancelSubscription(subscriptionId: string): Promise<void> {
-    const response = await fetch(
+    const response = await fetchWithTimeout(
       `${getApiBase()}/subscriptions/${subscriptionId}/cancel`,
       {
         method: "POST",
@@ -903,7 +921,7 @@ export class CreemProvider implements PaymentProvider {
 
     // Search for existing customer by email
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${getApiBase()}/customers?email=${encodeURIComponent(email)}`,
         {
           headers: { "x-api-key": getApiKey() },
@@ -925,7 +943,7 @@ export class CreemProvider implements PaymentProvider {
     }
 
     // Create new customer
-    const response = await fetch(`${getApiBase()}/customers`, {
+    const response = await fetchWithTimeout(`${getApiBase()}/customers`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -962,9 +980,12 @@ export class CreemProvider implements PaymentProvider {
   async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
     try {
       // Verify the customer exists via Creem API
-      const response = await fetch(`${getApiBase()}/customers/${customerId}`, {
-        headers: { "x-api-key": getApiKey() },
-      });
+      const response = await fetchWithTimeout(
+        `${getApiBase()}/customers/${customerId}`,
+        {
+          headers: { "x-api-key": getApiKey() },
+        },
+      );
 
       if (!response.ok) return [];
 
@@ -997,7 +1018,7 @@ export class CreemProvider implements PaymentProvider {
     // Creem supports units through subscription items
     // This is a best-effort implementation
     try {
-      const response = await fetch(
+      const response = await fetchWithTimeout(
         `${getApiBase()}/subscriptions/${update.subscriptionId}`,
         {
           method: "PATCH",

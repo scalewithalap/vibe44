@@ -3,9 +3,9 @@ name: agentnative-i18n
 description: Complete internationalization (i18n) architecture for AgentNative. Covers next-intl integration, 14 domain sub-modules with 40+ namespaces, locale resolution, namespace routing table, string categorization rules, and AI agent guidelines for adding/modifying translation keys across en/es/fr.
 ---
 
-# AgentNative Internationalization (i18n) Architecture
+# AgentNative Internationalization (i18n)
 
-> **Source of Truth** for all translation work. Every user-facing string in the codebase MUST pass through this system. Read this file before creating any component, page, server action, or API route.
+> **Source of Truth** for all translation work. Every user-facing string MUST pass through this system. Read this file before creating any component, page, server action, or API route.
 
 ## Critical Rules (Read First)
 
@@ -16,20 +16,20 @@ description: Complete internationalization (i18n) architecture for AgentNative. 
 > 2. **Adding a key to only one locale** — All keys MUST exist in `en.ts`, `es.ts`, AND `fr.ts`. Missing = broken build.
 > 3. **Wrong namespace** — Using `useTranslations("Error")` when the key is under `Common.Error`. Check the [Namespace Routing Table](#namespace-routing-table).
 > 4. **Missing `force-dynamic` on API routes** — Any API route calling `getTranslations()` MUST export `export const dynamic = "force-dynamic"`.
-> 5. **Using `t()` outside React / server context** — `useTranslations()` is client-only. `getTranslations()` is server-only. Never mix.
+> 5. **Using `t()` outside React/server context** — `useTranslations()` is client-only. `getTranslations()` is server-only. NEVER mix.
 
 ---
 
 ## Core Stack
 
-| Layer         | Technology         | Purpose                                    |
-| :------------ | :----------------- | :----------------------------------------- |
-| Library       | `next-intl`        | React hooks, server utils, message loading |
-| Locale format | TypeScript (`.ts`) | Type-safe catalogs with `as const`         |
-| Strategy      | Cookie-based       | `NEXT_LOCALE` cookie, no URL prefix        |
-| Locales       | `en`, `es`, `fr`   | English, Spanish, French                   |
-| Default       | `en`               | Fallback when cookie is missing            |
-| Feature flag  | `config.i18n`      | Toggle in `lib/config.ts`                  |
+| Layer        | Technology         | Purpose                                    |
+| :----------- | :----------------- | :----------------------------------------- |
+| Library      | `next-intl`        | React hooks, server utils, message loading |
+| Locale files | TypeScript (`.ts`) | Type-safe catalogs with `as const`         |
+| Strategy     | Cookie-based       | `NEXT_LOCALE` cookie, no URL prefix        |
+| Locales      | `en`, `es`, `fr`   | English, Spanish, French                   |
+| Default      | `en`               | Fallback when cookie missing               |
+| Feature flag | `config.i18n`      | Toggle via `isI18nEnabled()` helper        |
 
 ---
 
@@ -40,7 +40,7 @@ locales/
 ├── frontend/                           ← All UI translations
 │   ├── en.ts / es.ts / fr.ts           ← Root aggregators (spread all sub-modules)
 │   │
-│   ├── admin/                           ← SuperAdmin panel, Impersonation, Admin navigation
+│   ├── admin/                           ← SuperAdmin panel, Admin navigation
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: SuperAdmin, Admin
 │   │
 │   ├── auth/                            ← Login, signup, MFA, password reset, OAuth
@@ -54,7 +54,7 @@ locales/
 │   ├── common/                          ← Shared UI strings, server errors
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: serverErrors, serverActions, Common, Error, Pagination
 │   │
-│   ├── dashboard/                       ← Dashboard, Organization, Settings, Analytics
+│   ├── dashboard/                       ← Dashboard, Org, Settings, Analytics
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Organization, Dashboard, Checkout, Settings, ApiKeys, Affiliate, Components, RecentSales
 │   │
 │   ├── form/                            ← Zod validation error messages
@@ -64,7 +64,7 @@ locales/
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Legal
 │   │
 │   ├── marketing/                       ← Landing page, Hero, Features, Pricing, FAQ
-│   │   └── en.ts / es.ts / fr.ts       Namespaces: Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ, Contact, Legal (marketing-specific)
+│   │   └── en.ts / es.ts / fr.ts       Namespaces: Hero, LandingPage, Features, Pricing, Roi, Comparison, FAQ, Contact
 │   │
 │   ├── navigation/                      ← Nav, Footer, Sidebar, Command palette
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Nav, Footer, Sidebar, Pagination, CommandPalette
@@ -93,7 +93,7 @@ lib/i18n/
 
 ## Root Aggregator Pattern
 
-Each locale has a root entry file (`locales/frontend/en.ts`) that imports and spreads all sub-modules:
+Each locale has a root entry (`locales/frontend/en.ts`) that imports and spreads all sub-modules:
 
 ```typescript
 import admin from "./admin/en";
@@ -132,58 +132,58 @@ export default messages;
 ```
 
 > [!IMPORTANT]
-> **Spread order matters.** Later spreads override earlier ones if namespace keys collide. The current order is intentional — do not reorder without verifying no collisions exist.
+> **Spread order matters.** Later spreads override earlier ones on key collision. Current order is intentional — NEVER reorder without verifying no collisions exist.
 
 ---
 
 ## Namespace Routing Table
 
-This is the **definitive map** of which namespace belongs to which sub-module file. Use this to determine WHERE to add new keys.
+**Definitive map** of which namespace belongs to which sub-module. Use this to determine WHERE to add new keys.
 
-| Namespace        | Sub-Module File         | Used By                                                                                                                                                                                                                                                                                                                                                |
-| :--------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Common`         | `common/{lang}.ts`      | Shared UI labels (`save`, `cancel`, `loading`, `subscription`)                                                                                                                                                                                                                                                                                         |
-| `Error`          | `common/{lang}.ts`      | `app/error.tsx`, `app/(protected)/error.tsx`                                                                                                                                                                                                                                                                                                           |
-| `Pagination`     | `common/{lang}.ts`      | `components/ui/pagination.tsx`                                                                                                                                                                                                                                                                                                                         |
-| `serverErrors`   | `common/{lang}.ts`      | Generic server error messages                                                                                                                                                                                                                                                                                                                          |
-| `serverActions`  | `common/{lang}.ts`      | Shared server action strings                                                                                                                                                                                                                                                                                                                           |
-| `Nav`            | `navigation/{lang}.ts`  | Top navigation, mobile nav                                                                                                                                                                                                                                                                                                                             |
-| `Footer`         | `navigation/{lang}.ts`  | Site footer                                                                                                                                                                                                                                                                                                                                            |
-| `Sidebar`        | `navigation/{lang}.ts`  | Dashboard sidebar                                                                                                                                                                                                                                                                                                                                      |
-| `CommandPalette` | `navigation/{lang}.ts`  | Command palette (⌘K)                                                                                                                                                                                                                                                                                                                                   |
-| `Auth`           | `auth/{lang}.ts`        | Login, signup, forgot password, MFA enrollment/challenge (`mfaChallengeTitle`, `mfaChallengeDesc`, `verifyTotp`, `mfaCodePlaceholder`), OAuth, email verification (`verifiedTitle`, `verifiedDesc`, `verifiedRedirecting`), password reset (`resetPasswordTitle`, `resetPasswordSuccess`), signup validation (`passwordsNoMatch`, `emailAlreadyInUse`) |
-| `AuthHeader`     | `auth/header/{lang}.ts` | Auth page titles & descriptions                                                                                                                                                                                                                                                                                                                        |
-| `Billing`        | `billing/{lang}.ts`     | Checkout, cancel, portal, seat management                                                                                                                                                                                                                                                                                                              |
-| `Dashboard`      | `dashboard/{lang}.ts`   | Overview, Analytics, metrics, day names                                                                                                                                                                                                                                                                                                                |
-| `Organization`   | `dashboard/{lang}.ts`   | Org management, members, invites, settings                                                                                                                                                                                                                                                                                                             |
-| `Checkout`       | `dashboard/{lang}.ts`   | Checkout success page                                                                                                                                                                                                                                                                                                                                  |
-| `Settings`       | `dashboard/{lang}.ts`   | User settings, security, preferences                                                                                                                                                                                                                                                                                                                   |
-| `ApiKeys`        | `dashboard/{lang}.ts`   | Developer API key management                                                                                                                                                                                                                                                                                                                           |
-| `Affiliate`      | `dashboard/{lang}.ts`   | Affiliate program                                                                                                                                                                                                                                                                                                                                      |
-| `Components`     | `dashboard/{lang}.ts`   | Shared dashboard component strings                                                                                                                                                                                                                                                                                                                     |
-| `RecentSales`    | `dashboard/{lang}.ts`   | Sales table headers                                                                                                                                                                                                                                                                                                                                    |
-| `Hero`           | `marketing/{lang}.ts`   | Landing page hero section                                                                                                                                                                                                                                                                                                                              |
-| `LandingPage`    | `marketing/{lang}.ts`   | Landing page general strings                                                                                                                                                                                                                                                                                                                           |
-| `Features`       | `marketing/{lang}.ts`   | Features section                                                                                                                                                                                                                                                                                                                                       |
-| `Pricing`        | `marketing/{lang}.ts`   | Pricing section                                                                                                                                                                                                                                                                                                                                        |
-| `Roi`            | `marketing/{lang}.ts`   | ROI calculator                                                                                                                                                                                                                                                                                                                                         |
-| `Comparison`     | `marketing/{lang}.ts`   | Competitor comparison                                                                                                                                                                                                                                                                                                                                  |
-| `FAQ`            | `marketing/{lang}.ts`   | FAQ section                                                                                                                                                                                                                                                                                                                                            |
-| `Contact`        | `marketing/{lang}.ts`   | Contact page form                                                                                                                                                                                                                                                                                                                                      |
-| `Legal`          | `legal/{lang}.ts`       | Terms, Privacy, Cookies, Refund documents                                                                                                                                                                                                                                                                                                              |
-| `Validations`    | `form/{lang}.ts`        | Zod schema error messages                                                                                                                                                                                                                                                                                                                              |
-| `Projects`       | `projects/{lang}.ts`    | Project CRUD                                                                                                                                                                                                                                                                                                                                           |
-| `SuperAdmin`     | `admin/{lang}.ts`       | Super-admin panel (users, posts, tickets, etc.), admin sidebar navigation keys (`apiAnalytics`, `waitlist`, `organizations`, `webhooks`, `conversations`, `knowledgeBase`, `legal`, `posts`, `contacts`)                                                                                                                                               |
-| `Admin`          | `admin/{lang}.ts`       | Admin server action strings                                                                                                                                                                                                                                                                                                                            |
-| `Support`        | `support/{lang}.ts`     | Support tickets, AI chat widget                                                                                                                                                                                                                                                                                                                        |
-| `Onboarding`     | `onboarding/{lang}.ts`  | User onboarding wizard                                                                                                                                                                                                                                                                                                                                 |
-| `NotFound`       | `pages/{lang}.ts`       | 404 page                                                                                                                                                                                                                                                                                                                                               |
-| `Docs`           | `pages/{lang}.ts`       | Documentation pages                                                                                                                                                                                                                                                                                                                                    |
-| `ApiDocs`        | `pages/{lang}.ts`       | API documentation                                                                                                                                                                                                                                                                                                                                      |
-| `SystemStatus`   | `pages/{lang}.ts`       | System health page                                                                                                                                                                                                                                                                                                                                     |
-| `Invite`         | `pages/{lang}.ts`       | Org invitation page                                                                                                                                                                                                                                                                                                                                    |
-| `Waitlist`       | `pages/{lang}.ts`       | Waitlist page                                                                                                                                                                                                                                                                                                                                          |
-| `Blog`           | `pages/{lang}.ts`       | Blog listing & detail pages                                                                                                                                                                                                                                                                                                                            |
+| Namespace        | Sub-Module File         | Used By                                                                        |
+| :--------------- | :---------------------- | :----------------------------------------------------------------------------- |
+| `Common`         | `common/{lang}.ts`      | Shared UI labels (`save`, `cancel`, `loading`, `subscription`)                 |
+| `Error`          | `common/{lang}.ts`      | `app/error.tsx`, `app/(protected)/error.tsx`                                   |
+| `Pagination`     | `common/{lang}.ts`      | `components/ui/pagination.tsx`                                                 |
+| `serverErrors`   | `common/{lang}.ts`      | Generic server error messages                                                  |
+| `serverActions`  | `common/{lang}.ts`      | Shared server action strings                                                   |
+| `Nav`            | `navigation/{lang}.ts`  | Top navigation, mobile nav                                                     |
+| `Footer`         | `navigation/{lang}.ts`  | Site footer                                                                    |
+| `Sidebar`        | `navigation/{lang}.ts`  | Dashboard sidebar                                                              |
+| `CommandPalette` | `navigation/{lang}.ts`  | Command palette (⌘K)                                                           |
+| `Auth`           | `auth/{lang}.ts`        | Login, signup, forgot-password, MFA, OAuth, email verification, password reset |
+| `AuthHeader`     | `auth/header/{lang}.ts` | Auth page titles & descriptions                                                |
+| `Billing`        | `billing/{lang}.ts`     | Checkout, cancel, portal, seat management                                      |
+| `Dashboard`      | `dashboard/{lang}.ts`   | Overview, Analytics, metrics, day names                                        |
+| `Organization`   | `dashboard/{lang}.ts`   | Org management, members, invites, settings                                     |
+| `Checkout`       | `dashboard/{lang}.ts`   | Checkout success page                                                          |
+| `Settings`       | `dashboard/{lang}.ts`   | User settings, security, preferences                                           |
+| `ApiKeys`        | `dashboard/{lang}.ts`   | Developer API key management                                                   |
+| `Affiliate`      | `dashboard/{lang}.ts`   | Affiliate program                                                              |
+| `Components`     | `dashboard/{lang}.ts`   | Shared dashboard component strings                                             |
+| `RecentSales`    | `dashboard/{lang}.ts`   | Sales table headers                                                            |
+| `Hero`           | `marketing/{lang}.ts`   | Landing page hero section                                                      |
+| `LandingPage`    | `marketing/{lang}.ts`   | Landing page general strings                                                   |
+| `Features`       | `marketing/{lang}.ts`   | Features section                                                               |
+| `Pricing`        | `marketing/{lang}.ts`   | Pricing section                                                                |
+| `Roi`            | `marketing/{lang}.ts`   | ROI calculator                                                                 |
+| `Comparison`     | `marketing/{lang}.ts`   | Competitor comparison                                                          |
+| `FAQ`            | `marketing/{lang}.ts`   | FAQ section                                                                    |
+| `Contact`        | `marketing/{lang}.ts`   | Contact page form                                                              |
+| `Legal`          | `legal/{lang}.ts`       | Terms, Privacy, Cookies, Refund                                                |
+| `Validations`    | `form/{lang}.ts`        | Zod schema error messages                                                      |
+| `Projects`       | `projects/{lang}.ts`    | Project CRUD                                                                   |
+| `SuperAdmin`     | `admin/{lang}.ts`       | Super-admin panel, admin sidebar nav keys                                      |
+| `Admin`          | `admin/{lang}.ts`       | Admin server action strings                                                    |
+| `Support`        | `support/{lang}.ts`     | Support tickets, AI chat widget                                                |
+| `Onboarding`     | `onboarding/{lang}.ts`  | User onboarding wizard                                                         |
+| `NotFound`       | `pages/{lang}.ts`       | 404 page                                                                       |
+| `Docs`           | `pages/{lang}.ts`       | Documentation pages                                                            |
+| `ApiDocs`        | `pages/{lang}.ts`       | API documentation                                                              |
+| `SystemStatus`   | `pages/{lang}.ts`       | System health page                                                             |
+| `Invite`         | `pages/{lang}.ts`       | Org invitation page                                                            |
+| `Waitlist`       | `pages/{lang}.ts`       | Waitlist page                                                                  |
+| `Blog`           | `pages/{lang}.ts`       | Blog listing & detail pages                                                    |
 
 ---
 
@@ -197,7 +197,7 @@ import { useTranslations } from "next-intl";
 
 export function MyComponent() {
   const t = useTranslations("Dashboard"); // ← namespace from table above
-  return <h1>{t("Overview.title")}</h1>;  // ← dot-path into nested keys
+  return <h1>{t("Overview.title")}</h1>;   // ← dot-path into nested keys
 }
 ```
 
@@ -241,7 +241,7 @@ export async function POST(req: Request) {
 
 ## Sub-Module File Template
 
-Every sub-module file follows this pattern:
+Every sub-module file follows this exact pattern:
 
 ```typescript
 /**
@@ -273,50 +273,51 @@ export default messages;
 
 > [!IMPORTANT]
 >
-> - Always use `as const` for type safety
-> - Always `export default messages` (not named export)
-> - Use `{variable}` syntax for ICU interpolation (not `${variable}`)
-> - Keep keys in **camelCase**
-> - Keep namespace names in **PascalCase**
+> - ALWAYS use `as const` for type safety
+> - ALWAYS `export default messages` (not named export)
+> - Use `{variable}` syntax for ICU interpolation (NOT `${variable}`)
+> - Keys: **camelCase**
+> - Namespace names: **PascalCase**
 
 ---
 
 ## How To: Add a New String
 
-### Step 1: Identify the Namespace
+### Step 1 — Identify the Namespace
 
-Use the [Namespace Routing Table](#namespace-routing-table) to find which sub-module file owns the namespace.
+Use the [Namespace Routing Table](#namespace-routing-table). Decision tree:
 
-**Decision tree:**
+| String Type                  | Namespace       | Sub-Module       |
+| :--------------------------- | :-------------- | :--------------- |
+| Shared UI (`Save`, `Cancel`) | `Common`        | `common/`        |
+| Validation error             | `Validations`   | `form/`          |
+| Domain server action error   | Domain-specific | e.g., `billing/` |
+| Generic server error         | `serverErrors`  | `common/`        |
+| Dashboard feature            | `Dashboard`     | `dashboard/`     |
+| Marketing page               | `Hero`, etc.    | `marketing/`     |
+| Nav element                  | `Nav`/`Footer`  | `navigation/`    |
+| Auth flow                    | `Auth`          | `auth/`          |
 
-- Is it a shared UI label (`Save`, `Cancel`, `Delete`, `Loading`)? → `Common` in `common/`
-- Is it a validation error message? → `Validations` in `form/`
-- Is it a server action error? → Check if domain-specific (e.g., `Billing.serverActions`) or generic (`serverErrors` in `common/`)
-- Is it a dashboard feature? → `Dashboard` or `Organization` in `dashboard/`
-- Is it a marketing page? → `Hero`, `Pricing`, `Features`, etc. in `marketing/`
-- Is it a navigation element? → `Nav`, `Footer`, `Sidebar` in `navigation/`
-- Is it an auth flow? → `Auth` in `auth/`
-
-### Step 2: Add the Key to ALL 3 Locale Files
+### Step 2 — Add Key to ALL 3 Locale Files
 
 ```typescript
 // common/en.ts
 Common: {
-  myNewKey: "English text",
+  myNewKey: "English text";
 }
 
 // common/es.ts
 Common: {
-  myNewKey: "Texto en español",
+  myNewKey: "Texto en español";
 }
 
 // common/fr.ts
 Common: {
-  myNewKey: "Texte en français",
+  myNewKey: "Texte en français";
 }
 ```
 
-### Step 3: Use the Key in Code
+### Step 3 — Use the Key
 
 ```typescript
 const t = useTranslations("Common");
@@ -327,9 +328,7 @@ return <span>{t("myNewKey")}</span>;
 
 ## How To: Add a New Namespace
 
-If no existing namespace fits your feature:
-
-1. **Choose the sub-module** — pick the closest domain folder (e.g., `dashboard/` for a new dashboard widget)
+1. **Choose the sub-module** — pick the closest domain folder
 2. **Add the namespace** to `en.ts`, `es.ts`, `fr.ts` in that folder:
    ```typescript
    const messages = {
@@ -338,11 +337,11 @@ If no existing namespace fits your feature:
      },
      MyNewNamespace: {
        title: "My New Feature",
-       description: "This is a new feature.",
+       description: "Feature description.",
      },
    } as const;
    ```
-3. **No changes needed** to the root aggregator — it already spreads the entire sub-module
+3. **No root aggregator changes needed** — it already spreads the entire sub-module
 
 ---
 
@@ -352,8 +351,8 @@ Follow `.agent/workflows/add-locale.md`. Summary:
 
 1. Add ISO 639-1 code to `config.i18n.locales` in `lib/config.ts`
 2. Add display name to `config.i18n.localeNames`
-3. Create `{lang}.ts` in **each** of the 14 sub-module directories + `auth/header/`
-4. Create the root aggregator `locales/frontend/{lang}.ts`
+3. Create `{lang}.ts` in ALL 14 sub-module directories + `auth/header/`
+4. Create root aggregator `locales/frontend/{lang}.ts`
 5. Create `locales/emails/{lang}.ts`
 6. Run `npm run build` to verify
 
@@ -361,7 +360,7 @@ Follow `.agent/workflows/add-locale.md`. Summary:
 
 ## How To: Create a New Sub-Module
 
-Only needed when an entirely new domain doesn't fit any existing folder:
+Only when an entirely new domain doesn't fit any existing folder:
 
 1. Create `locales/frontend/{new-domain}/en.ts`, `es.ts`, `fr.ts`
 2. Update root aggregators (`locales/frontend/en.ts`, `es.ts`, `fr.ts`):
@@ -395,13 +394,13 @@ next-intl context
 Component renders translated string
 ```
 
-**Language Switcher:** Sets `NEXT_LOCALE` cookie → triggers re-render with new locale messages.
+> 📖 **Middleware details:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) — locale resolution in middleware pipeline
 
 ---
 
 ## Email Translations
 
-Separate from frontend translations. Located at `locales/emails/{locale}.ts`.
+Separate from frontend. Located at `locales/emails/{locale}.ts`.
 
 ```typescript
 import { getEmailContent } from "@/lib/email";
@@ -409,6 +408,8 @@ const content = getEmailContent(locale); // Falls back to "en"
 ```
 
 6 templates: welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
+
+> 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md)
 
 ---
 
@@ -424,8 +425,6 @@ Catches mismatched keys between locales at compile time via `as const` inference
 
 ### Discrepancy Detection Scripts
 
-Two automated scripts ensure locale integrity:
-
 ```bash
 # Detect used-but-undefined translation keys across the codebase
 npx tsx scripts/find-missing-locale-keys.ts
@@ -436,18 +435,15 @@ npx tsx scripts/find-missing-translations.ts
 # Output: scripts/reports/missing-translations.md
 ```
 
-- `find-missing-locale-keys.ts` scans for `useTranslations()`, `getTranslations()`, and `t()` references and cross-checks them against `en.ts` definitions
-- `find-missing-translations.ts` deep-compares key structures across all 14 sub-modules, reporting both missing and orphaned keys per locale
-
-> **Enforcement:** All 3 locales (en, es, fr) maintain 100% structural key parity across all 14 sub-modules. Run both scripts after every translation change.
+> **Enforcement:** All 3 locales MUST maintain 100% structural key parity across all 14 sub-modules. Run BOTH scripts after every translation change.
 
 ---
 
 ## Security & Performance
 
-- **No secrets in locale files** — translations are shipped to the client
-- **Tree-shaking** — only the active locale is loaded per request (dynamic import in `request.ts`)
-- **No URL prefix** — locale stored in cookie, URLs remain clean (`/pricing`, not `/en/pricing`)
+- **No secrets in locale files** — translations ship to the client
+- **Tree-shaking** — only active locale loaded per request (dynamic import)
+- **No URL prefix** — locale stored in cookie, URLs stay clean
 - **SSR-safe** — `getTranslations()` works in Server Components and Server Actions
 
 ---

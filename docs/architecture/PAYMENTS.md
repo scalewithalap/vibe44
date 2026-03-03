@@ -1,0 +1,266 @@
+# 💳 Payments
+
+> Universal Payment Adapter — 5 providers, one interface. Switch providers with one env var. Zero code changes.
+
+## How It Works
+
+```
+Application Code
+    ↓
+getPaymentProvider()          ← reads PAYMENT_PROVIDER env var
+    ↓
+Returns Stripe|Polar|LemonSqueezy|Dodo|Creem
+    ↓
+All implement PaymentProvider interface
+```
+
+App code never references a specific provider. Factory pattern abstracts the entire layer.
+
+---
+
+## 📦 Supported Providers
+
+| Provider      | Env Value         | SDK/API           | MoR | Webhook Secret                   |
+| :------------ | :---------------- | :---------------- | :-- | :------------------------------- |
+| Stripe        | `stripe`        | Stripe Node SDK   | No  | `STRIPE_WEBHOOK_SECRET`        |
+| Polar         | `polar`         | `@polar-sh/sdk` | Yes | `POLAR_WEBHOOK_SECRET`         |
+| Lemon Squeezy | `lemon-squeezy` | REST + HMAC       | Yes | `LEMON_SQUEEZY_WEBHOOK_SECRET` |
+| Dodo Payments | `dodo`          | REST + HMAC       | Yes | `DODO_PAYMENTS_WEBHOOK_KEY`    |
+| Creem         | `creem`         | REST + HMAC       | Yes | `CREEM_WEBHOOK_SECRET`         |
+
+> **MoR = Merchant of Record.** Polar, Lemon Squeezy, Dodo, Creem handle tax, invoicing, and compliance. Stripe requires you to handle these (or use Stripe Tax).
+
+---
+
+## ⚙️ Configuration
+
+```bash
+PAYMENT_PROVIDER=stripe  # One var to switch providers
+
+# Stripe
+STRIPE_SECRET_KEY=sk_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_FREE_MONTHLY_PRICE_ID=price_...
+STRIPE_STARTER_MONTHLY_PRICE_ID=price_...
+STRIPE_PRO_MONTHLY_PRICE_ID=price_...
+# + yearly and lifetime variants
+
+# Polar
+POLAR_API_KEY=...
+POLAR_WEBHOOK_SECRET=...
+POLAR_ORGANIZATION_ID=...
+
+# Lemon Squeezy / Dodo / Creem — same pattern
+```
+
+---
+
+## 🔌 PaymentProvider Interface
+
+```typescript
+interface PaymentProvider {
+  createCheckoutSession(params: CheckoutParams): Promise<{ url: string }>;
+  createBillingPortalSession(params: PortalParams): Promise<{ url: string }>;
+  handleWebhook(
+    body: string,
+    headers: Record<string, string>,
+  ): Promise<WebhookEvent>;
+  getSubscription(subscriptionId: string): Promise<Subscription | null>;
+  cancelSubscription(subscriptionId: string): Promise<void>;
+}
+```
+
+Full types in `lib/payments/types.ts`.
+
+---
+
+## 💰 Billing Models
+
+Configure in `lib/config/billing.ts`:
+
+| Model            | Config Key                    | How It Works                                   |
+| :--------------- | :---------------------------- | :--------------------------------------------- |
+| Subscriptions    | `billing.subscriptions`     | Monthly/yearly recurring                       |
+| Lifetime         | `billing.lifetimePurchases` | One-time, permanent access                     |
+| AI credits       | `billing.credits`           | Per-message deduction (`FOR UPDATE` locking) |
+| Seat-based       | `billing.seats`             | Per-member org pricing                         |
+| Free trials      | `billing.trial`             | N-day trial                                    |
+| Digital products | `billing.digitalProducts`   | One-time downloads                             |
+
+> Seat billing requires orgs enabled. `isSeatsEnabled()` auto-returns `false` when `features.organizations` is `false`.
+
+---
+
+## 🏷️ Pricing Tiers
+
+Single source of truth in `lib/config/pricing.ts`:
+
+```typescript
+export const PRICING_TIERS = {
+  free: {
+    id: "free",
+    name: "Free",
+    monthlyPriceInCents: 0,
+    limits: {
+      projects: 3,
+      teamMembers: 1,
+      apiRequestsPerDay: 100,
+      storageMB: 100,
+    },
+    credits: { monthly: 50, rollover: false },
+    rateLimit: { requests: 100, window: "1m" },
+    features: ["Basic AI chat", "3 projects", "Community support"],
+  },
+  starter: {
+    /* ... */
+  },
+  pro: {
+    /* ... */
+  },
+};
+```
+
+### Customizing
+
+| Operation     | Steps                                                                                  |
+| :------------ | :------------------------------------------------------------------------------------- |
+| Add tier      | Add key to `PRICING_TIERS`, set prices, limits, features, provider env vars          |
+| Change prices | Update cents in config + new price entries in provider dashboard + update env vars     |
+| Rename        | Change `name` only. Never change the key — stored in `profiles.subscription_tier` |
+| Remove        | Set `isAvailable: false` to grandfather existing subs                                |
+| Change limits | Edit `limits`/`credits`/`rateLimit` — server-side enforcement automatic         |
+
+**Rules:** One tier must have `isDefault: true`. `id` must match key. Prices in cents ($29/mo = `2900`).
+
+---
+
+## 🔄 Checkout Flow
+
+```
+"Upgrade to Pro"
+    ↓
+createCheckoutSession({ tier: "pro", interval: "monthly" })
+    ↓
+getPaymentProvider().createCheckoutSession({
+    priceId: resolved from PRICING_TIERS + env vars,
+    customerId: profiles.stripe_customer_id,
+    successUrl: /billing?success=true,
+    cancelUrl: /billing?canceled=true,
+    metadata: { userId, tier }
+})
+    ↓
+Redirect to provider-hosted checkout
+    ↓
+Payment complete → webhook → /api/webhooks/[provider]
+    ↓
+handleWebhook() → HMAC-SHA256 verified
+    ↓
+processWebhookEvent() → idempotency via webhook_logs
+    ↓
+syncSubscriptionToDb():
+  - profiles.subscription_tier = "pro"
+  - subscriptions table updated
+  - invoices table updated
+    ↓
+Active subscription on refresh
+```
+
+### Guest Checkout
+
+If `config.features.guestCheckout` is `true`, unauthenticated purchases work. Webhook creates profile on completion.
+
+---
+
+## 🔗 Webhook Setup
+
+| Provider      | URL                             | Required Events                                                                                                     |
+| :------------ | :------------------------------ | :------------------------------------------------------------------------------------------------------------------ |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed`  |
+| Polar         | `/api/webhooks/polar`         | `checkout.created/updated`, `order.created`, `subscription.created/updated/canceled/active`                   |
+| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/payment_success/payment_failed`        |
+| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/expired/on_hold` |
+| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/expired/paused/update/past_due/unpaid`        |
+
+### Local Testing
+
+```bash
+# Stripe
+stripe listen --forward-to localhost:3000/api/webhooks/stripe
+
+# Others
+ngrok http 3000
+# Set webhook URL: https://{ngrok-id}.ngrok.io/api/webhooks/{provider}
+```
+
+---
+
+## 🔒 Webhook Security
+
+### HMAC-SHA256 Verification
+
+| Provider      | Signature Header(s)                                            |
+| :------------ | :------------------------------------------------------------- |
+| Stripe        | `stripe-signature`                                           |
+| Polar         | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
+| Lemon Squeezy | `x-signature`                                                |
+| Dodo          | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
+| Creem         | `x-creem-signature`                                          |
+
+`crypto.timingSafeEqual()` for constant-time comparison.
+
+### Idempotency
+
+```
+Webhook → processWebhookEvent(eventId, provider, handler)
+    ↓
+Check webhook_logs → found? skip : execute → record result
+```
+
+Duplicate deliveries = zero duplicate mutations.
+
+---
+
+## 💎 Credit System
+
+### Deduction
+
+```sql
+SELECT deduct_credits(user_id, cost);
+-- Returns remaining balance. Throws on insufficient.
+```
+
+`FOR UPDATE` row locking prevents race conditions.
+
+### Replenishment
+
+Monthly via webhook on renewal. Amount from `PRICING_TIERS.credits.monthly`. `rollover: false` = unused expire.
+
+---
+
+## 🔄 Subscription Lifecycle
+
+| Event             | Webhook                        | DB Update                                                     |
+| :---------------- | :----------------------------- | :------------------------------------------------------------ |
+| Checkout complete | `checkout.session.completed` | Insert subscription, update tier                              |
+| Renewal           | `invoice.paid`               | Update `current_period_end`, add invoice, replenish credits |
+| Payment failed    | `invoice.payment_failed`     | Update status, log                                            |
+| Cancellation      | `subscription.deleted`       | Status →`canceled`, `cancel_at_period_end`               |
+| Plan change       | `subscription.updated`       | Update tier, recalculate limits                               |
+
+---
+
+## 🗄️ Database Tables
+
+| Table             | Purpose                      |
+| :---------------- | :--------------------------- |
+| `subscriptions` | Active subscription records  |
+| `purchases`     | Lifetime + digital purchases |
+| `invoices`      | Payment receipts + URLs      |
+| `webhook_logs`  | Audit + idempotency          |
+
+---
+
+***Built with* ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

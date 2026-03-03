@@ -1,6 +1,6 @@
 ---
 name: agentnative-backend
-description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (28 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
+description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (29 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
 ---
 
 # AgentNative Backend Architecture
@@ -16,7 +16,7 @@ description: Backend architecture, schema, patterns, and security for AI agent c
 > 2. Importing payment SDKs directly instead of using `getPaymentProvider()` factory
 > 3. Trusting client-provided `userId` instead of deriving from `supabase.auth.getUser()`
 > 4. Using `createClient()` in webhooks — webhooks have no user context, use `createServiceRoleClient()`
-> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys. **Every** new component, page, or section requires corresponding locale keys in all locale files (example: `en.ts`, `es.ts`, `fr.ts`).
+> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys via `.agent/skills/agentnative-i18n/SKILL.md`
 >
 > **Supabase Client Matrix:**
 >
@@ -72,18 +72,18 @@ app/
 │   ├── user.ts           # Profile operations
 │   └── waitlist.ts       # Waitlist signup
 └── api/                  # API Routes (19 groups)
-    ├── admin/            # Admin endpoints (blog-categories, conversations, knowledge-base, legal, posts, support-tickets, users)
-    ├── affiliate/        # Affiliate tracking (track/)
-    ├── analytics/        # Dashboard data (activity, overview, revenue, sales)
+    ├── admin/            # Admin endpoints
+    ├── affiliate/        # Affiliate tracking
+    ├── analytics/        # Dashboard data
     ├── auth/             # Auth callbacks, passkey ceremonies, reset-password
-    ├── billing/          # Checkout, portal, cancel, subscription, guest-checkout
+    ├── billing/          # Checkout, portal, cancel, guest-checkout
     ├── dashboard/        # Dashboard stats
-    ├── developer/        # API key management (keys/)
+    ├── developer/        # API key management
     ├── health/           # System health check
-    ├── invitations/      # Org invite acceptance ([token]/)
-    ├── invoices/         # Invoice PDF generation ([id]/)
-    ├── legal/            # Legal document generation ([type]/)
-    ├── projects/         # Project CRUD ([id]/)
+    ├── invitations/      # Org invite acceptance
+    ├── invoices/         # Invoice PDF generation
+    ├── legal/            # Legal document generation
+    ├── projects/         # Project CRUD
     ├── qstash/           # Background job handlers
     ├── rpc/[[...rest]]/  # oRPC catch-all handler
     ├── support/          # AI chat, conversations, history, voice TTS/STT
@@ -98,30 +98,30 @@ lib/
 ├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
-├── ai/                   # client.ts (shared singleton), gemini.ts, embeddings.ts, elevenlabs.ts, conversations.ts, context.ts, index.ts
+├── ai/                   # client.ts (shared singleton), gemini.ts, embeddings.ts, elevenlabs.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
 ├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified)
-├── billing/              # Billing logic, credit helpers, module-scoped Supabase client cache (_supabaseClient)
-├── blog/                 # Blog post utilities
-├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL — gated by shouldEnableCache()
-├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (localStorage/sessionStorage keys)
-├── db/                   # index.ts (Drizzle client — Proxy-based lazy init), schema.ts (barrel), schema/ (14 domain files)
+├── billing/              # Billing logic, credit helpers
+├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL
+├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (keys)
+├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
-├── legal-generator/      # AI legal docs; publishLegalDocument() uses db.transaction() for atomic publish
+├── legal-generator/      # AI legal docs
 ├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
-├── qstash/               # QStash background jobs (index.ts, receiver.ts, handlers/ — 6 handlers incl. cleanup-webauthn)
-├── trigger/              # Trigger.dev background jobs (index.ts, handlers/ — mirrors QStash handlers)
+├── qstash/               # QStash background jobs
+├── trigger/              # Trigger.dev background jobs
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
-├── rpc/                  # server.ts (Common.serverErrors namespace), router.ts, client.ts (config.app.url origin), routers/
+├── rpc/                  # oRPC server, router, client, routers/
+├── security/             # ssrf.ts, crypto.ts
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
-├── storage/              # File upload presigned URL utilities; uploadFile() passes Bearer auth header in XHR
-├── supabase/             # client.ts (browser — env-validated), server.ts (SSR + synchronous service role), admin.ts
-├── system/               # sentry.ts (captureError), logger.ts (env-aware log.debug/warn/error — debug is no-op in prod)
+├── storage/              # File upload presigned URLs
+├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
+├── system/               # sentry.ts, logger.ts (env-aware — debug is no-op in prod)
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
 ├── config.ts             # Barrel re-export from config/ (pricing, app, environment, feature gates)
@@ -142,53 +142,47 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | File uploads, streaming        | **API Route**                        | Need raw request body / ReadableStream         |
 | WebAuthn ceremonies            | **API Route**                        | Challenge-response protocol needs HTTP         |
 
-> ⚠️ **Build Requirement:** Any API route that calls `getTranslations()` from `next-intl/server` **must** export `export const dynamic = "force-dynamic"`. Without this, Next.js attempts static prerendering at build time — which fails because there is no request context to resolve the locale.
+> ⚠️ **Build Requirement:** Any API route calling `getTranslations()` from `next-intl/server` MUST export `export const dynamic = "force-dynamic"`.
 
-### API Route Security Rules
+---
+
+## API Route Security Rules
 
 > [!IMPORTANT]
-> **Rules discovered during security audits (58-route API audit + 15-file server action audit):**
+> **Top 10 Rules (enforced across 58 API routes + 15 server action files):**
 >
-> 1. **Never return raw `error.message`** — always use generic/translated errors. Internal details (DB errors, rate limit info) must not leak to clients.
-> 2. **Validate all query parameters with Zod** before passing to Drizzle `eq()`. Unvalidated strings bypass type safety and can cause unexpected query behavior.
-> 3. **Select only required columns** — never use `.select()` without explicit fields on user-facing endpoints. Over-exposure of `profiles` data was found in `/api/dashboard/stats`.
-> 4. **Guard env vars in factory clients** — `createServiceRoleClient()` must throw if `SUPABASE_SECRET_KEY` is missing. Never use non-null assertion `!` on critical env vars.
-> 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` instead of read-increment-write. Prevents TOCTOU race conditions under concurrent requests.
-> 6. **Never send PII to AI providers** — `formatContextForAI()` must exclude `userId` and `email` from prompts. Use display name and plan tier only.
-> 7. **Validate component form inputs with Zod** — Never use `as any` casts or unvalidated `FormData`. Use `z.enum()` for categorical fields (priority, category) and Zod schemas with `react-hook-form` for all client-side forms.
-> 8. **Use centralized `logActivity()`** — Never use raw `db.insert(activityLogs)`. Always import `logActivity` from `@/lib/activity`. The `ActivityAction` type (36 strings) provides compile-time safety for all action values.
-> 9. **Clean up orphaned resources on failure** — Guest checkout deletes the auth user if downstream operations (profile insert, checkout session) fail. Apply this pattern to any multi-step creation flow.
-> 10. **Rate-limit all public endpoints** — Waitlist, affiliate tracking, guest checkout, contact, and voice endpoints all enforce IP-based rate limiting. Affiliate tracking uses `edgeRateLimit()` (still redirects, skips tracking on rate limit).
-> 11. **Paginate all admin list queries** — `getWaitlist()`, `getProjects()`, `getOrganizations()`, `getAffiliateApplications()` use cursor-based pagination. `getUserInvoices()` uses offset-based. No unbounded `SELECT` is allowed.
-> 12. **Gate features with centralized helpers** — All feature toggles use `is[Feature]Enabled()` from `lib/config/app.ts`. Never check `config.features.*` or `config.billing.*` directly in server actions or API routes. Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`. Each feature toggle guards UI (sidebar, header, footer), route-level redirects (server-side `redirect()` or client-side `useEffect`), server actions (early exit), and API routes (404 JSON response).
-> 13. **Enforce tier-based limits** — `createProject()` and `POST /api/projects` check `getPricingTier(tier).limits.projects` before creation. Use `getPricingTier()` and `getDefaultTierId()` from `lib/config/pricing.ts` for any limit enforcement.
-> 14. **Cache expensive reads with `cachedQuery()`** — Import from `lib/cache`. Use `CACHE_TAGS` for type-safe invalidation and `CACHE_TTL` for durations. Call `revalidateTag()` in mutation actions. Caching is gated by `shouldEnableCache()` (disabled in dev for fresh data).
-> 15. **Webhook retry counting** — Use `(attempts ?? 0) + 1` (nullish-coalescing), not `attempts || 1` — the latter drops index 0.
-> 16. **IPv6 validation** — `isValidIp()` uses structural `isValidIpv6()` (not regex-only); accepts `::1` and collapsed addresses.
-> 17. **Negative currency formatting** — `formatCompactCurrency()` uses `Math.abs()` mapping for correct `-$500` output (not `$-500`).
-> 18. **Fire-and-forget tracking** — `trackApiKeyUsage()` runs as `void` (not `await`) to avoid unnecessary latency.
-> 19. **Health check coverage** — `checkPaymentProvider()` includes native env var mappings for `dodo` and `creem` providers.
-> 20. **Validation consistency** — `fullName` minimum is `min(2)` across both `validations/user.ts` and `validations/index.ts`.
-> 21. **GDPR IP anonymization** — Affiliate click tracking hashes IPs via SHA-256 (`crypto`) before storage.
-> 22. **Import barrel compliance** — Always import from `@/lib/db` (not `@/lib/db/drizzle`) and `@/lib/config` (not internal files).
+> 1. **NEVER return raw `error.message`** — use generic/translated errors only
+> 2. **Validate ALL query params with Zod** before Drizzle `eq()`
+> 3. **Select only required columns** — NEVER use `.select()` without explicit fields
+> 4. **Guard env vars in factory clients** — throw if `SUPABASE_SECRET_KEY` missing
+> 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` prevents TOCTOU
+> 6. **NEVER send PII to AI providers** — exclude `userId` and `email` from prompts
+> 7. **Validate forms with Zod** — NEVER use `as any` casts or unvalidated `FormData`
+> 8. **Use centralized `logActivity()`** — NEVER use raw `db.insert(activityLogs)`
+> 9. **Rate-limit ALL public endpoints** — IP-based for waitlist, affiliate, guest checkout, contact, voice
+> 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`
 >
-> **Admin routes:** Always use `verifyAdmin()` from `@/lib/admin`. The return type is `{ userId, email, role }` — never access `.id` (use `.userId`).
+> 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
+>
+> **Admin routes:** ALWAYS use `verifyAdmin()` from `@/lib/admin`. Return type: `{ userId, email, role }` — use `.userId`, NEVER `.id`.
 
-### Centralized Server Action Utilities
+---
 
-> ⚠️ **MANDATORY:** Never define `ActionResult` or auth helpers locally in action files. Always import from shared locations.
+## Centralized Server Action Utilities
 
-| Utility            | Import                      | Purpose                                                                     |
-| :----------------- | :-------------------------- | :-------------------------------------------------------------------------- |
-| `ActionResult<T>`  | `@/lib/types/action-result` | Canonical response type for all server actions                              |
-| `requireUser()`    | `@/lib/auth/server`         | Auth check — throws if unauthenticated                                      |
-| `getUser()`        | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                              |
-| `verifyAdmin()`    | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`                    |
-| `logActivity()`    | `@/lib/activity`            | Activity logging — never use inline `db.insert(activityLogs)`               |
-| `cachedQuery()`    | `@/lib/cache`               | Caches async functions via `unstable_cache`; gated by `shouldEnableCache()` |
-| `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation            |
-| `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL durations: `short` (60s), `medium` (300s), `long` (3600s)    |
-| `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID               |
+> ⚠️ **MANDATORY:** NEVER define `ActionResult` or auth helpers locally. ALWAYS import from shared locations.
+
+| Utility            | Import                      | Purpose                                                          |
+| :----------------- | :-------------------------- | :--------------------------------------------------------------- |
+| `ActionResult<T>`  | `@/lib/types/action-result` | Canonical response type for all server actions                   |
+| `requireUser()`    | `@/lib/auth/server`         | Auth check — throws if unauthenticated                           |
+| `getUser()`        | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                   |
+| `verifyAdmin()`    | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`         |
+| `logActivity()`    | `@/lib/activity`            | Activity logging — NEVER use inline `db.insert(activityLogs)`    |
+| `cachedQuery()`    | `@/lib/cache`               | Caches async functions; gated by `shouldEnableCache()`           |
+| `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation |
+| `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL: `short` (60s), `medium` (300s), `long` (3600s)   |
+| `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID    |
 
 ### Server Action Template
 
@@ -227,9 +221,11 @@ export async function createResource(
 }
 ```
 
-### Validation Architecture (`lib/validations/`)
+---
 
-All schemas with user-facing error messages are **factory functions** that accept a translation function `t` for i18n support.
+## Validation Architecture (`lib/validations/`)
+
+All schemas with user-facing messages are **factory functions** accepting a translation function `t`.
 
 | Factory Function          | Schemas                                    | Used In               |
 | :------------------------ | :----------------------------------------- | :-------------------- |
@@ -241,21 +237,11 @@ All schemas with user-facing error messages are **factory functions** that accep
 | `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/tickets.ts`  |
 | `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts` |
 
-**Static schemas** (no user-facing messages): `billingSchemas`, `onboardingSchemas`, `supportSchemas`, `adminSchemas`, `contactUpdateStatusSchema`
+**Static schemas** (no user-facing messages): `billingSchemas`, `onboardingSchemas`, `supportSchemas`, `adminSchemas`
 
-**Server Action pattern:**
+**Server Action pattern:** `const t = await getTranslations("Validations"); const schemas = getXxxSchemas(t);`
 
-```typescript
-const t = await getTranslations("Validations");
-const schemas = getXxxSchemas(t);
-```
-
-**Client Component pattern:**
-
-```typescript
-const t = useTranslations("Validations");
-const schemas = getXxxSchemas(t);
-```
+**Client Component pattern:** `const t = useTranslations("Validations"); const schemas = getXxxSchemas(t);`
 
 **Type inference** — Use `ReturnType` (no runtime instantiation):
 
@@ -264,72 +250,57 @@ type SchemasReturn = ReturnType<typeof getProjectSchemas>;
 export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 ```
 
-**Client zodResolver exception** — For schemas used in `zodResolver()` on client components with no user-facing messages, export a static schema:
+---
 
-```typescript
-export const contactUpdateStatusSchema = z.object({ ... });
-```
+## Database Schema (29 Tables)
+
+> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
+
+| Table                      | Purpose                       | Key Columns                                                           |
+| :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
+| `profiles`                 | Users (links to auth.users)   | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
+| `subscriptions`            | Payment provider sync         | `provider`, `provider_subscription_id`, `status`                      |
+| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `referral_id`                   |
+| `invoices`                 | Billing records for PDF       | `invoice_number`, `amount`, `line_items` (JSONB)                      |
+| `projects`                 | User projects                 | `user_id`, `title`, `status`                                          |
+| `api_keys`                 | Developer API keys            | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |
+| `activity_logs`            | User audit trail              | `action`, `metadata`, `ip_address`                                    |
+| `notification_preferences` | Email settings                | `marketing_emails`, `security_emails`                                 |
+| `posts`                    | Blog CMS                      | `slug`, `content`, `published`, `author_id`                           |
+| `blog_categories`          | Post categorization           | `name`, `slug`                                                        |
+| `waitlist`                 | Pre-launch signups            | `email`, `source`                                                     |
+| `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
+| `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
+| `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`                                  |
+| `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |
+| `support_tickets`          | Support tickets               | `subject`, `priority`, `status`, `assigned_to`                        |
+| `ticket_replies`           | Ticket threads                | `ticket_id`, `content`, `is_internal`                                 |
+| `organizations`            | Multi-tenant teams            | `name`, `slug`, `owner_id`, `max_members`, `seat_count`               |
+| `org_members`              | Organization membership       | `org_id`, `user_id`, `role` (owner/admin/member)                      |
+| `org_invitations`          | Pending invites               | `email`, `token`, `status`, `expires_at`                              |
+| `affiliates`               | Affiliate partners            | `code`, `commission_rate`, `total_earnings`                           |
+| `referrals`                | Click/conversion tracking     | `affiliate_id`, `status`, `commission_amount`                         |
+| `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
+| `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
+| `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
+| `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 768)                          |
+| `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
+| `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
+| `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+
+**Critical SQL Functions:** `deduct_credits()` (atomic `FOR UPDATE` lock), `search_knowledge_base()` (pgvector cosine), `cleanup_expired_webauthn_challenges()` (hourly cron)
+
+**Role Values:** `'user'` (default), `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
+
+**Indexing:** 3-tier architecture — partial index for RLS admin checks, 20+ composite indexes, single-column only where NOT leading a composite. NEVER add redundant single-column indexes.
+
+> 📖 **Deep Dive:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
 
 ---
 
-## Database Schema (28 Tables)
-
-> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE (no soft deletes).
-
-| Table                      | Purpose                      | Key Columns                                                           |
-| :------------------------- | :--------------------------- | :-------------------------------------------------------------------- |
-| `profiles`                 | Users (links to auth.users)  | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
-| `subscriptions`            | Payment provider sync        | `provider`, `provider_subscription_id`, `status`                      |
-| `purchases`                | One-time payment audit trail | `provider`, `tier_granted`, `amount`, `referral_id`                   |
-| `invoices`                 | Billing records for PDF      | `invoice_number`, `amount`, `line_items` (JSONB)                      |
-| `projects`                 | User projects                | `user_id`, `title`, `status`                                          |
-| `api_keys`                 | Developer API keys           | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |
-| `activity_logs`            | User audit trail             | `action`, `metadata`, `ip_address`                                    |
-| `notification_preferences` | Email settings               | `marketing_emails`, `security_emails`                                 |
-| `posts`                    | Blog CMS                     | `slug`, `content`, `published`, `author_id`                           |
-| `blog_categories`          | Post categorization          | `name`, `slug`                                                        |
-| `waitlist`                 | Pre-launch signups           | `email`, `source`                                                     |
-| `contact_submissions`      | Contact form inbox           | `name`, `email`, `subject`, `message`, `status`                       |
-| `generated_legal_docs`     | AI legal documents           | `type`, `content`, `version`, `is_published`                          |
-| `ai_conversations`         | Chat threads                 | `user_id`, `status`, `message_count`                                  |
-| `ai_messages`              | Chat messages                | `conversation_id`, `role`, `content`                                  |
-| `support_tickets`          | Support tickets              | `subject`, `priority`, `status`, `assigned_to`                        |
-| `ticket_replies`           | Ticket threads               | `ticket_id`, `content`, `is_internal`                                 |
-| `organizations`            | Multi-tenant teams           | `name`, `slug`, `owner_id`, `max_members`, `seat_count`               |
-| `org_members`              | Organization membership      | `org_id`, `user_id`, `role` (owner/admin/member)                      |
-| `org_invitations`          | Pending invites              | `email`, `token`, `status`, `expires_at`                              |
-| `affiliates`               | Affiliate partners           | `code`, `commission_rate`, `total_earnings`                           |
-| `referrals`                | Click/conversion tracking    | `affiliate_id`, `status`, `commission_amount`                         |
-| `affiliate_payouts`        | Payout records               | `amount`, `status`, `payment_method`                                  |
-| `api_usage_logs`           | API request analytics        | `endpoint`, `method`, `status_code`, `response_time_ms`               |
-| `webhook_logs`             | Webhook idempotency          | `event_id`, `provider`, `status`, `attempts`                          |
-| `knowledge_base`           | RAG vector storage           | `title`, `content`, `embedding` (vector 768)                          |
-| `passkeys`                 | WebAuthn credentials         | `credential_id`, `public_key`, `counter`                              |
-
-**Critical SQL Functions:**
-
-- `deduct_credits(user_id, amount, action)` — Atomic credit deduction with `FOR UPDATE` row lock
-- `search_knowledge_base(query_embedding, threshold, count)` — pgvector cosine similarity search
-
-**Role Values in `profiles.role`:**
-
-- `'user'` — Default authenticated user
-- `'super-admin'` — Platform owner (hyphenated, NOT `super_admin`)
-
-### Indexing Strategy
-
-The database uses a **3-tier indexing architecture** optimized for Supabase RLS:
-
-1. **Partial index for RLS admin checks** — `idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin'` eliminates sequential scans across 15+ table policies that use `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`
-2. **Composite indexes** — 20+ composite indexes match common query patterns (user feeds, admin queues, analytics). Leading column covers single-column lookups.
-3. **Single-column indexes** — Only for columns NOT leading a composite (e.g., `profiles.email`, `profiles.customer_id`, `invoices.status`)
-
-> [!IMPORTANT]
-> **Never add a single-column index if the column is already the leading column of a composite index.** Always sync index definitions between Drizzle schema (`lib/db/schema/`) and `supabase/schema.sql`.
-
 ## Payment Architecture
 
-**Factory pattern** — `getPaymentProvider()` reads `PAYMENT_PROVIDER` env var. Never import provider SDKs directly.
+**Factory pattern** — `getPaymentProvider()` reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
 ```typescript
 import { getPaymentProvider } from "@/lib/payments";
@@ -342,77 +313,38 @@ await provider.createCheckoutSession({ ... });
 **PaymentProvider Interface** (`lib/payments/types.ts`):
 
 - `createCheckoutSession()` / `createBillingPortalSession()`
-- `handleWebhook(payload, headers: string | Record<string, string>)` — full header passthrough for HMAC verification
-- `getSubscription()` / `cancelSubscription(subscriptionId, options?: { immediate: boolean })` — `immediate` flag for instant cancel (Dodo)
-- `getOrCreateCustomer()` — checks DB first (`getCustomerIdByUserId`), persists via `saveCustomerId`
+- `handleWebhook(payload, headers)` — full header passthrough for HMAC verification
+- `getSubscription()` / `cancelSubscription(subscriptionId, options?)` — `immediate` flag for instant cancel
+- `getOrCreateCustomer()` — checks DB first, persists via `saveCustomerId`
 
 **Pricing Tiers** (`lib/config/pricing.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
 
-**Billing Models:** Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, seat-based per org
-
-**Server Action `cancelSubscription()`** (`actions/billing.ts`): Auth check → validates `billingSchemas.cancelSubscription` → calls `provider.cancelSubscription()` → syncs DB with `cancel_at_period_end` status.
-
-**Checkout Success Page** (`app/(marketing)/checkout/success/page.tsx`): Glassmorphism confirmation with confetti animation and guest password-reset banner.
-
 **Webhook Idempotency** (`lib/payments/db-sync.ts`):
 
-- `isWebhookEventProcessed(provider, eventId)` — checks `webhook_logs` for duplicate entity-ID-only keys
-- `logWebhookEventStart({ provider, eventId, eventType, payload })` — logs event start for tracking
-- **Entity-ID-only keys** — e.g., `entity.id` not `${eventType}_${entity.id}` — deduplicates consecutive events for the same entity
-- `logWebhookEventComplete({ provider, eventId, success })` — logs event completion on both success and failure paths
-- Always verify signatures → check idempotency → sync DB → create invoice → return 200 quickly
-- Use Service Role client (webhooks have no user context)
+- `isWebhookEventProcessed(provider, eventId)` — entity-ID-only keys (NOT `${eventType}_${entity.id}`)
+- Always: verify signatures → check idempotency → sync DB → create invoice → return 200
 
-**Provider-Specific Hardening:**
-
-| Provider | Security                                                                                         | Notes                                                    |
-| :------- | :----------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
-| Creem    | `crypto.timingSafeEqual` HMAC-SHA256; dynamic currency extraction; all 5 lifecycle events synced | `resolveProductIdToTier()` falls back to `"free"`        |
-| Dodo     | `syncSubscriptionToDb` guarded with `if (userId)` to prevent orphaned records; SDK singleton     | Customer IDs persisted in DB, reducing redundant lookups |
-| Polar    | `mapPolarEventType()` handles `checkout.updated`, `order.created`, `order.paid`                  | Clear internal routing logic for event types             |
-
-> All payment providers use `captureError()` from `@sentry/nextjs` and `log.warn()` from `lib/system/logger.ts` — never raw `console.error`.
-
-**DB Sync Utilities** (`lib/payments/db-sync.ts`):
-`savePurchase()`, `convertAffiliateReferral()`, `updateOrgSeatCount()`, `syncSubscription()`, `updateProfileTier()`, `isWebhookEventProcessed()`, `logWebhookEventStart()`, `logWebhookEventComplete()`
-
-**Invoice Creation** (`lib/invoices/service.ts`): All 5 providers call `createInvoice()` with `providerInvoiceId` to link invoices back to the provider's transaction ID.
-
-**Shared Utilities** (`lib/payments/utils.ts`):
-`mapProductNameToTier()` — maps provider product names/IDs to internal tier IDs. Used by all 5 providers.
-
-**Webhook Quantity Passthrough:** All providers pass `quantity` to `syncSubscription()`. When present, `syncSubscription()` auto-calls `updateOrgSeatCount()` to keep org seat limits in sync. This call is gated behind `isOrganizationsEnabled()` — when orgs are disabled, seat sync is silently skipped.
+> 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) — provider-specific hardening, DB sync utilities, billing models
 
 ---
 
 ## Authentication & Middleware
 
-**Middleware pipeline** (`proxy.ts`): IP ban check → Rate limit (Upstash) → CSRF check → Auth (Supabase) → AAL enforcement
+**Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF → Auth (Supabase) → AAL enforcement
 
 **Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
 **Admin Routes:** `/admin/*` → require `role === 'super-admin'`
 
-**CSRF Protection (Double-Submit Cookie — HttpOnly):**
-All mutating API requests validated via `X-CSRF-Token` header matching `__csrf_token` cookie (`httpOnly: true`, SameSite=Strict). The middleware generates the token for authenticated users on the first protected page request, then recreates `NextResponse.next({ request })` after setting the cookie on the request — this is critical because the original response (created by `updateSession()`) snapshots request headers at creation time, and downstream Server Components (`cookies()`) would not see later `request.cookies.set()` calls. Existing `Set-Cookie` headers (auth tokens) are copied to the new response. The token is explicitly returned by `generateCSRFToken()` and passed to `CSRFProvider` via server rendering — the cookie is `httpOnly: true` to prevent XSS theft.
-Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
-
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
 
-**Password Reset:** Server-side PKCE code exchange via `/auth/callback` → redirect to `/reset-password` form → form POSTs to `/api/auth/reset-password` API route (not client-side `updateUser()`) → automatically escalates to Service Role client (`auth.admin.updateUserById()`) when MFA is enabled, bypassing `insufficient_aal` → recovery sessions destroyed via `signOut()` on both success and failure paths.
+**CSRF:** Double-submit cookie (HttpOnly). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
-**Passkeys:** Registration + authentication via API routes (`/api/auth/passkey/*`), management via server actions. Uses `@simplewebauthn/server` v13.x (import types from `@simplewebauthn/server`, NOT `@simplewebauthn/types`).
+**Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
-**MFA:** `enrollMfa()` → QR code → `verifyMfaEnrollment()` → Login uses browser client `mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()` → `mfa.challengeAndVerify()`. **CRITICAL:** MFA status checks and TOTP verification MUST execute on the browser Supabase client — NEVER via server actions — to avoid stale cookie synchronization issues.
+> [!CAUTION]
+> MFA status checks and TOTP verification MUST execute on the browser Supabase client — NEVER via server actions — to avoid stale cookie sync issues.
 
-**Universal MFA Enforcement:** The edge middleware (`proxy.ts`) queries `getAuthenticatorAssuranceLevel()` for every authenticated user on protected routes. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, the middleware redirects to `/login?mfa=pending` regardless of auth method — this enforces MFA universally across all auth vectors (email/password, OAuth, magic link, passkeys). `handlePasskeyLogin()` includes a client-side AAL check after WebAuthn `verifyOtp()` to mount `MfaChallenge` inline before any dashboard redirect, preventing UX flash.
-
-**AAL-Aware Middleware Routing:** `proxy.ts` inspects the user's AAL level on auth routes. If a user requires `AAL2` but only has `AAL1`, the middleware blocks redirection to `/dashboard` and keeps the user on `/login`. A `useEffect` hook auto-detects pending MFA on page refresh.
-
-**Email Verification Flow:** Signup → email link → `/auth/callback` (code exchange) → `/verified` (client-side `signOut()` + Glassmorphism success UI) → redirect to `/login`. The `/verified` page clears stale HttpOnly cookies from the code exchange before the user logs in.
-
-**Signup Validation:** Real-time password matching (`passwordsNoMatch`), auto-clearing error states on input change, and duplicate email detection via empty `data.user?.identities` array → `emailAlreadyInUse` toast.
-
-**Post-Login Resilience:** After `signInWithPassword()`, MFA status checks run directly on the browser Supabase client (`getAuthenticatorAssuranceLevel` + `listFactors`), avoiding stale-cookie issues inherent to server actions. Login uses `window.location.href = '/dashboard'` (hard navigation) instead of `router.push()` to ensure middleware runs with fresh auth cookies.
+> 📖 **Deep Dive:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) — full auth flows, passkey setup, password reset, email verification
 
 ---
 
@@ -434,7 +366,7 @@ const TIER_LIMITS = {
 ## AI Services
 
 > [!IMPORTANT]
-> `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404. Chat model works on default.
+> `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404.
 
 | Service    | Model                         | Dimension | Access             |
 | :--------- | :---------------------------- | :-------- | :----------------- |
@@ -444,15 +376,11 @@ const TIER_LIMITS = {
 | TTS        | `eleven_multilingual_v2`      | —         | 29+ languages      |
 | STT        | `scribe_v1`                   | —         | No auth (guests)   |
 
-**Language-Agnostic Design:** The system prompt includes a `CRITICAL LANGUAGE RULE` that enforces language mirroring. `classifyIntent()` detects escalation, confirmation, and priority in any language via a single Gemini call at `temperature: 0`.
-
-**Shared Client:** `getGeminiClient()` in `lib/ai/client.ts` returns a singleton `GoogleGenAI` instance — used by both `gemini.ts` (chat) and `embeddings.ts` (vector generation). `isGeminiEnabled()` feature gate checks `GEMINI_API_KEY`.
-
-**Centralized Constants:** `DEFAULT_CONVERSATION_TITLE` in `lib/ai/conversations.ts` — single source of truth for new conversation titles.
+**Shared Client:** `getGeminiClient()` returns singleton `GoogleGenAI`. `isGeminiEnabled()` gates on `GEMINI_API_KEY`.
 
 **RAG Pipeline:** `generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 
-**Voice Playback:** Web Audio API (`AudioContext.decodeAudioData()`) for cross-browser reliability
+> 📖 **Deep Dive:** [docs/ai/AI_AND_VOICE.md](../../docs/ai/AI_AND_VOICE.md)
 
 ---
 
@@ -460,32 +388,27 @@ const TIER_LIMITS = {
 
 **Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (postmark/resend).
 
-**Type Safety:** `EmailTemplateType` is a strict union of 7 template names — not an open `string`.
+**6 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
 
-**6 Templates** (`lib/email/templates/`): welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
+**i18n:** `getEmailContent(locale)` falls back to English.
 
-**i18n:** `getEmailContent(locale)` from `locales/emails/{locale}.ts` — falls back to English
-
-**Background Email Handlers:** Trial-expiring, subscription-reminder, and email-digest handlers include XSS prevention (`escapeHtml()` on `user.fullName`), validated delivery (`result.value.success` check), and dynamic pricing resolution via `getPricingTier()` — no hardcoded plan names.
+> 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) — provider details, template reference, batch limits
 
 ---
 
 ## Analytics (Universal Adapter)
 
 **9 Providers:** DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
-**Switch:** `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var. Async `import()` factory (ESM-compliant) — only active provider loaded. `SSR_NOOP_ADAPTER` prevents client analytics from instantiating on the server.
 
-**Security:** All provider tokens validated (regex) before initialization. PostHog and Mixpanel use NPM SDKs (`posthog-js`, `mixpanel-browser`) — not CDN scripts. Host URLs validated for `https:` protocol. `trackSignup()` excludes email. `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, `errorMessage` from frontend responses.
+**Switch:** `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var. Async `import()` factory — only active provider loaded.
 
-**Pre-built events:** `trackSignup()`, `trackCheckout()`, `trackPageView()`, `identifyUser()`, `resetAnalytics()`, etc.
+**Pre-built events:** `trackSignup()`, `trackCheckout()`, `trackPageView()`, `identifyUser()`, `resetAnalytics()`
 
-**Server-side:** `logApiUsage()` / `getApiUsageStats()` via `api_usage_logs` table
+> 📖 **Deep Dive:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) — provider-specific security, token validation
 
 ---
 
 ## Organization RBAC
-
-Org roles (`org_members.role`) are **separate** from platform roles (`profiles.role`).
 
 | Action                | Member | Org Admin | Owner | Super-Admin |
 | :-------------------- | :----: | :-------: | :---: | :---------: |
@@ -494,40 +417,36 @@ Org roles (`org_members.role`) are **separate** from platform roles (`profiles.r
 | Update org settings   |   ❌   |    ✅     |  ✅   |     ✅      |
 | Delete org / transfer |   ❌   |    ❌     |  ✅   |     ✅      |
 
-**Seat Billing:** `org.seatCount` overrides `maxMembers`. Stripe has native seat billing; other providers use DB-only enforcement. `isSeatsEnabled()` auto-returns `false` when organizations are disabled — seats are per-org.
+**Seat Billing:** `org.seatCount` overrides `maxMembers`. `isSeatsEnabled()` auto-returns `false` when orgs disabled.
 
-**Feature Flags:** `config.features.organizations` and `config.features.projects` are **fully independent** — disabling one has zero effect on the other. Helper functions: `isOrganizationsEnabled()`, `isProjectsEnabled()`. All server actions, API routes, sidebar links, and page components are guarded by their respective feature flag. Removal: `/remove-org-feature` workflow.
+**Feature Flags:** `config.features.organizations` and `config.features.projects` are **fully independent**.
 
 ---
 
 ## Admin Impersonation
 
-Cookie-based context-switch for super-admins. 1-hour auto-expiry, full audit trail.
+Cookie-based context-switch. 1-hour auto-expiry, full audit trail.
 
 ```typescript
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
-// In data-fetching actions:
-const effectiveId = await getEffectiveUserId(user.id);
+const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 ```
 
-**Read vs. Write Separation:**
-
-| Operation         | User ID Source                | Why                                                               |
-| :---------------- | :---------------------------- | :---------------------------------------------------------------- |
-| Read (data fetch) | `getEffectiveUserId(user.id)` | Shows the impersonated user's data (projects, settings, invoices) |
-| Write (mutation)  | `user.id` (raw auth)          | Prevents accidental modification of the impersonated user's data  |
+| Operation         | User ID Source                | Why                                                          |
+| :---------------- | :---------------------------- | :----------------------------------------------------------- |
+| Read (data fetch) | `getEffectiveUserId(user.id)` | Shows impersonated user's data                               |
+| Write (mutation)  | `user.id` (raw auth)          | Prevents accidental modification of impersonated user's data |
 
 > [!CAUTION]
-> **Every data-fetching Server Action and API route** must call `getEffectiveUserId()` for its userId parameter. Forgetting this causes the super-admin's own data to display during impersonation — the original bug.
+> EVERY data-fetching Server Action and API route MUST call `getEffectiveUserId()`. Forgetting this shows the super-admin's own data during impersonation.
 
-**UI Safeguards During Impersonation:**
+---
 
-- **Delete Account button** → hidden (`isImpersonating` prop in `settings-form.tsx`)
-- **"Signed in via" auth provider** → hidden (Supabase auth metadata belongs to the super-admin, not the target user)
-- **Admin Panel sidebar link** → dynamically reflects the impersonated user's role (hidden when impersonating a non-admin)
-- **Impersonation Banner** → amber `impersonation-banner.tsx` with countdown timer and stop button
+## Feature Gating
 
-**Constraints:** Cannot impersonate other super-admins or self. Activity logged.
+ALWAYS use `is[Feature]Enabled()` helpers from `lib/config/app.ts`. NEVER check `config.features.*` directly.
+
+Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`
 
 ---
 
@@ -559,65 +478,9 @@ const keys = await client.developer.listKeys();
 
 ## Internationalization (i18n)
 
-> **Full documentation:** `.agent/skills/agentnative-i18n/SKILL.md`
-
-**Library:** `next-intl` | **Locales:** en, es, fr | **Detection:** Cookie-based (no URL prefix)
-
-> [!CAUTION]
-> **Zero Hardcoded Strings.** All user-facing text MUST use translation keys. All locale files must have 100% key parity. Read the i18n SKILL.md for the complete namespace routing table, how-to guides, and the full directory structure.
+> 📖 **Full documentation:** `.agent/skills/agentnative-i18n/SKILL.md`
 
 **Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
-
-**Validation Scripts:** Run `npx tsx scripts/find-missing-locale-keys.ts` to detect used-but-undefined keys, and `npx tsx scripts/find-missing-translations.ts` to verify cross-locale parity across all 14 sub-modules.
-
----
-
-## SEO Utilities
-
-| Function                       | Purpose                                       |
-| :----------------------------- | :-------------------------------------------- |
-| `generatePageMetadata()`       | Standard page metadata (title, OG, canonical) |
-| `generateArticleMetadata()`    | Blog post metadata                            |
-| `generateOrganizationSchema()` | Landing page JSON-LD                          |
-| `generateProductSchema()`      | Pricing page JSON-LD                          |
-| `<JsonLd data={...} />`        | JSON-LD injection component                   |
-
----
-
-## Environment Variables
-
-```bash
-# Supabase (REQUIRED)
-NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-SUPABASE_SECRET_KEY, DATABASE_URL
-# App
-NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME
-# Payment (choose one): PAYMENT_PROVIDER="stripe"|"polar"|"lemon-squeezy"|"dodo"|"creem"
-STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-STRIPE_STARTER_MONTHLY_PRICE_ID, STRIPE_PRO_MONTHLY_PRICE_ID
-POLAR_ACCESS_TOKEN, POLAR_WEBHOOK_SECRET
-LEMON_SQUEEZY_API_KEY, LEMON_SQUEEZY_WEBHOOK_SECRET, LEMON_SQUEEZY_STORE_ID
-DODO_PAYMENTS_API_KEY, DODO_PAYMENTS_WEBHOOK_SECRET, DODO_PAYMENTS_ENVIRONMENT
-CREEM_API_KEY, CREEM_WEBHOOK_SECRET, CREEM_TEST_MODE
-# Email: EMAIL_PROVIDER="postmark"|"resend"
-EMAIL_FROM, EMAIL_FROM_NAME, POSTMARK_API_KEY, RESEND_API_KEY
-# AI
-GEMINI_API_KEY
-ELEVENLABS_API_KEY, NEXT_PUBLIC_ELEVENLABS_AGENT_ID
-# Rate Limiting
-UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
-# Background Jobs
-QSTASH_TOKEN, QSTASH_CURRENT_SIGNING_KEY, QSTASH_NEXT_SIGNING_KEY
-# Analytics: NEXT_PUBLIC_ANALYTICS_PROVIDER (see provider-specific vars in config)
-# Monitoring
-SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
-```
-
----
-
-## i18n Locale Architecture
-
-> **See:** `.agent/skills/agentnative-i18n/SKILL.md` for the complete directory structure, namespace routing table (40+ namespaces across 14 sub-modules), and step-by-step guides for adding strings, namespaces, and locales.
 
 ---
 
@@ -625,29 +488,31 @@ SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 
 1. ✅ Auth check at start of every Server Action
 2. ✅ Zod validation on ALL inputs
-3. ✅ Ownership verification before mutations (`userId === resource.userId`)
+3. ✅ Ownership verification before mutations
 4. ✅ RLS policies on any new table
 5. ✅ Rate limiting on public endpoints
-6. ✅ Generic error messages to client (never expose stack traces)
+6. ✅ Generic error messages to client
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
-8. ✅ No `as any` in components — use union types or `z.enum()` runtime guards
-9. ✅ `useCallback`/`useEffect` deps include all referenced closures (`t`, `config`, state)
-10. ✅ Client-side `fetch()` to mutating endpoints includes CSRF header via `csrfFetch()` — `CSRFProvider` reads `document.cookie` as fallback when server prop is empty
+8. ✅ No `as any` — use union types or `z.enum()`
+9. ✅ `useCallback`/`useEffect` deps include all closures
+10. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
+
+> 📖 **Full audit:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 
 ---
 
 ## Code Commenting Policy
 
-Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for both human readability and AI agent context.
+Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for human readability and AI agent context.
 
 ### Layer Hierarchy
 
-| Layer                         | Format                | When to Use                                    | AI Benefit                                       |
-| :---------------------------- | :-------------------- | :--------------------------------------------- | :----------------------------------------------- |
-| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage,`@see` refs | Full context before AI reads any code            |
-| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file      | Module boundary signals for AI                   |
-| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant | Direct context for inline suggestions            |
-| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules  | Prevents AI from removing intentional complexity |
+| Layer                         | Format                | When to Use                                     | AI Benefit                                       |
+| :---------------------------- | :-------------------- | :---------------------------------------------- | :----------------------------------------------- |
+| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage, `@see` refs | Full context before AI reads any code            |
+| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file       | Module boundary signals for AI                   |
+| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant  | Direct context for inline suggestions            |
+| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules   | Prevents AI from removing intentional complexity |
 
 ### L1 — File Header Template
 
@@ -691,82 +556,54 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
  */
 ```
 
-**Utility function:**
-
-```typescript
-/**
- * Generates a unique invoice number with date prefix.
- *
- * Format: `INV-YYYYMMDD-XXXX` where XXXX is a random alphanumeric string.
- * Collision probability: ~1 in 1.6M per day — acceptable for our volume.
- *
- * @returns A unique invoice number string
- * @example generateInvoiceNumber() // => "INV-20260215-A7K2"
- */
-```
-
 ### Key Principles
 
 > [!IMPORTANT]
 >
-> 1. **WHY over WHAT** — never restate what code does; explain _why_ it exists and _what constraints_ it operates under
-> 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see`, `@throws` on all exported declarations
-> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner (see `schema/users.ts`)
-> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block (see `config/pricing.ts`)
-> 5. **No noise comments** — never write `// increment counter` or `// return the result`
-
-### Anti-Patterns
-
-```typescript
-// ❌ Restating what code does (noise)
-const count = items.length; // Get the length of items
-
-// ❌ Missing context on business logic
-if (user.creditsUsed >= 1000) {
-  return;
-}
-
-// ✅ Explaining WHY — business rule context
-// Free-tier users are capped at 1,000 AI credits per billing cycle.
-// Resets monthly via cron job in trigger.dev (see tasks/reset-credits.ts).
-if (user.creditsUsed >= FREE_TIER_CREDIT_LIMIT) {
-  return;
-}
-```
+> 1. **WHY over WHAT** — NEVER restate what code does; explain _why_ it exists
+> 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see`, `@throws` on all exports
+> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner
+> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block
+> 5. **No noise comments** — NEVER write `// increment counter` or `// return the result`
 
 ---
 
 ## Unit Testing
 
-Test runner: **Vitest** with `@` path aliases via `vitest.config.ts`. Tests live in `tests/unit/`.
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **43 files, 466 tests.**
 
-**Principle:** _"Mock boundaries, test real code."_ Import the actual function under test. Mock only its external dependencies (`@/lib/db`, `@/lib/supabase/server`, `@/lib/payments`, `next/navigation`, etc.) at the module level using `vi.mock`.
-
-**Test Inventory (43 files, 466 tests):**
-
-| Category    | Files                                                                                                                                                                                                                                 | Count |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---- |
-| Actions     | `auth.test.ts`, `billing.test.ts`, `mfa.test.ts`, `passkeys.test.ts`                                                                                                                                                                  | 4     |
-| API Routes  | `routes.test.ts`, `openapi-spec.test.ts`                                                                                                                                                                                              | 2     |
-| Auth        | `csrf-validation.test.ts`, `csrf.test.ts`, `middleware.test.ts`                                                                                                                                                                       | 3     |
-| Payments    | `db-sync-purchase.test.ts`, `one-time-checkout.test.ts`, `product-name-mapping.test.ts`, `provider-factory.test.ts`, `stripe-webhook.test.ts`, `polar-webhook.test.ts`, `dodo-webhook.test.ts`, `lemon-squeezy-webhook.test.ts`       | 8     |
-| Services    | `ai`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `seat-limits`, `ratelimit`, `rate-limit-check`, `action-error-handler`, `payment-provider-health`, `qstash-signature`, `uptime-formatted`, `analytics`          | 14    |
-| Validations | `project-schemas.test.ts`, `validation-schemas.test.ts`, `validations.test.ts`                                                                                                                                                        | 3     |
-| Hooks       | —                                                                                                                                                                                                                                     | 0     |
-| Utilities   | `utils.test.ts`, `config-pricing.test.ts`, `client-ip.test.ts`, `config-env.test.ts`, `format-compact-currency.test.ts`, `format-context-ai.test.ts`, `onboarding-constants.test.ts`, `seo-metadata.test.ts`, `admin-schemas.test.ts` | 9     |
+**Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
 **Critical Mocking Rules:**
 
-1. **`redirect`** — Use a stable wrapper: `const mockRedirect = vi.fn(); vi.mock("next/navigation", () => ({ redirect: (...args) => mockRedirect(...args) }))`. Assert via `expect(mockRedirect).toHaveBeenCalledWith(url)`.
-2. **Class constructors** — Use `function()` or `class` syntax: `class MockReceiver { verify = mockVerify; }`. Arrow functions cannot be `new`'d.
-3. **Module paths** — Always use aliased paths (`@/lib/email/providers/postmark`) matching `vitest.config.ts`.
-4. **Drizzle chains** — Mock the full chain: `db.update().set().where()`.
-5. **`drizzle-orm` `sql`** — Include `sql` tagged-template mock: `sql: Object.assign((strings, ...values) => ({ type: "sql", strings, values }), { raw: vi.fn() })`.
-6. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key: string) => key)`.
-7. **Auth mocking** — Export `requireUser`, `getUser`, and `createClient` from `@/lib/auth/server` mock to match actual module exports.
-8. **`vi.resetModules()` — AVOID.** It invalidates top-level mock references. Use wrapper functions for stable mock access.
-9. **`vi.stubEnv()`** — Use for type-safe environment variable mocking (avoids TS read-only errors on `process.env`).
-10. **`vi.mock('@/lib/db')`** — Bypass `DATABASE_URL` validation when testing modules that import `@/lib/db` (e.g., health checks, payment provider checks).
+1. **`redirect`** — Wrap: `const mockRedirect = vi.fn(); vi.mock("next/navigation", ...)`
+2. **Class constructors** — Use `function()` or `class`, NOT arrow functions
+3. **Module paths** — ALWAYS use aliased paths (`@/lib/...`) matching `vitest.config.ts`
+4. **Drizzle chains** — Mock the full chain: `db.update().set().where()`
+5. **`getTranslations`** — `vi.fn().mockImplementation(async () => (key) => key)`
+6. **Auth mocking** — Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock
+7. **`vi.resetModules()`** — AVOID. Invalidates top-level mock refs. Use wrapper functions
+8. **`vi.stubEnv()`** — Use for type-safe env var mocking
+
+---
+
+## Environment Variables
+
+```bash
+# Supabase (REQUIRED)
+NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+SUPABASE_SECRET_KEY, DATABASE_URL
+# App
+NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME
+# Payment (choose one): PAYMENT_PROVIDER="stripe"|"polar"|"lemon-squeezy"|"dodo"|"creem"
+# Email: EMAIL_PROVIDER="postmark"|"resend"
+# AI: GEMINI_API_KEY, ELEVENLABS_API_KEY
+# Rate Limiting: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
+# Background Jobs: QSTASH_TOKEN + signing keys
+# Monitoring: SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
+```
+
+> 📖 **Full list:** [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
 
 ---
 
@@ -782,8 +619,8 @@ npm run test         # Unit tests
 npm run test:e2e     # Playwright E2E
 
 # i18n validation
-npx tsx scripts/find-missing-locale-keys.ts   # Detect used-but-undefined keys
-npx tsx scripts/find-missing-translations.ts  # Verify cross-locale key parity
+npx tsx scripts/find-missing-locale-keys.ts
+npx tsx scripts/find-missing-translations.ts
 ```
 
 ---

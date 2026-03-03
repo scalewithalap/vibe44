@@ -45,6 +45,7 @@ const messages = {
       apiAnalytics: "Analyses API",
       organizations: "Organisations",
       webhooks: "Webhooks",
+      security: "Sécurité",
       system: "Santé du Système",
     },
 
@@ -695,6 +696,40 @@ const messages = {
       unknownProvider: "Fournisseur inconnu : {provider}",
       retryError: "Nouvelle tentative échouée",
       retryWebhookError: "Échec de la nouvelle tentative du webhook",
+      fetchSecurityOverviewError:
+        "Échec de la récupération de l'aperçu de sécurité",
+      fetchSecurityEventsError:
+        "Échec de la récupération des événements de sécurité",
+    },
+    security: {
+      title: "Aperçu de la Sécurité",
+      description:
+        "Surveillez les événements d'authentification, les limites de débit et les incidents de sécurité.",
+      stats: {
+        failedLogins: "Connexions Échouées",
+        bruteForce: "Force Brute / Bannissements",
+        rateLimitViolations: "Violations de Limite de Débit",
+        mfaChanges: "Changements MFA",
+        webhookFailures: "Échecs de Webhook",
+        noChange: "Aucun changement",
+        vsPrevious: "vs période précédente",
+      },
+      events: {
+        title: "Événements de Sécurité Récents",
+        total: "total",
+        time: "Heure",
+        event: "Événement",
+        severity: "Sévérité",
+        email: "E-mail",
+        ip: "Adresse IP",
+        noEvents: "Aucun événement de sécurité pour cette période.",
+        loadMore: "Charger Plus",
+      },
+      timeRange: {
+        "24h": "Dernières 24 Heures",
+        "7d": "Les 7 Derniers Jours",
+        "30d": "Les 30 Derniers Jours",
+      },
     },
   },
 } as const;

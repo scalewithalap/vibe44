@@ -45,6 +45,7 @@ const messages = {
       apiAnalytics: "API Analytics",
       organizations: "Organizations",
       webhooks: "Webhooks",
+      security: "Security",
       system: "System Health",
     },
 
@@ -674,6 +675,38 @@ const messages = {
       unknownProvider: "Unknown provider: {provider}",
       retryError: "Retry failed",
       retryWebhookError: "Failed to retry webhook",
+      fetchSecurityOverviewError: "Failed to fetch security overview",
+      fetchSecurityEventsError: "Failed to fetch security events",
+    },
+    security: {
+      title: "Security Overview",
+      description:
+        "Monitor authentication events, rate limits, and security incidents.",
+      stats: {
+        failedLogins: "Failed Logins",
+        bruteForce: "Brute Force / Bans",
+        rateLimitViolations: "Rate Limit Violations",
+        mfaChanges: "MFA Changes",
+        webhookFailures: "Webhook Failures",
+        noChange: "No change",
+        vsPrevious: "vs previous period",
+      },
+      events: {
+        title: "Recent Security Events",
+        total: "total",
+        time: "Time",
+        event: "Event",
+        severity: "Severity",
+        email: "Email",
+        ip: "IP Address",
+        noEvents: "No security events in this period.",
+        loadMore: "Load More",
+      },
+      timeRange: {
+        "24h": "Last 24 Hours",
+        "7d": "Last 7 Days",
+        "30d": "Last 30 Days",
+      },
     },
   },
 } as const;

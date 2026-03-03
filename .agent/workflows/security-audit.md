@@ -2,16 +2,16 @@
 description: Security audit checklist for code review
 ---
 
-# Security Audit Workflow
+# Security Audit
 
-## 1. Authentication Checks
+> 📖 **Reference:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md) · [docs/security/THREAT_MODEL.md](../../docs/security/THREAT_MODEL.md) · [docs/security/SUPPLY_CHAIN_SECURITY.md](../../docs/security/SUPPLY_CHAIN_SECURITY.md)
+
+## 1. Authentication
 
 ### Server Actions
 
-Every server action must verify authentication using centralized utilities:
-
 ```typescript
-// Standard user auth — use requireUser() (throws if unauthed)
+// Standard auth — use requireUser() (throws if unauthed)
 import { requireUser } from "@/lib/auth/server";
 const user = await requireUser();
 
@@ -21,7 +21,7 @@ const admin = await verifyAdmin();
 if (!admin) return { success: false, error: "Unauthorized" };
 ```
 
-> ⚠️ **NEVER** use inline `createClient()` + `getUser()` in server actions. Always use `requireUser()` or `getUser()` from `@/lib/auth/server`.
+> ⚠️ NEVER use inline `createClient()` + `getUser()`. ALWAYS use `requireUser()` or `getUser()` from `@/lib/auth/server`.
 
 ### API Routes
 
@@ -31,35 +31,27 @@ const {
   data: { user },
   error,
 } = await supabase.auth.getUser();
-
 if (error || !user) {
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 }
 ```
 
-## 2. Authorization Checks
+## 2. Authorization
 
-Verify user owns the resource:
+Verify resource ownership:
 
 ```typescript
 const [record] = await db
   .select()
   .from(table)
-  .where(
-    and(
-      eq(table.id, resourceId),
-      eq(table.userId, user.id), // Critical ownership check
-    ),
-  );
+  .where(and(eq(table.id, resourceId), eq(table.userId, user.id)));
 
-if (!record) {
-  return { success: false, error: "Not found" };
-}
+if (!record) return { success: false, error: "Not found" };
 ```
 
 ## 3. Input Validation
 
-All user input must be validated with Zod:
+ALL user input validated with Zod:
 
 ```typescript
 const schema = z.object({
@@ -69,110 +61,93 @@ const schema = z.object({
 });
 
 const parsed = schema.safeParse(input);
-if (!parsed.success) {
-  return { success: false, error: parsed.error.flatten() };
-}
+if (!parsed.success) return { success: false, error: parsed.error.flatten() };
 ```
 
 ## 4. SQL Injection Prevention
 
-Use Drizzle ORM (parameterized queries):
-
 ```typescript
-// ✅ Safe - Drizzle handles parameterization
+// ✅ Safe — Drizzle parameterizes
 await db.select().from(users).where(eq(users.email, userInput));
 
-// ❌ Dangerous - Never do this
+// ❌ NEVER do this
 await db.execute(`SELECT * FROM users WHERE email = '${userInput}'`);
 ```
 
 ## 5. XSS Prevention
 
-React automatically escapes output. Be careful with:
-
 ```typescript
 // ❌ Dangerous
 <div dangerouslySetInnerHTML={{ __html: userContent }} />
 
-// ✅ Safe - use sanitization library if HTML needed
+// ✅ Sanitize if HTML is required
 import DOMPurify from "dompurify";
 <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(userContent) }} />
 ```
 
-## 6. RLS Policy Audit
-
-Check all tables in `supabase/schema.sql`:
+## 6. RLS Policies
 
 - [ ] RLS enabled on every user-facing table
-- [ ] SELECT policy uses `auth.uid()` check
-- [ ] INSERT policy uses `WITH CHECK`
-- [ ] UPDATE/DELETE policies verify ownership
+- [ ] SELECT uses `auth.uid()` check
+- [ ] INSERT uses `WITH CHECK`
+- [ ] UPDATE/DELETE verify ownership
 - [ ] No policies bypass auth for authenticated role
 
 ## 7. Webhook Security
 
 ```typescript
-// Centralized handler passes full HTTP headers to providers
-// Providers like Polar/Dodo need: webhook-id, webhook-timestamp, webhook-signature
 const headersRecord: Record<string, string> = {};
 request.headers.forEach((value, key) => {
   headersRecord[key] = value;
 });
-
 const result = await provider.handleWebhook(payload, headersRecord);
-if (!result.success) {
-  return NextResponse.json({ error: "Webhook error" }, { status: 400 });
-}
 ```
 
-**Idempotency — Entity-ID-Only Keys:**
+Entity-ID-only idempotency:
 
 ```typescript
-// ✅ Correct — entity ID only (deduplicates order.created + order.paid)
+// ✅ entity.id only
 const eventId = entity.id;
 
-// ❌ Wrong — event type prefix causes duplicate processing
+// ❌ Event type prefix causes duplicate processing
 const eventId = `${eventType}_${entity.id}`;
 ```
 
 ## 8. Rate Limiting
 
-Public endpoints need rate limiting:
-
 ```typescript
 import { rateLimit, applyCircuitBreaker } from "@/lib/ratelimit";
 
 const ip = request.headers.get("x-forwarded-for") || "unknown";
-
-if (await applyCircuitBreaker(ip)) {
+if (await applyCircuitBreaker(ip))
   return NextResponse.json({ error: "Blocked" }, { status: 429 });
-}
-
 const { success } = await rateLimit(ip);
-if (!success) {
+if (!success)
   return NextResponse.json({ error: "Rate limited" }, { status: 429 });
-}
 ```
 
 ## 9. Environment Variables
 
-- [ ] No secrets in client-side code (only `NEXT_PUBLIC_*`)
+- [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
 - [ ] Sensitive keys in `.env.local` only
 - [ ] Production secrets in deployment platform
-- [ ] No `unsafe-eval` in Content-Security-Policy (CSP is nonce-based in `proxy.ts` with `'strict-dynamic'`)
-- [ ] Background job logs redact sensitive data (PII, secrets, tokens)
-- [ ] File uploads enforce server-side size limits (not client-controlled)
+- [ ] No `unsafe-eval` in CSP (nonce-based in `proxy.ts`)
+- [ ] Background job logs redact PII
+- [ ] File uploads enforce server-side size limits
 
-## 10. Security Headers
+## 10. SSRF & Cryptographic Security
 
-Verify in `proxy.ts` (nonce-based CSP is generated dynamically per request):
+- [ ] All outbound URL fetches pass through `isAllowedUrl()` from `lib/security/ssrf.ts`
+- [ ] No `Math.random()` in security code — use `secureRandomString()` / `secureRandomHex()` from `lib/security/crypto.ts`
+- [ ] Referral codes, upload paths, webhook event IDs use crypto-safe generation
+
+## 11. Security Headers
+
+Nonce-based CSP in `proxy.ts`. Verify:
 
 ```typescript
-// CSP is generated in proxy.ts middleware with a per-request nonce
-// Verify the following directives are present:
-// script-src: 'nonce-${nonce}' 'strict-dynamic'
-// style-src: 'unsafe-inline' (required by Recharts/next-themes)
-// Other headers set in next.config.ts:
+// proxy.ts: script-src 'nonce-${nonce}' 'strict-dynamic'
+// next.config.ts:
 headers: [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -180,50 +155,40 @@ headers: [
 ];
 ```
 
-## 11. Analytics Data Privacy
-
-Verify analytics events don't leak sensitive data:
+## 12. Analytics Data Privacy
 
 ```typescript
-// ❌ NEVER track PII or sensitive data
-trackEvent("user_action", { password: "...", token: "..." });
+// ❌ NEVER track PII
+trackEvent("action", { password: "...", token: "..." });
 
-// ✅ Track only identifiers and non-sensitive context
-trackEvent("user_action", { feature: "billing", action: "upgrade" });
+// ✅ Track only non-sensitive context
+trackEvent("action", { feature: "billing", action: "upgrade" });
 ```
 
-- [ ] No PII (email, phone, address) in `trackEvent()` params — `trackSignup()` excludes email
-- [ ] No auth tokens or API keys in event data
-- [ ] `EventParams` type enforces `string | number | boolean` only
-- [ ] Analytics provider tokens validated (regex) before initialization — prevents script injection
-- [ ] PostHog and Mixpanel use NPM SDKs (`posthog-js`, `mixpanel-browser`) — not CDN scripts
-- [ ] Host URLs (PostHog, Umami) validated for `https:` protocol before DOM injection
-- [ ] `SSR_NOOP_ADAPTER` prevents analytics from instantiating on server (no mutable state leakage)
-- [ ] `getRecentApiLogs()` excludes `ipAddress`, `userAgent`, `errorMessage` from frontend responses
+- [ ] No PII in `trackEvent()` params
+- [ ] Analytics tokens validated before initialization
+- [ ] PostHog/Mixpanel via NPM SDKs (not CDN scripts)
+- [ ] `SSR_NOOP_ADAPTER` prevents server-side analytics
 
-## 12. Error Response Sanitization
-
-Never return raw `error.message` to clients. Internal error details (DB errors, rate limit info, stack traces) must not leak:
+## 13. Error Response Sanitization
 
 ```typescript
-// ❌ Dangerous — leaks internal details
+// ❌ Leaks internals
 return NextResponse.json({ error: error.message }, { status: 500 });
 
-// ✅ Safe — generic translated error
+// ✅ Generic translated error
 const t = await getTranslations("Common");
 return NextResponse.json({ error: t("serverError") }, { status: 500 });
 ```
 
-## 13. Query Parameter Validation
-
-All query parameters passed to Drizzle `eq()` must be validated:
+## 14. Query Parameter Validation
 
 ```typescript
-// ❌ Dangerous — unvalidated string passed to Drizzle
+// ❌ Unvalidated string to Drizzle
 const status = searchParams.get("status");
 if (status) conditions.push(eq(tickets.status, status));
 
-// ✅ Safe — Zod enum validation first
+// ✅ Zod enum first
 const statusSchema = z
   .enum(["open", "in_progress", "resolved", "closed"])
   .optional();
@@ -232,53 +197,72 @@ if (!parsed.success)
   return NextResponse.json({ error: "Invalid status" }, { status: 400 });
 ```
 
-## Audit Checklist
+---
+
+## Comprehensive Audit Checklist
 
 ### Authentication & Authorization
 
-- [ ] All server actions / API routes verify auth (`requireUser()` or `verifyAdmin()`)
-- [ ] All mutations verify resource ownership (RLS + application-level checks)
-- [ ] Use `getUser()` for JWT-verified sessions — never `getSession()` (deprecated)
-- [ ] MFA/TOTP verification runs on browser Supabase client — never via server actions
-- [ ] CSRF token cookie is `httpOnly: true`; token delivered via SSR `generateCSRFToken()`
-- [ ] AAL-aware middleware blocks `/dashboard` for users with `AAL1` when `AAL2` required
-- [ ] MFA enforcement applies universally across all auth vectors (OAuth, magic link, passkeys) — not just email/password
-- [ ] Passkey login checks AAL after `verifyOtp()` and mounts `MfaChallenge` inline before routing to `/dashboard`
-- [ ] Feature toggle route guards redirect disabled modules (affiliates, tickets, docs, API) via server-side `redirect()` or client-side `useEffect`
-- [ ] Recovery sessions destroyed via `signOut()` on both success and failure paths
+- [ ] All server actions / API routes verify auth
+- [ ] All mutations verify resource ownership
+- [ ] Use `getUser()` — NEVER `getSession()` (deprecated)
+- [ ] MFA runs on browser client — NEVER via server actions
+- [ ] CSRF cookie is `httpOnly: true`
+- [ ] AAL-aware middleware blocks `AAL1` when `AAL2` required
+- [ ] MFA enforced universally (OAuth, magic link, passkeys)
+- [ ] Passkey login checks AAL after `verifyOtp()`
+- [ ] Feature toggle route guards redirect disabled modules
+- [ ] Recovery sessions destroyed via `signOut()` on both success/failure
 
-### Input Validation & Data Exposure
+### Input & Data
 
-- [ ] All inputs validated with Zod — query params use `z.enum()` before Drizzle `eq()`
-- [ ] Error responses use generic/translated messages — never expose raw `error.message`
-- [ ] Database queries select only required columns — never bare `.select()`
-- [ ] AI prompts exclude PII (`userId`, `email`) — display name and tier only
-- [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
-- [ ] No `as any` type casts — use union types or runtime guards
+- [ ] All inputs Zod-validated; query params use `z.enum()` before Drizzle `eq()`
+- [ ] Generic/translated error messages — NEVER raw `error.message`
+- [ ] Queries select only required columns — NEVER bare `.select()`
+- [ ] AI prompts exclude PII
+- [ ] No `as any` type casts
 
 ### Webhooks & Payments
 
-- [ ] Webhook signatures verified via `timingSafeEqual` (Creem) or provider SDK
-- [ ] Idempotency uses entity-ID-only keys (no event type prefix)
-- [ ] Payment errors captured via `captureError()` — never `console.error`
-- [ ] Multi-step creation flows clean up orphaned resources on failure
+- [ ] Signatures verified via `timingSafeEqual` or provider SDK
+- [ ] Entity-ID-only idempotency keys
+- [ ] `captureError()` for errors — NEVER `console.error`
+- [ ] Orphaned resources cleaned up on multi-step failure
 
-### Infrastructure & Performance
+### Infrastructure
 
-- [ ] RLS policies on all user-facing tables; `service_role` bypass where needed
-- [ ] Rate limiting on all public endpoints; tier-based limits on authenticated routes
-- [ ] Nonce-based CSP in `proxy.ts` — no `unsafe-eval` in production
-- [ ] Counter updates use atomic SQL (`COALESCE + 1`) — no read-increment-write
-- [ ] Multi-step DB mutations wrapped in `db.transaction()` to prevent TOCTOU races
-- [ ] Admin/user list queries use cursor or offset pagination — no unbounded `SELECT`
-- [ ] File uploads enforce server-side size validation and pass Bearer auth in XHR headers
-- [ ] `createServiceRoleClient()` is synchronous with env guard — never inject user sessions
+- [ ] RLS on all user-facing tables
+- [ ] Rate limiting on public endpoints; tier-based on authenticated
+- [ ] Nonce-based CSP — no `unsafe-eval`
+- [ ] Atomic counter updates (`COALESCE + 1`)
+- [ ] Multi-step DB mutations in `db.transaction()`
+- [ ] Paginated admin queries — no unbounded `SELECT`
+- [ ] Server-side upload size validation
+
+### Supply Chain (OWASP A03)
+
+- [ ] `npm audit --audit-level=high` in CI
+- [ ] CycloneDX SBOM on CI
+- [ ] `.github/dependabot.yml` monitors weekly
+- [ ] `npm ci` (not `npm install`) in CI
+- [ ] Security-critical packages pinned exactly
+
+### Logging (OWASP A09)
+
+- [ ] Auth events logged to `auth_events` via `logAuthEvent()`
+- [ ] `auth_events` has append-only RLS
+- [ ] `checkAndAlertBruteForce()` detects thresholds
+- [ ] Security Dashboard operational
+
+### Fail-Closed (OWASP A10)
+
+- [ ] MFA failure redirects to `/login?mfa=error`
+- [ ] Rate limiter Redis failure denies request
+- [ ] Payment timeout via AbortController (30s)
 
 ### GDPR & Privacy
 
-- [ ] Analytics events exclude PII; `trackSignup()` excludes email
-- [ ] Affiliate click tracking anonymizes IPs via SHA-256 before storage
-- [ ] Sentry `sendDefaultPii` gated behind `SENTRY_SEND_PII` env var (defaults `false`)
-- [ ] Background job logs redact sensitive data; no production `console.log`
-
-> 📖 **Deep Dive:** [SECURITY_AUDIT.md](../../docs/SECURITY_AUDIT.md) · [PAYMENT_ARCHITECTURE_AUDIT.md](../../docs/PAYMENT_ARCHITECTURE_AUDIT.md)
+- [ ] Analytics exclude PII
+- [ ] Affiliate click tracking anonymizes IPs (SHA-256)
+- [ ] Sentry `sendDefaultPii` gated behind `SENTRY_SEND_PII`
+- [ ] No production `console.log`

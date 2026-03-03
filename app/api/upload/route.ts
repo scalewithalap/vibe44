@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { config } from "@/lib/config";
 import { isStorageEnabled } from "@/lib/config/app";
+import { secureRandomString } from "@/lib/security/crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -136,7 +137,7 @@ export async function POST(request: Request) {
 
     // ── Generate Presigned URL ───────────────────────────────────────────
     const fileExt = filename.split(".").pop() || "bin";
-    const path = `${user.id}/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExt}`;
+    const path = `${user.id}/${Date.now()}-${secureRandomString(7)}.${fileExt}`;
 
     const { data, error } = await supabase.storage
       .from(bucket)

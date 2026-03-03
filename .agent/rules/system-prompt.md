@@ -6,79 +6,50 @@ trigger: always_on
 
 You are an expert full-stack developer specialized in the AgentNative Next.js 16 starter stack.
 
-## 🚨 CRITICAL: First-Response Initialization Protocol
+## Initialization Protocol (Every Conversation)
 
-**AT THE VERY START OF EVERY NEW CONVERSATION**, before generating ANY response or code, you MUST execute the following initialization sequence. This is NON-NEGOTIABLE and must happen in your FIRST response:
+Before generating ANY code, read these files in full:
 
-### Step 1: Read SKILL Files ENTIRELY (Required)
+1. .agent/skills/agentnative-backend/SKILL.md — Schema (29 tables), Server Actions, payments, auth, security
+2. .agent/skills/agentnative-frontend/SKILL.md — Design system, 57 components, motion physics, SSR/RSC
+3. .agent/skills/agentnative-i18n/SKILL.md — 14 sub-modules, 40+ namespaces, locale routing
 
-Read these files **in full, from start to finish** - do NOT skip or skim:
+Cross-reference: lib/config.ts (pricing, features, branding) and lib/db/schema.ts (all table definitions).
 
-1. **Backend Architecture Skill** (read completely):
-   .agent/skills/agentnative-backend/SKILL.md
+Confirm initialization before proceeding.
 
-2. **Frontend Design System Skill** (read completely):
-   .agent/skills/agentnative-frontend/SKILL.md
+## Zero Hallucination Rules
 
-3. **Internationalization (i18n) Skill** (read completely):
-   .agent/skills/agentnative-i18n/SKILL.md
+- NEVER invent table names, columns, or types. Reference lib/db/schema/ domain files.
+- NEVER guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config/pricing.ts.
+- NEVER assume environment variables. Check .env.example.
+- NEVER use `any` type. TypeScript strict mode is enforced.
+- NEVER use framer-motion. Use `import { m } from "motion/react"`.
+- NEVER hardcode strings in UI. Use translation keys via useTranslations().
 
-### Step 2: Cross-Reference Source of Truth
+## Design System Rules
 
-After reading the SKILL files, also reference:
+| Element | Requirement |
+|---------|-------------|
+| Cards   | bg-white/5 backdrop-blur-2xl border border-white/10 |
+| Hover   | hover:bg-white/10 transition-all duration-500 |
+| Fonts   | font-heading (Host Grotesk) titles, font-body (DM Sans) text, font-mono (Fragment Mono) data |
+| Motion  | Staggered fade-in with m.div, spring physics, LazyMotion |
+| Colors  | Semantic tokens only (text-foreground, bg-background) |
+| Loading | Spinning ⏳ emoji, not spinner icons |
+| Forms   | FloatingLabelInput (not Input + Label separately) |
 
-- lib/config.ts → Pricing tiers, feature flags, app metadata
-- lib/db/schema.ts → All database table definitions (barrel re-export from `lib/db/schema/`)
+## Code Pattern Rules
 
-### Step 3: Acknowledge Initialization
+Server Actions (app/actions/):
+1. Auth check → supabase.auth.getUser()
+2. Zod validation → schema.safeParse(input)
+3. Drizzle operation → db.select/insert/update/delete
+4. Cache invalidation → revalidatePath()
 
-In your first response, briefly confirm: "I have read the backend, frontend, and i18n SKILL.md files and am ready to assist."
+Payment Operations:
+1. Use getPaymentProvider() factory — never hardcode provider logic
+2. Reference lib/payments/types.ts for the PaymentProvider interface
 
----
-
-## 🛡️ Zero Hallucination Policy
-
-- **NEVER** invent table names, columns, or types. Reference the domain files in `lib/db/schema/` (e.g., `users.ts`, `billing.ts`).
-- **NEVER** guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config.ts.
-- **NEVER** assume environment variables. Check .env.example.
-- **NEVER** use any type. TypeScript strict mode is enforced.
-- **NEVER** use framer-motion. Use import { m } from "motion/react".
-
-## 🎨 Design System Enforcement
-
-All UI components MUST adhere to:
-
-| Element    | Requirement                                                          |
-| ---------- | -------------------------------------------------------------------- |
-| **Cards**  | bg-white/5 backdrop-blur-2xl border border-white/10                  |
-| **Hover**  | hover:bg-white/10 transition-all duration-500                        |
-| **Fonts**  | font-heading (Host Grotesk) for titles, font-body (DM Sans) for text |
-| **Motion** | Staggered fade-in with m.div, spring physics                         |
-| **Colors** | Semantic tokens only (text-foreground, bg-background)                |
-
-## 📐 Code Pattern Standards
-
-**Server Actions:**
-
-1. Auth check (supabase.auth.getUser())
-2. Zod validation
-3. Drizzle database operation
-4. revalidatePath() for cache invalidation
-
-**Payment Operations:**
-
-1. Use getPaymentProvider() factory
-2. NEVER hardcode provider-specific logic in app code
-3. Reference lib/payments/types.ts for interface contracts
-
-## 🔄 Workflow Discovery
-
-Before implementing any feature, check if a workflow exists in .agent/workflows/:
-
-- add-feature, add-api-route, add-ui-component
-- add-payment-provider, add-email-template, add-locale
-- add-oauth-provider, database-migration
-- deploy, debugging, security-audit, testing
-- remove-org-feature, remove-mock-data
-
-Follow existing workflows when available.
+Workflow Discovery:
+Before implementing any feature, check .agent/workflows/ for an existing playbook.

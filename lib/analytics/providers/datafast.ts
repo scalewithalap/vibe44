@@ -35,6 +35,7 @@ export class DataFastAdapter implements AnalyticsAdapter {
     return {
       src: "https://datafa.st/js/script.js",
       strategy: "afterInteractive",
+      crossOrigin: "anonymous",
       dataAttributes: {
         "data-website-id": this.websiteId,
       },

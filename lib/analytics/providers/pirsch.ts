@@ -35,6 +35,7 @@ export class PirschAdapter implements AnalyticsAdapter {
     return {
       src: "https://api.pirsch.io/pa.js",
       strategy: "afterInteractive",
+      crossOrigin: "anonymous",
       dataAttributes: {
         "data-code": this.code,
         id: "pianjs",

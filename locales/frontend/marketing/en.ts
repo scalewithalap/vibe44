@@ -162,7 +162,7 @@ const messages = {
       "Building multi-turn memory, vector embeddings, streaming UI, and two-way voice from scratch takes 4+ weeks minimum.",
     painVendor: "Payment Vendor Lock-In",
     painVendorDesc:
-      "Migrating off Stripe to Lemon Squeezy or Polar takes 40+ engineering hours and risks breaking your entire billing flow.",
+      "Migrating off Stripe to Lemon Squeezy or Polar takes 50+ engineering hours and risks breaking your entire billing flow.",
     painSecurity: "Retrofitting Security",
     painSecurityDesc:
       "43% of attacks target startups. Retrofitting RLS, rate limiting, and organization-level RBAC later is 6x more expensive.",

@@ -4,82 +4,69 @@ description: How to safely remove the organization/multi-tenancy feature from th
 
 # Remove Organization Feature
 
-This workflow documents how to fully strip organization code from the codebase. Follow every step in order.
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
+
+Follow every step in order. Verify build after each major deletion.
 
 ## Prerequisites
 
 - Set `config.features.organizations` to `false` in `lib/config/app.ts` first
-- Verify the app builds and works without orgs before deleting code
+- Confirm app builds and works without orgs before deleting code
 
 ## Step 1: Disable Feature Flag
 
-In `lib/config/app.ts`, set:
-
 ```typescript
+// lib/config/app.ts
 features: {
-  organizations: false, // Disable orgs — seat billing auto-disables
+  organizations: false, // seat billing auto-disables
 }
 ```
 
-> **Note:** `isSeatsEnabled()` auto-returns `false` when organizations are disabled. No separate seat billing toggle is needed.
+> `isSeatsEnabled()` auto-returns `false` when orgs disabled. No separate toggle needed.
 
 ## Step 2: Remove Navigation
 
 In `components/dashboard/layout/nav-main.tsx`:
 
-- Remove the `Building2` import from lucide-react
-- Remove the entire Organization `SidebarMenuItem` block (wrapped in `config.features.organizations &&`)
-- Remove the `config` import if no other features use it
+- Remove `Building2` import from lucide-react
+- Delete Organization `SidebarMenuItem` (wrapped in `config.features.organizations &&`)
+- Remove `config` import if unused
 
 ## Step 3: Delete Organization Pages
 
-Delete these directories entirely:
-
-```
-app/(protected)/dashboard/organization/
-app/(protected)/dashboard/settings/organization/
+```bash
+rm -rf app/(protected)/dashboard/organization/
+rm -rf app/(protected)/dashboard/settings/organization/
 ```
 
 ## Step 4: Delete Organization Components
 
-Delete the entire directory:
-
-```
+```bash
 rm -rf components/dashboard/organization/
 ```
 
-This removes:
+Removes: `org-switcher`, `org-settings-tabs`, `organization-dashboard`, `team-member-list`, `invite-member-dialog`, `invite-card`, `create-org-dialog`
 
-- `org-switcher.tsx`
-- `org-settings-tabs.tsx`
-- `organization-dashboard.tsx`
-- `team-member-list.tsx`
-- `invite-member-dialog.tsx`
-- `invite-card.tsx`
-- `create-org-dialog.tsx`
+## Step 5: Delete Server Actions
 
-## Step 5: Remove Server Actions
-
-Delete `app/actions/organization.ts` entirely (1200+ lines).
+```bash
+rm app/actions/organization.ts
+```
 
 ## Step 6: Remove Seat Billing References
 
 In `app/actions/billing.ts`:
 
-- Remove the `updateSeats` server action (already guarded by `config.features.organizations`)
-- Remove any `updateOrgSeatCount` imports from `lib/payments/db-sync.ts` (already gated behind `config.features.organizations`)
+- Delete `updateSeats` server action
+- Remove `updateOrgSeatCount` imports from `lib/payments/db-sync.ts`
 
 ## Step 7: Clean Database Schema
 
-In `lib/db/schema/organizations.ts`, remove these table definitions:
+In `lib/db/schema/organizations.ts`, remove: `organizations`, `orgMembers`, `orgInvitations`
 
-- `organizations`
-- `orgMembers`
-- `orgInvitations`
+In `supabase/schema.sql`, remove corresponding `CREATE TABLE` statements.
 
-In `supabase/schema.sql`, remove the corresponding SQL `CREATE TABLE` statements.
-
-Create a migration to drop the tables:
+Migration to drop:
 
 ```sql
 DROP TABLE IF EXISTS org_invitations CASCADE;
@@ -92,26 +79,24 @@ DROP TABLE IF EXISTS organizations CASCADE;
 In `lib/config/app.ts`:
 
 - Remove `organizations` from `features`
-- Remove the `isOrganizationsEnabled()` helper function
-- Remove or keep `billing.seats` section (inert when orgs disabled — `isSeatsEnabled()` returns `false`)
+- Remove `isOrganizationsEnabled()` helper
 - Remove `maxMembers` from pricing tier `limits` if no longer needed
 
 ## Step 9: Clean Imports
-
-Run a project-wide search for any remaining references:
 
 ```bash
 grep -r "organization" --include="*.ts" --include="*.tsx" -l
 grep -r "orgMembers\|orgInvitations\|org_members" --include="*.ts" -l
 ```
 
-Fix any broken imports or references found.
+Fix all broken references.
 
 ## Step 10: Verify
 
+// turbo
+
 ```bash
-npm run build
-npm run test
+npm run build && npm run test
 ```
 
-Both must pass with zero errors.
+Both MUST pass with zero errors.

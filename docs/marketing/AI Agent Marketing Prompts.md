@@ -256,7 +256,7 @@ Full SaaS boilerplate: Next.js 16, Supabase, 5 payment providers (swap via env v
 - Persona: B2B SaaS targeting healthcare compliance companies
 - Problem: Enterprise prospect demanded SOC 2 readiness documentation and a security audit before signing. Previous boilerplate had zero security documentation.
 - Solution: AgentNative's published OWASP security audit (zero critical vulnerabilities). Enterprise-grade defaults immediately demonstrable.
-- Features: RLS on 28 tables (data isolation for multi-tenant healthcare clients), edge rate limiting + circuit breaker (DDoS protection), HMAC-SHA256 webhook verification, CSP headers (XSS prevention), CSRF protection, Zod validation on all boundaries, Sentry PII opt-in (GDPR/HIPAA awareness), cursor-based pagination (no memory exhaustion)
+- Features: RLS on 29 tables (data isolation for multi-tenant healthcare clients), edge rate limiting + circuit breaker (DDoS protection), HMAC-SHA256 webhook verification, CSP headers (XSS prevention), CSRF protection, Zod validation on all boundaries, Sentry PII opt-in (GDPR/HIPAA awareness), cursor-based pagination (no memory exhaustion)
 - Key metric: Security audit PDF presented in sales call → prospect signed within 2 weeks. Competitor lost the deal because they couldn't produce equivalent documentation.
 
 **For each case study provide:**
@@ -302,7 +302,7 @@ Write a 7-email automated nurture sequence for **AgentNative** by **Scale with A
 - CTA: See the full feature comparison table
 
 **Email 3 — Payment Vendor Lock-in (Day 4)**
-- Pain story: "You launched on Stripe. 6 months in, you need Merchant of Record tax handling for EU expansion. Migration estimate: 40+ engineering hours."
+- Pain story: "You launched on Stripe. 6 months in, you need Merchant of Record tax handling for EU expansion. Migration estimate: 50+ engineering hours."
 - Introduce Universal Payment Adapter — 5 providers, one env var, zero code changes
 - Code snippet: `PAYMENT_PROVIDER=polar # Was "stripe" — done.`
 - CTA: Read the payment architecture doc
@@ -315,7 +315,7 @@ Write a 7-email automated nurture sequence for **AgentNative** by **Scale with A
 
 **Email 5 — Security as a Revenue Enabler (Day 10)**
 - Frame: "43% of cyberattacks target small businesses. Your enterprise prospects will ask for a security audit. Do you have one?"
-- Security stack: RLS on 28 tables, edge rate limiting + circuit breaker, HMAC-SHA256 webhooks, nonce-based CSP with `strict-dynamic`, CSRF double-submit cookie, Zod on all boundaries
+- Security stack: RLS on 29 tables, edge rate limiting + circuit breaker, HMAC-SHA256 webhooks, nonce-based CSP with `strict-dynamic`, CSRF double-submit cookie, Zod on all boundaries
 - "AgentNative passed a comprehensive OWASP security audit with zero critical vulnerabilities. That's a PDF you can present to close enterprise deals."
 - CTA: Read the full security audit report
 
@@ -328,7 +328,7 @@ Write a 7-email automated nurture sequence for **AgentNative** by **Scale with A
 
 **Email 7 — Final Push + Objection Killer (Day 16)**
 - Handle top 3 objections with data:
-  1. "I can build this myself" → At $150/hr, the payment adapter alone = $6K and 40+ hours. AI chat integration = $9K and 2-4 weeks. Total infrastructure = $48K.
+  1. "I can build this myself" → At $150/hr, the payment adapter alone = $6K and 50+ hours. AI chat integration = $9K and 2-4 weeks. Total infrastructure = $48K.
   2. "What about updates?" → Lifetime updates. CHANGELOG shows active development. Every bug fix ships to your copy.
   3. "I'm locked into the code structure" → You own the source. 57 shadcn/ui components to modify. Agent workflows mean your AI assistant already understands the architecture. TypeScript strict mode means the compiler catches breaking changes.
 - Urgency mechanism (launch pricing, limited bonus, or early-bird deadline)
@@ -355,7 +355,7 @@ Write 5 complete YouTube video scripts for **Scale with Alap** channel promoting
 
 **Video 2: "5 Payment Providers, 1 Line of Code — How We Killed Vendor Lock-in"**
 - Format: Technical deep-dive with live demo
-- Hook: "The average SaaS changes payment providers at least once in 3 years. Traditional migration: 40+ hours. Watch me do it in 10 seconds."
+- Hook: "The average SaaS changes payment providers at least once in 3 years. Traditional migration: 50+ hours. Watch me do it in 10 seconds."
 - Content: Demo the `PAYMENT_PROVIDER` env var swap live. Explain Strategy Pattern. Show each provider's webhook handler. Business case for Merchant of Record (Polar, LemonSqueezy, Dodo, Creem) vs tax-handling yourself (Stripe). Show webhook idempotency, guest checkout, seat billing.
 - CTA: Link to payment architecture docs
 
@@ -547,7 +547,7 @@ Create a detailed outline and full draft plan for a 10-part blog series titled *
 - AgentNative tie-in: Universal Payment Adapter, 5 providers, env var swapping, webhook idempotency
 - Target keyword: "Stripe alternative", "payment provider migration"
 
-**Post 4: "Security-First SaaS: 28 Tables, Zero Trust, Zero Critical Vulnerabilities"**
+**Post 4: "Security-First SaaS: 29 Tables, Zero Trust, Zero Critical Vulnerabilities"**
 - Concept: Why security is a revenue enabler, not a cost center
 - AgentNative tie-in: RLS on every table, circuit breaker, HMAC webhooks, CSP, CSRF, OWASP audit
 - Target keyword: "SaaS security best practices", "Row Level Security PostgreSQL"

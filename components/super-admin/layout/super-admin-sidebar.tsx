@@ -26,6 +26,7 @@ import {
   LayoutDashboardIcon,
   NotebookTabs,
   BotMessageSquare,
+  Shield,
 } from "lucide-react";
 
 import {
@@ -126,6 +127,11 @@ export function SuperAdminSidebar() {
       name: t("system"),
       url: "/super-admin/system",
       icon: Activity,
+    },
+    {
+      name: t("security"),
+      url: "/super-admin/security",
+      icon: Shield,
     },
     {
       name: t("apiAnalytics"),

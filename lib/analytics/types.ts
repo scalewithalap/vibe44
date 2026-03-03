@@ -65,6 +65,12 @@ export interface AnalyticsScriptConfig {
 
   /** Optional inline init script (for GA4/Mixpanel/PostHog that need config) */
   inlineScript?: string;
+
+  /** SRI hash for the script (e.g., "sha384-..."). Omit for dynamic scripts like GA4. */
+  integrity?: string;
+
+  /** CORS mode required when using integrity. Usually "anonymous". */
+  crossOrigin?: "anonymous" | "use-credentials";
 }
 
 /**

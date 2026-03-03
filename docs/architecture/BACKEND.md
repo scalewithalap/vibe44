@@ -1,0 +1,249 @@
+# ⚙️ Backend
+
+> Server Actions, API routes, oRPC, middleware, rate limiting, background jobs, and server-side patterns.
+
+## 🔧 Server Actions
+
+### The 4-Step Pattern
+
+Every Server Action in `app/actions/` follows this sequence:
+
+```typescript
+"use server";
+
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { db } from "@/lib/db";
+import { revalidatePath } from "next/cache";
+
+const schema = z.object({
+  title: z.string().min(1).max(200),
+});
+
+export async function createResource(input: z.infer<typeof schema>) {
+  // 1. Auth check
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user) return { success: false, error: "Unauthorized" };
+
+  // 2. Zod validation
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) return { success: false, error: "Invalid input" };
+
+  // 3. Drizzle operation
+  const [result] = await db
+    .insert(table)
+    .values({ ...parsed.data, userId: user.id })
+    .returning();
+
+  // 4. Cache invalidation
+  revalidatePath("/dashboard/resources");
+  return { success: true, data: result };
+}
+```
+
+### Action Inventory
+
+| File                          | Actions                                                    |
+| :---------------------------- | :--------------------------------------------------------- |
+| `user.ts`                     | Profile CRUD, avatar upload, account deletion with cascade |
+| `billing.ts`                  | Checkout, portal, credit deduction, subscription sync      |
+| `organization.ts`             | Org CRUD, invite/remove/role change, deletion cascade      |
+| `project.ts`                  | Project CRUD with org or user ownership                    |
+| `admin.ts`                    | User management, impersonation, role changes               |
+| `support.ts`                  | Ticket CRUD, replies, status transitions                   |
+| `knowledge-base.ts`           | KB CRUD, embedding generation, re-embedding                |
+| `ai-conversation.ts`          | Conversation CRUD, message creation, context injection     |
+| `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking       |
+| `blog.ts`                     | Post CRUD, publish/unpublish, categories                   |
+| `legal.ts`                    | AI legal doc generation, consent tracking                  |
+| `contact.ts`                  | Contact form submission                                    |
+| `affiliate.ts`                | Registration, referral tracking, payouts                   |
+| `waitlist.ts`                 | Pre-launch signup                                          |
+| `notification-preferences.ts` | Email preference toggles                                   |
+| `analytics.ts`                | Usage data for dashboard charts                            |
+| `onboarding.ts`               | Goal selection, profile completion tracking                |
+| `activity-log.ts`             | Activity history (36 typed actions)                        |
+| `storage.ts`                  | File upload/download, per-tier limits                      |
+| `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                   |
+| `passkeys.ts`                 | WebAuthn registration + login                              |
+
+### Return Pattern
+
+```typescript
+type ActionResult<T> =
+  | { success: true; data: T }
+  | { success: false; error: string };
+```
+
+No action throws to client. Error messages use i18n via `getTranslations()`.
+
+---
+
+## 🔌 oRPC API Layer
+
+Type-safe RPC at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3. Interactive docs via Scalar at `/docs/api`.
+
+```
+lib/api/
+├── procedures.ts        # baseProcedure, authedProcedure, adminProcedure
+├── middleware.ts         # Auth, rate limiting
+├── contract.ts          # OpenAPI spec generation
+└── routers/
+    ├── billing.ts       # Credits, usage
+    ├── health.ts        # Service health
+    └── [feature].ts     # Feature-specific
+```
+
+| Procedure         | Auth        | Use Case       |
+| :---------------- | :---------- | :------------- |
+| `baseProcedure`   | No          | Public, health |
+| `authedProcedure` | Yes         | User data      |
+| `adminProcedure`  | Yes + Admin | Admin ops      |
+
+**Error handling:**
+
+```typescript
+throw new ORPCError("NOT_FOUND", {
+  message: t("Common.serverErrors.notFound"),
+});
+```
+
+Codes: `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `INTERNAL_SERVER_ERROR`.
+
+**Client:** Base URL from `config.app.url`, not hardcoded localhost.
+
+---
+
+## 🌐 Edge Middleware (proxy.ts)
+
+Runs on every request before App Router:
+
+1. **Route classification** — public / auth / protected / admin / API
+2. **Rate limiting** — Upstash Redis, per-tier from `lib/config/pricing.ts`
+3. **Circuit breaker** — auto IP ban after 5 violations
+4. **CSP nonce** — per-request, `strict-dynamic`
+5. **CSRF** — double-submit cookie + future-timestamp guard
+6. **Session refresh** — Supabase token rotation
+7. **MFA enforcement** — AAL2 check, redirect if not met
+8. **Feature flags** — disabled modules → `/dashboard`
+
+### Route Classification
+
+| Group     | Pattern                          | Behavior                           |
+| :-------- | :------------------------------- | :--------------------------------- |
+| Public    | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
+| Auth      | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
+| Protected | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
+| Admin     | `/super-admin/*`                 | Require `super-admin` role         |
+| API       | `/api/*`                         | Rate limiting, CORS                |
+
+---
+
+## 🔗 API Routes
+
+| Route                          | Method | Purpose                             |
+| :----------------------------- | :----- | :---------------------------------- |
+| `/api/auth/callback`           | GET    | OAuth/magic link exchange (PKCE)    |
+| `/api/health`                  | GET    | Service health (DB, auth, payments) |
+| `/api/rpc/[...path]`           | ALL    | oRPC typed API                      |
+| `/api/webhooks/stripe`         | POST   | Stripe webhooks                     |
+| `/api/webhooks/polar`          | POST   | Polar webhooks                      |
+| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks              |
+| `/api/webhooks/dodo`           | POST   | Dodo webhooks                       |
+| `/api/webhooks/creem`          | POST   | Creem webhooks                      |
+| `/api/auth/passkey/register/*` | POST   | WebAuthn registration               |
+| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication             |
+| `/api/chat`                    | POST   | AI chat (SSE streaming)             |
+| `/api/voice/*`                 | POST   | TTS/STT (ElevenLabs)                |
+
+---
+
+## 🔗 Webhook Processing
+
+### Universal Pattern
+
+```typescript
+export async function POST(request: NextRequest) {
+  const body = await request.text();
+  const headers = Object.fromEntries(request.headers);
+
+  const provider = getPaymentProvider();
+  const event = await provider.handleWebhook(body, headers);
+  // HMAC-SHA256 inside handleWebhook()
+
+  await processWebhookEvent(event.id, providerName, async () => {
+    await syncSubscriptionToDb(event);
+  });
+
+  return NextResponse.json({ received: true });
+}
+```
+
+### Idempotency
+
+1. Check `webhook_logs` for `event_id` + `provider` → skip if found
+2. Execute handler
+3. Record success/failure with attempt count
+
+Duplicate deliveries = zero duplicate mutations.
+
+---
+
+## 📋 Background Jobs
+
+### Trigger.dev
+
+```
+trigger/
+├── trial-expiring.ts         # 3-day pre-expiry notification
+├── subscription-reminder.ts  # Renewal reminder
+└── email-digest.ts           # Weekly digest
+```
+
+### QStash (Alternative)
+
+```
+app/api/cron/
+├── trial-expiring/route.ts
+├── subscription-reminder/route.ts
+└── email-digest/route.ts
+```
+
+### Safeguards
+
+- **XSS** — `escapeHtml()` sanitizes names before HTML injection
+- **Validated delivery** — `result.value.success` checked before stats
+- **Dynamic pricing** — plan names from `getPricingTier()`, never hardcoded
+
+---
+
+## 🏥 Health Check
+
+`GET /api/health`:
+
+```json
+{
+  "status": "healthy",
+  "services": {
+    "database": "connected",
+    "auth": "connected",
+    "payments": "configured",
+    "email": "configured",
+    "ai": "configured",
+    "analytics": "configured"
+  }
+}
+```
+
+Missing env var → `"not_configured"`, not failure.
+
+---
+
+**_Built with_ ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

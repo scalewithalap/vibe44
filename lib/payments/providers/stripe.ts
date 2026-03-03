@@ -68,7 +68,9 @@ function getStripeClient(): Stripe {
         "[StripeProvider] STRIPE_SECRET_KEY environment variable is not set",
       );
     }
-    stripeClient = new Stripe(secretKey);
+    stripeClient = new Stripe(secretKey, {
+      timeout: 45_000, // 45s timeout — prevents indefinite hangs
+    });
   }
   return stripeClient;
 }

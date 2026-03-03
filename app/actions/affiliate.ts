@@ -37,6 +37,7 @@ import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { config } from "@/lib/config";
 import { isAffiliatesEnabled } from "@/lib/config/app";
+import { secureRandomString } from "@/lib/security/crypto";
 
 // -----------------------------------------------------------------------------
 // VALIDATION SCHEMAS
@@ -117,7 +118,7 @@ export async function applyForAffiliate(
 
     // Generate unique referral code from email
     const emailPrefix = user.email?.split("@")[0] || "user";
-    const randomSuffix = Math.random().toString(36).substring(2, 6);
+    const randomSuffix = secureRandomString(4);
     const code = `${emailPrefix}${randomSuffix}`
       .toLowerCase()
       .replace(/[^a-z0-9]/g, "");

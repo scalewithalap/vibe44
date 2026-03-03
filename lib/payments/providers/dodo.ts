@@ -36,6 +36,7 @@ import {
 import { PRICING_TIERS } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { secureRandomHex } from "@/lib/security/crypto";
 
 // =============================================================================
 // DODO CLIENT SINGLETON
@@ -59,6 +60,7 @@ function getDodoClient(): DodoPayments {
       bearerToken: apiKey,
       webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
       environment: isLiveMode ? "live_mode" : "test_mode",
+      timeout: 45_000, // 45s timeout — prevents indefinite hangs
     });
   }
   return dodoClient;
@@ -295,7 +297,7 @@ export class DodoProvider implements PaymentProvider {
       const eventId: string =
         parsedPayload.webhook_id ||
         parsedPayload.id ||
-        `dodo_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+        `dodo_${Date.now()}_${secureRandomHex(4)}`;
 
       // Idempotency check
       const alreadyProcessed = await isWebhookEventProcessed("dodo", eventId);

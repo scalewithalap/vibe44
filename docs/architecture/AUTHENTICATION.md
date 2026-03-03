@@ -1,0 +1,250 @@
+# 🔐 Authentication
+
+> Supabase Auth with 5 sign-in methods, universal MFA enforcement, passkeys, RLS, and session lifecycle.
+
+## Sign-In Methods
+
+| Method              | Implementation                                       | MFA Enforced? |
+| :------------------ | :--------------------------------------------------- | :------------ |
+| Email + Password    | Supabase `signInWithPassword()`, Zod (min 8 chars)   | Yes           |
+| OAuth (5 providers) | Google, GitHub, Discord, Twitter/X, LinkedIn         | Yes           |
+| Magic Link          | Supabase `signInWithOtp()`, email delivery           | Yes           |
+| Passkey (WebAuthn)  | Challenge-response, 60s expiry,`passkeys` table      | Yes           |
+| TOTP MFA            | Authenticator app,`getAuthenticatorAssuranceLevel()` | —             |
+
+---
+
+## 🔄 Authentication Flow
+
+```
+User submits credentials
+    ↓
+Supabase Auth validates (server-side)
+    ↓
+PKCE code exchange at /auth/callback
+    ↓
+Session created (httpOnly, secure, sameSite=lax cookies)
+    ↓
+proxy.ts middleware on every subsequent request:
+    ├── Refreshes session token if needed
+    ├── Checks MFA (AAL2 required)
+    │   ├── AAL2 met → continue
+    │   └── AAL2 NOT met → redirect /login?mfa=pending
+    ├── Feature flag redirects (disabled → /dashboard)
+    └── Rate limiting (per-tier)
+    ↓
+Protected page renders
+```
+
+---
+
+## 🛡️ MFA (Multi-Factor Authentication)
+
+### Universal Enforcement
+
+Handled in `proxy.ts` — applies to **every auth method**, not just email/password:
+
+```typescript
+const {
+  data: { currentLevel, nextLevel },
+} = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+
+if (nextLevel === "aal2" && currentLevel !== nextLevel) {
+  return NextResponse.redirect(new URL("/login?mfa=pending", request.url));
+}
+```
+
+Covers:
+
+- Email/password → MFA challenge before dashboard
+- OAuth (Google, GitHub, etc.) → MFA after callback
+- Magic link → MFA after code exchange
+- Passkey → inline MFA after `verifyOtp()`
+
+### Enrollment
+
+Settings → Security:
+
+1. `supabase.auth.mfa.enroll({ factorType: "totp" })` → QR code
+2. User scans with authenticator app
+3. Verification code confirms enrollment
+4. Future logins require TOTP after primary auth
+
+### Challenge Component
+
+- 6-digit input with auto-submit
+- `supabase.auth.mfa.challengeAndVerify()` validation
+- Success → `window.location.href = "/dashboard"` (hard nav for layout refresh)
+- Brute force protection via Supabase Auth rate limits
+
+---
+
+## 🔑 Passkeys (WebAuthn)
+
+### Registration
+
+```
+"Add Passkey" in Settings → Security
+    ↓
+/api/auth/passkey/register/options (60s challenge)
+    ↓
+Browser prompts biometric/security key
+    ↓
+/api/auth/passkey/register/verify
+    ↓
+credential_id + public_key → passkeys table
+```
+
+### Authentication
+
+```
+"Sign in with Passkey"
+    ↓
+/api/auth/passkey/login/options → challenge
+    ↓
+Browser prompts biometric
+    ↓
+/api/auth/passkey/login/verify → signature validated
+    ↓
+Supabase session created
+    ↓
+MFA enabled? → inline MfaChallenge
+    ↓
+Redirect /dashboard
+```
+
+### Requirements
+
+- HTTPS required (localhost for dev)
+- Chrome 67+, Firefox 60+, Safari 14+, Edge 79+
+- `rpID` auto-matches current domain
+
+---
+
+## 🌐 OAuth Configuration
+
+| Provider  | Callback URL              | Scopes                       |
+| :-------- | :------------------------ | :--------------------------- |
+| Google    | `{APP_URL}/auth/callback` | `email`, `profile`           |
+| GitHub    | `{APP_URL}/auth/callback` | `user:email`                 |
+| Discord   | `{APP_URL}/auth/callback` | `identify`, `email`          |
+| Twitter/X | `{APP_URL}/auth/callback` | `tweet.read`, `users.read`   |
+| LinkedIn  | `{APP_URL}/auth/callback` | `openid`, `profile`, `email` |
+
+### Setup
+
+1. Create OAuth app in provider console
+2. Set redirect URL: `{APP_URL}/auth/callback`
+3. Copy Client ID + Secret
+4. Enable in Supabase Dashboard → Auth → Providers
+5. Paste credentials
+
+All flows share `/auth/callback` — handles code exchange + redirect (or MFA challenge).
+
+---
+
+## 🔄 Password Reset
+
+```
+"Forgot Password" → submit email
+    ↓
+signInWithOtp() → redirectTo: {APP_URL}/auth/callback?next=/reset-password
+    ↓
+Email link → /auth/callback exchanges code
+    ↓
+/reset-password (NOT in AUTH_ROUTES — allows authenticated access)
+    ↓
+updateUser({ password }) → signOut() → /login with success toast
+```
+
+> `/reset-password` must NOT be in `AUTH_ROUTES` in `proxy.ts` — otherwise middleware redirects before password set.
+
+---
+
+## 🔒 Session Management
+
+| Property          | Value                                                   |
+| :---------------- | :------------------------------------------------------ |
+| Token type        | JWT (access) + refresh                                  |
+| Storage           | `httpOnly`, `secure`, `sameSite=lax` cookies            |
+| Refresh           | Automatic in `proxy.ts` (transparent)                   |
+| Expiry            | Configured in Supabase (default: 1h access, 7d refresh) |
+| Invalidation      | `signOut()` clears cookies + revokes refresh            |
+| Post-verification | `/verified` calls `signOut()` to clear stale session    |
+| Login navigation  | `window.location.href` (hard nav = layout refresh)      |
+
+---
+
+## 👥 Role-Based Access Control
+
+### Platform Roles
+
+| Role          | Access                                                |
+| :------------ | :---------------------------------------------------- |
+| `user`        | Dashboard, billing, settings, projects, orgs, AI chat |
+| `super-admin` | Everything + 14-module admin panel + impersonation    |
+
+> `profiles.role` column. Value is `super-admin` (**hyphenated**) — `admin` and `super_admin` are invalid.
+
+### Organization Roles
+
+| Role     | Permissions                       |
+| :------- | :-------------------------------- |
+| `owner`  | Full control, billing, delete org |
+| `admin`  | Manage members, settings          |
+| `member` | View and participate              |
+
+Stored in `org_members.role`. Independent of platform roles.
+
+### Super-Admin Protections
+
+- Self-shielding — cannot be deleted via admin UI
+- Impersonation — cookie-based, 1h auto-expiry, `getEffectiveUserId()` isolation
+- All actions → `activity_logs` (36 typed categories)
+- Every admin page checks `role === 'super-admin'`
+
+---
+
+## 🛡️ Row-Level Security (RLS)
+
+RLS enabled on all 29 tables. Policies in `supabase/schema.sql`.
+
+```sql
+-- Users read own data
+CREATE POLICY "Users can view own data"
+  ON [table] FOR SELECT
+  USING ((select auth.uid()) = user_id);
+
+-- Users write own data
+CREATE POLICY "Users can insert own data"
+  ON [table] FOR INSERT
+  WITH CHECK ((select auth.uid()) = user_id);
+
+-- Admin override
+CREATE POLICY "Admins can view all"
+  ON [table] FOR SELECT
+  USING (
+    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+  );
+```
+
+> Always use `(select auth.uid())` subquery — cached once per query, not per row.
+
+---
+
+## 📝 Signup & Duplicate Handling
+
+- Supabase returns empty `identities` array for duplicate emails
+- Signup inspects `data.user?.identities` → "email already in use" toast
+- Prevents account enumeration (200 in both cases)
+
+## 🚨 Callback Error Handling
+
+`/auth/callback` parses `error`, `error_code`, `error_description` from URL. Redirects to `/login` with toast instead of crash.
+
+---
+
+**_Built with_ ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

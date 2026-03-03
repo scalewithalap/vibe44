@@ -2,31 +2,33 @@
 description: How to add a new UI component following the design system
 ---
 
-# Add UI Component Workflow
+# Add UI Component
+
+> 📖 **Reference:** `.agent/skills/agentnative-frontend/SKILL.md` (design system) · `.agent/skills/agentnative-i18n/SKILL.md` (translation keys)
 
 ## 1. Check Existing Components
 
-Before creating, check if similar exists:
-
-- `components/auth/` - Auth UI & logic
-- `components/dashboard/` - Dashboard-specific
-- `components/global/` - Cross-layout components
-- `components/marketing/` - Marketing page components
-- `components/providers/` - Global context providers
-- `components/super-admin/` - Admin-specific
-- `components/support/` - Support ticketing/chat
-- `components/ui/` - Base shadcn components
+| Directory                 | Purpose                  |
+| :------------------------ | :----------------------- |
+| `components/auth/`        | Auth UI & logic          |
+| `components/dashboard/`   | Dashboard-specific       |
+| `components/global/`      | Cross-layout components  |
+| `components/marketing/`   | Marketing pages          |
+| `components/providers/`   | Global context providers |
+| `components/super-admin/` | Admin-specific           |
+| `components/support/`     | Support ticketing/chat   |
+| `components/ui/`          | Base shadcn primitives   |
 
 ## 2. Create Component File
 
-Location based on usage:
-
-- Reusable primitives → `components/ui/[component].tsx`
-- Auth flows → `components/auth/[component].tsx`
-- Dashboard features → `components/dashboard/[feature]/[component].tsx`
-- Marketing sections → `components/marketing/[section]/[component].tsx`
-- Admin panels → `components/super-admin/[module]/[component].tsx`
-- Support widgets → `components/support/[component].tsx`
+| Usage           | Location                                          |
+| :-------------- | :------------------------------------------------ |
+| Reusable UI     | `components/ui/[component].tsx`                   |
+| Auth flows      | `components/auth/[component].tsx`                 |
+| Dashboard       | `components/dashboard/[feature]/[component].tsx`  |
+| Marketing       | `components/marketing/[section]/[component].tsx`  |
+| Admin panels    | `components/super-admin/[module]/[component].tsx` |
+| Support widgets | `components/support/[component].tsx`              |
 
 ## 3. Component Template
 
@@ -36,7 +38,7 @@ Location based on usage:
  * [COMPONENT NAME]
  * =============================================================================
  *
- * [Brief description of what this component does]
+ * DESIGN: Glassmorphism 2.0 — [brief visual description]
  *
  * @example
  * <ComponentName prop="value" />
@@ -51,12 +53,6 @@ interface ComponentNameProps {
   children?: React.ReactNode;
 }
 
-/**
- * [Component description]
- *
- * @param props - Component props
- * @returns The rendered component
- */
 export function ComponentName({ className, children }: ComponentNameProps) {
   return <div className={cn("base-classes", className)}>{children}</div>;
 }
@@ -64,43 +60,25 @@ export function ComponentName({ className, children }: ComponentNameProps) {
 
 ## 4. Apply Design System
 
-Reference `.agent/skills/agentnative-frontend/SKILL.md` for:
-
-### Glassmorphism Pattern
+### Glass Surface
 
 ```tsx
 className =
   "bg-white/40 dark:bg-zinc-900/40 backdrop-blur-xl border border-white/20";
 ```
 
-### Premium Cards (GlowCard)
-
-For dashboard/affiliate stats or settings cards, use the `GlowCard` component:
+### GlowCard (Premium Cards)
 
 ```tsx
 import { GlowCard } from "@/components/ui/glow-card";
-
-<GlowCard color="violet">
-  {/* Card content with iridescent shine + mesh gradient */}
-</GlowCard>;
+<GlowCard color="violet">{/* content */}</GlowCard>;
+// Colors: blue, green, emerald, amber, violet, cyan, rose, indigo, sky
 ```
 
-Available colors: `blue`, `green`, `emerald`, `amber`, `violet`, `cyan`, `rose`, `indigo`, `sky`.
-
-### Chart Colors
-
-Use centralized chart colors from `lib/chart-colors.ts`:
+### Motion
 
 ```tsx
-import { CHART_COLORS } from "@/lib/chart-colors";
-
-// CHART_COLORS.primary, CHART_COLORS.success, CHART_COLORS.warning, etc.
-```
-
-### Motion (use LazyMotion with `m`)
-
-```tsx
-import { m } from "motion/react";
+import { m } from "motion/react"; // NOT framer-motion
 
 <m.div
   initial={{ opacity: 0, y: 20 }}
@@ -112,13 +90,10 @@ import { m } from "motion/react";
 ### Semantic Colors
 
 ```tsx
-// Use CSS variables from design system
 className = "text-foreground bg-background border-border";
 ```
 
 ### Keyboard Accessibility
-
-All dialogs and modals support Enter key for primary action:
 
 ```tsx
 onKeyDown={(e) => {
@@ -129,7 +104,7 @@ onKeyDown={(e) => {
 }}
 ```
 
-Action buttons display `CornerDownLeft` visual indicator:
+Action buttons display `CornerDownLeft` indicator:
 
 ```tsx
 import { CornerDownLeft } from "lucide-react";
@@ -140,15 +115,17 @@ import { CornerDownLeft } from "lucide-react";
 
 ### Loading States
 
-Use spinning emoji instead of traditional spinners:
-
 ```tsx
 <span className="ml-0.5 animate-spin">⏳</span>
 ```
 
-## 5. Add to Index (if applicable)
+### Chart Colors
 
-For `components/ui/`, add to `components/ui/index.ts`:
+```tsx
+import { CHART_COLORS } from "@/lib/chart-colors";
+```
+
+## 5. Export from Index (if `components/ui/`)
 
 ```typescript
 export { ComponentName } from "./component-name";
@@ -168,18 +145,16 @@ npx tsc --noEmit
 npm run lint
 ```
 
-## Design Checklist
+## Checklist
 
 - [ ] Uses `cn()` for class merging
 - [ ] Accepts `className` prop for extensibility
-- [ ] Follows glassmorphism patterns where appropriate
+- [ ] Follows Glassmorphism 2.0 patterns
 - [ ] Responsive (mobile-first)
 - [ ] Dark mode compatible
-- [ ] Has JSDoc documentation
-- [ ] All user-facing strings use translation keys (`useTranslations` / `getTranslations`)
-- [ ] Enter key support on dialogs/modals (onKeyDown handler)
-- [ ] `CornerDownLeft` indicator on action buttons where applicable
+- [ ] JSDoc with `DESIGN:` line
+- [ ] ALL user-facing strings use translation keys
+- [ ] Enter key support on dialogs/modals
+- [ ] `CornerDownLeft` indicator on action buttons
 - [ ] Loading states use spinning `⏳` emoji
 - [ ] Exported from index file
-
-> 📖 **Reference Docs:** [FRONTEND_ARCHITECTURE.md](../../docs/FRONTEND_ARCHITECTURE.md) · [Frontend SKILL.md](../../.agent/skills/agentnative-frontend/SKILL.md) · [i18n SKILL.md](../../.agent/skills/agentnative-i18n/SKILL.md)

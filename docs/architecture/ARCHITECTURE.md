@@ -1,14 +1,14 @@
-# Architecture
+# 🏗️ Architecture
 
 > System design, data flows, component boundaries, and integration topology for the AgentNative stack.
 
-## Technology Stack
+## ⚙️ Technology Stack
 
 | Layer          | Technology                       | Purpose                                            |
 | :------------- | :------------------------------- | :------------------------------------------------- |
 | Framework      | Next.js 16 (App Router)          | RSC, Server Actions, edge middleware               |
 | Language       | TypeScript 5 (Strict)            | Zero `any`, compile-time safety                    |
-| Database       | PostgreSQL 15 (Supabase)         | 28 tables, RLS on every table                      |
+| Database       | PostgreSQL 15 (Supabase)         | 29 tables, RLS on every table                      |
 | ORM            | Drizzle ORM                      | Type-safe SQL, schema-driven                       |
 | Auth           | Supabase Auth                    | PKCE, OAuth, MFA, passkeys                         |
 | Payments       | Universal Adapter (5 providers)  | Strategy pattern, env var swap                     |
@@ -26,7 +26,9 @@
 | API            | oRPC + OpenAPI 3.0.3 + Scalar    | Type-safe RPC, interactive docs                    |
 | Error Tracking | Sentry                           | PII opt-in, GDPR-safe default                      |
 
-## Request Lifecycle
+---
+
+## 🔄 Request Lifecycle
 
 Every request passes through this pipeline:
 
@@ -55,63 +57,68 @@ Server Actions (app/actions/)
     └── 4. Cache invalidation → revalidatePath()
     ↓
 PostgreSQL (Supabase)
-    ├── RLS policies enforce data isolation at the query level
+    ├── RLS policies enforce data isolation at query level
     ├── Drizzle ORM parameterizes all queries (SQL injection prevention)
-    └── Indexes optimized for RLS admin checks + common query patterns
+    └── Indexes optimized for RLS admin checks + common patterns
 ```
 
-## Directory Structure
+---
+
+## 📁 Directory Structure
 
 ```
 app/
-├── (marketing)/          # Public pages: landing, pricing, blog, contact, docs, API ref
-├── (auth)/               # Login, signup, forgot/reset password, invite accept, verified
+├── (marketing)/          # Public: landing, pricing, blog, contact, docs, API ref
+├── (auth)/               # Login, signup, forgot/reset password, invite, verified
 ├── (protected)/          # Dashboard, billing, settings, super-admin, onboarding
 │   └── dashboard/
-│       ├── analytics/    # Usage analytics with Recharts
-│       ├── billing/      # Subscription management, invoices
-│       ├── organizations/# Multi-tenant team management
+│       ├── analytics/    # Usage analytics (Recharts)
+│       ├── billing/      # Subscriptions, invoices
+│       ├── organizations/# Multi-tenant teams
 │       ├── projects/     # Project CRUD
-│       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity log
-│       └── super-admin/  # 14-module admin panel (users, orgs, tickets, KB, blog, legal, etc.)
+│       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity
+│       └── super-admin/  # 14-module admin panel
 └── api/
     ├── auth/callback/    # OAuth + magic link code exchange
     ├── health/           # Service health endpoint
     ├── rpc/[...path]/    # oRPC handler (type-safe API)
-    └── webhooks/         # Payment provider webhooks (stripe, polar, lemon-squeezy, dodo, creem)
+    └── webhooks/         # Payment webhooks (stripe, polar, lemon-squeezy, dodo, creem)
 
 components/
-├── auth/                 # Split-screen auth UI, MFA challenge, passkey components
-├── dashboard/            # Sidebar, nav, charts, settings panels, org switcher
+├── auth/                 # Split-screen auth, MFA challenge, passkeys
+├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
-├── marketing/            # Landing page sections (hero, features, pricing, testimonials)
-├── super-admin/          # Admin panel modules (14 modules)
-├── support/              # Ticket UI, chat widget internals
+├── marketing/            # Hero, features, pricing, testimonials
+├── super-admin/          # 14 admin modules
+├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
 lib/
-├── ai/                   # Gemini client, RAG pipeline, intent classification, embeddings
+├── ai/                   # Gemini client, RAG, intent classification, embeddings
 ├── api/                  # oRPC routers, procedures, middleware
-├── auth/                 # Supabase client factory (server, client, admin), RBAC helpers
-├── config/               # App config, pricing tiers, feature flags (single source of truth)
-├── db/                   # Drizzle client + schema/ (domain files: users, billing, support, etc.)
-├── email/                # Universal Email Adapter (Postmark/Resend), templates, i18n content
+├── auth/                 # Supabase client factory (server, client, admin), RBAC
+├── config/               # App config, pricing, feature flags (single source of truth)
+├── db/                   # Drizzle client + schema/ (14 domain files)
+├── email/                # Universal Email Adapter, templates, i18n content
 ├── payments/             # Universal Payment Adapter (5 providers), types, utils
+├── security/             # SSRF (ssrf.ts), crypto (crypto.ts), security alerts
 ├── seo/                  # Metadata generators, JSON-LD schemas
 └── validations/          # Shared Zod schemas
 
 locales/
-├── frontend/             # UI translations: en.ts, es.ts, fr.ts (14 sub-modules each)
+├── frontend/             # UI: en.ts, es.ts, fr.ts (14 sub-modules each)
 └── emails/               # Email content: en.ts, es.ts, fr.ts
 
 .agent/
-├── skills/               # 3 SKILL.md files (backend, frontend, i18n)
+├── skills/               # 3 SKILL.md (backend, frontend, i18n)
 └── workflows/            # 14 step-by-step playbooks
 ```
 
-## Integration Architecture
+---
 
-### Universal Payment Adapter
+## 🔌 Integration Architecture
+
+### 💳 Universal Payment Adapter
 
 ```
 lib/payments/
@@ -119,14 +126,14 @@ lib/payments/
 ├── index.ts              # Factory: getPaymentProvider() reads PAYMENT_PROVIDER env var
 ├── utils.ts              # mapProductNameToTier(), shared helpers
 └── providers/
-    ├── stripe.ts         # Stripe SDK implementation
-    ├── polar.ts          # Polar SDK implementation
-    ├── lemon-squeezy.ts  # LemonSqueezy API implementation
-    ├── dodo.ts           # Dodo Payments API implementation
-    └── creem.ts          # Creem API implementation
+    ├── stripe.ts
+    ├── polar.ts
+    ├── lemon-squeezy.ts
+    ├── dodo.ts
+    └── creem.ts
 ```
 
-**Pattern:** Strategy. All providers implement the same `PaymentProvider` interface. Application code calls `getPaymentProvider()` — never references a specific provider. Switching providers is a single env var change with zero code modifications.
+**Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods.
 
 **Webhook flow:**
 
@@ -137,63 +144,65 @@ app/api/webhooks/[provider]/route.ts
     ↓
 Read raw body + signature header(s)
     ↓
-provider.handleWebhook(payload, signature) — HMAC-SHA256 verification
+provider.handleWebhook(payload, signature) — HMAC-SHA256
     ↓
 processWebhookEvent(eventId, provider, handler) — idempotency via webhook_logs
     ↓
-syncSubscriptionToDb() — update profiles.subscription_tier + subscriptions table
+syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```
 
-### AI & RAG Pipeline
+### 🧠 AI & RAG Pipeline
 
 ```
 User message (text or voice)
     ↓
-Language detection (Gemini classifyIntent — auto-detects 100+ languages)
+Language detection (Gemini classifyIntent — 100+ languages)
     ↓
-Generate embedding (text-embedding-004, 768 dimensions)
+Generate embedding (text-embedding-004, 768 dims)
     ↓
-pgvector cosine similarity search against knowledge_base table
+pgvector cosine similarity → knowledge_base
     ↓
-Inject top-K context into Gemini prompt
+Top-K context injected into Gemini prompt
     ↓
-Gemini 2.5 Flash Lite generates response (in detected language)
+Gemini 2.5 Flash Lite responds (in detected language)
     ↓
-[Optional] ElevenLabs TTS converts response to speech (29+ languages)
+[Optional] ElevenLabs TTS → speech (29+ languages)
     ↓
-Response delivered to chat widget (Web Audio API playback)
+Response → chat widget (Web Audio API)
 ```
 
 **Key properties:**
 
-- Lazy conversation creation — DB record created on first message, not widget open
-- Guest access — no authentication required for chat or voice
-- Message deduplication — client-side + event IDs prevent duplicates
+- Lazy conversation creation — DB record on first message, not widget open
+- Guest access — no auth required
+- Message dedup — client-side + event IDs
 
-### Email Adapter
+### 📧 Email Adapter
 
 ```
 lib/email/
 ├── index.ts              # sendEmail() — reads EMAIL_PROVIDER env var
-├── types.ts              # EmailTemplateType (strict union of 7 template names)
+├── types.ts              # EmailTemplateType (7 template names)
 ├── providers/
-│   ├── postmark.ts       # Postmark SDK (auto-chunks at 500 for batch)
-│   └── resend.ts         # Resend SDK (Promise.allSettled metrics)
-└── templates/            # React Email templates (6 i18n-ready templates)
+│   ├── postmark.ts       # Auto-chunks at 500 for batch
+│   └── resend.ts         # Promise.allSettled metrics
+└── templates/            # 6 i18n-ready templates
 ```
 
-### Analytics Adapter
+### 📊 Analytics Adapter
 
 ```
 lib/analytics/
-├── index.ts              # getAnalyticsProvider() — reads NEXT_PUBLIC_ANALYTICS_PROVIDER
-├── types.ts              # AnalyticsProvider interface (10 event helpers)
-└── providers/            # 9 implementations (DataFast, GA4, Mixpanel, PostHog, etc.)
+├── index.ts              # getAnalyticsProvider() — NEXT_PUBLIC_ANALYTICS_PROVIDER
+├── types.ts              # AnalyticsProvider (10 event helpers)
+└── providers/            # 9 implementations
 ```
 
-PII protection: `trackSignup()` excludes email. NPM SDK integration for PostHog and Mixpanel (no CDN script injection). SSR safety guard prevents client analytics from instantiating on the server.
+PII protection: `trackSignup()` excludes email. NPM SDKs (not CDN scripts). SSR safety guard.
 
-## Data Model Overview
+---
+
+## 🗄️ Data Model
 
 ### Entity Relationships
 
@@ -225,22 +234,25 @@ Standalone:
     ├── waitlist
     ├── webhook_logs
     ├── webauthn_challenges
+    ├── auth_events (append-only)
     ├── affiliates → referrals → affiliate_payouts
     └── user_legal_consents
 ```
 
 ### Key Design Decisions
 
-| Decision                       | Rationale                                                            |
-| :----------------------------- | :------------------------------------------------------------------- |
-| UUID primary keys              | Globally unique, no sequential ID enumeration                        |
-| `timestamptz` everywhere       | Timezone-aware, no UTC conversion bugs                               |
-| `text` not `varchar`           | PostgreSQL treats them identically; `text` avoids arbitrary limits   |
-| Hard deletes with CASCADE      | Simpler data model; audit trail in `activity_logs` preserves history |
-| JSONB for metadata columns     | Flexible extension points (goals, product_usage, line_items)         |
-| Barrel re-exports in schema.ts | Single import point; domain files keep schema organized              |
+| Decision                 | Rationale                                               |
+| :----------------------- | :------------------------------------------------------ |
+| UUID primary keys        | Globally unique, no sequential enumeration              |
+| `timestamptz` everywhere | Timezone-aware, no UTC bugs                             |
+| `text` not `varchar`     | PostgreSQL treats identically; avoids arbitrary limits  |
+| Hard deletes + CASCADE   | Simpler model; `activity_logs` preserves history        |
+| JSONB for metadata       | Flexible extension (goals, product_usage, line_items)   |
+| Barrel re-exports        | Single import point; domain files keep schema organized |
 
-## Security Architecture
+---
+
+## 🔒 Security Architecture
 
 ```
                     ┌──────────────────────────────────────┐
@@ -261,25 +273,30 @@ Standalone:
                                    │
                     ┌──────────────▼───────────────────────┐
                     │         Database Layer                │
-                    │  RLS on all 28 tables                │
+                    │  RLS on all 29 tables                │
                     │  Drizzle parameterized queries       │
                     │  FOR UPDATE row locks (credits)      │
                     │  Composite indexes (20+)             │
+                    │  auth_events append-only logging     │
                     └─────────────────────────────────────┘
 ```
 
-## Configuration Architecture
+> Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](../security/THREAT_MODEL.md) · [SUPPLY_CHAIN_SECURITY.md](../security/SUPPLY_CHAIN_SECURITY.md).
 
-All behavioral configuration flows from a single source of truth:
+---
+
+## ⚙️ Configuration Architecture
+
+Single source of truth:
 
 ```
 lib/config.ts (barrel export)
-    ├── lib/config/app.ts        # App name, URL, feature flags, legal info
+    ├── lib/config/app.ts        # App name, URL, feature flags, legal
     ├── lib/config/pricing.ts    # PRICING_TIERS: prices, limits, credits, rate limits, provider IDs
-    └── lib/config/billing.ts    # Billing model toggles (subscriptions, lifetime, credits, seats, trials)
+    └── lib/config/billing.ts    # Billing model toggles (subs, lifetime, credits, seats, trials)
 ```
 
-Feature flags gate both UI and server-side logic:
+Feature flags gate UI + server-side logic:
 
 ```typescript
 // UI
@@ -289,7 +306,7 @@ Feature flags gate both UI and server-side logic:
 if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 ```
 
-Helper functions: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`.
+16 helpers: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, plus more.
 
 ---
 

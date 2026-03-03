@@ -77,6 +77,7 @@ function getPolarClient(): Polar {
     polarClient = new Polar({
       accessToken,
       server: isSandbox ? "sandbox" : "production",
+      timeoutMs: 45_000, // 45s timeout — prevents indefinite hangs
     });
   }
   return polarClient;

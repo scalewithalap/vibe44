@@ -38,6 +38,7 @@ import {
   createRateLimitResponse,
   createBannedResponse,
 } from "@/lib/ratelimit";
+import { logAuthEvent } from "@/lib/security/alerts";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -174,7 +175,16 @@ export async function proxy(request: NextRequest) {
 
     if (!rateLimitResult.success) {
       // Record violation for circuit breaker
-      await recordViolation(clientIP);
+      const wasBanned = await recordViolation(clientIP);
+      if (wasBanned) {
+        // Log IP ban as critical security event
+        logAuthEvent({
+          eventType: "ip_banned",
+          ipAddress: clientIP,
+          severity: "critical",
+          metadata: JSON.stringify({ reason: "rate_limit_circuit_breaker" }),
+        }).catch(() => {});
+      }
       return createRateLimitResponse(rateLimitResult);
     }
   }
@@ -278,7 +288,10 @@ export async function proxy(request: NextRequest) {
         return NextResponse.redirect(mfaUrl);
       }
     } catch {
-      // AAL check failed — allow through (fail-open for non-MFA users)
+      // Fail closed: redirect to login when MFA check errors
+      const mfaUrl = new URL(LOGIN_REDIRECT, request.url);
+      mfaUrl.searchParams.set("mfa", "error");
+      return NextResponse.redirect(mfaUrl);
     }
   }
 

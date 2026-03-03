@@ -16,14 +16,14 @@
 
 Before diving into the full legal text, here's a plain-English summary of your rights and restrictions:
 
-| ✅ You CAN                                               | ❌ You CANNOT                                            |
-| :------------------------------------------------------- | :------------------------------------------------------- |
-| Build **unlimited** production apps for yourself/clients | Resell or redistribute the source code itself            |
-| Modify code to fit your or your client's needs           | Create a competing template, boilerplate, or starter kit |
-| Deploy unlimited projects (limited by Developer Seats)   | Open-source the code or publish it publicly              |
-| Charge your users and generate revenue                   | Share your license with other developers                 |
-| Use it for client projects (freelance/agency)            | Claim ownership of the original Software                 |
-| Keep all revenue you generate — no royalties             | Upload uncompiled source to public repositories          |
+| ✅ You CAN                                                    | ❌ You CANNOT                                            |
+| :------------------------------------------------------------ | :------------------------------------------------------- |
+| Build**unlimited** production apps for yourself/clients | Resell or redistribute the source code itself            |
+| Modify code to fit your or your client's needs                | Create a competing template, boilerplate, or starter kit |
+| Deploy unlimited projects (limited by Developer Seats)        | Open-source the code or publish it publicly              |
+| Charge your users and generate revenue                        | Share your license with other developers                 |
+| Use it for client projects (freelance/agency)                 | Claim ownership of the original Software                 |
+| Keep all revenue you generate — no royalties                 | Upload uncompiled source to public repositories          |
 
 > 💡 **The core principle:** You're buying the right to **build with** this code, not to **sell** this code. Your End Products are yours. The source code remains ours.
 
@@ -48,15 +48,15 @@ Before diving into the full legal text, here's a plain-English summary of your r
 
 ## 1. Definitions
 
-| Term                           | Definition                                                                                                                                                                                                                                                                                                                                        |
-| :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **"Software"**                 | The "AgentNative" source code, scripts, assets, documentation, configuration files, skill files, workflow files, and all associated files provided by Licensor, regardless of delivery method (download, Git access, or other).                                                                                                                   |
-| **"Deployed Project"**         | A single production application, website, or digital product built using the Software and made accessible to end users via a public or private URL.                                                                                                                                                                                               |
-| **"End Product"**              | The final customized work created by Licensee using the Software for a specific business purpose. The End Product must be substantially different from the original Software and must add significant value beyond the original code.                                                                                                             |
-| **"License Fee"**              | The one-time payment made by Licensee to Licensor in exchange for the rights granted under this Agreement, as specified at the time of purchase.                                                                                                                                                                                                  |
-| **"Licensee" / "You"**         | The individual or legal entity that purchased the License Fee and is bound by this Agreement.                                                                                                                                                                                                                                                     |
-| **"Licensor" / "Author"**      | Alap Putatunda, operating as Scale with Alap, the creator and copyright holder of the Software.                                                                                                                                                                                                                                                   |
-| **"Derivative Work"**          | Any work based upon the Software, including modifications, enhancements, translations, adaptations, or any other form in which the Software may be recast, transformed, or adapted.                                                                                                                                                               |
+| Term                                 | Definition                                                                                                                                                                                                                                                                                                                                         |
+| :----------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **"Software"**                 | The "AgentNative" source code, scripts, assets, documentation, configuration files, skill files, workflow files, and all associated files provided by Licensor, regardless of delivery method (download, Git access, or other).                                                                                                                    |
+| **"Deployed Project"**         | A single production application, website, or digital product built using the Software and made accessible to end users via a public or private URL.                                                                                                                                                                                                |
+| **"End Product"**              | The final customized work created by Licensee using the Software for a specific business purpose. The End Product must be substantially different from the original Software and must add significant value beyond the original code.                                                                                                              |
+| **"License Fee"**              | The one-time payment made by Licensee to Licensor in exchange for the rights granted under this Agreement, as specified at the time of purchase.                                                                                                                                                                                                   |
+| **"Licensee" / "You"**         | The individual or legal entity that purchased the License Fee and is bound by this Agreement.                                                                                                                                                                                                                                                      |
+| **"Licensor" / "Author"**      | Alap Putatunda, operating as Scale with Alap, the creator and copyright holder of the Software.                                                                                                                                                                                                                                                    |
+| **"Derivative Work"**          | Any work based upon the Software, including modifications, enhancements, translations, adaptations, or any other form in which the Software may be recast, transformed, or adapted.                                                                                                                                                                |
 | **"Unethical or Illegal Use"** | Any use of the Software to facilitate, promote, or execute activities that are illegal in the Licensee's jurisdiction, the Licensor's jurisdiction, or under generally recognized international law — including but not limited to fraud, scams, hate speech, violence, harassment, unauthorized surveillance, data theft, or child exploitation. |
 
 ---
@@ -67,14 +67,14 @@ Subject to your full payment of the applicable License Fee and compliance with t
 
 ### 2.1 Permitted Uses
 
-| Permission                   | Details                                                                                                     | Example                                                    |
-| :--------------------------- | :---------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
-| ✅ **Development**           | Use the Software to code, test, and build Deployed Projects in development environments                     | Running locally via `npm run dev`, deploying to staging    |
-| ✅ **Modification**          | Modify, alter, and adapt the source code for your specific business needs                                   | Changing branding, adding features, modifying the UI       |
-| ✅ **Production Deployment** | Deploy **UNLIMITED** End Products to production                                                             | `my-saas.com`, `client-project.com`, `app-3.com`           |
-| ✅ **Commercial Use**        | Generate revenue from your End Products by charging your users                                              | Subscriptions, one-time purchases, freemium models         |
-| ✅ **Client Work**           | Build End Products for clients, provided the client does not receive the original source code               | Freelance/agency work where you deliver a deployed product |
-| ✅ **Private Repository**    | Store the Software in a private version control repository accessible only to available **Developer Seats** | Private GitHub/GitLab repo for your team                   |
+| Permission                        | Details                                                                                                          | Example                                                    |
+| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------- |
+| ✅**Development**           | Use the Software to code, test, and build Deployed Projects in development environments                          | Running locally via `npm run dev`, deploying to staging  |
+| ✅**Modification**          | Modify, alter, and adapt the source code for your specific business needs                                        | Changing branding, adding features, modifying the UI       |
+| ✅**Production Deployment** | Deploy**UNLIMITED** End Products to production                                                             | `my-saas.com`, `client-project.com`, `app-3.com`     |
+| ✅**Commercial Use**        | Generate revenue from your End Products by charging your users                                                   | Subscriptions, one-time purchases, freemium models         |
+| ✅**Client Work**           | Build End Products for clients, provided the client does not receive the original source code                    | Freelance/agency work where you deliver a deployed product |
+| ✅**Private Repository**    | Store the Software in a private version control repository accessible only to available**Developer Seats** | Private GitHub/GitLab repo for your team                   |
 
 > 💡 **Unlimited Deployments:** You may build and deploy an unlimited number of projects. The limiting factor is the number of **Developer Seats** (individuals accessing the source code), which is determined by your license tier.
 
@@ -82,8 +82,8 @@ Subject to your full payment of the applicable License Fee and compliance with t
 
 The following actions are **expressly prohibited** and constitute grounds for immediate license termination:
 
-| ❌ Prohibition                    | What This Means                                                                                                                                                                     | Why This Exists                                       |
-| :-------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
+| ❌ Prohibition                          | What This Means                                                                                                                                                                     | Why This Exists                                       |
+| :-------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
 | **No Resale of Source**           | You may NOT sell, rent, lease, sublicense, distribute, or otherwise transfer the Software source code itself, in whole or in part, to any third party.                              | Protects the commercial viability of the Software     |
 | **No Competing Products**         | You may NOT use the Software to create a competing product, such as a SaaS boilerplate, starter kit, theme, template, or code generator where the primary value is the code itself. | Prevents direct competition with the original product |
 | **No Open Source**                | You may NOT release the Software or any Derivative Works under an Open Source license (e.g., GPL, MIT, Apache, BSD) that would require or permit disclosure of the source code.     | Prevents circumvention of commercial licensing        |
@@ -101,11 +101,11 @@ The following actions are **expressly prohibited** and constitute grounds for im
 
 This license is sold under a **Seat-Based Model**. You may build unlimited projects, but the number of developers who can access, edit, or view the source code is limited by your tier:
 
-| Tier               | Developer Seats | Deployed Projects |
-| :----------------- | :-------------- | :---------------- |
-| **Starter**        | **1 Seat**      | Unlimited         |
-| **Growth**         | **5 Seats**     | Unlimited         |
-| **Agency Partner** | **12 Seats**    | Unlimited         |
+| Tier                     | Developer Seats    | Deployed Projects |
+| :----------------------- | :----------------- | :---------------- |
+| **Starter**        | **1 Seat**   | Unlimited         |
+| **Growth**         | **5 Seats**  | Unlimited         |
+| **Agency Partner** | **12 Seats** | Unlimited         |
 
 **Definition of a Seat:** Any individual who downloads, views, modifies, or accesses the uncompiled Source Code.
 
@@ -170,8 +170,8 @@ You agree to **indemnify, defend, and hold harmless** Licensor, its affiliates, 
 
 ### 5.1 Software Updates
 
-| Aspect                  | Policy                                                                                                                                       |
-| :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| Aspect                        | Policy                                                                                                                                       |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Availability**        | Licensor may provide updates, patches, or new versions at its sole discretion. There is no obligation to provide updates.                    |
 | **Access**              | This License entitles you to access updates released during your update access period (as specified at purchase).                            |
 | **Breaking Changes**    | Licensor will make reasonable efforts to document breaking changes in the CHANGELOG, but is not liable for any disruption caused by updates. |
@@ -179,12 +179,12 @@ You agree to **indemnify, defend, and hold harmless** Licensor, its affiliates, 
 
 ### 5.2 Technical Support
 
-| Aspect            | Policy                                                                                                 |
-| :---------------- | :----------------------------------------------------------------------------------------------------- |
+| Aspect                  | Policy                                                                                                       |
+| :---------------------- | :----------------------------------------------------------------------------------------------------------- |
 | **Duration**      | Technical support is provided for the period specified at the time of purchase (default:**6 months**). |
 | **Scope**         | Support covers technical issues with the**original Software** as delivered.                            |
-| **Response Time** | Best-effort basis. No guaranteed SLA unless explicitly agreed in writing.                              |
-| **Channels**      | Email (`hi@scalewithalap.com`) and any support channels specified at purchase.                         |
+| **Response Time** | Best-effort basis. No guaranteed SLA unless explicitly agreed in writing.                                    |
+| **Channels**      | Email (`hi@scalewithalap.com`) and any support channels specified at purchase.                             |
 
 **Support does NOT include:**
 
@@ -314,8 +314,8 @@ This Agreement shall be governed by and construed in accordance with the **laws 
 
 Any dispute, controversy, or claim arising out of or relating to this Agreement — including its existence, validity, interpretation, performance, breach, or termination — shall be settled by **binding arbitration** under the following conditions:
 
-| Aspect          | Requirement                                                                  |
-| :-------------- | :--------------------------------------------------------------------------- |
+| Aspect                | Requirement                                                                  |
+| :-------------------- | :--------------------------------------------------------------------------- |
 | **Language**    | English                                                                      |
 | **Proceedings** | Conducted remotely (video conference) unless both parties agree to in-person |
 | **Decision**    | The arbitrator's decision shall be final and binding on both parties         |
@@ -348,15 +348,15 @@ This Agreement constitutes the **entire understanding** between the parties with
 
 For licensing inquiries, enterprise licensing, or legal questions:
 
-| Channel             | Contact                                        |
-| :------------------ | :--------------------------------------------- |
-| **Email**           | legal@scalewithalap.com                        |
-| **General Support** | hi@scalewithalap.com                           |
+| Channel                   | Contact                                     |
+| :------------------------ | :------------------------------------------ |
+| **Email**           | legal@scalewithalap.com                     |
+| **General Support** | hi@scalewithalap.com                        |
 | **Website**         | [scalewithalap.com](https://scalewithalap.com) |
 
 ---
 
-**_Built with ❤️ by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

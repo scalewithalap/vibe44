@@ -2,16 +2,16 @@
 description: How to deploy the application to production (Vercel/Railway)
 ---
 
-# Deployment Workflow
+# Deploy
 
-> 📖 **Reference Docs:** [VERCEL_DEPLOYMENT.md](../../docs/deployment/VERCEL_DEPLOYMENT.md) · [RAILWAY_DEPLOYMENT.md](../../docs/deployment/RAILWAY_DEPLOYMENT.md)
+> 📖 **Reference:** [docs/operations/DEPLOYMENT.md](../../docs/operations/DEPLOYMENT.md) · [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
 
 ## Prerequisites
 
-- All environment variables configured (see `docs/BACKEND_SETUP.md`)
+- All environment variables configured
 - Database schema pushed to Supabase
 - Payment provider webhooks configured
-- DataFast analytics configured (`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`)
+- Analytics configured (`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`)
 
 ## Vercel Deployment
 
@@ -26,7 +26,7 @@ git push origin main
 2. Connect to Vercel:
    - Go to [vercel.com/new](https://vercel.com/new)
    - Import repository
-   - Configure environment variables (see `VERCEL_DEPLOYMENT.md` for full list)
+   - Configure environment variables
 
 // turbo 3. Run database migration:
 
@@ -45,8 +45,8 @@ npm run db:push
 ## Railway Deployment
 
 1. Connect repository to Railway
-2. Configure environment variables in Railway dashboard (see `RAILWAY_DEPLOYMENT.md`)
-3. Run migration via Railway CLI:
+2. Configure environment variables in Railway dashboard
+3. Run migration:
 
 ```bash
 railway run npm run db:push
@@ -54,13 +54,13 @@ railway run npm run db:push
 
 ## Post-Deployment Checklist
 
-- [ ] Verify authentication flow works (login, signup, magic link)
-- [ ] Test payment checkout (use test mode first)
-- [ ] Confirm webhook events are received and processed
-- [ ] Check rate limiting is active (test with rapid requests)
-- [ ] Verify email sending works (welcome email, magic link)
-- [ ] Confirm DataFast analytics is tracking pageviews
-- [ ] Verify AI chat responds correctly
-- [ ] Test voice features (if ElevenLabs configured)
-- [ ] Check security headers in browser DevTools (Network → Response Headers)
-- [ ] Verify CSP policy isn't blocking resources
+- [ ] Auth flow works (login, signup, magic link)
+- [ ] Payment checkout (test mode first)
+- [ ] Webhook events received and processed
+- [ ] Rate limiting active
+- [ ] Email sending works (welcome, magic link)
+- [ ] Analytics tracking pageviews
+- [ ] AI chat responds correctly
+- [ ] Voice features work (if ElevenLabs configured)
+- [ ] Security headers present (Network → Response Headers)
+- [ ] CSP policy not blocking resources

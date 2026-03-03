@@ -35,6 +35,7 @@ export class PlausibleAdapter implements AnalyticsAdapter {
     return {
       src: "https://plausible.io/js/script.js",
       strategy: "afterInteractive",
+      crossOrigin: "anonymous",
       dataAttributes: {
         "data-domain": this.domain,
       },

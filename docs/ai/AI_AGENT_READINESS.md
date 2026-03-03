@@ -1,0 +1,219 @@
+# 🤖 AI Agent Readiness
+
+> How AgentNative makes every AI coding assistant — Cursor, Windsurf, Trae, Gemini CLI, Claude Code, GitHub Copilot, Google Antigravity, OpenAI Codex, Jules — produce correct, pattern-consistent code on the first generation. Zero hallucination. Zero guesswork. Zero debugging AI output.
+
+## 🎯 The Problem
+
+AI coding assistants fail in most codebases because they lack architectural intent. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Result: hours debugging AI output, inconsistent abstractions, wrong table names, invented imports, and a codebase that drifts with every prompt.
+
+**Root cause:** Information asymmetry. A typical codebase gives AI ~20,000 tokens of noise to parse before a non-trivial edit. Signal-to-noise ratio makes hallucination inevitable.
+
+AgentNative eliminates this asymmetry by design.
+
+---
+
+## 📁 The `.agent/` Directory
+
+Every AI IDE that supports project-level instructions reads from `.agent/`. AgentNative ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
+
+```
+.agent/
+├── skills/
+│   ├── agentnative-backend/
+│   │   └── SKILL.md       ← Schema (29 tables), Server Actions, payments, auth, AI, security
+│   ├── agentnative-frontend/
+│   │   └── SKILL.md       ← Design tokens, 57 components, motion physics, SSR/RSC rules
+│   └── agentnative-i18n/
+│       └── SKILL.md       ← 14 sub-modules, 40+ namespaces, locale routing, key categorization
+└── workflows/
+    ├── add-feature.md             ← End-to-end feature playbook
+    ├── add-api-route.md           ← API route + auth + validation + rate limiting
+    ├── add-ui-component.md        ← Glassmorphism 2.0 component creation
+    ├── add-payment-provider.md    ← Strategy pattern provider integration
+    ├── add-email-template.md      ← React Email + i18n + adapter
+    ├── add-locale.md              ← New language across 14 sub-modules
+    ├── add-oauth-provider.md      ← Social login integration
+    ├── database-migration.md      ← Drizzle schema + migration + RLS
+    ├── deploy.md                  ← Vercel / Railway checklist
+    ├── debugging.md               ← Sentry, logs, health checks
+    ├── security-audit.md          ← OWASP-aligned review
+    ├── testing.md                 ← Vitest + Playwright patterns
+    ├── remove-org-feature.md      ← Multi-tenancy removal
+    └── remove-mock-data.md        ← Production cleanup
+```
+
+### Skills vs. Workflows
+
+| Concept             | Purpose                                                          | When AI Reads It                        |
+| :------------------ | :--------------------------------------------------------------- | :-------------------------------------- |
+| **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Every prompt, system context            |
+| **Workflows** | _How_ to do a task — ordered steps, paths, checks             | On task trigger (e.g.,`/add-feature`) |
+
+Skills = "What are the rules?" Workflows = "What are the steps?"
+
+Together: architectural constraints + procedural knowledge for correct operation.
+
+---
+
+## 📊 Token Economics
+
+| Metric             | Traditional Repo       | AgentNative            |
+| :----------------- | :--------------------- | :--------------------- |
+| Tokens per edit    | ~20,000                | ~800                   |
+| Time to understand | Variable (often fails) | < 1 minute             |
+| Hallucination rate | High                   | Near-zero              |
+| Pattern drift      | Accelerating           | Structurally prevented |
+
+**25× difference:** Modifying payments loads only `SKILL.md` + relevant provider (~800 tokens). Monolithic codebases load the entire service, utilities, shared types, adjacent modules (~20,000 tokens) — mostly irrelevant noise increasing hallucination probability.
+
+---
+
+## 🏗️ Architectural Properties
+
+### 1. Domain-Driven Decomposition
+
+Every directory = one domain. No file serves two masters. Average file: <200 lines.
+
+| Directory                   | Files | Avg Lines | Domain           |
+| :-------------------------- | ----: | --------: | :--------------- |
+| `app/(auth)/`             |     6 |      ~100 | Auth pages       |
+| `app/(marketing)/`        |    14 |      ~120 | Public marketing |
+| `app/(protected)/`        |    38 |      ~150 | Dashboard pages  |
+| `app/actions/`            |    25 |      ~200 | Server Actions   |
+| `components/ui/`          |   57+ |       ~80 | UI primitives    |
+| `components/marketing/`   |    22 |      ~100 | Landing sections |
+| `components/dashboard/`   |    32 |      ~120 | Dashboard UI     |
+| `components/super-admin/` |    13 |      ~150 | Admin modules    |
+| `lib/payments/`           |    10 |      ~150 | Payment adapters |
+| `lib/ai/`                 |     6 |      ~120 | Gemini, RAG      |
+| `lib/email/`              |    13 |      ~100 | Email adapters   |
+
+### 2. Zero `any` — Strict Types
+
+TypeScript strict mode, project-wide. Zero `any`. Every parameter, return type, query, and response fully typed. Zod validates every API boundary at runtime.
+
+Why this matters for AI:
+
+- Type system = second SKILL file — compiler rejects wrong code before it runs
+- AI infers correct types from signatures without reading implementations
+- Drizzle generates types from schema — compile-time verified
+
+### 3. Naming Discipline
+
+| Layer      | Convention      | Example                                   |
+| :--------- | :-------------- | :---------------------------------------- |
+| Database   | `snake_case`  | `subscription_tier`, `created_at`     |
+| TypeScript | `camelCase`   | `subscriptionTier`, `createdAt`       |
+| Components | `PascalCase`  | `GlowCard`, `ChatWidget`              |
+| Files      | `kebab-case`  | `chat-widget.tsx`, `billing-form.tsx` |
+| Env vars   | `UPPER_SNAKE` | `PAYMENT_PROVIDER`, `GEMINI_API_KEY`  |
+| CSS tokens | `kebab-case`  | `--color-primary`, `--font-heading`   |
+
+No magic strings. No unnamed constants. Every value traces to `lib/config.ts` or an env var.
+
+### 4. Single Source of Truth
+
+| What       | Where                     | Controls                                    |
+| :--------- | :------------------------ | :------------------------------------------ |
+| App config | `lib/config.ts`         | Name, branding, features, billing, SEO      |
+| Pricing    | `lib/config/pricing.ts` | Plans, prices, limits, credits, rate limits |
+| Schema     | `lib/db/schema.ts`      | 29 tables (barrel from `lib/db/schema/`)  |
+| Design     | `app/globals.css`       | OKLCH, fonts, spacing, glass tokens         |
+| i18n       | `locales/frontend/`     | 14 sub-modules × 3 locales                 |
+| Flags      | `lib/config/app.ts`     | orgs, projects, i18n, affiliates            |
+
+AI never needs to search. Every constant has exactly one canonical location.
+
+### 5. Universal Adapter Pattern
+
+Payments, Email, Analytics — identical architecture:
+
+```
+Interface (types.ts) → Factory (index.ts) → Providers (providers/*.ts)
+```
+
+Adding a payment provider: read interface, copy provider, implement methods. `add-payment-provider.md` provides exact paths.
+
+### 6. Server Action Consistency
+
+Every action in `app/actions/`:
+
+```
+1. Auth → supabase.auth.getUser()
+2. Validate → schema.parse(input)
+3. DB → Drizzle query
+4. Revalidate → revalidatePath()
+```
+
+SKILL.md declares it. Every existing action reinforces it.
+
+---
+
+## 🔌 AI IDE Compatibility
+
+| IDE / Tool         | Level   | Integration                                        |
+| :----------------- | :------ | :------------------------------------------------- |
+| Google Antigravity | Full    | Native `.agent/`, skills auto-injected           |
+| Cursor             | Full    | Rules from `.agent/skills/`, workflows on demand |
+| Windsurf           | Full    | Cascade reads skills, slash commands               |
+| Trae               | Full    | `.agent/` auto-detection                         |
+| Gemini CLI         | Full    | `.agent/skills/` system context                  |
+| Claude Code        | Full    | Project instructions from `.agent/`              |
+| OpenAI Codex       | Full    | `.agent/` project context                        |
+| Jules              | Full    | `.agent/` for autonomous tasks                   |
+| GitHub Copilot     | Partial | Strict typing + open file context                  |
+| ChatGPT            | Manual  | Paste SKILL.md as system prompt                    |
+
+---
+
+## 🧠 Built-In AI Infrastructure
+
+| Capability         | Technology                            | Implementation                                      |
+| :----------------- | :------------------------------------ | :-------------------------------------------------- |
+| AI Chat            | Gemini 2.5 Flash Lite                 | 100+ languages, intent classification, guest access |
+| RAG Knowledge Base | `text-embedding-004` + pgvector     | 768-dim, cosine similarity, admin-managed           |
+| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                        |
+| Voice (STT)        | ElevenLabs `scribe_v1`              | Multilingual, MediaRecorder API                     |
+| Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based         |
+| Legal Generator    | Gemini                                | Privacy, ToS, Refund — version-controlled          |
+
+---
+
+## ✅ Verification Checklist
+
+- [X] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
+- [X] 14 workflows — all major dev tasks covered
+- [X] Domain decomposition — average file <200 lines
+- [X] TypeScript strict — zero `any` across codebase
+- [X] Zod on all API/action boundaries
+- [X] Drizzle ORM — 29 tables, compile-time verified
+- [X] 4-layer comments — File → Section → Declaration → Inline
+- [X] Universal Adapters — Payments (5), Email (2), Analytics (9)
+- [X] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`
+- [X] Single source of truth — `lib/config.ts`
+- [X] i18n validation scripts — automated parity checks
+- [X] 4-step Server Action pattern — enforced across 25 files
+- [X] CI gating — lint + type-check before build
+- [X] 466 unit + 6 E2E suites — AI output validated
+
+---
+
+## ⚡ The Compound Effect
+
+Each property reinforces the others:
+
+- **Strict types** → wrong column names fail at compile time, not runtime
+- **Domain decomposition** → 800 tokens loaded, not 20,000 — smaller hallucination surface
+- **SKILL.md** → AI knows intent, not just implementation
+- **Workflows** → multi-step tasks follow verified sequences
+- **Single source of truth** → one canonical location per value
+- **CI gating** → type/lint violations rejected before deploy
+
+The result: AI assistants are _structurally prevented_ from producing incorrect output. Not by hope. By architecture.
+
+---
+
+***Built with* ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

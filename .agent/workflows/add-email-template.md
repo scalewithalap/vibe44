@@ -2,13 +2,13 @@
 description: How to add a new email template to the application
 ---
 
-# Add Email Template Workflow
+# Add Email Template
+
+> 📖 **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) · `.agent/skills/agentnative-i18n/SKILL.md`
 
 ## 1. Create Template Component
 
 Location: `lib/email/templates/[template-name].tsx`
-
-Template structure:
 
 ```tsx
 import {
@@ -25,16 +25,13 @@ import { BaseLayout, Button, Footer } from "./components";
 
 interface TemplateNameEmailProps {
   userName: string;
-  content?: Record<string, string>; // locale-resolved content
-  // Add template-specific props
+  content?: Record<string, string>;
 }
 
 /**
- * [Template Name] Email Template
+ * [Template Name] Email
  *
- * @description [What this email is for]
- * @example
- * <TemplateNameEmail userName="John" />
+ * @description [Purpose of this email]
  */
 export function TemplateNameEmail({ userName }: TemplateNameEmailProps) {
   return (
@@ -65,9 +62,6 @@ Edit `lib/email/index.ts`:
 ```typescript
 import { getEmailContent, interpolate } from "@/lib/email/content";
 
-/**
- * Send [template name] email.
- */
 export async function sendTemplateNameEmail(params: {
   to: string;
   userName: string;
@@ -84,11 +78,9 @@ export async function sendTemplateNameEmail(params: {
 }
 ```
 
-## 2b. Add i18n Content Entries
+## 3. Add i18n Content
 
-> 📖 See `.agent/skills/agentnative-i18n/SKILL.md` for the full locale architecture.
-
-For **each locale file** in `locales/emails/` (`en.ts`, `es.ts`, `fr.ts`), add a `templateName` key:
+Add `templateName` key to ALL locale files in `locales/emails/` (`en.ts`, `es.ts`, `fr.ts`):
 
 ```typescript
 export default {
@@ -104,7 +96,7 @@ export default {
 };
 ```
 
-## 3. Export from Templates Index
+## 4. Export from Templates Index
 
 Edit `lib/email/templates/index.ts`:
 
@@ -112,7 +104,7 @@ Edit `lib/email/templates/index.ts`:
 export { TemplateNameEmail } from "./template-name";
 ```
 
-## 4. Test Email Locally
+## 5. Test Locally
 
 // turbo
 Preview in browser:
@@ -123,7 +115,7 @@ npx email dev
 
 Navigate to `http://localhost:3000/preview/template-name`
 
-## 5. Use in Server Action
+## 6. Use in Server Action
 
 ```typescript
 import { sendTemplateNameEmail } from "@/lib/email";
@@ -134,22 +126,12 @@ await sendTemplateNameEmail({
 });
 ```
 
-## Design Guidelines
-
-- Use `BaseLayout` component for consistent branding
-- Include `Footer` with unsubscribe link
-- Keep emails simple and mobile-friendly
-- Use `Button` component for CTAs
-- Test in multiple email clients
-
 ## Checklist
 
 - [ ] Template component created in `lib/email/templates/`
 - [ ] JSDoc documentation added
 - [ ] Send function added to `lib/email/index.ts` with `locale` param
-- [ ] i18n content entries added to all `locales/emails/{locale}.ts` files
+- [ ] i18n content entries added to ALL `locales/emails/{locale}.ts` files
 - [ ] Exported from templates index
 - [ ] Tested with email preview
 - [ ] Integrated in relevant server action
-
-> 📖 **Reference Docs:** [SUPABASE_SMTP_EMAIL_SETUP.md](../../docs/SUPABASE_SMTP_EMAIL_SETUP.md) · [BACKEND_SETUP.md](../../docs/BACKEND_SETUP.md) (Step 4: Email Provider)

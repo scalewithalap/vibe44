@@ -41,6 +41,10 @@ function AnalyticsScript({ nonce }: { nonce?: string }) {
         src={scriptConfig.src}
         strategy={scriptConfig.strategy}
         nonce={nonce}
+        {...(scriptConfig.integrity && { integrity: scriptConfig.integrity })}
+        {...(scriptConfig.crossOrigin && {
+          crossOrigin: scriptConfig.crossOrigin,
+        })}
         {...(scriptConfig.dataAttributes ?? {})}
       />
 

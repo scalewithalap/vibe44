@@ -1,0 +1,106 @@
+# 📋 Workflows
+
+> 14 step-by-step playbooks in `.agent/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
+
+## How They Work
+
+AI reads a workflow before performing a task. Each workflow:
+
+1. **Loads context** — specific SKILL.md sections + source files
+2. **Defines procedure** — ordered steps with decision points
+3. **Enforces patterns** — references actual conventions
+4. **Includes verification** — output validation checklist
+
+---
+
+## 📦 Inventory
+
+| Workflow             | File                        | Purpose                                            |
+| :------------------- | :-------------------------- | :------------------------------------------------- |
+| Add Feature          | `add-feature.md`          | Full-stack: schema → action → UI → RLS → i18n  |
+| Add API Route        | `add-api-route.md`        | oRPC or Route Handler + auth + validation          |
+| Add UI Component     | `add-ui-component.md`     | Glassmorphism 2.0 + motion + a11y                  |
+| Add Payment Provider | `add-payment-provider.md` | `PaymentProvider` interface implementation       |
+| Add Email Template   | `add-email-template.md`   | Email + i18n across 3 locales                      |
+| Add Locale           | `add-locale.md`           | New language + 100% key parity                     |
+| Add OAuth Provider   | `add-oauth-provider.md`   | Supabase OAuth + callback                          |
+| Database Migration   | `database-migration.md`   | Schema → Drizzle push → RLS                      |
+| Deploy               | `deploy.md`               | Vercel/Railway + env checklist                     |
+| Debugging            | `debugging.md`            | Triage: logs → classify → fix → verify          |
+| Security Audit       | `security-audit.md`       | OWASP: auth → RLS → input → webhooks → headers |
+| Testing              | `testing.md`              | Playwright E2E + Vitest unit                       |
+| Remove Org Feature   | `remove-org-feature.md`   | Disable multi-tenancy safely                       |
+| Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                                 |
+
+---
+
+## 💻 Usage
+
+### With AI Agents
+
+```text
+Read .agent/workflows/add-feature.md, then build a [feature name] feature.
+```
+
+The workflow directs the agent to exact files, patterns, and verification steps.
+
+### With Slash Commands
+
+```
+/add-feature       → Full-stack feature
+/add-api-route     → API endpoint
+/add-ui-component  → Design system component
+/database-migration → Schema change
+/deploy            → Production deploy
+/debugging         → Issue triage
+/security-audit    → Security review
+/testing           → Write tests
+```
+
+---
+
+## 📐 Structure
+
+Every workflow follows:
+
+```markdown
+---
+description: [What this workflow does]
+---
+
+## Pre-Work
+
+Read: [SKILL.md sections + source files]
+
+## Steps
+
+1. [Action with file paths and patterns]
+2. [Decision: if X → Y; if Z → W]
+3. ...
+
+## Verification
+
+- [ ] TypeScript: npx tsc --noEmit
+- [ ] Lint: npm run lint
+- [ ] [Feature-specific checks]
+```
+
+---
+
+## 🔗 Relationship to Skills
+
+| Resource                                | Contains                          | Purpose          |
+| :-------------------------------------- | :-------------------------------- | :--------------- |
+| `.agent/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context  |
+| `.agent/skills/agentnative-frontend/` | Design system, components, motion | Frontend context |
+| `.agent/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context     |
+| `.agent/workflows/`                   | Step-by-step procedures           | Task execution   |
+
+Skills = "what the architecture looks like" | Workflows = "how to change it safely"
+
+---
+
+***Built with* ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

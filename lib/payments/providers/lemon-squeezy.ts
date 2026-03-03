@@ -81,12 +81,21 @@ function initLemonSqueezy(): void {
     );
   }
 
+  // LemonSqueezy SDK's Config type doesn't include `fetch`, but the
+  // runtime accepts it. Cast to bypass the type limitation.
   lemonSqueezySetup({
     apiKey,
     onError: (error) => {
       console.error("[LemonSqueezy SDK Error]", error);
     },
-  });
+    fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45_000);
+      return fetch(input, { ...init, signal: controller.signal }).finally(() =>
+        clearTimeout(timeout),
+      );
+    }) as typeof globalThis.fetch,
+  } as Parameters<typeof lemonSqueezySetup>[0]);
 
   isInitialized = true;
 }
