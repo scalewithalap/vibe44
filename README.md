@@ -1,7 +1,7 @@
 # ⚡ AgentNative
 
 > **The only 100% AI-Agents-Ready Next.js Boilerplate.**
-> The ultimate Next.js starter kit to launch your AI SaaS or startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize. Built on Next.js 16, Supabase, and a Universal Payment Core.
+> The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize. Built on Next.js 16, Supabase, and a Universal Payment Core.
 
 [![License: Commercial](https://img.shields.io/badge/License-Commercial-blue.svg)](LICENSE.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16.1-black)](https://nextjs.org)
@@ -248,29 +248,29 @@ Security isn't a feature you add later. It's in every layer:
 
 One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever, deploy unlimited projects.
 
-|                           | 🔥**Starter**     | ⭐**Growth** _(BEST SELLER)_ | 💸**Agency** _(Best Value)_ |     |     |     |     |     |     |     |     |     |     |
-| :------------------------ | :---------------- | :--------------------------- | :-------------------------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Price**                 | **$247** ~~$405~~ | **$667** ~~$1,215~~          | **$1087** ~~$2,225~~        |     |     |     |     |     |     |     |     |     |     |
-|                           | Save 39%+         | Save 45%+                    | Save 51%+                   |     |     |     |     |     |     |     |     |     |     |
-| **Developer Seats**       | 1                 | 5                            | 12                          |     |     |     |     |     |     |     |     |     |     |
-| **Deployed Projects**     | **UNLIMITED**     | **UNLIMITED**                | **UNLIMITED**               |     |     |     |     |     |     |     |     |     |     |
-| **Full Source Code**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Lifetime Updates**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Commercial Rights**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Payment Providers (5)** | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **AI Chat + RAG + Voice** | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Admin Panel + CMS**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Multi-Tenancy (RBAC)**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Affiliate System**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **OWASP Security Audit**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Playwright E2E Tests**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Support**               | Standard (6mo)    | **Priority (9mo)**           | **Priority (12mo)**         |     |     |     |     |     |     |     |     |     |     |
-| **Private Community**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Dedicated RM**          | ❌                | ❌                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **White-Label Rights**    | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |
-| **Cost per Developer**    | $247              | **$133** _(46% off)_         | **$91** _(63% off)_         |     |     |     |     |     |     |     |     |     |     |     |
-| **Cost per Hour Saved**   | $0.51             | **$0.28**                    | **$0.19**                   |     |     |     |     |     |     |     |     |     |     |     |
-| **Ideal For**             | Solo Founders     | Small Teams                  | Agencies                    |     |     |     |     |     |     |     |     |     |     |
+|                           | 🔥**Starter**     | ⭐**Growth** _(BEST SELLER)_ | 💸**Agency** _(Best Value)_ |     |     |     |     |     |     |     |     |     |     |     |
+| :------------------------ | :---------------- | :--------------------------- | :-------------------------- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Price**                 | **$247** ~~$405~~ | **$667** ~~$1,215~~          | **$1087** ~~$2,225~~        |     |     |     |     |     |     |     |     |     |     |     |
+|                           | Save 39%+         | Save 45%+                    | Save 51%+                   |     |     |     |     |     |     |     |     |     |     |     |
+| **Developer Seats**       | 1                 | 5                            | 12                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Deployed Projects**     | **UNLIMITED**     | **UNLIMITED**                | **UNLIMITED**               |     |     |     |     |     |     |     |     |     |     |     |
+| **Full Source Code**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Lifetime Updates**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Commercial Rights**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Payment Providers (5)** | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **AI Chat + RAG + Voice** | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Admin Panel + CMS**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Multi-Tenancy (RBAC)**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Affiliate System**      | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **OWASP Security Audit**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Playwright E2E Tests**  | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Support**               | Standard (6mo)    | **Priority (9mo)**           | **Priority (12mo)**         |     |     |     |     |     |     |     |     |     |     |     |
+| **Private Community**     | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Dedicated RM**          | ❌                | ❌                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **White-Label Rights**    | ✅                | ✅                           | ✅                          |     |     |     |     |     |     |     |     |     |     |     |
+| **Cost per Developer**    | $247              | **$133** _(46% off)_         | **$91** _(63% off)_         |     |     |     |     |     |     |     |     |     |     |     |     |
+| **Cost per Hour Saved**   | $0.51             | **$0.28**                    | **$0.19**                   |     |     |     |     |     |     |     |     |     |     |     |     |
+| **Ideal For**             | Solo Founders     | Small Teams                  | Agencies                    |     |     |     |     |     |     |     |     |     |     |     |
 
 ### ⭐ Why Growth Is the Best-Seller
 
@@ -286,15 +286,15 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 
 Built this yourself? Here's what you'd pay for each module separately:
 
-| Component                     | Market Value | Why                                                           |     |     |     |     |     |     |     |     |     |     |
-| :---------------------------- | :----------- | :------------------------------------------------------------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Enterprise Auth (RBAC)**    | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |     |     |     |     |     |     |     |     |     |
-| **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |     |     |     |     |     |     |     |     |     |     |
-| **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |     |     |     |     |     |     |     |     |     |
-| **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |     |     |     |     |     |     |     |     |     |     |
-| **Admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |     |     |     |     |     |     |     |     |     |
-| **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |     |     |     |     |     |     |     |     |     |     |
-| **Total Value**               | **$8,800+**  | **You pay: $247** (Starter) — **97.2% off**                   |     |     |     |     |     |     |     |     |     |     |     |
+| Component                     | Market Value | Why                                                           |     |     |     |     |     |     |     |     |     |     |     |
+| :---------------------------- | :----------- | :------------------------------------------------------------ | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Enterprise Auth (RBAC)**    | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |     |     |     |     |     |     |     |     |     |     |
+| **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |     |     |     |     |     |     |     |     |     |     |     |
+| **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |     |     |     |     |     |     |     |     |     |     |
+| **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |     |     |     |     |     |     |     |     |     |     |     |
+| **Admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |     |     |     |     |     |     |     |     |     |     |
+| **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |     |     |     |     |     |     |     |     |     |     |     |
+| **Total Value**               | **$8,800+**  | **You pay: $247** (Starter) — **97.2% off**                   |     |     |     |     |     |     |     |     |     |     |     |     |
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 
