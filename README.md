@@ -170,7 +170,7 @@ Complete AI support infrastructure — chat to knowledge base:
 
 | Feature                 | Technology                         | Description                                                 |
 | :---------------------- | :--------------------------------- | :---------------------------------------------------------- |
-| **100+ Language Chat**  | Gemini 2.5 Flash Lite              | Detects input language, responds in kind                    |
+| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview      | Detects input language, responds in kind                    |
 | **AI Intent Detection** | Gemini `classifyIntent()`          | Escalation, priority classification — any language          |
 | **RAG Pipeline**        | `text-embedding-004` + pgvector    | Semantic search over your knowledge base                    |
 | **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API | Voice conversations in 29+ languages                        |

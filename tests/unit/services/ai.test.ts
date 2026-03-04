@@ -84,7 +84,7 @@ describe("AI Services", () => {
       expect(result.tokensUsed).toBe(42);
       expect(mockGenerateContent).toHaveBeenCalledWith(
         expect.objectContaining({
-          model: "gemini-2.5-flash-lite",
+          model: "gemini-3.1-flash-lite-preview",
           contents: expect.arrayContaining([
             { role: "user", parts: [{ text: "Hello" }] },
           ]),

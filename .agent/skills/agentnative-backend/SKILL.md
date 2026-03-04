@@ -368,13 +368,13 @@ const TIER_LIMITS = {
 > [!IMPORTANT]
 > `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404.
 
-| Service    | Model                         | Dimension | Access             |
-| :--------- | :---------------------------- | :-------- | :----------------- |
-| Chat       | `gemini-2.5-flash-lite`       | —         | 100+ languages     |
-| Intent     | `gemini-2.5-flash-lite`       | —         | `classifyIntent()` |
-| Embeddings | `text-embedding-004` (v1 API) | 768       | Server only        |
-| TTS        | `eleven_multilingual_v2`      | —         | 29+ languages      |
-| STT        | `scribe_v1`                   | —         | No auth (guests)   |
+| Service    | Model                           | Dimension | Access             |
+| :--------- | :------------------------------ | :-------- | :----------------- |
+| Chat       | `gemini-3.1-flash-lite-preview` | —         | 100+ languages     |
+| Intent     | `gemini-3.1-flash-lite-preview` | —         | `classifyIntent()` |
+| Embeddings | `text-embedding-004` (v1 API)   | 768       | Server only        |
+| TTS        | `eleven_multilingual_v2`        | —         | 29+ languages      |
+| STT        | `scribe_v1`                     | —         | No auth (guests)   |
 
 **Shared Client:** `getGeminiClient()` returns singleton `GoogleGenAI`. `isGeminiEnabled()` gates on `GEMINI_API_KEY`.
 

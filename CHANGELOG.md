@@ -90,7 +90,7 @@
 
 - **100+ Language Chat** — AI Support Agent detects input language, responds in kind
 - **Intent Classification** — `classifyIntent()` detects escalation, confirmation, priority in any language
-- **Gemini 2.5 Flash Lite** — `temperature: 0` for deterministic intent classification
+- **Gemini 3.1 Flash-Lite Preview** — `temperature: 0` for deterministic intent classification
 - **Shared Singleton** — `getGeminiClient()` eliminates duplicate client initialization
 - **Centralized Title** — `DEFAULT_CONVERSATION_TITLE` constant for i18n readiness
 - **Feature Gate** — `isGeminiEnabled()` export for AI feature flag checks

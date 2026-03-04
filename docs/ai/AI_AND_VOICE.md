@@ -17,7 +17,7 @@ pgvector cosine similarity → knowledge_base
     ↓
 Top-K context injected into Gemini system prompt
     ↓
-Gemini 2.5 Flash Lite responds (streaming SSE)
+Gemini 3.1 Flash-Lite Preview responds (streaming SSE)
     ↓
 TTS (ElevenLabs eleven_multilingual_v2, if voice mode)
     ↓
@@ -32,9 +32,9 @@ Response → chat widget (Web Audio API)
 
 | Property      | Value                           |
 | :------------ | :------------------------------ |
-| Model         | `gemini-2.5-flash-lite`       |
-| Embedding     | `text-embedding-004`          |
-| Embedding API | `apiVersion: "v1"` (required) |
+| Model         | `gemini-3.1-flash-lite-preview` |
+| Embedding     | `text-embedding-004`            |
+| Embedding API | `apiVersion: "v1"` (required)   |
 | Dimensions    | 768                             |
 | Streaming     | SSE                             |
 | Languages     | 100+ (auto-detected)            |
@@ -55,12 +55,12 @@ Singleton — created once, reused. `isGeminiEnabled()` gates on env var.
 
 ### Intent Classification
 
-| Intent           | Action                            |
-| :--------------- | :-------------------------------- |
+| Intent           | Action                           |
+| :--------------- | :------------------------------- |
 | Knowledge query  | RAG search → contextual response |
-| General question | Direct Gemini (no RAG)            |
-| Support request  | Route to ticket creation          |
-| Off-topic        | Polite redirect                   |
+| General question | Direct Gemini (no RAG)           |
+| Support request  | Route to ticket creation         |
+| Off-topic        | Polite redirect                  |
 
 ### RAG Pipeline
 
@@ -82,8 +82,8 @@ Super Admin → Knowledge Base:
 
 | Operation     | Action                            |
 | :------------ | :-------------------------------- |
-| Add           | Title + content → auto-embedding |
-| Edit          | Content change → re-embedding    |
+| Add           | Title + content → auto-embedding  |
+| Edit          | Content change → re-embedding     |
 | Delete        | Entry + vector removed            |
 | Bulk re-embed | All embeddings regenerated        |
 | Search        | Preview cosine similarity results |
@@ -114,23 +114,23 @@ Per-tier limits in `PRICING_TIERS.credits.monthly`:
 
 ### TTS (Text-to-Speech)
 
-| Property  | Value                      |
-| :-------- | :------------------------- |
-| Provider  | ElevenLabs                 |
+| Property  | Value                    |
+| :-------- | :----------------------- |
+| Provider  | ElevenLabs               |
 | Model     | `eleven_multilingual_v2` |
-| Languages | 29+                        |
-| Voices    | Configurable per-app       |
-| Streaming | Chunked audio              |
-| Playback  | Web Audio API              |
+| Languages | 29+                      |
+| Voices    | Configurable per-app     |
+| Streaming | Chunked audio            |
+| Playback  | Web Audio API            |
 
 ### STT (Speech-to-Text)
 
-| Property   | Value                                     |
-| :--------- | :---------------------------------------- |
-| Provider   | ElevenLabs                                |
+| Property   | Value                                   |
+| :--------- | :-------------------------------------- |
+| Provider   | ElevenLabs                              |
 | Model      | `scribe_v1`                             |
-| Input      | Browser microphone                        |
-| Access     | HTTPS required (localhost for dev)        |
+| Input      | Browser microphone                      |
+| Access     | HTTPS required (localhost for dev)      |
 | Permission | `navigator.mediaDevices.getUserMedia()` |
 
 ### Voice Flow
@@ -172,9 +172,9 @@ No `GEMINI_API_KEY` → widget hidden. No `ELEVENLABS_API_KEY` → text-only mod
 
 ## 🗄️ Database
 
-| Table                | Purpose     | Key Columns                                                 |
-| :------------------- | :---------- | :---------------------------------------------------------- |
-| `ai_conversations` | Sessions    | `user_id` (nullable), `title`, `language`             |
+| Table              | Purpose     | Key Columns                                         |
+| :----------------- | :---------- | :-------------------------------------------------- |
+| `ai_conversations` | Sessions    | `user_id` (nullable), `title`, `language`           |
 | `ai_messages`      | Messages    | `conversation_id`, `role`, `content`, `token_count` |
 | `knowledge_base`   | RAG vectors | `title`, `content`, `embedding` (768), `category`   |
 
@@ -184,7 +184,7 @@ Enable in Supabase → Database → Extensions. Cosine similarity index created 
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

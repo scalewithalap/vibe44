@@ -423,7 +423,7 @@ const messages = {
     // AI features
     feature_aiChat: "Chat IA intégré (streaming LLM)",
     note_aiChat:
-      "{company} : Gemini 2.5 Flash Lite, streaming. ShipFast : aucun. Supastarter/MakerKit : intégration AI SDK basique.",
+      "{company} : Gemini 3.1 Flash-Lite Preview, streaming. ShipFast : aucun. Supastarter/MakerKit : intégration AI SDK basique.",
     feature_ragPipeline: "Base de connaissances RAG (recherche vectorielle)",
     feature_voiceChat: "Chat vocal (TTS/STT, ElevenLabs)",
     note_voiceChat:
@@ -474,7 +474,7 @@ const messages = {
       "2": {
         question: "Inclut-il des intégrations d'IA ?",
         answer:
-          "Oui, une quantité massive. Il inclut Gemini 2.5 Flash Lite pour le chat multi-tours, un pipeline RAG alimenté par pgvector pour les bases de connaissances, et le chat vocal en temps réel TTS/STT d'ElevenLabs intégré.",
+          "Oui, une quantité massive. Il inclut Gemini 3.1 Flash-Lite Preview pour le chat multi-tours, un pipeline RAG alimenté par pgvector pour les bases de connaissances, et le chat vocal en temps réel TTS/STT d'ElevenLabs intégré.",
       },
       "3": {
         question: "Le code est-il optimisé pour les assistants de code d'IA ?",

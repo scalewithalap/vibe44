@@ -44,10 +44,10 @@ Every AI IDE that supports project-level instructions reads from `.agent/`. Agen
 
 ### Skills vs. Workflows
 
-| Concept             | Purpose                                                          | When AI Reads It                        |
-| :------------------ | :--------------------------------------------------------------- | :-------------------------------------- |
-| **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Every prompt, system context            |
-| **Workflows** | _How_ to do a task — ordered steps, paths, checks             | On task trigger (e.g.,`/add-feature`) |
+| Concept       | Purpose                                                     | When AI Reads It                      |
+| :------------ | :---------------------------------------------------------- | :------------------------------------ |
+| **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Every prompt, system context          |
+| **Workflows** | _How_ to do a task — ordered steps, paths, checks           | On task trigger (e.g.,`/add-feature`) |
 
 Skills = "What are the rules?" Workflows = "What are the steps?"
 
@@ -74,8 +74,8 @@ Together: architectural constraints + procedural knowledge for correct operation
 
 Every directory = one domain. No file serves two masters. Average file: <200 lines.
 
-| Directory                   | Files | Avg Lines | Domain           |
-| :-------------------------- | ----: | --------: | :--------------- |
+| Directory                 | Files | Avg Lines | Domain           |
+| :------------------------ | ----: | --------: | :--------------- |
 | `app/(auth)/`             |     6 |      ~100 | Auth pages       |
 | `app/(marketing)/`        |    14 |      ~120 | Public marketing |
 | `app/(protected)/`        |    38 |      ~150 | Dashboard pages  |
@@ -100,8 +100,8 @@ Why this matters for AI:
 
 ### 3. Naming Discipline
 
-| Layer      | Convention      | Example                                   |
-| :--------- | :-------------- | :---------------------------------------- |
+| Layer      | Convention    | Example                               |
+| :--------- | :------------ | :------------------------------------ |
 | Database   | `snake_case`  | `subscription_tier`, `created_at`     |
 | TypeScript | `camelCase`   | `subscriptionTier`, `createdAt`       |
 | Components | `PascalCase`  | `GlowCard`, `ChatWidget`              |
@@ -113,13 +113,13 @@ No magic strings. No unnamed constants. Every value traces to `lib/config.ts` or
 
 ### 4. Single Source of Truth
 
-| What       | Where                     | Controls                                    |
-| :--------- | :------------------------ | :------------------------------------------ |
+| What       | Where                   | Controls                                    |
+| :--------- | :---------------------- | :------------------------------------------ |
 | App config | `lib/config.ts`         | Name, branding, features, billing, SEO      |
 | Pricing    | `lib/config/pricing.ts` | Plans, prices, limits, credits, rate limits |
-| Schema     | `lib/db/schema.ts`      | 29 tables (barrel from `lib/db/schema/`)  |
+| Schema     | `lib/db/schema.ts`      | 29 tables (barrel from `lib/db/schema/`)    |
 | Design     | `app/globals.css`       | OKLCH, fonts, spacing, glass tokens         |
-| i18n       | `locales/frontend/`     | 14 sub-modules × 3 locales                 |
+| i18n       | `locales/frontend/`     | 14 sub-modules × 3 locales                  |
 | Flags      | `lib/config/app.ts`     | orgs, projects, i18n, affiliates            |
 
 AI never needs to search. Every constant has exactly one canonical location.
@@ -151,50 +151,50 @@ SKILL.md declares it. Every existing action reinforces it.
 
 ## 🔌 AI IDE Compatibility
 
-| IDE / Tool         | Level   | Integration                                        |
-| :----------------- | :------ | :------------------------------------------------- |
+| IDE / Tool         | Level   | Integration                                      |
+| :----------------- | :------ | :----------------------------------------------- |
 | Google Antigravity | Full    | Native `.agent/`, skills auto-injected           |
 | Cursor             | Full    | Rules from `.agent/skills/`, workflows on demand |
-| Windsurf           | Full    | Cascade reads skills, slash commands               |
+| Windsurf           | Full    | Cascade reads skills, slash commands             |
 | Trae               | Full    | `.agent/` auto-detection                         |
 | Gemini CLI         | Full    | `.agent/skills/` system context                  |
 | Claude Code        | Full    | Project instructions from `.agent/`              |
 | OpenAI Codex       | Full    | `.agent/` project context                        |
 | Jules              | Full    | `.agent/` for autonomous tasks                   |
-| GitHub Copilot     | Partial | Strict typing + open file context                  |
-| ChatGPT            | Manual  | Paste SKILL.md as system prompt                    |
+| GitHub Copilot     | Partial | Strict typing + open file context                |
+| ChatGPT            | Manual  | Paste SKILL.md as system prompt                  |
 
 ---
 
 ## 🧠 Built-In AI Infrastructure
 
-| Capability         | Technology                            | Implementation                                      |
-| :----------------- | :------------------------------------ | :-------------------------------------------------- |
-| AI Chat            | Gemini 2.5 Flash Lite                 | 100+ languages, intent classification, guest access |
+| Capability         | Technology                          | Implementation                                      |
+| :----------------- | :---------------------------------- | :-------------------------------------------------- |
+| AI Chat            | Gemini 3.1 Flash-Lite Preview       | 100+ languages, intent classification, guest access |
 | RAG Knowledge Base | `text-embedding-004` + pgvector     | 768-dim, cosine similarity, admin-managed           |
 | Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                        |
 | Voice (STT)        | ElevenLabs `scribe_v1`              | Multilingual, MediaRecorder API                     |
 | Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based         |
-| Legal Generator    | Gemini                                | Privacy, ToS, Refund — version-controlled          |
+| Legal Generator    | Gemini                              | Privacy, ToS, Refund — version-controlled           |
 
 ---
 
 ## ✅ Verification Checklist
 
-- [X] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
-- [X] 14 workflows — all major dev tasks covered
-- [X] Domain decomposition — average file <200 lines
-- [X] TypeScript strict — zero `any` across codebase
-- [X] Zod on all API/action boundaries
-- [X] Drizzle ORM — 29 tables, compile-time verified
-- [X] 4-layer comments — File → Section → Declaration → Inline
-- [X] Universal Adapters — Payments (5), Email (2), Analytics (9)
-- [X] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`
-- [X] Single source of truth — `lib/config.ts`
-- [X] i18n validation scripts — automated parity checks
-- [X] 4-step Server Action pattern — enforced across 25 files
-- [X] CI gating — lint + type-check before build
-- [X] 466 unit + 6 E2E suites — AI output validated
+- [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
+- [x] 14 workflows — all major dev tasks covered
+- [x] Domain decomposition — average file <200 lines
+- [x] TypeScript strict — zero `any` across codebase
+- [x] Zod on all API/action boundaries
+- [x] Drizzle ORM — 29 tables, compile-time verified
+- [x] 4-layer comments — File → Section → Declaration → Inline
+- [x] Universal Adapters — Payments (5), Email (2), Analytics (9)
+- [x] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`
+- [x] Single source of truth — `lib/config.ts`
+- [x] i18n validation scripts — automated parity checks
+- [x] 4-step Server Action pattern — enforced across 25 files
+- [x] CI gating — lint + type-check before build
+- [x] 466 unit + 6 E2E suites — AI output validated
 
 ---
 
@@ -213,7 +213,7 @@ The result: AI assistants are _structurally prevented_ from producing incorrect 
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

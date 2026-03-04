@@ -12,7 +12,7 @@
 | ORM            | Drizzle ORM                      | Type-safe SQL, schema-driven                       |
 | Auth           | Supabase Auth                    | PKCE, OAuth, MFA, passkeys                         |
 | Payments       | Universal Adapter (5 providers)  | Strategy pattern, env var swap                     |
-| AI             | Gemini 2.5 Flash Lite            | Chat, intent classification, legal                 |
+| AI             | Gemini 3.1 Flash-Lite Preview    | Chat, intent classification, legal                 |
 | Embeddings     | `text-embedding-004` + pgvector  | 768-dim, cosine similarity RAG                     |
 | Voice          | ElevenLabs                       | TTS (`eleven_multilingual_v2`) + STT (`scribe_v1`) |
 | Email          | Universal Adapter (2 providers)  | Postmark / Resend                                  |
@@ -164,7 +164,7 @@ pgvector cosine similarity → knowledge_base
     ↓
 Top-K context injected into Gemini prompt
     ↓
-Gemini 2.5 Flash Lite responds (in detected language)
+Gemini 3.1 Flash-Lite Preview responds (in detected language)
     ↓
 [Optional] ElevenLabs TTS → speech (29+ languages)
     ↓

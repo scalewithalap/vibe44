@@ -267,7 +267,7 @@ export async function runAgent(query: string) {
   const context = await searchVectorDB(query);
   
   return generateText({
-    model: google("gemini-2.5-flash-lite"),
+    model: google("gemini-3.1-flash-lite-preview"),
     prompt: \`\${context}\\n\\n\${query}\`,
   });
 }`}
