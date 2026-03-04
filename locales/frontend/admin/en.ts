@@ -201,6 +201,9 @@ const messages = {
       categories: {
         billing: "Billing & Pricing",
         general: "General Support",
+        faq: "FAQ",
+        product: "Product",
+        technical: "Technical",
       },
       empty: {
         title: "No documents found",

@@ -11,6 +11,7 @@
 "use client";
 
 import { useState } from "react";
+import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -107,6 +108,16 @@ export function CreateTicketDialog() {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 10 },
+    show: { opacity: 1, y: 0 },
+  };
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -128,19 +139,24 @@ export function CreateTicketDialog() {
           <DialogTitle>{t("createTitle")}</DialogTitle>
           <DialogDescription>{t("createDesc")}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid gap-2">
+        <m.div
+          variants={containerVariants}
+          initial="hidden"
+          animate="show"
+          className="grid gap-4 py-4"
+        >
+          <m.div variants={itemVariants} className="grid gap-2">
             <FloatingLabelInput
               id="subject"
               label={t("subject")}
               placeholder={t("subjectPlaceholder")}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="bg-white/5 border-white/10 h-12"
+              className="bg-white/5 border-white/10 hover:bg-white/10 transition-colors h-12"
               disabled={loading}
             />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+          </m.div>
+          <m.div variants={itemVariants} className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="category">{tCommon("select")}</Label>
               <Select
@@ -148,7 +164,7 @@ export function CreateTicketDialog() {
                 onValueChange={setCategory}
                 disabled={loading}
               >
-                <SelectTrigger className="bg-white/5 border-white/10">
+                <SelectTrigger className="bg-white/5 border-white/10 hover:bg-white/10 transition-colors w-full">
                   <SelectValue placeholder={tCommon("select")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -169,13 +185,13 @@ export function CreateTicketDialog() {
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="priority">{t("priorityLabel.normal")}</Label>
+              <Label htmlFor="priority">{t("priority")}</Label>
               <Select
                 value={priority}
                 onValueChange={setPriority}
                 disabled={loading}
               >
-                <SelectTrigger className="bg-white/5 border-white/10">
+                <SelectTrigger className="bg-white/5 border-white/10 hover:bg-white/10 transition-colors w-full">
                   <SelectValue placeholder={t("priorityLabel.select")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -192,19 +208,19 @@ export function CreateTicketDialog() {
                 </SelectContent>
               </Select>
             </div>
-          </div>
-          <div className="grid gap-2">
+          </m.div>
+          <m.div variants={itemVariants} className="grid gap-2">
             <Label htmlFor="description">{tCommon("Labels.message")}</Label>
             <Textarea
               id="description"
               placeholder={t("messagePlaceholder")}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="min-h-[100px] bg-white/5 border-white/10"
+              className="min-h-[100px] bg-white/5 border-white/10 hover:bg-white/10 transition-colors"
               disabled={loading}
             />
-          </div>
-        </div>
+          </m.div>
+        </m.div>
         <DialogFooter>
           <Button
             variant="outline"

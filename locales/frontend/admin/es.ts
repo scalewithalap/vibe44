@@ -154,6 +154,9 @@ const messages = {
       categories: {
         billing: "Facturación y Precios",
         general: "Soporte General",
+        faq: "Preguntas Frecuentes",
+        product: "Producto",
+        technical: "Técnico",
       },
       empty: {
         title: "No se encontraron documentos",

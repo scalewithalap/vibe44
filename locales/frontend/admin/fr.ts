@@ -206,6 +206,9 @@ const messages = {
       categories: {
         billing: "Facturation et Prix",
         general: "Support Général",
+        faq: "FAQ",
+        product: "Produit",
+        technical: "Technique",
       },
       empty: {
         title: "Aucun document trouvé",
