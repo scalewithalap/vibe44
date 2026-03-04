@@ -20,22 +20,6 @@
 
 ---
 
-## Table of Contents
-
-1. [High-Conversion Landing Page Copy](#1-high-conversion-landing-page-copy)
-2. [SEO Content Strategy & 25 Blog Post Outlines](#2-seo-content-strategy--25-blog-post-outlines)
-3. [30-Day Social Media Content Calendar (Multi-Platform)](#3-30-day-social-media-content-calendar-multi-platform)
-4. [5 Detailed Case Study Frameworks](#4-5-detailed-case-study-frameworks)
-5. [Email Automated Nurture Sequence](#5-email-automated-nurture-sequence)
-6. [Short-Form Video Scripts (Reels, Shorts, TikTok)](#6-short-form-video-scripts-reels-shorts-tiktok)
-7. [YouTube Long-Form Video Scripts](#7-youtube-long-form-video-scripts)
-8. [Competitor Teardown & Strategic Positioning](#8-competitor-teardown--strategic-positioning)
-9. [Affiliate Program Marketing Kit & Recruitment Strategy](#9-affiliate-program-marketing-kit--recruitment-strategy)
-10. [High-Conversion Sales Page with Objection Handling](#10-high-conversion-sales-page-with-objection-handling)
-11. [10-Part Blog Series: "Building a SaaS Empire with AI Leverage"](#11-10-part-blog-series-building-a-saas-empire-with-ai-leverage)
-
----
-
 ## 1. High-Conversion Landing Page Copy
 
 ### Role
@@ -61,8 +45,8 @@ You are a **world-class SaaS conversion copywriter** who has written landing pag
 **Pricing (One-Time, No Subscriptions):**
 
 - Starter: $247 (1 seat, unlimited projects)
-- Growth (Best Seller): $667 (5 seats, $133/dev)
-- Agency (Best Value): $1,087 (12 seats, $91/dev)
+- Growth (Best Seller): $667 (5 seats, 9m priority support)
+- Agency (Best Value): $1,087 (12 seats, 12m priority support)
 
 **Stack Value:** $8,800+ if built separately. 97.2% savings at Starter tier.
 
@@ -72,7 +56,7 @@ You are a **world-class SaaS conversion copywriter** who has written landing pag
 2. Small Teams (2–5 Devs) — skip the "infrastructure sprint"
 3. Agencies & Consultancies — reusable, white-label foundation
 
-**Competitor Landscape:** ShipFast (Stripe-only, no AI), Supastarter (solid but lacks AI infra, voice, legal gen, affiliate engine), LaunchFast (basic).
+**Competitor Landscape:** ShipFast (Stripe & Lemon Squizzy only, no AI), Supastarter (solid but lacks AI infra, voice, legal gen, affiliate engine), LaunchFast (basic).
 
 ### Task
 
@@ -115,7 +99,7 @@ Write a **complete, high-conversion landing page** in structured copy blocks. Go
 
 Repeat for all 10 sections. End with the full SEO Meta block.
 
-**CRITICAL REMINDER:** Every headline must pass the "so what?" test. If a reader can respond "so what?" to any line, rewrite it with a specific benefit, number, or outcome.
+**CRITICAL REMINDER:** Every headline must pass the "so what?" test. If a reader can respond "so what?" to any line, rewrite it with a specific benefit, number, or outcome. And, go through the sources in this project to generate the best copy ever.
 
 ---
 
