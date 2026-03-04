@@ -13,13 +13,16 @@ export const dynamic = "force-dynamic";
 export default async function SecurityDashboardPage({
   searchParams,
 }: {
-  searchParams?: { [key: string]: string | string[] | undefined };
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const t = await getTranslations("SuperAdmin.security");
+  const resolvedSearchParams = await searchParams;
 
   // Read timeRange from search params, default to "24h"
   const rangeParam =
-    typeof searchParams?.range === "string" ? searchParams.range : "24h";
+    typeof resolvedSearchParams?.range === "string"
+      ? resolvedSearchParams.range
+      : "24h";
   const validRange = ["24h", "7d", "30d"].includes(rangeParam)
     ? (rangeParam as "24h" | "7d" | "30d")
     : "24h";
