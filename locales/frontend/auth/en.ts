@@ -207,6 +207,8 @@ const messages = {
       preferencesSaveError: "Failed to save preferences",
       invalidResetLink: "Invalid or expired reset link",
       resetPasswordFailed: "Failed to reset password",
+      samePassword:
+        "New password must be different from your current password.",
       resetFailed: "Failed to send reset email",
       invalidPhase: "Invalid phase",
       invalidClientData: "Invalid client data",

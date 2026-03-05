@@ -87,12 +87,12 @@ async function handleOptions() {
     // Empty allowCredentials = discoverable credential flow
   });
 
-  // Store challenge with 5-min TTL (no userId for auth)
+  // Store challenge with 60-sec TTL (no userId for auth)
   await db.insert(webauthnChallenges).values({
     challenge: options.challenge,
     userId: null,
     type: "authentication",
-    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+    expiresAt: new Date(Date.now() + 60 * 1000),
   });
 
   return NextResponse.json(options);

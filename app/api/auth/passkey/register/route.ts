@@ -132,12 +132,12 @@ async function handleOptions(userId: string, userEmail: string) {
       ),
     );
 
-  // Store challenge in DB with 5-min TTL
+  // Store challenge in DB with 60-sec TTL
   await db.insert(webauthnChallenges).values({
     challenge: options.challenge,
     userId,
     type: "registration",
-    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+    expiresAt: new Date(Date.now() + 60 * 1000),
   });
 
   return NextResponse.json(options);

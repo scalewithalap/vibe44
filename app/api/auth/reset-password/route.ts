@@ -85,6 +85,34 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ─── Same-password detection ─────────────────────────────────────────
+    // Attempt to sign in with the proposed new password to check if it
+    // matches the current one. Uses a disposable client to avoid polluting
+    // the recovery session's cookies.
+    try {
+      const { createClient: createRawClient } =
+        await import("@supabase/supabase-js");
+      const probeClient = createRawClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+      );
+      const { error: probeError } = await probeClient.auth.signInWithPassword({
+        email: user.email!,
+        password,
+      });
+
+      if (!probeError) {
+        // Sign-in succeeded → new password equals old password
+        return NextResponse.json(
+          { error: tAuth("samePassword") },
+          { status: 400 },
+        );
+      }
+    } catch {
+      // Probe failed (network, rate limit, etc.) — proceed with reset
+      // rather than blocking the user.
+    }
+
     // Attempt to update password via regular client first
     const { error } = await supabase.auth.updateUser({ password });
 
@@ -102,6 +130,7 @@ export async function POST(request: NextRequest) {
 
         if (adminError) {
           console.error("Admin password reset error:", adminError);
+          await supabase.auth.signOut();
           return NextResponse.json(
             { error: tAuth("resetFailed") },
             { status: 400 },
@@ -109,6 +138,7 @@ export async function POST(request: NextRequest) {
         }
       } else {
         console.error("Password reset error:", error);
+        await supabase.auth.signOut();
         return NextResponse.json(
           { error: tAuth("resetFailed") },
           { status: 400 },
@@ -131,6 +161,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Reset password error:", error);
+    try {
+      const supabase = await createClient();
+      await supabase.auth.signOut();
+    } catch (e) {
+      console.error("Failed to sign out after reset error:", e);
+    }
     return NextResponse.json(
       { error: tAuth("resetPasswordFailed") },
       { status: 500 },

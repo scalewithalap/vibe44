@@ -122,8 +122,14 @@ export function ResetPasswordForm() {
       const data = await res.json();
 
       if (!res.ok || data.error) {
-        // Kill the stale recovery session so the user isn't left
-        // authenticated and redirected to /dashboard on page refresh.
+        // Recoverable validation errors (e.g. same password) — stay on the form
+        if (res.status === 400) {
+          toast.error(data.error || t("error"));
+          return;
+        }
+
+        // Fatal session/auth errors — kill the stale recovery session
+        // so the user isn't left authenticated on page refresh.
         const supabase = createClient();
         await supabase.auth.signOut();
         toast.error(data.error || t("error"));

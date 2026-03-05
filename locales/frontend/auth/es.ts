@@ -206,6 +206,8 @@ const messages = {
       preferencesSaveError: "Error al guardar preferencias",
       invalidResetLink: "Enlace de restablecimiento inválido o caducado",
       resetPasswordFailed: "Error al restablecer contraseña",
+      samePassword:
+        "La nueva contraseña debe ser diferente a tu contraseña actual.",
       resetFailed: "Fallo al enviar el correo de recuperación",
       invalidPhase: "Fase inválida",
       invalidClientData: "Datos de cliente inválidos",

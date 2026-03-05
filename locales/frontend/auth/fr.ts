@@ -191,6 +191,8 @@ const messages = {
       preferencesSaveError: "Échec de l'enregistrement des préférences",
       invalidResetLink: "Lien de récupération invalide ou expiré",
       resetPasswordFailed: "Échec de la réinitialisation du mot de passe",
+      samePassword:
+        "Le nouveau mot de passe doit être différent de votre mot de passe actuel.",
       resetFailed: "Échec de l'envoi de l'e-mail de récupération",
       invalidPhase: "Phase invalide",
       invalidClientData: "Données client invalides",

@@ -84,9 +84,7 @@ export function SignupForm() {
       password: z.string().min(8, {
         message: t("passwordLength"),
       }),
-      confirmPassword: z.string().min(8, {
-        message: t("passwordLength"),
-      }),
+      confirmPassword: z.string(),
       terms: z.literal(true, {
         message: t("acceptTerms"),
       }),
@@ -249,6 +247,22 @@ export function SignupForm() {
                           label={t("createPassword")}
                           className="h-12 border-input rounded-lg pr-10"
                           {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            form.trigger("password");
+                            const confirmPass =
+                              form.getValues("confirmPassword");
+                            if (confirmPass) {
+                              if (e.target.value !== confirmPass) {
+                                form.setError("confirmPassword", {
+                                  type: "manual",
+                                  message: t("passwordsNoMatch"),
+                                });
+                              } else {
+                                form.clearErrors("confirmPassword");
+                              }
+                            }
+                          }}
                         />
                       </FormControl>
                       <Button
@@ -265,12 +279,12 @@ export function SignupForm() {
                         )}
                       </Button>
                     </div>
+                    <FormMessage className="mt-0.5 ml-0.5" />
                     {field.value?.length > 0 && (
                       <div className="mt-2">
                         <PasswordStrengthMeter password={field.value} />
                       </div>
                     )}
-                    <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
               />
@@ -288,6 +302,17 @@ export function SignupForm() {
                           label={t("confirmYourPassword")}
                           className="h-12 border-input rounded-lg pr-10"
                           {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            if (e.target.value !== form.getValues("password")) {
+                              form.setError("confirmPassword", {
+                                type: "manual",
+                                message: t("passwordsNoMatch"),
+                              });
+                            } else {
+                              form.clearErrors("confirmPassword");
+                            }
+                          }}
                         />
                       </FormControl>
                       <Button
@@ -306,14 +331,6 @@ export function SignupForm() {
                         )}
                       </Button>
                     </div>
-                    {form.watch("confirmPassword")?.length > 0 &&
-                      form.watch("password") !==
-                        form.watch("confirmPassword") &&
-                      !form.formState.errors.confirmPassword && (
-                        <p className="text-[0.8rem] font-medium text-destructive mt-2">
-                          {t("twoPasswordsNotMatch")}
-                        </p>
-                      )}
                     <FormMessage className="mt-0.5 ml-0.5" />
                   </FormItem>
                 )}
