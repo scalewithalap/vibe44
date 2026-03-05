@@ -23,7 +23,7 @@ import { createClient } from "@/lib/supabase/client";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
-import { GlowCard } from "@/components/ui/glow-card";
+import { AuthBranding } from "@/components/auth/auth-branding";
 
 export default function VerifiedPage() {
   const router = useRouter();
@@ -44,14 +44,25 @@ export default function VerifiedPage() {
   }, [router]);
 
   return (
-    <div className="flex w-full flex-col items-center justify-center p-4">
+    <div className="flex min-h-screen w-full">
+      {/* Left Panel - Branding */}
+      <AuthBranding
+        title={t("shipNextSaaS")}
+        highlight={t("minutesWithAI")}
+        description={t("joinHighGrowth")}
+      />
+
+      {/* Right Panel - Content */}
       <m.div
-        initial={{ opacity: 0, scale: 0.95, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-        className="w-full max-w-sm"
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.6 }}
+        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-6 py-12 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
       >
-        <GlowCard color="violet" className="p-8 text-center">
+        {/* Ambient Gradient Orb */}
+        <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+
+        <div className="relative z-10 w-full max-w-md mx-auto text-center space-y-6">
           <m.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -61,23 +72,21 @@ export default function VerifiedPage() {
               damping: 25,
               delay: 0.1,
             }}
-            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10"
+            className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/10 dark:bg-emerald-500/20"
           >
-            <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+            <CheckCircle2 className="h-10 w-10 text-emerald-500" />
           </m.div>
 
-          <h1 className="font-heading font-bold mb-2 text-2xl text-foreground">
+          <h1 className="font-heading text-3xl font-bold bg-clip-text text-transparent bg-linear-to-r from-foreground to-foreground/70">
             {t("verifiedTitle")}
           </h1>
-          <p className="font-body mb-6 text-sm text-muted-foreground">
-            {t("verifiedDesc")}
-          </p>
+          <p className="text-muted-foreground">{t("verifiedDesc")}</p>
 
-          <div className="flex items-center justify-center gap-2 text-md text-foreground">
+          <div className="flex items-center justify-center gap-2 text-md font-medium text-foreground pt-4">
             <span>{t("verifiedRedirecting")}</span>
-            <span className="animate-spin">⏳</span>
+            <span className="animate-spin text-xl">⏳</span>
           </div>
-        </GlowCard>
+        </div>
       </m.div>
     </div>
   );

@@ -118,7 +118,7 @@ export function ActivityLogsCard() {
 
   return (
     <div
-      className="rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.01] hover:bg-white/80 shadow-xl min-h-[500px] relative overflow-hidden group"
+      className="rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:bg-white/80 shadow-xl w-full h-[calc(100vh-220px)] flex flex-col relative overflow-hidden group"
       style={{
         boxShadow: `0 8px 32px -8px rgba(16, 185, 129, 0.2)`,
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, rgba(16, 185, 129, 0.1) 100%)`,
@@ -140,7 +140,7 @@ export function ActivityLogsCard() {
         style={{ background: "#10b981" }} // Emerald-500
       />
 
-      <div className="flex items-center gap-4 mb-6 relative z-10">
+      <div className="flex-none flex items-center gap-4 mb-6 relative z-10 w-full">
         <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
           <Activity className="size-6 text-emerald-600" strokeWidth={2.5} />
         </div>
@@ -153,9 +153,9 @@ export function ActivityLogsCard() {
           </p>
         </div>
       </div>
-      <CardContent className="relative z-10 p-0">
+      <CardContent className="relative z-10 p-0 flex-1 min-h-0 w-full overflow-hidden">
         {logs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="flex flex-col items-center justify-center py-8 text-center h-full">
             <Activity className="h-10 w-10 text-muted-foreground/50 mb-3" />
             <p className="text-sm text-muted-foreground font-body">
               {t("empty.title")}
@@ -165,52 +165,54 @@ export function ActivityLogsCard() {
             </p>
           </div>
         ) : (
-          <ScrollArea className="h-[250px] pr-4">
-            <div className="space-y-4">
+          <ScrollArea className="h-full pr-4 w-full">
+            <div className="space-y-0 w-full">
               {logs.map((log) => {
                 const status = getStatus(log.action);
                 return (
                   <div
                     key={log.id}
-                    className="flex items-start justify-between pt-2 pb-4 border-b border-white/5 last:border-0 last:pb-0"
+                    className="flex items-center justify-between py-3 border-b border-black/5 dark:border-white/5 last:border-0 w-full"
                   >
                     <div className="space-y-1">
-                      <p className="text-md font-medium leading-none font-heading">
-                        {formatAction(log.action)}
-                      </p>
-                      <div className="flex items-center font-body gap-2 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-heading font-bold border backdrop-blur-md transition-colors ${
+                            status === "warning"
+                              ? "bg-rose-600/10 border-rose-600/20 text-rose-700 dark:text-rose-400"
+                              : "bg-emerald-600/10 border-emerald-600/20 text-emerald-700 dark:text-emerald-400"
+                          }`}
+                        >
+                          <span
+                            className={`w-1 h-1 rounded-full mr-1.5 ${
+                              status === "warning"
+                                ? "bg-rose-600"
+                                : "bg-emerald-600"
+                            }`}
+                          />
+                          {status === "warning"
+                            ? t("status.warning")
+                            : t("status.success")}
+                        </span>
+                        <p className="text-sm font-semibold leading-none font-heading">
+                          {formatAction(log.action)}
+                        </p>
+                      </div>
+                      <div className="flex items-center font-body gap-2 text-xs text-muted-foreground">
                         {log.ipAddress && <span>{log.ipAddress}</span>}
                         {log.description && (
                           <>
                             {log.ipAddress && <span>•</span>}
-                            <span className="truncate max-w-[150px] sm:max-w-[250px]">
+                            <span className="truncate max-w-[200px] sm:max-w-[400px]">
                               {log.description}
                             </span>
                           </>
                         )}
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1 justify-between h-full">
+                    <div className="flex items-center gap-1.5 justify-center">
                       <span className="text-sm text-muted-foreground font-body">
                         {formatRelativeTime(log.createdAt)}
-                      </span>
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-heading font-medium border backdrop-blur-md transition-colors ${
-                          status === "warning"
-                            ? "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
-                            : "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                            status === "warning"
-                              ? "bg-rose-500"
-                              : "bg-emerald-500"
-                          }`}
-                        />
-                        {status === "warning"
-                          ? t("status.warning")
-                          : t("status.success")}
                       </span>
                     </div>
                   </div>
