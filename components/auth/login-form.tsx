@@ -107,11 +107,17 @@ export function LoginForm() {
   React.useEffect(() => {
     const errorParam = searchParams.get("error");
     if (errorParam) {
-      setCallbackError(errorParam);
+      // MFA lockout: show toast instead of banner (arrives after hard redirect)
+      // Delay slightly so the Toaster provider is fully mounted after navigation
+      if (errorParam === "mfa_locked") {
+        setTimeout(() => toast.error(t("mfaLocked"), { duration: 5000 }), 100);
+      } else {
+        setCallbackError(errorParam);
+      }
       // Clean the URL so the error doesn't persist on manual refresh
       window.history.replaceState({}, "", "/login");
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   // Auto-detect pending MFA on page load (e.g., after a page refresh during
   // the MFA challenge step). The middleware now allows AAL1 users with MFA

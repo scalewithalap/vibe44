@@ -132,6 +132,8 @@ const messages = {
     mfaVerifying: "Verificando TOTP...",
     mfaSuccess: "¡Verificación exitosa!",
     mfaInvalid: "Código inválido. ¡Inténtalo de nuevo!",
+    mfaLocked:
+      "Demasiados intentos fallidos. Tu sesión ha sido bloqueada por seguridad. Inicia sesión de nuevo.",
     mfaUseDifferent: "Usar otro método para iniciar sesión",
 
     /** Password Strength */

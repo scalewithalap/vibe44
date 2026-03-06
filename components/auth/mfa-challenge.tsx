@@ -26,7 +26,7 @@
  * =============================================================================
  */
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ShieldCheck, ArrowLeft, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
@@ -39,6 +39,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
+
+// =============================================================================
+// CONSTANTS
+// =============================================================================
+
+/** Maximum incorrect TOTP attempts before session lockout */
+const MAX_FAILED_ATTEMPTS = 3;
 
 // =============================================================================
 // TYPES
@@ -56,6 +63,9 @@ interface MfaChallengeProps {
 
 /**
  * Mfa Challenge component.
+ *
+ * Includes brute-force protection: after MAX_FAILED_ATTEMPTS incorrect codes,
+ * the aal1 session is destroyed and the user is redirected to /login.
  */
 export function MfaChallenge({
   factorId,
@@ -65,6 +75,7 @@ export function MfaChallenge({
   const t = useTranslations("Auth");
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
+  const failedAttempts = useRef(0);
 
   const handleVerify = async () => {
     if (code.length !== 6) return;
@@ -82,13 +93,32 @@ export function MfaChallenge({
       });
 
       if (error) {
+        failedAttempts.current += 1;
+
+        // ── BRUTE FORCE LOCKOUT ────────────────────────────────────────
+        if (failedAttempts.current >= MAX_FAILED_ATTEMPTS) {
+          // Destroy the aal1 session so the attacker can't retry
+          await supabase.auth.signOut();
+          // Hard redirect with error param — toast is shown on /login page
+          window.location.href = "/login?error=mfa_locked";
+          return;
+        }
+
         toast.error(error.message || t("mfaInvalid"));
         setCode("");
       } else {
-        toast.success(t("mfaSuccess"));
         onVerified();
       }
     } catch {
+      failedAttempts.current += 1;
+
+      if (failedAttempts.current >= MAX_FAILED_ATTEMPTS) {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        window.location.href = "/login?error=mfa_locked";
+        return;
+      }
+
       toast.error(t("mfaInvalid"));
       setCode("");
     }

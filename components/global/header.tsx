@@ -252,7 +252,11 @@ export function Header() {
                   onClick={() => setIsOpen(false)}
                   className="px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors"
                 >
-                  {item.key === "blog" ? tCommon("blog") : t(item.key)}
+                  {item.key === "blog"
+                    ? tCommon("blog")
+                    : item.key === "faq"
+                      ? tCommon("nav.faq")
+                      : t(item.key)}
                 </Link>
               ))}
               <div className="h-px bg-border/50 my-2" />

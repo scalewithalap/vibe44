@@ -145,13 +145,15 @@ export function PasskeySettings() {
       await loadPasskeys();
     } catch (error) {
       if (error instanceof Error) {
-        const message = error.message;
-        // Don't show error if user cancelled the ceremony
-        if (
-          !message.includes("cancelled") &&
-          !message.includes("canceled") &&
-          !message.includes("abort")
-        ) {
+        const message = error.message.toLowerCase();
+        // Don't show error if user cancelled the ceremony (covers desktop + mobile)
+        const isUserCancel =
+          message.includes("cancelled") ||
+          message.includes("canceled") ||
+          message.includes("abort") ||
+          message.includes("not allowed") ||
+          message.includes("request is not allowed");
+        if (!isUserCancel) {
           toast.error(t("toasts.registerFailed"));
         }
       } else {
