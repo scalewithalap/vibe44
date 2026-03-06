@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/rules-of-hooks */
 import { test as base, expect, type Page } from "@playwright/test";
 
 /**
@@ -30,6 +31,8 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 // Auth state file path (synced with playwright.config.ts)
 const AUTH_FILE = "tests/.auth/user.json";
+
+import fs from "fs";
 
 /**
  * Custom fixtures interface extending Playwright's base fixtures.
@@ -66,17 +69,28 @@ export const authenticatedTest = base.extend<AuthFixtures>({
   // Provide authenticated page fixture
   authenticatedPage: async ({ page }, use: (page: Page) => Promise<void>) => {
     // The page already has auth state loaded via storageState
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(page);
   },
 
   // Check if authentication is available
   isAuthenticated: async ({}, use: (value: boolean) => Promise<void>) => {
-    const hasCredentials = !!(
-      process.env.TEST_USER_EMAIL && process.env.TEST_USER_PASSWORD
-    );
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    await use(hasCredentials);
+    let hasValidAuth = false;
+
+    // Check if credentials exist and if the auth file actually contains session cookies
+    if (process.env.TEST_USER_EMAIL && process.env.TEST_USER_PASSWORD) {
+      try {
+        if (fs.existsSync(AUTH_FILE)) {
+          const authData = JSON.parse(fs.readFileSync(AUTH_FILE, "utf-8"));
+          if (authData.cookies && authData.cookies.length > 0) {
+            hasValidAuth = true;
+          }
+        }
+      } catch {
+        // Ignore read/parse errors, assume invalid
+      }
+    }
+
+    await use(hasValidAuth);
   },
 
   // Expose test user email
@@ -84,7 +98,6 @@ export const authenticatedTest = base.extend<AuthFixtures>({
     {},
     use: (value: string | undefined) => Promise<void>,
   ) => {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(process.env.TEST_USER_EMAIL);
   },
 });

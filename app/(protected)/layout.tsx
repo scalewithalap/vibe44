@@ -74,12 +74,31 @@ export default async function DashboardLayout({
   const pathname = headersList.get("x-pathname") || "";
 
   // Redirect to onboarding if not completed (unless already on onboarding page)
-  if (
-    profile &&
-    !profile.onboardingCompleted &&
-    !pathname.includes("/onboarding")
-  ) {
-    redirect("/onboarding");
+  // For new OAuth users with no profile row, create a minimal one first to
+  // prevent an infinite redirect loop (no profile → redirect → no profile).
+  if (!pathname.includes("/onboarding")) {
+    if (!profile) {
+      // New user (e.g., OAuth signup) — bootstrap a profile row
+      await db
+        .insert(profiles)
+        .values({
+          id: user.id,
+          email: user.email ?? "",
+          fullName:
+            (user.user_metadata?.full_name as string) ??
+            (user.user_metadata?.name as string) ??
+            "",
+          avatarUrl:
+            (user.user_metadata?.avatar_url as string) ??
+            (user.user_metadata?.picture as string) ??
+            "",
+          onboardingCompleted: false,
+        })
+        .onConflictDoNothing();
+      redirect("/onboarding");
+    } else if (!profile.onboardingCompleted) {
+      redirect("/onboarding");
+    }
   }
 
   // Check if user is super-admin based on role

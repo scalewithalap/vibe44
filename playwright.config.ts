@@ -55,14 +55,19 @@ export default defineConfig({
       testMatch: /.*\.setup\.ts/,
     },
 
-    // Basic tests (no auth required)
+    // Public tests (no auth required) — excludes files that use authenticatedTest
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
-      testIgnore: /.*\.setup\.ts/,
+      testIgnore: [
+        /.*\.setup\.ts/,
+        /mfa\.spec\.ts/,
+        /passkeys\.spec\.ts/,
+        /org-invite\.spec\.ts/,
+      ],
     },
 
-    // Authenticated tests (uses saved session)
+    // Authenticated tests (uses saved session) — only files that use authenticatedTest
     {
       name: "chromium-authenticated",
       use: {
@@ -70,7 +75,11 @@ export default defineConfig({
         storageState: "tests/.auth/user.json",
       },
       dependencies: ["setup"],
-      testIgnore: /.*\.setup\.ts/,
+      testMatch: [
+        /mfa\.spec\.ts/,
+        /passkeys\.spec\.ts/,
+        /org-invite\.spec\.ts/,
+      ],
     },
   ],
 

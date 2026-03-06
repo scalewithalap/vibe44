@@ -19,6 +19,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isDevMode } from "@/lib/config";
 import { isWaitlistEnabled } from "@/lib/config/app";
 import { checkWaitlistApproval } from "@/app/actions/waitlist";
@@ -61,6 +62,36 @@ export async function GET(request: Request) {
       await supabase.auth.exchangeCodeForSession(code);
 
     if (!exchangeError) {
+      // ─── OAuth email verification ────────────────────────────────────
+      // OAuth providers (Google, GitHub, Discord, etc.) verify the user's
+      // email on their end. However, Supabase may not always set
+      // email_confirmed_at for OAuth signups. We mark it explicitly here
+      // so the user is treated as fully verified from the start.
+      try {
+        const {
+          data: { user: oauthUser },
+        } = await supabase.auth.getUser();
+
+        if (oauthUser) {
+          const provider = oauthUser.app_metadata?.provider;
+          const isOAuth = provider && provider !== "email";
+
+          if (isOAuth && !oauthUser.email_confirmed_at) {
+            const admin = createServiceRoleClient();
+            await admin.auth.admin.updateUserById(oauthUser.id, {
+              email_confirm: true,
+            });
+          }
+        }
+      } catch (verifyError) {
+        // Non-fatal — log and continue. The user can still use the app;
+        // email confirmation is a metadata concern, not a blocker.
+        console.error(
+          "[auth/callback] Failed to mark OAuth email as verified:",
+          verifyError,
+        );
+      }
+
       // ─── Waitlist gating ────────────────────────────────────────────
       // When waitlist is enabled, check if this user's email is approved.
       // If NOT approved, delete the auth user and redirect with error.
