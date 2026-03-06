@@ -55,6 +55,10 @@ authenticatedTest.describe("Passkey Settings", () => {
       skipIfNoAuth(isAuthenticated);
       await authenticatedPage.goto("/dashboard/settings");
       await authenticatedPage.waitForLoadState("networkidle");
+      // Wait for settings page to finish client-side profile fetch and render tabs
+      await authenticatedPage
+        .getByRole("tab", { name: /profile/i })
+        .waitFor({ timeout: 15000 });
     },
   );
 
