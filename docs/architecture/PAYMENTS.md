@@ -20,13 +20,13 @@ App code never references a specific provider. Factory pattern abstracts the ent
 
 ## 📦 Supported Providers
 
-| Provider      | Env Value         | SDK/API           | MoR | Webhook Secret                   |
-| :------------ | :---------------- | :---------------- | :-- | :------------------------------- |
-| Stripe        | `stripe`        | Stripe Node SDK   | No  | `STRIPE_WEBHOOK_SECRET`        |
+| Provider      | Env Value       | SDK/API         | MoR | Webhook Secret                 |
+| :------------ | :-------------- | :-------------- | :-- | :----------------------------- |
+| Stripe        | `stripe`        | Stripe Node SDK | No  | `STRIPE_WEBHOOK_SECRET`        |
 | Polar         | `polar`         | `@polar-sh/sdk` | Yes | `POLAR_WEBHOOK_SECRET`         |
-| Lemon Squeezy | `lemon-squeezy` | REST + HMAC       | Yes | `LEMON_SQUEEZY_WEBHOOK_SECRET` |
-| Dodo Payments | `dodo`          | REST + HMAC       | Yes | `DODO_PAYMENTS_WEBHOOK_KEY`    |
-| Creem         | `creem`         | REST + HMAC       | Yes | `CREEM_WEBHOOK_SECRET`         |
+| Lemon Squeezy | `lemon-squeezy` | REST + HMAC     | Yes | `LEMON_SQUEEZY_WEBHOOK_SECRET` |
+| Dodo Payments | `dodo`          | REST + HMAC     | Yes | `DODO_PAYMENTS_WEBHOOK_KEY`    |
+| Creem         | `creem`         | REST + HMAC     | Yes | `CREEM_WEBHOOK_SECRET`         |
 
 > **MoR = Merchant of Record.** Polar, Lemon Squeezy, Dodo, Creem handle tax, invoicing, and compliance. Stripe requires you to handle these (or use Stripe Tax).
 
@@ -66,9 +66,14 @@ interface PaymentProvider {
     headers: Record<string, string>,
   ): Promise<WebhookEvent>;
   getSubscription(subscriptionId: string): Promise<Subscription | null>;
-  cancelSubscription(subscriptionId: string): Promise<void>;
+  cancelSubscription(
+    subscriptionId: string,
+    options?: { immediate?: boolean },
+  ): Promise<void>;
 }
 ```
+
+**Cancellation default:** All 5 providers use graceful cancellation (cancel at period end). Users retain access until billing period ends. Immediate cancellation (`{ immediate: true }`) only triggers during account deletion.
 
 Full types in `lib/payments/types.ts`.
 
@@ -78,14 +83,14 @@ Full types in `lib/payments/types.ts`.
 
 Configure in `lib/config/billing.ts`:
 
-| Model            | Config Key                    | How It Works                                   |
-| :--------------- | :---------------------------- | :--------------------------------------------- |
-| Subscriptions    | `billing.subscriptions`     | Monthly/yearly recurring                       |
-| Lifetime         | `billing.lifetimePurchases` | One-time, permanent access                     |
+| Model            | Config Key                  | How It Works                                 |
+| :--------------- | :-------------------------- | :------------------------------------------- |
+| Subscriptions    | `billing.subscriptions`     | Monthly/yearly recurring                     |
+| Lifetime         | `billing.lifetimePurchases` | One-time, permanent access                   |
 | AI credits       | `billing.credits`           | Per-message deduction (`FOR UPDATE` locking) |
-| Seat-based       | `billing.seats`             | Per-member org pricing                         |
-| Free trials      | `billing.trial`             | N-day trial                                    |
-| Digital products | `billing.digitalProducts`   | One-time downloads                             |
+| Seat-based       | `billing.seats`             | Per-member org pricing                       |
+| Free trials      | `billing.trial`             | N-day trial                                  |
+| Digital products | `billing.digitalProducts`   | One-time downloads                           |
 
 > Seat billing requires orgs enabled. `isSeatsEnabled()` auto-returns `false` when `features.organizations` is `false`.
 
@@ -122,13 +127,13 @@ export const PRICING_TIERS = {
 
 ### Customizing
 
-| Operation     | Steps                                                                                  |
-| :------------ | :------------------------------------------------------------------------------------- |
-| Add tier      | Add key to `PRICING_TIERS`, set prices, limits, features, provider env vars          |
-| Change prices | Update cents in config + new price entries in provider dashboard + update env vars     |
-| Rename        | Change `name` only. Never change the key — stored in `profiles.subscription_tier` |
-| Remove        | Set `isAvailable: false` to grandfather existing subs                                |
-| Change limits | Edit `limits`/`credits`/`rateLimit` — server-side enforcement automatic         |
+| Operation     | Steps                                                                              |
+| :------------ | :--------------------------------------------------------------------------------- |
+| Add tier      | Add key to `PRICING_TIERS`, set prices, limits, features, provider env vars        |
+| Change prices | Update cents in config + new price entries in provider dashboard + update env vars |
+| Rename        | Change `name` only. Never change the key — stored in `profiles.subscription_tier`  |
+| Remove        | Set `isAvailable: false` to grandfather existing subs                              |
+| Change limits | Edit `limits`/`credits`/`rateLimit` — server-side enforcement automatic            |
 
 **Rules:** One tier must have `isDefault: true`. `id` must match key. Prices in cents ($29/mo = `2900`).
 
@@ -173,10 +178,10 @@ If `config.features.guestCheckout` is `true`, unauthenticated purchases work. We
 
 ## 🔗 Webhook Setup
 
-| Provider      | URL                             | Required Events                                                                                                     |
-| :------------ | :------------------------------ | :------------------------------------------------------------------------------------------------------------------ |
-| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed`  |
-| Polar         | `/api/webhooks/polar`         | `checkout.created/updated`, `order.created`, `subscription.created/updated/canceled/active`                   |
+| Provider      | URL                           | Required Events                                                                                                 |
+| :------------ | :---------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed`    |
+| Polar         | `/api/webhooks/polar`         | `checkout.created/updated`, `order.created`, `subscription.created/updated/canceled/active`                     |
 | Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/payment_success/payment_failed`        |
 | Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/expired/on_hold` |
 | Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/expired/paused/update/past_due/unpaid`        |
@@ -198,13 +203,13 @@ ngrok http 3000
 
 ### HMAC-SHA256 Verification
 
-| Provider      | Signature Header(s)                                            |
-| :------------ | :------------------------------------------------------------- |
-| Stripe        | `stripe-signature`                                           |
+| Provider      | Signature Header(s)                                      |
+| :------------ | :------------------------------------------------------- |
+| Stripe        | `stripe-signature`                                       |
 | Polar         | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
-| Lemon Squeezy | `x-signature`                                                |
+| Lemon Squeezy | `x-signature`                                            |
 | Dodo          | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
-| Creem         | `x-creem-signature`                                          |
+| Creem         | `x-creem-signature`                                      |
 
 `crypto.timingSafeEqual()` for constant-time comparison.
 
@@ -239,20 +244,20 @@ Monthly via webhook on renewal. Amount from `PRICING_TIERS.credits.monthly`. `ro
 
 ## 🔄 Subscription Lifecycle
 
-| Event             | Webhook                        | DB Update                                                     |
-| :---------------- | :----------------------------- | :------------------------------------------------------------ |
-| Checkout complete | `checkout.session.completed` | Insert subscription, update tier                              |
-| Renewal           | `invoice.paid`               | Update `current_period_end`, add invoice, replenish credits |
-| Payment failed    | `invoice.payment_failed`     | Update status, log                                            |
-| Cancellation      | `subscription.deleted`       | Status →`canceled`, `cancel_at_period_end`               |
-| Plan change       | `subscription.updated`       | Update tier, recalculate limits                               |
+| Event             | Webhook                      | DB Update                                                                                 |
+| :---------------- | :--------------------------- | :---------------------------------------------------------------------------------------- |
+| Checkout complete | `checkout.session.completed` | Insert subscription, update tier                                                          |
+| Renewal           | `invoice.paid`               | Update `current_period_end`, add invoice, replenish credits                               |
+| Payment failed    | `invoice.payment_failed`     | Update status, log                                                                        |
+| Cancellation      | `subscription.deleted`       | Status →`canceled`, `cancel_at_period_end`; graceful by default (access until period end) |
+| Plan change       | `subscription.updated`       | Update tier, recalculate limits                                                           |
 
 ---
 
 ## 🗄️ Database Tables
 
-| Table             | Purpose                      |
-| :---------------- | :--------------------------- |
+| Table           | Purpose                      |
+| :-------------- | :--------------------------- |
 | `subscriptions` | Active subscription records  |
 | `purchases`     | Lifetime + digital purchases |
 | `invoices`      | Payment receipts + URLs      |
@@ -260,7 +265,7 @@ Monthly via webhook on renewal. Amount from `PRICING_TIERS.credits.monthly`. `ro
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

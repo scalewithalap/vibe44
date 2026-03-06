@@ -732,20 +732,32 @@ export class DodoProvider implements PaymentProvider {
     }
   }
 
+  /**
+   * Cancels a subscription.
+   *
+   * - `immediate=true` → Sets status to "cancelled" (immediate termination).
+   * - `immediate=false` → Sets `cancel_at_next_billing_date: true` so the
+   *   subscription stays active until the current billing period ends.
+   *
+   * @param subscriptionId - Dodo subscription ID
+   * @param immediate - If true, cancels immediately. If false, cancels at period end.
+   */
   async cancelSubscription(
     subscriptionId: string,
-    immediate?: boolean,
+    immediate = false,
   ): Promise<void> {
     const client = getDodoClient();
-    await client.subscriptions.update(subscriptionId, {
-      status: "cancelled",
-    });
 
     if (immediate) {
-      log.debug(
-        `[DodoProvider] Requested immediate cancellation for ${subscriptionId}. ` +
-          `Note: Dodo processes all cancellations as immediate.`,
-      );
+      // Immediate termination — subscription ends now
+      await client.subscriptions.update(subscriptionId, {
+        status: "cancelled",
+      });
+    } else {
+      // Graceful cancellation — subscription stays active until period end
+      await client.subscriptions.update(subscriptionId, {
+        cancel_at_next_billing_date: true,
+      });
     }
   }
 

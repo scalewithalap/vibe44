@@ -65,6 +65,7 @@
 - **Cross-Provider Invoices** — All 5 providers create records for subscriptions and one-time purchases
 - **Credits** — `deduct_credits()` with `FOR UPDATE` row locking
 - **Guest Checkout** — Unauthenticated purchases with post-payment account linking
+- **Graceful Cancellation** — All 5 providers default to cancel-at-period-end; immediate cancellation for account deletion only
 - **Subscription Cancellation** — AlertDialog, "Canceling" badge, period-end banner
 - **Thank-You Page** — Glassmorphism success with deferred confetti (SSR-safe) and guest password-reset banner
 - **Seat-Based Billing** — Per-seat pricing ($10/seat/mo default); `isSeatsEnabled()` auto-returns `false` when orgs disabled
@@ -96,7 +97,8 @@
 - **Feature Gate** — `isGeminiEnabled()` export for AI feature flag checks
 - **RAG Pipeline** — `text-embedding-004` + pgvector (768 dimensions)
 - **Knowledge Base** — Admin-managed docs with vector embeddings
-- **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v1`) + Web Audio API
+- **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v2`, diarization, event tagging) + Web Audio API
+- **STT API Route** — `POST /api/support/voice/stt` with file validation (25MB, 6 formats), optional diarization and event tagging
 - **Lazy Conversations** — DB record on first message, not widget open
 - **Guest Voice** — No auth required
 
@@ -168,10 +170,10 @@
 
 > Audit: [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) (33 findings, all resolved) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md) (STRIDE)
 
-- **CSRF** — Double-submit cookie; future-timestamp guard; `CSRFProvider` auto-injects `X-CSRF-Token`; guest checkout uses `X-Requested-With`; middleware appends CSRF cookies to cloned headers; `httpOnly: true` cookie; `generateCSRFToken()` for SSR delivery
+- **CSRF** — Double-submit cookie; future-timestamp guard; 1-hour token expiry enforcement; `CSRFProvider` auto-injects `X-CSRF-Token`; guest checkout uses `X-Requested-With`; middleware appends CSRF cookies to cloned headers; `httpOnly: true` cookie; `generateCSRFToken()` for SSR delivery
 - **CSP** — Nonce-based via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — 2-year `max-age`, `includeSubDomains`, `preload`
-- **Rate Limiting** — Upstash Redis, tier-based limits, circuit breaker (auto IP ban), `x-real-ip` preference
+- **Rate Limiting** — Upstash Redis, tier-based limits, circuit breaker (auto IP ban), `x-real-ip` preference; graceful degradation (tier-based fails open, edge fails closed when Redis unavailable)
 - **Webhook Verification** — HMAC-SHA256 per provider; Creem uses `timingSafeEqual`; idempotency via `webhook_logs`
 - **Input Validation** — Zod factory functions with i18n errors; UUID validation on all routes; `z.enum()` for query params
 - **RLS** — 29 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT = `service_role` only; `post-images` scoped per user; `auth_events` append-only
@@ -214,7 +216,7 @@
 - ✅ **A07 — Auth Failures** — Password strength meter; universal MFA across all auth vectors
 - ✅ **A08 — Data Integrity** — SRI hashes on CDN scripts; 11 `JSON.parse()` calls verified safe
 - ✅ **A09 — Logging & Alerting** — `auth_events` append-only; `logAuthEvent()` + brute-force detection; Security Dashboard
-- ✅ **A10 — Exceptional Conditions** — Fail-closed MFA, rate limiter, payment timeouts, graceful shutdown
+- ✅ **A10 — Exceptional Conditions** — Fail-closed MFA, fail-open/fail-closed rate limiter degradation, payment timeouts, graceful shutdown
 
 ### 🏗️ Codebase Modularization
 

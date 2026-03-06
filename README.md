@@ -98,7 +98,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 ### 🔄 Request Lifecycle
 
 1. **Browser** → Next.js route
-2. **Middleware** (`proxy.ts`) → IP ban → rate limit → CSRF → session refresh → MFA enforcement (fail-closed) → route auth
+2. **Middleware** (`proxy.ts`) → IP ban → rate limit → CSRF (1-hour TTL) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
 3. **Server Component** → renders with Supabase data (RLS-enforced isolation)
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()`
 5. **Webhooks** → HMAC-SHA256 verified → deduplicated via `webhook_logs` → synced to DB
@@ -217,7 +217,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Input Validation**     | Zod i18n-aware factory +`FloatingLabelInput`                   | SQLi, XSS, malformed data              |
 | **Session Management**   | Supabase Auth with auto-refresh                                | Session hijacking, token expiry        |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                             |
-| **CSRF Protection**      | Double-submit cookie (SameSite=Strict)                         | Cross-site request forgery             |
+| **CSRF Protection**      | Double-submit cookie (SameSite=Strict, 1-hour TTL)             | Cross-site request forgery             |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata            | Server-Side Request Forgery            |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code | Predictable token generation           |
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                     | Credit inflation via negatives         |
@@ -242,7 +242,7 @@ Security isn't a feature you add later. It's in every layer:
 | **A07** Auth Failures             | Password strength meter; universal MFA across all auth vectors                                                 |
 | **A08** Data Integrity            | SRI hashes on CDN scripts; 11 `JSON.parse()` calls verified safe                                               |
 | **A09** Logging & Alerting        | `auth_events` append-only table; `logAuthEvent()` + brute-force detection; Security Dashboard                  |
-| **A10** Exceptional Conditions    | Fail-closed MFA, fail-closed rate limiter, payment timeout handling, graceful shutdown                         |
+| **A10** Exceptional Conditions    | Fail-closed MFA, fail-open/fail-closed rate limiter degradation, payment timeout handling, graceful shutdown   |
 
 ### 💸 Pricing (One-Time Payment — No Subscriptions, Ever)
 

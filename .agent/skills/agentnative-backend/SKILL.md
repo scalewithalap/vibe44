@@ -40,7 +40,7 @@ description: Backend architecture, schema, patterns, and security for AI agent c
 | Payments   | Universal Adapter       | 5 providers (strategy pattern)                |
 | Email      | Postmark / Resend       | React Email templates, i18n content           |
 | AI         | Google Gemini           | Chat (2.5-flash-lite), Embeddings (v1 API)    |
-| Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v1) |
+| Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v2) |
 | Queue      | Upstash QStash          | Background jobs, scheduled tasks              |
 | Tasks      | Trigger.dev v4          | Cron jobs, retries, observability             |
 | Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker           |
@@ -314,8 +314,10 @@ await provider.createCheckoutSession({ ... });
 
 - `createCheckoutSession()` / `createBillingPortalSession()`
 - `handleWebhook(payload, headers)` — full header passthrough for HMAC verification
-- `getSubscription()` / `cancelSubscription(subscriptionId, options?)` — `immediate` flag for instant cancel
+- `getSubscription()` / `cancelSubscription(subscriptionId, options?)` — `immediate` flag for instant cancel; defaults to graceful (cancel at period end)
 - `getOrCreateCustomer()` — checks DB first, persists via `saveCustomerId`
+
+**Cancellation default:** All 5 providers cancel at period end. Immediate cancellation (`{ immediate: true }`) only for account deletion.
 
 **Pricing Tiers** (`lib/config/pricing.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
 
@@ -330,14 +332,14 @@ await provider.createCheckoutSession({ ... });
 
 ## Authentication & Middleware
 
-**Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF → Auth (Supabase) → AAL enforcement
+**Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
 
 **Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
 **Admin Routes:** `/admin/*` → require `role === 'super-admin'`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** Double-submit cookie (HttpOnly). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
+**CSRF:** Double-submit cookie (HttpOnly, 1-hour token expiry). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
@@ -361,6 +363,8 @@ const TIER_LIMITS = {
 // Circuit Breaker: 5 violations in 5 min → 1 hour IP ban
 ```
 
+**Graceful degradation:** `rateLimit()` (tier-based) fails open when Redis is unavailable. `edgeRateLimit()` (middleware) fails closed — security-critical path blocks unknown traffic.
+
 ---
 
 ## AI Services
@@ -368,13 +372,13 @@ const TIER_LIMITS = {
 > [!IMPORTANT]
 > `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404.
 
-| Service    | Model                           | Dimension | Access             |
-| :--------- | :------------------------------ | :-------- | :----------------- |
-| Chat       | `gemini-3.1-flash-lite-preview` | —         | 100+ languages     |
-| Intent     | `gemini-3.1-flash-lite-preview` | —         | `classifyIntent()` |
-| Embeddings | `text-embedding-004` (v1 API)   | 768       | Server only        |
-| TTS        | `eleven_multilingual_v2`        | —         | 29+ languages      |
-| STT        | `scribe_v1`                     | —         | No auth (guests)   |
+| Service    | Model                           | Dimension | Access                                       |
+| :--------- | :------------------------------ | :-------- | :------------------------------------------- |
+| Chat       | `gemini-3.1-flash-lite-preview` | —         | 100+ languages                               |
+| Intent     | `gemini-3.1-flash-lite-preview` | —         | `classifyIntent()`                           |
+| Embeddings | `text-embedding-004` (v1 API)   | 768       | Server only                                  |
+| TTS        | `eleven_multilingual_v2`        | —         | 29+ languages                                |
+| STT        | `scribe_v2`                     | —         | No auth (guests), diarization, event tagging |
 
 **Shared Client:** `getGeminiClient()` returns singleton `GoogleGenAI`. `isGeminiEnabled()` gates on `GEMINI_API_KEY`.
 

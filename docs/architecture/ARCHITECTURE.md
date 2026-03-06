@@ -14,7 +14,7 @@
 | Payments       | Universal Adapter (5 providers)  | Strategy pattern, env var swap                     |
 | AI             | Gemini 3.1 Flash-Lite Preview    | Chat, intent classification, legal                 |
 | Embeddings     | `text-embedding-004` + pgvector  | 768-dim, cosine similarity RAG                     |
-| Voice          | ElevenLabs                       | TTS (`eleven_multilingual_v2`) + STT (`scribe_v1`) |
+| Voice          | ElevenLabs                       | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
 | Email          | Universal Adapter (2 providers)  | Postmark / Resend                                  |
 | Analytics      | Universal Adapter (9 providers)  | Swap via env var                                   |
 | Rate Limiting  | Upstash Redis                    | Edge middleware, circuit breaker                   |

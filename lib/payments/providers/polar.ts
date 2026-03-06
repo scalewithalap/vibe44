@@ -654,30 +654,32 @@ export class PolarProvider implements PaymentProvider {
   /**
    * Cancels a subscription.
    *
-   * NOTE: Polar's API uses `revoke()` which immediately terminates the subscription.
-   * There is no native "cancel at period end" option in Polar's current API.
-   * If `immediate=false`, we log a warning but still revoke (API limitation).
+   * - `immediate=true` → Revokes the subscription immediately.
+   * - `immediate=false` → Sets cancelAtPeriodEnd so the subscription stays
+   *   active until the current billing period ends (graceful cancellation).
    *
    * @param subscriptionId - Polar subscription ID
-   * @param immediate - If false, logs warning (Polar always cancels immediately)
+   * @param immediate - If true, revokes immediately. If false, cancels at period end.
    */
   async cancelSubscription(
     subscriptionId: string,
-    immediate = true,
+    immediate = false,
   ): Promise<void> {
     try {
       const polar = getPolarClient();
 
-      // Polar's revoke method always cancels immediately
-      // Log warning if user expected cancel-at-period-end
-      if (!immediate) {
-        log.warn(
-          `[PolarProvider] Polar API does not support cancel-at-period-end. ` +
-            `Subscription ${subscriptionId} will be revoked immediately.`,
-        );
+      if (immediate) {
+        // Immediate revocation — subscription terminates now
+        await polar.subscriptions.revoke({ id: subscriptionId });
+      } else {
+        // Graceful cancellation — subscription remains active until period end
+        await polar.subscriptions.update({
+          id: subscriptionId,
+          subscriptionUpdate: {
+            cancelAtPeriodEnd: true,
+          },
+        });
       }
-
-      await polar.subscriptions.revoke({ id: subscriptionId });
     } catch (error) {
       console.error("[PolarProvider] cancelSubscription error:", error);
       throw error;

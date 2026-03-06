@@ -168,14 +168,14 @@ SKILL.md declares it. Every existing action reinforces it.
 
 ## 🧠 Built-In AI Infrastructure
 
-| Capability         | Technology                          | Implementation                                      |
-| :----------------- | :---------------------------------- | :-------------------------------------------------- |
-| AI Chat            | Gemini 3.1 Flash-Lite Preview       | 100+ languages, intent classification, guest access |
-| RAG Knowledge Base | `text-embedding-004` + pgvector     | 768-dim, cosine similarity, admin-managed           |
-| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                        |
-| Voice (STT)        | ElevenLabs `scribe_v1`              | Multilingual, MediaRecorder API                     |
-| Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based         |
-| Legal Generator    | Gemini                              | Privacy, ToS, Refund — version-controlled           |
+| Capability         | Technology                          | Implementation                                              |
+| :----------------- | :---------------------------------- | :---------------------------------------------------------- |
+| AI Chat            | Gemini 3.1 Flash-Lite Preview       | 100+ languages, intent classification, guest access         |
+| RAG Knowledge Base | `text-embedding-004` + pgvector     | 768-dim, cosine similarity, admin-managed                   |
+| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                                |
+| Voice (STT)        | ElevenLabs `scribe_v2`              | Multilingual, MediaRecorder API, diarization, event tagging |
+| Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based                 |
+| Legal Generator    | Gemini                              | Privacy, ToS, Refund — version-controlled                   |
 
 ---
 

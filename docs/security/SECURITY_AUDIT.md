@@ -194,14 +194,15 @@ Content-Security-Policy:
 
 ### CSRF Protection
 
-Double-submit cookie + future-timestamp guard:
+Double-submit cookie + future-timestamp guard + 1-hour token expiry:
 
-1. Server generates token → `httpOnly` cookie
+1. Server generates token with embedded timestamp → `httpOnly` cookie
 2. Client sends via `X-CSRF-Token` header (`csrfFetch()` auto-injection)
 3. Server validates cookie ↔ header match
 4. Future-timestamp guard rejects clock skew attacks
+5. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
 
-**Verified:** All state-mutating requests CSRF-protected.
+**Verified:** All state-mutating requests CSRF-protected. Token TTL enforced in `proxy.ts` middleware.
 
 ### Security Headers
 
@@ -236,6 +237,15 @@ Limits defined in `lib/config/pricing.ts` — single source of truth.
 3. Banned IPs get `429` without touching app layer
 
 **Verified:** Rate limiting applied before auth — protects the auth layer itself from brute force.
+
+### Graceful Degradation
+
+When Redis is unavailable:
+
+| Rate Limiter                   | Failure Mode    | Rationale                                         |
+| :----------------------------- | :-------------- | :------------------------------------------------ |
+| `rateLimit()` (tier-based)     | **Fail-open**   | Availability over strictness for general requests |
+| `edgeRateLimit()` (middleware) | **Fail-closed** | Security-critical path — block unknown traffic    |
 
 ---
 

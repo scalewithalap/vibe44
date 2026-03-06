@@ -230,6 +230,25 @@ export async function proxy(request: NextRequest) {
         { status: 403 },
       );
     }
+
+    // SECURITY: Enforce token expiry (1hr TTL) — matches CSRF_TOKEN_TTL in lib/auth/csrf.ts.
+    // Token format: timestamp.nonce.signature — parse the timestamp and reject stale tokens.
+    // Also rejects future timestamps (>60s clock skew) to prevent crafted far-future tokens.
+    const csrfTimestamp = parseInt(csrfHeader.split(".")[0], 10);
+    const now = Math.floor(Date.now() / 1000);
+    if (
+      isNaN(csrfTimestamp) ||
+      csrfTimestamp > now + 60 ||
+      now - csrfTimestamp > 3600
+    ) {
+      return NextResponse.json(
+        {
+          error: "Expired CSRF token",
+          message: "Please refresh the page and try again.",
+        },
+        { status: 403 },
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------

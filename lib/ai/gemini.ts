@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { Content } from "@google/genai";
+import { Content, Type } from "@google/genai";
 import { config } from "../config";
 import { getGeminiClient, isGeminiEnabled } from "./client";
 
@@ -179,24 +179,18 @@ export interface IntentClassification {
   priority: "low" | "normal" | "high" | "urgent";
 }
 
-const INTENT_CLASSIFICATION_PROMPT = `You are an intent classifier. Analyze the user's message and return a JSON object with exactly these fields:
-
-{
-  "wantsEscalation": boolean,
-  "confirmation": "yes" | "no" | null,
-  "priority": "low" | "normal" | "high" | "urgent"
-}
+const INTENT_CLASSIFICATION_PROMPT = `You are an intent classifier. Analyze the user's message and determine their intent.
 
 Rules:
 - "wantsEscalation": true if the user wants to talk to a human, real person, manager, support team, or wants to escalate. false otherwise.
-- "confirmation": "yes" if the message is an affirmative reply (yes, sure, ok, please, etc.), "no" if it is a negative reply (no, cancel, nevermind, etc.), null if it is neither.
+- "confirmation": "yes" if the message is an affirmative reply (yes, sure, ok, please, etc.), "no" if it is a negative reply (no, cancel, nevermind, etc.), "none" if it is neither.
 - "priority": "urgent" for emergencies, outages, security breaches, payment failures, data loss. "high" for errors, bugs, broken features, billing/subscription issues. "low" for general questions, feedback, feature requests. "normal" for everything else.
 
-CRITICAL: The user may write in ANY language. You must understand intent regardless of language.
-Return ONLY valid JSON, no markdown fences, no explanation.`;
+CRITICAL: The user may write in ANY language. You must understand intent regardless of language.`;
 
 /**
  * Use Gemini to classify user intent in any language.
+ * Uses native structured output (responseSchema) for guaranteed valid JSON.
  * Single lightweight API call replaces all keyword-based matching.
  */
 export async function classifyIntent(
@@ -217,15 +211,36 @@ export async function classifyIntent(
       config: {
         systemInstruction: INTENT_CLASSIFICATION_PROMPT,
         temperature: 0,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            wantsEscalation: {
+              type: Type.BOOLEAN,
+              description: "Whether the user wants to speak with a human agent",
+            },
+            confirmation: {
+              type: Type.STRING,
+              enum: ["yes", "no", "none"],
+              description:
+                "User's yes/no answer if responding to a question, or none",
+            },
+            priority: {
+              type: Type.STRING,
+              enum: ["low", "normal", "high", "urgent"],
+              description: "How urgent the user's issue is",
+            },
+          },
+          required: ["wantsEscalation", "confirmation", "priority"],
+        },
       },
     });
 
     const raw = response.text?.trim();
     if (!raw) return defaultResult;
 
-    // Strip markdown fences if the model wraps in ```json ... ```
-    const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
-    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+    // responseSchema guarantees valid JSON — no regex cleanup needed
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
 
     return {
       wantsEscalation: parsed.wantsEscalation === true,

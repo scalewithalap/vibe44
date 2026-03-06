@@ -126,12 +126,18 @@ if (!success)
   return NextResponse.json({ error: "Rate limited" }, { status: 429 });
 ```
 
+**Degradation strategy:**
+
+- [ ] `rateLimit()` (tier-based) fails open when Redis unavailable (availability over strictness)
+- [ ] `edgeRateLimit()` (middleware) fails closed when Redis unavailable (security-critical path)
+
 ## 9. Environment Variables
 
 - [ ] No secrets in client code (only `NEXT_PUBLIC_*`)
 - [ ] Sensitive keys in `.env.local` only
 - [ ] Production secrets in deployment platform
 - [ ] No `unsafe-eval` in CSP (nonce-based in `proxy.ts`)
+- [ ] CSRF tokens enforce 1-hour TTL expiry (prevents replay attacks)
 - [ ] Background job logs redact PII
 - [ ] File uploads enforce server-side size limits
 

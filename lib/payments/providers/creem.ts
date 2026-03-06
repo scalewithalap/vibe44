@@ -892,12 +892,35 @@ export class CreemProvider implements PaymentProvider {
     }
   }
 
-  async cancelSubscription(subscriptionId: string): Promise<void> {
+  /**
+   * Cancels a subscription.
+   *
+   * Creem's cancel endpoint defaults to cancel-at-period-end ("Scheduled Cancel").
+   * For immediate cancellation (e.g. account deletion), we pass
+   * `cancel_at_period_end: false` in the request body.
+   *
+   * @param subscriptionId - Creem subscription ID
+   * @param immediate - If true, cancels immediately. If false, cancels at period end.
+   */
+  async cancelSubscription(
+    subscriptionId: string,
+    immediate = false,
+  ): Promise<void> {
+    const headers: Record<string, string> = {
+      "x-api-key": getApiKey(),
+      "Content-Type": "application/json",
+    };
+
+    const body = immediate
+      ? JSON.stringify({ cancel_at_period_end: false })
+      : undefined;
+
     const response = await fetchWithTimeout(
       `${getApiBase()}/subscriptions/${subscriptionId}/cancel`,
       {
         method: "POST",
-        headers: { "x-api-key": getApiKey() },
+        headers,
+        ...(body ? { body } : {}),
       },
     );
 

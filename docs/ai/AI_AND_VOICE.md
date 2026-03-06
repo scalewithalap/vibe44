@@ -7,7 +7,7 @@
 ```
 User input (text or voice)
     ↓
-STT (ElevenLabs Scribe v1, if voice)
+STT (ElevenLabs Scribe v2, if voice)
     ↓
 Language detection + intent classification (Gemini)
     ↓
@@ -125,20 +125,36 @@ Per-tier limits in `PRICING_TIERS.credits.monthly`:
 
 ### STT (Speech-to-Text)
 
-| Property   | Value                                   |
-| :--------- | :-------------------------------------- |
-| Provider   | ElevenLabs                              |
-| Model      | `scribe_v1`                             |
-| Input      | Browser microphone                      |
-| Access     | HTTPS required (localhost for dev)      |
-| Permission | `navigator.mediaDevices.getUserMedia()` |
+| Property      | Value                                          |
+| :------------ | :--------------------------------------------- |
+| Provider      | ElevenLabs                                     |
+| Model         | `scribe_v2` (default, `scribe_v1` fallback)    |
+| Input         | Browser microphone                             |
+| Access        | HTTPS required (localhost for dev)             |
+| Permission    | `navigator.mediaDevices.getUserMedia()`        |
+| Diarization   | Speaker identification (optional)              |
+| Event Tagging | Laughter, music, applause detection (optional) |
+
+### STT API Route
+
+`POST /api/support/voice/stt`
+
+| Parameter          | Type    | Required | Description                                 |
+| :----------------- | :------ | :------- | :------------------------------------------ |
+| `file`             | File    | Yes      | Audio file (mp3, wav, webm, ogg, flac, m4a) |
+| `language_code`    | string  | No       | ISO language code                           |
+| `model_id`         | string  | No       | `scribe_v2` (default) or `scribe_v1`        |
+| `diarize`          | boolean | No       | Enable speaker diarization                  |
+| `tag_audio_events` | boolean | No       | Tag non-speech events                       |
+
+Max file size: 25MB. Rate-limited. No auth required (guest access).
 
 ### Voice Flow
 
 1. User clicks mic icon in widget
 2. Browser requests mic permission (HTTPS)
 3. Audio recorded (MediaRecorder API)
-4. → `/api/voice/stt` (Scribe v1)
+4. → `/api/support/voice/stt` (Scribe v2)
 5. Transcribed text through AI pipeline
 6. Gemini generates response
 7. → `/api/voice/tts` (eleven_multilingual_v2)
