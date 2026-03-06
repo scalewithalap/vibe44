@@ -1,4 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
+import dotenv from "dotenv";
+import path from "path";
+
+// Load .env.local for E2E test credentials before initializing config
+dotenv.config({ path: path.resolve(__dirname, ".env.local") });
+
 import { config } from "./lib/config";
 
 /**
