@@ -39,6 +39,7 @@ import {
   createBannedResponse,
 } from "@/lib/ratelimit";
 import { logAuthEvent } from "@/lib/security/alerts";
+import { config as appConfig } from "@/lib/config";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -402,6 +403,61 @@ export async function proxy(request: NextRequest) {
 
       const redirectUrl = new URL(ADMIN_FORBIDDEN_REDIRECT, request.url);
       return NextResponse.redirect(redirectUrl);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5b. Feature Flag Route Blocking
+  // ---------------------------------------------------------------------------
+  // Redirect users from routes whose feature flag is disabled.
+  // This is middleware-level enforcement — components also check flags,
+  // but this prevents any request processing for disabled features.
+  const FEATURE_FLAG_ROUTES: Array<{
+    flag: boolean;
+    routes: string[];
+    redirect: string;
+  }> = [
+    {
+      flag: appConfig.features.blog,
+      routes: ["/blog"],
+      redirect: "/",
+    },
+    {
+      flag: appConfig.features.projects,
+      routes: ["/dashboard/projects"],
+      redirect: "/dashboard",
+    },
+    {
+      flag: appConfig.features.organizations,
+      routes: ["/dashboard/organizations"],
+      redirect: "/dashboard",
+    },
+    {
+      flag: appConfig.features.affiliates,
+      routes: ["/dashboard/affiliates"],
+      redirect: "/dashboard",
+    },
+    {
+      flag: appConfig.features.supportTickets,
+      routes: ["/dashboard/support-tickets"],
+      redirect: "/dashboard",
+    },
+    {
+      flag: appConfig.features.docs,
+      routes: ["/docs"],
+      redirect: "/",
+    },
+  ];
+
+  for (const { flag, routes, redirect } of FEATURE_FLAG_ROUTES) {
+    if (!flag) {
+      const matchesDisabledRoute = routes.some((route) =>
+        pathname.startsWith(route),
+      );
+      if (matchesDisabledRoute) {
+        const redirectUrl = new URL(redirect, request.url);
+        return NextResponse.redirect(redirectUrl);
+      }
     }
   }
 

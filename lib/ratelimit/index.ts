@@ -282,18 +282,28 @@ export async function rateLimit(
   identifier: string,
   tier: SubscriptionTier = getDefaultTierId(),
 ): Promise<RateLimitResult> {
-  const limiter = getRateLimiter(tier);
-  const result = await limiter.limit(identifier);
+  try {
+    const limiter = getRateLimiter(tier);
+    const result = await limiter.limit(identifier);
 
-  return {
-    success: result.success,
-    limit: result.limit,
-    remaining: result.remaining,
-    reset: result.reset,
-    retryAfter: result.success
-      ? undefined
-      : Math.ceil((result.reset - Date.now()) / 1000),
-  };
+    return {
+      success: result.success,
+      limit: result.limit,
+      remaining: result.remaining,
+      reset: result.reset,
+      retryAfter: result.success
+        ? undefined
+        : Math.ceil((result.reset - Date.now()) / 1000),
+    };
+  } catch (error) {
+    // Fail open: allow request when Redis is unavailable for tier-based limiting.
+    // Edge rate limiting (edgeRateLimit) already runs fail-closed as the first defense.
+    console.warn(
+      "[RATELIMIT] Redis unavailable for tier rate limit, failing open:",
+      error,
+    );
+    return { success: true, limit: 0, remaining: 0, reset: 0 };
+  }
 }
 
 /**

@@ -56,8 +56,10 @@ export interface VoiceOptions {
  * Transcription Options interface definition.
  */
 export interface TranscriptionOptions {
-  modelId?: string;
+  modelId?: "scribe_v1" | "scribe_v2";
   languageCode?: string;
+  tagAudioEvents?: boolean;
+  diarize?: boolean;
 }
 
 // -----------------------------------------------------------------------------
@@ -201,8 +203,10 @@ export async function transcribeAudio(
 
   const result = await client.speechToText.convert({
     file: audioFile,
-    modelId: "scribe_v1" as const,
+    modelId: (options.modelId ?? "scribe_v2") as "scribe_v1" | "scribe_v2",
     languageCode: options.languageCode,
+    tagAudioEvents: options.tagAudioEvents,
+    diarize: options.diarize,
   });
 
   // Handle both single and multi-channel responses

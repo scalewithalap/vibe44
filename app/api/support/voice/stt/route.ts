@@ -1,0 +1,161 @@
+/**
+ * =============================================================================
+ * SUPPORT VOICE STT (SPEECH-TO-TEXT) API ROUTE
+ * =============================================================================
+ *
+ * POST /api/support/voice/stt
+ * Transcribes audio to text using ElevenLabs Scribe v2.
+ * Rate-limited to prevent abuse of paid API credits.
+ *
+ * Accepts multipart/form-data with an audio file.
+ * =============================================================================
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { transcribeAudio } from "@/lib/ai/elevenlabs";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getTranslations } from "next-intl/server";
+
+export const dynamic = "force-dynamic";
+
+// -----------------------------------------------------------------------------
+// REQUEST VALIDATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Maximum audio file size (10 MB).
+ */
+const MAX_AUDIO_SIZE = 10 * 1024 * 1024;
+
+/**
+ * Accepted audio MIME types.
+ */
+const ACCEPTED_AUDIO_TYPES = [
+  "audio/mpeg",
+  "audio/mp3",
+  "audio/wav",
+  "audio/webm",
+  "audio/ogg",
+  "audio/m4a",
+  "audio/mp4",
+  "audio/x-m4a",
+  "audio/flac",
+  "application/octet-stream", // Fallback for browsers that don't set audio MIME
+] as const;
+
+const STTOptionsSchema = z.object({
+  languageCode: z.string().min(2).max(10).optional(),
+  modelId: z.enum(["scribe_v1", "scribe_v2"]).optional(),
+  diarize: z
+    .string()
+    .transform((v) => v === "true")
+    .optional(),
+  tagAudioEvents: z
+    .string()
+    .transform((v) => v === "true")
+    .optional(),
+});
+
+// -----------------------------------------------------------------------------
+// HANDLER
+// -----------------------------------------------------------------------------
+
+/**
+ * Handles POST requests for speech-to-text transcription.
+ * @param request - Next.js request object with multipart/form-data
+ * @returns JSON response with transcribed text
+ */
+export async function POST(request: NextRequest) {
+  const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
+
+  try {
+    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    const rateLimitResult = await checkRateLimit(request, "free");
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
+    // Parse multipart form data
+    const formData = await request.formData();
+    const audioFile = formData.get("audio");
+
+    if (!audioFile || !(audioFile instanceof File)) {
+      return NextResponse.json(
+        {
+          error: tServerErrors("invalidRequest"),
+          message: "Missing 'audio' file in form data.",
+        },
+        { status: 400 },
+      );
+    }
+
+    // Validate file size
+    if (audioFile.size > MAX_AUDIO_SIZE) {
+      return NextResponse.json(
+        {
+          error: tServerErrors("invalidRequest"),
+          message: `Audio file exceeds maximum size of ${MAX_AUDIO_SIZE / (1024 * 1024)} MB.`,
+        },
+        { status: 400 },
+      );
+    }
+
+    // Validate MIME type (lenient — browsers vary)
+    const mimeType = audioFile.type || "application/octet-stream";
+    if (
+      !ACCEPTED_AUDIO_TYPES.includes(
+        mimeType as (typeof ACCEPTED_AUDIO_TYPES)[number],
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error: tServerErrors("invalidRequest"),
+          message: `Unsupported audio format: ${mimeType}. Supported: mp3, wav, webm, ogg, m4a, flac.`,
+        },
+        { status: 400 },
+      );
+    }
+
+    // Parse optional parameters
+    const optionsParsed = STTOptionsSchema.safeParse({
+      languageCode: formData.get("languageCode") ?? undefined,
+      modelId: formData.get("modelId") ?? undefined,
+      diarize: formData.get("diarize") ?? undefined,
+      tagAudioEvents: formData.get("tagAudioEvents") ?? undefined,
+    });
+
+    if (!optionsParsed.success) {
+      return NextResponse.json(
+        {
+          error: tServerErrors("invalidRequest"),
+          details: optionsParsed.error.flatten(),
+        },
+        { status: 400 },
+      );
+    }
+
+    const options = optionsParsed.data;
+
+    // Transcribe using ElevenLabs
+    const result = await transcribeAudio(audioFile, {
+      modelId: options.modelId,
+      languageCode: options.languageCode,
+      diarize: options.diarize,
+      tagAudioEvents: options.tagAudioEvents,
+    });
+
+    return NextResponse.json({
+      text: result.text,
+      words: result.words,
+    });
+  } catch (error) {
+    console.error("[Voice STT] Error:", error);
+    return NextResponse.json(
+      { error: tSupport("serverActions.voiceGenerationError") },
+      { status: 500 },
+    );
+  }
+}
