@@ -11,6 +11,9 @@
 - **Crystal Card Surfaces** — `bg-white/50 backdrop-blur-2xl border-white/10` with iridescent shine overlays
 - **Tri-Font Typography** — Host Grotesk (headings) + DM Sans (body) + JetBrains Mono (data)
 - **OKLCH Color System** — Perceptually uniform tokens for consistent rendering
+- **Touch-First Ergonomics** — Strict minimum 44px tap targets (`min-h-[44px] min-w-[44px]`) mapped across all interactive elements
+- **Fluid Layout Architecture** — Seamless scaling padding/margins (`p-4` to `p-6`), dynamic typography headers (`text-3xl` to `text-5xl`), and automatic Bento Grid column collapse (`grid-cols-1` on `< 768px`)
+- **iOS Safe Area Integration** — Comprehensive `env(safe-area-inset-bottom)` and `min-h-screen-dvh` handling to prevent browser chrome collisions and overlapping sticky overlays
 - **Bento Grid Layouts** — 8-column responsive grid for high information density
 - **GlowCard Component** — Animated shine, mesh gradients, colored glow effects
 - **Spring Animations** — `motion/react` with `stiffness: 50`, staggered fade-ins via LazyMotion
@@ -284,6 +287,9 @@
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
 - **3 SKILL.md** — Backend, frontend, i18n architecture bibles
 - **14 Workflows** — Step-by-step playbooks in `.agent/workflows/`
+- **Workflow Frontmatter** — All 14 workflows include `name`, `description`, and `argument-hint` per Agent Skills open standard
+- **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
+- **System Prompt** — `.agent/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
 
 ### 📢 Marketing Pages

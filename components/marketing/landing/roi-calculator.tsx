@@ -268,7 +268,7 @@ export function RoiCalculator() {
                       <Zap className="w-4 h-4 text-primary" />
                       {t("featuresLabel")}
                     </label>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {ALL_FEATURES.map((key) => (
                         <button
                           key={key}

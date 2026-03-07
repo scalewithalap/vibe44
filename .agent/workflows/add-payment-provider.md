@@ -1,5 +1,7 @@
 ---
-description: How to add a new payment provider to the Universal Adapter
+name: add-payment-provider
+description: Add a new payment provider to the Universal Payment Adapter — implement PaymentProvider interface, webhook handler, DB sync, and factory registration. Use when integrating Paddle, Razorpay, or any new billing provider.
+argument-hint: "[provider-name]"
 ---
 
 # Add Payment Provider

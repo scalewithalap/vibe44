@@ -164,30 +164,30 @@ export function MfaChallenge({
           <InputOTPGroup>
             <InputOTPSlot
               index={0}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={1}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={2}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
             <InputOTPSlot
               index={3}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={4}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={5}
-              className="w-12 h-14 text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
             />
           </InputOTPGroup>
         </InputOTP>

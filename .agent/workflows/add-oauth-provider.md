@@ -1,5 +1,7 @@
 ---
-description: How to add a new social OAuth provider (Google, GitHub, Discord, etc.)
+name: add-oauth-provider
+description: Add a new social OAuth provider (Discord, GitLab, Slack, etc.) — Supabase config, environment variables, UI button, and i18n keys. Use when enabling a new social login method.
+argument-hint: "[provider-name]"
 ---
 
 # Add OAuth Provider

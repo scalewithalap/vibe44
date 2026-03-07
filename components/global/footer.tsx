@@ -243,29 +243,29 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-slate-200/60 pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500">
-          <p className="font-medium">
+        <div className="border-t border-slate-200/60 pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500 pb-8">
+          <p className="font-medium text-center md:text-left">
             {t("copyright", {
               year: currentYear,
               company: config.app.name,
             })}
           </p>
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2">
+          <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-8 gap-y-4">
             <Link
               href="/privacy"
-              className="hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 transition-colors"
             >
               {tCommon("legal.privacyPolicy")}
             </Link>
             <Link
               href="/terms"
-              className="hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 transition-colors"
             >
               {tCommon("legal.termsOfService")}
             </Link>
             <Link
               href="/cookies"
-              className="hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 transition-colors"
             >
               {tCommon("legal.cookiePolicy")}
             </Link>

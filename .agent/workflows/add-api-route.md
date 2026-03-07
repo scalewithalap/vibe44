@@ -1,5 +1,7 @@
 ---
-description: How to add a new API route to the application
+name: add-api-route
+description: Add a new Next.js API route with auth, validation, rate limiting, and i18n. Use when creating REST endpoints, webhook handlers, or server-side data endpoints.
+argument-hint: "[route-path]"
 ---
 
 # Add API Route

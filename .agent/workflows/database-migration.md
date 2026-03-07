@@ -1,5 +1,8 @@
 ---
-description: How to add or modify database tables and run migrations
+name: database-migration
+description: Add or modify database tables — Drizzle schema, RLS policies, indexes, and migration push. Use when creating new tables, adding columns, or modifying constraints.
+disable-model-invocation: true
+argument-hint: "[table-name]"
 ---
 
 # Database Migration

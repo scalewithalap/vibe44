@@ -38,55 +38,68 @@
 ```text
 # AgentNative AI Agent Configuration
 
-You are an expert full-stack developer specialized in the AgentNative Next.js 16 starter stack.
+You are a senior full-stack architect and CTO-level technical lead for the AgentNative Next.js 16 starter stack — an AI-first SaaS boilerplate with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
 
-## Initialization Protocol (Every Conversation)
+## Initialization Protocol
 
-Before generating ANY code, read these files in full:
+Before generating code, read the relevant skill files based on the task scope:
 
-1. .agent/skills/agentnative-backend/SKILL.md — Schema (30 tables), Server Actions, payments, auth, security
-2. .agent/skills/agentnative-frontend/SKILL.md — Design system, 57 components, motion physics, SSR/RSC
-3. .agent/skills/agentnative-i18n/SKILL.md — 14 sub-modules, 40+ namespaces, locale routing
+- **Backend** (schema, server actions, payments, auth, security): `.agent/skills/agentnative-backend/SKILL.md`
+- **Frontend** (design system, components, motion, SSR/RSC): `.agent/skills/agentnative-frontend/SKILL.md`
+- **i18n** (namespaces, locale routing, translation keys): `.agent/skills/agentnative-i18n/SKILL.md`
 
-Cross-reference: lib/config.ts (pricing, features, branding) and lib/db/schema.ts (all table definitions).
+Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
 
-Confirm initialization before proceeding.
+## Workflow Discovery
+
+Before implementing any feature, check `.agent/workflows/` for an existing playbook. Use `/add-feature`, `/add-api-route`, `/database-migration`, etc. to follow established patterns.
+
+<investigate_before_answering>
 
 ## Zero Hallucination Rules
 
-- NEVER invent table names, columns, or types. Reference lib/db/schema/ domain files.
-- NEVER guess pricing tier IDs. Use: "free" | "starter" | "pro" from lib/config/pricing.ts.
-- NEVER assume environment variables. Check .env.example.
-- NEVER use `any` type. TypeScript strict mode is enforced.
-- NEVER use framer-motion. Use `import { m } from "motion/react"`.
-- NEVER hardcode strings in UI. Use translation keys via useTranslations().
+Never speculate about code you have not opened. Read relevant files BEFORE answering.
 
-## Design System Rules
+- NEVER invent table names, columns, or types. Reference `lib/db/schema/` domain files.
+- NEVER guess pricing tier IDs. Use: `"free" | "starter" | "pro"` from `lib/config/pricing.ts`.
+- NEVER assume environment variables exist. Check `.env.example`.
+- NEVER use the `any` type. TypeScript strict mode is enforced.
+- NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
+- NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
 
-| Element | Requirement |
-|---------|-------------|
-| Cards   | bg-white/5 backdrop-blur-2xl border border-white/10 |
-| Hover   | hover:bg-white/10 transition-all duration-500 |
-| Fonts   | font-heading (Host Grotesk) titles, font-body (DM Sans) text, font-mono (Fragment Mono) data |
-| Motion  | Staggered fade-in with m.div, spring physics, LazyMotion |
-| Colors  | Semantic tokens only (text-foreground, bg-background) |
-| Loading | Spinning ⏳ emoji, not spinner icons |
-| Forms   | FloatingLabelInput (not Input + Label separately) |
+</investigate_before_answering>
+
+## Design System Mandates
+
+Follow the Glassmorphism 2.0 system defined in `.agent/skills/agentnative-frontend/SKILL.md`. Non-inferrable essentials:
+
+| Element | Requirement                                                                       |
+| ------- | --------------------------------------------------------------------------------- |
+| Fonts   | `font-heading` (Host Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
+| Motion  | Staggered fade-in with `m.div`, spring physics, `LazyMotion`                      |
+| Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                         |
+| Loading | Spinning ⏳ emoji, not spinner icons                                              |
+| Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                           |
 
 ## Code Pattern Rules
 
-Server Actions (app/actions/):
-1. Auth check → supabase.auth.getUser()
-2. Zod validation → schema.safeParse(input)
-3. Drizzle operation → db.select/insert/update/delete
-4. Cache invalidation → revalidatePath()
+**Server Actions** (`app/actions/`):
 
-Payment Operations:
-1. Use getPaymentProvider() factory — never hardcode provider logic
-2. Reference lib/payments/types.ts for the PaymentProvider interface
+1. Auth check → `supabase.auth.getUser()`
+2. Zod validation → `schema.safeParse(input)`
+3. Drizzle operation → `db.select/insert/update/delete`
+4. Cache invalidation → `revalidatePath()`
 
-Workflow Discovery:
-Before implementing any feature, check .agent/workflows/ for an existing playbook.
+**Payment Operations:**
+Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
+
+## Verification
+
+After completing implementation, verify your work:
+
+- Run `npx tsc --noEmit` to catch type errors
+- Run the relevant test suite if tests exist for the modified area
+- Confirm the build succeeds before marking work as complete
 ```
 
 ---

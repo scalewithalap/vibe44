@@ -1,0 +1,50 @@
+# Route Structure & Layout Mapping
+
+## Directory Overview
+
+```
+app/
+├── (marketing)/          # Public: landing, pricing, blog, contact, docs (Nextra V4)
+├── (auth)/               # Login, signup, forgot-password, reset-password, magic-link, invite, verified
+├── (protected)/          # Dashboard, billing, super-admin, onboarding
+└── api/                  # API routes
+```
+
+## Layout Hierarchy
+
+| Layout                        | Provides                                 |
+| :---------------------------- | :--------------------------------------- |
+| `app/layout.tsx`              | Fonts, ThemeProvider, MotionProvider     |
+| `(marketing)/layout.tsx`      | Header, Footer                           |
+| `(marketing)/docs/layout.tsx` | Nextra DocsLayout (sidebar, search, TOC) |
+| `(auth)/layout.tsx`           | Centered card layout                     |
+| `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
+
+## Key Pages
+
+### Marketing Routes
+
+- `/` — Landing page (hero, features, pricing, FAQ, testimonials)
+- `/pricing` — Pricing plans with checkout
+- `/blog` — Blog list + individual posts
+- `/contact` — Contact form
+- `/docs` — Nextra V4 documentation site
+- `/waitlist` — Pre-launch signup
+
+### Auth Routes
+
+- `/login` — Email/password + OAuth + Passkeys + MFA
+- `/signup` — Registration with email verification
+- `/forgot-password` — Password reset flow
+- `/reset-password` — New password form
+- `/magic-link` — Magic link confirmation
+
+### Protected Routes
+
+- `/dashboard` — Overview stats, charts, recent activity
+- `/dashboard/projects` — Project CRUD
+- `/dashboard/settings` — Profile, security, notifications
+- `/dashboard/affiliate` — Affiliate dashboard
+- `/billing` — Subscription management
+- `/onboarding` — Multi-step user onboarding
+- `/admin` — Super-admin panel

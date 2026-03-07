@@ -93,7 +93,7 @@ export function OverviewChart({
       />
 
       <div className="relative z-10">
-        <div className="mb-6 flex items-start justify-between">
+        <div className="mb-6 flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-0">
           <div className="flex items-center gap-4">
             <div className="p-3 rounded-2xl bg-emerald-100/50 text-emerald-600">
               <svg

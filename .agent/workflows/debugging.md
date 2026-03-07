@@ -1,5 +1,7 @@
 ---
-description: How to debug and troubleshoot common issues
+name: debugging
+description: Systematic debugging workflow — error identification, log analysis, common patterns, and resolution. Use when encountering build failures, runtime errors, or unexpected behavior.
+argument-hint: "[issue-description]"
 ---
 
 # Debugging

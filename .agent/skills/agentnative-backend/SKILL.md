@@ -1,6 +1,17 @@
 ---
 name: agentnative-backend
-description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (30 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
+description: >-
+  Backend architecture, schema, patterns, and security for AI agent code generation.
+  Covers Server Actions, API routes, Drizzle schema (30 tables), Universal Payment Adapter
+  (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter,
+  analytics adapter (9 providers), and oRPC. Use when implementing server actions, API routes,
+  database operations, payment integrations, authentication flows, or any backend feature.
+license: Proprietary
+compatibility: Requires Node.js 22+, Next.js 16, Drizzle ORM, Supabase, PostgreSQL
+metadata:
+  author: scalewithalap
+  version: "1.0"
+user-invocable: false
 ---
 
 # AgentNative Backend Architecture
@@ -254,80 +265,17 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ## Database Schema (30 Tables)
 
-> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
-
-| Table                      | Purpose                       | Key Columns                                                           |
-| :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
-| `profiles`                 | Users (links to auth.users)   | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
-| `subscriptions`            | Payment provider sync         | `provider`, `provider_subscription_id`, `status`                      |
-| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `referral_id`                   |
-| `invoices`                 | Billing records for PDF       | `invoice_number`, `amount`, `line_items` (JSONB)                      |
-| `projects`                 | User projects                 | `user_id`, `title`, `status`                                          |
-| `api_keys`                 | Developer API keys            | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |
-| `activity_logs`            | User audit trail              | `action`, `metadata`, `ip_address`                                    |
-| `notification_preferences` | Email settings                | `marketing_emails`, `security_emails`                                 |
-| `posts`                    | Blog CMS                      | `slug`, `content`, `published`, `author_id`                           |
-| `blog_categories`          | Post categorization           | `name`, `slug`                                                        |
-| `waitlist`                 | Pre-launch signups            | `email`, `source`                                                     |
-| `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
-| `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
-| `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`                                  |
-| `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |
-| `support_tickets`          | Support tickets               | `subject`, `priority`, `status`, `assigned_to`                        |
-| `ticket_replies`           | Ticket threads                | `ticket_id`, `content`, `is_internal`                                 |
-| `organizations`            | Multi-tenant teams            | `name`, `slug`, `owner_id`, `max_members`, `seat_count`               |
-| `org_members`              | Organization membership       | `org_id`, `user_id`, `role` (owner/admin/member)                      |
-| `org_invitations`          | Pending invites               | `email`, `token`, `status`, `expires_at`                              |
-| `affiliates`               | Affiliate partners            | `code`, `commission_rate`, `total_earnings`                           |
-| `referrals`                | Click/conversion tracking     | `affiliate_id`, `status`, `commission_amount`                         |
-| `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
-| `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
-| `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
-| `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 768)                          |
-| `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
-| `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
-| `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
-| `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
-
-**Critical SQL Functions:** `deduct_credits()` (atomic `FOR UPDATE` lock, tier validation, activity logging, `service_role` only), `search_knowledge_base()` (pgvector cosine), `cleanup_expired_webauthn_challenges()` (hourly cron)
+> 📖 **Full reference:** See [references/schema-reference.md](references/schema-reference.md) for the complete 30-table schema with key columns, SQL functions, role values, and indexing strategy.
 
 **Role Values:** `'user'` (default), `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
-
-**Indexing:** 3-tier architecture — partial index for RLS admin checks, 20+ composite indexes, single-column only where NOT leading a composite. NEVER add redundant single-column indexes.
-
-> 📖 **Deep Dive:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
 
 ---
 
 ## Payment Architecture
 
-**Factory pattern** — `getPaymentProvider()` reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
+> 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers, cancellation behavior, and webhook idempotency.
 
-```typescript
-import { getPaymentProvider } from "@/lib/payments";
-const provider = await getPaymentProvider();
-await provider.createCheckoutSession({ ... });
-```
-
-**5 Providers:** Stripe, Polar, Lemon Squeezy, Dodo, Creem
-
-**PaymentProvider Interface** (`lib/payments/types.ts`):
-
-- `createCheckoutSession()` / `createBillingPortalSession()`
-- `handleWebhook(payload, headers)` — full header passthrough for HMAC verification
-- `getSubscription()` / `cancelSubscription(subscriptionId, options?)` — `immediate` flag for instant cancel; defaults to graceful (cancel at period end)
-- `getOrCreateCustomer()` — checks DB first, persists via `saveCustomerId`
-
-**Cancellation default:** All 5 providers cancel at period end. Immediate cancellation (`{ immediate: true }`) only for account deletion.
-
-**Pricing Tiers** (`lib/config/pricing.ts`): Free ($0) / Starter ($29/mo) / Pro ($49/mo)
-
-**Webhook Idempotency** (`lib/payments/db-sync.ts`):
-
-- `isWebhookEventProcessed(provider, eventId)` — entity-ID-only keys (NOT `${eventType}_${entity.id}`)
-- Always: verify signatures → check idempotency → sync DB → create invoice → return 200
-
-> 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) — provider-specific hardening, DB sync utilities, billing models
+**Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
 ---
 
@@ -481,95 +429,19 @@ const keys = await client.developer.listKeys();
 
 ---
 
+## Code Commenting Policy
+
+> 📖 **Full reference:** See [references/code-commenting.md](references/code-commenting.md) for the complete 4-layer commenting hierarchy with templates and examples.
+
+**Key Principle:** WHY over WHAT — NEVER restate what code does; explain _why_ it exists. TSDoc tags (`@param`, `@returns`, `@see`, `@throws`) on all exports.
+
+---
+
 ## Internationalization (i18n)
 
 > 📖 **Full documentation:** `.agent/skills/agentnative-i18n/SKILL.md`
 
 **Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
-
----
-
-## Security Checklist (Every Feature)
-
-1. ✅ Auth check at start of every Server Action
-2. ✅ Zod validation on ALL inputs
-3. ✅ Ownership verification before mutations
-4. ✅ RLS policies on any new table
-5. ✅ Rate limiting on public endpoints
-6. ✅ Generic error messages to client
-7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
-8. ✅ No `as any` — use union types or `z.enum()`
-9. ✅ `useCallback`/`useEffect` deps include all closures
-10. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
-
-> 📖 **Full audit:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
-
----
-
-## Code Commenting Policy
-
-Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for human readability and AI agent context.
-
-### Layer Hierarchy
-
-| Layer                         | Format                | When to Use                                     | AI Benefit                                       |
-| :---------------------------- | :-------------------- | :---------------------------------------------- | :----------------------------------------------- |
-| **L1 — File Header**          | `/** ... */` block    | Every file — module purpose, usage, `@see` refs | Full context before AI reads any code            |
-| **L2 — Section Separator**    | `// ===...===` banner | Group related exports/logic within a file       | Module boundary signals for AI                   |
-| **L3 — Declaration Doc**      | `/** ... */` TSDoc    | Every exported function, type, table, constant  | Direct context for inline suggestions            |
-| **L4 — Inline Clarification** | `// ...` single-line  | Non-obvious logic, edge cases, business rules   | Prevents AI from removing intentional complexity |
-
-### L1 — File Header Template
-
-````typescript
-/**
- * =============================================================================
- * MODULE NAME
- * =============================================================================
- *
- * Brief description of what this module does and WHY it exists.
- *
- * USAGE:
- * ```ts
- * import { thing } from '@/lib/module';
- * const result = thing();
- * ```
- *
- * @see https://relevant-docs-link.com
- * =============================================================================
- */
-````
-
-### L3 — Declaration Doc Examples
-
-**Server Action:**
-
-```typescript
-/**
- * Updates a user's subscription tier after successful payment.
- *
- * Called by payment webhook handlers after checkout completion.
- * Validates ownership before mutating — users can only update their own profile.
- *
- * @param userId - The authenticated user's ID (from supabase.auth.getUser())
- * @param tier - Target tier: 'free' | 'starter' | 'pro'
- * @returns ActionResult with updated profile or error message
- * @throws Never — errors are caught and returned as ActionResult
- *
- * @see getPaymentProvider() for checkout flow
- * @see lib/config/pricing.ts PRICING_TIERS for tier definitions
- */
-```
-
-### Key Principles
-
-> [!IMPORTANT]
->
-> 1. **WHY over WHAT** — NEVER restate what code does; explain _why_ it exists
-> 2. **TSDoc tags** — use `@param`, `@returns`, `@example`, `@see`, `@throws` on all exports
-> 3. **Section separators are mandatory** — every logical group uses the `// ===` banner
-> 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block
-> 5. **No noise comments** — NEVER write `// increment counter` or `// return the result`
 
 ---
 
@@ -589,6 +461,23 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
 6. **Auth mocking** — Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock
 7. **`vi.resetModules()`** — AVOID. Invalidates top-level mock refs. Use wrapper functions
 8. **`vi.stubEnv()`** — Use for type-safe env var mocking
+
+---
+
+## Security Checklist (Every Feature)
+
+1. ✅ Auth check at start of every Server Action
+2. ✅ Zod validation on ALL inputs
+3. ✅ Ownership verification before mutations
+4. ✅ RLS policies on any new table
+5. ✅ Rate limiting on public endpoints
+6. ✅ Generic error messages to client
+7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
+8. ✅ No `as any` — use union types or `z.enum()`
+9. ✅ `useCallback`/`useEffect` deps include all closures
+10. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
+
+> 📖 **Full audit:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 
 ---
 

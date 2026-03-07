@@ -1,5 +1,7 @@
 ---
-description: How to run tests and ensure code quality
+name: testing
+description: Run type checks, linting, unit tests (Vitest), and E2E tests (Playwright). Includes test writing patterns, mocking recipes, and quality gates. Use for pre-commit validation or CI setup.
+argument-hint: "[test-type]"
 ---
 
 # Testing
@@ -89,23 +91,23 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ### E2E Tests (`tests/e2e/`) — 9 spec files + 2 infrastructure files
 
-| File                       | Coverage                                    | Project                  |
-| :------------------------- | :------------------------------------------ | :----------------------- |
-| `admin.spec.ts`            | Admin access (7 routes), API                | chromium-authenticated   |
-| `auth.spec.ts`             | Login, signup, magic link                   | chromium                 |
-| `billing.spec.ts`          | Subscription, credits, checkout             | chromium-authenticated   |
-| `checkout.spec.ts`         | Payment flow, success/cancel                | chromium                 |
-| `org-invite.spec.ts`       | Invitations, member management              | chromium-authenticated   |
-| `account-deletion.spec.ts` | Account removal, data cleanup               | chromium-authenticated   |
-| `mfa.spec.ts`              | TOTP enrollment, QR code, 6-digit OTP input | chromium-authenticated   |
-| `passkeys.spec.ts`         | WebAuthn registration, security tab UI      | chromium-authenticated   |
-| `example.spec.ts`          | Template for new E2E tests                  | chromium                 |
+| File                       | Coverage                                    | Project                |
+| :------------------------- | :------------------------------------------ | :--------------------- |
+| `admin.spec.ts`            | Admin access (7 routes), API                | chromium-authenticated |
+| `auth.spec.ts`             | Login, signup, magic link                   | chromium               |
+| `billing.spec.ts`          | Subscription, credits, checkout             | chromium-authenticated |
+| `checkout.spec.ts`         | Payment flow, success/cancel                | chromium               |
+| `org-invite.spec.ts`       | Invitations, member management              | chromium-authenticated |
+| `account-deletion.spec.ts` | Account removal, data cleanup               | chromium-authenticated |
+| `mfa.spec.ts`              | TOTP enrollment, QR code, 6-digit OTP input | chromium-authenticated |
+| `passkeys.spec.ts`         | WebAuthn registration, security tab UI      | chromium-authenticated |
+| `example.spec.ts`          | Template for new E2E tests                  | chromium               |
 
 #### Infrastructure Files
 
-| File            | Purpose                                                      |
-| :-------------- | :----------------------------------------------------------- |
-| `auth.setup.ts` | Pre-authenticates test user, saves session to `storageState` |
+| File            | Purpose                                                              |
+| :-------------- | :------------------------------------------------------------------- |
+| `auth.setup.ts` | Pre-authenticates test user, saves session to `storageState`         |
 | `fixtures.ts`   | Custom `authenticatedPage` fixture with auto-login + hydration waits |
 
 #### Playwright Project Architecture

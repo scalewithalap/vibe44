@@ -142,6 +142,7 @@ Looks like you had a dedicated design team. You didn't.
 | Element               | Implementation                                         | Why                                        |
 | :-------------------- | :----------------------------------------------------- | :----------------------------------------- |
 | **Crystal Surfaces**  | `bg-white/5 backdrop-blur-2xl border-white/10`         | Depth without heaviness — premium feel     |
+| **Touch-First UI**    | Strict 44px tap targets, iOS safe-zones (`min-h-dvh`)  | Native mobile app feel on the web          |
 | **GlowCard**          | Animated shine, mesh gradient, colored glow            | Conversion-point attention magnet          |
 | **Spring Animations** | `stiffness: 50`, staggered fade-ins via `motion/react` | Alive and responsive, not janky            |
 | **Bento Grids**       | 8-column responsive system                             | High info density, zero overload           |
@@ -302,6 +303,8 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 
 ```
 .agent/
+├── rules/
+│   └── system-prompt.md                # Always-on system prompt (role, anti-hallucination, verification)
 ├── skills/
 │   ├── agentnative-backend/SKILL.md    # Backend architecture bible
 │   ├── agentnative-frontend/SKILL.md   # Frontend design system bible
@@ -318,15 +321,17 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
     ├── debugging.md            # Systematic debugging with Sentry + logs
     ├── security-audit.md       # OWASP-aligned security review
     ├── testing.md              # Vitest unit + Playwright E2E
-    ├── deploy.md               # Vercel / Railway deployment
-    ├── remove-org-feature.md   # Safe org feature removal
-    └── remove-mock-data.md     # Production data cleanup
+    ├── deploy.md               # Vercel / Railway deployment (auto-invocation disabled)
+    ├── remove-org-feature.md   # Safe org feature removal (auto-invocation disabled)
+    └── remove-mock-data.md     # Production data cleanup (auto-invocation disabled)
 ```
 
-- 🎯 **Zero hallucination** — AI reads your actual schema, not guessed table names
+- 🎯 **Zero hallucination** — AI reads your actual schema, not guessed table names; `<investigate_before_answering>` XML tags enforce read-before-answering
 - 🎯 **Pattern consistency** — Every new feature follows established conventions
-- 🎯 **Token efficiency** — Modular files = AI reads only what's relevant
-- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook
+- 🎯 **Token efficiency** — Modular files + progressive disclosure = AI reads only what's relevant
+- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 14 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
+- 🎯 **Safety-first** — Destructive workflows (deploy, migration, removal) include `disable-model-invocation: true` to prevent accidental agent execution
+- 🎯 **Verification mandate** — System prompt requires `tsc --noEmit`, test suite run, and build confirmation before marking work complete
 
 ### 🏢 Multi-Tenancy & Organizations
 
@@ -469,6 +474,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ```
 /.agent
+  /rules                   # 📜 Always-on system prompt (anti-hallucination, verification)
   /skills                  # 🧠 Authoritative Architecture Standards
     /agentnative-backend   #    Backend SKILL.md (DB, payments, security)
     /agentnative-frontend  #    Frontend SKILL.md (design system, motion)

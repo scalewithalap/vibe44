@@ -1,5 +1,7 @@
 ---
-description: How to add a new feature to the application
+name: add-feature
+description: End-to-end workflow to add a new feature — database schema, server actions, UI components, i18n, analytics, and testing. Use when building any new user-facing feature.
+argument-hint: "[feature-name]"
 ---
 
 # Add Feature

@@ -1,0 +1,43 @@
+# Payment Architecture (Universal Adapter)
+
+**Factory pattern** — `getPaymentProvider()` reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
+
+```typescript
+import { getPaymentProvider } from "@/lib/payments";
+const provider = await getPaymentProvider();
+await provider.createCheckoutSession({ ... });
+```
+
+## 5 Providers
+
+Stripe, Polar, Lemon Squeezy, Dodo, Creem
+
+## PaymentProvider Interface (`lib/payments/types.ts`)
+
+| Method                            | Description                                                                       |
+| :-------------------------------- | :-------------------------------------------------------------------------------- |
+| `createCheckoutSession()`         | Creates a checkout session for the given tier                                     |
+| `createBillingPortalSession()`    | Opens the provider's billing portal for the user                                  |
+| `handleWebhook(payload, headers)` | Processes incoming webhooks — full header passthrough for HMAC verification       |
+| `getSubscription()`               | Retrieves subscription details from the provider                                  |
+| `cancelSubscription(id, opts?)`   | Cancel subscription — `immediate` flag for instant cancel; defaults to period end |
+| `getOrCreateCustomer()`           | Checks DB first, persists via `saveCustomerId`                                    |
+
+## Pricing Tiers (`lib/config/pricing.ts`)
+
+| Tier    | Price  |
+| :------ | :----- |
+| Free    | $0/mo  |
+| Starter | $29/mo |
+| Pro     | $49/mo |
+
+## Cancellation Behavior
+
+All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion.
+
+## Webhook Idempotency (`lib/payments/db-sync.ts`)
+
+- `isWebhookEventProcessed(provider, eventId)` — entity-ID-only keys (NOT `${eventType}_${entity.id}`)
+- Flow: verify signatures → check idempotency → sync DB → create invoice → return 200
+
+> 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../../docs/architecture/PAYMENTS.md) — provider-specific hardening, DB sync utilities, billing models

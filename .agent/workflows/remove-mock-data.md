@@ -1,5 +1,7 @@
 ---
-description: How to remove all mock/demo data from the codebase for production use
+name: remove-mock-data
+description: Remove all mock/demo data and placeholder content from the codebase for production deployment. Destructive operation — only invoke manually.
+disable-model-invocation: true
 ---
 
 # Remove Mock Data

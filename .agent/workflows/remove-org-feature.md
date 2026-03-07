@@ -1,5 +1,7 @@
 ---
-description: How to safely remove the organization/multi-tenancy feature from the codebase
+name: remove-org-feature
+description: Safely remove the organization/multi-tenancy feature — delete schema, components, actions, API routes, and i18n keys. Destructive operation — only invoke manually.
+disable-model-invocation: true
 ---
 
 # Remove Organization Feature

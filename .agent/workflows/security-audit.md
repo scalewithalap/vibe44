@@ -1,5 +1,7 @@
 ---
-description: Security audit checklist for code review
+name: security-audit
+description: Comprehensive security audit — authentication, authorization, input validation, RLS, rate limiting, CSP, SSRF, and OWASP compliance. Use before deployments or during code review.
+argument-hint: "[scope]"
 ---
 
 # Security Audit

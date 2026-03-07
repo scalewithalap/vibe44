@@ -18,6 +18,8 @@ Every AI IDE that supports project-level instructions reads from `.agent/`. Agen
 
 ```
 .agent/
+├── rules/
+│   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
 ├── skills/
 │   ├── agentnative-backend/
 │   │   └── SKILL.md       ← Schema (30 tables), Server Actions, payments, auth, AI, security
@@ -33,13 +35,13 @@ Every AI IDE that supports project-level instructions reads from `.agent/`. Agen
     ├── add-email-template.md      ← React Email + i18n + adapter
     ├── add-locale.md              ← New language across 14 sub-modules
     ├── add-oauth-provider.md      ← Social login integration
-    ├── database-migration.md      ← Drizzle schema + migration + RLS
-    ├── deploy.md                  ← Vercel / Railway checklist
+    ├── database-migration.md      ← Drizzle schema + migration + RLS (auto-invocation disabled)
+    ├── deploy.md                  ← Vercel / Railway checklist (auto-invocation disabled)
     ├── debugging.md               ← Sentry, logs, health checks
     ├── security-audit.md          ← OWASP-aligned review
     ├── testing.md                 ← Vitest + Playwright patterns
-    ├── remove-org-feature.md      ← Multi-tenancy removal
-    └── remove-mock-data.md        ← Production cleanup
+    ├── remove-org-feature.md      ← Multi-tenancy removal (auto-invocation disabled)
+    └── remove-mock-data.md        ← Production cleanup (auto-invocation disabled)
 ```
 
 ### Skills vs. Workflows
@@ -182,7 +184,9 @@ SKILL.md declares it. Every existing action reinforces it.
 ## ✅ Verification Checklist
 
 - [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
-- [x] 14 workflows — all major dev tasks covered
+- [x] 14 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
+- [x] 4 destructive workflows — `disable-model-invocation: true` prevents accidental agent execution
+- [x] System prompt — `.agent/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate
 - [x] Domain decomposition — average file <200 lines
 - [x] TypeScript strict — zero `any` across codebase
 - [x] Zod on all API/action boundaries
@@ -194,7 +198,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] i18n validation scripts — automated parity checks
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
-- [x] 466 unit + 6 E2E suites — AI output validated
+- [x] 514 unit + 9 E2E suites — AI output validated
 
 ---
 

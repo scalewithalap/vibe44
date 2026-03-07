@@ -1,5 +1,7 @@
 ---
-description: How to add a new email template to the application
+name: add-email-template
+description: Add a new transactional email template with React Email, i18n support, and provider-agnostic sending. Use when adding welcome emails, notifications, or marketing templates.
+argument-hint: "[template-name]"
 ---
 
 # Add Email Template

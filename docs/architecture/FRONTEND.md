@@ -17,8 +17,8 @@ Every elevated surface uses the Crystal Card — translucent glass with iridesce
 
 ### Glass Tokens
 
-| Layer         | Class                                                                       | Use Case           |
-| :------------ | :-------------------------------------------------------------------------- | :----------------- |
+| Layer         | Class                                                                     | Use Case           |
+| :------------ | :------------------------------------------------------------------------ | :----------------- |
 | Crystal Card  | `bg-white/5 backdrop-blur-2xl border-white/10`                            | Primary containers |
 | Crystal Hover | `hover:bg-white/10 transition-all duration-500`                           | Interactive cards  |
 | Depth Layer   | `bg-white/[0.02] backdrop-blur-xl border-white/[0.06]`                    | Nested panels      |
@@ -44,16 +44,16 @@ import { GlowCard } from "@/components/ui/glow-card";
 
 ### Tri-Font System
 
-| Font          | CSS Variable       | Class            | Usage                |
-| :------------ | :----------------- | :--------------- | :------------------- |
+| Font          | CSS Variable     | Class          | Usage                |
+| :------------ | :--------------- | :------------- | :------------------- |
 | Host Grotesk  | `--font-heading` | `font-heading` | Headlines, CTAs, nav |
 | DM Sans       | `--font-body`    | `font-body`    | Body, descriptions   |
 | Fragment Mono | `--font-mono`    | `font-mono`    | Code, data, metrics  |
 
 ### Scale
 
-| Element | Classes                                                            |
-| :------ | :----------------------------------------------------------------- |
+| Element | Classes                                                          |
+| :------ | :--------------------------------------------------------------- |
 | h1      | `font-heading text-4xl md:text-5xl font-bold tracking-tight`     |
 | h2      | `font-heading text-2xl md:text-3xl font-semibold tracking-tight` |
 | h3      | `font-heading text-lg font-semibold`                             |
@@ -72,13 +72,13 @@ Defined in `app/globals.css` with `:root` (light) and `.dark` variants.
 - ✅ Use: `text-foreground`, `bg-background`, `text-muted-foreground`, `bg-primary`
 - ❌ Never: `text-white`, `bg-black`, `text-gray-500` (breaks dark mode)
 
-| Token             | Light                              | Dark                                    |
-| :---------------- | :--------------------------------- | :-------------------------------------- |
-| `--background`  | Near-white                         | Deep blue-black                         |
-| `--foreground`  | Near-black                         | Near-white                              |
+| Token           | Light                            | Dark                                  |
+| :-------------- | :------------------------------- | :------------------------------------ |
+| `--background`  | Near-white                       | Deep blue-black                       |
+| `--foreground`  | Near-black                       | Near-white                            |
 | `--primary`     | Purple (`oklch(46.5% 0.24 302)`) | Bright purple (`oklch(56% 0.29 301)`) |
-| `--muted`       | Light gray                         | Dark gray                               |
-| `--destructive` | Red                                | Red (dark-adjusted)                     |
+| `--muted`       | Light gray                       | Dark gray                             |
+| `--destructive` | Red                              | Red (dark-adjusted)                   |
 
 Dark mode via `next-themes` + `ThemeProvider`.
 
@@ -88,25 +88,25 @@ Dark mode via `next-themes` + `ThemeProvider`.
 
 57 shadcn/ui components — you own the code in `components/ui/`:
 
-| Category   | Components                                                                                                                                                                |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layout     | `card`, `separator`, `scroll-area`, `sheet`, `sidebar`, `tabs`, `accordion`, `collapsible`                                                                |
+| Category   | Components                                                                                                                                        |
+| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout     | `card`, `separator`, `scroll-area`, `sheet`, `sidebar`, `tabs`, `accordion`, `collapsible`                                                        |
 | Forms      | `button`, `input`, `floating-label-input`, `textarea`, `checkbox`, `radio-group`, `select`, `switch`, `slider`, `calendar`, `date-picker`, `form` |
-| Feedback   | `alert`, `alert-dialog`, `badge`, `progress`, `skeleton`, `sonner`, `tooltip`                                                                               |
-| Navigation | `breadcrumb`, `dropdown-menu`, `menubar`, `navigation-menu`, `pagination`, `command`                                                                          |
-| Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                                             |
-| Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                                 |
-| Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                                      |
+| Feedback   | `alert`, `alert-dialog`, `badge`, `progress`, `skeleton`, `sonner`, `tooltip`                                                                     |
+| Navigation | `breadcrumb`, `dropdown-menu`, `menubar`, `navigation-menu`, `pagination`, `command`                                                              |
+| Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
+| Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
+| Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
 
 ### Rules
 
-| Rule      | Detail                                                         |
-| :-------- | :------------------------------------------------------------- |
-| Forms     | `FloatingLabelInput` (not separate Input + Label)            |
+| Rule      | Detail                                                     |
+| :-------- | :--------------------------------------------------------- |
+| Forms     | `FloatingLabelInput` (not separate Input + Label)          |
 | Loading   | Spinning `⏳` (`<span className="animate-spin">⏳</span>`) |
-| Dialogs   | Enter key via `onKeyDown`                                    |
-| Actions   | `CornerDownLeft` icon indicator                              |
-| Icon-only | Must have `aria-label`                                       |
+| Dialogs   | Enter key via `onKeyDown`                                  |
+| Actions   | `CornerDownLeft` icon indicator                            |
+| Icon-only | Must have `aria-label`                                     |
 | Classes   | Always use `cn()` from `@/lib/utils`                       |
 
 ---
@@ -154,8 +154,8 @@ const itemVariants = {
 
 ### Physics
 
-| Type    | Config                                              |
-| :------ | :-------------------------------------------------- |
+| Type    | Config                                            |
+| :------ | :------------------------------------------------ |
 | Enter   | `{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }`      |
 | Spring  | `{ type: "spring", stiffness: 300, damping: 30 }` |
 | Stagger | `{ staggerChildren: 0.1 }`                        |
@@ -248,29 +248,55 @@ export function MyForm() {
 
 ## 📦 Bundle Optimization
 
-| Strategy             | Implementation                                        |
-| :------------------- | :---------------------------------------------------- |
-| LazyMotion           | `domAnimation` loaded on demand                     |
-| Named imports        | `import { Button } from "@/components/ui/button"`   |
-| No barrel re-exports | Import from specific component files                  |
-| Dynamic imports      | `next/dynamic` for heavy below-fold components      |
+| Strategy             | Implementation                                    |
+| :------------------- | :------------------------------------------------ |
+| LazyMotion           | `domAnimation` loaded on demand                   |
+| Named imports        | `import { Button } from "@/components/ui/button"` |
+| No barrel re-exports | Import from specific component files              |
+| Dynamic imports      | `next/dynamic` for heavy below-fold components    |
 | Tree-shaking         | `import { Search } from "lucide-react"` (not `*`) |
-| Image optimization   | `next/image` with explicit dimensions               |
+| Image optimization   | `next/image` with explicit dimensions             |
 | Font optimization    | `next/font/google` with `display: "swap"`         |
 
 ---
 
 ## ♿ Accessibility
 
-| Standard         | Implementation                                       |
-| :--------------- | :--------------------------------------------------- |
-| WCAG AA          | Minimum contrast, keyboard nav                       |
-| Enter key        | All dialogs + action buttons respond                 |
-| aria-label       | Required on icon-only buttons                        |
-| Focus management | `autoFocus` on primary modal actions               |
+| Standard         | Implementation                                 |
+| :--------------- | :--------------------------------------------- |
+| WCAG AA          | Minimum contrast, keyboard nav                 |
+| Enter key        | All dialogs + action buttons respond           |
+| aria-label       | Required on icon-only buttons                  |
+| Focus management | `autoFocus` on primary modal actions           |
 | Screen reader    | Semantic HTML (`<main>`, `<nav>`, `<section>`) |
-| Color contrast   | OKLCH tokens designed for AA in both modes           |
-| CornerDownLeft   | Visual keyboard shortcut cue                         |
+| Color contrast   | OKLCH tokens designed for AA in both modes     |
+| CornerDownLeft   | Visual keyboard shortcut cue                   |
+
+---
+
+## 📱 Mobile Responsiveness & Touch Architecture
+
+### Touch Targets & Ergonomics
+
+- **Minimum Dimensions**: All interactive elements MUST have a minimum height and width of `44px` (`min-h-[44px] min-w-[44px]`).
+- **Input Padding**: Forms use enlarged padding (`p-4` to `p-6`) for easier tapping.
+- **Floating Labels**: The `FloatingLabelInput` ensures readable tap targets without sacrificing vertical space.
+
+### Spacing & Layout Scaling
+
+- **Bento Grids**: Multi-column grids MUST collapse to a single column (`grid-cols-1`) on screens `< 768px`.
+- **Fluid Spacing**: Margin and padding scales gracefully (e.g., `max-w-7xl px-4 md:px-8`).
+- **Dynamic Typography**: Headings scale significantly (e.g., `text-3xl md:text-5xl`).
+
+### iOS Safe Zones & Viewport Handling
+
+- **Viewport Height**: Use `min-h-screen-dvh` to account for dynamic browser chrome (address bars popping up/down).
+- **Safe Area Padding**: Apply `pb-safe` (or `padding-bottom: env(safe-area-inset-bottom)`) to fixed-bottom elements.
+- **Sticky Overlays**: Sticky headers or bottom CTA bars must have strict Z-Index hierarchies (`z-50`) and backdrop-blur to prevent visual collisions.
+
+### Overlays (Modals vs. Sheets)
+
+- **Mobile First**: Prefer `<Sheet side="bottom">` for complex interactions on mobile screens, upgrading to centered `<Dialog>` on desktop breakpoints.
 
 ---
 
@@ -317,8 +343,8 @@ export const metadata = generatePageMetadata({
 });
 ```
 
-| Function                         | Use Case        |
-| :------------------------------- | :-------------- |
+| Function                       | Use Case        |
+| :----------------------------- | :-------------- |
 | `generatePageMetadata()`       | Standard pages  |
 | `generateArticleMetadata()`    | Blog posts      |
 | `generateOrganizationSchema()` | Landing JSON-LD |
@@ -326,7 +352,7 @@ export const metadata = generatePageMetadata({
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

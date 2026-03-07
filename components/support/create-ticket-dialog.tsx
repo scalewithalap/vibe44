@@ -156,7 +156,7 @@ export function CreateTicketDialog() {
               disabled={loading}
             />
           </m.div>
-          <m.div variants={itemVariants} className="grid grid-cols-2 gap-4">
+          <m.div variants={itemVariants} className="grid sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label htmlFor="category">{tCommon("select")}</Label>
               <Select

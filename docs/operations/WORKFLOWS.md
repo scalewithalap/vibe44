@@ -15,22 +15,22 @@ AI reads a workflow before performing a task. Each workflow:
 
 ## 📦 Inventory
 
-| Workflow             | File                        | Purpose                                            |
-| :------------------- | :-------------------------- | :------------------------------------------------- |
+| Workflow             | File                      | Purpose                                        |
+| :------------------- | :------------------------ | :--------------------------------------------- |
 | Add Feature          | `add-feature.md`          | Full-stack: schema → action → UI → RLS → i18n  |
-| Add API Route        | `add-api-route.md`        | oRPC or Route Handler + auth + validation          |
-| Add UI Component     | `add-ui-component.md`     | Glassmorphism 2.0 + motion + a11y                  |
-| Add Payment Provider | `add-payment-provider.md` | `PaymentProvider` interface implementation       |
-| Add Email Template   | `add-email-template.md`   | Email + i18n across 3 locales                      |
-| Add Locale           | `add-locale.md`           | New language + 100% key parity                     |
-| Add OAuth Provider   | `add-oauth-provider.md`   | Supabase OAuth + callback                          |
-| Database Migration   | `database-migration.md`   | Schema → Drizzle push → RLS                      |
-| Deploy               | `deploy.md`               | Vercel/Railway + env checklist                     |
-| Debugging            | `debugging.md`            | Triage: logs → classify → fix → verify          |
+| Add API Route        | `add-api-route.md`        | oRPC or Route Handler + auth + validation      |
+| Add UI Component     | `add-ui-component.md`     | Glassmorphism 2.0 + motion + a11y              |
+| Add Payment Provider | `add-payment-provider.md` | `PaymentProvider` interface implementation     |
+| Add Email Template   | `add-email-template.md`   | Email + i18n across 3 locales                  |
+| Add Locale           | `add-locale.md`           | New language + 100% key parity                 |
+| Add OAuth Provider   | `add-oauth-provider.md`   | Supabase OAuth + callback                      |
+| Database Migration   | `database-migration.md`   | Schema → Drizzle push → RLS                    |
+| Deploy               | `deploy.md`               | Vercel/Railway + env checklist                 |
+| Debugging            | `debugging.md`            | Triage: logs → classify → fix → verify         |
 | Security Audit       | `security-audit.md`       | OWASP: auth → RLS → input → webhooks → headers |
-| Testing              | `testing.md`              | Playwright E2E + Vitest unit                       |
-| Remove Org Feature   | `remove-org-feature.md`   | Disable multi-tenancy safely                       |
-| Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                                 |
+| Testing              | `testing.md`              | Playwright E2E + Vitest unit                   |
+| Remove Org Feature   | `remove-org-feature.md`   | Disable multi-tenancy safely                   |
+| Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                             |
 
 ---
 
@@ -61,11 +61,13 @@ The workflow directs the agent to exact files, patterns, and verification steps.
 
 ## 📐 Structure
 
-Every workflow follows:
+Every workflow follows the Agent Skills open standard frontmatter:
 
 ```markdown
 ---
-description: [What this workflow does]
+name: add-feature
+description: End-to-end workflow to add a new feature — database schema, server actions, UI components, i18n, analytics, and testing.
+argument-hint: <feature-name>
 ---
 
 ## Pre-Work
@@ -85,12 +87,21 @@ Read: [SKILL.md sections + source files]
 - [ ] [Feature-specific checks]
 ```
 
+### Frontmatter Fields
+
+| Field                      | Required | Purpose                                                                                                     |
+| :------------------------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| `name`                     | Yes      | Unambiguous slash-command identifier (e.g., `add-feature`)                                                  |
+| `description`              | Yes      | LLM-readable summary for model decision-making                                                              |
+| `argument-hint`            | Optional | Placeholder shown after `/command` (e.g., `<feature-name>`)                                                 |
+| `disable-model-invocation` | Optional | Set `true` on destructive workflows (deploy, migration, removal) to prevent accidental agent auto-execution |
+
 ---
 
 ## 🔗 Relationship to Skills
 
-| Resource                                | Contains                          | Purpose          |
-| :-------------------------------------- | :-------------------------------- | :--------------- |
+| Resource                              | Contains                          | Purpose          |
+| :------------------------------------ | :-------------------------------- | :--------------- |
 | `.agent/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context  |
 | `.agent/skills/agentnative-frontend/` | Design system, components, motion | Frontend context |
 | `.agent/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context     |
@@ -100,7 +111,7 @@ Skills = "what the architecture looks like" | Workflows = "how to change it safe
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

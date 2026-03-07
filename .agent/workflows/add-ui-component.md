@@ -1,5 +1,7 @@
 ---
-description: How to add a new UI component following the design system
+name: add-ui-component
+description: Add a new UI component following Glassmorphism 2.0 design system — shadcn/ui base, motion physics, responsive design, accessibility, and i18n. Use when building reusable UI elements.
+argument-hint: "[component-name]"
 ---
 
 # Add UI Component
@@ -119,6 +121,13 @@ import { CornerDownLeft } from "lucide-react";
 <span className="ml-0.5 animate-spin">⏳</span>
 ```
 
+### Mobile & Responsiveness (320px Safe)
+
+1. **No Fixed Widths:** Never use strict hardcoded bounds like `w-[450px]`. Always use bounded variables: `w-full max-w-md` or `max-w-[calc(100vw-2rem)]`.
+2. **Prevent iOS Form Zoom:** Form inputs MUST use `text-base` for mobile to prevent auto-zooming. Example: `text-base md:text-sm`.
+3. **Graceful Stacking:** Strict grids must collapse on small screens. Example: Instead of `grid-cols-2`, use `flex-col sm:grid-cols-2` or `grid-cols-1 sm:grid-cols-2`.
+4. **Data Overflows:** Wrap wide datasets, Tables, and Charts inside `overflow-x-auto`.
+
 ### Chart Colors
 
 ```tsx
@@ -150,7 +159,9 @@ npm run lint
 - [ ] Uses `cn()` for class merging
 - [ ] Accepts `className` prop for extensibility
 - [ ] Follows Glassmorphism 2.0 patterns
-- [ ] Responsive (mobile-first)
+- [ ] Mobile-First Bounds: No strict `w-[Xpx]`, utilizes `w-full max-w-[X]`
+- [ ] Input Ergonomics: Uses `text-base` on mobile to prevent iOS Zoom
+- [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
 - [ ] Dark mode compatible
 - [ ] JSDoc with `DESIGN:` line
 - [ ] ALL user-facing strings use translation keys

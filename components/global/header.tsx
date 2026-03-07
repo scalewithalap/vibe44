@@ -70,7 +70,7 @@ export function Header() {
   }
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-50 py-3 w-full">
+    <header className="absolute top-0 left-0 right-0 z-50 py-3 w-full px-4 md:px-6">
       <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
@@ -203,7 +203,7 @@ export function Header() {
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40"
+            className="md:hidden p-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

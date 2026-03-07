@@ -1,0 +1,57 @@
+# Database Schema Reference (30 Tables)
+
+> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
+
+| Table                      | Purpose                       | Key Columns                                                           |
+| :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
+| `profiles`                 | Users (links to auth.users)   | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
+| `subscriptions`            | Payment provider sync         | `provider`, `provider_subscription_id`, `status`                      |
+| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `referral_id`                   |
+| `invoices`                 | Billing records for PDF       | `invoice_number`, `amount`, `line_items` (JSONB)                      |
+| `projects`                 | User projects                 | `user_id`, `title`, `status`                                          |
+| `api_keys`                 | Developer API keys            | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |
+| `activity_logs`            | User audit trail              | `action`, `metadata`, `ip_address`                                    |
+| `notification_preferences` | Email settings                | `marketing_emails`, `security_emails`                                 |
+| `posts`                    | Blog CMS                      | `slug`, `content`, `published`, `author_id`                           |
+| `blog_categories`          | Post categorization           | `name`, `slug`                                                        |
+| `waitlist`                 | Pre-launch signups            | `email`, `source`                                                     |
+| `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
+| `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
+| `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`                                  |
+| `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |
+| `support_tickets`          | Support tickets               | `subject`, `priority`, `status`, `assigned_to`                        |
+| `ticket_replies`           | Ticket threads                | `ticket_id`, `content`, `is_internal`                                 |
+| `organizations`            | Multi-tenant teams            | `name`, `slug`, `owner_id`, `max_members`, `seat_count`               |
+| `org_members`              | Organization membership       | `org_id`, `user_id`, `role` (owner/admin/member)                      |
+| `org_invitations`          | Pending invites               | `email`, `token`, `status`, `expires_at`                              |
+| `affiliates`               | Affiliate partners            | `code`, `commission_rate`, `total_earnings`                           |
+| `referrals`                | Click/conversion tracking     | `affiliate_id`, `status`, `commission_amount`                         |
+| `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
+| `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
+| `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
+| `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 768)                          |
+| `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
+| `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
+| `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+| `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
+
+## Critical SQL Functions
+
+- `deduct_credits()` — Atomic `FOR UPDATE` lock, tier validation, activity logging, `service_role` only
+- `search_knowledge_base()` — pgvector cosine similarity search
+- `cleanup_expired_webauthn_challenges()` — Hourly cron cleanup
+
+## Role Values
+
+- `'user'` (default)
+- `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
+
+## Indexing Strategy
+
+3-tier architecture:
+
+- **Partial index** for RLS admin checks
+- **20+ composite indexes** for common query patterns
+- **Single-column only** where NOT leading a composite — NEVER add redundant single-column indexes
+
+> 📖 **Deep Dive:** [docs/architecture/DATABASE.md](../../../docs/architecture/DATABASE.md)

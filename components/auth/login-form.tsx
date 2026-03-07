@@ -413,7 +413,7 @@ export function LoginForm() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
-          className="flex w-full lg:w-1/2 flex-col items-center justify-center bg-primary/10 px-6 py-12 sm:px-12 lg:px-16 xl:px-24"
+          className="flex w-full lg:w-1/2 flex-col items-center justify-center bg-primary/10 px-4 py-8 sm:px-12 lg:px-16 xl:px-24"
         >
           <div className="w-full max-w-md mx-auto">
             <MfaChallenge
@@ -449,7 +449,7 @@ export function LoginForm() {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-6 py-12 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
+        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-4 py-8 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
       >
         {/* Ambient Gradient Orb */}
         <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />

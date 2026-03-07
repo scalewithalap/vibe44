@@ -215,7 +215,7 @@ export function SocialButtons({ isLoading, action }: SocialButtonsProps) {
   const prefix = action === "signup" ? t("signUpWith") : t("loginWith");
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="flex flex-col sm:grid sm:grid-cols-2 gap-3">
       {OAUTH_PROVIDERS.map((provider) => {
         const isProviderLoading = loadingProvider === provider.id;
         return (

@@ -125,8 +125,8 @@ export default function SettingsPage() {
       <Tabs defaultValue="profile" className="space-y-4">
         {/* GLASS TAB LIST */}
         {/* GLASS TAB LIST - FLOATING CRYSTAL DOCK */}
-        <div className="sticky top-4 z-40 -mx-6 px-6 lg:mx-0 lg:px-1 py-2 scrollbar-none">
-          <TabsList className="h-auto w-auto gap-1 rounded-full border border-white/40 bg-white/20 py-4 backdrop-blur-3xl shadow-2xl flex-nowrap inline-flex">
+        <div className="sticky top-4 z-40 -mx-6 px-6 lg:mx-0 lg:px-1 py-2 overflow-x-auto scrollbar-none">
+          <TabsList className="h-auto w-auto gap-1 rounded-full border border-white/40 bg-white/20 py-4 backdrop-blur-3xl shadow-2xl flex-nowrap inline-flex min-w-max">
             <TabsTrigger
               value="profile"
               className="gap-2.5 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"

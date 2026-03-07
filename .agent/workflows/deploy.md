@@ -1,5 +1,7 @@
 ---
-description: How to deploy the application to production (Vercel/Railway)
+name: deploy
+description: Deploy the application to production on Vercel or Railway — environment setup, database migration, webhook configuration, and post-deploy verification.
+disable-model-invocation: true
 ---
 
 # Deploy

@@ -1,5 +1,7 @@
 ---
-description: How to add a new language/locale to the application
+name: add-locale
+description: Add a new language/locale to the i18n system — config, routing, translation files, and locale switcher. Use when expanding language support beyond en/es/fr.
+argument-hint: "[locale-code]"
 ---
 
 # Add Locale
