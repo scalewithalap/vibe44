@@ -756,36 +756,70 @@ grep -r "from.*[target-file]" --include="*.ts" --include="*.tsx"
 ```text
 ## Priority Matrix
 
-| Priority | Category | Type |
-|---|---|---|
-| P0 | Auth (signup, login, reset, MFA) | E2E |
-| P0 | Checkout & payments | E2E |
-| P1 | Admin operations | E2E |
-| P1 | Org management | E2E |
-| P2 | Dashboard data | E2E |
-| P2 | Validation, utilities | Unit |
-| P3 | Marketing pages | E2E |
+| Priority | Category | Type | Project |
+|---|---|---|---|
+| P0 | Auth (signup, login, reset) | E2E | chromium |
+| P0 | MFA (TOTP enrollment, OTP input) | E2E | chromium-authenticated |
+| P0 | Passkeys (WebAuthn registration) | E2E | chromium-authenticated |
+| P0 | Checkout & payments | E2E | chromium / chromium-authenticated |
+| P1 | Admin operations | E2E | chromium-authenticated |
+| P1 | Org management | E2E | chromium-authenticated |
+| P2 | Dashboard data | E2E | chromium-authenticated |
+| P2 | Validation, utilities | Unit | — |
+| P3 | Marketing pages | E2E | chromium |
 
-## E2E (Playwright)
+## Playwright Project Architecture
+
+Two projects in playwright.config.ts:
+
+| Project | Auth | Scope |
+|---|---|---|
+| chromium | None | Public pages: login, signup, checkout |
+| chromium-authenticated | Pre-saved storageState | Authenticated: admin, billing, MFA, passkeys, orgs, account deletion |
+
+Rules:
+- auth.setup.ts runs as dependency for chromium-authenticated
+- mfa.spec.ts, passkeys.spec.ts, org-invite.spec.ts excluded from chromium via testIgnore
+- Authenticated tests use fixtures.ts (custom authenticatedPage fixture)
+
+## E2E — Public (chromium project)
 
 // tests/e2e/[feature].spec.ts
 import { test, expect } from "@playwright/test";
 
 test.describe("[Feature]", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/login");
-    await page.fill('[data-testid="email"]', process.env.TEST_USER_EMAIL!);
-    await page.fill('[data-testid="password"]', process.env.TEST_USER_PASSWORD!);
-    await page.click('[data-testid="login-button"]');
-    await page.waitForURL("/dashboard");
-  });
-
   test("should [behavior]", async ({ page }) => {
-    await page.goto("/dashboard/[feature]");
-    await page.click('[data-testid="action-button"]');
+    await page.goto("/[public-page]");
     await expect(page.locator('[data-testid="result"]')).toBeVisible();
   });
 });
+
+## E2E — Authenticated (chromium-authenticated project)
+
+// tests/e2e/[feature].spec.ts
+import { test } from "./fixtures";
+import { expect } from "@playwright/test";
+
+test.describe("[Feature]", () => {
+  test.beforeEach(async ({ authenticatedPage }) => {
+    await authenticatedPage.goto("/dashboard/settings");
+    await authenticatedPage.waitForLoadState("networkidle");
+    // Hydration guard: wait for React to render the settings tabs
+    await authenticatedPage.getByRole("tab", { name: /profile/i }).waitFor({ timeout: 15000 });
+  });
+
+  test("should [behavior]", async ({ authenticatedPage }) => {
+    await authenticatedPage.getByRole("tab", { name: /security/i }).click();
+    await expect(authenticatedPage.getByText(/expected-text/i)).toBeVisible();
+  });
+});
+
+## Headless-Safe Patterns
+
+- WebAuthn ceremonies fail silently in headless mode — assert button presence/state, not ceremony success
+- Use .first() when regex locators match multiple elements (e.g., MFA + passkey descriptions)
+- Use exact text matches when getByText regex is too broad (e.g., "Enter the 6-digit code from your app:")
+- Increase timeouts for dialogs that depend on API calls (e.g., MFA enrollment)
 
 ## Unit (Vitest)
 
@@ -810,8 +844,9 @@ describe("[Module]", () => {
 
 ## Commands
 
-npx playwright test                         # All E2E
-npx playwright test tests/e2e/auth.spec     # Single
+npx playwright test                         # All E2E (both projects)
+npx playwright test tests/e2e/auth.spec     # Single file
+npx playwright test --project=chromium-authenticated  # Authenticated only
 npx vitest                                  # All unit
 npx vitest run tests/unit/payments          # Single
 ```

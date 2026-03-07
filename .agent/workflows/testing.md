@@ -87,16 +87,40 @@ npx playwright test tests/e2e/auth.spec.ts
 | Validations | `project-schemas`, `validation-schemas`, `validations`, `admin-schemas`                           | `validations/` |
 | Utilities   | `utils`, `config-pricing`, `client-ip`, `config-env`, `format-compact-currency`, +4               | `utils/`       |
 
-### E2E Tests (`tests/e2e/`) — 6 files
+### E2E Tests (`tests/e2e/`) — 9 spec files + 2 infrastructure files
 
-| File                       | Coverage                        |
-| :------------------------- | :------------------------------ |
-| `admin.spec.ts`            | Admin access (7 routes), API    |
-| `auth.spec.ts`             | Login, signup, magic link       |
-| `billing.spec.ts`          | Subscription, credits, checkout |
-| `checkout.spec.ts`         | Payment flow, success/cancel    |
-| `org-invite.spec.ts`       | Invitations, member management  |
-| `account-deletion.spec.ts` | Account removal, data cleanup   |
+| File                       | Coverage                                    | Project                  |
+| :------------------------- | :------------------------------------------ | :----------------------- |
+| `admin.spec.ts`            | Admin access (7 routes), API                | chromium-authenticated   |
+| `auth.spec.ts`             | Login, signup, magic link                   | chromium                 |
+| `billing.spec.ts`          | Subscription, credits, checkout             | chromium-authenticated   |
+| `checkout.spec.ts`         | Payment flow, success/cancel                | chromium                 |
+| `org-invite.spec.ts`       | Invitations, member management              | chromium-authenticated   |
+| `account-deletion.spec.ts` | Account removal, data cleanup               | chromium-authenticated   |
+| `mfa.spec.ts`              | TOTP enrollment, QR code, 6-digit OTP input | chromium-authenticated   |
+| `passkeys.spec.ts`         | WebAuthn registration, security tab UI      | chromium-authenticated   |
+| `example.spec.ts`          | Template for new E2E tests                  | chromium                 |
+
+#### Infrastructure Files
+
+| File            | Purpose                                                      |
+| :-------------- | :----------------------------------------------------------- |
+| `auth.setup.ts` | Pre-authenticates test user, saves session to `storageState` |
+| `fixtures.ts`   | Custom `authenticatedPage` fixture with auto-login + hydration waits |
+
+#### Playwright Project Architecture
+
+Tests run across two Playwright projects scoped by authentication needs:
+
+| Project                  | Auth State | Scope                                                                      |
+| :----------------------- | :--------- | :------------------------------------------------------------------------- |
+| `chromium`               | None       | Public pages: login, signup, checkout, example                             |
+| `chromium-authenticated` | Pre-saved  | Authenticated flows: admin, billing, MFA, passkeys, orgs, account deletion |
+
+- `auth.setup.ts` runs first as a dependency for `chromium-authenticated`
+- Authenticated tests use `fixtures.ts` which extends `@playwright/test` with an `authenticatedPage` fixture
+- The fixture navigates to `/dashboard/settings`, waits for `networkidle`, then waits for the Profile tab to render (hydration guard)
+- `mfa.spec.ts`, `passkeys.spec.ts`, and `org-invite.spec.ts` are excluded from the `chromium` project via `testIgnore`
 
 ## 6. Writing Unit Tests
 
@@ -278,7 +302,7 @@ npm test -- --coverage
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
 - [ ] All unit tests pass (43 files, 466 tests)
-- [ ] Critical E2E flows pass
+- [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Env vars use `vi.stubEnv()` — NEVER `process.env.X = ...`
 - [ ] `requiresAuth()` checks `TEST_USER_EMAIL`

@@ -17,7 +17,7 @@
 | API Routes          | 14                                       |
 | Webhook Endpoints   | 5 (one per payment provider)             |
 | Unit Tests          | 466 across 43 files                      |
-| E2E Tests           | 6 suites (Playwright)                    |
+| E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
 ---
@@ -351,6 +351,9 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 | E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection             |
 | E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members             |
 | E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination     |
+| E2E: MFA      | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input        |
+| E2E: Passkeys | Playwright |     1 |     — | WebAuthn registration, security tab UI     |
+| E2E: Example  | Playwright |     1 |     — | Template for new E2E tests                 |
 
 ### CI Pipeline
 

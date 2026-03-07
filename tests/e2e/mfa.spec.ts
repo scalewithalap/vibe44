@@ -141,7 +141,9 @@ authenticatedTest.describe("MFA Settings", () => {
       await expect(authenticatedPage.getByText(/can.t scan/i)).toBeVisible();
 
       // OTP input area should exist
-      await expect(authenticatedPage.getByText(/6-digit code/i)).toBeVisible();
+      await expect(
+        authenticatedPage.getByText("Enter the 6-digit code from your app:"),
+      ).toBeVisible();
 
       // Verify & Enable button should exist but be disabled (no code entered)
       const verifyBtn = authenticatedPage.getByRole("button", {

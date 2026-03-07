@@ -345,7 +345,13 @@
 - **Unit Tests (Vitest)** — 43 files, 466 tests, all passing; real code, mocked boundaries
 - **Coverage** — Utilities, services, API, validation, actions (auth, billing, MFA, passkeys)
 - **Analytics Tests** — 19 dedicated tests for token validation, SSR guards, PII protection
-- **E2E (Playwright)** — 6 files: auth, admin, billing, checkout, org invites, account deletion
+- **E2E (Playwright)** — 9 spec files: auth, admin, billing, checkout, org invites, account deletion, MFA, passkeys, example
+- **MFA E2E Suite** — TOTP enrollment dialog, QR code rendering, manual secret display, 6-digit OTP input validation
+- **Passkey E2E Suite** — WebAuthn security tab rendering, passkey section visibility, Add Passkey button interaction with headless-safe assertions
+- **Playwright Projects** — Dual-project architecture: `chromium` (public pages) + `chromium-authenticated` (pre-authenticated flows)
+- **Auth Setup** — `auth.setup.ts` pre-authenticates test user, saves session to `storageState` for reuse across authenticated tests
+- **Custom Fixtures** — `fixtures.ts` extends Playwright with `authenticatedPage` fixture including auto-login and hydration guards
+- **Hydration Guards** — Authenticated tests wait for React component rendering (Profile tab) before interacting with UI elements
 - **Env Mocking** — `vi.stubEnv()` prevents pollution; wrapper functions over `vi.resetModules()`
 - **Mocking Principle** — "Mock boundaries, test real code" — external deps mocked, function logic runs real
 
