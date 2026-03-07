@@ -207,7 +207,7 @@ Stored in `org_members.role`. Independent of platform roles.
 
 ## 🛡️ Row-Level Security (RLS)
 
-RLS enabled on all 29 tables. Policies in `supabase/schema.sql`.
+RLS enabled on all 30 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 -- Users read own data

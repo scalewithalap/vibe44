@@ -1868,6 +1868,139 @@ USING (
 -- Stores temporary challenges for WebAuthn registration/authentication ceremonies.
 -- Challenges have a 5-minute TTL and should be cleaned up periodically.
 
+-- =============================================================================
+-- USER LEGAL CONSENTS TABLE
+-- =============================================================================
+-- Tracks user acceptance of legal documents for compliance (GDPR, etc.)
+-- Append-only by design — consent records are immutable for compliance.
+
+CREATE TABLE IF NOT EXISTS user_legal_consents (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  document_type TEXT NOT NULL,
+  document_version INTEGER NOT NULL DEFAULT 1,
+  consented_at TIMESTAMPTZ DEFAULT now(),
+  ip_address TEXT,
+  created_at TIMESTAMPTZ DEFAULT now(),
+  UNIQUE(user_id, document_type)
+);
+
+ALTER TABLE user_legal_consents ENABLE ROW LEVEL SECURITY;
+
+-- Users can view their own consent records
+CREATE POLICY "Users can view own consents"
+ON user_legal_consents FOR SELECT
+USING ((select auth.uid()) = user_id);
+
+-- Users can record their own consent
+CREATE POLICY "Users can insert own consents"
+ON user_legal_consents FOR INSERT
+WITH CHECK ((select auth.uid()) = user_id);
+
+-- Admin can view all consent records (for compliance auditing)
+CREATE POLICY "Admin can view all consents"
+ON user_legal_consents FOR SELECT
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
+);
+
+-- No UPDATE or DELETE policies — consent records are immutable (compliance requirement)
+
+CREATE INDEX IF NOT EXISTS idx_user_legal_consents_user_id ON user_legal_consents(user_id);
+
+-- =============================================================================
+-- ATOMIC CREDIT DEDUCTION RPC
+-- =============================================================================
+-- ACID-compliant credit deduction with row-level locking.
+-- Called via supabase.rpc('deduct_credits') from lib/billing/usage.ts.
+-- Prevents double-spend via SELECT ... FOR UPDATE serialization.
+
+CREATE OR REPLACE FUNCTION public.deduct_credits(
+  p_user_id UUID,
+  p_amount INTEGER DEFAULT 1,
+  p_action TEXT DEFAULT 'api_call'
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_current_used INTEGER;
+  v_tier TEXT;
+  v_limit INTEGER;
+  v_remaining INTEGER;
+BEGIN
+  -- Acquire exclusive row lock to prevent concurrent deductions
+  SELECT credits_used, subscription_tier
+  INTO v_current_used, v_tier
+  FROM profiles
+  WHERE id = p_user_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'USER_NOT_FOUND',
+      'message', 'User profile not found'
+    );
+  END IF;
+
+  -- Determine tier limit (mirrors getTierCredits in lib/config/pricing.ts)
+  v_limit := CASE v_tier
+    WHEN 'pro' THEN 10000
+    WHEN 'starter' THEN 1000
+    WHEN 'free' THEN 100
+    ELSE 100
+  END;
+
+  v_remaining := v_limit - COALESCE(v_current_used, 0);
+
+  -- Check sufficient credits
+  IF v_remaining < p_amount THEN
+    RETURN jsonb_build_object(
+      'success', false,
+      'error', 'INSUFFICIENT_CREDITS',
+      'message', 'Not enough credits remaining',
+      'tier', v_tier,
+      'credits_used', COALESCE(v_current_used, 0),
+      'credits_limit', v_limit,
+      'credits_remaining', v_remaining
+    );
+  END IF;
+
+  -- Atomically deduct
+  UPDATE profiles
+  SET credits_used = COALESCE(credits_used, 0) + p_amount,
+      updated_at = now()
+  WHERE id = p_user_id;
+
+  -- Log the deduction in activity_logs
+  INSERT INTO activity_logs (user_id, action, description)
+  VALUES (
+    p_user_id,
+    'credit_deduction',
+    format('Deducted %s credit(s) for %s', p_amount, p_action)
+  );
+
+  RETURN jsonb_build_object(
+    'success', true,
+    'credits_used', COALESCE(v_current_used, 0) + p_amount,
+    'credits_remaining', v_remaining - p_amount,
+    'credits_limit', v_limit,
+    'tier', v_tier,
+    'amount_deducted', p_amount
+  );
+END;
+$$;
+
+-- Only service_role can call deduct_credits (server-side billing only)
+GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO service_role;
+
+-- =============================================================================
+-- WEBAUTHN PASSKEYS TABLE
+-- =============================================================================
+
 CREATE TABLE IF NOT EXISTS webauthn_challenges (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 

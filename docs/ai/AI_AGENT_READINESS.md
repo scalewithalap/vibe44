@@ -20,7 +20,7 @@ Every AI IDE that supports project-level instructions reads from `.agent/`. Agen
 .agent/
 ├── skills/
 │   ├── agentnative-backend/
-│   │   └── SKILL.md       ← Schema (29 tables), Server Actions, payments, auth, AI, security
+│   │   └── SKILL.md       ← Schema (30 tables), Server Actions, payments, auth, AI, security
 │   ├── agentnative-frontend/
 │   │   └── SKILL.md       ← Design tokens, 57 components, motion physics, SSR/RSC rules
 │   └── agentnative-i18n/
@@ -117,7 +117,7 @@ No magic strings. No unnamed constants. Every value traces to `lib/config.ts` or
 | :--------- | :---------------------- | :------------------------------------------ |
 | App config | `lib/config.ts`         | Name, branding, features, billing, SEO      |
 | Pricing    | `lib/config/pricing.ts` | Plans, prices, limits, credits, rate limits |
-| Schema     | `lib/db/schema.ts`      | 29 tables (barrel from `lib/db/schema/`)    |
+| Schema     | `lib/db/schema.ts`      | 30 tables (barrel from `lib/db/schema/`)    |
 | Design     | `app/globals.css`       | OKLCH, fonts, spacing, glass tokens         |
 | i18n       | `locales/frontend/`     | 14 sub-modules × 3 locales                  |
 | Flags      | `lib/config/app.ts`     | orgs, projects, i18n, affiliates            |
@@ -186,7 +186,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] Domain decomposition — average file <200 lines
 - [x] TypeScript strict — zero `any` across codebase
 - [x] Zod on all API/action boundaries
-- [x] Drizzle ORM — 29 tables, compile-time verified
+- [x] Drizzle ORM — 30 tables, compile-time verified
 - [x] 4-layer comments — File → Section → Declaration → Inline
 - [x] Universal Adapters — Payments (5), Email (2), Analytics (9)
 - [x] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`

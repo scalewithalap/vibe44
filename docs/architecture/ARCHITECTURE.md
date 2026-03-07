@@ -8,7 +8,7 @@
 | :------------- | :------------------------------- | :------------------------------------------------- |
 | Framework      | Next.js 16 (App Router)          | RSC, Server Actions, edge middleware               |
 | Language       | TypeScript 5 (Strict)            | Zero `any`, compile-time safety                    |
-| Database       | PostgreSQL 15 (Supabase)         | 29 tables, RLS on every table                      |
+| Database       | PostgreSQL 15 (Supabase)         | 30 tables, RLS on every table                      |
 | ORM            | Drizzle ORM                      | Type-safe SQL, schema-driven                       |
 | Auth           | Supabase Auth                    | PKCE, OAuth, MFA, passkeys                         |
 | Payments       | Universal Adapter (5 providers)  | Strategy pattern, env var swap                     |
@@ -273,7 +273,7 @@ Standalone:
                                    │
                     ┌──────────────▼───────────────────────┐
                     │         Database Layer                │
-                    │  RLS on all 29 tables                │
+                    │  RLS on all 30 tables                │
                     │  Drizzle parameterized queries       │
                     │  FOR UPDATE row locks (credits)      │
                     │  Composite indexes (20+)             │

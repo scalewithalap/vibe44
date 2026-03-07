@@ -20,7 +20,7 @@
  * - schema/organizations.ts  — organizations, orgMembers, orgInvitations
  * - schema/webhooks.ts       — webhookLogs
  * - schema/auth.ts           — passkeys, webauthnChallenges
- * - schema/legal.ts          — generatedLegalDocs
+ * - schema/legal.ts          — generatedLegalDocs, userLegalConsents
  * - schema/_relations.ts     — All Drizzle ORM relation definitions
  *
  * =============================================================================
@@ -156,11 +156,13 @@ export type {
 } from "./schema/auth";
 
 // Legal
-export { generatedLegalDocs } from "./schema/legal";
+export { generatedLegalDocs, userLegalConsents } from "./schema/legal";
 export type {
   GeneratedLegalDoc,
   NewGeneratedLegalDoc,
   LegalDocType,
+  UserLegalConsent,
+  NewUserLegalConsent,
 } from "./schema/legal";
 
 // Relations (must be imported for Drizzle to register them)
@@ -187,4 +189,5 @@ export {
   orgMembersRelations,
   orgInvitationsRelations,
   passkeysRelations,
+  userLegalConsentsRelations,
 } from "./schema/_relations";

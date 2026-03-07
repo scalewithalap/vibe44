@@ -26,7 +26,7 @@
 ### 🔐 Authentication & Authorization
 
 - **Supabase Auth** — Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+)
-- **RLS** — Policies on all 29 tables for data isolation
+- **RLS** — Policies on all 30 tables for data isolation
 - **Platform Super-Admin** — `role = 'super-admin'` in `profiles` (distinct from org `admin`)
 - **Organization RBAC** — Owner, Admin, Member roles
 - **PKCE Password Reset** — Server-side code exchange via `/auth/callback`
@@ -176,7 +176,7 @@
 - **Rate Limiting** — Upstash Redis, tier-based limits, circuit breaker (auto IP ban), `x-real-ip` preference; graceful degradation (tier-based fails open, edge fails closed when Redis unavailable)
 - **Webhook Verification** — HMAC-SHA256 per provider; Creem uses `timingSafeEqual`; idempotency via `webhook_logs`
 - **Input Validation** — Zod factory functions with i18n errors; UUID validation on all routes; `z.enum()` for query params
-- **RLS** — 29 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT = `service_role` only; `post-images` scoped per user; `auth_events` append-only
+- **RLS** — 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT = `service_role` only; `post-images` scoped per user; `auth_events` append-only
 - **Data Minimization** — Explicit column selection on all user-facing queries
 - **Error Sanitization** — Generic/translated errors; no `error.message` exposure; PII redacted in QStash logs
 - **Pagination** — Cursor-based (max 100) on projects, orgs, affiliates, waitlist; offset (max 200) on invoices; knowledge base capped at 100
@@ -342,7 +342,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — 43 files, 466 tests, all passing; real code, mocked boundaries
+- **Unit Tests (Vitest)** — 46 files, 514 tests, all passing; real code, mocked boundaries
 - **Coverage** — Utilities, services, API, validation, actions (auth, billing, MFA, passkeys)
 - **Analytics Tests** — 19 dedicated tests for token validation, SSR guards, PII protection
 - **E2E (Playwright)** — 9 spec files: auth, admin, billing, checkout, org invites, account deletion, MFA, passkeys, example

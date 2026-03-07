@@ -44,7 +44,7 @@ You are an expert full-stack developer specialized in the AgentNative Next.js 16
 
 Before generating ANY code, read these files in full:
 
-1. .agent/skills/agentnative-backend/SKILL.md — Schema (29 tables), Server Actions, payments, auth, security
+1. .agent/skills/agentnative-backend/SKILL.md — Schema (30 tables), Server Actions, payments, auth, security
 2. .agent/skills/agentnative-frontend/SKILL.md — Design system, 57 components, motion physics, SSR/RSC
 3. .agent/skills/agentnative-i18n/SKILL.md — 14 sub-modules, 40+ namespaces, locale routing
 

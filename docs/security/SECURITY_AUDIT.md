@@ -12,11 +12,11 @@
 | High Issues         | 0                                        |
 | Medium Issues       | 0                                        |
 | Low / Informational | 0 actionable                             |
-| Tables Audited      | 29                                       |
+| Tables Audited      | 30                                       |
 | Server Actions      | 25                                       |
 | API Routes          | 14                                       |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 466 across 43 files                      |
+| Unit Tests          | 514 across 46 files                      |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -64,7 +64,7 @@ if (error || !user) {
 
 ### Row-Level Security (RLS)
 
-All 29 tables have RLS enabled with data isolation policies.
+All 30 tables have RLS enabled with data isolation policies.
 
 | Pattern              | SQL                                                                                         |
 | :------------------- | :------------------------------------------------------------------------------------------ |
@@ -344,7 +344,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                   |
 | :------------ | :--------- | ----: | ----: | :----------------------------------------- |
-| Unit          | Vitest     |    43 |   466 | Actions, utilities, config, payments, auth |
+| Unit          | Vitest     |    46 |   514 | Actions, utilities, config, payments, auth |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions             |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                 |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal            |
@@ -382,7 +382,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 ## 📌 How to Use This Report
 
-- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 29 tables + OWASP compliance addresses procurement requirements.
+- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 30 tables + OWASP compliance addresses procurement requirements.
 - **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
 - **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
 - **Developers** — Run `.agent/workflows/security-audit.md` after architectural changes.

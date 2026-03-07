@@ -29,6 +29,7 @@ import {
 import { affiliates, referrals, affiliatePayouts } from "./affiliates";
 import { organizations, orgMembers, orgInvitations } from "./organizations";
 import { passkeys } from "./auth";
+import { userLegalConsents } from "./legal";
 
 // =============================================================================
 // PROFILES RELATIONS
@@ -280,3 +281,17 @@ export const passkeysRelations = relations(passkeys, ({ one }) => ({
     references: [profiles.id],
   }),
 }));
+
+// =============================================================================
+// LEGAL CONSENT RELATIONS
+// =============================================================================
+
+export const userLegalConsentsRelations = relations(
+  userLegalConsents,
+  ({ one }) => ({
+    user: one(profiles, {
+      fields: [userLegalConsents.userId],
+      references: [profiles.id],
+    }),
+  }),
+);

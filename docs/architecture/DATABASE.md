@@ -1,77 +1,78 @@
 # 🗄️ Database
 
-> PostgreSQL 15 via Supabase. 29 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
+> PostgreSQL 15 via Supabase. 30 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
 
 ## 📋 Schema Overview
 
 ### Core Domain
 
-| Table                        | Purpose                            | Key Columns                                                                                               |
-| :--------------------------- | :--------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| Table                      | Purpose                            | Key Columns                                                                                     |
+| :------------------------- | :--------------------------------- | :---------------------------------------------------------------------------------------------- |
 | `profiles`                 | User identity + subscription state | `role`, `subscription_tier`, `ai_credits_balance`, `stripe_customer_id`, `onboarding_completed` |
 | `activity_logs`            | Audit trail (36 typed actions)     | `user_id`, `action`, `entity_type`, `entity_id`, `metadata`                                     |
-| `notification_preferences` | Email opt-in/out                   | `user_id`, `marketing_emails`, `security_emails`                                                    |
+| `notification_preferences` | Email opt-in/out                   | `user_id`, `marketing_emails`, `security_emails`                                                |
 
 ### Billing Domain
 
-| Table             | Purpose                     | Key Columns                                                                                                       |
-| :---------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| Table           | Purpose                     | Key Columns                                                                                           |
+| :-------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------- |
 | `subscriptions` | Active subscriptions        | `user_id`, `provider_subscription_id`, `status`, `tier`, `current_period_end`, `cancel_at_period_end` |
-| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `amount_in_cents`                                                    |
-| `invoices`      | Payment receipts            | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                             |
-| `webhook_logs`  | Event audit + idempotency   | `event_id` (unique/provider), `provider`, `status`, `error_message`, `attempts`                         |
+| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `amount_in_cents`                                                |
+| `invoices`      | Payment receipts            | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                           |
+| `webhook_logs`  | Event audit + idempotency   | `event_id` (unique/provider), `provider`, `status`, `error_message`, `attempts`                       |
 
 ### Content Domain
 
-| Table                   | Purpose                  | Key Columns                                                                        |
-| :---------------------- | :----------------------- | :--------------------------------------------------------------------------------- |
+| Table                 | Purpose                  | Key Columns                                                            |
+| :-------------------- | :----------------------- | :--------------------------------------------------------------------- |
 | `posts`               | Blog articles            | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
-| `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                                 |
-| `contact_submissions` | Contact form entries     | `name`, `email`, `message`, `status`                                       |
-| `waitlist`            | Pre-launch email capture | `email`, `referral_source`                                                     |
+| `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                         |
+| `contact_submissions` | Contact form entries     | `name`, `email`, `message`, `status`                                   |
+| `waitlist`            | Pre-launch email capture | `email`, `referral_source`                                             |
 
 ### AI & Support Domain
 
-| Table                    | Purpose                 | Key Columns                                                                      |
-| :----------------------- | :---------------------- | :------------------------------------------------------------------------------- |
-| `ai_conversations`     | Chat sessions           | `user_id` (nullable/guests), `title`, `language`                           |
-| `ai_messages`          | Individual messages     | `conversation_id`, `role`, `content`, `token_count`                      |
+| Table                  | Purpose                 | Key Columns                                                            |
+| :--------------------- | :---------------------- | :--------------------------------------------------------------------- |
+| `ai_conversations`     | Chat sessions           | `user_id` (nullable/guests), `title`, `language`                       |
+| `ai_messages`          | Individual messages     | `conversation_id`, `role`, `content`, `token_count`                    |
 | `knowledge_base`       | RAG document store      | `title`, `content`, `embedding` (vector 768), `category`, `source_url` |
 | `support_tickets`      | Help desk tickets       | `user_id`, `subject`, `status`, `priority`, `assigned_to`              |
-| `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                      |
-| `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                          |
+| `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                    |
+| `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                      |
 
 ### Organization Domain
 
-| Table               | Purpose                   | Key Columns                                                     |
-| :------------------ | :------------------------ | :-------------------------------------------------------------- |
-| `organizations`   | Team/company entities     | `name`, `slug`, `owner_id`, `logo_url`                  |
-| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/admin/member)          |
-| `org_invitations` | Pending invites           | `org_id`, `email`, `role`, `invited_by`, `expires_at` |
+| Table             | Purpose                  | Key Columns                                           |
+| :---------------- | :----------------------- | :---------------------------------------------------- |
+| `organizations`   | Team/company entities    | `name`, `slug`, `owner_id`, `logo_url`                |
+| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/admin/member)      |
+| `org_invitations` | Pending invites          | `org_id`, `email`, `role`, `invited_by`, `expires_at` |
 
 ### Developer Tools Domain
 
-| Table              | Purpose              | Key Columns                                                                     |
-| :----------------- | :------------------- | :------------------------------------------------------------------------------ |
+| Table            | Purpose              | Key Columns                                                           |
+| :--------------- | :------------------- | :-------------------------------------------------------------------- |
 | `api_keys`       | API key management   | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`     |
 | `api_usage_logs` | API request tracking | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms` |
 | `projects`       | User/org projects    | `user_id`, `org_id`, `name`, `description`, `status`                  |
 
 ### Security Domain
 
-| Table                   | Purpose                    | Key Columns                                                                  |
-| :---------------------- | :------------------------- | :--------------------------------------------------------------------------- |
+| Table                 | Purpose                    | Key Columns                                                        |
+| :-------------------- | :------------------------- | :----------------------------------------------------------------- |
 | `passkeys`            | WebAuthn credentials       | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
-| `webauthn_challenges` | Temporary challenges (60s) | `challenge`, `user_id`, `expires_at`                                   |
-| `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`                |
+| `webauthn_challenges` | Temporary challenges (60s) | `challenge`, `user_id`, `expires_at`                               |
+| `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`              |
+| `auth_events`         | Security event log         | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
 
 ### Affiliate Domain
 
-| Table                 | Purpose             | Key Columns                                                        |
-| :-------------------- | :------------------ | :----------------------------------------------------------------- |
+| Table               | Purpose             | Key Columns                                                |
+| :------------------ | :------------------ | :--------------------------------------------------------- |
 | `affiliates`        | Affiliate accounts  | `user_id`, `code`, `commission_rate`, `status`             |
 | `referrals`         | Tracked visits      | `affiliate_id`, `referred_user_id`, `ip_hash`, `converted` |
-| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount_in_cents`, `status`                  |
+| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount_in_cents`, `status`                |
 
 ---
 
@@ -90,7 +91,8 @@ lib/db/
     ├── ai-support.ts      # ai_conversations, ai_messages, knowledge_base, tickets, replies, legal
     ├── organizations.ts   # organizations, org_members, org_invitations
     ├── api-keys.ts        # api_keys, api_usage_logs, projects
-    ├── security.ts        # passkeys, webauthn_challenges, user_legal_consents
+    ├── security.ts        # passkeys, webauthn_challenges
+    ├── legal.ts           # user_legal_consents (GDPR consent tracking)
     └── affiliates.ts      # affiliates, referrals, affiliate_payouts
 ```
 
@@ -135,13 +137,13 @@ await db
 
 ### Design Conventions
 
-| Convention                   | Rationale                                         |
-| :--------------------------- | :------------------------------------------------ |
-| UUID primary keys            | Globally unique, no sequential enumeration        |
+| Convention                 | Rationale                                         |
+| :------------------------- | :------------------------------------------------ |
+| UUID primary keys          | Globally unique, no sequential enumeration        |
 | `timestamptz`              | Timezone-aware, no UTC bugs                       |
-| `text` not `varchar`     | PostgreSQL treats identically, avoids limits      |
-| Hard deletes + CASCADE       | Simpler model;`activity_logs` preserves history |
-| JSONB for metadata           | Flexible extension (goals, line_items)            |
+| `text` not `varchar`       | PostgreSQL treats identically, avoids limits      |
+| Hard deletes + CASCADE     | Simpler model;`activity_logs` preserves history   |
+| JSONB for metadata         | Flexible extension (goals, line_items)            |
 | Indexes inside `pgTable()` | Turbopack crashes with standalone (Drizzle #5064) |
 
 ---
@@ -153,22 +155,62 @@ await db
 Atomic credit deduction with `FOR UPDATE` row locking:
 
 ```sql
-CREATE OR REPLACE FUNCTION deduct_credits(p_user_id UUID, p_cost INTEGER)
-RETURNS INTEGER AS $$
-DECLARE current_balance INTEGER;
+CREATE OR REPLACE FUNCTION public.deduct_credits(
+  p_user_id UUID,
+  p_cost INTEGER
+) RETURNS INTEGER
+  LANGUAGE plpgsql
+  SECURITY DEFINER
+AS $$
+DECLARE
+  v_balance   INTEGER;
+  v_tier      TEXT;
+  v_tier_limit INTEGER;
 BEGIN
-  SELECT ai_credits_balance INTO current_balance
-  FROM profiles WHERE id = p_user_id FOR UPDATE;
-
-  IF current_balance < p_cost THEN
-    RAISE EXCEPTION 'Insufficient credits';
+  IF p_cost <= 0 THEN
+    RAISE EXCEPTION 'Cost must be positive';
   END IF;
 
-  UPDATE profiles SET ai_credits_balance = ai_credits_balance - p_cost
-  WHERE id = p_user_id;
-  RETURN current_balance - p_cost;
+  SELECT ai_credits_balance, subscription_tier
+    INTO v_balance, v_tier
+    FROM profiles WHERE id = p_user_id FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'User not found';
+  END IF;
+
+  v_tier_limit := CASE v_tier
+    WHEN 'free'    THEN 100
+    WHEN 'starter' THEN 1000
+    WHEN 'pro'     THEN 10000
+    ELSE 100
+  END;
+
+  IF v_balance < p_cost THEN
+    RAISE EXCEPTION 'Insufficient credits: % available, % required', v_balance, p_cost;
+  END IF;
+
+  UPDATE profiles
+     SET ai_credits_balance = ai_credits_balance - p_cost,
+         credits_used = credits_used + p_cost
+   WHERE id = p_user_id;
+
+  INSERT INTO activity_logs (user_id, action, entity_type, entity_id, metadata)
+  VALUES (
+    p_user_id, 'credits_deducted', 'profile', p_user_id,
+    jsonb_build_object('cost', p_cost, 'old_balance', v_balance,
+                       'new_balance', v_balance - p_cost, 'tier_limit', v_tier_limit)
+  );
+
+  RETURN v_balance - p_cost;
 END;
-$$ LANGUAGE plpgsql;
+$$;
+
+-- Restrict to service_role only
+REVOKE ALL ON FUNCTION public.deduct_credits(UUID, INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.deduct_credits(UUID, INTEGER) FROM anon;
+REVOKE ALL ON FUNCTION public.deduct_credits(UUID, INTEGER) FROM authenticated;
+GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER) TO service_role;
 ```
 
 ### search_knowledge_base
@@ -236,7 +278,7 @@ CREATE INDEX idx_knowledge_base_embedding ON knowledge_base
 
 ## 🛡️ RLS
 
-All 29 tables. Policies in `supabase/schema.sql`.
+All 30 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
@@ -277,7 +319,7 @@ npm run db:studio    # Drizzle Studio (localhost:4983)
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

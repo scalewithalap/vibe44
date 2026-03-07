@@ -1,6 +1,6 @@
 ---
 name: agentnative-backend
-description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (29 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
+description: Backend architecture, schema, patterns, and security for AI agent code generation. Covers Server Actions, API routes, Drizzle schema (30 tables), Universal Payment Adapter (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
 ---
 
 # AgentNative Backend Architecture
@@ -252,7 +252,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ---
 
-## Database Schema (29 Tables)
+## Database Schema (30 Tables)
 
 > **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
 
@@ -287,8 +287,9 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 | `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
 | `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
 | `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+| `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
 
-**Critical SQL Functions:** `deduct_credits()` (atomic `FOR UPDATE` lock), `search_knowledge_base()` (pgvector cosine), `cleanup_expired_webauthn_challenges()` (hourly cron)
+**Critical SQL Functions:** `deduct_credits()` (atomic `FOR UPDATE` lock, tier validation, activity logging, `service_role` only), `search_knowledge_base()` (pgvector cosine), `cleanup_expired_webauthn_challenges()` (hourly cron)
 
 **Role Values:** `'user'` (default), `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
 

@@ -37,7 +37,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography. Premium from pixel #1.                      |
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                       |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                     |
-| 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 29 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant. |
+| 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 30 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant. |
 | 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agent/skills/` + `.agent/workflows/` = zero hallucination.                               |
 
 ---
@@ -209,7 +209,7 @@ Security isn't a feature you add later. It's in every layer:
 
 | Layer                    | Implementation                                                 | Protects Against                       |
 | :----------------------- | :------------------------------------------------------------- | :------------------------------------- |
-| **RLS**                  | Policies on all 29 tables                                      | Data isolation between users/tenants   |
+| **RLS**                  | Policies on all 30 tables                                      | Data isolation between users/tenants   |
 | **Edge Rate Limiting**   | Upstash Redis at middleware                                    | DDoS, brute force, credential stuffing |
 | **Circuit Breaker**      | Auto IP ban after 5 violations                                 | Persistent attackers                   |
 | **CSP Headers**          | Nonce-based via `proxy.ts` + `'strict-dynamic'`                | XSS, code injection, clickjacking      |
@@ -427,7 +427,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="eyJ..."
 npm run db:push
 ```
 
-Drizzle Kit pushes 29 tables to Supabase. Verify in Dashboard > Table Editor.
+Drizzle Kit pushes 30 tables to Supabase. Verify in Dashboard > Table Editor.
 
 ### Step 4: Launch
 
@@ -509,7 +509,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem
     /types.ts              #    PaymentProvider interface contract
   /ai                      # 🧠 Gemini Client, prompts, RAG utilities
-  /db                      # 🗄️ Drizzle Schema (29 tables), migrations
+  /db                      # 🗄️ Drizzle Schema (30 tables), migrations
   /email                   # 📧 Email Adapter (Postmark/Resend) + templates
   /security                # 🛡️ SSRF validator, crypto utilities, security alerts
   /config.ts               # ⚙️ Central configuration (brand, pricing, features)
@@ -576,12 +576,12 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **Voice Chat (TTS/STT)**    |      ✅ ElevenLabs      |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **Glassmorphism Design**    |       ✅ Complete       |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
 | **AI Agent Architecture**   |  ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
-| **RLS**                     |    ✅ All 29 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
+| **RLS**                     |    ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
 | **Multi-Tenancy / Orgs**    |      ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
 | **Affiliate System**        |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |           ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |    ✅ 466 tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   |    ✅ 514 tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis     |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB  |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

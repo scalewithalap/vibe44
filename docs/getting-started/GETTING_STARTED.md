@@ -60,7 +60,7 @@ Everything else is optional. The app gracefully degrades — payments, AI, email
 npm run db:push
 ```
 
-Creates all 29 tables, indexes, and SQL functions. See [DATABASE.md](../architecture/DATABASE.md).
+Creates all 30 tables, indexes, and SQL functions. See [DATABASE.md](../architecture/DATABASE.md).
 
 ### Apply RLS
 
