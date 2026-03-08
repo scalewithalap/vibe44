@@ -31,14 +31,14 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 
 > 💡 Every line of code exists because it solves a real problem between "idea" and "a ready product." Nothing vanity. Everything velocity.
 
-| Problem                      | Real-World Cost                                                   | AgentNative Solution                                                                                                       |
-| :--------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
-| 💸**Payment vendor lock-in** | Migrations cost 50+ engineering hours                             | **Universal Payment Adapter** — swap 5 providers with one env var. Zero code changes.                                      |
-| 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography. Premium from pixel #1.                      |
-| ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                       |
-| 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                     |
-| 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 30 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant. |
-| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agent/skills/` + `.agent/workflows/` = zero hallucination.                               |
+| Problem                      | Real-World Cost                                                   | AgentNative Solution                                                                                                                                                      |
+| :--------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 💸**Payment vendor lock-in** | Migrations cost 50+ engineering hours                             | **Universal Payment Adapter** — swap 5 providers with one env var. Zero code changes.                                                                                     |
+| 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography, collapsible nested navigation, and fully localized marketing forms. Premium from pixel #1. |
+| ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
+| 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                                    |
+| 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 30 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant.                                                |
+| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agent/skills/` + `.agent/workflows/` = zero hallucination.                                                                              |
 
 ---
 
@@ -139,17 +139,21 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 
 Looks like you had a dedicated design team. You didn't.
 
-| Element               | Implementation                                         | Why                                        |
-| :-------------------- | :----------------------------------------------------- | :----------------------------------------- |
-| **Crystal Surfaces**  | `bg-white/5 backdrop-blur-2xl border-white/10`         | Depth without heaviness — premium feel     |
-| **Touch-First UI**    | Strict 44px tap targets, iOS safe-zones (`min-h-dvh`)  | Native mobile app feel on the web          |
-| **GlowCard**          | Animated shine, mesh gradient, colored glow            | Conversion-point attention magnet          |
-| **Spring Animations** | `stiffness: 50`, staggered fade-ins via `motion/react` | Alive and responsive, not janky            |
-| **Bento Grids**       | 8-column responsive system                             | High info density, zero overload           |
-| **Tri-Font Stack**    | Host Grotesk + DM Sans + JetBrains Mono                | Professional hierarchy that guides the eye |
-| **Split-Screen Auth** | `AuthBranding` left + form right                       | Social proof during auth reduces drop-off  |
-| **OKLCH Colors**      | Perceptually uniform tokens                            | No "muddy" gradients across screens        |
-| **Emoji Loader**      | Spinning `⏳` replaces spinner icons                   | Distinctive, lightweight, consistent       |
+| Element                  | Implementation                                         | Why                                           |
+| :----------------------- | :----------------------------------------------------- | :-------------------------------------------- |
+| **Crystal Surfaces**     | `bg-white/5 backdrop-blur-2xl border-white/10`         | Depth without heaviness — premium feel        |
+| **Touch-First UI**       | Strict 44px tap targets, iOS safe-zones (`min-h-dvh`)  | Native mobile app feel on the web             |
+| **GlowCard**             | Animated shine, mesh gradient, colored glow            | Conversion-point attention magnet             |
+| **Spring Animations**    | `stiffness: 50`, staggered fade-ins via `motion/react` | Alive and responsive, not janky               |
+| **Bento Grids**          | 8-column responsive system                             | High info density, zero overload              |
+| **Tri-Font Stack**       | Host Grotesk + DM Sans + JetBrains Mono                | Professional hierarchy that guides the eye    |
+| **Split-Screen Auth**    | `AuthBranding` left + form right                       | Social proof during auth reduces drop-off     |
+| **OKLCH Colors**         | Perceptually uniform tokens                            | No "muddy" gradients across screens           |
+| **Emoji Loader**         | Spinning `⏳` replaces spinner icons                   | Distinctive, lightweight, consistent          |
+| **Pixel-Perfect Mobile** | `px-4 md:px-8 max-w-7xl` standardized + adaptive align | Consistent boundaries, no layout drift        |
+| **Theme-Aware Logos**    | `dark:hidden` / `hidden dark:block` conditional render | Brand integrity across light and dark modes   |
+| **Collapsible Nav**      | Animated dropdown sub-links on Home (hover + tap)      | Clean header with deep navigation hierarchy   |
+| **Localized Forms**      | Newsletter inputs use `next-intl` translation keys     | End-to-end i18n across all marketing surfaces |
 
 > 💡 Built on Tailwind v4 CSS custom properties. Override any design token in global CSS — no component files touched.
 
@@ -173,7 +177,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | :---------------------- | :--------------------------------- | :---------------------------------------------------------- |
 | **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview      | Detects input language, responds in kind                    |
 | **AI Intent Detection** | Gemini `classifyIntent()`          | Escalation, priority classification — any language          |
-| **RAG Pipeline**        | `text-embedding-004` + pgvector    | Semantic search over your knowledge base                    |
+| **RAG Pipeline**        | `gemini-embedding-001` + pgvector  | Semantic search over your knowledge base                    |
 | **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API | Voice conversations in 29+ languages                        |
 | **Real-Time Sync**      | Supabase Realtime Broadcasts       | Live sync between user widget and admin                     |
 | **Lazy Creation**       | Server Actions                     | Conversations created on first message — zero empty records |
@@ -224,7 +228,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                     | Credit inflation via negatives         |
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                  | Privilege escalation                   |
 | **Cursor Pagination**    | All admin queries cursor-based                                 | Memory exhaustion                      |
-| **Invoice Lockdown**     | INSERT restricted to `service_role` only                       | User-fabricated invoices               |
+| **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK   | User-fabricated or negative invoices   |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder                     | Cross-user file uploads                |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first            | Deploying broken code                  |
 
@@ -361,22 +365,22 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer          | Technology                      | Why                                                                                                          |
-| :------------- | :------------------------------ | :----------------------------------------------------------------------------------------------------------- |
-| **Framework**  | Next.js 16 (App Router)         | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security. |
-| **Styling**    | Tailwind v4 + shadcn/ui         | Native CSS approach. Component ownership (no npm dependency).                                                |
-| **Language**   | TypeScript 5 (Strict) + Zod     | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                              |
-| **Database**   | Supabase (PostgreSQL 15)        | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
-| **ORM**        | Drizzle ORM                     | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
-| **Payments**   | Universal Adapter               | Strategy Pattern — 5 providers. Swap via env var.                                                            |
-| **Email**      | Postmark / Resend (Adapter)     | Deliverability vs. DX. Swap via env var. 6 i18n-ready React Email templates.                                 |
-| **AI Chat**    | Google Gemini (2.5 Flash Lite)  | Fast inference, large context, cost-effective. Streaming.                                                    |
-| **RAG**        | pgvector +`text-embedding-004`  | 768-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                     |
-| **Voice**      | ElevenLabs + Web Audio API      | High-quality TTS/STT. No UI framework dependencies.                                                          |
-| **Queue**      | Upstash QStash                  | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
-| **Analytics**  | Universal Adapter (9 providers) | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
-| **Rate Limit** | Upstash Redis                   | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
-| **i18n**       | next-intl (EN/ES/FR)            | Cookie-based locale switcher. 14 sub-modules. Automated discrepancy detection.                               |
+| Layer          | Technology                       | Why                                                                                                          |
+| :------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| **Framework**  | Next.js 16 (App Router)          | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security. |
+| **Styling**    | Tailwind v4 + shadcn/ui          | Native CSS approach. Component ownership (no npm dependency).                                                |
+| **Language**   | TypeScript 5 (Strict) + Zod      | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                              |
+| **Database**   | Supabase (PostgreSQL 15)         | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
+| **ORM**        | Drizzle ORM                      | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
+| **Payments**   | Universal Adapter                | Strategy Pattern — 5 providers. Swap via env var.                                                            |
+| **Email**      | Postmark / Resend (Adapter)      | Deliverability vs. DX. Swap via env var. 6 i18n-ready React Email templates.                                 |
+| **AI Chat**    | Google Gemini (2.5 Flash Lite)   | Fast inference, large context, cost-effective. Streaming.                                                    |
+| **RAG**        | pgvector +`gemini-embedding-001` | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
+| **Voice**      | ElevenLabs + Web Audio API       | High-quality TTS/STT. No UI framework dependencies.                                                          |
+| **Queue**      | Upstash QStash                   | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
+| **Analytics**  | Universal Adapter (9 providers)  | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
+| **Rate Limit** | Upstash Redis                    | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
+| **i18n**       | next-intl (EN/ES/FR)             | Cookie-based locale switcher. 14 sub-modules. Automated discrepancy detection.                               |
 
 ---
 

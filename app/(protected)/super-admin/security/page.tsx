@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import {
   getSecurityOverview,
   getSecurityEvents,

@@ -9,9 +9,9 @@
  */
 
 import { getTickets } from "@/app/actions/support-tickets";
-import { TicketList } from "@/components/support/ticket-list";
+import { TicketList } from "@/components/support/dashboard/ticket-list";
 import { Metadata } from "next";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";

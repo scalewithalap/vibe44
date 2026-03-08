@@ -16,7 +16,7 @@ import { config } from "@/lib/config";
 import { isBlogEnabled, isDocsEnabled } from "@/lib/config/app";
 import { ArrowRight, Send, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import { Input } from "@/components/ui/input";
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
 
@@ -50,13 +50,13 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-background text-foreground border-t border-slate-200/50 w-full relative z-10">
+    <footer className="bg-background text-foreground w-full relative z-10">
       {/* 
         =============================================================================
         MERGED CTA SECTION
         =============================================================================
        */}
-      <div className="pt-24 pb-20 w-full px-4 overflow-hidden relative">
+      <div className="pt-4 pb-18 w-full px-4 overflow-hidden relative">
         <div className="absolute inset-0 bg-linear-to-b from-white dark:from-background to-slate-50/50 dark:to-background pointer-events-none" />
 
         {/* Massive rounded CTA container */}
@@ -130,14 +130,14 @@ export function Footer() {
         FOOTER LINKS GRID
         =============================================================================
        */}
-      <div className="container px-4 relative z-10 max-w-7xl mx-auto pb-8 pt-8 md:pt-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 mb-16">
+      <div className="container px-6 relative z-10 max-w-7xl mx-auto pb-8 pt-8 md:pt-16">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 mb-16">
           {/* Brand Column (4 cols) */}
           <m.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="lg:col-span-4 space-y-6"
+            className="col-span-2 lg:col-span-4 flex flex-col items-center text-center lg:items-start lg:text-left space-y-4"
           >
             <Link href="/" className="flex items-center gap-3 group">
               <Image
@@ -158,7 +158,7 @@ export function Footer() {
             <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
               {t("description")}
             </p>
-            <div className="flex gap-3 pt-2">
+            <div className="flex gap-3 pt-2 justify-center lg:justify-start">
               <SocialLink
                 href={config.app.social.x}
                 icon={<Icons.X className="w-4 h-4" />}
@@ -183,7 +183,7 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.1 }}
-            className="lg:col-span-2 space-y-6"
+            className="col-span-1 lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.product")}
@@ -203,7 +203,7 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="lg:col-span-2 space-y-6"
+            className="col-span-1 lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.company")}
@@ -224,55 +224,61 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
-            className="lg:col-span-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 p-8 rounded-3xl shadow-sm"
+            className="col-span-2 lg:col-span-4 text-center bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-700 p-8 rounded-3xl shadow-sm"
           >
-            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-3 tracking-tight">
+            <h2 className="font-semibold text-2xl text-slate-900 dark:text-slate-100 mb-3 tracking-tight">
               {t("newsletterTitle")}
-            </h4>
+            </h2>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
               {t("newsletterDesc")}
             </p>
-            <form className="flex gap-3" onSubmit={(e) => e.preventDefault()}>
-              <FloatingLabelInput
+            <form
+              className="flex flex-col sm:flex-row gap-3 w-full"
+              onSubmit={(e) => e.preventDefault()}
+            >
+              <Input
                 type="email"
                 id="newsletter-email"
-                label={tCommon("emailPlaceholder")}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm"
+                placeholder={tCommon("emailPlaceholder")}
+                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm w-full px-4"
               />
               <Button
                 size="icon"
-                className="bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shrink-0 h-12 w-12 shadow-sm transition-transform active:scale-95"
+                className="bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shrink-0 h-12 w-full sm:w-12 shadow-sm transition-transform active:scale-95 flex items-center justify-center font-bold"
               >
-                <Send className="w-5 h-5" />
+                <span className="sm:hidden text-lg">
+                  {tCommon("subscribe")}
+                </span>
+                <Send className="w-5 h-5 shrink-0" />
               </Button>
             </form>
           </m.div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-slate-200/60 pt-8 flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-slate-500 pb-8">
-          <p className="font-medium text-center md:text-left">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-5 -mt-4 text-sm text-slate-500">
+          <p className="font-medium text-[16px] text-center md:text-left">
             {t("copyright", {
               year: currentYear,
               company: config.app.name,
             })}
           </p>
-          <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-8 gap-y-4">
+          <div className="flex flex-row flex-wrap justify-center items-center gap-x-4">
             <Link
               href="/privacy"
-              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.privacyPolicy")}
             </Link>
             <Link
               href="/terms"
-              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.termsOfService")}
             </Link>
             <Link
               href="/cookies"
-              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.cookiePolicy")}
             </Link>

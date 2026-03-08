@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 9th March, 2026
+## [1.0.0] - 12th March, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -13,6 +13,10 @@
 - **OKLCH Color System** — Perceptually uniform tokens for consistent rendering
 - **Touch-First Ergonomics** — Strict minimum 44px tap targets (`min-h-[44px] min-w-[44px]`) mapped across all interactive elements
 - **Fluid Layout Architecture** — Seamless scaling padding/margins (`p-4` to `p-6`), dynamic typography headers (`text-3xl` to `text-5xl`), and automatic Bento Grid column collapse (`grid-cols-1` on `< 768px`)
+- **Standardized Container Padding** — All marketing/landing page sections use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper for pixel-perfect left/right alignment across Hero, Features, Problems, ROI Calculator, Pricing, Digital Products, Testimonials, Comparison, FAQ, and Developer Experience sections
+- **Mobile-First Content Alignment** — Split-layout text sections (Problems, Hero, DX) center headings and descriptions on mobile (`text-center items-center`) and left-align on desktop (`lg:text-left lg:items-start`)
+- **Dynamic Theme-Aware Logos** — Header, Footer, and Sidebar conditionally render `logo.png` (light) / `logo-white.png` (dark) via `dark:hidden` / `hidden dark:block` classes
+- **Dark Mode Deep Audit** — Systematic pass across all landing page surfaces: header pills (`dark:bg-white/5`), terminal badges (`dark:border-white/5`), floating inputs (`dark:bg-white/5`), comparison tables, testimonial cards, ROI calculator controls, and footer CTA gradients
 - **iOS Safe Area Integration** — Comprehensive `env(safe-area-inset-bottom)` and `min-h-screen-dvh` handling to prevent browser chrome collisions and overlapping sticky overlays
 - **Bento Grid Layouts** — 8-column responsive grid for high information density
 - **GlowCard Component** — Animated shine, mesh gradients, colored glow effects
@@ -25,6 +29,10 @@
 - **Server-Driven Feature Stripping** — Disabled features removed from virtual DOM via `if (!is[Feature]Enabled()) return null` — no hidden DOM, no bundle bloat
 - **Search Icon Alignment** — Vertically centered across all searchbar instances
 - **Input Typography** — Global CSS: `font-heading` + `-tracking-[0.3px]` + `font-medium` on inputs/selects; `[type="file"]` inherits button tracking
+- **Collapsible Nested Navigation** — Primary navigation items (e.g., "Home") expand into sub-link dropdowns with animated chevrons on both desktop (hover) and mobile (tap), using `motion/react` for smooth height and opacity transitions
+- **Mobile Footer Ergonomics** — Brand column (logo, tagline, social links) centers horizontally on mobile; link sections use `grid-cols-2` for compact dual-column layouts; legal links wrap into a tight `flex-wrap` row
+- **Localized Newsletter Forms** — Footer email placeholders and "Subscribe" button text use `next-intl` translation keys (`tCommon("emailPlaceholder")`, `tCommon("subscribe")`) across all 3 locales (en, es, fr)
+- **Mobile Overlay Scroll Safety** — Navigation overlays apply `max-h-[calc(100vh-6rem)]` + `overflow-y-auto` with a `custom-scrollbar` class to prevent content cutoff on short devices; header CTAs gracefully hide when the mobile menu is open
 
 ### 🔐 Authentication & Authorization
 
@@ -98,7 +106,7 @@
 - **Shared Singleton** — `getGeminiClient()` eliminates duplicate client initialization
 - **Centralized Title** — `DEFAULT_CONVERSATION_TITLE` constant for i18n readiness
 - **Feature Gate** — `isGeminiEnabled()` export for AI feature flag checks
-- **RAG Pipeline** — `text-embedding-004` + pgvector (768 dimensions)
+- **RAG Pipeline** — `gemini-embedding-001` + pgvector (3072 dimensions)
 - **Knowledge Base** — Admin-managed docs with vector embeddings
 - **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v2`, diarization, event tagging) + Web Audio API
 - **STT API Route** — `POST /api/support/voice/stt` with file validation (25MB, 6 formats), optional diarization and event tagging
@@ -179,7 +187,7 @@
 - **Rate Limiting** — Upstash Redis, tier-based limits, circuit breaker (auto IP ban), `x-real-ip` preference; graceful degradation (tier-based fails open, edge fails closed when Redis unavailable)
 - **Webhook Verification** — HMAC-SHA256 per provider; Creem uses `timingSafeEqual`; idempotency via `webhook_logs`
 - **Input Validation** — Zod factory functions with i18n errors; UUID validation on all routes; `z.enum()` for query params
-- **RLS** — 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT = `service_role` only; `post-images` scoped per user; `auth_events` append-only
+- **RLS** — 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT = `service_role` + `amount > 0` CHECK; `post-images` scoped per user; `auth_events` append-only
 - **Data Minimization** — Explicit column selection on all user-facing queries
 - **Error Sanitization** — Generic/translated errors; no `error.message` exposure; PII redacted in QStash logs
 - **Pagination** — Cursor-based (max 100) on projects, orgs, affiliates, waitlist; offset (max 200) on invoices; knowledge base capped at 100

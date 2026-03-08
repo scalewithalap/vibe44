@@ -23,7 +23,7 @@ import { createClient } from "@/lib/supabase/client";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
-import { AuthBranding } from "@/components/auth/auth-branding";
+import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 
 export default function VerifiedPage() {
   const router = useRouter();

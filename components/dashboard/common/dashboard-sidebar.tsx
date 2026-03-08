@@ -12,9 +12,9 @@
 
 import * as React from "react";
 import { Rocket } from "lucide-react";
-import { NavMain } from "@/components/dashboard/layout/sidebar-main-nav";
+import { NavMain } from "@/components/dashboard/common/sidebar-main-nav";
 import { SuperAdminSidebar } from "@/components/super-admin/layout/super-admin-sidebar";
-import { NavUser } from "@/components/dashboard/layout/siderbar-user-nav";
+import { NavUser } from "@/components/dashboard/common/siderbar-user-nav";
 import {
   Sidebar,
   SidebarContent,

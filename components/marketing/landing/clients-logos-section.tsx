@@ -44,7 +44,7 @@ export function LogoTicker({ logos, title, className }: LogoTickerProps) {
     <section
       className={cn("py-12 md:py-16 bg-background overflow-hidden", className)}
     >
-      <div className="container px-4 md:px-6 mb-8">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl mb-8">
         <p className="text-center text-sm font-medium text-muted-foreground">
           {title}
         </p>

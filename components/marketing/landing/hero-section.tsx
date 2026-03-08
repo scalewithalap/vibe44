@@ -23,6 +23,8 @@ import { useTranslations } from "next-intl";
  * @prop {boolean} showMockup - Whether to show the 3D mockup (default: false).
  */
 import { config } from "@/lib/config";
+import { isWaitlistEnabled } from "@/lib/config/app";
+import { WaitlistModal } from "@/components/marketing/interactive/waitlist-modal";
 
 interface HeroProps {
   children?: React.ReactNode;
@@ -34,7 +36,8 @@ interface HeroProps {
 export function Hero({ children }: HeroProps) {
   const tHero = useTranslations("Hero");
   const t = useTranslations("Hero");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
+  const tWaitlist = useTranslations("Waitlist");
 
   const pill = tHero("pill", { company: config.app.shortName });
   const title = (
@@ -48,22 +51,22 @@ export function Hero({ children }: HeroProps) {
   const description = tHero("description", { company: config.app.shortName });
   const primaryCta = { text: tHero("primaryCta"), href: "/signup" };
   const trustedBy = tHero("trustedBy");
-  const showMockup = false;
-  const mockupImage = "/dashboard-preview.png";
+  const showMockup = true;
+  const mockupImage = "/dashboard-mockup.png";
 
   return (
-    <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-24 md:pt-32 pb-12">
+    <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-32 sm:pt-42 pb-12">
       {/* Content */}
-      <div className="container relative z-10 flex flex-col items-center text-center px-4 max-w-7xl mb-12">
+      <div className="container relative z-10 flex flex-col items-center text-center px-4 max-w-7xl mb-6">
         {/* Pill */}
         {pill && (
           <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="mb-8"
+            className="mb-6"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted/50 border border-border backdrop-blur-md text-sm font-medium text-muted-foreground hover:bg-muted transition-colors cursor-default">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted/50 border border-border backdrop-blur-md text-sm font-medium text-primary hover:bg-muted transition-colors cursor-default">
               <span>{pill}</span>
               <ChevronRight className="w-3 h-3 text-primary" />
             </div>
@@ -75,7 +78,7 @@ export function Hero({ children }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-8"
+          className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6 lg:mb-8"
         >
           {title}
         </m.h1>
@@ -85,7 +88,7 @@ export function Hero({ children }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="max-w-2xl text-lg md:text-xl text-muted-foreground mb-12 leading-relaxed font-body"
+          className="max-w-2xl text-lg md:text-xl text-muted-foreground mb-6 lg:mb-10 leading-relaxed font-body"
         >
           {description}
         </m.p>
@@ -95,17 +98,8 @@ export function Hero({ children }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center gap-8 md:gap-12"
+          className="flex flex-col sm:flex-row items-center gap-6 md:gap-10"
         >
-          {/* Primary CTA */}
-          <Link
-            href={primaryCta.href}
-            className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-full bg-primary px-8 font-medium text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
-          >
-            <span className="mr-2">{primaryCta.text}</span>
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-          </Link>
-
           {/* Social Proof */}
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
@@ -137,6 +131,24 @@ export function Hero({ children }: HeroProps) {
               </span>
             </div>
           </div>
+
+          {/* Primary CTA */}
+          {isWaitlistEnabled() ? (
+            <WaitlistModal>
+              <button className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]">
+                <span className="mr-2">{tWaitlist("join")}</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+            </WaitlistModal>
+          ) : (
+            <Link
+              href={primaryCta.href}
+              className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
+            >
+              <span className="mr-2">{primaryCta.text}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          )}
         </m.div>
 
         {/* Optional 3D Mockup (Hidden by default to match reference) */}
@@ -145,15 +157,16 @@ export function Hero({ children }: HeroProps) {
             initial={{ opacity: 0, scale: 0.95, y: 50 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, type: "spring" }}
-            className="perspective-1000 w-full max-w-5xl mt-20"
+            className="perspective-1000 w-full max-w-6xl mt-12"
           >
             <div className="relative rounded-xl md:rounded-2xl border border-white/10 bg-white/5 p-2 backdrop-blur-sm shadow-2xl ring-1 ring-white/10 lg:rounded-3xl">
-              <div className="relative aspect-video overflow-hidden rounded-lg md:rounded-xl border border-white/10 bg-background/50">
+              <div className="relative overflow-hidden rounded-lg md:rounded-xl border border-white/10 bg-background/50">
                 <Image
                   src={mockupImage}
                   alt={t("altMockup")}
-                  fill
-                  className="object-cover object-top"
+                  width={1920}
+                  height={1080}
+                  className="w-full h-auto"
                   priority
                 />
               </div>

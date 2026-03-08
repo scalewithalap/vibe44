@@ -22,7 +22,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import type { Message } from "@/components/support/chat-messages";
+import type { Message } from "@/components/support/public/chat-messages";
 import { createClient } from "@/lib/supabase/client";
 import { deleteAiConversation } from "@/app/actions/support-tickets";
 import { toast } from "sonner";

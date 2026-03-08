@@ -83,9 +83,11 @@ Every directory = one domain. No file serves two masters. Average file: <200 lin
 | `app/(protected)/`        |    38 |      ~150 | Dashboard pages  |
 | `app/actions/`            |    25 |      ~200 | Server Actions   |
 | `components/ui/`          |   57+ |       ~80 | UI primitives    |
-| `components/marketing/`   |    22 |      ~100 | Landing sections |
-| `components/dashboard/`   |    32 |      ~120 | Dashboard UI     |
-| `components/super-admin/` |    13 |      ~150 | Admin modules    |
+| `components/marketing/`   |    20 |      ~100 | Landing sections |
+| `components/dashboard/`   |    31 |      ~120 | Dashboard UI     |
+| `components/super-admin/` |    16 |      ~150 | Admin modules    |
+| `components/auth/`        |    10 |      ~100 | Auth UI          |
+| `components/support/`     |    11 |      ~120 | Support widgets  |
 | `lib/payments/`           |    10 |      ~150 | Payment adapters |
 | `lib/ai/`                 |     6 |      ~120 | Gemini, RAG      |
 | `lib/email/`              |    13 |      ~100 | Email adapters   |
@@ -173,7 +175,7 @@ SKILL.md declares it. Every existing action reinforces it.
 | Capability         | Technology                          | Implementation                                              |
 | :----------------- | :---------------------------------- | :---------------------------------------------------------- |
 | AI Chat            | Gemini 3.1 Flash-Lite Preview       | 100+ languages, intent classification, guest access         |
-| RAG Knowledge Base | `text-embedding-004` + pgvector     | 768-dim, cosine similarity, admin-managed                   |
+| RAG Knowledge Base | `gemini-embedding-001` + pgvector   | 3072-dim, cosine similarity, admin-managed                  |
 | Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                                |
 | Voice (STT)        | ElevenLabs `scribe_v2`              | Multilingual, MediaRecorder API, diarization, event tagging |
 | Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based                 |

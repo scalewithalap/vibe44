@@ -12,6 +12,7 @@ export {
   jsonb,
   index,
   uniqueIndex,
+  check,
 } from "drizzle-orm/pg-core";
 
-export { relations } from "drizzle-orm";
+export { relations, sql } from "drizzle-orm";

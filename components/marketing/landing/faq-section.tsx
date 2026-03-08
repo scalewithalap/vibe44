@@ -113,7 +113,7 @@ export function FAQ({
   ];
   return (
     <section className="py-24 relative" id="faq">
-      <div className="container px-4 max-w-3xl mx-auto">
+      <div className="container mx-auto px-4 md:px-8 max-w-3xl">
         <div className="text-center mb-16">
           <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-4">
             {displayTitle}

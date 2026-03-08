@@ -127,6 +127,8 @@ import { CornerDownLeft } from "lucide-react";
 2. **Prevent iOS Form Zoom:** Form inputs MUST use `text-base` for mobile to prevent auto-zooming. Example: `text-base md:text-sm`.
 3. **Graceful Stacking:** Strict grids must collapse on small screens. Example: Instead of `grid-cols-2`, use `flex-col sm:grid-cols-2` or `grid-cols-1 sm:grid-cols-2`.
 4. **Data Overflows:** Wrap wide datasets, Tables, and Charts inside `overflow-x-auto`.
+5. **Container Padding Standard:** Marketing/landing page sections use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner `<div>`, NOT on the `<section>`.
+6. **Mobile Content Centering:** Split-layout text sections default to `text-center items-center` on mobile, switching to `lg:text-left lg:items-start` on desktop.
 
 ### Chart Colors
 
@@ -159,14 +161,20 @@ npm run lint
 - [ ] Uses `cn()` for class merging
 - [ ] Accepts `className` prop for extensibility
 - [ ] Follows Glassmorphism 2.0 patterns
+- [ ] Container Padding: Uses `container mx-auto px-4 md:px-8 max-w-7xl` on inner `<div>` (NOT on `<section>`)
+- [ ] Mobile Content Alignment: Split-layout sections center text on mobile (`text-center lg:text-left`)
 - [ ] Mobile-First Bounds: No strict `w-[Xpx]`, utilizes `w-full max-w-[X]`
 - [ ] Input Ergonomics: Uses `text-base` on mobile to prevent iOS Zoom
 - [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
 - [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) — each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
+- [ ] Dark Mode Assets: Non-logo images/illustrations have dark variants or CSS `filter`/`invert`
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering
 - [ ] JSDoc with `DESIGN:` line
 - [ ] ALL user-facing strings use translation keys
 - [ ] Enter key support on dialogs/modals
 - [ ] `CornerDownLeft` indicator on action buttons
 - [ ] Loading states use spinning `⏳` emoji
+- [ ] Overlay Scrollability: Mobile overlays (hamburger menu, modals) use `max-h-[calc(100vh-*)]` + `overflow-y-auto` to prevent viewport cutoff
+- [ ] Footer Brand Centering: Brand columns in footer center on mobile (`items-center text-center lg:items-start lg:text-left`)
+- [ ] Newsletter / Marketing Form i18n: Placeholders and submit buttons use translation keys, not hardcoded strings
 - [ ] Exported from index file

@@ -28,7 +28,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { revalidatePath } from "next/cache";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { getEnvironment } from "@/lib/config";
 
 // Force dynamic rendering since getSystemHealthAction() uses authentication cookies

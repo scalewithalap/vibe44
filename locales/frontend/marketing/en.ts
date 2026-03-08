@@ -224,46 +224,55 @@ const messages = {
     testimonialsDescription: "Here's what people are saying about the stack.",
     items: {
       "0": {
+        subject: "Game Changer",
         body: "This platform completely transformed how we handle our workflows. The efficiency gains were immediate and undeniable.",
         author: "Sarah Chen",
         role: "Product Lead at TechFlow",
       },
       "1": {
+        subject: "World-Class Design",
         body: "The design system is just world-class. It allowed us to launch our MVP in record time without compromising quality.",
         author: "Michael Ross",
         role: "Founder, Designify",
       },
       "2": {
+        subject: "Flawless Scaling",
         body: "Scalability was our biggest concern, but this stack handled our 10x growth without a single hiccup. Highly recommended.",
         author: "Elena Rodriguez",
         role: "CTO, ScaleUp Inc.",
       },
       "3": {
+        subject: "Pixel-Perfect",
         body: "Every component is pixel‑perfect. We saved months of development by starting with this solid foundation.",
         author: "Jack Wilson",
         role: "Senior Engineering Manager, Vercel",
       },
       "4": {
+        subject: "Outstanding Support",
         body: "Documentation is crystal clear and community support is outstanding. It's rare to find a starter kit this polished.",
         author: "Jill Dave",
         role: "Frontend Architect, Stripe",
       },
       "5": {
+        subject: "The Gold Standard",
         body: "From authentication to payments, everything is pre-configured perfectly. It's the gold standard for modern web development.",
         author: "Alap Putatunda",
         role: "Full Stack Developer, Independent",
       },
       "6": {
+        subject: "Incredible Performance",
         body: "I was skeptical at first, but the performance metrics speak for themselves. Our lighthouse scores are consistently 100/100.",
         author: "Jane Smith",
         role: "Lead Developer, Shopify",
       },
       "7": {
+        subject: "Seamless AI Integration",
         body: "The integration with AI services is seamless. We built a sophisticated agent in days, not weeks.",
         author: "Jenny Wilson",
         role: "AI Researcher, OpenAI",
       },
       "8": {
+        subject: "Best Practices",
         body: "It's not just code; it's an education in best practices. I've learned so much just by studying how this stack is put together.",
         author: "James Kim",
         role: "Software Engineer, Google",

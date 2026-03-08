@@ -9,7 +9,7 @@
  */
 
 import { getTicketById } from "@/app/actions/support-tickets";
-import { TicketDetail } from "@/components/support/ticket-detail";
+import { TicketDetail } from "@/components/support/dashboard/ticket-detail";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";

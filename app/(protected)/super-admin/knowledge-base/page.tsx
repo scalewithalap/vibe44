@@ -14,7 +14,7 @@ import { db } from "@/lib/db";
 import { profiles, knowledgeBase } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { KnowledgeBaseManager } from "@/components/super-admin/knowledge-base/knowledge-base-manager";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 

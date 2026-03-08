@@ -44,14 +44,15 @@ export function TestimonialsGrid() {
     avatar: avatar,
     content: t(`items.${i}.body`),
     rating: 5,
+    subject: t(`items.${i}.subject`),
   }));
 
   return (
     <section
       id="testimonials"
-      className="py-24 bg-background max-w-7xl mx-auto"
+      className="py-24 bg-background dark:bg-destructive/10 max-w-7xl mx-auto"
     >
-      <div className="container px-4">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <SectionHeader
           icon={MessageSquareQuote}
           pill={t("testimonialsPill")}
@@ -78,8 +79,8 @@ export function TestimonialsGrid() {
             >
               <div className="relative z-10 flex flex-col h-full">
                 <div className="flex justify-between items-start mb-4">
-                  <div className="font-heading font-black text-xl text-foreground/80 tracking-tight">
-                    {testimonial.name.split(" ")[0].toUpperCase()}
+                  <div className="font-heading font-black text-xl text-foreground/80 tracking-tight uppercase">
+                    {testimonial.subject}
                   </div>
                   <div className="flex items-center gap-1 px-2 py-1 bg-slate-50 dark:bg-slate-900 rounded-full border border-slate-100 dark:border-slate-800">
                     <span className="font-bold text-xs text-foreground">

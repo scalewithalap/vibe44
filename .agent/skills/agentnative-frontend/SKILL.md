@@ -21,7 +21,7 @@ user-invocable: false
 ## Critical Rules (Read First)
 
 > [!CAUTION]
-> **Top 6 Frontend Mistakes:**
+> **Top 7 Frontend Mistakes:**
 >
 > 1. Using `import { motion } from "framer-motion"` — use `import { m } from "motion/react"`
 > 2. Using raw colors (`bg-white`, `text-black`) — use semantic tokens (`bg-background`, `text-foreground`)
@@ -29,6 +29,7 @@ user-invocable: false
 > 4. Using `font-sans` — use `font-heading` / `font-body` / `font-mono`
 > 5. Hardcoding app name — use `config.app.name` from `lib/config.ts`
 > 6. Adding `"use client"` to data-fetch-only components — keep as RSC
+> 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agent/skills/agentnative-i18n/SKILL.md`.
 
@@ -38,12 +39,13 @@ user-invocable: false
 
 Every card, panel, and surface implements layered depth with prismatic overlays.
 
-| Layer          | Tailwind Classes                                       | Purpose               |
-| :------------- | :----------------------------------------------------- | :-------------------- |
-| Base Container | `bg-white/50 backdrop-blur-2xl border border-white/10` | Cards, panels         |
-| Hover Effect   | `hover:bg-white/10 transition-all duration-500`        | Interaction feedback  |
-| Inner Card     | `bg-white/50 backdrop-blur-md border border-white/20`  | Nested elements       |
-| Shadows        | `shadow-xl shadow-primary/5`                           | Colored ambient depth |
+| Layer          | Tailwind Classes                                                         | Purpose                    |
+| :------------- | :----------------------------------------------------------------------- | :------------------------- |
+| Base Container | `bg-white/50 backdrop-blur-2xl border border-white/10`                   | Cards, panels              |
+| Hover Effect   | `hover:bg-white/10 transition-all duration-500`                          | Interaction feedback       |
+| Inner Card     | `bg-white/50 backdrop-blur-md border border-white/20`                    | Nested elements            |
+| Shadows        | `shadow-xl shadow-primary/5`                                             | Colored ambient depth      |
+| Floating Pill  | `bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10` | Navigation pills, toolbars |
 
 ### Crystal Card Pattern
 
@@ -270,6 +272,8 @@ AgentNative MUST be 100% functional and visually polished down to 320px mobile v
 | **Grid Stacking**    | Rigid multi-column grids (`grid-cols-2`) break on 320px screens.                                  | Always provide stacking fallbacks: `flex-col sm:grid-cols-2` or `grid-cols-1 sm:grid-cols-2`. |
 | **Data Overflow**    | Data tables, detailed charts, or code blocks force horizontal page shifts.                        | Wrap horizontally-wide content inside `overflow-x-auto` to allow localized scrolling.         |
 | **Root Overflow**    | Complex positioning can sporadically cause the entire HTML body to horizontally scroll.           | Ensure top-level layouts use `overflow-x-hidden`.                                             |
+| **Overlay Height**   | Mobile navigation overlays/modals can extend beyond the viewport on short devices.               | Apply `max-h-[calc(100vh-6rem)]` with `overflow-y-auto` and a `custom-scrollbar` class.         |
+| **CTA Visibility**   | Top-right CTAs visually collide with the mobile menu overlay when both are visible.              | Conditionally hide header CTAs when mobile menu is open: `${isOpen ? "hidden md:flex" : "flex"}`. |
 
 ---
 
@@ -348,17 +352,25 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Glass: `bg-white/5` + `backdrop-blur-xl` + `border-white/10`?
 - [ ] Colors: Semantic tokens (`text-muted-foreground`)?
 - [ ] Accessibility: `aria-label` on icon buttons?
+- [ ] Container Padding: Marketing sections use `container mx-auto px-4 md:px-8 max-w-7xl` on inner `<div>` (NOT on `<section>`)?
+- [ ] Mobile Content Alignment: Text-heavy split-layout sections center content on mobile (`text-center lg:text-left`, `items-center lg:items-start`)?
 - [ ] Responsive Layout: No fixed `w-[Xpx]` constraints (uses `w-full max-w-sm` instead)?
 - [ ] Responsive Grids: Multicolumn scales down (`grid-cols-1 sm:grid-cols-2`)?
 - [ ] Touch Ergonomics: Inputs/OTP scale to `text-base` strictly on mobile to prevent iOS zoom?
 - [ ] Data Containers: Contains `overflow-x-auto` around wide content (Tables, Charts)?
 - [ ] Dark Mode: Scanned for hardcoded `bg-white`, `bg-slate-50`, `border-slate-200` — each has a `dark:` sibling (`dark:bg-slate-950`, `dark:border-white/5`, etc.)?
+- [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-white.png" className="hidden dark:block" />`?
+- [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
+- [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
 - [ ] i18n: Translation keys, not hardcoded strings?
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
 - [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-Requested-With`?
 - [ ] Keyboard: Enter key support on dialogs/modals? `CornerDownLeft` indicator?
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering?
+- [ ] Overlay Scrollability: Mobile overlays (menus, modals) use `max-h-[calc(100vh-*)]` + `overflow-y-auto` to prevent viewport overflow?
+- [ ] Footer Brand Centering: Brand elements (logo, tagline, social links) in footer/sidebar center horizontally on mobile (`items-center text-center lg:items-start lg:text-left`)?
+- [ ] Newsletter i18n: Footer or marketing form placeholders and button text use translation keys, never hardcoded strings?
 - [ ] No production `console.log` — gate behind `isDevMode()`?
 
 ---

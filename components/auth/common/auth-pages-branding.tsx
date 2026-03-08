@@ -13,7 +13,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { m } from "motion/react";
-import { TestimonialCarousel } from "@/components/auth/testimonial-carousel";
+import { TestimonialCarousel } from "@/components/auth/common/testimonial-carousel";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useTranslations } from "next-intl";

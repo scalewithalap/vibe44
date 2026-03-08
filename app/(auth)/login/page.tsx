@@ -8,7 +8,7 @@
  * @see "@/components/auth/login-form" for the main form logic.
  */
 
-import { LoginForm } from "@/components/auth/login-form";
+import { LoginForm } from "@/components/auth/forms/login-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 

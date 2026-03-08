@@ -10,7 +10,7 @@
 
 import { getContactSubmissions } from "@/app/actions/contact";
 import { ContactsTable } from "./contacts-table";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { getTranslations } from "next-intl/server";
 
 /**

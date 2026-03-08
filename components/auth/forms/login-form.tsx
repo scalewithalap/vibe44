@@ -51,9 +51,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { SocialButtons } from "@/components/auth/social-buttons";
-import { AuthBranding } from "@/components/auth/auth-branding";
-import { MfaChallenge } from "@/components/auth/mfa-challenge";
+import { SocialButtons } from "@/components/auth/common/oauth-buttons";
+import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
+import { MfaChallenge } from "@/components/auth/forms/mfa-challenge-form";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
 

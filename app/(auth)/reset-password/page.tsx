@@ -9,7 +9,7 @@
  * @see "@/components/auth/reset-password-form" for validation and submission.
  */
 
-import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { ResetPasswordForm } from "@/components/auth/forms/reset-password-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 

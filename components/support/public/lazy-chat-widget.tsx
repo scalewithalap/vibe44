@@ -17,7 +17,9 @@ import dynamic from "next/dynamic";
 
 const ChatWidget = dynamic(
   () =>
-    import("@/components/support/chat-widget").then((mod) => mod.ChatWidget),
+    import("@/components/support/public/chat-widget").then(
+      (mod) => mod.ChatWidget,
+    ),
   { ssr: false },
 );
 

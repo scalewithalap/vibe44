@@ -39,7 +39,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { AuthBranding } from "@/components/auth/auth-branding";
+import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 
 // =============================================================================
 // SCHEMA

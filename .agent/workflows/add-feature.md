@@ -136,7 +136,7 @@ trackEvent("custom_action", { context: "your-feature" });
 
 ## 7. Update Navigation
 
-Edit `components/dashboard/sidebar.tsx` to add navigation item.
+Edit `components/dashboard/layout/app-sidebar.tsx` to add navigation item.
 
 ## 8. Testing
 

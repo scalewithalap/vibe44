@@ -8,7 +8,7 @@
  * @see "@/components/auth/forgot-password-form" for email submission logic.
  */
 
-import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+import { ForgotPasswordForm } from "@/components/auth/forms/forgot-password-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 

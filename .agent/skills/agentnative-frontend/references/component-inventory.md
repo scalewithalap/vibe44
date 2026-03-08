@@ -14,42 +14,50 @@
 
 ## Dashboard (`components/dashboard/`)
 
-| File                                  | Purpose                         |
-| :------------------------------------ | :------------------------------ |
-| `layout/app-sidebar.tsx`              | Main nav sidebar with user menu |
-| `layout/dashboard-background.tsx`     | Background visual effects       |
-| `layout/nav-main.tsx`                 | Primary navigation items        |
-| `layout/nav-user.tsx`                 | User profile dropdown           |
-| `charts/overview-chart.tsx`           | Area chart (revenue)            |
-| `charts/activity-chart.tsx`           | Bar chart (daily activity)      |
-| `charts/analytics-cards.tsx`          | Analytics metric cards          |
-| `charts/dynamic-charts.tsx`           | Code-split chart loaders        |
-| `stats/overview-stats.tsx`            | Metric cards with trends        |
-| `tables/recent-sales.tsx`             | Transaction table               |
-| `projects/projects-client.tsx`        | Projects CRUD                   |
-| `settings/settings-form.tsx`          | User settings                   |
-| `settings/security-settings.tsx`      | MFA + Passkeys wrapper          |
-| `settings/mfa-settings.tsx`           | MFA enrollment/management       |
-| `settings/passkey-settings.tsx`       | Passkey registration/management |
-| `settings/avatar-upload.tsx`          | Profile avatar upload           |
-| `settings/api-keys-card.tsx`          | API key management              |
-| `settings/activity-logs-card.tsx`     | User activity history           |
-| `settings/settings-notifications.tsx` | Notification preferences        |
-| `affiliate/application-card.tsx`      | Affiliate application form      |
-| `affiliate/payout-history.tsx`        | Affiliate payout records        |
-| `affiliate/referral-link.tsx`         | Referral link copy widget       |
-| `affiliate/stats-grid.tsx`            | Affiliate performance metrics   |
-| `date-range-picker.tsx`               | Date range filter               |
+| File                                | Purpose                         |
+| :---------------------------------- | :------------------------------ |
+| `common/dashboard-sidebar.tsx`      | Main nav sidebar with user menu |
+| `common/dashboard-background.tsx`   | Background visual effects       |
+| `common/sidebar-main-nav.tsx`       | Primary navigation items        |
+| `common/siderbar-user-nav.tsx`      | User profile dropdown           |
+| `billing/billing-content.tsx`       | Billing & subscription UI       |
+| `charts/overview-chart.tsx`         | Area chart (revenue)            |
+| `charts/activity-chart.tsx`         | Bar chart (daily activity)      |
+| `charts/analytics-cards.tsx`        | Analytics metric cards          |
+| `charts/dynamic-charts.tsx`         | Code-split chart loaders        |
+| `stats/overview-stats.tsx`          | Metric cards with trends        |
+| `tables/recent-sales.tsx`           | Transaction table               |
+| `projects/projects-client.tsx`      | Projects CRUD                   |
+| `settings/settings-form.tsx`        | User settings                   |
+| `settings/security-settings.tsx`    | MFA + Passkeys wrapper          |
+| `settings/mfa-settings.tsx`        | MFA enrollment/management       |
+| `settings/passkey-settings.tsx`     | Passkey registration/management |
+| `settings/avatar-upload.tsx`        | Profile avatar upload           |
+| `settings/api-keys-card.tsx`        | API key management              |
+| `settings/activity-logs-card.tsx`   | User activity history           |
+| `settings/settings-notifications.tsx` | Notification preferences      |
+| `affiliate/application-card.tsx`    | Affiliate application form      |
+| `affiliate/payout-history.tsx`      | Affiliate payout records        |
+| `affiliate/referral-link.tsx`       | Referral link copy widget       |
+| `affiliate/stats-grid.tsx`          | Affiliate performance metrics   |
+| `organization/create-org-dialog.tsx`     | Org creation dialog        |
+| `organization/invite-card.tsx`           | Invite display card        |
+| `organization/invite-member-dialog.tsx`  | Member invitation dialog   |
+| `organization/org-settings-tabs.tsx`     | Org settings tabbed view   |
+| `organization/org-switcher.tsx`          | Org switcher dropdown      |
+| `organization/organization-dashboard.tsx`| Org dashboard overview     |
+| `organization/team-member-list.tsx`      | Team member management     |
 
 ## Marketing (`components/marketing/`)
 
-| Subdirectory   | Purpose                                        |
-| :------------- | :--------------------------------------------- |
-| `landing/`     | Landing page modules (`hero`, `faq`, etc)      |
-| `blog/`        | Blog discovery UI (`blog-hero`, `blog-search`) |
-| `common/`      | Reusable marketing elements (`section-header`) |
-| `contact/`     | Contact/sales form interfaces                  |
-| `interactive/` | Interactive demo modules                       |
+| Subdirectory   | Purpose                                           |
+| :------------- | :------------------------------------------------ |
+| `landing/`     | Landing page sections (hero, faq, features, ROI, etc) |
+| `blog/`        | Blog discovery UI (`blog-hero`, `blog-search`, `blog-card`) |
+| `common/`      | Reusable marketing elements (`section-header`, `pricing-section`, `digital-products-section`, `code-browser`) |
+| `contact/`     | Contact form (`contact-form.tsx`)                  |
+| `interactive/` | Interactive modals (`waitlist-modal`, `guest-checkout-modal`) |
+| `system/`      | System status page (`system-status.tsx`)           |
 
 ## Providers (`components/providers/`)
 
@@ -57,10 +65,16 @@
 | :----------------------- | :----------------------------------------- |
 | `analytics-provider.tsx` | Universal analytics provider wrappers      |
 | `motion-provider.tsx`    | Top-level LazyMotion context               |
-| `theme-provider.tsx`     | Top-level next-themes context              |
 | `csrf-provider.tsx`      | CSRF token context + `csrfFetch()` wrapper |
 
-## Auth UI Flow Patterns (`components/auth/`)
+## Auth UI (`components/auth/`)
+
+| Subdirectory | Purpose                                             |
+| :----------- | :-------------------------------------------------- |
+| `common/`    | Shared auth UI (`auth-pages-branding`, `oauth-buttons`, `password-strength-meter`, `testimonial-carousel`) |
+| `forms/`     | Auth forms (`login-form`, `signup-form`, `forgot-password-form`, `reset-password-form`, `mfa-challenge-form`, `waitlist-signup-form`) |
+
+### Auth UI Flow Patterns
 
 - **MFA Auto-Detection:** `useEffect` on mount detects pending `AAL1` sessions → auto-renders `MfaChallenge`
 - **Client-Side MFA:** After login, checks `mfa.getAuthenticatorAssuranceLevel()` + `mfa.listFactors()` on browser client — NEVER via server actions
@@ -74,12 +88,23 @@
 | `json-ld.tsx`         | SEO and structured data utilities                                   |
 | `header.tsx`          | Main site navigation and layout header                              |
 | `footer.tsx`          | Main site navigation and layout footer                              |
+| `theme-toggle.tsx`    | Dark/light mode toggle                                              |
 
 ## Support UI (`components/support/`)
 
-| File                       | Purpose                        |
-| :------------------------- | :----------------------------- |
-| `create-ticket-dialog.tsx` | Ticket creation form           |
-| `ticket-list.tsx`          | Ticket list with filters       |
-| `ticket-detail.tsx`        | Individual ticket view         |
-| `support-chat-widget.tsx`  | AI support chat (guest + auth) |
+| Subdirectory | Purpose                                             |
+| :----------- | :-------------------------------------------------- |
+| `dashboard/` | Admin ticket management (`create-ticket-dialog`, `ticket-list`, `ticket-detail`, `ticket-filters`, `ticket-reply-form`, `chat-search`) |
+| `public/`    | Public AI chat widget (`chat-widget`, `chat-home`, `chat-input`, `chat-messages`, `lazy-chat-widget`) |
+
+## Super Admin (`components/super-admin/`)
+
+| Subdirectory      | Purpose                                                 |
+| :---------------- | :------------------------------------------------------ |
+| `common/`         | Shared admin UI (`impersonation-banner`, `page-shell`, `stats-card`, `support-notification-toast`) |
+| `layout/`         | Admin layout (`super-admin-sidebar`)                    |
+| `conversations/`  | AI conversation viewer (`conversation-viewer`, `conversations-list`) |
+| `knowledge-base/` | Knowledge base CRUD (`knowledge-base-manager`, `document-editor-dialog`, `document-card`, `category-filter`) |
+| `posts/`          | Blog post editor (`post-editor`)                        |
+| `security/`       | Security monitoring (`security-events-table`, `security-stats`, `time-range-filter`) |
+| `users/`          | User management (`users-table`)                         |

@@ -242,7 +242,7 @@ export async function getTicketById(ticketId: string): Promise<
   const t_support = await getTranslations("Support.serverActions");
   try {
     // Validate ticketId format
-    const idResult = z.string().uuid().safeParse(ticketId);
+    const idResult = z.uuid().safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -634,7 +634,7 @@ export async function deleteAiConversation(
   const t_support = await getTranslations("Support.serverActions");
   try {
     // Validate conversationId format
-    const idResult = z.string().uuid().safeParse(conversationId);
+    const idResult = z.uuid().safeParse(conversationId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }

@@ -58,7 +58,7 @@ function BentoGridItem({
   return (
     <div
       className={cn(
-        "group/bento py-12 relative flex flex-col",
+        "group/bento py-12 relative flex flex-col gap-8 lg:gap-0 px-2 lg:px-0",
         "lg:flex-row lg:items-center justify-between",
         className,
       )}
@@ -70,17 +70,20 @@ function BentoGridItem({
         )}
       >
         <div className="group-hover/bento:translate-x-2 transition-transform duration-700 ease-out">
-          <div className="font-heading font-bold text-foreground text-4xl lg:text-5xl tracking-tight mb-4">
+          <div className="font-heading font-bold text-foreground text-3xl sm:text-4xl lg:text-5xl tracking-tight mb-4">
             {title}
           </div>
-          <div className="font-body text-muted-foreground text-lg lg:text-xl leading-relaxed mb-8 max-w-xl">
+          <div className="font-body text-muted-foreground text-base sm:text-lg lg:text-xl leading-relaxed mb-8 max-w-xl">
             {description}
           </div>
 
           {subFeatures && subFeatures.length > 0 && (
-            <ul className="space-y-4 font-body text-sm font-medium text-foreground/90 mt-2">
+            <ul className="space-y-6 font-body text-sm font-medium text-foreground/90 mt-4">
               {subFeatures.map((feature, idx) => (
-                <li key={idx} className="flex items-center gap-4">
+                <li
+                  key={idx}
+                  className="flex items-start sm:items-center gap-4"
+                >
                   <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
                     <Check className="w-3.5 h-3.5 text-primary" />
                   </div>

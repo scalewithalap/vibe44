@@ -164,6 +164,11 @@ export const messages = {
       },
     },
     products: {
+      pill: "Products",
+      title: "Digital Products",
+      description: "Premium resources to accelerate your next project.",
+      errorCreate: "Failed to create checkout. Please try again.",
+      errorGeneric: "Something went wrong. Please try again.",
       buyNow: "Buy Now",
       processing: "Processing...",
       oneTime: "one-time",

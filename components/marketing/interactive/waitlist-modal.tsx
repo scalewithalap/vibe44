@@ -22,11 +22,50 @@ import { addToWaitlist } from "@/app/actions/waitlist";
 import { useTranslations } from "next-intl";
 import { useTransition } from "react";
 
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
 interface WaitlistProps {
   title?: string;
   description?: string;
-  ctaText?: string;
   className?: string;
+}
+
+interface WaitlistModalProps extends WaitlistProps {
+  children: React.ReactNode;
+}
+
+/**
+ * @component WaitlistModal
+ * @description A dialog modal for waitlist signup.
+ */
+export function WaitlistModal({
+  children,
+  title,
+  description,
+}: WaitlistModalProps) {
+  const t = useTranslations("Waitlist");
+  
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{title || t("join")}</DialogTitle>
+          <DialogDescription>
+            {description || t("successDesc")}
+          </DialogDescription>
+        </DialogHeader>
+        <WaitlistForm />
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 /**

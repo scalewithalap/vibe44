@@ -86,18 +86,48 @@ Dark mode via `next-themes` + `ThemeProvider`.
 
 Every component that uses hardcoded light-mode Tailwind classes **must** include a corresponding `dark:` override. This is a non-negotiable standard enforced through deep audits.
 
-| Light-Mode Class    | Required Dark Override   | Context                    |
-| :------------------ | :----------------------- | :------------------------- |
-| `bg-white`          | `dark:bg-slate-950`      | Card backgrounds, surfaces |
-| `bg-slate-50`       | `dark:bg-slate-950`      | Muted/alternating surfaces |
-| `bg-white/50`       | `dark:bg-white/5`        | Glass translucent layers   |
-| `border-slate-200`  | `dark:border-white/5`    | Container borders          |
-| `border-white`      | `dark:border-slate-800`  | Decorative borders         |
-| `bg-emerald-50`     | `dark:bg-emerald-950/30` | Accent-colored surfaces    |
-| `hover:bg-white/40` | `dark:hover:bg-white/5`  | Interactive row/card hover |
-| `bg-slate-100/80`   | `dark:bg-slate-800/80`   | Badge/pill backgrounds     |
+| Light-Mode Class    | Required Dark Override                        | Context                    |
+| :------------------ | :-------------------------------------------- | :------------------------- |
+| `bg-white`          | `dark:bg-slate-950`                           | Card backgrounds, surfaces |
+| `bg-slate-50`       | `dark:bg-slate-950`                           | Muted/alternating surfaces |
+| `bg-white/50`       | `dark:bg-white/5`                             | Glass translucent layers   |
+| `border-slate-200`  | `dark:border-white/5`                         | Container borders          |
+| `border-white`      | `dark:border-slate-800`                       | Decorative borders         |
+| `bg-emerald-50`     | `dark:bg-emerald-950/30`                      | Accent-colored surfaces    |
+| `hover:bg-white/40` | `dark:hover:bg-white/5`                       | Interactive row/card hover |
+| `bg-slate-100/80`   | `dark:bg-slate-800/80`                        | Badge/pill backgrounds     |
+| `bg-slate-900/80`   | `dark:bg-white/5` with `dark:border-white/10` | Floating navigation pills  |
 
 > **Rule:** If a Tailwind class contains a color or opacity value tied to a light background, it needs a `dark:` sibling. No exceptions.
+
+### Branding & Logos (Dynamic Theme)
+
+Whenever the primary brand logo is displayed (Header, Footer, Sidebar, Auth), you **must** use dynamic logo states to conditionally render the correct logo variant depending on the active theme:
+
+```tsx
+{
+  /* Light Mode Logo */
+}
+<Image
+  src="/logo.png"
+  className="dark:hidden"
+  alt="Logo"
+  width={120}
+  height={40}
+/>;
+{
+  /* Dark Mode Logo */
+}
+<Image
+  src="/logo-white.png"
+  className="hidden dark:block"
+  alt="Logo"
+  width={120}
+  height={40}
+/>;
+```
+
+> **Rule (Non-Logo Assets):** Any visual asset (illustration, icon, decorative graphic) that is designed for a light background MUST have a dark-mode counterpart or use CSS `filter`/`invert` — never display a light-only graphic on a dark background unchecked.
 
 ### Theme Toggle & Locale Switcher Integration
 
@@ -311,6 +341,34 @@ export function MyForm() {
 
 ---
 
+## 📐 Layout & Container Padding Standards
+
+All full-width marketing/landing page sections MUST use a unified container pattern to ensure perfectly aligned left and right boundaries across every section:
+
+```tsx
+<section className="py-24 relative overflow-hidden">
+  <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+    {/* Section content */}
+  </div>
+</section>
+```
+
+| Property | Value | Purpose |
+| :--- | :--- | :--- |
+| `container mx-auto` | — | Centers the inner wrapper |
+| `px-4` | 16px | Mobile horizontal gutter |
+| `md:px-8` | 32px | Desktop horizontal gutter (≥ 768px) |
+| `max-w-7xl` | 1280px | Maximum content width cap |
+
+> **Rule:** The `max-w-7xl` MUST live on the inner container `<div>`, NOT on the `<section>` element. Placing it on the section clips background glows and ambient effects.
+
+### Exceptions
+
+- **FAQ Section**: Uses `max-w-3xl` for narrow, focused reading.
+- **Full-bleed backgrounds** (e.g., `bg-destructive/5`): The `<section>` stays full-width; only the inner `<div>` gets the max-width constraint.
+
+---
+
 ## 📱 Mobile Responsiveness & Touch Architecture
 
 ### Touch Targets & Ergonomics
@@ -325,6 +383,19 @@ export function MyForm() {
 - **Fluid Spacing**: Margin and padding scales gracefully (e.g., `max-w-7xl px-4 md:px-8`).
 - **Dynamic Typography**: Headings scale significantly (e.g., `text-3xl md:text-5xl`).
 
+### Mobile-First Content Alignment
+
+Text-heavy sections (e.g., Problems, Hero, DX) that split into multi-column layouts on desktop MUST center their text content on mobile:
+
+```tsx
+<div className="flex flex-col items-center lg:items-start text-center lg:text-left">
+  <h2>{title}</h2>
+  <p>{description}</p>
+</div>
+```
+
+> **Rule:** Headings and descriptions default to `text-center` on mobile, switching to `text-left` at `lg:` breakpoint when a side-by-side layout is active.
+
 ### iOS Safe Zones & Viewport Handling
 
 - **Viewport Height**: Use `min-h-screen-dvh` to account for dynamic browser chrome (address bars popping up/down).
@@ -334,6 +405,40 @@ export function MyForm() {
 ### Overlays (Modals vs. Sheets)
 
 - **Mobile First**: Prefer `<Sheet side="bottom">` for complex interactions on mobile screens, upgrading to centered `<Dialog>` on desktop breakpoints.
+- **Mobile Menu Overlays**: Navigation overlays (hamburger menus) MUST apply `max-h-[calc(100vh-6rem)]` with `overflow-y-auto` to prevent content cutoff on short devices. Use `custom-scrollbar` for styled scrollbars.
+
+### Collapsible Nested Navigation
+
+Primary navigation items that contain sub-links (e.g., "Home" → Features, Problems, DX, Comparison, etc.) use a collapsible dropdown pattern on both desktop and mobile:
+
+```tsx
+// Desktop: hover-triggered dropdown with AnimatePresence
+<div onMouseEnter={() => setIsDropdownOpen(true)} onMouseLeave={() => setIsDropdownOpen(false)}>
+  <button className="flex items-center gap-1">
+    <span>Home</span>
+    <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+  </button>
+  <AnimatePresence>{isDropdownOpen && <m.div>{/* sub-links */}</m.div>}</AnimatePresence>
+</div>
+
+// Mobile: click-triggered expand/collapse with height animation
+<button onClick={() => setIsMobileHomeOpen(!isMobileHomeOpen)}>
+  <span>Home</span>
+  <ChevronDown className={`${isMobileHomeOpen ? "rotate-180" : ""}`} />
+</button>
+<AnimatePresence>
+  {isMobileHomeOpen && <m.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }}>{/* sub-links */}</m.div>}
+</AnimatePresence>
+```
+
+> **Rule:** The top-right header CTA buttons (e.g., "Sign up", "Go to Dashboard") MUST hide when the mobile menu overlay is open. Use conditional classes: `${isOpen ? "hidden md:flex" : "flex"}`.
+
+### Footer Layout & Newsletter i18n
+
+- **Mobile Footer Centering**: The brand column (logo, tagline, social icons) centers horizontally on mobile via `flex flex-col items-center text-center lg:items-start lg:text-left`.
+- **Link Columns**: Footer navigation link groups use `grid-cols-2` on mobile for dual-column layouts, expanding to multi-column at `lg:`.
+- **Newsletter i18n**: Email placeholders and submit button text MUST use `next-intl` translation keys (e.g., `tCommon("emailPlaceholder")`, `tCommon("subscribe")`), never hardcoded strings.
+- **Legal Links**: Copyright and legal links (Privacy, Terms, Cookies) wrap into a compact `flex-wrap` row on mobile.
 
 ---
 

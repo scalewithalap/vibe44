@@ -20,7 +20,7 @@ import { ChatHome } from "./chat-home";
 import { m } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { useChat } from "../../hooks/use-chat";
+import { useChat } from "../../../hooks/use-chat";
 
 /**
  * @component ChatWidget

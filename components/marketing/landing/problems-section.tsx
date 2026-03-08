@@ -99,10 +99,10 @@ export function ProblemsSection() {
       id="problems"
       className="py-24 bg-destructive/5 dark:bg-destructive/10 relative overflow-hidden"
     >
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
           {/* Left Column */}
-          <div className="relative z-20 flex flex-col text-left items-start h-auto pb-10 lg:pb-0">
+          <div className="relative z-20 flex flex-col items-center lg:items-start text-center lg:text-left h-auto pb-10 lg:pb-0">
             <m.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -121,7 +121,7 @@ export function ProblemsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="font-heading max-w-xl text-4xl md:text-5xl lg:text-5xl font-bold tracking-tight mb-6 pb-2 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
+              className="font-heading max-w-xl mx-auto lg:mx-0 text-4xl md:text-5xl lg:text-5xl font-bold tracking-tight mb-6 pb-2 bg-linear-to-br from-foreground to-foreground/70 bg-clip-text text-transparent"
             >
               {title}
             </m.h2>
@@ -130,7 +130,7 @@ export function ProblemsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="font-body text-xl text-muted-foreground leading-relaxed max-w-lg mb-8"
+              className="font-body text-xl mx-auto lg:mx-0 text-muted-foreground leading-relaxed max-w-lg mb-8"
             >
               {description}
             </m.p>
@@ -224,7 +224,7 @@ function ProblemCard({
   terminalLogLabel: string;
 }) {
   return (
-    <div className="relative w-full shrink-0 rounded-4xl bg-card shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-border/50 dark:border-white/5 hover:border-black/10 dark:hover:border-white/10 transition-all duration-500 overflow-hidden group cursor-pointer">
+    <div className="relative w-full shrink-0 rounded-4xl bg-card shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.1)] border border-border/50 dark:border-white/5 hover:border-black/10 dark:hover:border-white/10 transition-all duration-500 overflow-hidden group cursor-pointer isolate">
       <div className="relative w-full h-full p-6 lg:p-8 flex flex-col gap-6">
         {/* Front Content (Sets the card height dynamically based on content) */}
         <div className="transition-all duration-500 flex flex-col gap-4 w-full h-full group-hover:opacity-0 group-hover:scale-95 group-hover:pointer-events-none origin-bottom">
@@ -242,7 +242,7 @@ function ProblemCard({
         </div>
 
         {/* Back Content (Terminal Logs) */}
-        <div className="absolute inset-0 transition-all duration-500 p-6 lg:p-8 flex flex-col justify-center bg-zinc-950/95 backdrop-blur-3xl text-red-400 font-mono opacity-0 scale-105 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto origin-center z-10 border-t border-red-500/10 shadow-[inset_0_0_50px_rgba(239,68,68,0.05)]">
+        <div className="absolute inset-0 transition-all duration-500 p-6 lg:p-8 flex flex-col justify-center bg-zinc-950/95 backdrop-blur-3xl text-red-400 font-mono opacity-0 scale-105 pointer-events-none group-hover:opacity-100 group-hover:scale-100 group-hover:pointer-events-auto origin-center z-10 border-t border-red-500/10 shadow-[inset_0_0_50px_rgba(239,68,68,0.05)] rounded-4xl overflow-hidden">
           <div className="flex items-center gap-2 mb-4 shrink-0">
             <div className="w-2.5 h-2.5 rounded-full bg-red-500" />
             <div className="w-2.5 h-2.5 rounded-full bg-amber-500" />

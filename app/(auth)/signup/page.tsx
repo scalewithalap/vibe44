@@ -10,8 +10,8 @@
  * @see "@/components/auth/signup-form" for form logic and validation.
  */
 
-import { SignupForm } from "@/components/auth/signup-form";
-import { WaitlistSignupForm } from "@/components/auth/waitlist-signup-form";
+import { SignupForm } from "@/components/auth/forms/signup-form";
+import { WaitlistSignupForm } from "@/components/auth/forms/waitlist-signup-form";
 import { getTranslations } from "next-intl/server";
 import { generatePageMetadata } from "@/lib/seo";
 import { isWaitlistEnabled } from "@/lib/config/app";

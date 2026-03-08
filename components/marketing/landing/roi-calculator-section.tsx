@@ -169,7 +169,7 @@ export function RoiCalculator() {
         <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl" />
       </div>
 
-      <div className="container mx-auto px-4 relative z-10">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl relative z-10">
         <SectionHeader
           icon={Calculator}
           pill={t("calculatorPill")}
@@ -277,7 +277,7 @@ export function RoiCalculator() {
                           key={key}
                           onClick={() => toggleFeature(key)}
                           className={cn(
-                            "flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all duration-200 text-left",
+                            "flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium transition-all duration-200 text-left min-w-0",
                             features[key]
                               ? "border-primary/30 bg-primary/5 text-primary"
                               : "border-slate-200/60 dark:border-slate-800/60 bg-slate-50 dark:bg-slate-900 text-muted-foreground",
@@ -407,7 +407,7 @@ export function RoiCalculator() {
               <div className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-2">
                 {t("roiLabel")}
               </div>
-              <div className="text-5xl md:text-6xl font-heading font-black text-transparent bg-clip-text bg-linear-to-br from-primary to-indigo-600 mb-1">
+              <div className="text-4xl sm:text-5xl md:text-6xl font-heading font-black text-transparent bg-clip-text bg-linear-to-br from-primary to-indigo-600 mb-1">
                 <AnimatedNumber
                   value={Math.max(0, Math.round(totalROI))}
                   prefix="$"

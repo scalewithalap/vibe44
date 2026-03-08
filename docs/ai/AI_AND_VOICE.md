@@ -1,6 +1,6 @@
 # 🧠 AI & Voice
 
-> Gemini AI chat with RAG, intent classification, multilingual support, ElevenLabs voice, and embedded chat widget.
+> Gemini AI chat with RAG, intent classification, multilingual support, AI legal document generation, ElevenLabs voice, and embedded chat widget.
 
 ## 🏗️ Architecture
 
@@ -11,7 +11,7 @@ STT (ElevenLabs Scribe v2, if voice)
     ↓
 Language detection + intent classification (Gemini)
     ↓
-Embedding (text-embedding-004, 768 dims, apiVersion: "v1")
+Embedding (gemini-embedding-001, 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓
@@ -32,11 +32,12 @@ Response → chat widget (Web Audio API)
 
 | Property      | Value                           |
 | :------------ | :------------------------------ |
-| Model         | `gemini-3.1-flash-lite-preview` |
-| Embedding     | `text-embedding-004`            |
+| Model (Chat)  | `gemini-3.1-flash-lite-preview` |
+| Model (Legal) | `gemini-3.1-flash-lite-preview` |
+| Embedding     | `gemini-embedding-001`          |
 | Embedding API | `apiVersion: "v1"` (required)   |
 | Dimensions    | 768                             |
-| Streaming     | SSE                             |
+| Streaming     | SSE (chat), JSON (legal)        |
 | Languages     | 100+ (auto-detected)            |
 
 ### Client
@@ -67,7 +68,7 @@ Singleton — created once, reused. `isGeminiEnabled()` gates on env var.
 ```
 "How do I add a payment provider?"
     ↓
-text-embedding-004 → 768-dim vector
+gemini-embedding-001 → 3072-dim vector
     ↓
 search_knowledge_base(embedding, threshold=0.7, count=5)
     ↓
@@ -107,6 +108,33 @@ Per-tier limits in `PRICING_TIERS.credits.monthly`:
 - 🔥 Free: 50/mo
 - ⭐ Starter: higher
 - 💎 Pro: unlimited (`-1`)
+
+---
+
+## ⚖️ AI Legal Document Generation
+
+Gemini generates versioned legal documents (Privacy Policy, Terms of Service, Cookie Policy, Refund Policy) via `lib/ai/legal.ts`.
+
+### How It Works
+
+| Step                 | What Happens                                                                                            |
+| :------------------- | :------------------------------------------------------------------------------------------------------ |
+| 1. Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/admin/legal.ts`                                  |
+| 2. Gemini call       | `getGeminiClient()` → `gemini-3.1-flash-lite-preview`, `temperature: 0.3`                               |
+| 3. Structured output | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
+| 4. Personalization   | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |
+| 5. Version control   | Auto-increments version per `type + locale` combination                                                 |
+| 6. Publish           | `publishLegalDocAction(docId)` — auto-unpublishes prior version                                         |
+| 7. Serve             | `GET /api/legal?type=privacy_policy&locale=en` — public, rate-limited, CDN-cached (`s-maxage=3600`)     |
+
+### Key Design Decisions
+
+- **Structured JSON output** (not freeform text) — ensures deterministic, machine-readable results
+- **Low temperature (0.3)** — precision over creativity for legal content
+- **Append-only versioning** — every generation creates a new row; no destructive updates
+- **Atomic publish** — `db.transaction()` wraps read-unpublish-insert to prevent TOCTOU races
+
+> ⚠️ AI-generated legal docs are a starting point. Have a lawyer review before going live.
 
 ---
 
@@ -164,7 +192,7 @@ Max file size: 25MB. Rate-limited. No auth required (guest access).
 
 ## 💬 Chat Widget
 
-`components/global/chat-widget.tsx`:
+`components/support/chat-widget.tsx`:
 
 - Floating bottom-right toggle
 - Voice input + playback

@@ -16,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, MoreVertical } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { TicketReplyForm } from "./ticket-reply-form";
+import { TicketReplyForm } from "@/components/support/dashboard/ticket-reply-form";
 import Link from "next/link";
 import { useTranslations, useFormatter } from "next-intl";
 

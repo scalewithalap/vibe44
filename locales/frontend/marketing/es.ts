@@ -218,46 +218,55 @@ const messages = {
     testimonialsDescription: "Esto es lo que dice la gente sobre el stack.",
     items: {
       "0": {
+        subject: "Cambio de Juego",
         body: "Esta plataforma transformó completamente cómo manejamos nuestros flujos. Las ganancias en eficiencia fueron inmediatas e innegables.",
         author: "Sarah Chen",
         role: "Líder de Producto en TechFlow",
       },
       "1": {
+        subject: "Diseño de Primer Nivel",
         body: "El sistema de diseño es simplemente de clase mundial. Nos permitió lanzar nuestro MVP en tiempo récord sin comprometer la calidad.",
         author: "Michael Ross",
         role: "Fundador, Designify",
       },
       "2": {
+        subject: "Escalabilidad Impecable",
         body: "La escalabilidad era nuestra mayor preocupación, pero este stack manejó nuestro crecimiento de 10x sin un solo problema. Altamente recomendado.",
         author: "Elena Rodriguez",
         role: "CTO, ScaleUp Inc.",
       },
       "3": {
+        subject: "Perfecto al Píxel",
         body: "Cada componente es perfecto píxel a píxel. Ahorramos meses de desarrollo comenzando con esta base sólida.",
         author: "Jack Wilson",
         role: "Gerente de Ingeniería Senior, Vercel",
       },
       "4": {
+        subject: "Soporte Excepcional",
         body: "La documentación es cristalina y el soporte de la comunidad es sobresaliente. Es raro encontrar un kit de inicio tan pulido.",
         author: "Jill Dave",
         role: "Arquitecto Frontend, Stripe",
       },
       "5": {
+        subject: "El Estándar de Oro",
         body: "Desde la autenticación hasta los pagos, todo está preconfigurado perfectamente. Es el estándar de oro para el desarrollo web moderno.",
         author: "Alap Putatunda",
         role: "Desarrollador Full Stack, Independiente",
       },
       "6": {
+        subject: "Rendimiento Increíble",
         body: "Era escéptico al principio, pero las métricas de rendimiento hablan por sí mismas. Nuestras puntuaciones de lighthouse son consistentemente 100/100.",
         author: "Jane Smith",
         role: "Desarrollador Líder, Shopify",
       },
       "7": {
+        subject: "Integración de IA Perfecta",
         body: "La integración con servicios de IA es perfecta. Construimos un agente sofisticado en días, no semanas.",
         author: "Jenny Wilson",
         role: "Investigador de IA, OpenAI",
       },
       "8": {
+        subject: "Mejores Prácticas",
         body: "No es solo código; es una educación en mejores prácticas. He aprendido mucho solo estudiando cómo está armado este stack.",
         author: "James Kim",
         role: "Ingeniero de Software, Google",

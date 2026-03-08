@@ -27,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Check, ExternalLink, RefreshCw } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { useCSRF } from "@/components/providers/csrf-provider";
 import Link from "next/link";
 

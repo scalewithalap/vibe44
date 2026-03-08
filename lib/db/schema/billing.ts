@@ -1,7 +1,7 @@
 /**
  * Invoices table.
  */
-import { pgTable, uuid, text, timestamp, integer, index } from "./_drizzle";
+import { pgTable, uuid, text, timestamp, integer, index, check, sql } from "./_drizzle";
 import { profiles } from "./users";
 
 // =============================================================================
@@ -53,6 +53,7 @@ export const invoices = pgTable(
       table.invoiceDate,
     ),
     index("invoices_status_idx").on(table.status),
+    check("invoices_amount_positive", sql`${table.amount} > 0`),
   ],
 );
 

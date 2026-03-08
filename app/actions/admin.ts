@@ -44,3 +44,9 @@ export {
   getWebhookStatsAction,
   retryWebhookAction,
 } from "./admin/webhooks";
+
+export {
+  generateLegalDocAction,
+  publishLegalDocAction,
+  getLegalDocsAction,
+} from "./admin/legal";

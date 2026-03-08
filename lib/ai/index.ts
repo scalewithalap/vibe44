@@ -32,3 +32,7 @@ export {
   getFormattedUserContext,
 } from "./context";
 export type { UserContext } from "./context";
+
+// AI Legal Document Generation
+export { generateLegalDocument } from "./legal";
+export type { LegalDocContext, LegalDocResult } from "./legal";

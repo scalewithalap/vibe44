@@ -59,7 +59,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `ai-conversation.ts`          | Conversation CRUD, message creation, context injection     |
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking       |
 | `blog.ts`                     | Post CRUD, publish/unpublish, categories                   |
-| `legal.ts`                    | AI legal doc generation, consent tracking                  |
+| `admin/legal.ts`              | `generateLegalDocAction`, `publishLegalDocAction`, `getLegalDocsAction` — AI legal doc generation (Gemini), version control, publish/unpublish |
 | `contact.ts`                  | Contact form submission                                    |
 | `affiliate.ts`                | Registration, referral tracking, payouts                   |
 | `waitlist.ts`                 | Pre-launch signup                                          |
@@ -149,6 +149,7 @@ Runs on every request before App Router:
 | :----------------------------- | :----- | :---------------------------------- |
 | `/api/auth/callback`           | GET    | OAuth/magic link exchange (PKCE)    |
 | `/api/health`                  | GET    | Service health (DB, auth, payments) |
+| `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
 | `/api/rpc/[...path]`           | ALL    | oRPC typed API                      |
 | `/api/webhooks/stripe`         | POST   | Stripe webhooks                     |
 | `/api/webhooks/polar`          | POST   | Polar webhooks                      |
@@ -159,6 +160,38 @@ Runs on every request before App Router:
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication             |
 | `/api/chat`                    | POST   | AI chat (SSE streaming)             |
 | `/api/voice/*`                 | POST   | TTS/STT (ElevenLabs)                |
+
+---
+
+## ⚖️ AI Legal Document Generation
+
+Gemini-powered legal doc generation via `lib/ai/legal.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
+
+### Generation Flow
+
+```
+Admin triggers generateLegalDocAction(type, locale)
+    ↓
+getGeminiClient() → gemini-3.1-flash-lite-preview
+    ↓
+Structured output (responseMimeType: "application/json", responseSchema)
+    ↓
+temperature: 0.3 (deterministic) + LegalDocContext personalization
+    ↓
+{ title, content } → INSERT into generatedLegalDocs (version auto-incremented)
+```
+
+### Publish & Serve
+
+| Step | Action | Guard |
+| :--- | :----- | :---- |
+| Generate | `generateLegalDocAction(type, locale)` | `requireAdmin()` + Zod |
+| Publish | `publishLegalDocAction(docId)` | `requireAdmin()` — auto-unpublishes prior version of same type + locale |
+| Serve | `GET /api/legal?type=privacy_policy&locale=en` | `edgeRateLimit(ip)` — public, no auth, `Cache-Control: s-maxage=3600` |
+
+**Supported types:** `privacy_policy`, `terms_of_service`, `cookie_policy`, `refund_policy`
+
+**Context:** `LegalDocContext { companyName, companyUrl, supportEmail, jurisdiction }` sourced from `config.app`.
 
 ---
 

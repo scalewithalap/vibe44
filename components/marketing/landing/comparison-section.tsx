@@ -270,9 +270,9 @@ export function ComparisonSection() {
   return (
     <section
       id="comparison"
-      className="py-24 bg-slate-50/30 dark:bg-slate-900/10 max-w-7xl mx-auto w-full relative overflow-hidden"
+      className="py-24 bg-slate-50/30 dark:bg-slate-900/10 w-full relative overflow-hidden"
     >
-      <div className="container px-4">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <SectionHeader
           icon={GitCompare}
           pill={t("pill")}

@@ -9,7 +9,7 @@
  */
 
 import { getTranslations } from "next-intl/server";
-import { SystemStatus } from "@/components/marketing/system-status";
+import { SystemStatus } from "@/components/marketing/system/system-status";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 

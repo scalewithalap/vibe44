@@ -16,17 +16,17 @@
 // =============================================================================
 // IMPORTS
 // =============================================================================
-import { DeveloperExperience } from "@/components/marketing/landing/developer-experience";
-import { Hero } from "@/components/marketing/landing/hero";
-import { LogoTicker } from "@/components/marketing/landing/clientlogos";
+import { DeveloperExperience } from "@/components/marketing/landing/developer-experience-section";
+import { Hero } from "@/components/marketing/landing/hero-section";
+import { LogoTicker } from "@/components/marketing/landing/clients-logos-section";
 import { FeaturesSection } from "@/components/marketing/landing/features-section";
 import { PricingSection } from "@/components/marketing/common/pricing-section";
 import { DigitalProductsSection } from "@/components/marketing/common/digital-products-section";
 import { ProblemsSection } from "@/components/marketing/landing/problems-section";
 import { ComparisonSection } from "@/components/marketing/landing/comparison-section";
-import { TestimonialsGrid } from "@/components/marketing/landing/testimonials";
-import { RoiCalculator } from "@/components/marketing/landing/roi-calculator";
-import { FAQ } from "@/components/marketing/landing/faq";
+import { TestimonialsGrid } from "@/components/marketing/landing/testimonials-section";
+import { RoiCalculator } from "@/components/marketing/landing/roi-calculator-section";
+import { FAQ } from "@/components/marketing/landing/faq-section";
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/global/json-ld";

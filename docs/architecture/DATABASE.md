@@ -36,7 +36,7 @@
 | :--------------------- | :---------------------- | :--------------------------------------------------------------------- |
 | `ai_conversations`     | Chat sessions           | `user_id` (nullable/guests), `title`, `language`                       |
 | `ai_messages`          | Individual messages     | `conversation_id`, `role`, `content`, `token_count`                    |
-| `knowledge_base`       | RAG document store      | `title`, `content`, `embedding` (vector 768), `category`, `source_url` |
+| `knowledge_base`       | RAG document store      | `title`, `content`, `embedding` (vector 3072), `category`, `source_url` |
 | `support_tickets`      | Help desk tickets       | `user_id`, `subject`, `status`, `priority`, `assigned_to`              |
 | `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                    |
 | `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                      |
@@ -219,7 +219,7 @@ pgvector cosine similarity for RAG:
 
 ```sql
 CREATE OR REPLACE FUNCTION search_knowledge_base(
-  query_embedding vector(768),
+  query_embedding vector(3072),
   match_threshold float DEFAULT 0.7,
   match_count int DEFAULT 5
 )

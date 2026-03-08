@@ -78,8 +78,8 @@ function PricingToggle({
   ];
 
   return (
-    <div className="flex justify-center mb-16 relative z-20">
-      <div className="inline-flex items-center bg-slate-100/50 dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-full p-1.5 shadow-inner">
+    <div className="flex justify-center mb-10 sm:mb-16 relative z-20 px-2 sm:px-0">
+      <div className="w-full sm:w-auto inline-flex items-center bg-slate-100/50 dark:bg-slate-800/50 backdrop-blur-xl border border-slate-200/50 dark:border-slate-700/50 rounded-2xl sm:rounded-full p-1.5 shadow-inner overflow-x-auto snap-x hide-scrollbar">
         {MODES.map((mItem) => {
           const isActive = mode === mItem.key;
           return (
@@ -87,7 +87,7 @@ function PricingToggle({
               key={mItem.key}
               onClick={() => setMode(mItem.key)}
               className={cn(
-                "relative flex items-center justify-center px-6 py-2.5 text-sm font-medium transition-colors font-heading tracking-wide rounded-full overflow-hidden",
+                "relative flex-1 sm:flex-none flex items-center justify-center px-3 sm:px-6 py-2.5 text-xs sm:text-sm font-medium transition-colors font-heading tracking-wide rounded-xl sm:rounded-full overflow-hidden whitespace-nowrap snap-center min-w-[100px] sm:min-w-0",
                 isActive
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -96,7 +96,7 @@ function PricingToggle({
               {isActive && (
                 <m.div
                   layoutId="active-pricing-toggle"
-                  className="absolute inset-0 bg-white dark:bg-slate-900 rounded-full shadow-sm border border-slate-200/50 dark:border-slate-700/50"
+                  className="absolute inset-0 bg-white dark:bg-slate-900 rounded-xl sm:rounded-full shadow-sm border border-slate-200/50 dark:border-slate-700/50"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
@@ -108,7 +108,7 @@ function PricingToggle({
                 {mItem.key === "yearly" && (
                   <span
                     className={cn(
-                      "ml-2 text-xs font-mono font-bold px-1.5 py-0.5 rounded-full transition-colors",
+                      "ml-1.5 sm:ml-2 text-[10px] sm:text-xs font-mono font-bold px-1.5 py-0.5 rounded-full transition-colors",
                       isActive
                         ? "bg-primary/10 text-primary dark:bg-primary/20"
                         : "bg-slate-200 text-slate-500 dark:bg-slate-800",
@@ -246,7 +246,7 @@ export function PricingSection({
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] bg-indigo-500/20 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
-      <div className="container relative z-10 px-4 md:px-6">
+      <div className="container mx-auto relative z-10 px-4 md:px-8 max-w-7xl">
         <SectionHeader
           icon={CreditCard}
           pill={t("title")}
@@ -310,7 +310,7 @@ export function PricingSection({
                 key={tier.id}
                 variants={itemVariants}
                 className={cn(
-                  "relative flex flex-col p-8 sm:p-10 rounded-[2.5rem] transition-all duration-500",
+                  "relative flex flex-col p-6 sm:p-10 rounded-3xl sm:rounded-[2.5rem] transition-all duration-500",
                   "backdrop-blur-2xl bg-white/50 dark:bg-black/40",
                   isPopular
                     ? "border-[1.5px] border-primary/50 shadow-2xl shadow-primary/10 lg:scale-105 z-20"
@@ -320,7 +320,7 @@ export function PricingSection({
                 )}
               >
                 {/* Iridescent Shine Overlay */}
-                <div className="absolute inset-0 rounded-[2.5rem] bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none mix-blend-overlay" />
+                <div className="absolute inset-0 rounded-3xl sm:rounded-[2.5rem] bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none mix-blend-overlay" />
 
                 {isPopular && (
                   <div className="absolute -top-4 left-0 right-0 flex justify-center z-30">

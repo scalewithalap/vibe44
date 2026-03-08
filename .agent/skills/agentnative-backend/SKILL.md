@@ -3,9 +3,10 @@ name: agentnative-backend
 description: >-
   Backend architecture, schema, patterns, and security for AI agent code generation.
   Covers Server Actions, API routes, Drizzle schema (30 tables), Universal Payment Adapter
-  (5 providers), Supabase Auth with RBAC, RAG pipeline, voice, rate limiting, email adapter,
-  analytics adapter (9 providers), and oRPC. Use when implementing server actions, API routes,
-  database operations, payment integrations, authentication flows, or any backend feature.
+  (5 providers), Supabase Auth with RBAC, RAG pipeline, AI legal document generation, voice,
+  rate limiting, email adapter, analytics adapter (9 providers), and oRPC. Use when implementing
+  server actions, API routes, database operations, payment integrations, authentication flows,
+  or any backend feature.
 license: Proprietary
 compatibility: Requires Node.js 22+, Next.js 16, Drizzle ORM, Supabase, PostgreSQL
 metadata:
@@ -66,8 +67,17 @@ user-invocable: false
 
 ```
 app/
-├── actions/              # Server Actions (15 files)
-│   ├── admin.ts          # Admin operations
+├── actions/              # Server Actions (17 files across root + subdirs)
+│   ├── admin.ts          # Admin operations (barrel re-export)
+│   ├── admin/            # Admin-only server actions (8 files)
+│   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
+│   │   ├── affiliates.ts # Admin affiliate management
+│   │   ├── legal.ts      # AI legal doc generation, publish, list
+│   │   ├── organizations.ts # Admin org management
+│   │   ├── security.ts   # Admin security operations
+│   │   ├── system.ts     # System admin operations
+│   │   ├── users.ts      # Admin user management
+│   │   └── webhooks.ts   # Admin webhook operations
 │   ├── affiliate.ts      # Affiliate system
 │   ├── api-keys.ts       # API key CRUD
 │   ├── billing.ts        # Subscription/checkout
@@ -76,13 +86,18 @@ app/
 │   ├── impersonation.ts  # Admin impersonation
 │   ├── mfa.ts            # MFA enrollment/verify
 │   ├── onboarding.ts     # User onboarding
-│   ├── organization.ts   # Org/team management
+│   ├── organization.ts   # Org/team management (barrel)
+│   ├── organization/     # Org sub-actions (4 files)
+│   │   ├── _shared.ts    # Shared org utilities
+│   │   ├── core.ts       # Core org CRUD
+│   │   ├── invitations.ts # Org invitation management
+│   │   └── members.ts    # Org member management
 │   ├── passkeys.ts       # WebAuthn management
 │   ├── projects.ts       # Project CRUD
 │   ├── support-tickets.ts # Support system
 │   ├── user.ts           # Profile operations
 │   └── waitlist.ts       # Waitlist signup
-└── api/                  # API Routes (19 groups)
+└── api/                  # API Routes (20 groups)
     ├── admin/            # Admin endpoints
     ├── affiliate/        # Affiliate tracking
     ├── analytics/        # Dashboard data
@@ -90,10 +105,11 @@ app/
     ├── billing/          # Checkout, portal, cancel, guest-checkout
     ├── dashboard/        # Dashboard stats
     ├── developer/        # API key management
+    ├── downloads/        # Digital product downloads
     ├── health/           # System health check
     ├── invitations/      # Org invite acceptance
     ├── invoices/         # Invoice PDF generation
-    ├── legal/            # Legal document generation
+    ├── legal/            # Public legal document serving
     ├── projects/         # Project CRUD
     ├── qstash/           # Background job handlers
     ├── rpc/[[...rest]]/  # oRPC catch-all handler
@@ -109,15 +125,17 @@ lib/
 ├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
-├── ai/                   # client.ts (shared singleton), gemini.ts, embeddings.ts, elevenlabs.ts
+├── ai/                   # client.ts (shared singleton), gemini.ts, legal.ts, context.ts, conversations.ts, embeddings.ts, elevenlabs.ts, index.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
 ├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified)
 ├── billing/              # Billing logic, credit helpers
-├── cache/                # cachedQuery() wrapper, CACHE_TAGS, CACHE_TTL
+├── blog/                 # Blog data fetching (index.ts)
+├── config/               # app.ts, cache.ts, environment.ts, pricing.ts, products.ts
 ├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (keys)
 ├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
+├── downloads/            # Digital product download logic (index.ts)
 ├── email/                # index.ts (factory), templates/, providers/
 ├── i18n/                 # request.ts, routing.ts
 ├── invoices/             # PDF generation & invoice logic
@@ -130,6 +148,7 @@ lib/
 ├── rpc/                  # oRPC server, router, client, routers/
 ├── security/             # ssrf.ts, crypto.ts
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
+├── services/             # Service layer helpers (account-deletion.ts)
 ├── storage/              # File upload presigned URLs
 ├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
 ├── system/               # sentry.ts, logger.ts (env-aware — debug is no-op in prod)
@@ -318,14 +337,12 @@ const TIER_LIMITS = {
 
 ## AI Services
 
-> [!IMPORTANT]
-> `text-embedding-004` requires `apiVersion: "v1"`. Default (v2) returns 404.
-
 | Service    | Model                           | Dimension | Access                                       |
 | :--------- | :------------------------------ | :-------- | :------------------------------------------- |
 | Chat       | `gemini-3.1-flash-lite-preview` | —         | 100+ languages                               |
 | Intent     | `gemini-3.1-flash-lite-preview` | —         | `classifyIntent()`                           |
-| Embeddings | `text-embedding-004` (v1 API)   | 768       | Server only                                  |
+| Legal      | `gemini-3.1-flash-lite-preview` | —         | `generateLegalDocument()` — structured JSON  |
+| Embeddings | `gemini-embedding-001`          | 3072      | Server only                                  |
 | TTS        | `eleven_multilingual_v2`        | —         | 29+ languages                                |
 | STT        | `scribe_v2`                     | —         | No auth (guests), diarization, event tagging |
 
@@ -334,6 +351,22 @@ const TIER_LIMITS = {
 **RAG Pipeline:** `generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 
 > 📖 **Deep Dive:** [docs/ai/AI_AND_VOICE.md](../../docs/ai/AI_AND_VOICE.md)
+
+### AI Legal Document Generation
+
+`lib/ai/legal.ts` uses `getGeminiClient()` + structured output (`responseMimeType: "application/json"`, `responseSchema`) to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
+
+**Admin Actions** (`app/actions/admin/legal.ts`):
+
+- `generateLegalDocAction(type, locale)` — Gemini generation → `generatedLegalDocs` table, auto-versioning
+- `publishLegalDocAction(docId)` — atomic publish via `db.transaction()`, auto-unpublishes prior version
+- `getLegalDocsAction()` — admin dashboard list view
+
+**Public API** (`app/api/legal/route.ts`):
+
+- `GET /api/legal?type=privacy_policy&locale=en` — serves published doc, `edgeRateLimit(ip)`, `Cache-Control: s-maxage=3600`
+
+**Key patterns:** `temperature: 0.3` for deterministic output, `LegalDocContext` personalization from `config.app`, `z.uuid()` (not `z.string().uuid()`) for doc ID validation.
 
 ---
 

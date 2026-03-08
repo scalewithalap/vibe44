@@ -102,7 +102,7 @@ export function DeveloperExperience() {
   return (
     <section
       id="dx"
-      className="py-24 relative overflow-hidden bg-background max-w-7xl mx-auto"
+      className="py-24 relative overflow-hidden bg-background"
     >
       {/* Background Grid & Ambient Glows */}
       <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
@@ -111,7 +111,7 @@ export function DeveloperExperience() {
         <div className="absolute bottom-[-10%] left-[10%] w-[700px] h-[700px] bg-fuchsia-500/10 rounded-full blur-[120px]" />
       </div>
 
-      <div className="container mx-auto px-4 flex flex-col justify-center items-center relative z-10 w-full">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl flex flex-col justify-center items-center relative z-10 w-full">
         {/* Header */}
         <SectionHeader
           icon={Code2}

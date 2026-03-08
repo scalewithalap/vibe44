@@ -170,6 +170,11 @@ export const messages = {
       },
     },
     products: {
+      pill: "Produits",
+      title: "Produits Numériques",
+      description: "Des ressources premium pour accélérer votre prochain projet.",
+      errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
+      errorGeneric: "Un problème est survenu. Veuillez réessayer.",
       buyNow: "Acheter",
       processing: "Traitement...",
       oneTime: "paiement unique",

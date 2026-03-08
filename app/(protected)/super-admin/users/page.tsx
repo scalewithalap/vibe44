@@ -9,7 +9,7 @@
  */
 
 import { getUsers } from "@/app/actions/admin";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { UsersTable } from "@/components/super-admin/users/users-table";
 import { getTranslations } from "next-intl/server";
 

@@ -46,8 +46,8 @@ import {
   retryWebhookAction,
 } from "@/app/actions/admin";
 import { toast } from "sonner";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
-import { AdminStatsCard } from "@/components/super-admin/stats-card";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
+import { AdminStatsCard } from "@/components/super-admin/common/stats-card";
 import { useTranslations } from "next-intl";
 
 /** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */

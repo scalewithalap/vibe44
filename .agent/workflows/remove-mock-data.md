@@ -77,7 +77,7 @@ Delete imports: `mockBillingData`, `USE_MOCK_DATA`
 
 Remove the `else if (USE_MOCK_DATA)` branch.
 
-#### 2f. `components/auth/testimonial-carousel.tsx`
+#### 2f. `components/auth/common/testimonial-carousel.tsx`
 
 Replace the `QUOTES` import with your own testimonials:
 

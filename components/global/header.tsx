@@ -13,11 +13,17 @@ import Image from "next/image";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 import { AnimatedText } from "@/components/ui/animated-text";
 import { config } from "@/lib/config";
-import { isBlogEnabled, isDocsEnabled, isI18nEnabled } from "@/lib/config/app";
+import {
+  isBlogEnabled,
+  isDocsEnabled,
+  isI18nEnabled,
+  isWaitlistEnabled,
+} from "@/lib/config/app";
 import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
+import { WaitlistModal } from "@/components/marketing/interactive/waitlist-modal";
 
 // =============================================================================
 // CONSTANTS
@@ -53,6 +59,7 @@ export function Header() {
   const tWaitlist = useTranslations("Waitlist");
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isMobileHomeOpen, setIsMobileHomeOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const pathname = usePathname();
   const router = useRouter();
@@ -170,12 +177,14 @@ export function Header() {
         </div>
 
         {/* 3. Right: Actions */}
-        <div className="flex flex-1 items-center justify-end gap-3 sm:gap-4 lg:gap-5 z-20">
+        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-4 lg:gap-5 z-20">
           {user ? (
             /* Authenticated: Show "Go to Dashboard" */
             <Button
               asChild
-              className="group min-w-[200px] relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
+              className={`group min-w-[100px] sm:min-w-[200px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+                isOpen ? "hidden md:flex" : "flex"
+              }`}
             >
               <Link href="/dashboard" className="flex items-center gap-2">
                 <span>{tCommon("goToDashboard")}</span>
@@ -192,25 +201,36 @@ export function Header() {
                 {tCommon("logIn")}
               </Link>
 
-              <Button
-                asChild
-                className="group min-w-[125px] relative overflow-hidden rounded-full bg-primary h-10 font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl"
-              >
-                <Link href="/signup" className="flex items-center">
-                  <span>
-                    {config.features.waitlist
-                      ? tWaitlist("join")
-                      : t("createAccount")}
-                  </span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
-              </Button>
+              {isWaitlistEnabled() ? (
+                <WaitlistModal>
+                  <Button
+                    className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+                      isOpen ? "hidden md:flex" : "flex"
+                    }`}
+                  >
+                    <span>{tWaitlist("join")}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Button>
+                </WaitlistModal>
+              ) : (
+                <Button
+                  asChild
+                  className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+                    isOpen ? "hidden md:flex" : "flex"
+                  }`}
+                >
+                  <Link href="/signup" className="flex items-center">
+                    <span>{t("createAccount")}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+              )}
             </>
           )}
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-3 min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40"
+            className="md:hidden p-2.5 sm:p-3 min-w-[40px] h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -225,28 +245,48 @@ export function Header() {
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="absolute top-20 left-4 right-4 md:hidden rounded-3xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl p-6 z-40 overflow-hidden"
+            className="absolute top-20 left-4 right-4 md:hidden rounded-3xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl p-6 z-40 overflow-y-auto max-h-[calc(100vh-6rem)] custom-scrollbar"
           >
             {/* Mobile Theme Toggle */}
-            <div className="flex justify-end mb-4 gap-2">
+            <div className="flex justify-end items-center mb-4 gap-2">
               {isI18nEnabled() && <LocaleSwitcher />}
               <ThemeToggle />
             </div>
 
-            <div className="flex flex-col gap-2">
-              <div className="px-4 py-1.5 opacity-50 text-xs font-bold uppercase tracking-wider">
-                {tCommon("nav.home")}
-              </div>
-              {HOME_DROPDOWN_KEYS.map((item) => (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className="px-4 py-1.5.5 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
-                >
-                  {t(item.key)}
-                </Link>
-              ))}
+            <div className="flex flex-col gap-1">
+              <button
+                onClick={() => setIsMobileHomeOpen(!isMobileHomeOpen)}
+                className="flex items-center justify-between px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors w-full text-left"
+              >
+                <span>{tCommon("nav.home")}</span>
+                <ChevronDown
+                  className={`h-5 w-5 transition-transform duration-200 ${isMobileHomeOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {isMobileHomeOpen && (
+                  <m.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col gap-1 pb-1">
+                      {HOME_DROPDOWN_KEYS.map((item) => (
+                        <Link
+                          key={item.key}
+                          href={item.href}
+                          onClick={() => setIsOpen(false)}
+                          className="px-4 py-2 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
+                        >
+                          {t(item.key)}
+                        </Link>
+                      ))}
+                    </div>
+                  </m.div>
+                )}
+              </AnimatePresence>
               <div className="h-px bg-border/50 my-1" />
               {NAV_KEYS.filter(
                 (item) =>
@@ -284,16 +324,20 @@ export function Header() {
                   >
                     {tCommon("logIn")}
                   </Link>
-                  <Button
-                    asChild
-                    className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
-                  >
-                    <Link href="/signup">
-                      {config.features.waitlist
-                        ? tWaitlist("join")
-                        : tCommon("getStarted")}
-                    </Link>
-                  </Button>
+                  {isWaitlistEnabled() ? (
+                    <WaitlistModal>
+                      <Button className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2">
+                        {tWaitlist("join")}
+                      </Button>
+                    </WaitlistModal>
+                  ) : (
+                    <Button
+                      asChild
+                      className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
+                    >
+                      <Link href="/signup">{tCommon("getStarted")}</Link>
+                    </Button>
+                  )}
                 </>
               )}
             </div>

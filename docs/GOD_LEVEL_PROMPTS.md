@@ -184,7 +184,7 @@ Create `app/(protected)/dashboard/[feature-name]/page.tsx`:
 - `error.tsx` for error handling
 - SEO: `generatePageMetadata()` with `noIndex: true`
 
-Update `components/dashboard/nav-main.tsx`:
+Update `components/dashboard/layout/nav-main.tsx`:
 - Add navigation item with appropriate Lucide icon
 
 ### Step 5: RLS Policies
@@ -622,7 +622,7 @@ export const featureRouter = {
   list: authedProcedure
     .input(z.object({
       limit: z.number().min(1).max(100).default(20),
-      cursor: z.string().uuid().optional(),
+      cursor: z.uuid().optional(),
     }))
     .handler(async ({ input, context }) => {
       const { user } = context;

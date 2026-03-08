@@ -9,7 +9,7 @@
  */
 
 import { getOrganizations } from "@/app/actions/admin";
-import { AdminPageShell } from "@/components/super-admin/page-shell";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { OrganizationsTable } from "./organizations-table";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";

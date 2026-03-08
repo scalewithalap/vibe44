@@ -17,7 +17,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
-import { LazyChatWidget as ChatWidget } from "@/components/support/lazy-chat-widget";
+import { LazyChatWidget as ChatWidget } from "@/components/support/public/lazy-chat-widget";
 import { config } from "@/lib/config";
 import { isAiChatEnabled } from "@/lib/config/app";
 import "./globals.css";

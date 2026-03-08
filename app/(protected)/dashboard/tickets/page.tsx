@@ -10,8 +10,8 @@
 
 import { Suspense } from "react";
 import { getTickets } from "@/app/actions/support-tickets";
-import { TicketList } from "@/components/support/ticket-list";
-import { TicketFilters } from "@/components/support/ticket-filters";
+import { TicketList } from "@/components/support/dashboard/ticket-list";
+import { TicketFilters } from "@/components/support/dashboard/ticket-filters";
 import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";

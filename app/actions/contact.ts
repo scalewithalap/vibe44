@@ -305,7 +305,7 @@ export async function deleteContactSubmission(
     }
 
     // Validate UUID format
-    const idResult = z.string().uuid().safeParse(id);
+    const idResult = z.uuid().safeParse(id);
     if (!idResult.success) {
       const t = await getTranslations("Common.serverErrors");
       return { success: false, error: t("invalidInput") };

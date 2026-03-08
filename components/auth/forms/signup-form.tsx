@@ -44,9 +44,9 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { PasswordStrengthMeter } from "@/components/auth/password-strength-meter";
-import { SocialButtons } from "@/components/auth/social-buttons";
-import { AuthBranding } from "@/components/auth/auth-branding";
+import { PasswordStrengthMeter } from "@/components/auth/common/password-strength-meter";
+import { SocialButtons } from "@/components/auth/common/oauth-buttons";
+import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 
 // =============================================================================
 // SCHEMA

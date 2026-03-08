@@ -29,7 +29,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 // -----------------------------------------------------------------------------
 
 const EMBEDDING_MODEL = "gemini-embedding-001";
-const EMBEDDING_DIMENSIONS = 768; // Gemini embedding dimension
+const EMBEDDING_DIMENSIONS = 3072; // gemini-embedding-001 native dimension
 
 // Use the shared singleton from client.ts
 const getGenAIClient = getGeminiClient;

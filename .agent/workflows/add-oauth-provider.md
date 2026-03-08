@@ -26,7 +26,7 @@ Config-driven social login — enable in Supabase Dashboard, uncomment in code.
 
 ### 2. Add Provider to Frontend
 
-Edit `components/auth/social-buttons.tsx`. Uncomment or add to `OAUTH_PROVIDERS`:
+Edit `components/auth/common/oauth-buttons.tsx`. Uncomment or add to `OAUTH_PROVIDERS`:
 
 ```tsx
 {

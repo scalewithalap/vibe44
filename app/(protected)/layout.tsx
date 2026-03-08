@@ -11,10 +11,10 @@
 // =============================================================================
 // IMPORTS
 // =============================================================================
-import { AppSidebar } from "@/components/dashboard/layout/dashboard-sidebar";
-import { DashboardBackground } from "@/components/dashboard/layout/dashboard-background";
+import { AppSidebar } from "@/components/dashboard/common/dashboard-sidebar";
+import { DashboardBackground } from "@/components/dashboard/common/dashboard-background";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AdminSupportNotifications } from "@/components/super-admin/support-notification-toast";
+import { AdminSupportNotifications } from "@/components/super-admin/common/support-notification-toast";
 import { CSRFProvider } from "@/components/providers/csrf-provider";
 import { getCSRFToken } from "@/lib/auth/csrf";
 import { createClient } from "@/lib/auth/server";
@@ -120,7 +120,7 @@ export default async function DashboardLayout({
       const remaining = Math.max(0, 3600000 - elapsed);
 
       const { ImpersonationBanner } =
-        await import("@/components/super-admin/impersonation-banner");
+        await import("@/components/super-admin/common/impersonation-banner");
       impersonationBanner = (
         <ImpersonationBanner
           targetEmail={context.targetEmail}

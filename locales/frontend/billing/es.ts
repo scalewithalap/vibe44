@@ -166,6 +166,11 @@ export const messages = {
       },
     },
     products: {
+      pill: "Productos",
+      title: "Productos Digitales",
+      description: "Recursos premium para acelerar tu próximo proyecto.",
+      errorCreate: "Error al crear pago. Por favor, inténtalo de nuevo.",
+      errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
       buyNow: "Comprar ahora",
       processing: "Procesando...",
       oneTime: "pago único",

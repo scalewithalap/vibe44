@@ -52,12 +52,16 @@ interface DigitalProductsSectionProps {
 // =============================================================================
 
 export function DigitalProductsSection({
-  title = "Digital Products",
-  description = "Premium resources to accelerate your next project.",
+  title,
+  description,
   productIds,
 }: DigitalProductsSectionProps) {
   const format = useFormatter();
   const t = useTranslations("Checkout.products");
+  
+  const displayTitle = title ?? t("title");
+  const displayDescription = description ?? t("description");
+
   const [loadingProduct, setLoadingProduct] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
 
@@ -108,7 +112,7 @@ export function DigitalProductsSection({
 
       if (!res.ok || !data.checkoutUrl) {
         toast.error(
-          data.error || "Failed to create checkout. Please try again.",
+          data.error || t("errorCreate"),
         );
         setLoadingProduct(null);
         return;
@@ -117,7 +121,7 @@ export function DigitalProductsSection({
       // Redirect to payment provider checkout
       window.location.assign(data.checkoutUrl);
     } catch {
-      toast.error("Something went wrong. Please try again.");
+      toast.error(t("errorGeneric"));
       setLoadingProduct(null);
     }
   };
@@ -145,19 +149,22 @@ export function DigitalProductsSection({
   };
 
   return (
-    <section className="py-24 relative overflow-hidden" id="products">
+    <section
+      className="py-24 relative bg-destructive/10 dark:bg-destructive/10 overflow-hidden"
+      id="products"
+    >
       {/* Ambient Background Glows */}
       <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
         <div className="absolute top-1/3 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-[120px] mix-blend-screen" />
         <div className="absolute bottom-1/3 left-1/4 w-[500px] h-[500px] bg-teal-500/15 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
-      <div className="container relative z-10 px-4 md:px-6">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl relative z-10">
         <SectionHeader
           icon={ShoppingBag}
-          pill="Products"
-          title={title}
-          description={description}
+          pill={t("pill")}
+          title={displayTitle}
+          description={displayDescription}
         />
 
         <m.div
