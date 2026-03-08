@@ -145,7 +145,14 @@ export function Footer() {
                 alt={`${config.app.shortName} logo`}
                 width={100}
                 height={100}
-                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
+                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden"
+              />
+              <Image
+                src="/logo-white.png"
+                alt={`${config.app.shortName} logo`}
+                width={100}
+                height={100}
+                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block"
               />
             </Link>
             <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm">

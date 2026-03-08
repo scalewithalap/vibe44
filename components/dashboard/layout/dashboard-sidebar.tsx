@@ -79,7 +79,14 @@ export function AppSidebar({
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={200}
                     height={200}
-                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300"
+                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 dark:hidden"
+                  />
+                  <Image
+                    src="/logo-white.png"
+                    alt={tCommon("logoAlt", { app_name: config.app.name })}
+                    width={200}
+                    height={200}
+                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 hidden dark:block"
                   />
                 </div>
               </div>

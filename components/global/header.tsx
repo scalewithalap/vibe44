@@ -84,14 +84,22 @@ export function Header() {
               width={150}
               height={40}
               priority
-              className="h-10 w-auto object-contain"
+              className="h-10 w-auto object-contain dark:hidden"
+            />
+            <Image
+              src="/logo-white.png"
+              alt={t("logoAlt", { company: config.app.shortName })}
+              width={150}
+              height={40}
+              priority
+              className="h-10 w-auto object-contain hidden dark:block"
             />
           </Link>
         </div>
 
         {/* 2. Center: Floating Nav Pill (Desktop Only) */}
         <div className="hidden lg:flex items-center justify-center z-20">
-          <nav className="flex items-center justify-center bg-white dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 rounded-full px-4 py-1.5 shadow-sm">
+          <nav className="flex items-center justify-center bg-white dark:bg-white/5 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full px-4 py-1.5 shadow-sm">
             <div
               className="relative"
               onMouseEnter={() => setIsDropdownOpen(true)}
