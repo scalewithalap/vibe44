@@ -162,7 +162,8 @@ npm run lint
 - [ ] Mobile-First Bounds: No strict `w-[Xpx]`, utilizes `w-full max-w-[X]`
 - [ ] Input Ergonomics: Uses `text-base` on mobile to prevent iOS Zoom
 - [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
-- [ ] Dark mode compatible
+- [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) — each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
+- [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering
 - [ ] JSDoc with `DESIGN:` line
 - [ ] ALL user-facing strings use translation keys
 - [ ] Enter key support on dialogs/modals

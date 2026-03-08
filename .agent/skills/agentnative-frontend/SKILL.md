@@ -21,13 +21,14 @@ user-invocable: false
 ## Critical Rules (Read First)
 
 > [!CAUTION]
-> **Top 5 Frontend Mistakes:**
+> **Top 6 Frontend Mistakes:**
 >
 > 1. Using `import { motion } from "framer-motion"` — use `import { m } from "motion/react"`
 > 2. Using raw colors (`bg-white`, `text-black`) — use semantic tokens (`bg-background`, `text-foreground`)
-> 3. Using `font-sans` — use `font-heading` / `font-body` / `font-mono`
-> 4. Hardcoding app name — use `config.app.name` from `lib/config.ts`
-> 5. Adding `"use client"` to data-fetch-only components — keep as RSC
+> 3. **Using `bg-white`, `bg-slate-50`, or `border-slate-200` without a `dark:` override** — every hardcoded light-mode class MUST have a corresponding `dark:bg-slate-950`, `dark:bg-white/5`, or `dark:border-white/5` sibling. This is enforced by deep audit.
+> 4. Using `font-sans` — use `font-heading` / `font-body` / `font-mono`
+> 5. Hardcoding app name — use `config.app.name` from `lib/config.ts`
+> 6. Adding `"use client"` to data-fetch-only components — keep as RSC
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agent/skills/agentnative-i18n/SKILL.md`.
 
@@ -135,12 +136,15 @@ const itemVariants = {
 
 ### Micro-Interactions
 
-| Interaction   | Animation                            |
-| :------------ | :----------------------------------- |
-| Button Click  | `scale: 0.98` → `scale: 1`           |
-| Card Hover    | `scale: 1.02`, `bg-white/10`         |
-| Modal Open    | `spring` with `stiffness: 50`        |
-| Loading State | Spinning `⏳` emoji (`animate-spin`) |
+| Interaction    | Animation                                                             |
+| :------------- | :-------------------------------------------------------------------- |
+| Button Click   | `scale: 0.98` → `scale: 1`                                            |
+| Card Hover     | `scale: 1.02`, `bg-white/10`                                          |
+| Modal Open     | `spring` with `stiffness: 50`                                         |
+| Loading State  | Spinning `⏳` emoji (`animate-spin`)                                  |
+| Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow        |
+| Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                     |
+| Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
 
 ---
 
@@ -348,12 +352,13 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Responsive Grids: Multicolumn scales down (`grid-cols-1 sm:grid-cols-2`)?
 - [ ] Touch Ergonomics: Inputs/OTP scale to `text-base` strictly on mobile to prevent iOS zoom?
 - [ ] Data Containers: Contains `overflow-x-auto` around wide content (Tables, Charts)?
-- [ ] Dark Mode: Tested both themes?
+- [ ] Dark Mode: Scanned for hardcoded `bg-white`, `bg-slate-50`, `border-slate-200` — each has a `dark:` sibling (`dark:bg-slate-950`, `dark:border-white/5`, etc.)?
 - [ ] i18n: Translation keys, not hardcoded strings?
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
 - [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-Requested-With`?
 - [ ] Keyboard: Enter key support on dialogs/modals? `CornerDownLeft` indicator?
+- [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering?
 - [ ] No production `console.log` — gate behind `isDevMode()`?
 
 ---

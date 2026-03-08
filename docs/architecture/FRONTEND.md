@@ -82,6 +82,41 @@ Defined in `app/globals.css` with `:root` (light) and `.dark` variants.
 
 Dark mode via `next-themes` + `ThemeProvider`.
 
+### Dark Mode Enforcement Policy
+
+Every component that uses hardcoded light-mode Tailwind classes **must** include a corresponding `dark:` override. This is a non-negotiable standard enforced through deep audits.
+
+| Light-Mode Class    | Required Dark Override   | Context                    |
+| :------------------ | :----------------------- | :------------------------- |
+| `bg-white`          | `dark:bg-slate-950`      | Card backgrounds, surfaces |
+| `bg-slate-50`       | `dark:bg-slate-950`      | Muted/alternating surfaces |
+| `bg-white/50`       | `dark:bg-white/5`        | Glass translucent layers   |
+| `border-slate-200`  | `dark:border-white/5`    | Container borders          |
+| `border-white`      | `dark:border-slate-800`  | Decorative borders         |
+| `bg-emerald-50`     | `dark:bg-emerald-950/30` | Accent-colored surfaces    |
+| `hover:bg-white/40` | `dark:hover:bg-white/5`  | Interactive row/card hover |
+| `bg-slate-100/80`   | `dark:bg-slate-800/80`   | Badge/pill backgrounds     |
+
+> **Rule:** If a Tailwind class contains a color or opacity value tied to a light background, it needs a `dark:` sibling. No exceptions.
+
+### Theme Toggle & Locale Switcher Integration
+
+The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distributed in the application:
+
+- **Marketing Header:** Theme toggle in the main navigation bar.
+- **Dashboard Sidebars:** Both controls live inside `SidebarHeader` in the shared `AppSidebar` component, which automatically propagates to Admin and Super-Admin panels.
+- **Collapsible Behavior:** The `<LocaleSwitcher />` uses `group-data-[collapsible=icon]:hidden` on its text label so only the globe icon remains when the sidebar is minimized.
+
+The `<ThemeToggle />` features premium micro-interactions:
+
+| Property    | Value                                         |
+| :---------- | :-------------------------------------------- |
+| Rotation    | Spring: `stiffness: 300, damping: 20`         |
+| Hover Scale | `1.1`                                         |
+| Tap Scale   | `0.9`                                         |
+| Sun Glow    | `drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]`  |
+| Moon Glow   | `drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]` |
+
 ---
 
 ## 🧩 Component Inventory
@@ -154,12 +189,14 @@ const itemVariants = {
 
 ### Physics
 
-| Type    | Config                                            |
-| :------ | :------------------------------------------------ |
-| Enter   | `{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }`      |
-| Spring  | `{ type: "spring", stiffness: 300, damping: 30 }` |
-| Stagger | `{ staggerChildren: 0.1 }`                        |
-| Hover   | `{ scale: 1.02, transition: { duration: 0.2 } }`  |
+| Type         | Config                                            |
+| :----------- | :------------------------------------------------ |
+| Enter        | `{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }`      |
+| Spring       | `{ type: "spring", stiffness: 300, damping: 30 }` |
+| Stagger      | `{ staggerChildren: 0.1 }`                        |
+| Hover        | `{ scale: 1.02, transition: { duration: 0.2 } }`  |
+| Toggle Hover | `{ scale: 1.1 }` with contextual glow shadow      |
+| Toggle Tap   | `{ scale: 0.9 }` with snap-back spring            |
 
 ---
 
