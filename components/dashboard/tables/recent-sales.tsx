@@ -163,7 +163,7 @@ export function RecentSales({
                   return (
                     <div
                       key={i}
-                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 transition-colors border-b last:border-0 border-black/5 group/row gap-4 lg:gap-0"
+                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-black/5 dark:border-white/5 group/row gap-4 lg:gap-0"
                     >
                       {/* Product Info */}
                       <div className="flex items-center gap-4 w-full lg:w-[30%]">
@@ -190,7 +190,7 @@ export function RecentSales({
                       <div className="hidden lg:flex items-center w-[15%]">
                         <Badge
                           variant="secondary"
-                          className="bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 backdrop-blur-sm font-medium border-slate-200"
+                          className="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 backdrop-blur-sm font-medium border-slate-200 dark:border-slate-800"
                         >
                           {sale.category ?? t("categoryFallback")}
                         </Badge>

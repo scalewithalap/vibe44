@@ -270,7 +270,7 @@ export function ComparisonSection() {
   return (
     <section
       id="comparison"
-      className="py-24 bg-slate-50/30 max-w-7xl mx-auto w-full relative overflow-hidden"
+      className="py-24 bg-slate-50/30 dark:bg-slate-900/10 max-w-7xl mx-auto w-full relative overflow-hidden"
     >
       <div className="container px-4">
         <SectionHeader
@@ -281,33 +281,33 @@ export function ComparisonSection() {
         />
 
         {/* Legend */}
-        <div className="flex items-center justify-center gap-6 mb-10 text-xs text-muted-foreground font-medium">
-          <span className="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-full border border-slate-200/50 shadow-sm backdrop-blur-sm">
+        <div className="flex items-center justify-center gap-6 mb-10 text-xs text-muted-foreground font-medium flex-wrap">
+          <span className="flex items-center gap-2 bg-white/50 dark:bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-200/50 dark:border-slate-800/50 shadow-sm backdrop-blur-sm">
             <span className="h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center">
               <Check className="h-3.5 w-3.5 text-primary" strokeWidth={3} />
             </span>
             {t("legendFull")}
           </span>
-          <span className="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-full border border-slate-200/50 shadow-sm backdrop-blur-sm">
-            <span className="h-5 w-5 rounded-full bg-amber-50 flex items-center justify-center border border-amber-200/60">
+          <span className="flex items-center gap-2 bg-white/50 dark:bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-200/50 dark:border-slate-800/50 shadow-sm backdrop-blur-sm">
+            <span className="h-5 w-5 rounded-full bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center border border-amber-200/60 dark:border-amber-900/50">
               <Minus className="h-3.5 w-3.5 text-amber-500" strokeWidth={3} />
             </span>
             {t("legendPartial")}
           </span>
-          <span className="flex items-center gap-2 bg-white/50 px-3 py-1.5 rounded-full border border-slate-200/50 shadow-sm backdrop-blur-sm">
-            <span className="h-5 w-5 rounded-full bg-slate-100 flex items-center justify-center">
+          <span className="flex items-center gap-2 bg-white/50 dark:bg-slate-900/50 px-3 py-1.5 rounded-full border border-slate-200/50 dark:border-slate-800/50 shadow-sm backdrop-blur-sm">
+            <span className="h-5 w-5 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
               <X className="h-3.5 w-3.5 text-slate-400" />
             </span>
             {t("legendNone")}
           </span>
         </div>
 
-        <div className="relative overflow-x-auto rounded-4xl border border-white/60 bg-white/40 backdrop-blur-3xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
+        <div className="relative overflow-x-auto rounded-4xl border border-white/60 dark:border-white/10 bg-white/40 dark:bg-slate-950/40 backdrop-blur-3xl shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)]">
           {/* Iridescent Shine Overlay */}
-          <div className="absolute inset-0 bg-linear-to-br from-white/60 via-transparent to-transparent opacity-50 pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-br from-white/60 dark:from-white/5 via-transparent to-transparent opacity-50 pointer-events-none" />
           <table className="w-full text-left border-collapse relative z-10 min-w-[760px]">
             <thead className="sticky top-0 z-20">
-              <tr className="border-b border-white/40 bg-white/60 backdrop-blur-xl">
+              <tr className="border-b border-white/40 dark:border-white/10 bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl">
                 <th className="p-5 font-bold text-foreground w-[40%] font-heading text-sm">
                   {t("featureHeader")}
                 </th>
@@ -340,7 +340,7 @@ export function ComparisonSection() {
                     {/* Category header row */}
                     <tr
                       key={`cat-${category}`}
-                      className="bg-slate-50/80 border-t border-b border-slate-200/50 backdrop-blur-sm"
+                      className="bg-slate-50/80 dark:bg-slate-900/80 border-t border-b border-slate-200/50 dark:border-slate-800/50 backdrop-blur-sm"
                     >
                       <td
                         colSpan={5}
@@ -353,7 +353,7 @@ export function ComparisonSection() {
                     {categoryFeatures.map((feature, i) => (
                       <tr
                         key={`${category}-${i}`}
-                        className="border-b border-white/20 hover:bg-white/60 transition-colors duration-300 group"
+                        className="border-b border-white/20 dark:border-white/5 hover:bg-white/60 dark:hover:bg-white/5 transition-colors duration-300 group"
                       >
                         <td className="px-5 py-4 font-medium text-sm text-foreground transition-colors font-body group-hover:text-primary">
                           <span>{feature.name}</span>

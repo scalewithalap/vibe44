@@ -63,7 +63,7 @@ export function LocaleSwitcher() {
         <Globe className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
         <AnimatedText
           text={config.i18n.localeNames[locale] ?? locale.toUpperCase()}
-          className="hidden sm:inline-flex"
+          className="hidden sm:inline-flex group-data-[collapsible=icon]:hidden"
         />
       </button>
 

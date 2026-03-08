@@ -28,6 +28,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/global/theme-toggle";
+import { LocaleSwitcher } from "@/components/global/locale-switcher";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -84,7 +86,8 @@ export function AppSidebar({
 
               {/* Sidebar Trigger */}
               <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-4">
-                {/* ThemeToggle removed - see docs for re-enablement */}
+                <LocaleSwitcher />
+                <ThemeToggle />
                 <SidebarTrigger className="text-muted-foreground hover:text-foreground/80 transition-colors group-data-[collapsible=icon]:mx-auto" />
               </div>
             </div>

@@ -127,8 +127,8 @@ export default async function RootLayout({
         */}
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
-          forcedTheme="light"
+          defaultTheme="dark"
+          enableSystem={true}
           nonce={nonce}
           disableTransitionOnChange
           storageKey="theme"

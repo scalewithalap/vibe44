@@ -108,7 +108,7 @@ export function ProblemsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 bg-white backdrop-blur-md text-sm font-medium mb-5 shadow-xl shadow-destructive/5"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-white/10 dark:border-white/5 bg-white dark:bg-slate-950 backdrop-blur-md text-sm font-medium mb-5 shadow-xl shadow-destructive/5"
             >
               <TerminalSquare className="w-4 h-4 text-destructive" />
               <span className="bg-linear-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">

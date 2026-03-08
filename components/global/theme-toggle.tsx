@@ -48,29 +48,35 @@ export function ThemeToggle() {
     <Button
       variant="ghost"
       size="icon"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="relative w-10 h-10 rounded-full hover:bg-muted/50 transition-colors group"
+      asChild
+      className="relative w-10 h-10 rounded-full hover:bg-muted/50 transition-all group"
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <m.div
-          key={theme}
-          initial={{ y: -20, opacity: 0, rotate: -45 }}
-          animate={{ y: 0, opacity: 1, rotate: 0 }}
-          exit={{ y: 20, opacity: 0, rotate: 45 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
-          className="absolute flex items-center justify-center p-2"
-        >
-          {isDark ? (
-            <Moon className="h-5 w-5 text-indigo-400 fill-indigo-400/20" />
-          ) : (
-            <Sun className="h-5 w-5 text-amber-500 fill-amber-500/20" />
-          )}
-        </m.div>
-      </AnimatePresence>
-      <span className="sr-only">{t("toggleTheme")}</span>
+      <m.button
+        onClick={() => setTheme(isDark ? "light" : "dark")}
+        whileHover={{ scale: 1.1 }}
+        whileTap={{ scale: 0.9 }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={theme}
+            initial={{ y: -20, opacity: 0, rotate: -45 }}
+            animate={{ y: 0, opacity: 1, rotate: 0 }}
+            exit={{ y: 20, opacity: 0, rotate: 45 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            className="absolute flex items-center justify-center p-2"
+          >
+            {isDark ? (
+              <Moon className="h-5 w-5 text-indigo-400 fill-indigo-400/20 drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]" />
+            ) : (
+              <Sun className="h-5 w-5 text-amber-500 fill-amber-500/20 drop-shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
+            )}
+          </m.div>
+        </AnimatePresence>
+        <span className="sr-only">{t("toggleTheme")}</span>
 
-      {/* Glossy effect overlay */}
-      <div className="absolute inset-0 rounded-full bg-linear-to-tr from-white/0 via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        {/* Glossy effect overlay */}
+        <div className="absolute inset-0 rounded-full bg-linear-to-tr from-white/20 via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+      </m.button>
     </Button>
   );
 }

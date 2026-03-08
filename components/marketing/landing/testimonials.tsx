@@ -68,7 +68,7 @@ export function TestimonialsGrid() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className={cn(
-                "break-inside-avoid rounded-3xl border border-slate-200/60 bg-white p-6 shadow-sm hover:shadow-xl transition-all duration-500 relative overflow-hidden group",
+                "break-inside-avoid rounded-3xl border border-slate-200/60 dark:border-slate-800/60 bg-white dark:bg-slate-950 p-6 shadow-sm hover:shadow-xl transition-all duration-500 relative overflow-hidden group",
                 index % 3 === 0
                   ? "hover:-rotate-2"
                   : index % 3 === 2
@@ -81,7 +81,7 @@ export function TestimonialsGrid() {
                   <div className="font-heading font-black text-xl text-foreground/80 tracking-tight">
                     {testimonial.name.split(" ")[0].toUpperCase()}
                   </div>
-                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-50 rounded-full border border-slate-100">
+                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-50 dark:bg-slate-900 rounded-full border border-slate-100 dark:border-slate-800">
                     <span className="font-bold text-xs text-foreground">
                       {testimonial.rating}.0
                     </span>
@@ -94,7 +94,7 @@ export function TestimonialsGrid() {
                 </p>
 
                 <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100/60">
-                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-slate-100">
+                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                     <Image
                       src={testimonial.avatar}
                       alt={testimonial.name}

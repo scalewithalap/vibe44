@@ -57,7 +57,7 @@ export function Footer() {
         =============================================================================
        */}
       <div className="pt-24 pb-20 w-full px-4 overflow-hidden relative">
-        <div className="absolute inset-0 bg-linear-to-b from-white to-slate-50/50 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-b from-white dark:from-background to-slate-50/50 dark:to-background pointer-events-none" />
 
         {/* Massive rounded CTA container */}
         <div className="max-w-7xl mx-auto bg-slate-950 text-white rounded-[2.5rem] md:rounded-[3rem] px-6 py-16 md:py-24 relative overflow-hidden flex flex-col items-center justify-center text-center isolate shadow-2xl">
@@ -148,7 +148,7 @@ export function Footer() {
                 className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
               />
             </Link>
-            <p className="text-slate-500 text-sm leading-relaxed max-w-sm">
+            <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
               {t("description")}
             </p>
             <div className="flex gap-3 pt-2">
@@ -178,7 +178,7 @@ export function Footer() {
             transition={{ delay: 0.1 }}
             className="lg:col-span-2 space-y-6"
           >
-            <h4 className="font-semibold text-slate-900 tracking-tight">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.product")}
             </h4>
             <ul className="space-y-4 text-sm">
@@ -198,7 +198,7 @@ export function Footer() {
             transition={{ delay: 0.2 }}
             className="lg:col-span-2 space-y-6"
           >
-            <h4 className="font-semibold text-slate-900 tracking-tight">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.company")}
             </h4>
             <ul className="space-y-4 text-sm">
@@ -217,12 +217,12 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
-            className="lg:col-span-4 bg-slate-50 border border-slate-100 p-8 rounded-3xl shadow-sm"
+            className="lg:col-span-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800 p-8 rounded-3xl shadow-sm"
           >
-            <h4 className="font-semibold text-slate-900 mb-3 tracking-tight">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-3 tracking-tight">
               {t("newsletterTitle")}
             </h4>
-            <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
               {t("newsletterDesc")}
             </p>
             <form className="flex gap-3" onSubmit={(e) => e.preventDefault()}>
@@ -230,11 +230,11 @@ export function Footer() {
                 type="email"
                 id="newsletter-email"
                 label={tCommon("emailPlaceholder")}
-                className="bg-white border-slate-200 text-slate-900 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm"
+                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm"
               />
               <Button
                 size="icon"
-                className="bg-slate-900 hover:bg-slate-800 text-white rounded-xl shrink-0 h-12 w-12 shadow-sm transition-transform active:scale-95"
+                className="bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shrink-0 h-12 w-12 shadow-sm transition-transform active:scale-95"
               >
                 <Send className="w-5 h-5" />
               </Button>
@@ -253,19 +253,19 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-8 gap-y-4">
             <Link
               href="/privacy"
-              className="py-2 hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.privacyPolicy")}
             </Link>
             <Link
               href="/terms"
-              className="py-2 hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.termsOfService")}
             </Link>
             <Link
               href="/cookies"
-              className="py-2 hover:text-slate-900 transition-colors"
+              className="py-2 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.cookiePolicy")}
             </Link>
@@ -289,7 +289,7 @@ function SocialLink({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="text-slate-400 bg-slate-50 border border-slate-100 hover:border-slate-200 hover:text-slate-900 hover:bg-white hover:shadow-sm h-10 w-10 flex items-center justify-center rounded-full transition-all duration-300"
+      className="text-slate-400 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm h-10 w-10 flex items-center justify-center rounded-full transition-all duration-300"
     >
       {icon}
     </Link>
@@ -307,7 +307,7 @@ function FooterLink({
     <li>
       <Link
         href={href}
-        className="text-slate-500 hover:text-primary hover:translate-x-1 inline-block transition-all duration-300"
+        className="text-slate-500 dark:text-slate-400 hover:text-primary hover:translate-x-1 inline-block transition-all duration-300"
       >
         {children}
       </Link>

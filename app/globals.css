@@ -165,6 +165,7 @@
    2. In app/layout.tsx, change forcedTheme="light" to enableSystem and defaultTheme="system".
    3. Re-add <ThemeToggle /> to components/dashboard/layout/app-sidebar.tsx.
    =============================================================================
+*/
 
 .dark {
   --background: #111827;
@@ -220,8 +221,6 @@
     0px 8px 12px 0px hsl(0 0% 0% / 0.3), 0px 16px 24px 0px hsl(0 0% 0% / 0.2);
   --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.5);
 }
-
-*/
 
 /* =============================================================================
    4. BASE STYLES & RESET

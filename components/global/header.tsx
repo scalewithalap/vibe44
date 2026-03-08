@@ -154,11 +154,10 @@ export function Header() {
                 />
               </Link>
             ))}
-            {isI18nEnabled() && (
-              <div className="hidden md:flex items-center">
-                <LocaleSwitcher />
-              </div>
-            )}
+            <div className="hidden md:flex items-center pl-1 gap-1">
+              {isI18nEnabled() && <LocaleSwitcher />}
+              <ThemeToggle />
+            </div>
           </nav>
         </div>
 
