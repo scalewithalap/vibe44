@@ -39,7 +39,7 @@ const HOME_DROPDOWN_KEYS = [
 ] as const;
 
 const NAV_KEYS = [
-  { key: "pricing", href: "/#pricing" },
+  { key: "pricing", href: "/pricing" },
   { key: "contact", href: "/contact" },
   { key: "blog", href: "/blog" },
   { key: "faq", href: "/#faq" },
@@ -71,6 +71,24 @@ export function Header() {
       setUser(data.user);
     });
   }, []);
+
+  // Prevent scrolling when mobile menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/auth")) {
     return null;

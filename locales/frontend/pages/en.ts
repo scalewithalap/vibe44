@@ -105,7 +105,7 @@ const messages = {
     emailDesc: "Our friendly team is here to help.",
     visitTitle: "Visit Us",
     visitDesc: "Come say hello at our office.",
-    visitAddress: "100 Smith Street<br />Collingwood VIC 3066 AU",
+    visitAddress: "Office Address",
     callTitle: "Call Us",
     callDesc: "Mon-Fri from 8am to 5pm.",
     nameLabel: "Your name",
@@ -134,7 +134,6 @@ const messages = {
     agreeToTermsLabel: "I agree with",
     termsAndConditions: "Terms and Conditions",
     agreeToTermsRequired: "You must agree to the Terms and Conditions",
-    contactUsVia: "Contact Us Via",
     servicesTitle: "With our services you can",
     services: {
       "0": "Improve usability of your product",

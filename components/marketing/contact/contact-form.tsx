@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { useTransition } from "react";
+import { SendHorizonal } from "lucide-react";
 
 /**
  * Contact Form component.
@@ -110,13 +111,13 @@ export function ContactForm() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="relative"
+      className="relative min-w-0 overflow-hidden"
     >
-      <div className="mb-8">
+      <div className="mb-6">
         <h2 className="font-heading text-2xl font-semibold text-foreground">
           {t("sendTitle")}
         </h2>
-        <p className="text-muted-foreground mt-2">{t("sendDesc")}</p>
+        <p className="text-muted-foreground mt-1">{t("sendDesc")}</p>
       </div>
       <div className="relative z-10">
         <Form {...form}>
@@ -288,7 +289,10 @@ export function ContactForm() {
                   <span className="ml-0.5 animate-spin">⏳</span>
                 </>
               ) : (
-                tCommon("sendMessage")
+                <>
+                  {tCommon("sendMessage")}
+                  <SendHorizonal className="w-4 h-4" />
+                </>
               )}
             </Button>
           </form>
