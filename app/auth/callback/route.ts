@@ -111,7 +111,7 @@ export async function GET(request: Request) {
                 await import("@supabase/supabase-js");
               const adminClient = createAdminClient(
                 process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                process.env.SUPABASE_SERVICE_ROLE_KEY!,
+                process.env.SUPABASE_SECRET_KEY!,
               );
               await adminClient.auth.admin.deleteUser(user.id);
             } catch (deleteError) {

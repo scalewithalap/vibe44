@@ -160,7 +160,7 @@ Payment complete → webhook → /api/webhooks/[provider]
     ↓
 handleWebhook() → HMAC-SHA256 verified
     ↓
-processWebhookEvent() → idempotency via webhook_logs
+webhook_logs event_id dedup → idempotency via event_id lookup
     ↓
 syncSubscriptionToDb():
   - profiles.subscription_tier = "pro"
@@ -216,7 +216,7 @@ ngrok http 3000
 ### Idempotency
 
 ```
-Webhook → processWebhookEvent(eventId, provider, handler)
+Webhook → event_id dedup via webhook_logs INSERT + lookup
     ↓
 Check webhook_logs → found? skip : execute → record result
 ```

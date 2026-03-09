@@ -208,7 +208,7 @@ export async function POST(request: NextRequest) {
   const event = await provider.handleWebhook(body, headers);
   // HMAC-SHA256 inside handleWebhook()
 
-  await processWebhookEvent(event.id, providerName, async () => {
+  // Idempotency: check webhook_logs for event.id dedup before processing
     await syncSubscriptionToDb(event);
   });
 

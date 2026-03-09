@@ -29,7 +29,7 @@
 | `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
 | `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
 | `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
-| `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 768)                          |
+| `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 3072)                         |
 | `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
 | `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
 | `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |

@@ -1575,7 +1575,7 @@ CREATE TABLE IF NOT EXISTS public.knowledge_base (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   content TEXT NOT NULL,
-  embedding extensions.vector(768), -- Gemini embedding dimension
+  embedding extensions.vector(3072), -- Gemini embedding-001 native dimension
   category TEXT DEFAULT 'general',
   metadata JSONB DEFAULT '{}',
   is_active BOOLEAN DEFAULT true,
@@ -1588,8 +1588,7 @@ CREATE TABLE IF NOT EXISTS public.knowledge_base (
 -- Index for vector similarity search
 CREATE INDEX IF NOT EXISTS knowledge_base_embedding_idx 
 ON public.knowledge_base 
-USING ivfflat (embedding extensions.vector_cosine_ops)
-WITH (lists = 100);
+USING hnsw (embedding extensions.vector_cosine_ops);
 
 -- Index for category filtering
 CREATE INDEX IF NOT EXISTS knowledge_base_category_idx 
@@ -1648,7 +1647,7 @@ USING (is_active = true AND (SELECT auth.uid()) IS NOT NULL);
 
 -- Semantic search function
 CREATE OR REPLACE FUNCTION public.search_knowledge_base(
-  query_embedding extensions.vector(768),
+  query_embedding extensions.vector(3072),
   match_threshold FLOAT DEFAULT 0.7,
   match_count INT DEFAULT 5
 )
@@ -1908,94 +1907,8 @@ USING (
 
 CREATE INDEX IF NOT EXISTS idx_user_legal_consents_user_id ON user_legal_consents(user_id);
 
--- =============================================================================
--- ATOMIC CREDIT DEDUCTION RPC
--- =============================================================================
--- ACID-compliant credit deduction with row-level locking.
--- Called via supabase.rpc('deduct_credits') from lib/billing/usage.ts.
--- Prevents double-spend via SELECT ... FOR UPDATE serialization.
-
-CREATE OR REPLACE FUNCTION public.deduct_credits(
-  p_user_id UUID,
-  p_amount INTEGER DEFAULT 1,
-  p_action TEXT DEFAULT 'api_call'
-)
-RETURNS JSONB
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  v_current_used INTEGER;
-  v_tier TEXT;
-  v_limit INTEGER;
-  v_remaining INTEGER;
-BEGIN
-  -- Acquire exclusive row lock to prevent concurrent deductions
-  SELECT credits_used, subscription_tier
-  INTO v_current_used, v_tier
-  FROM profiles
-  WHERE id = p_user_id
-  FOR UPDATE;
-
-  IF NOT FOUND THEN
-    RETURN jsonb_build_object(
-      'success', false,
-      'error', 'USER_NOT_FOUND',
-      'message', 'User profile not found'
-    );
-  END IF;
-
-  -- Determine tier limit (mirrors getTierCredits in lib/config/pricing.ts)
-  v_limit := CASE v_tier
-    WHEN 'pro' THEN 10000
-    WHEN 'starter' THEN 1000
-    WHEN 'free' THEN 100
-    ELSE 100
-  END;
-
-  v_remaining := v_limit - COALESCE(v_current_used, 0);
-
-  -- Check sufficient credits
-  IF v_remaining < p_amount THEN
-    RETURN jsonb_build_object(
-      'success', false,
-      'error', 'INSUFFICIENT_CREDITS',
-      'message', 'Not enough credits remaining',
-      'tier', v_tier,
-      'credits_used', COALESCE(v_current_used, 0),
-      'credits_limit', v_limit,
-      'credits_remaining', v_remaining
-    );
-  END IF;
-
-  -- Atomically deduct
-  UPDATE profiles
-  SET credits_used = COALESCE(credits_used, 0) + p_amount,
-      updated_at = now()
-  WHERE id = p_user_id;
-
-  -- Log the deduction in activity_logs
-  INSERT INTO activity_logs (user_id, action, description)
-  VALUES (
-    p_user_id,
-    'credit_deduction',
-    format('Deducted %s credit(s) for %s', p_amount, p_action)
-  );
-
-  RETURN jsonb_build_object(
-    'success', true,
-    'credits_used', COALESCE(v_current_used, 0) + p_amount,
-    'credits_remaining', v_remaining - p_amount,
-    'credits_limit', v_limit,
-    'tier', v_tier,
-    'amount_deducted', p_amount
-  );
-END;
-$$;
-
--- Only service_role can call deduct_credits (server-side billing only)
-GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO service_role;
+-- NOTE: deduct_credits function is defined above (lines ~1444-1557) with full
+-- IDOR protection, negative-amount guard, and audit logging.
 
 -- =============================================================================
 -- WEBAUTHN PASSKEYS TABLE

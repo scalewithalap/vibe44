@@ -57,7 +57,7 @@ export interface KnowledgeDoc {
  * Generate a vector embedding for the given text using Gemini.
  *
  * @param text - The text to embed
- * @returns Array of floats (768 dimensions)
+ * @returns Array of floats (3072 dimensions)
  * @throws Error if embedding generation fails
  *
  * @example

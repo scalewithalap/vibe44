@@ -67,7 +67,7 @@ user-invocable: false
 
 ```
 app/
-├── actions/              # Server Actions (17 files across root + subdirs)
+├── actions/              # Server Actions (27 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
 │   ├── admin/            # Admin-only server actions (8 files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
@@ -97,7 +97,7 @@ app/
 │   ├── support-tickets.ts # Support system
 │   ├── user.ts           # Profile operations
 │   └── waitlist.ts       # Waitlist signup
-└── api/                  # API Routes (20 groups)
+└── api/                  # API Routes (22 groups)
     ├── admin/            # Admin endpoints
     ├── affiliate/        # Affiliate tracking
     ├── analytics/        # Dashboard data
@@ -133,7 +133,7 @@ lib/
 ├── billing/              # Billing logic, credit helpers
 ├── blog/                 # Blog data fetching (index.ts)
 ├── config/               # app.ts, cache.ts, environment.ts, pricing.ts, products.ts
-├── constants/            # api-routes.ts (~30 typed API URLs), storage.ts (keys)
+├── constants/            # api-routes.ts (typed API URLs), storage.ts (keys)
 ├── db/                   # index.ts (Drizzle client), schema.ts (barrel), schema/ (14 domain files)
 ├── downloads/            # Digital product download logic (index.ts)
 ├── email/                # index.ts (factory), templates/, providers/
@@ -179,7 +179,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ## API Route Security Rules
 
 > [!IMPORTANT]
-> **Top 10 Rules (enforced across 58 API routes + 15 server action files):**
+> **Top 10 Rules (enforced across 78 API routes + 27 server action files):**
 >
 > 1. **NEVER return raw `error.message`** — use generic/translated errors only
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
@@ -257,17 +257,19 @@ export async function createResource(
 
 All schemas with user-facing messages are **factory functions** accepting a translation function `t`.
 
-| Factory Function          | Schemas                                    | Used In               |
-| :------------------------ | :----------------------------------------- | :-------------------- |
-| `getUserSchemas(t)`       | `updateProfile`, `notificationPreferences` | `actions/user.ts`     |
-| `getUserProfileSchema(t)` | profile form                               | `actions/user.ts`     |
-| `getProjectSchemas(t)`    | `create`, `update`, `delete`               | `actions/projects.ts` |
-| `getApiKeySchemas(t)`     | `create`, `revoke`, `update`               | `actions/api-keys.ts` |
-| `getContactSchemas(t)`    | `submit`, `updateStatus`                   | `actions/contact.ts`  |
-| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/tickets.ts`  |
-| `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts` |
+| Factory Function          | Schemas                                    | Used In                      |
+| :------------------------ | :----------------------------------------- | :--------------------------- |
+| `getUserSchemas(t)`       | `updateProfile`, `notificationPreferences` | `actions/user.ts`            |
+| `getUserProfileSchema(t)` | profile form                               | `actions/user.ts`            |
+| `getProjectSchemas(t)`    | `create`, `update`, `delete`               | `actions/projects.ts`        |
+| `getApiKeySchemas(t)`     | `create`, `revoke`, `update`               | `actions/api-keys.ts`        |
+| `getContactSchemas(t)`    | `submit`, `updateStatus`                   | `actions/contact.ts`         |
+| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/support-tickets.ts` |
+| `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts`        |
+| `getAuthSchemas(t)`       | auth form schemas                          | `actions/auth.ts`            |
+| `getSettingsSchemas(t)`   | settings form schemas                      | `actions/user.ts`            |
 
-**Static schemas** (no user-facing messages): `billingSchemas`, `onboardingSchemas`, `supportSchemas`, `adminSchemas`
+**Non-i18n factories** (no translation function): `getOnboardingSchemas()`, `getSupportSchemas()`, `getAdminSchemas()`
 
 **Server Action pattern:** `const t = await getTranslations("Validations"); const schemas = getXxxSchemas(t);`
 
@@ -302,12 +304,12 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
 
-**Protected Routes:** `/dashboard/*`, `/billing/*`, `/onboarding` → require auth
-**Admin Routes:** `/admin/*` → require `role === 'super-admin'`
+**Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
+**Admin Routes:** `/super-admin/*`, `/api/admin/*` → require `role === 'super-admin'`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** Double-submit cookie (HttpOnly, 1-hour token expiry). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`
+**CSRF:** Double-submit cookie (HttpOnly, 1-hour token expiry). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
@@ -374,7 +376,7 @@ const TIER_LIMITS = {
 
 **Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (postmark/resend).
 
-**6 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
+**8 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, purchase-confirmation, waitlist-approved
 
 **i18n:** `getEmailContent(locale)` falls back to English.
 
@@ -452,13 +454,14 @@ const keys = await client.developer.listKeys();
 
 ## Trigger.dev Background Tasks
 
-| Task                  | Type      | Schedule           | Purpose                              |
-| :-------------------- | :-------- | :----------------- | :----------------------------------- |
-| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys |
-| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
-| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
-| trial-expiring        | On-demand | —                  | Trial expiration notification        |
-| subscription-reminder | On-demand | —                  | Renewal/expiration reminder          |
+| Task                  | Type      | Schedule           | Purpose                                |
+| :-------------------- | :-------- | :----------------- | :------------------------------------- |
+| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys   |
+| cleanup-webauthn      | Cron      | Hourly             | Delete expired WebAuthn challenges     |
+| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                  |
+| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email                 |
+| trial-expiring        | On-demand | —                  | Trial expiration notification          |
+| subscription-reminder | On-demand | —                  | Renewal/expiration reminder            |
 
 ---
 
@@ -480,7 +483,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **43 files, 466 tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **46 files, 466+ tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

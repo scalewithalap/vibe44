@@ -471,7 +471,7 @@ Flag: raw input, z.any(), overly permissive lengths.
 
 Each webhook in app/api/webhooks/:
 - HMAC-SHA256 verification
-- processWebhookEvent() idempotency
+- webhook_logs event_id dedup for idempotency
 - Flag: missing signature, missing idempotency
 
 ## Audit 6: Secret Exposure

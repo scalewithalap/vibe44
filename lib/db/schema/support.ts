@@ -229,7 +229,7 @@ export type NewTicketReply = typeof ticketReplies.$inferInsert;
  * Stores documents with vector embeddings for semantic search.
  * Admin uploads docs, AI uses them to answer questions.
  *
- * @note The embedding column uses pgvector extension (768 dimensions for Gemini).
+ * @note The embedding column uses pgvector extension (3072 dimensions for Gemini).
  *       We don't define it in Drizzle since pgvector isn't natively supported,
  *       but it exists in the database via migration.
  */

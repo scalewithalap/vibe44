@@ -110,8 +110,8 @@ describe("updateSession", () => {
     mockResponseCookies.length = 0;
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://fake.supabase.co");
     vi.stubEnv(
-      "NEXT_PUBLIC_SUPABASE_ANON_KEY",
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "sb_publishable_fake_test_key",
     );
   });
 

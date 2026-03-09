@@ -43,12 +43,8 @@ check(
   "SUPABASE_SECRET_KEY must be set and not a placeholder",
 );
 
-check(
-  "Supabase Service Role Key",
-  !!process.env.SUPABASE_SERVICE_ROLE_KEY &&
-    !process.env.SUPABASE_SERVICE_ROLE_KEY.includes("placeholder"),
-  "SUPABASE_SERVICE_ROLE_KEY must be set and not a placeholder",
-);
+// Note: SUPABASE_SECRET_KEY is the canonical name for the service role key.
+// All modules now use SUPABASE_SECRET_KEY consistently.
 
 // 2. Database
 check(

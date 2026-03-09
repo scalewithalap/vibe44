@@ -146,7 +146,7 @@ Read raw body + signature header(s)
     ↓
 provider.handleWebhook(payload, signature) — HMAC-SHA256
     ↓
-processWebhookEvent(eventId, provider, handler) — idempotency via webhook_logs
+webhook_logs event_id dedup(eventId, provider, handler) — idempotency via webhook_logs
     ↓
 syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```

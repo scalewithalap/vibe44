@@ -56,7 +56,7 @@ if (error || !user) {
 }
 ```
 
-**Verified:** All 25 Server Action files implement this. No action trusts client-provided user IDs. No action uses `cookies()` for auth.
+**Verified:** All 27 Server Action files implement this. No action trusts client-provided user IDs. No action uses `cookies()` for auth.
 
 ---
 
@@ -316,8 +316,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Secret                      | Rotation                | Owner          | Notes                                |
 | :-------------------------- | :---------------------- | :------------- | :----------------------------------- |
-| `SUPABASE_SECRET_KEY`       | On compromise           | Platform admin | Dashboard → Settings → API           |
-| `SUPABASE_SERVICE_ROLE_KEY` | On compromise           | Platform admin | Regenerates both keys                |
+| `SUPABASE_SECRET_KEY`       | On compromise           | Platform admin | Dashboard → Settings → API Keys      |
 | Stripe API key              | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
 | Creem API key               | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
 | Polar access token          | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |

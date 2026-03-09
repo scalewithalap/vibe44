@@ -95,9 +95,7 @@ jobs:
       # Environment variables required for build compilation (not called at build time)
       NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_placeholder
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder
       SUPABASE_SECRET_KEY: sb_secret_placeholder
-      SUPABASE_SERVICE_ROLE_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder
       DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       SENTRY_DSN: https://placeholder@placeholder.ingest.sentry.io/0

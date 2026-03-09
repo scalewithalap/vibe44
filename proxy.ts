@@ -389,8 +389,8 @@ export async function proxy(request: NextRequest) {
     null;
 
   if (user && needsProfileData) {
-    // SECURITY: Use service_role key to bypass RLS for middleware-level gating.
-    // The anon key (H2 fix) cannot read profiles without an auth session on the
+    // SECURITY: Use service_role key (SUPABASE_SECRET_KEY) to bypass RLS for middleware-level gating.
+    // The publishable key cannot read profiles without an auth session on the
     // raw client, which caused admin checks to always fail (profile = null).
     // This is safe because: (1) user is already authenticated via updateSession(),
     // (2) we only read `role` and `active_org_id`, (3) middleware runs server-side.

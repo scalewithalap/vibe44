@@ -47,7 +47,7 @@
 **Data Safety:**
 
 - Drizzle transactions for multi-step operations
-- Webhook idempotency via `processWebhookEvent()`
+- Webhook idempotency via `webhook_logs` event ID dedup
 - Server Actions return `{ success: false }` on timeout — no partial state
 
 **Risk:** Low. Stateless = no in-process state survives between invocations.
