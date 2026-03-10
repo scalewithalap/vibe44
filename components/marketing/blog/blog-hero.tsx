@@ -20,7 +20,7 @@ export function BlogHero() {
   const t = useTranslations("Blog");
 
   return (
-    <div className="relative pt-24 pb-12 md:pt-32 md:pb-20 flex flex-col items-center text-center px-4">
+    <div className="relative pt-24 md:pt-32 pb-8 md:pb-12 flex flex-col items-center text-center px-4">
       {/* Pill */}
       <m.div
         initial={{ opacity: 0, y: 20 }}

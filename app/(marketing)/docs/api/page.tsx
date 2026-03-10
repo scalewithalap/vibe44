@@ -59,7 +59,7 @@ export default function ApiDocsPage() {
               theme: "purple",
               hideModels: false,
               hideDownloadButton: false,
-              withDefaultFonts: true,
+              withDefaultFonts: false,
             }}
           />
         </div>

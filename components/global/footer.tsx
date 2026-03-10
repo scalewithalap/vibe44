@@ -53,10 +53,10 @@ export function Footer() {
     <footer className="bg-background text-foreground w-full relative z-10">
       {/* 
         =============================================================================
-        MERGED CTA SECTION
+        CTA SECTION
         =============================================================================
        */}
-      <div className="pt-4 pb-18 w-full px-4 overflow-hidden relative">
+      <div className="py-12 w-full px-4 overflow-hidden relative">
         <div className="absolute inset-0 bg-linear-to-b from-white dark:from-background to-slate-50/50 dark:to-background pointer-events-none" />
 
         {/* Massive rounded CTA container */}

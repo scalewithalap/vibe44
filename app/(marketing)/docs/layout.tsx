@@ -14,7 +14,7 @@
  * =============================================================================
  */
 
-import { Layout } from "nextra-theme-docs";
+import { Layout, Navbar } from "nextra-theme-docs";
 import { getPageMap } from "nextra/page-map";
 import "nextra-theme-docs/style.css";
 import { config } from "@/lib/config";
@@ -45,28 +45,26 @@ export default async function DocsLayout({
   children: React.ReactNode;
 }) {
   if (!isDocsEnabled()) redirect("/");
-  // Fetch translations for Docs namespace
   const t = await getTranslations("Docs");
-
-  // Get page map for sidebar navigation
   const pageMap = await getPageMap("/docs");
 
   return (
-    <Layout
-      pageMap={pageMap}
-      docsRepositoryBase={config.app.social.github}
-      sidebar={{ defaultMenuCollapseLevel: 1 }}
-      toc={{
-        title: t("tocTitle"),
-      }}
-      feedback={{
-        content: t("feedback"),
-      }}
-      editLink={null}
-      // Last updated time format is handled by Nextra, but we can localize the label if supported
-      // usually Nextra handles date formatting automatically based on locale if passed
-    >
-      <div className="mt-22">{children}</div>
-    </Layout>
+    <div className="nextra-custom-layout pt-20 md:pt-24 flex-1 flex flex-col w-full h-full">
+      <Layout
+        pageMap={pageMap}
+        docsRepositoryBase={config.app.social.github}
+        sidebar={{ defaultMenuCollapseLevel: 1 }}
+        navbar={<Navbar logo={<span className="font-semibold text-[17px]">Documentation</span>} />}
+        toc={{
+          title: t("tocTitle"),
+        }}
+        feedback={{
+          content: t("feedback"),
+        }}
+        editLink={null}
+      >
+        <div className="pt-4 md:pt-8 pb-12 md:pb-24">{children}</div>
+      </Layout>
+    </div>
   );
 }

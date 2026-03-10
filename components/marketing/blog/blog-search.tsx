@@ -59,7 +59,7 @@ export function BlogSearch({ posts, categories }: BlogSearchProps) {
   return (
     <div className="space-y-12">
       {/* Controls Container */}
-      <div className="flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
+      <div className="flex flex-col-reverse md:flex-row gap-6 items-center justify-between">
         {/* Search */}
         <div className="relative w-full md:w-[320px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -73,7 +73,7 @@ export function BlogSearch({ posts, categories }: BlogSearchProps) {
         </div>
 
         {/* Categories */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-center gap-2">
           {tabs.map((cat) => (
             <button
               key={cat.id}

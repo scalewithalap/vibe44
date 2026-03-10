@@ -94,7 +94,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   }
 
   return (
-    <article className="py-24">
+    <article className="pt-24 pb-12 md:pt-32 md:pb-24">
       <JsonLd
         data={generateArticleSchema({
           title: post.title,

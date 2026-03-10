@@ -36,13 +36,14 @@ const HOME_DROPDOWN_KEYS = [
   { key: "homeComparison", href: "/#comparison" },
   { key: "testimonials", href: "/#testimonials" },
   { key: "homeRoi", href: "/#roi" },
+  { key: "pricing", href: "/#pricing" },
+  { key: "faq", href: "/#faq" },
 ] as const;
 
 const NAV_KEYS = [
   { key: "pricing", href: "/pricing" },
   { key: "contact", href: "/contact" },
   { key: "blog", href: "/blog" },
-  { key: "faq", href: "/#faq" },
   { key: "docs", href: "/docs" },
 ] as const;
 
@@ -156,7 +157,11 @@ export function Header() {
                           }}
                           className="group flex items-center w-full text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2 rounded-lg"
                         >
-                          <span>{t(item.key)}</span>
+                          <span>
+                            {item.key === "faq"
+                              ? tCommon("nav.faq")
+                              : t(item.key)}
+                          </span>
                         </button>
                       ))}
                     </div>
@@ -176,13 +181,7 @@ export function Header() {
                 className="group flex items-center text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body"
               >
                 <AnimatedText
-                  text={
-                    item.key === "blog"
-                      ? tCommon("blog")
-                      : item.key === "faq"
-                        ? tCommon("nav.faq")
-                        : t(item.key)
-                  }
+                  text={item.key === "blog" ? tCommon("blog") : t(item.key)}
                   className="py-0.5"
                 />
               </Link>
@@ -317,11 +316,7 @@ export function Header() {
                   onClick={() => setIsOpen(false)}
                   className="px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors"
                 >
-                  {item.key === "blog"
-                    ? tCommon("blog")
-                    : item.key === "faq"
-                      ? tCommon("nav.faq")
-                      : t(item.key)}
+                  {item.key === "blog" ? tCommon("blog") : t(item.key)}
                 </Link>
               ))}
               <div className="h-px bg-border/50 my-2" />

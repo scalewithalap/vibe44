@@ -47,7 +47,7 @@ export default async function BlogPage() {
     <div className="min-h-screen">
       <BlogHero />
 
-      <section className="py-12 md:py-20">
+      <section className="pb-12 md:pb-24">
         <div className="container mx-auto px-4 max-w-7xl">
           <BlogSearch posts={posts} categories={categories} />
         </div>
