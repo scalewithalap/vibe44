@@ -177,7 +177,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | :---------------------- | :--------------------------------- | :---------------------------------------------------------- |
 | **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview      | Detects input language, responds in kind                    |
 | **AI Intent Detection** | Gemini `classifyIntent()`          | Escalation, priority classification — any language          |
-| **RAG Pipeline**        | `gemini-embedding-001` + pgvector  | Semantic search over your knowledge base                    |
+| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector  | Semantic search over your knowledge base                    |
 | **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API | Voice conversations in 29+ languages                        |
 | **Real-Time Sync**      | Supabase Realtime Broadcasts       | Live sync between user widget and admin                     |
 | **Lazy Creation**       | Server Actions                     | Conversations created on first message — zero empty records |
@@ -375,7 +375,7 @@ Every technology choice is strategic:
 | **Payments**   | Universal Adapter                | Strategy Pattern — 5 providers. Swap via env var.                                                            |
 | **Email**      | Postmark / Resend (Adapter)      | Deliverability vs. DX. Swap via env var. 6 i18n-ready React Email templates.                                 |
 | **AI Chat**    | Google Gemini (2.5 Flash Lite)   | Fast inference, large context, cost-effective. Streaming.                                                    |
-| **RAG**        | pgvector +`gemini-embedding-001` | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
+| **RAG**        | pgvector +`gemini-embedding-2-preview` | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
 | **Voice**      | ElevenLabs + Web Audio API       | High-quality TTS/STT. No UI framework dependencies.                                                          |
 | **Queue**      | Upstash QStash                   | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
 | **Analytics**  | Universal Adapter (9 providers)  | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |

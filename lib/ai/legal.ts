@@ -26,15 +26,8 @@
  * @module lib/ai/legal
  */
 
-import { Type } from "@google/genai";
-import { getGeminiClient } from "./client";
+import { getAIProvider } from "./index";
 import type { LegalDocType } from "@/lib/db/schema/legal";
-
-// -----------------------------------------------------------------------------
-// CONFIGURATION
-// -----------------------------------------------------------------------------
-
-const MODEL_ID = "gemini-3.1-flash-lite-preview";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -154,79 +147,68 @@ CRITICAL: This must be a complete, production-ready document — not a template 
 }
 
 // -----------------------------------------------------------------------------
+// STRUCTURED OUTPUT SCHEMA (provider-agnostic)
+// -----------------------------------------------------------------------------
+
+/**
+ * JSON schema for legal document generation.
+ * Used by all providers to ensure deterministic output.
+ */
+const LEGAL_DOC_SCHEMA = {
+  type: "object",
+  properties: {
+    title: {
+      type: "string",
+      description:
+        "The document title (e.g., 'Privacy Policy', 'Terms of Service')",
+    },
+    content: {
+      type: "string",
+      description: "The full markdown content of the legal document",
+    },
+  },
+  required: ["title", "content"],
+} as const;
+
+// -----------------------------------------------------------------------------
 // GENERATOR
 // -----------------------------------------------------------------------------
 
 /**
- * Generate a legal document using Gemini AI.
+ * Generate a legal document using the configured AI provider.
  *
  * @param type - The type of legal document to generate
  * @param locale - ISO 639-1 locale code for the document language
  * @param context - Company context for personalization
  * @returns Generated document with title and markdown content
- * @throws Error if Gemini API call fails
+ * @throws Error if AI API call fails
  */
 export async function generateLegalDocument(
   type: LegalDocType,
   locale: string,
   context: LegalDocContext,
 ): Promise<LegalDocResult> {
-  const client = getGeminiClient();
+  const provider = getAIProvider();
 
   const systemInstruction = buildLegalSystemPrompt(type, locale, context);
+  const userPrompt = `Generate the ${DOC_TYPE_META[type].label} document now.`;
 
-  const response = await client.models.generateContent({
-    model: MODEL_ID,
-    contents: [
-      {
-        role: "user",
-        parts: [
-          {
-            text: `Generate the ${DOC_TYPE_META[type].label} document now.`,
-          },
-        ],
-      },
-    ],
-    config: {
-      systemInstruction,
-      temperature: 0.3, // Low creativity — legal docs need precision
-      responseMimeType: "application/json",
-      responseSchema: {
-        type: Type.OBJECT,
-        properties: {
-          title: {
-            type: Type.STRING,
-            description:
-              "The document title (e.g., 'Privacy Policy', 'Terms of Service')",
-          },
-          content: {
-            type: Type.STRING,
-            description:
-              "The full markdown content of the legal document",
-          },
-        },
-        required: ["title", "content"],
-      },
-    },
-  });
+  // Combine system instruction + user prompt for structured output
+  const fullPrompt = `${systemInstruction}\n\n---\n\n${userPrompt}`;
 
-  const raw = response.text?.trim();
-  if (!raw) {
+  const result = await provider.generateStructuredOutput<{
+    title: string;
+    content: string;
+  }>(fullPrompt, LEGAL_DOC_SCHEMA);
+
+  if (!result.title || !result.content) {
     throw new Error(
-      `[AI Legal] Gemini returned empty response for ${type} (${locale})`,
-    );
-  }
-
-  const parsed = JSON.parse(raw) as { title: string; content: string };
-
-  if (!parsed.title || !parsed.content) {
-    throw new Error(
-      `[AI Legal] Gemini returned incomplete response for ${type} (${locale})`,
+      `[AI Legal] Provider returned incomplete response for ${type} (${locale})`,
     );
   }
 
   return {
-    title: parsed.title,
-    content: parsed.content,
+    title: result.title,
+    content: result.content,
   };
 }

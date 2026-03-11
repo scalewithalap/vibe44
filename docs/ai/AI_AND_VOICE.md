@@ -11,7 +11,7 @@ STT (ElevenLabs Scribe v2, if voice)
     ↓
 Language detection + intent classification (Gemini)
     ↓
-Embedding (gemini-embedding-001, 3072 dims)
+Embedding (gemini-embedding-2-preview, 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓
@@ -34,25 +34,23 @@ Response → chat widget (Web Audio API)
 | :------------ | :------------------------------ |
 | Model (Chat)  | `gemini-3.1-flash-lite-preview` |
 | Model (Legal) | `gemini-3.1-flash-lite-preview` |
-| Embedding     | `gemini-embedding-001`          |
-| Embedding API | `apiVersion: "v1"` (required)   |
-| Dimensions    | 768                             |
+| Embedding     | `gemini-embedding-2-preview`          |
+| Embedding API | `apiVersion: "v1beta"` (required) |
+| Dimensions    | 3072                            |
 | Streaming     | SSE (chat), JSON (legal)        |
 | Languages     | 100+ (auto-detected)            |
 
 ### Client
 
 ```typescript
-// lib/ai/client.ts
-import { GoogleGenAI } from "@google/genai";
+// lib/ai/index.ts — Universal AI Provider Factory
+import { getAIProvider, getEmbeddingProvider } from '@/lib/ai';
 
-export function getGeminiClient() {
-  if (!isGeminiEnabled()) throw new Error("GEMINI_API_KEY not configured");
-  return new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-}
+const ai = getAIProvider();           // Gemini | OpenAI | Anthropic
+const embedder = getEmbeddingProvider(); // Gemini | OpenAI
 ```
 
-Singleton — created once, reused. `isGeminiEnabled()` gates on env var.
+Singleton — created once, reused. `isAIEnabled()` gates on env var.
 
 ### Intent Classification
 
@@ -68,7 +66,7 @@ Singleton — created once, reused. `isGeminiEnabled()` gates on env var.
 ```
 "How do I add a payment provider?"
     ↓
-gemini-embedding-001 → 3072-dim vector
+gemini-embedding-2-preview → 3072-dim vector
     ↓
 search_knowledge_base(embedding, threshold=0.7, count=5)
     ↓
@@ -220,7 +218,7 @@ No `GEMINI_API_KEY` → widget hidden. No `ELEVENLABS_API_KEY` → text-only mod
 | :----------------- | :---------- | :-------------------------------------------------- |
 | `ai_conversations` | Sessions    | `user_id` (nullable), `title`, `language`           |
 | `ai_messages`      | Messages    | `conversation_id`, `role`, `content`, `token_count` |
-| `knowledge_base`   | RAG vectors | `title`, `content`, `embedding` (768), `category`   |
+| `knowledge_base`   | RAG vectors | `title`, `content`, `embedding` (3072), `category`  |
 
 ### pgvector
 

@@ -1,0 +1,96 @@
+---
+description: Add a new AI provider to the Universal AI Provider Adapter — implement AIProvider interface, factory registration, env vars, and tests.
+---
+
+# Add AI Provider Workflow
+
+## Prerequisites
+
+- Read `.agent/skills/agentnative-backend/SKILL.md` (AI Services section)
+- Read `lib/ai/types.ts` for the `AIProvider` interface contract
+
+## Steps
+
+### 1. Create Provider File
+
+Create `lib/ai/providers/<provider-name>.ts`:
+
+```typescript
+import type {
+  AIProvider,
+  AIMessage,
+  ChatOptions,
+  ChatResponse,
+  IntentResult,
+  EmbeddingResult,
+} from "../types";
+
+export class NewProvider implements AIProvider {
+  readonly name = "NewProvider";
+
+  constructor() {
+    const apiKey = process.env.NEW_PROVIDER_API_KEY;
+    if (!apiKey) {
+      throw new Error("[NewProvider] NEW_PROVIDER_API_KEY is required.");
+    }
+    // Initialize SDK client
+  }
+
+  async chat(messages: AIMessage[], options?: ChatOptions): Promise<ChatResponse> { /* ... */ }
+  async *streamChat(messages: AIMessage[], options?: ChatOptions): AsyncIterable<string> { /* ... */ }
+  async classifyIntent(input: string): Promise<IntentResult> { /* ... */ }
+  async generateEmbedding(text: string): Promise<EmbeddingResult> { /* ... */ }
+  async generateStructuredOutput<T>(prompt: string, schema: unknown): Promise<T> { /* ... */ }
+  async isAvailable(): Promise<boolean> { return !!process.env.NEW_PROVIDER_API_KEY; }
+}
+```
+
+### 2. Register in Factory
+
+Edit `lib/ai/index.ts`:
+
+1. Add provider type to `createProvider()` switch statement
+2. Add API key validation
+3. Use `require()` for lazy loading (same pattern as existing providers)
+
+### 3. Update Types
+
+Edit `lib/ai/types.ts`:
+
+1. Add provider name to `AIProviderType` union
+2. If provider supports embeddings, add to `EmbeddingProviderType`
+
+### 4. Add Environment Variables
+
+Edit `.env.example`:
+
+1. Add provider API key under "AI SERVICES" section
+2. Add optional model override env var
+
+### 5. Handle Embedding Gaps
+
+If the new provider does **not** support embeddings:
+
+- `generateEmbedding()` should throw a descriptive error
+- Document that `EMBEDDING_PROVIDER` must be set to `gemini` or `openai`
+
+### 6. Add Unit Tests
+
+Create `tests/unit/services/ai-<provider>-provider.test.ts`:
+
+- Test factory instantiation with correct env var
+- Test factory throws when API key is missing
+- Mock the provider SDK
+
+### 7. Update Documentation
+
+- Update `.agent/skills/agentnative-backend/SKILL.md` AI Services section
+- Add provider to the supported list
+
+### 8. Verify
+
+```bash
+npm run type-check
+npm run lint
+npm test
+```

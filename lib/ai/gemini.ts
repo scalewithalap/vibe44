@@ -8,9 +8,8 @@
  * =============================================================================
  */
 
-import { Content, Type } from "@google/genai";
+import { Content, GoogleGenAI, Type } from "@google/genai";
 import { config } from "../config";
-import { getGeminiClient, isGeminiEnabled } from "./client";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -18,14 +17,27 @@ import { getGeminiClient, isGeminiEnabled } from "./client";
 
 const MODEL_ID = "gemini-3.1-flash-lite-preview"; // Gemini 3.1 Flash-Lite Preview - fast, capable model
 
-if (!isGeminiEnabled()) {
+if (!process.env.GEMINI_API_KEY) {
   console.warn(
     "[Gemini] GEMINI_API_KEY not set. AI features will be disabled.",
   );
 }
 
-// Use the shared singleton from client.ts
-const getClient = getGeminiClient;
+// Lazy singleton — initialized on first use
+let _client: GoogleGenAI | null = null;
+
+function getClient(): GoogleGenAI {
+  if (!_client) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error(
+        "[Gemini] GEMINI_API_KEY is required. Set the environment variable before using AI features.",
+      );
+    }
+    _client = new GoogleGenAI({ apiKey });
+  }
+  return _client;
+}
 
 // -----------------------------------------------------------------------------
 // SYSTEM PROMPT

@@ -106,7 +106,7 @@
 - **Shared Singleton** — `getGeminiClient()` eliminates duplicate client initialization
 - **Centralized Title** — `DEFAULT_CONVERSATION_TITLE` constant for i18n readiness
 - **Feature Gate** — `isGeminiEnabled()` export for AI feature flag checks
-- **RAG Pipeline** — `gemini-embedding-001` + pgvector (3072 dimensions)
+- **RAG Pipeline** — `gemini-embedding-2-preview` + pgvector (3072 dimensions)
 - **Knowledge Base** — Admin-managed docs with vector embeddings
 - **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v2`, diarization, event tagging) + Web Audio API
 - **STT API Route** — `POST /api/support/voice/stt` with file validation (25MB, 6 formats), optional diarization and event tagging

@@ -13,7 +13,7 @@
 | Auth           | Supabase Auth                     | PKCE, OAuth, MFA, passkeys                         |
 | Payments       | Universal Adapter (5 providers)   | Strategy pattern, env var swap                     |
 | AI             | Gemini 3.1 Flash-Lite Preview     | Chat, intent classification, legal                 |
-| Embeddings     | `gemini-embedding-001` + pgvector | 3072-dim, cosine similarity RAG                    |
+| Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                    |
 | Voice          | ElevenLabs                        | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
 | Email          | Universal Adapter (2 providers)   | Postmark / Resend                                  |
 | Analytics      | Universal Adapter (9 providers)   | Swap via env var                                   |
@@ -158,7 +158,7 @@ User message (text or voice)
     ↓
 Language detection (Gemini classifyIntent — 100+ languages)
     ↓
-Generate embedding (gemini-embedding-001, 3072 dims)
+Generate embedding (gemini-embedding-2-preview, 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓

@@ -3,8 +3,12 @@
  * EMBEDDINGS SERVICE
  * =============================================================================
  *
- * Generates embeddings via Google Gemini and performs semantic search
- * on the knowledge base for RAG (Retrieval-Augmented Generation).
+ * Generates embeddings via the Universal AI Provider Adapter and performs
+ * semantic search on the knowledge base for RAG (Retrieval-Augmented
+ * Generation).
+ *
+ * Uses `getEmbeddingProvider()` — supports Gemini and OpenAI embedding
+ * models. Both produce 3072-dimension vectors for pgvector compatibility.
  *
  * USAGE:
  * ```typescript
@@ -17,22 +21,12 @@
  * const docs = await searchKnowledgeBase("password reset", 3);
  * ```
  *
- * @see https://ai.google.dev/gemini-api/docs/embeddings
+ * @module lib/ai/embeddings
  * =============================================================================
  */
 
-import { getGeminiClient } from "./client";
+import { getEmbeddingProvider } from "./index";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-
-// -----------------------------------------------------------------------------
-// CONFIGURATION
-// -----------------------------------------------------------------------------
-
-const EMBEDDING_MODEL = "gemini-embedding-001";
-const EMBEDDING_DIMENSIONS = 3072; // gemini-embedding-001 native dimension
-
-// Use the shared singleton from client.ts
-const getGenAIClient = getGeminiClient;
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -54,10 +48,11 @@ export interface KnowledgeDoc {
 // -----------------------------------------------------------------------------
 
 /**
- * Generate a vector embedding for the given text using Gemini.
+ * Generate a vector embedding for the given text.
+ * Uses the configured embedding provider (Gemini or OpenAI).
  *
  * @param text - The text to embed
- * @returns Array of floats (3072 dimensions)
+ * @returns Array of floats (3072 dimensions for pgvector compatibility)
  * @throws Error if embedding generation fails
  *
  * @example
@@ -67,23 +62,10 @@ export interface KnowledgeDoc {
  * ```
  */
 export async function generateEmbedding(text: string): Promise<number[]> {
-  const client = getGenAIClient();
-
   try {
-    const response = await client.models.embedContent({
-      model: EMBEDDING_MODEL,
-      contents: text,
-      config: {
-        outputDimensionality: EMBEDDING_DIMENSIONS,
-      },
-    });
-
-    const embedding = response.embeddings?.[0]?.values;
-    if (!embedding || embedding.length === 0) {
-      throw new Error("No embedding returned from Gemini");
-    }
-
-    return embedding;
+    const provider = getEmbeddingProvider();
+    const result = await provider.generateEmbedding(text);
+    return result.embedding;
   } catch (error) {
     console.error("[Embeddings] Generation failed:", error);
     throw error;

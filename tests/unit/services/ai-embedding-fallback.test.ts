@@ -1,0 +1,117 @@
+/**
+ * =============================================================================
+ * AI EMBEDDING PROVIDER FALLBACK TESTS
+ * =============================================================================
+ *
+ * Tests for lib/ai/index.ts — getEmbeddingProvider embedding fallback logic.
+ * Ensures Anthropic users MUST set EMBEDDING_PROVIDER explicitly.
+ *
+ * =============================================================================
+ */
+
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+// =============================================================================
+// MOCK PROVIDER CLASSES
+// =============================================================================
+
+class MockGeminiProvider {
+  readonly name = "Gemini";
+}
+
+class MockOpenAIProvider {
+  readonly name = "OpenAI";
+}
+
+class MockAnthropicProvider {
+  readonly name = "Anthropic";
+}
+
+vi.mock("@/lib/ai/providers/gemini", () => ({
+  GeminiProvider: MockGeminiProvider,
+}));
+
+vi.mock("@/lib/ai/providers/openai", () => ({
+  OpenAIProvider: MockOpenAIProvider,
+}));
+
+vi.mock("@/lib/ai/providers/anthropic", () => ({
+  AnthropicProvider: MockAnthropicProvider,
+}));
+
+// =============================================================================
+// TESTS
+// =============================================================================
+
+describe("getEmbeddingProvider", () => {
+  beforeEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  async function importFactory() {
+    const mod = await import("@/lib/ai/index");
+    return mod;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Default behavior
+  // ---------------------------------------------------------------------------
+
+  it("should default to AI_PROVIDER for embeddings when EMBEDDING_PROVIDER is not set", async () => {
+    vi.stubEnv("AI_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "");
+    const { getEmbeddingProvider } = await importFactory();
+    const provider = getEmbeddingProvider();
+    expect(provider.name).toBe("Gemini");
+  });
+
+  it("should use EMBEDDING_PROVIDER when explicitly set", async () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "openai");
+    vi.stubEnv("OPENAI_API_KEY", "test_key");
+    const { getEmbeddingProvider } = await importFactory();
+    const provider = getEmbeddingProvider();
+    expect(provider.name).toBe("OpenAI");
+  });
+
+  // ---------------------------------------------------------------------------
+  // Anthropic fallback
+  // ---------------------------------------------------------------------------
+
+  it("should throw when AI_PROVIDER=anthropic and EMBEDDING_PROVIDER is not set", async () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "");
+    const { getEmbeddingProvider } = await importFactory();
+    expect(() => getEmbeddingProvider()).toThrow(
+      "Anthropic does not support embeddings",
+    );
+  });
+
+  it("should return Gemini embeddings when AI_PROVIDER=anthropic and EMBEDDING_PROVIDER=gemini", async () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    const { getEmbeddingProvider } = await importFactory();
+    const provider = getEmbeddingProvider();
+    expect(provider.name).toBe("Gemini");
+  });
+
+  // ---------------------------------------------------------------------------
+  // Caching
+  // ---------------------------------------------------------------------------
+
+  it("should cache embedding provider instances", async () => {
+    vi.stubEnv("AI_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "");
+    const { getEmbeddingProvider } = await importFactory();
+    const first = getEmbeddingProvider();
+    const second = getEmbeddingProvider();
+    expect(first).toBe(second);
+  });
+});

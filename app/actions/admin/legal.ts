@@ -104,7 +104,7 @@ export async function generateLegalDocAction(
         version: nextVersion,
         isPublished: false,
         metadata: {
-          generatedBy: "gemini",
+          generatedBy: process.env.AI_PROVIDER || "gemini",
           jurisdiction: jurisdiction || "United States",
         },
       })
