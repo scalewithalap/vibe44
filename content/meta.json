@@ -1,5 +1,5 @@
 {
-  "title": "Help Center",
+  "title": "🏠 Home",
   "pages": [
     "index",
     "---🚀 Getting Started---",
@@ -16,6 +16,8 @@
     "affiliate",
     "---📚 Resources---",
     "security-and-privacy",
-    "faq"
+    "faq",
+    "---🛠️ API---",
+    "[API Reference](/docs/api)"
   ]
 }

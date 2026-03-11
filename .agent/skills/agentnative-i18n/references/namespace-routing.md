@@ -41,7 +41,6 @@
 | `Onboarding`     | `onboarding/{lang}.ts`  | User onboarding wizard                                                         |
 | `NotFound`       | `pages/{lang}.ts`       | 404 page                                                                       |
 | `Docs`           | `pages/{lang}.ts`       | Documentation pages                                                            |
-| `ApiDocs`        | `pages/{lang}.ts`       | API documentation                                                              |
 | `SystemStatus`   | `pages/{lang}.ts`       | System health page                                                             |
 | `Invite`         | `pages/{lang}.ts`       | Org invitation page                                                            |
 | `Waitlist`       | `pages/{lang}.ts`       | Waitlist page                                                                  |

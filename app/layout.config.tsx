@@ -1,6 +1,28 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import Image from "next/image";
 
 export const docsLayoutOptions: BaseLayoutProps = {
-  nav: { title: "AgentNative Docs" },
-  links: [{ text: "Back to App", url: "/", active: "none" }],
+  nav: {
+    title: (
+      <>
+        <Image
+          src="/logo.png"
+          alt="AgentNative"
+          width={200}
+          height={200}
+          priority
+          className="h-10 w-auto object-contain dark:hidden mb-4"
+        />
+        <Image
+          src="/logo-white.png"
+          alt="AgentNative"
+          width={200}
+          height={200}
+          priority
+          className="h-10 w-auto object-contain hidden dark:block mb-4"
+        />
+      </>
+    ),
+  },
+  links: [{ text: "← Back to App", url: "/", active: "none" }],
 };

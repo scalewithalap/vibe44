@@ -5,7 +5,7 @@
  *
  * This module contains translations for standalone pages including:
  * - 404 Not Found (NotFound)
- * - Documentation (Docs, ApiDocs)
+ * - Documentation (Docs)
  * - System Status (SystemStatus)
  * - Public Pages (Contact, Waitlist, Blog, Invite, Error)
  *
@@ -38,10 +38,6 @@ const messages = {
     tocTitle: "En esta página",
     feedback: "¿Preguntas? Danos tu opinión →",
     lastUpdated: "Última actualización el",
-  },
-  ApiDocs: {
-    title: "Documentación API",
-    description: "Documentación interactiva para la API de {company}.",
   },
   SystemStatus: {
     title: "Estado del Sistema | {company}",

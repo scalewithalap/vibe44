@@ -12,7 +12,6 @@
 
 import dynamic from "next/dynamic";
 import { openApiSpec } from "@/lib/api/openapi";
-import { config } from "@/lib/config";
 import { isApiReferenceEnabled } from "@/lib/config/app";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -27,8 +26,6 @@ const ApiReferenceReact = dynamic(
 // Import styles client-side only via dynamic import effect
 import "@scalar/api-reference-react/style.css";
 
-import { useTranslations } from "next-intl";
-
 /**
  * API Documentation Page
  *
@@ -36,7 +33,6 @@ import { useTranslations } from "next-intl";
  * Wrapped in a Glassmorphic container for visual consistency with the default design system.
  */
 export default function ApiDocsPage() {
-  const t = useTranslations("ApiDocs");
   const router = useRouter();
 
   useEffect(() => {
@@ -44,14 +40,8 @@ export default function ApiDocsPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container mx-auto py-8">
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold tracking-tight">{t("title")}</h1>
-          <p className="mt-2 text-muted-foreground">
-            {t("description", { company: config.app.shortName })}
-          </p>
-        </div>
+    <div className="min-h-screen bg-background pt-20">
+      <div className="container mx-auto">
         <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
           <ApiReferenceReact
             configuration={{

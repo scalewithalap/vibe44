@@ -38,10 +38,6 @@ const messages = {
     feedback: "Question ? Donnez-nous votre avis →",
     lastUpdated: "Dernière mise à jour le",
   },
-  ApiDocs: {
-    title: "Documentation API",
-    description: "Documentation interactive pour l'API de {company}.",
-  },
   SystemStatus: {
     title: "État du Système | {company}",
     metaDescription:

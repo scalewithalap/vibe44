@@ -9,7 +9,7 @@
  * - Documentation UI (Docs)
  * - Error pages (NotFound, Error)
  * - Site structure (Footer)
- * - System pages (ApiDocs, SystemStatus)
+ * - System pages (SystemStatus)
  *
  * @module locales/frontend/common/fr
  * =============================================================================

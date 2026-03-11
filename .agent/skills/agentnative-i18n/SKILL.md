@@ -83,8 +83,8 @@ locales/
 │   ├── onboarding/                      ← User onboarding flow
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Onboarding
 │   │
-│   ├── pages/                           ← NotFound, Error, ApiDocs, System Status, Invite, Blog, Docs
-│   │   └── en.ts / es.ts / fr.ts       Namespaces: NotFound, Docs, ApiDocs, SystemStatus, Invite, Contact, Waitlist, Blog, Error
+│   ├── pages/                           ← NotFound, Error, System Status, Invite, Blog, Docs
+│   │   └── en.ts / es.ts / fr.ts       Namespaces: NotFound, Docs, SystemStatus, Invite, Contact, Waitlist, Blog, Error
 │   │
 │   ├── projects/                        ← Project CRUD
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Projects

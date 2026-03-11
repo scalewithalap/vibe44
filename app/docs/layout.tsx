@@ -3,7 +3,7 @@
  * FUMADOCS DOCS LAYOUT
  * =============================================================================
  *
- * Dedicated layout for the /docs route using Fumadocs DocsLayout.
+ * Dedicated layout for the /content route using Fumadocs DocsLayout.
  * Provides sidebar navigation, search, and page tree for documentation pages.
  *
  * @see https://fumadocs.dev/docs/ui/layouts/docs
