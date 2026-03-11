@@ -318,6 +318,8 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
     ├── add-api-route.md        # API route with auth + validation + rate limiting
     ├── add-ui-component.md     # Glassmorphism 2.0 component creation
     ├── add-payment-provider.md # Payment provider integration (strategy pattern)
+    ├── add-ai-provider.md  # AI provider integration (AIProvider interface)
+    ├── add-email-provider.md # Email provider integration (EmailProvider interface)
     ├── add-email-template.md   # React Email + i18n + provider adapter
     ├── add-locale.md           # Language addition across 14 sub-modules
     ├── add-oauth-provider.md   # Social auth provider setup
@@ -373,9 +375,9 @@ Every technology choice is strategic:
 | **Database**   | Supabase (PostgreSQL 15)         | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
 | **ORM**        | Drizzle ORM                      | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
 | **Payments**   | Universal Adapter                | Strategy Pattern — 5 providers. Swap via env var.                                                            |
-| **Email**      | Postmark / Resend (Adapter)      | Deliverability vs. DX. Swap via env var. 6 i18n-ready React Email templates.                                 |
-| **AI Chat**    | Google Gemini (2.5 Flash Lite)   | Fast inference, large context, cost-effective. Streaming.                                                    |
-| **RAG**        | pgvector +`gemini-embedding-2-preview` | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
+| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo) | Deliverability + DX. Swap via env var. 12 i18n-ready React Email templates.                              |
+| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var. |
+| **Embeddings** | `gemini-embedding-2-preview`       | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
 | **Voice**      | ElevenLabs + Web Audio API       | High-quality TTS/STT. No UI framework dependencies.                                                          |
 | **Queue**      | Upstash QStash                   | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
 | **Analytics**  | Universal Adapter (9 providers)  | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
@@ -402,7 +404,7 @@ Service accounts needed:
 | **Payment Provider** | ⚡ For billing     | Stripe, Polar, LS, Dodo, or Creem credentials                     | ✅ Test mode           |
 | **Gemini**           | ⚡ For AI          | `GEMINI_API_KEY`                                                  | ✅ Free (1,500 RPD)    |
 | **Upstash**          | ⚡ For rate limits | `UPSTASH_REDIS_REST_URL` + token                                  | ✅ Free (10K/day)      |
-| **Email**            | ⚡ For emails      | `POSTMARK_API_KEY` or `RESEND_API_KEY`                            | ✅ Dev mode            |
+| **Email**            | ⚡ For emails      | `SENDGRID_API_KEY` or `RESEND_API_KEY` or `POSTMARK_API_KEY` or `BREVO_API_KEY` | ✅ Dev mode            |
 | **ElevenLabs**       | ⚡ For voice       | `ELEVENLABS_API_KEY`                                              | ✅ Free (10K chars/mo) |
 | **DataFast**         | ⚡ For analytics   | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`                                 | ✅ Free tier           |
 
@@ -418,16 +420,21 @@ npm install
 
 ### Step 2: Environment Setup
 
+Run the interactive CLI wizard:
+
 ```bash
-cp .env.example .env.local
+npx build-with-agentnative
 ```
 
-Hard requirements to start:
+The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It generates two files:
+
+- `.env.local` — your fully configured environment
+- `.env.local.example` — a reference copy with placeholder instructions
+
+For CI/automated environments:
 
 ```bash
-DATABASE_URL="postgresql://..."
-NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="eyJ..."
+npx build-with-agentnative --yes --skip-install
 ```
 
 ### Step 3: Push Database Schema
@@ -518,14 +525,21 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /payments                # 💳 Universal Payment Adapter
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem
     /types.ts              #    PaymentProvider interface contract
-  /ai                      # 🧠 Gemini Client, prompts, RAG utilities
+  /ai                      # 🧠 Universal AI Adapter — 4 providers + RAG utilities
   /db                      # 🗄️ Drizzle Schema (30 tables), migrations
-  /email                   # 📧 Email Adapter (Postmark/Resend) + templates
+  /email                   # 📧 Universal Email Adapter — 4 providers + 12 templates
   /security                # 🛡️ SSRF validator, crypto utilities, security alerts
   /config.ts               # ⚙️ Central configuration (brand, pricing, features)
   /realtime                # 📡 Supabase Realtime broadcast utilities
+  /docs                    # 📚 Fumadocs source loader (source.ts)
 
-/docs                      # 📖 Comprehensive documentation suite
+/content
+  /docs                    # 📝 MDX documentation pages (Fumadocs)
+
+/packages
+  /build-with-agentnative  # 🛠️ Interactive CLI setup wizard
+
+/an_docs                   # 📖 Comprehensive architecture documentation suite
 
 /supabase
   /schema.sql              # 📋 Raw SQL (RLS policies, functions)

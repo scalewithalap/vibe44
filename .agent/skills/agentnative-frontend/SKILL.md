@@ -310,7 +310,7 @@ import { config } from "@/lib/config";
 | `isEmailEnabled()`             | Email-dependent UI                                  |
 | `isAffiliatesEnabled()`        | Affiliate program UI + admin module                 |
 | `isSupportTicketsEnabled()`    | Support ticket UI + admin module                    |
-| `isDocsEnabled()`              | Nextra docs pages + sidebar/header/footer links     |
+| `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links     |
 | `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)  |
 
 ### Server-Driven Feature Stripping

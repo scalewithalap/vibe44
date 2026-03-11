@@ -12,10 +12,10 @@
 | ORM            | Drizzle ORM                       | Type-safe SQL, schema-driven                       |
 | Auth           | Supabase Auth                     | PKCE, OAuth, MFA, passkeys                         |
 | Payments       | Universal Adapter (5 providers)   | Strategy pattern, env var swap                     |
-| AI             | Gemini 3.1 Flash-Lite Preview     | Chat, intent classification, legal                 |
+| AI             | Universal Adapter (4 providers)   | Gemini, OpenAI, Anthropic, DeepSeek            |
 | Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                    |
 | Voice          | ElevenLabs                        | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
-| Email          | Universal Adapter (2 providers)   | Postmark / Resend                                  |
+| Email          | Universal Adapter (4 providers)   | SendGrid, Resend, Postmark, Brevo              |
 | Analytics      | Universal Adapter (9 providers)   | Swap via env var                                   |
 | Rate Limiting  | Upstash Redis                     | Edge middleware, circuit breaker                   |
 | Background     | Trigger.dev / QStash              | Scheduled tasks, email jobs                        |
@@ -94,7 +94,7 @@ components/
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
 lib/
-├── ai/                   # Gemini client, RAG, intent classification, embeddings
+├── ai/                   # Universal AI Adapter, providers/, RAG, intent, embeddings
 ├── api/                  # oRPC routers, procedures, middleware
 ├── auth/                 # Supabase client factory (server, client, admin), RBAC
 ├── config/               # App config, pricing, feature flags (single source of truth)
@@ -156,15 +156,15 @@ syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```
 User message (text or voice)
     ↓
-Language detection (Gemini classifyIntent — 100+ languages)
+Language detection (getAIProvider().classifyIntent() — 100+ languages)
     ↓
-Generate embedding (gemini-embedding-2-preview, 3072 dims)
+Generate embedding (getEmbeddingProvider().generateEmbedding(), 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓
-Top-K context injected into Gemini prompt
+Top-K context injected into AI provider prompt
     ↓
-Gemini 3.1 Flash-Lite Preview responds (in detected language)
+getAIProvider().streamChat() responds (in detected language)
     ↓
 [Optional] ElevenLabs TTS → speech (29+ languages)
     ↓
@@ -182,11 +182,13 @@ Response → chat widget (Web Audio API)
 ```
 lib/email/
 ├── index.ts              # sendEmail() — reads EMAIL_PROVIDER env var
-├── types.ts              # EmailTemplateType (7 template names)
+├── types.ts              # EmailTemplateType (12 template names)
 ├── providers/
-│   ├── postmark.ts       # Auto-chunks at 500 for batch
-│   └── resend.ts         # Promise.allSettled metrics
-└── templates/            # 6 i18n-ready templates
+│   ├── sendgrid.ts       # Native batch up to 1000
+│   ├── resend.ts         # Auto-chunks at 100
+│   ├── postmark.ts       # Auto-chunks at 500
+│   └── brevo.ts          # Sequential Promise.allSettled
+└── templates/            # 12 i18n-ready templates
 ```
 
 ### 📊 Analytics Adapter

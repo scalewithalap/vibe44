@@ -59,7 +59,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `ai-conversation.ts`          | Conversation CRUD, message creation, context injection     |
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking       |
 | `blog.ts`                     | Post CRUD, publish/unpublish, categories                   |
-| `admin/legal.ts`              | `generateLegalDocAction`, `publishLegalDocAction`, `getLegalDocsAction` — AI legal doc generation (Gemini), version control, publish/unpublish |
+| `admin/legal.ts`              | `generateLegalDocAction`, `publishLegalDocAction`, `getLegalDocsAction` — AI legal doc generation, version control, publish/unpublish |
 | `contact.ts`                  | Contact form submission                                    |
 | `affiliate.ts`                | Registration, referral tracking, payouts                   |
 | `waitlist.ts`                 | Pre-launch signup                                          |
@@ -165,15 +165,14 @@ Runs on every request before App Router:
 
 ## ⚖️ AI Legal Document Generation
 
-Gemini-powered legal doc generation via `lib/ai/legal.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
+AI-powered legal doc generation via `lib/ai/legal.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
 
 ### Generation Flow
 
 ```
 Admin triggers generateLegalDocAction(type, locale)
     ↓
-getGeminiClient() → gemini-3.1-flash-lite-preview
-    ↓
+getAIProvider().generateStructuredOutput()
 Structured output (responseMimeType: "application/json", responseSchema)
     ↓
 temperature: 0.3 (deterministic) + LegalDocContext personalization

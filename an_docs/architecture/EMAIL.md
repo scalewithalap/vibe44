@@ -1,6 +1,6 @@
 # 📧 Email
 
-> Universal Email Adapter — 2 providers, 7 typed templates, i18n in 3 languages, background job safeguards.
+> Universal Email Adapter — 4 providers with automatic fallback, 12 typed templates, i18n in 3 languages, background job safeguards.
 
 ## How It Works
 
@@ -9,23 +9,29 @@ Application Code
     ↓
 sendEmail({ to, template, data })     ← reads EMAIL_PROVIDER env var
     ↓
-Returns Postmark | Resend implementation
+Returns SendGrid | Resend | Postmark | Brevo implementation
     ↓
-Both implement the same interface
+All 4 implement the same EmailProvider interface
+    ↓
+Automatic fallback: SendGrid → Resend → Postmark → Brevo
 ```
 
-Switch providers with one env var. Zero code changes.
+Switch providers with one env var. Zero code changes. If the primary provider fails, the adapter falls back through the chain sequentially.
 
 ---
 
 ## 📦 Providers
 
-| Provider | Env Value    | Batch Limit | Key Feature                                       |
-| :------- | :----------- | :---------- | :------------------------------------------------ |
-| Postmark | `postmark` | 500/request | Deliverability-focused, auto-chunking             |
-| Resend   | `resend`   | —          | Developer-friendly,`Promise.allSettled` metrics |
+| Provider | SDK                         | Env Value    | Batch Limit   | Key Feature                                        |
+| :------- | :-------------------------- | :----------- | :------------ | :------------------------------------------------- |
+| SendGrid | `@sendgrid/mail` v8.1.6     | `sendgrid`   | 1000/request  | Default. High deliverability, native parallel send  |
+| Resend   | `resend` v6.8.0             | `resend`     | 100/request   | Developer-friendly, auto-chunked batches            |
+| Postmark | Native `fetch`              | `postmark`   | 500/request   | Deliverability-focused, auto-chunking               |
+| Brevo    | `@getbrevo/brevo` v4.0.1    | `brevo`      | Sequential    | `Promise.allSettled` metrics                        |
 
-> Postmark auto-chunks batches exceeding 500 and processes sequentially. No multiple tags per message — warning logged.
+> **Accepted values for `EMAIL_PROVIDER`:** `"sendgrid"` | `"resend"` | `"postmark"` | `"brevo"`
+>
+> Postmark auto-chunks batches exceeding 500. Resend auto-chunks at 100. SendGrid supports up to 1000 natively. Brevo sends sequentially via `Promise.allSettled`.
 
 ---
 
@@ -33,13 +39,19 @@ Switch providers with one env var. Zero code changes.
 
 ```bash
 # .env.local
-EMAIL_PROVIDER=postmark  # or: resend
+EMAIL_PROVIDER=sendgrid  # "sendgrid" | "resend" | "postmark" | "brevo"
+
+# SendGrid (default)
+SENDGRID_API_KEY=SG...
+
+# Resend
+RESEND_API_KEY=re_...
 
 # Postmark
 POSTMARK_API_KEY=...
 
-# Resend
-RESEND_API_KEY=re_...
+# Brevo
+BREVO_API_KEY=xkeysib-...
 
 # Shared
 EMAIL_FROM=noreply@yourdomain.com
@@ -61,7 +73,12 @@ type EmailTemplateType =
   | "magic-link"
   | "org-invite"
   | "ticket-notification"
-  | "trial-expiring";
+  | "trial-expiring"
+  | "subscription-confirmed"
+  | "payment-receipt"
+  | "subscription-reminder"
+  | "email-digest"
+  | "purchase-confirmation";
 ```
 
 Typos caught at compile time.
@@ -78,8 +95,11 @@ Typos caught at compile time.
 | `org-invite`            | Team invitation     | Accept invite CTA             |
 | `ticket-notification`   | Support update      | Reply notification            |
 | `trial-expiring`        | Trial nearing end   | Upgrade CTA                   |
+| `subscription-confirmed`| Checkout complete   | Confirmation + plan details   |
+| `payment-receipt`       | Payment processed   | Receipt + invoice link        |
 | `subscription-reminder` | Renewal approaching | Renewal info                  |
 | `email-digest`          | Weekly summary      | Activity digest               |
+| `purchase-confirmation` | One-time purchase   | Purchase confirmation         |
 
 ---
 

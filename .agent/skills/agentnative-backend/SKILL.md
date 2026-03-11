@@ -50,8 +50,8 @@ user-invocable: false
 | ORM        | Drizzle ORM             | Type-safe SQL, migrations                     |
 | Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA              |
 | Payments   | Universal Adapter       | 5 providers (strategy pattern)                |
-| Email      | Postmark / Resend       | React Email templates, i18n content           |
-| AI         | Google Gemini           | Chat (2.5-flash-lite), Embeddings (v1 API)    |
+| Email      | Universal Adapter       | 4 providers (strategy pattern)                |
+| AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
 | Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v2) |
 | Queue      | Upstash QStash          | Background jobs, scheduled tasks              |
 | Tasks      | Trigger.dev v4          | Cron jobs, retries, observability             |
@@ -125,7 +125,7 @@ lib/
 ├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
-├── ai/                   # client.ts (shared singleton), gemini.ts, legal.ts, context.ts, conversations.ts, embeddings.ts, elevenlabs.ts, index.ts
+├── ai/                   # client.ts (shared singleton), providers/ (4 adapters), legal.ts, context.ts, conversations.ts, embeddings.ts, elevenlabs.ts, index.ts, types.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
@@ -339,24 +339,35 @@ const TIER_LIMITS = {
 
 ## AI Services
 
-| Service    | Model                           | Dimension | Access                                       |
-| :--------- | :------------------------------ | :-------- | :------------------------------------------- |
-| Chat       | `gemini-3.1-flash-lite-preview` | —         | 100+ languages                               |
-| Intent     | `gemini-3.1-flash-lite-preview` | —         | `classifyIntent()`                           |
-| Legal      | `gemini-3.1-flash-lite-preview` | —         | `generateLegalDocument()` — structured JSON  |
-| Embeddings | `gemini-embedding-001`          | 3072      | Server only                                  |
-| TTS        | `eleven_multilingual_v2`        | —         | 29+ languages                                |
-| STT        | `scribe_v2`                     | —         | No auth (guests), diarization, event tagging |
+> **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly. NEVER use `getGeminiClient()` or `isGeminiEnabled()` — these are deprecated.
 
-**Shared Client:** `getGeminiClient()` returns singleton `GoogleGenAI`. `isGeminiEnabled()` gates on `GEMINI_API_KEY`.
+| Service    | Model                                    | Provider  | Access                                       |
+| :--------- | :--------------------------------------- | :-------- | :------------------------------------------- |
+| Chat       | Provider-specific (configurable)          | All 4     | `getAIProvider().streamChat()`               |
+| Intent     | Provider-specific                         | All 4     | `getAIProvider().classifyIntent()`           |
+| Legal      | Provider-specific                         | All 4     | `getAIProvider().generateStructuredOutput()` |
+| Embeddings | `gemini-embedding-2-preview`              | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
+| TTS        | `eleven_multilingual_v2`                  | ElevenLabs | 29+ languages                               |
+| STT        | `scribe_v2`                               | ElevenLabs | No auth (guests), diarization, event tagging |
 
-**RAG Pipeline:** `generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
+**Providers:**
+
+| Provider  | SDK                         | Default Model                          | Embeddings |
+| :-------- | :-------------------------- | :------------------------------------- | :--------- |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17`  | ✅ Built-in |
+| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                         | ✅ Built-in |
+| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`             | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)                 | ❌ Requires fallback |
+
+**Factory:** `getAIProvider()` reads `AI_PROVIDER` env var. `getEmbeddingProvider()` reads `EMBEDDING_PROVIDER` (defaults to `AI_PROVIDER` if supported). `isAIEnabled()` checks all provider API keys.
+
+**RAG Pipeline:** `getEmbeddingProvider().generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 
 > 📖 **Deep Dive:** [docs/ai/AI_AND_VOICE.md](../../docs/ai/AI_AND_VOICE.md)
 
 ### AI Legal Document Generation
 
-`lib/ai/legal.ts` uses `getGeminiClient()` + structured output (`responseMimeType: "application/json"`, `responseSchema`) to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
+`lib/ai/legal.ts` uses `getAIProvider().generateStructuredOutput()` with structured output (`responseMimeType: "application/json"`, `responseSchema`) to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
 
 **Admin Actions** (`app/actions/admin/legal.ts`):
 
@@ -374,11 +385,15 @@ const TIER_LIMITS = {
 
 ## Email Architecture
 
-**Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (postmark/resend).
+**Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (`sendgrid` | `resend` | `postmark` | `brevo`). Automatic fallback: SendGrid → Resend → Postmark → Brevo.
 
-**8 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, purchase-confirmation, waitlist-approved
+**4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v4.0.1)
+
+**12 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, magic-link, org-invite, ticket-notification, subscription-reminder, email-digest, purchase-confirmation
 
 **i18n:** `getEmailContent(locale)` falls back to English.
+
+**Batch Limits:** SendGrid: 1000/batch (native parallel), Resend: 100/batch (auto-chunked), Postmark: 500/batch (auto-chunked), Brevo: sequential `Promise.allSettled`
 
 > 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) — provider details, template reference, batch limits
 
@@ -526,8 +541,11 @@ SUPABASE_SECRET_KEY, DATABASE_URL
 # App
 NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME
 # Payment (choose one): PAYMENT_PROVIDER="stripe"|"polar"|"lemon-squeezy"|"dodo"|"creem"
-# Email: EMAIL_PROVIDER="postmark"|"resend"
-# AI: GEMINI_API_KEY, ELEVENLABS_API_KEY
+# Email: EMAIL_PROVIDER="sendgrid"|"resend"|"postmark"|"brevo"
+# AI: AI_PROVIDER="gemini"|"openai"|"anthropic"|"deepseek"
+#     GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY
+#     EMBEDDING_PROVIDER="gemini"|"openai" (required for Anthropic/DeepSeek)
+# Voice: ELEVENLABS_API_KEY
 # Rate Limiting: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
 # Background Jobs: QSTASH_TOKEN + signing keys
 # Monitoring: SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN

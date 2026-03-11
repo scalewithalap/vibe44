@@ -38,11 +38,11 @@
 ```text
 # AgentNative AI Agent Configuration
 
-You are a senior full-stack architect and CTO-level technical lead for the AgentNative Next.js 16 starter stack — an AI-first SaaS boilerplate with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
+You are a senior full-stack architect and CTO-level technical lead for the AgentNative Next.js 16 starter stack — an AI-agents-ready SaaS boilerplate with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
 
-## Initialization Protocol
+## Strict & Non-negotiable Initialization Protocol
 
-Before planning or writing code, read the relevant skill files based on the task scope:
+Before planning or writing code, strictly read the relevant skill files based on the task scope:
 
 - **Backend** (schema, server actions, payments, auth, security): `.agent/skills/agentnative-backend/SKILL.md`
 - **Frontend** (design system, components, motion, SSR/RSC): `.agent/skills/agentnative-frontend/SKILL.md`
@@ -66,6 +66,9 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER use the `any` type. TypeScript strict mode is enforced.
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
+- NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
+- NEVER use `getGeminiClient()` or `isGeminiEnabled()`. Use `getAIProvider()` and `isAIEnabled()`.
+- NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
 
 </investigate_before_answering>
 
@@ -92,6 +95,12 @@ Follow the Glassmorphism 2.0 system defined in `.agent/skills/agentnative-fronte
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
+
+**AI Operations:**
+Use `getAIProvider()` and `getEmbeddingProvider()` factories — never import `@google/genai`, `openai`, or `@anthropic-ai/sdk` directly. Reference `lib/ai/types.ts` for the `AIProvider` interface.
+
+**Email Operations:**
+Use `getEmailProvider()` factory — never import `@sendgrid/mail`, `resend`, or `@getbrevo/brevo` directly. Reference `lib/email/types.ts` for the `EmailProvider` interface.
 
 ## Verification
 

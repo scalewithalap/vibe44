@@ -1,6 +1,6 @@
 # 🧠 AI & Voice
 
-> Gemini AI chat with RAG, intent classification, multilingual support, AI legal document generation, ElevenLabs voice, and embedded chat widget.
+> Universal AI Provider Adapter with 4 providers (Gemini, OpenAI, Anthropic, DeepSeek), RAG pipeline, intent classification, AI legal document generation, ElevenLabs voice, and embedded chat widget.
 
 ## 🏗️ Architecture
 
@@ -9,15 +9,15 @@ User input (text or voice)
     ↓
 STT (ElevenLabs Scribe v2, if voice)
     ↓
-Language detection + intent classification (Gemini)
+Language detection + intent classification (getAIProvider())
     ↓
-Embedding (gemini-embedding-2-preview, 3072 dims)
+Embedding (getEmbeddingProvider() → gemini-embedding-2-preview, 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓
-Top-K context injected into Gemini system prompt
+Top-K context injected into system prompt
     ↓
-Gemini 3.1 Flash-Lite Preview responds (streaming SSE)
+getAIProvider().streamChat() responds (streaming SSE)
     ↓
 TTS (ElevenLabs eleven_multilingual_v2, if voice mode)
     ↓
@@ -28,36 +28,45 @@ Response → chat widget (Web Audio API)
 
 ## 💬 AI Chat
 
-### Gemini Config
+### Universal AI Provider Adapter
 
-| Property      | Value                           |
-| :------------ | :------------------------------ |
-| Model (Chat)  | `gemini-3.1-flash-lite-preview` |
-| Model (Legal) | `gemini-3.1-flash-lite-preview` |
-| Embedding     | `gemini-embedding-2-preview`          |
-| Embedding API | `apiVersion: "v1beta"` (required) |
-| Dimensions    | 3072                            |
-| Streaming     | SSE (chat), JSON (legal)        |
-| Languages     | 100+ (auto-detected)            |
+The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PROVIDER` env var and returns the configured provider. All providers implement the same `AIProvider` interface: `streamChat()`, `classifyIntent()`, `generateStructuredOutput()`.
+
+| Provider  | SDK                         | Models                                                              | Embeddings |
+| :-------- | :-------------------------- | :----------------------------------------------------------------- | :--------- |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` (default)                     | ✅ Built-in |
+| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`              | ✅ Built-in |
+| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                                | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning)       | ❌ Requires fallback |
+
+> DeepSeek reuses the OpenAI SDK with `baseURL: "https://api.deepseek.com"` — zero additional dependencies.
 
 ### Client
 
 ```typescript
 // lib/ai/index.ts — Universal AI Provider Factory
-import { getAIProvider, getEmbeddingProvider } from '@/lib/ai';
+import { getAIProvider, getEmbeddingProvider, isAIEnabled } from '@/lib/ai';
 
-const ai = getAIProvider();           // Gemini | OpenAI | Anthropic
-const embedder = getEmbeddingProvider(); // Gemini | OpenAI
+const ai = getAIProvider();              // Gemini | OpenAI | Anthropic | DeepSeek
+const embedder = getEmbeddingProvider(); // Gemini | OpenAI (fallback for Anthropic/DeepSeek)
 ```
 
-Singleton — created once, reused. `isAIEnabled()` gates on env var.
+Singleton per provider — created once, reused. `isAIEnabled()` gates on all provider API keys.
+
+### Embedding Config
+
+| Property      | Value                           |
+| :------------ | :------------------------------ |
+| Default Model | `gemini-embedding-2-preview`    |
+| Dimensions    | 3072                            |
+| Fallback      | Anthropic/DeepSeek → set `EMBEDDING_PROVIDER=gemini` or `openai` |
 
 ### Intent Classification
 
 | Intent           | Action                           |
 | :--------------- | :------------------------------- |
 | Knowledge query  | RAG search → contextual response |
-| General question | Direct Gemini (no RAG)           |
+| General question | Direct AI response (no RAG)      |
 | Support request  | Route to ticket creation         |
 | Off-topic        | Polite redirect                  |
 
@@ -72,7 +81,7 @@ search_knowledge_base(embedding, threshold=0.7, count=5)
     ↓
 Top 5 matches injected into system prompt
     ↓
-Gemini responds grounded in context
+getAIProvider().streamChat() responds grounded in context
 ```
 
 ### Knowledge Base Management
@@ -118,7 +127,7 @@ Gemini generates versioned legal documents (Privacy Policy, Terms of Service, Co
 | Step                 | What Happens                                                                                            |
 | :------------------- | :------------------------------------------------------------------------------------------------------ |
 | 1. Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/admin/legal.ts`                                  |
-| 2. Gemini call       | `getGeminiClient()` → `gemini-3.1-flash-lite-preview`, `temperature: 0.3`                               |
+| 2. AI provider call | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
 | 3. Structured output | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
 | 4. Personalization   | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |
 | 5. Version control   | Auto-increments version per `type + locale` combination                                                 |
@@ -182,7 +191,7 @@ Max file size: 25MB. Rate-limited. No auth required (guest access).
 3. Audio recorded (MediaRecorder API)
 4. → `/api/support/voice/stt` (Scribe v2)
 5. Transcribed text through AI pipeline
-6. Gemini generates response
+6. `getAIProvider().streamChat()` generates response
 7. → `/api/voice/tts` (eleven_multilingual_v2)
 8. Audio streamed back via Web Audio API
 
@@ -204,11 +213,21 @@ Max file size: 25MB. Rate-limited. No auth required (guest access).
 ### Config
 
 ```bash
-GEMINI_API_KEY=...                  # Required — AI chat
-ELEVENLABS_API_KEY=...              # Optional — voice
+# AI Provider (required — set one)
+AI_PROVIDER=gemini              # "gemini" | "openai" | "anthropic" | "deepseek"
+GEMINI_API_KEY=...              # Required if AI_PROVIDER=gemini
+OPENAI_API_KEY=...              # Required if AI_PROVIDER=openai or deepseek
+ANTHROPIC_API_KEY=...           # Required if AI_PROVIDER=anthropic
+DEEPSEEK_API_KEY=...            # Required if AI_PROVIDER=deepseek
+
+# Embedding Provider (optional — defaults to AI_PROVIDER if supported)
+EMBEDDING_PROVIDER=gemini       # "gemini" | "openai" — required for Anthropic/DeepSeek
+
+# Voice (optional)
+ELEVENLABS_API_KEY=...          # Optional — voice features
 ```
 
-No `GEMINI_API_KEY` → widget hidden. No `ELEVENLABS_API_KEY` → text-only mode.
+No AI provider API key → widget hidden. No `ELEVENLABS_API_KEY` → text-only mode.
 
 ---
 

@@ -4,7 +4,7 @@
 
 ```
 app/
-├── (marketing)/          # Public: landing, pricing, blog, contact, docs (Nextra V4)
+├── (marketing)/          # Public: landing, pricing, blog, contact, docs (Fumadocs)
 ├── (auth)/               # Login, signup, forgot-password, reset-password, magic-link, invite, verified
 ├── (protected)/          # Dashboard, billing, super-admin, onboarding
 └── api/                  # API routes
@@ -16,7 +16,7 @@ app/
 | :---------------------------- | :--------------------------------------- |
 | `app/layout.tsx`              | Fonts, ThemeProvider, MotionProvider     |
 | `(marketing)/layout.tsx`      | Header, Footer                           |
-| `(marketing)/docs/layout.tsx` | Nextra DocsLayout (sidebar, search, TOC) |
+| `(marketing)/docs/layout.tsx` | Fumadocs DocsLayout (sidebar, search, TOC) |
 | `(auth)/layout.tsx`           | Centered card layout                     |
 | `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
 
@@ -28,7 +28,7 @@ app/
 - `/pricing` — Pricing plans with checkout
 - `/blog` — Blog list + individual posts
 - `/contact` — Contact form
-- `/docs` — Nextra V4 documentation site
+- `/docs` — Fumadocs documentation site
 - `/waitlist` — Pre-launch signup
 
 ### Auth Routes

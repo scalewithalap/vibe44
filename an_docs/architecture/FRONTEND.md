@@ -452,7 +452,7 @@ app/
 │   ├── blog/
 │   ├── contact/
 │   ├── about/
-│   ├── docs/             # Nextra
+│   ├── docs/             # Fumadocs
 │   └── docs/api/         # Scalar
 ├── (auth)/               # Split-screen
 │   ├── login/

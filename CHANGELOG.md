@@ -100,12 +100,15 @@
 
 ### 🧠 AI & Intelligence
 
+- **Universal AI Provider Adapter** — `getAIProvider()` factory reads `AI_PROVIDER` env var; ships with 4 providers: Gemini (`@google/genai` v1.43.0), OpenAI (`openai` v6.27.0), Anthropic (`@anthropic-ai/sdk` v0.78.0), DeepSeek (via OpenAI SDK, zero additional dependencies)
 - **100+ Language Chat** — AI Support Agent detects input language, responds in kind
-- **Intent Classification** — `classifyIntent()` detects escalation, confirmation, priority in any language
-- **Gemini 3.1 Flash-Lite Preview** — `temperature: 0` for deterministic intent classification
-- **Shared Singleton** — `getGeminiClient()` eliminates duplicate client initialization
+- **Intent Classification** — `getAIProvider().classifyIntent()` detects escalation, confirmation, priority in any language across all 4 providers
+- **Structured Output** — `getAIProvider().generateStructuredOutput()` produces typed JSON for legal doc generation across all 4 providers
+- **Streaming Chat** — `getAIProvider().streamChat()` provides SSE responses across all 4 providers
+- **Embedding Provider** — `getEmbeddingProvider()` factory; `gemini-embedding-2-preview` (3072 dimensions); Anthropic and DeepSeek require explicit `EMBEDDING_PROVIDER` fallback
+- **DeepSeek Models** — `deepseek-chat` (V3.2 standard) and `deepseek-reasoner` (V3.2 advanced reasoning)
 - **Centralized Title** — `DEFAULT_CONVERSATION_TITLE` constant for i18n readiness
-- **Feature Gate** — `isGeminiEnabled()` export for AI feature flag checks
+- **Feature Gate** — `isAIEnabled()` checks all 4 provider API keys
 - **RAG Pipeline** — `gemini-embedding-2-preview` + pgvector (3072 dimensions)
 - **Knowledge Base** — Admin-managed docs with vector embeddings
 - **ElevenLabs Voice** — TTS (`eleven_multilingual_v2`, 29+ languages) + STT (`scribe_v2`, diarization, event tagging) + Web Audio API
@@ -267,11 +270,12 @@
 
 ### 📧 Universal Email Adapter
 
-- **2 Providers** — Postmark / Resend via `EMAIL_PROVIDER` env var
-- **6 Templates** — Welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
-- **Strict Types** — `EmailTemplateType` union of 7 template names
+- **4 Providers** — SendGrid (`@sendgrid/mail` v8.1.6, default), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v4.0.1) via `EMAIL_PROVIDER` env var
+- **Automatic Fallback** — Sequential fallback order: SendGrid → Resend → Postmark → Brevo
+- **12 Templates** — Welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, magic-link, org-invite, ticket-notification, subscription-reminder, email-digest, purchase-confirmation
+- **Strict Types** — `EmailTemplateType` union of template names
 - **i18n Content** — `getEmailContent(locale)` with per-locale catalogs
-- **Batch Processing** — Postmark `sendBatch()` chunks to 500 max; Resend includes `Promise.allSettled` metrics
+- **Provider-Specific Batch Limits** — SendGrid: 1000/batch (native parallel), Resend: 100/batch (auto-chunked), Postmark: 500/batch (auto-chunked), Brevo: sequential via `Promise.allSettled`
 - **XSS-Safe** — `escapeHtml()` sanitizes user names in HTML templates
 - **Validated Delivery** — `result.value.success` checked before recording stats
 - **Dynamic Pricing** — Trial/subscription handlers resolve plans from `getPricingTier()` — zero hardcoded strings
@@ -291,14 +295,15 @@
 
 ### 📚 Documentation
 
-- **Nextra V4** — 19 MDX pages from `content/` directory
+- **Fumadocs** — `fumadocs-ui`, `fumadocs-core`, `fumadocs-mdx` power the docs engine; content in `content/docs/`; sidebar via `meta.json`; search via `createFromSource()` API route; OKLCH-themed CSS variables; `postinstall: fumadocs-mdx` auto-generates `.source` virtual modules
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
 - **3 SKILL.md** — Backend, frontend, i18n architecture bibles
-- **14 Workflows** — Step-by-step playbooks in `.agent/workflows/`
-- **Workflow Frontmatter** — All 14 workflows include `name`, `description`, and `argument-hint` per Agent Skills open standard
+- **16 Workflows** — Step-by-step playbooks in `.agent/workflows/` including `add-ai-provider.md` and `add-email-provider.md`
+- **Workflow Frontmatter** — All workflows include `name`, `description`, and `argument-hint` per Agent Skills open standard
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
 - **System Prompt** — `.agent/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
+- **CLI Setup Wizard** — `build-with-agentnative` (`packages/build-with-agentnative/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example`; supports `--yes` and `--skip-install` flags for CI; TypeScript 5.9.3 strict, `tsup` ESM bundle, 14 Vitest unit tests
 
 ### 📢 Marketing Pages
 
@@ -327,7 +332,7 @@
 - **Parallel Queries** — `Promise.all` for independent DB queries
 - **Bulk Email** — 3 queries + O(1) map lookups via `inArray` + `groupBy`
 - **Batch Reset** — `inArray` operations, no per-user updates
-- **Postmark Chunking** — `sendBatch()` auto-chunks at 500
+- **Email Batch Optimization** — SendGrid: 1000/batch native parallel, Resend: 100/batch auto-chunked, Postmark: 500/batch auto-chunked, Brevo: sequential `Promise.allSettled`
 - **Module Client** — `lib/billing/usage.ts` caches Service Role client at module scope
 - **Code Splitting** — Per-route via App Router
 - **Environment Logger** — `log.debug()` no-op in production across webhook handlers + `db-sync.ts`
@@ -403,10 +408,11 @@
 | Auth            | Supabase Auth                      | Latest  |
 | Payments        | Stripe / Polar / LS / Dodo / Creem | Latest  |
 | Analytics       | Universal Adapter (9 providers)    | Latest  |
-| AI Chat         | Google Gemini (2.5 Flash Lite)     | Latest  |
+| AI              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | Latest  |
 | Voice           | ElevenLabs (TTS/STT)               | Latest  |
 | Vector Search   | pgvector                           | 0.7.x   |
-| Docs            | Nextra V4                          | Latest  |
+| Embeddings      | `gemini-embedding-2-preview`       | Latest  |
+| Docs            | Fumadocs                           | Latest  |
 | Validation      | Zod                                | Latest  |
 | Forms           | React Hook Form                    | Latest  |
 | Rate Limiting   | Upstash Redis                      | Latest  |

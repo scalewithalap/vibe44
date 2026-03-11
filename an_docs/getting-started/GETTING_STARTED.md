@@ -23,33 +23,48 @@ npm install
 
 ## 2. Environment
 
-```bash
-cp .env.example .env.local
-```
-
-### Required (Minimum Viable)
+Run the interactive CLI wizard:
 
 ```bash
-# Supabase (Dashboard → Settings → API)
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-SUPABASE_SECRET_KEY=sb_secret_...
-DATABASE_URL=postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres
-
-# App URL
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+npx build-with-agentnative
 ```
 
-Everything else is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
+The wizard walks you through 10 questions:
+
+1. **Project Name** — your SaaS brand
+2. **Project URL** — production domain or `http://localhost:3000`
+3. **Supabase URL** — from Dashboard → Settings → API
+4. **Supabase Publishable Key** — `sb_publishable_...`
+5. **Supabase Secret Key** — `sb_secret_...`
+6. **Database URL** — PostgreSQL connection string
+7. **AI Provider** — Gemini, OpenAI, Anthropic, or DeepSeek
+8. **Email Provider** — SendGrid, Resend, Postmark, or Brevo
+9. **Payment Provider** — Stripe, Polar, LemonSqueezy, Dodo, or Creem
+10. **Analytics Provider** — DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, or Vemetric
+
+The wizard generates two files:
+
+- `.env.local` — your fully configured environment
+- `.env.local.example` — a reference copy with placeholder instructions
+
+For CI/automated environments:
+
+```bash
+npx build-with-agentnative --yes --skip-install
+```
+
+`--yes` accepts defaults. `--skip-install` skips `npm install`.
+
+Everything beyond Supabase is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
 
 ### Optional Services
 
 | Service       | Env Var                          | Setup                                                            |
 | :------------ | :------------------------------- | :--------------------------------------------------------------- |
 | Payments      | `PAYMENT_PROVIDER` + keys        | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
-| AI Chat       | `GEMINI_API_KEY`                 | [aistudio.google.com](https://aistudio.google.com/app/apikey)    |
+| AI Chat       | `AI_PROVIDER` + provider key     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                        |
 | Voice         | `ELEVENLABS_API_KEY`             | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)     |
-| Email         | `EMAIL_PROVIDER` + key           | [EMAIL.md](../architecture/EMAIL.md)                             |
+| Email         | `EMAIL_PROVIDER` + provider key  | [EMAIL.md](../architecture/EMAIL.md)                             |
 | Rate Limiting | `UPSTASH_REDIS_REST_URL` + token | [console.upstash.com](https://console.upstash.com/redis)         |
 | Analytics     | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
 | Errors        | `SENTRY_DSN`                     | [sentry.io](https://sentry.io)                                   |
@@ -98,7 +113,7 @@ npm run dev
 | `/dashboard`   | Dashboard              |
 | `/billing`     | Subscriptions          |
 | `/super-admin` | Admin panel            |
-| `/docs`        | Docs (Nextra)          |
+| `/docs`        | Docs (Fumadocs)        |
 | `/docs/api`    | API reference (Scalar) |
 
 ## 6. Commands
