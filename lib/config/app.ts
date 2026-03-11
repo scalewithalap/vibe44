@@ -105,7 +105,7 @@ export const config = {
     affiliates: true,
     /** Enable support ticket system (dashboard + admin panel) */
     supportTickets: true,
-    /** Enable Nextra documentation site (/docs) */
+    /** Enable documentation site (/docs) */
     docs: true,
     /** Enable API reference page (/docs/api) */
     apiReference: true,
@@ -497,9 +497,9 @@ export function isSupportTicketsEnabled(): boolean {
 }
 
 /**
- * Check if the Nextra documentation site is enabled.
+ * Check if the documentation site is enabled.
  *
- * When this returns false, the /docs route redirects to the home page,
+ * When this returns false, the /docs route returns 404,
  * and "Docs" links are hidden from the header, footer, and sidebar.
  */
 export function isDocsEnabled(): boolean {

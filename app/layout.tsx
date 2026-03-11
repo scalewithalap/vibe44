@@ -17,6 +17,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { RootProvider } from "fumadocs-ui/provider/next";
 import { LazyChatWidget as ChatWidget } from "@/components/support/public/lazy-chat-widget";
 import { config } from "@/lib/config";
 import { isAiChatEnabled } from "@/lib/config/app";
@@ -134,7 +135,13 @@ export default async function RootLayout({
           storageKey="theme"
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <MotionProvider>{children}</MotionProvider>
+            <MotionProvider>
+              <RootProvider
+                search={{ options: { api: "/api/docs-search" } }}
+              >
+                {children}
+              </RootProvider>
+            </MotionProvider>
 
             {/* Toast notifications */}
             <Toaster

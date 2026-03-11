@@ -3,23 +3,21 @@
  * MDX COMPONENTS
  * =============================================================================
  *
- * Required by Nextra V4. Exports the useMDXComponents function that maps
- * standard HTML elements to nextra-theme-docs components for rendering MDX
+ * Required by Fumadocs. Exports the useMDXComponents function that maps
+ * standard HTML elements to fumadocs-ui components for rendering MDX
  * content with the docs theme styling.
  *
- * @see https://nextra.site/docs/file-conventions/mdx-components-file
+ * @see https://fumadocs.dev/docs/ui/mdx
  * =============================================================================
  */
 
-import { useMDXComponents as getDocsMDXComponents } from "nextra-theme-docs";
-
-const docsComponents = getDocsMDXComponents();
+import defaultMdxComponents from "fumadocs-ui/mdx";
 
 export function useMDXComponents(
   components?: Record<string, React.ComponentType>,
 ) {
   return {
-    ...docsComponents,
+    ...defaultMdxComponents,
     ...components,
   };
 }

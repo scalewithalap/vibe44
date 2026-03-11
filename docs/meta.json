@@ -1,0 +1,21 @@
+{
+  "title": "Help Center",
+  "pages": [
+    "index",
+    "---🚀 Getting Started---",
+    "getting-started",
+    "account",
+    "---🔥 Features---",
+    "dashboard",
+    "projects",
+    "organizations",
+    "ai-chat",
+    "tickets",
+    "---💰 Billing & Rewards---",
+    "billing",
+    "affiliate",
+    "---📚 Resources---",
+    "security-and-privacy",
+    "faq"
+  ]
+}

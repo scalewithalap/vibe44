@@ -20,7 +20,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "fumadocs-mdx:collections/*": ["./.source/*"]
     }
   },
   "include": [
@@ -30,6 +31,7 @@
     ".next/types/**/*.ts",
     "**/*.mts",
     ".next/dev/types/**/*.ts",
+    ".source/**/*.ts",
     "trigger.config.ts"
   ],
   "exclude": ["node_modules"]

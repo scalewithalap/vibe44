@@ -24,6 +24,10 @@
 
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+@source '../node_modules/fumadocs-ui/dist/**/*.js';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -155,6 +159,11 @@
   --shadow-2xl: 0px 1px 3px 0px hsl(0 0% 0% / 0.43);
   --tracking-normal: 0.025em;
   --spacing: 0.25rem;
+
+  /* Fumadocs Design System Overrides */
+  --fd-primary: oklch(46.537% 0.2455 302.211);
+  --fd-background: oklch(0.985 0.005 260);
+  --fd-sidebar-background: oklch(0.9911 0 0);
 }
 
 /* =============================================================================
@@ -220,6 +229,11 @@
   --shadow-xl:
     0px 8px 12px 0px hsl(0 0% 0% / 0.3), 0px 16px 24px 0px hsl(0 0% 0% / 0.2);
   --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.5);
+
+  /* Fumadocs Design System Overrides */
+  --fd-primary: #fbbf24;
+  --fd-background: #111827;
+  --fd-sidebar-background: #111827;
 }
 
 /* =============================================================================
@@ -323,120 +337,4 @@
   }
 }
 
-/* =============================================================================
-   7. NEXTRA DOCS LAYOUT OVERRIDES
-   ============================================================================= */
 
-/*
- * Hide Nextra's default navbar on desktop because our custom Header handles
- * site-wide navigation. Show on mobile as a secondary documentation header.
- */
-@media (min-width: 768px) {
-  .nextra-custom-layout .nextra-navbar {
-    display: none !important;
-  }
-}
-
-@media (max-width: 767px) {
-  .nextra-custom-layout .nextra-navbar {
-    display: flex !important;
-    position: sticky !important;
-    top: 5rem !important; /* height of main header (pt-20) */
-    z-index: 40 !important;
-    background-color: var(--background) !important;
-    border-bottom: 1px solid var(--border) !important;
-  }
-}
-
-/*
- * Fix mobile sidebar positioning — Nextra's MobileNav uses
- * pt-[var(--nextra-navbar-height)] which expects its own navbar.
- * Since our custom header is ~80px (pt-20) and Nextra navbar is ~64px,
- * we need padding-top: 9rem so it appears below both.
- * Also add a solid background so it doesn't show over page text.
- */
-.nextra-custom-layout .nextra-mobile-nav {
-  padding-top: 9rem !important; /* 5rem main header + 4rem Nextra navbar */
-  background-color: var(--background) !important;
-  /* z-index is intentionally omitted to let Nextra's native z-20 keep it
-     behind the z-40 mobile navbar and z-50 main header */
-}
-
-/* =============================================================================
-   8. NEXTRA DOCS SIDEBAR OVERRIDES
-   ============================================================================= */
-
-/* 
- * Section separator titles — visually distinct from page links.
- * Nextra separators render as <li> with direct text (no <a> child).
- * Use :not(a) to prevent matching the <a> inside active links
- * (which also gets x:font-semibold from Nextra's active class).
- */
-.nextra-sidebar li[class*="font-semibold"][class*="text-sm"][class*="px-2"] {
-  text-transform: uppercase !important;
-  letter-spacing: 0.04em !important;
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-  color: #202021 !important;
-  opacity: 1 !important;
-  padding-top: 0.75rem !important;
-  padding-bottom: 0.5rem !important;
-  margin-bottom: 0.5rem !important;
-  display: flex !important;
-  align-items: center !important;
-  border-bottom: 1px solid #787878 !important;
-}
-
-/* Dark mode */
-html.dark
-  .nextra-sidebar
-  li[class*="font-semibold"][class*="text-sm"][class*="px-2"],
-.dark
-  .nextra-sidebar
-  li[class*="font-semibold"][class*="text-sm"][class*="px-2"] {
-  color: #e7e8eb !important;
-  border-bottom: 1px solid #515151 !important;
-}
-
-/*
- * Active page link — brighter & bolder than normal links.
- */
-.nextra-sidebar li.active > a {
-  background-color: transparent !important;
-  color: #111827 !important;
-  font-weight: 600 !important;
-  text-transform: none !important;
-  border: none !important;
-  border-bottom: none !important;
-  padding-top: revert !important;
-}
-
-/* Dark mode active link — bright white */
-html.dark .nextra-sidebar li.active > a,
-.dark .nextra-sidebar li.active > a {
-  color: #f9fafb !important;
-}
-
-/*
- * Normal inactive page link
- */
-.nextra-sidebar li:not(.active) > a {
-  color: #1b1b1b !important;
-  font-weight: 500 !important;
-  transition: color 0.15s ease;
-}
-
-.nextra-sidebar li:not(.active) > a:hover {
-  color: #151515 !important;
-}
-
-/* Dark mode normal inactive link */
-html.dark .nextra-sidebar li:not(.active) > a,
-.dark .nextra-sidebar li:not(.active) > a {
-  color: #bcbcbc !important;
-}
-
-html.dark .nextra-sidebar li:not(.active) > a:hover,
-.dark .nextra-sidebar li:not(.active) > a:hover {
-  color: #474747 !important;
-}
