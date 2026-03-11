@@ -372,7 +372,7 @@ import { getEmailContent } from "@/lib/email";
 const content = getEmailContent(locale); // Falls back to "en"
 ```
 
-6 templates: welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification
+13 templates: welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, credits-low, onboarding-day3, org-member-joined, payment-failed, purchase-confirmation, waitlist-approved, weekly-digest
 
 > 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md)
 

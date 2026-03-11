@@ -1,6 +1,6 @@
 # 📧 Email
 
-> Universal Email Adapter — 4 providers with automatic fallback, 12 typed templates, i18n in 3 languages, background job safeguards.
+> Universal Email Adapter — 4 providers with automatic fallback, 13 React Email templates, i18n in 3 languages, background job safeguards.
 
 ## How It Works
 
@@ -68,17 +68,18 @@ EMAIL_REPLY_TO=support@yourdomain.com
 ```typescript
 type EmailTemplateType =
   | "welcome"
-  | "verification"
-  | "password-reset"
-  | "magic-link"
-  | "org-invite"
-  | "ticket-notification"
-  | "trial-expiring"
-  | "subscription-confirmed"
-  | "payment-receipt"
-  | "subscription-reminder"
-  | "email-digest"
-  | "purchase-confirmation";
+  | "passwordReset"
+  | "subscriptionConfirmed"
+  | "paymentReceipt"
+  | "trialExpiring"
+  | "contactNotification"
+  | "purchaseConfirmation"
+  | "waitlistApproved"
+  | "onboardingDay3"
+  | "orgMemberJoined"
+  | "creditsLow"
+  | "paymentFailed"
+  | "weeklyDigest";
 ```
 
 Typos caught at compile time.
@@ -87,19 +88,21 @@ Typos caught at compile time.
 
 ## 📋 Templates
 
-| Template                  | Trigger             | Content                       |
-| :------------------------ | :------------------ | :---------------------------- |
-| `welcome`               | Post-signup         | Welcome + getting started CTA |
-| `password-reset`        | Forgot password     | Reset link                    |
-| `magic-link`            | Magic link login    | Login link                    |
-| `org-invite`            | Team invitation     | Accept invite CTA             |
-| `ticket-notification`   | Support update      | Reply notification            |
-| `trial-expiring`        | Trial nearing end   | Upgrade CTA                   |
-| `subscription-confirmed`| Checkout complete   | Confirmation + plan details   |
-| `payment-receipt`       | Payment processed   | Receipt + invoice link        |
-| `subscription-reminder` | Renewal approaching | Renewal info                  |
-| `email-digest`          | Weekly summary      | Activity digest               |
-| `purchase-confirmation` | One-time purchase   | Purchase confirmation         |
+| Template                  | File                           | Trigger                 | Content                       |
+| :------------------------ | :----------------------------- | :---------------------- | :---------------------------- |
+| `welcome`                 | `welcome.tsx`                  | Post-signup             | Welcome + getting started CTA |
+| `password-reset`          | `password-reset.tsx`           | Forgot password         | Reset link                    |
+| `subscription-confirmed`  | `subscription-confirmed.tsx`   | Checkout complete       | Confirmation + plan details   |
+| `payment-receipt`         | `payment-receipt.tsx`          | Payment processed       | Receipt + invoice link        |
+| `trial-expiring`          | `trial-expiring.tsx`           | Trial nearing end       | Upgrade CTA                   |
+| `contact-notification`    | `contact-notification.tsx`     | Contact form submitted  | Admin notification            |
+| `credits-low`             | `credits-low.tsx`              | Credits below threshold | Top-up CTA                    |
+| `onboarding-day3`         | `onboarding-day3.tsx`          | Day 3 post-signup       | Engagement nudge              |
+| `org-member-joined`       | `org-member-joined.tsx`        | Team member joins       | Join notification             |
+| `payment-failed`          | `payment-failed.tsx`           | Payment fails           | Update payment method CTA     |
+| `purchase-confirmation`   | `purchase-confirmation.tsx`    | One-time purchase       | Purchase confirmation         |
+| `waitlist-approved`       | `waitlist-approved.tsx`        | Waitlist approval       | Access granted CTA            |
+| `weekly-digest`           | `weekly-digest.tsx`            | Weekly summary          | Activity digest               |
 
 ---
 

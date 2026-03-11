@@ -1,6 +1,6 @@
 # 📋 Workflows
 
-> 14 step-by-step playbooks in `.agent/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
+> 16 step-by-step playbooks in `.agent/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
 
 ## How They Work
 
@@ -31,6 +31,8 @@ AI reads a workflow before performing a task. Each workflow:
 | Testing              | `testing.md`              | Playwright E2E + Vitest unit                   |
 | Remove Org Feature   | `remove-org-feature.md`   | Disable multi-tenancy safely                   |
 | Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                             |
+| Add AI Provider      | `add-ai-provider.md`      | `AIProvider` interface implementation           |
+| Add Email Provider   | `add-email-provider.md`   | `EmailProvider` interface implementation        |
 
 ---
 
@@ -55,6 +57,8 @@ The workflow directs the agent to exact files, patterns, and verification steps.
 /debugging         → Issue triage
 /security-audit    → Security review
 /testing           → Write tests
+/add-ai-provider   → AI provider integration
+/add-email-provider→ Email provider integration
 ```
 
 ---
