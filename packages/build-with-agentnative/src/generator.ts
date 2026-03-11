@@ -1,0 +1,289 @@
+/**
+ * =============================================================================
+ * .ENV FILE GENERATOR
+ * =============================================================================
+ *
+ * Pure functions that produce .env.local and .env.local.example content.
+ * No I/O — accepts answers, returns strings. File writing is done by the caller.
+ *
+ * =============================================================================
+ */
+
+import type { SetupAnswers, EmailProvider, AiProvider } from "./prompts.js";
+import { ORGS_PATCH_NOTE } from "./messages.js";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+
+// =============================================================================
+// PLACEHOLDER MAP (for .env.local.example)
+// =============================================================================
+
+const PLACEHOLDERS: Record<string, string> = {
+  NEXT_PUBLIC_SUPABASE_URL: "https://your-project.supabase.co",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_your_key_here",
+  SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
+  STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
+  POLAR_ACCESS_TOKEN: "your_polar_access_token_here",
+  LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
+  LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
+  DODO_API_KEY: "your_dodo_api_key_here",
+  CREEM_API_KEY: "your_creem_api_key_here",
+  GEMINI_API_KEY: "your_gemini_api_key_here",
+  OPENAI_API_KEY: "sk_your_openai_api_key_here",
+  ANTHROPIC_API_KEY: "sk-ant-your_anthropic_api_key_here",
+  DEEPSEEK_API_KEY: "sk_your_deepseek_api_key_here",
+  RESEND_API_KEY: "re_your_resend_api_key_here",
+  POSTMARK_API_KEY: "your_postmark_api_key_here",
+  SENDGRID_API_KEY: "your_sendgrid_api_key_here",
+  BREVO_API_KEY: "your_brevo_api_key_here",
+  ELEVENLABS_API_KEY: "your_elevenlabs_api_key_here",
+  UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
+  UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
+};
+
+// =============================================================================
+// ENV CONTENT BUILDER
+// =============================================================================
+
+interface EnvLine {
+  comment?: string;
+  key?: string;
+  value?: string;
+  blank?: boolean;
+}
+
+function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine[] {
+  const k = (key: string): string => {
+    if (usePlaceholders) {
+      return PLACEHOLDERS[key] ?? "your_value_here";
+    }
+    return answers.apiKeys[key] ?? "";
+  };
+
+  const lines: EnvLine[] = [];
+
+  // ─── APPLICATION ──────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " APPLICATION" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "NEXT_PUBLIC_APP_URL", value: "http://localhost:3000" });
+  lines.push({ key: "NEXT_PUBLIC_APP_NAME", value: answers.displayName });
+  lines.push({ blank: true });
+
+  // ─── ENVIRONMENT ──────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " ENVIRONMENT" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "NODE_ENV", value: "development" });
+  lines.push({ blank: true });
+
+  // ─── SUPABASE ─────────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " SUPABASE" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "NEXT_PUBLIC_SUPABASE_URL", value: k("NEXT_PUBLIC_SUPABASE_URL") });
+  lines.push({ key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") });
+  lines.push({ key: "SUPABASE_SECRET_KEY", value: k("SUPABASE_SECRET_KEY") });
+  lines.push({ blank: true });
+
+  // ─── PAYMENT PROVIDER ────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " PAYMENT PROVIDER" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "PAYMENT_PROVIDER", value: answers.paymentProvider });
+  lines.push({ blank: true });
+
+  switch (answers.paymentProvider) {
+    case "stripe":
+      lines.push({ key: "STRIPE_SECRET_KEY", value: k("STRIPE_SECRET_KEY") });
+      lines.push({ key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", value: k("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") });
+      lines.push({ comment: " Add webhook secret and price IDs from your Stripe dashboard" });
+      lines.push({ key: "STRIPE_WEBHOOK_SECRET", value: "" });
+      lines.push({ key: "STRIPE_STARTER_MONTHLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_STARTER_YEARLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_STARTER_LIFETIME_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_PRO_MONTHLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_PRO_YEARLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_PRO_LIFETIME_PRICE_ID", value: "" });
+      break;
+    case "polar":
+      lines.push({ key: "POLAR_ACCESS_TOKEN", value: k("POLAR_ACCESS_TOKEN") });
+      lines.push({ key: "POLAR_ENVIRONMENT", value: "sandbox" });
+      lines.push({ key: "POLAR_WEBHOOK_SECRET", value: "" });
+      lines.push({ key: "POLAR_ORGANIZATION_ID", value: "" });
+      lines.push({ key: "POLAR_STARTER_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_STARTER_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_STARTER_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_PRO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_PRO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      break;
+    case "lemon-squeezy":
+      lines.push({ key: "LEMON_SQUEEZY_API_KEY", value: k("LEMONSQUEEZY_API_KEY") });
+      lines.push({ key: "LEMON_SQUEEZY_STORE_ID", value: k("LEMONSQUEEZY_STORE_ID") });
+      lines.push({ key: "LEMON_SQUEEZY_TEST_MODE", value: "true" });
+      lines.push({ key: "LEMON_SQUEEZY_WEBHOOK_SECRET", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_STARTER_MONTHLY_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_STARTER_YEARLY_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_STARTER_LIFETIME_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_PRO_MONTHLY_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_PRO_YEARLY_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_PRO_LIFETIME_VARIANT_ID", value: "" });
+      break;
+    case "dodo":
+      lines.push({ key: "DODO_PAYMENTS_API_KEY", value: k("DODO_API_KEY") });
+      lines.push({ key: "DODO_PAYMENTS_ENVIRONMENT", value: "test_mode" });
+      lines.push({ key: "DODO_PAYMENTS_WEBHOOK_KEY", value: "" });
+      lines.push({ key: "DODO_STARTER_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_STARTER_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_STARTER_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_PRO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_PRO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      break;
+    case "creem":
+      lines.push({ key: "CREEM_API_KEY", value: k("CREEM_API_KEY") });
+      lines.push({ key: "CREEM_TEST_MODE", value: "true" });
+      lines.push({ key: "CREEM_WEBHOOK_SECRET", value: "" });
+      lines.push({ key: "CREEM_STARTER_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_STARTER_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_STARTER_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_PRO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_PRO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      break;
+  }
+  lines.push({ blank: true });
+
+  // ─── EMAIL PROVIDER ──────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " EMAIL PROVIDER" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "EMAIL_PROVIDER", value: answers.emailProvider });
+
+  const emailKeyMap: Record<EmailProvider, string> = {
+    resend: "RESEND_API_KEY",
+    postmark: "POSTMARK_API_KEY",
+    sendgrid: "SENDGRID_API_KEY",
+    brevo: "BREVO_API_KEY",
+  };
+  lines.push({ key: emailKeyMap[answers.emailProvider], value: k(emailKeyMap[answers.emailProvider]) });
+  lines.push({ key: "EMAIL_FROM", value: `noreply@yourdomain.com` });
+  lines.push({ key: "EMAIL_FROM_NAME", value: answers.displayName });
+  lines.push({ key: "EMAIL_REPLY_TO", value: answers.supportEmail });
+  lines.push({ key: "SECURITY_ALERT_EMAIL", value: answers.supportEmail });
+  lines.push({ blank: true });
+
+  // ─── AI PROVIDER ─────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " AI SERVICES" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "AI_PROVIDER", value: answers.aiProvider });
+
+  // Embedding provider: anthropic/deepseek need a separate embedding provider
+  if (answers.aiProvider === "anthropic" || answers.aiProvider === "deepseek") {
+    lines.push({ key: "EMBEDDING_PROVIDER", value: "gemini" });
+  }
+
+  const aiKeyMap: Record<AiProvider, string> = {
+    gemini: "GEMINI_API_KEY",
+    openai: "OPENAI_API_KEY",
+    anthropic: "ANTHROPIC_API_KEY",
+    deepseek: "DEEPSEEK_API_KEY",
+  };
+  lines.push({ key: aiKeyMap[answers.aiProvider], value: k(aiKeyMap[answers.aiProvider]) });
+
+  if (answers.voiceEnabled) {
+    lines.push({ blank: true });
+    lines.push({ comment: " ElevenLabs Voice (TTS/STT)" });
+    lines.push({ key: "ELEVENLABS_API_KEY", value: k("ELEVENLABS_API_KEY") });
+  }
+  lines.push({ blank: true });
+
+  // ─── UPSTASH ──────────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " UPSTASH (Rate Limiting)" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ key: "UPSTASH_REDIS_REST_URL", value: k("UPSTASH_REDIS_REST_URL") });
+  lines.push({ key: "UPSTASH_REDIS_REST_TOKEN", value: k("UPSTASH_REDIS_REST_TOKEN") });
+  lines.push({ blank: true });
+
+  return lines;
+}
+
+// =============================================================================
+// SERIALIZER
+// =============================================================================
+
+function serializeEnvLines(lines: EnvLine[]): string {
+  return lines
+    .map((line) => {
+      if (line.blank) return "";
+      if (line.comment != null) return `# ${line.comment}`;
+      if (line.key != null) return `${line.key}=${line.value ?? ""}`;
+      return "";
+    })
+    .join("\n");
+}
+
+// =============================================================================
+// PUBLIC API
+// =============================================================================
+
+/** Generate the content of .env.local */
+export function generateEnvContent(answers: SetupAnswers): string {
+  const lines = buildEnvLines(answers, false);
+  return serializeEnvLines(lines);
+}
+
+/** Generate the content of .env.local.example (no real secrets) */
+export function generateEnvExampleContent(answers: SetupAnswers): string {
+  const lines = buildEnvLines(answers, true);
+  return serializeEnvLines(lines);
+}
+
+/** Generate the organizations-disabled patch note */
+export function generateOrgsPatch(): string {
+  return [
+    "// lib/config/app.ts — set organizations to false",
+    "// Find this line:",
+    "//   organizations: true,",
+    "// Replace with:",
+    "//   organizations: false,",
+    "",
+    ORGS_PATCH_NOTE,
+  ].join("\n");
+}
+
+/**
+ * Write all generated files to the project directory.
+ * Returns a list of files written.
+ */
+export function writeEnvFiles(
+  projectDir: string,
+  answers: SetupAnswers,
+): string[] {
+  const written: string[] = [];
+
+  // .env.local
+  const envPath = join(projectDir, ".env.local");
+  writeFileSync(envPath, generateEnvContent(answers), "utf-8");
+  written.push(".env.local");
+
+  // .env.local.example
+  const examplePath = join(projectDir, ".env.local.example");
+  writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
+  written.push(".env.local.example");
+
+  // Orgs patch (only if disabled)
+  if (!answers.orgsEnabled) {
+    const patchDir = join(projectDir, "lib", "config");
+    mkdirSync(patchDir, { recursive: true });
+    const patchPath = join(patchDir, "app.ts.patch");
+    writeFileSync(patchPath, generateOrgsPatch(), "utf-8");
+    written.push("lib/config/app.ts.patch");
+  }
+
+  return written;
+}
