@@ -128,6 +128,11 @@ export async function getEmailContent(
     contactNotification: { primary: "/super-admin" },
     purchaseConfirmation: { primary: "/checkout/success" },
     waitlistApproved: { primary: "/login" },
+    onboardingDay3: { primary: "/docs/quickstart" },
+    orgMemberJoined: { primary: "/dashboard/settings/team" },
+    creditsLow: { primary: "/pricing" },
+    paymentFailed: { primary: "/dashboard/settings/billing" },
+    weeklyDigest: { primary: "/dashboard" },
   };
 
   const result: Record<string, EmailTemplateContent> = {};
@@ -179,4 +184,9 @@ export type EmailTemplateType =
   | "trialExpiring"
   | "contactNotification"
   | "purchaseConfirmation"
-  | "waitlistApproved";
+  | "waitlistApproved"
+  | "onboardingDay3"
+  | "orgMemberJoined"
+  | "creditsLow"
+  | "paymentFailed"
+  | "weeklyDigest";

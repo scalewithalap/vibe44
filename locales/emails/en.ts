@@ -13,13 +13,21 @@
  * - paymentReceipt:       Sent after each payment is processed
  * - trialExpiring:        Sent N days before a trial period ends
  * - contactNotification:  Sent to admin when a contact form is submitted
+ * - purchaseConfirmation: Sent after a digital product purchase
+ * - waitlistApproved:     Sent when a waitlist entry is approved
+ * - onboardingDay3:       Sent 3 days after signup if user hasn't deployed
+ * - orgMemberJoined:      Sent to org owner when a new member joins
+ * - creditsLow:           Sent when AI credits drop below threshold
+ * - paymentFailed:        Sent when a subscription payment fails
+ * - weeklyDigest:         Sent weekly with usage statistics
  *
  * VARIABLES (use {{variableName}} syntax):
  * - {{appName}}:          Application name from NEXT_PUBLIC_APP_NAME env var
  * - {{name}}:             Recipient's display name
+ * - {{userName}}:         User's display name (onboardingDay3, creditsLow, paymentFailed, weeklyDigest)
  * - {{expiresIn}}:        Minutes until link expiration (passwordReset)
- * - {{planName}}:         Subscription plan name (subscriptionConfirmed, trialExpiring)
- * - {{amount}}:           Payment amount string (subscriptionConfirmed, paymentReceipt)
+ * - {{planName}}:         Subscription plan name (subscriptionConfirmed, trialExpiring, creditsLow, paymentFailed)
+ * - {{amount}}:           Payment amount string (subscriptionConfirmed, paymentReceipt, paymentFailed)
  * - {{interval}}:         Billing interval — "month" | "year" (subscriptionConfirmed)
  * - {{nextBillingDate}}:  Next billing date string (subscriptionConfirmed)
  * - {{date}}:             Payment date (paymentReceipt)
@@ -27,6 +35,16 @@
  * - {{invoiceNumber}}:    Invoice ID (paymentReceipt)
  * - {{daysLeft}}:         Days remaining in trial (trialExpiring)
  * - {{expirationDate}}:   Trial expiration date (trialExpiring)
+ * - {{ownerName}}:        Org owner's name (orgMemberJoined)
+ * - {{newMemberName}}:    Name of new org member (orgMemberJoined)
+ * - {{newMemberEmail}}:   Email of new org member (orgMemberJoined)
+ * - {{orgName}}:          Organization name (orgMemberJoined)
+ * - {{role}}:             Member's role in org (orgMemberJoined)
+ * - {{creditsRemaining}}: Remaining AI credits (creditsLow)
+ * - {{creditsLimit}}:     Total credit limit (creditsLow)
+ * - {{nextRetryDate}}:    Next payment retry date (paymentFailed)
+ * - {{weekStart}}:        Week start date (weeklyDigest)
+ * - {{weekEnd}}:          Week end date (weeklyDigest)
  *
  * @module locales/emails/en
  * =============================================================================
@@ -170,6 +188,90 @@ const messages = {
     footer:
       "If you didn't sign up for the waitlist, you can safely ignore this email.",
     signOff: "Welcome aboard!\nThe {{appName}} Team",
+  },
+
+  /** Day-3 onboarding follow-up for users who haven't deployed */
+  onboardingDay3: {
+    subject: "Have you deployed your first project yet, {{userName}}?",
+    previewText: "Quick-start your first deployment in under 5 minutes.",
+    heading: "Ready to Launch? 🚀",
+    greeting: "Hi {{userName}},",
+    body: [
+      "It's been a few days since you signed up, and we noticed you haven't deployed your first project yet.",
+      "Our quick-start guide walks you through your first deployment in under 5 minutes — no DevOps experience required.",
+    ],
+    steps: [
+      { number: 1, text: "Follow the quick-start guide" },
+      { number: 2, text: "Deploy your first project" },
+      { number: 3, text: "Join the community for help" },
+    ],
+    primaryCta: "Start Quick-Start Guide →",
+    secondaryCta: "Join the Community",
+    footer:
+      "Already deployed? Just ignore this email — and congrats! 🎉",
+    signOff: "Happy building!\nThe {{appName}} Team",
+  },
+
+  /** Notification to org owner when a new member joins */
+  orgMemberJoined: {
+    subject: "{{newMemberName}} joined {{orgName}}",
+    previewText: "A new member has joined your organization.",
+    heading: "New Team Member 🤝",
+    greeting: "Hi {{ownerName}},",
+    body: [
+      "{{newMemberName}} ({{newMemberEmail}}) has joined {{orgName}} as a {{role}}.",
+      "You can manage their permissions from your team settings.",
+    ],
+    primaryCta: "View Team →",
+    footer:
+      "You received this because you're the owner of {{orgName}}.",
+  },
+
+  /** Warning when AI credits drop below threshold */
+  creditsLow: {
+    subject: "Your AI credits are running low ({{creditsRemaining}} left)",
+    previewText: "Top up your credits to avoid service interruption.",
+    heading: "Credits Running Low ⚠️",
+    greeting: "Hi {{userName}},",
+    body: [
+      "Your AI credit balance on {{planName}} has dropped to {{creditsRemaining}} out of {{creditsLimit}}.",
+      "To avoid any interruption in service, consider upgrading your plan or purchasing additional credits.",
+    ],
+    primaryCta: "Upgrade Plan →",
+    footer:
+      "Credits reset at the start of each billing cycle.",
+    signOff: "The {{appName}} Team",
+  },
+
+  /** Notification when a subscription payment fails */
+  paymentFailed: {
+    subject: "Action required: Payment failed for {{planName}}",
+    previewText: "We couldn't process your latest payment.",
+    heading: "Payment Failed ❌",
+    greeting: "Hi {{userName}},",
+    body: [
+      "We were unable to process the {{amount}} payment for your {{planName}} plan.",
+      "Please update your payment method to keep your subscription active. We'll retry automatically on {{nextRetryDate}}.",
+    ],
+    primaryCta: "Update Payment Method →",
+    footer:
+      "If you believe this is an error, please contact support.",
+    signOff: "The {{appName}} Billing Team",
+  },
+
+  /** Weekly usage digest email */
+  weeklyDigest: {
+    subject: "Your weekly digest: {{weekStart}} – {{weekEnd}}",
+    previewText: "Here's what you accomplished this week.",
+    heading: "Your Week in Review 📊",
+    greeting: "Hi {{userName}},",
+    body: [
+      "Here's a summary of your activity from {{weekStart}} to {{weekEnd}}.",
+    ],
+    primaryCta: "View Full Dashboard →",
+    footer:
+      "You receive this digest weekly. Manage preferences in your settings.",
+    signOff: "Keep building!\nThe {{appName}} Team",
   },
 } as const;
 

@@ -145,49 +145,67 @@ export class ResendProvider implements EmailProvider {
    *
    * Uses Resend's batch API for better performance when sending
    * to multiple recipients or multiple different emails.
+   *
+   * Note: Resend batch API accepts max 100 emails per call and does NOT
+   * support `attachments` or `scheduledAt` fields.
+   * @see https://resend.com/docs/api-reference/emails/send-batch-emails
    */
   async sendBatch(emails: SendEmailOptions[]): Promise<EmailResult[]> {
+    const RESEND_BATCH_LIMIT = 100;
+
     try {
       const resend = getResendClient();
       const config = getEmailConfig();
+      const allResults: EmailResult[] = [];
 
-      // Build batch request
-      const batchEmails = emails.map((options) => ({
-        from: options.from || `${config.fromName} <${config.fromEmail}>`,
-        to: Array.isArray(options.to) ? options.to : [options.to],
-        subject: options.subject,
-        react: options.react,
-        html: options.html,
-        text: options.text,
-        replyTo: options.replyTo || config.replyToEmail,
-        tags: options.tags,
-      }));
+      // Chunk emails into groups of 100 (Resend batch API limit)
+      for (let i = 0; i < emails.length; i += RESEND_BATCH_LIMIT) {
+        const chunk = emails.slice(i, i + RESEND_BATCH_LIMIT);
 
-      const { data, error } = await resend.batch.send(batchEmails);
-
-      if (error) {
-        console.error("[ResendProvider] Batch send error:", error);
-        // Return failure for all emails
-        return emails.map(() => ({
-          success: false,
-          error: error.message,
+        // Build batch request (attachments & scheduledAt excluded per Resend docs)
+        const batchEmails = chunk.map((options) => ({
+          from: options.from || `${config.fromName} <${config.fromEmail}>`,
+          to: Array.isArray(options.to) ? options.to : [options.to],
+          subject: options.subject,
+          react: options.react,
+          html: options.html,
+          text: options.text,
+          replyTo: options.replyTo || config.replyToEmail,
+          tags: options.tags,
         }));
+
+        const { data, error } = await resend.batch.send(batchEmails);
+
+        if (error) {
+          console.error("[ResendProvider] Batch send error:", error);
+          allResults.push(
+            ...chunk.map(() => ({
+              success: false as const,
+              error: error.message,
+            })),
+          );
+          continue;
+        }
+
+        // Map results — ensure array length matches input for correct correlation
+        const results = data?.data || [];
+        allResults.push(
+          ...chunk.map((_, j) => ({
+            success: j < results.length,
+            id: results[j]?.id,
+            ...(j >= results.length
+              ? { error: "No result returned from Resend for this email" }
+              : {}),
+          })),
+        );
       }
 
-      // Map results — ensure array length matches input for correct correlation
-      const results = data?.data || [];
-      return emails.map((_, i) => ({
-        success: i < results.length,
-        id: results[i]?.id,
-        ...(i >= results.length
-          ? { error: "No result returned from Resend for this email" }
-          : {}),
-      }));
+      return allResults;
     } catch (error) {
       console.error("[ResendProvider] Batch unexpected error:", error);
       // Return failure for all emails
       return emails.map(() => ({
-        success: false,
+        success: false as const,
         error: error instanceof Error ? error.message : "Batch send failed",
       }));
     }

@@ -11,6 +11,7 @@
  * - 'gemini' (default)
  * - 'openai'
  * - 'anthropic'
+ * - 'deepseek'
  *
  * USAGE:
  * ```ts
@@ -37,6 +38,7 @@ import { DEFAULT_AI_PROVIDER } from "./types";
 import { GeminiProvider } from "./providers/gemini";
 import { OpenAIProvider } from "./providers/openai";
 import { AnthropicProvider } from "./providers/anthropic";
+import { DeepSeekProvider } from "./providers/deepseek";
 
 // Re-export types for convenience
 export type {
@@ -100,9 +102,17 @@ function createProvider(type: AIProviderType): AIProvider {
       }
       return new AnthropicProvider();
     }
+    case "deepseek": {
+      if (!process.env.DEEPSEEK_API_KEY) {
+        throw new Error(
+          `[AI] DEEPSEEK_API_KEY is required when AI_PROVIDER=deepseek. Set it in your .env file.`,
+        );
+      }
+      return new DeepSeekProvider();
+    }
     default:
       throw new Error(
-        `[AI] Unknown AI_PROVIDER: "${type}". Supported values: gemini, openai, anthropic.`,
+        `[AI] Unknown AI_PROVIDER: "${type}". Supported values: gemini, openai, anthropic, deepseek.`,
       );
   }
 }
@@ -162,10 +172,10 @@ export function getEmbeddingProvider(): AIProvider {
     return provider;
   }
 
-  // If AI_PROVIDER is anthropic and no EMBEDDING_PROVIDER is set, throw
-  if (aiProvider === "anthropic") {
+  // If AI_PROVIDER is anthropic or deepseek and no EMBEDDING_PROVIDER is set, throw
+  if (aiProvider === "anthropic" || aiProvider === "deepseek") {
     throw new Error(
-      "Anthropic does not support embeddings. Set EMBEDDING_PROVIDER=gemini or EMBEDDING_PROVIDER=openai in your .env file.",
+      `${aiProvider === "anthropic" ? "Anthropic" : "DeepSeek"} does not support embeddings. Set EMBEDDING_PROVIDER=gemini or EMBEDDING_PROVIDER=openai in your .env file.`,
     );
   }
 
@@ -189,7 +199,8 @@ export function isAIEnabled(): boolean {
   return !!(
     process.env.GEMINI_API_KEY ||
     process.env.OPENAI_API_KEY ||
-    process.env.ANTHROPIC_API_KEY
+    process.env.ANTHROPIC_API_KEY ||
+    process.env.DEEPSEEK_API_KEY
   );
 }
 

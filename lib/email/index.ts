@@ -39,19 +39,29 @@ import type {
   ContactNotificationEmailProps,
   PurchaseConfirmationEmailProps,
   WaitlistApprovedEmailProps,
+  OnboardingDay3EmailProps,
+  OrgMemberJoinedEmailProps,
+  CreditsLowEmailProps,
+  PaymentFailedEmailProps,
+  WeeklyDigestEmailProps,
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
 import { isEmailEnabled } from "@/lib/config/app";
 
 // Import templates
-import { WelcomeEmail } from "./templates/welcome";
-import { PasswordResetEmail } from "./templates/password-reset";
-import { SubscriptionConfirmedEmail } from "./templates/subscription-confirmed";
-import { PaymentReceiptEmail } from "./templates/payment-receipt";
-import { TrialExpiringEmail } from "./templates/trial-expiring";
-import { ContactNotificationEmail } from "./templates/contact-notification";
-import { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";
-import { WaitlistApprovedEmail } from "./templates/waitlist-approved";
+import { WelcomeEmail } from "@/lib/email/templates/welcome";
+import { PasswordResetEmail } from "@/lib/email/templates/password-reset";
+import { SubscriptionConfirmedEmail } from "@/lib/email/templates/subscription-confirmed";
+import { PaymentReceiptEmail } from "@/lib/email/templates/payment-receipt";
+import { TrialExpiringEmail } from "@/lib/email/templates/trial-expiring";
+import { ContactNotificationEmail } from "@/lib/email/templates/contact-notification";
+import { PurchaseConfirmationEmail } from "@/lib/email/templates/purchase-confirmation";
+import { WaitlistApprovedEmail } from "@/lib/email/templates/waitlist-approved";
+import { OnboardingDay3Email } from "@/lib/email/templates/onboarding-day3";
+import { OrgMemberJoinedEmail } from "@/lib/email/templates/org-member-joined";
+import { CreditsLowEmail } from "@/lib/email/templates/credits-low";
+import { PaymentFailedEmail } from "@/lib/email/templates/payment-failed";
+import { WeeklyDigestEmail } from "@/lib/email/templates/weekly-digest";
 
 // ---------------------------------------------------------------------------
 // PROVIDER MANAGEMENT
@@ -60,7 +70,7 @@ import { WaitlistApprovedEmail } from "./templates/waitlist-approved";
 /**
  * Supported email providers.
  */
-type EmailProviderType = "postmark" | "resend";
+type EmailProviderType = "postmark" | "resend" | "sendgrid" | "brevo";
 
 let emailProvider: EmailProvider | null = null;
 
@@ -73,6 +83,10 @@ function isProviderAvailable(provider: EmailProviderType): boolean {
       return !!process.env.POSTMARK_API_KEY;
     case "resend":
       return !!process.env.RESEND_API_KEY;
+    case "sendgrid":
+      return !!process.env.SENDGRID_API_KEY;
+    case "brevo":
+      return !!process.env.BREVO_API_KEY;
     default:
       return false;
   }
@@ -82,50 +96,83 @@ function isProviderAvailable(provider: EmailProviderType): boolean {
  * Get the email provider (lazy-loaded).
  *
  * Provider selection order:
- * 1. Use EMAIL_PROVIDER env var if set ("postmark" or "resend")
- * 2. Default to Postmark if POSTMARK_API_KEY is available
- * 3. Fall back to Resend if RESEND_API_KEY is available
+ * 1. Use EMAIL_PROVIDER env var if set ("sendgrid" | "postmark" | "resend" | "brevo")
+ * 2. Default to SendGrid if SENDGRID_API_KEY is available
+ * 3. Fall back to other providers in priority order
  */
 async function getEmailProvider(): Promise<EmailProvider> {
   if (!emailProvider) {
     const requestedProvider = (process.env.EMAIL_PROVIDER?.toLowerCase() ||
-      "postmark") as EmailProviderType;
+      "sendgrid") as EmailProviderType;
 
     // Check if requested provider is available
     if (isProviderAvailable(requestedProvider)) {
-      if (requestedProvider === "postmark") {
-        const { postmarkProvider } = await import("./providers/postmark");
-        emailProvider = postmarkProvider;
-      } else {
-        const { resendProvider } = await import("./providers/resend");
-        emailProvider = resendProvider;
+      switch (requestedProvider) {
+        case "postmark": {
+          const { postmarkProvider } = await import("./providers/postmark");
+          emailProvider = postmarkProvider;
+          break;
+        }
+        case "resend": {
+          const { resendProvider } = await import("./providers/resend");
+          emailProvider = resendProvider;
+          break;
+        }
+        case "sendgrid": {
+          const { sendgridProvider } = await import("./providers/sendgrid");
+          emailProvider = sendgridProvider;
+          break;
+        }
+        case "brevo": {
+          const { brevoProvider } = await import("./providers/brevo");
+          emailProvider = brevoProvider;
+          break;
+        }
       }
     }
-    // Fallback: try the other provider
-    else if (
-      requestedProvider === "postmark" &&
-      isProviderAvailable("resend")
-    ) {
-      console.warn(
-        "[Email] POSTMARK_API_KEY not found, falling back to Resend",
-      );
-      const { resendProvider } = await import("./providers/resend");
-      emailProvider = resendProvider;
-    } else if (
-      requestedProvider === "resend" &&
-      isProviderAvailable("postmark")
-    ) {
-      console.warn(
-        "[Email] RESEND_API_KEY not found, falling back to Postmark",
-      );
-      const { postmarkProvider } = await import("./providers/postmark");
-      emailProvider = postmarkProvider;
-    }
-    // No provider available
+    // Fallback: try other providers in priority order
     else {
-      throw new Error(
-        "[Email] No email provider available. Set either POSTMARK_API_KEY or RESEND_API_KEY.",
+      const fallbackOrder: EmailProviderType[] = [
+        "sendgrid",
+        "postmark",
+        "resend",
+        "brevo",
+      ];
+      const fallback = fallbackOrder.find(
+        (p) => p !== requestedProvider && isProviderAvailable(p),
       );
+
+      if (fallback) {
+        console.warn(
+          `[Email] ${requestedProvider} not configured, falling back to ${fallback}`,
+        );
+        switch (fallback) {
+          case "postmark": {
+            const { postmarkProvider } = await import("./providers/postmark");
+            emailProvider = postmarkProvider;
+            break;
+          }
+          case "resend": {
+            const { resendProvider } = await import("./providers/resend");
+            emailProvider = resendProvider;
+            break;
+          }
+          case "sendgrid": {
+            const { sendgridProvider } = await import("./providers/sendgrid");
+            emailProvider = sendgridProvider;
+            break;
+          }
+          case "brevo": {
+            const { brevoProvider } = await import("./providers/brevo");
+            emailProvider = brevoProvider;
+            break;
+          }
+        }
+      } else {
+        throw new Error(
+          "[Email] No email provider available. Set POSTMARK_API_KEY, RESEND_API_KEY, SENDGRID_API_KEY, or BREVO_API_KEY.",
+        );
+      }
     }
   }
   return emailProvider;
@@ -577,6 +624,165 @@ export async function sendWaitlistApprovedEmail(
 }
 
 // ---------------------------------------------------------------------------
+// TEMPLATE 9: Onboarding Day 3
+// ---------------------------------------------------------------------------
+
+interface SendOnboardingDay3EmailParams extends OnboardingDay3EmailProps {
+  to: string;
+  locale?: string;
+}
+
+/**
+ * Send an onboarding day-3 follow-up email.
+ *
+ * Triggered 3 days after signup if the user has not deployed.
+ */
+export async function sendOnboardingDay3Email(
+  params: SendOnboardingDay3EmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.onboardingDay3;
+  const subject = content
+    ? interpolate(content.subject, { userName: templateProps.userName })
+    : `Have you deployed your first project yet, ${templateProps.userName}?`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(OnboardingDay3Email, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// TEMPLATE 10: Org Member Joined
+// ---------------------------------------------------------------------------
+
+interface SendOrgMemberJoinedEmailParams extends OrgMemberJoinedEmailProps {
+  to: string;
+  locale?: string;
+}
+
+/**
+ * Send a notification to the org owner when a new member joins.
+ */
+export async function sendOrgMemberJoinedEmail(
+  params: SendOrgMemberJoinedEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.orgMemberJoined;
+  const subject = content
+    ? interpolate(content.subject, {
+        newMemberName: templateProps.newMemberName,
+        orgName: templateProps.orgName,
+      })
+    : `${templateProps.newMemberName} joined ${templateProps.orgName}`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(OrgMemberJoinedEmail, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// TEMPLATE 11: Credits Low Warning
+// ---------------------------------------------------------------------------
+
+interface SendCreditsLowEmailParams extends CreditsLowEmailProps {
+  to: string;
+  locale?: string;
+}
+
+/**
+ * Send a low-credit warning email.
+ */
+export async function sendCreditsLowEmail(
+  params: SendCreditsLowEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.creditsLow;
+  const subject = content
+    ? interpolate(content.subject, {
+        creditsRemaining: templateProps.creditsRemaining,
+      })
+    : "Your AI credits are running low";
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(CreditsLowEmail, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// TEMPLATE 12: Payment Failed
+// ---------------------------------------------------------------------------
+
+interface SendPaymentFailedEmailParams extends PaymentFailedEmailProps {
+  to: string;
+  locale?: string;
+}
+
+/**
+ * Send a payment-failed notification email.
+ *
+ * Provider-agnostic — does not reference any specific payment provider.
+ */
+export async function sendPaymentFailedEmail(
+  params: SendPaymentFailedEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.paymentFailed;
+  const subject = content
+    ? interpolate(content.subject, { planName: templateProps.planName })
+    : `Action required: Payment failed for your ${templateProps.planName} plan`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(PaymentFailedEmail, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// TEMPLATE 13: Weekly Digest
+// ---------------------------------------------------------------------------
+
+interface SendWeeklyDigestEmailParams extends WeeklyDigestEmailProps {
+  to: string;
+  locale?: string;
+}
+
+/**
+ * Send a weekly usage digest email.
+ *
+ * Triggered by a weekly background job (Sunday 9am UTC).
+ */
+export async function sendWeeklyDigestEmail(
+  params: SendWeeklyDigestEmailParams,
+): Promise<EmailResult> {
+  const { to, locale, ...templateProps } = params;
+  const allContent = await getEmailContent(locale ?? "en");
+  const content = allContent.weeklyDigest;
+  const subject = content
+    ? interpolate(content.subject, {
+        weekStart: templateProps.weekStart,
+        weekEnd: templateProps.weekEnd,
+      })
+    : `Your week with AgentNative: ${templateProps.weekStart} – ${templateProps.weekEnd}`;
+
+  return sendEmail({
+    to,
+    subject,
+    react: createElement(WeeklyDigestEmail, { ...templateProps, content }),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // RE-EXPORTS
 // ---------------------------------------------------------------------------
 
@@ -592,14 +798,24 @@ export type {
   ContactNotificationEmailProps,
   PurchaseConfirmationEmailProps,
   WaitlistApprovedEmailProps,
+  OnboardingDay3EmailProps,
+  OrgMemberJoinedEmailProps,
+  CreditsLowEmailProps,
+  PaymentFailedEmailProps,
+  WeeklyDigestEmailProps,
 } from "./types";
 
 // Export templates for direct use
-export { WelcomeEmail } from "./templates/welcome";
-export { PasswordResetEmail } from "./templates/password-reset";
-export { SubscriptionConfirmedEmail } from "./templates/subscription-confirmed";
-export { PaymentReceiptEmail } from "./templates/payment-receipt";
-export { TrialExpiringEmail } from "./templates/trial-expiring";
-export { ContactNotificationEmail } from "./templates/contact-notification";
-export { PurchaseConfirmationEmail } from "./templates/purchase-confirmation";
-export { WaitlistApprovedEmail } from "./templates/waitlist-approved";
+export { WelcomeEmail } from "@/lib/email/templates/welcome";
+export { PasswordResetEmail } from "@/lib/email/templates/password-reset";
+export { SubscriptionConfirmedEmail } from "@/lib/email/templates/subscription-confirmed";
+export { PaymentReceiptEmail } from "@/lib/email/templates/payment-receipt";
+export { TrialExpiringEmail } from "@/lib/email/templates/trial-expiring";
+export { ContactNotificationEmail } from "@/lib/email/templates/contact-notification";
+export { PurchaseConfirmationEmail } from "@/lib/email/templates/purchase-confirmation";
+export { WaitlistApprovedEmail } from "@/lib/email/templates/waitlist-approved";
+export { OnboardingDay3Email } from "@/lib/email/templates/onboarding-day3";
+export { OrgMemberJoinedEmail } from "@/lib/email/templates/org-member-joined";
+export { CreditsLowEmail } from "@/lib/email/templates/credits-low";
+export { PaymentFailedEmail } from "@/lib/email/templates/payment-failed";
+export { WeeklyDigestEmail } from "@/lib/email/templates/weekly-digest";

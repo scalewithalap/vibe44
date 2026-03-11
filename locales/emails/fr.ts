@@ -155,6 +155,90 @@ const messages = {
       "Si vous ne vous êtes pas inscrit à la liste d'attente, vous pouvez ignorer cet e-mail.",
     signOff: "Bienvenue à bord !\nL'équipe {{appName}}",
   },
+
+  /** Suivi jour 3 d'onboarding pour les utilisateurs qui n'ont pas déployé */
+  onboardingDay3: {
+    subject: "Avez-vous déployé votre premier projet, {{userName}} ?",
+    previewText: "Lancez votre premier déploiement en moins de 5 minutes.",
+    heading: "Prêt à lancer ? 🚀",
+    greeting: "Bonjour {{userName}},",
+    body: [
+      "Cela fait quelques jours que vous vous êtes inscrit et nous avons remarqué que vous n'avez pas encore déployé votre premier projet.",
+      "Notre guide de démarrage rapide vous accompagne dans votre premier déploiement en moins de 5 minutes — aucune expérience DevOps requise.",
+    ],
+    steps: [
+      { number: 1, text: "Suivez le guide de démarrage rapide" },
+      { number: 2, text: "Déployez votre premier projet" },
+      { number: 3, text: "Rejoignez la communauté pour de l'aide" },
+    ],
+    primaryCta: "Démarrer le guide rapide →",
+    secondaryCta: "Rejoindre la communauté",
+    footer:
+      "Déjà déployé ? Ignorez cet e-mail — et bravo ! 🎉",
+    signOff: "Bon développement !\nL'équipe {{appName}}",
+  },
+
+  /** Notification au propriétaire de l'org quand un nouveau membre rejoint */
+  orgMemberJoined: {
+    subject: "{{newMemberName}} a rejoint {{orgName}}",
+    previewText: "Un nouveau membre a rejoint votre organisation.",
+    heading: "Nouveau membre d'équipe 🤝",
+    greeting: "Bonjour {{ownerName}},",
+    body: [
+      "{{newMemberName}} ({{newMemberEmail}}) a rejoint {{orgName}} en tant que {{role}}.",
+      "Vous pouvez gérer ses permissions depuis les paramètres de l'équipe.",
+    ],
+    primaryCta: "Voir l'équipe →",
+    footer:
+      "Vous avez reçu cet e-mail car vous êtes le propriétaire de {{orgName}}.",
+  },
+
+  /** Avertissement quand les crédits IA descendent sous le seuil */
+  creditsLow: {
+    subject: "Vos crédits IA s'épuisent ({{creditsRemaining}} restants)",
+    previewText: "Rechargez vos crédits pour éviter une interruption de service.",
+    heading: "Crédits bientôt épuisés ⚠️",
+    greeting: "Bonjour {{userName}},",
+    body: [
+      "Votre solde de crédits IA sur {{planName}} est descendu à {{creditsRemaining}} sur {{creditsLimit}}.",
+      "Pour éviter toute interruption de service, envisagez de mettre à niveau votre plan ou d'acheter des crédits supplémentaires.",
+    ],
+    primaryCta: "Mettre à niveau →",
+    footer:
+      "Les crédits sont réinitialisés au début de chaque cycle de facturation.",
+    signOff: "L'équipe {{appName}}",
+  },
+
+  /** Notification en cas d'échec de paiement d'abonnement */
+  paymentFailed: {
+    subject: "Action requise : Échec de paiement pour {{planName}}",
+    previewText: "Nous n'avons pas pu traiter votre dernier paiement.",
+    heading: "Échec de paiement ❌",
+    greeting: "Bonjour {{userName}},",
+    body: [
+      "Nous n'avons pas pu traiter le paiement de {{amount}} pour votre plan {{planName}}.",
+      "Veuillez mettre à jour votre moyen de paiement pour maintenir votre abonnement actif. Nous réessaierons automatiquement le {{nextRetryDate}}.",
+    ],
+    primaryCta: "Mettre à jour le moyen de paiement →",
+    footer:
+      "Si vous pensez qu'il s'agit d'une erreur, veuillez contacter le support.",
+    signOff: "L'équipe facturation de {{appName}}",
+  },
+
+  /** E-mail de résumé hebdomadaire d'utilisation */
+  weeklyDigest: {
+    subject: "Votre résumé hebdomadaire : {{weekStart}} – {{weekEnd}}",
+    previewText: "Voici ce que vous avez accompli cette semaine.",
+    heading: "Votre semaine en revue 📊",
+    greeting: "Bonjour {{userName}},",
+    body: [
+      "Voici un résumé de votre activité du {{weekStart}} au {{weekEnd}}.",
+    ],
+    primaryCta: "Voir le tableau de bord complet →",
+    footer:
+      "Vous recevez ce résumé chaque semaine. Gérez vos préférences dans les paramètres.",
+    signOff: "Continuez à construire !\nL'équipe {{appName}}",
+  },
 } as const;
 
 export default messages;

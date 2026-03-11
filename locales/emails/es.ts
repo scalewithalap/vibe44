@@ -152,6 +152,90 @@ const messages = {
       "Si no te inscribiste en la lista de espera, puedes ignorar este correo.",
     signOff: "¡Bienvenido a bordo!\nEl equipo de {{appName}}",
   },
+
+  /** Seguimiento día 3 de onboarding para usuarios que no han desplegado */
+  onboardingDay3: {
+    subject: "¿Ya desplegaste tu primer proyecto, {{userName}}?",
+    previewText: "Inicia tu primer despliegue en menos de 5 minutos.",
+    heading: "¿Listo para lanzar? 🚀",
+    greeting: "Hola {{userName}},",
+    body: [
+      "Han pasado unos días desde que te registraste y notamos que aún no has desplegado tu primer proyecto.",
+      "Nuestra guía de inicio rápido te guía en tu primer despliegue en menos de 5 minutos — no se requiere experiencia en DevOps.",
+    ],
+    steps: [
+      { number: 1, text: "Sigue la guía de inicio rápido" },
+      { number: 2, text: "Despliega tu primer proyecto" },
+      { number: 3, text: "Únete a la comunidad para obtener ayuda" },
+    ],
+    primaryCta: "Iniciar guía rápida →",
+    secondaryCta: "Unirse a la comunidad",
+    footer:
+      "¿Ya desplegaste? Ignora este correo — ¡y felicidades! 🎉",
+    signOff: "¡Feliz construcción!\nEl equipo de {{appName}}",
+  },
+
+  /** Notificación al dueño de la org cuando un nuevo miembro se une */
+  orgMemberJoined: {
+    subject: "{{newMemberName}} se unió a {{orgName}}",
+    previewText: "Un nuevo miembro se ha unido a tu organización.",
+    heading: "Nuevo miembro del equipo 🤝",
+    greeting: "Hola {{ownerName}},",
+    body: [
+      "{{newMemberName}} ({{newMemberEmail}}) se ha unido a {{orgName}} como {{role}}.",
+      "Puedes gestionar sus permisos desde la configuración del equipo.",
+    ],
+    primaryCta: "Ver equipo →",
+    footer:
+      "Recibiste este correo porque eres el propietario de {{orgName}}.",
+  },
+
+  /** Advertencia cuando los créditos de IA bajan del umbral */
+  creditsLow: {
+    subject: "Tus créditos de IA se están agotando ({{creditsRemaining}} restantes)",
+    previewText: "Recarga tus créditos para evitar interrupciones del servicio.",
+    heading: "Créditos bajos ⚠️",
+    greeting: "Hola {{userName}},",
+    body: [
+      "Tu saldo de créditos de IA en {{planName}} ha bajado a {{creditsRemaining}} de {{creditsLimit}}.",
+      "Para evitar cualquier interrupción en el servicio, considera mejorar tu plan o comprar créditos adicionales.",
+    ],
+    primaryCta: "Mejorar plan →",
+    footer:
+      "Los créditos se reinician al inicio de cada ciclo de facturación.",
+    signOff: "El equipo de {{appName}}",
+  },
+
+  /** Notificación cuando falla un pago de suscripción */
+  paymentFailed: {
+    subject: "Acción requerida: Pago fallido para {{planName}}",
+    previewText: "No pudimos procesar tu último pago.",
+    heading: "Pago fallido ❌",
+    greeting: "Hola {{userName}},",
+    body: [
+      "No pudimos procesar el pago de {{amount}} para tu plan {{planName}}.",
+      "Por favor, actualiza tu método de pago para mantener tu suscripción activa. Reintentaremos automáticamente el {{nextRetryDate}}.",
+    ],
+    primaryCta: "Actualizar método de pago →",
+    footer:
+      "Si crees que esto es un error, por favor contacta a soporte.",
+    signOff: "El equipo de facturación de {{appName}}",
+  },
+
+  /** Correo de resumen semanal de uso */
+  weeklyDigest: {
+    subject: "Tu resumen semanal: {{weekStart}} – {{weekEnd}}",
+    previewText: "Esto es lo que lograste esta semana.",
+    heading: "Tu semana en resumen 📊",
+    greeting: "Hola {{userName}},",
+    body: [
+      "Aquí tienes un resumen de tu actividad del {{weekStart}} al {{weekEnd}}.",
+    ],
+    primaryCta: "Ver panel completo →",
+    footer:
+      "Recibes este resumen semanalmente. Gestiona tus preferencias en la configuración.",
+    signOff: "¡Sigue construyendo!\nEl equipo de {{appName}}",
+  },
 } as const;
 
 export default messages;

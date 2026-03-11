@@ -27,6 +27,10 @@ class MockAnthropicProvider {
   readonly name = "Anthropic";
 }
 
+class MockDeepSeekProvider {
+  readonly name = "DeepSeek";
+}
+
 // Mock all provider dynamic imports
 vi.mock("@/lib/ai/providers/gemini", () => ({
   GeminiProvider: MockGeminiProvider,
@@ -38,6 +42,10 @@ vi.mock("@/lib/ai/providers/openai", () => ({
 
 vi.mock("@/lib/ai/providers/anthropic", () => ({
   AnthropicProvider: MockAnthropicProvider,
+}));
+
+vi.mock("@/lib/ai/providers/deepseek", () => ({
+  DeepSeekProvider: MockDeepSeekProvider,
 }));
 
 // =============================================================================
@@ -91,6 +99,14 @@ describe("getAIProvider", () => {
     expect(provider.name).toBe("Anthropic");
   });
 
+  it("should return DeepSeek when AI_PROVIDER is 'deepseek'", async () => {
+    vi.stubEnv("AI_PROVIDER", "deepseek");
+    vi.stubEnv("DEEPSEEK_API_KEY", "test_key");
+    const { getAIProvider } = await importFactory();
+    const provider = getAIProvider();
+    expect(provider.name).toBe("DeepSeek");
+  });
+
   // ---------------------------------------------------------------------------
   // Missing API key errors
   // ---------------------------------------------------------------------------
@@ -114,6 +130,13 @@ describe("getAIProvider", () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     const { getAIProvider } = await importFactory();
     expect(() => getAIProvider()).toThrow("ANTHROPIC_API_KEY");
+  });
+
+  it("should throw when DEEPSEEK_API_KEY is missing for deepseek provider", async () => {
+    vi.stubEnv("AI_PROVIDER", "deepseek");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
+    const { getAIProvider } = await importFactory();
+    expect(() => getAIProvider()).toThrow("DEEPSEEK_API_KEY");
   });
 
   // ---------------------------------------------------------------------------
@@ -144,6 +167,7 @@ describe("isAIEnabled", () => {
     vi.stubEnv("GEMINI_API_KEY", "test_key");
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
     const { isAIEnabled } = await import("@/lib/ai/index");
     expect(isAIEnabled()).toBe(true);
   });
@@ -152,6 +176,7 @@ describe("isAIEnabled", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "test_key");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
     const { isAIEnabled } = await import("@/lib/ai/index");
     expect(isAIEnabled()).toBe(true);
   });
@@ -160,6 +185,16 @@ describe("isAIEnabled", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "test_key");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
+    const { isAIEnabled } = await import("@/lib/ai/index");
+    expect(isAIEnabled()).toBe(true);
+  });
+
+  it("should return true when DEEPSEEK_API_KEY is set", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "test_key");
     const { isAIEnabled } = await import("@/lib/ai/index");
     expect(isAIEnabled()).toBe(true);
   });
@@ -168,6 +203,7 @@ describe("isAIEnabled", () => {
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
     const { isAIEnabled } = await import("@/lib/ai/index");
     expect(isAIEnabled()).toBe(false);
   });

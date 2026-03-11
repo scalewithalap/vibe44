@@ -24,7 +24,7 @@ import type { LegalDocContext } from "./legal";
 // =============================================================================
 
 /** Supported AI provider identifiers. */
-export type AIProviderType = "gemini" | "openai" | "anthropic";
+export type AIProviderType = "gemini" | "openai" | "anthropic" | "deepseek";
 
 /** Default provider when AI_PROVIDER is not set. */
 export const DEFAULT_AI_PROVIDER: AIProviderType = "gemini";

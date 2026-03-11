@@ -286,6 +286,117 @@ export interface WaitlistApprovedEmailProps extends BaseEmailProps {
   loginUrl: string;
 }
 
+/**
+ * Onboarding day-3 follow-up email template props.
+ * Sent 3 days after signup if the user hasn't deployed.
+ */
+export interface OnboardingDay3EmailProps extends BaseEmailProps {
+  /** User's name */
+  userName: string;
+
+  /** Quick-start guide URL */
+  quickStartUrl: string;
+
+  /** Community / Discord invite URL */
+  communityUrl: string;
+}
+
+/**
+ * Organization member joined notification email props.
+ * Sent to the org owner when a new member accepts an invite.
+ */
+export interface OrgMemberJoinedEmailProps extends BaseEmailProps {
+  /** Org owner's name (recipient) */
+  ownerName: string;
+
+  /** Name of the user who just joined */
+  newMemberName: string;
+
+  /** Email of the new member */
+  newMemberEmail: string;
+
+  /** Organization display name */
+  orgName: string;
+
+  /** Role assigned to the new member */
+  role: string;
+
+  /** Org team settings URL */
+  teamUrl: string;
+}
+
+/**
+ * Credits low warning email template props.
+ * Sent when AI credits drop below a configurable threshold.
+ */
+export interface CreditsLowEmailProps extends BaseEmailProps {
+  /** User's name */
+  userName: string;
+
+  /** Number of remaining credits */
+  creditsRemaining: number;
+
+  /** Total credit limit for the tier */
+  creditsLimit: number;
+
+  /** Current tier display name */
+  planName: string;
+
+  /** Upgrade page URL */
+  upgradeUrl: string;
+}
+
+/**
+ * Payment failed notification email template props.
+ * Provider-agnostic — does not reference any specific payment provider.
+ */
+export interface PaymentFailedEmailProps extends BaseEmailProps {
+  /** User's name */
+  userName: string;
+
+  /** Plan that failed to renew */
+  planName: string;
+
+  /** Amount that failed */
+  amount: string;
+
+  /** ISO date string of next retry */
+  nextRetryDate: string;
+
+  /** Update payment method URL */
+  updatePaymentUrl: string;
+}
+
+/**
+ * Weekly usage digest email template props.
+ * Sent every Sunday at 9am UTC.
+ */
+export interface WeeklyDigestEmailProps extends BaseEmailProps {
+  /** User's name */
+  userName: string;
+
+  /** Formatted start of the reporting week (e.g., "Mar 3") */
+  weekStart: string;
+
+  /** Formatted end of the reporting week (e.g., "Mar 9") */
+  weekEnd: string;
+
+  /** Number of projects created this week */
+  projectsCreated: number;
+
+  /** Number of API requests made this week */
+  apiRequests: number;
+
+  /** Number of AI credits consumed this week */
+  creditsUsed: number;
+
+  /** Number of AI credits remaining */
+  creditsRemaining: number;
+
+  /** Dashboard URL */
+  dashboardUrl: string;
+}
+
 // ---------------------------------------------------------------------------
 // CONFIGURATION
 // ---------------------------------------------------------------------------

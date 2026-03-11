@@ -6,7 +6,7 @@
  * OpenAI implementation of the AIProvider interface.
  *
  * Models:
- * - Chat: gpt-4o-mini (default), overridable via OPENAI_MODEL env var
+ * - Chat: gpt-5-nano-2025-08-07 (default), overridable via OPENAI_MODEL env var
  * - Embeddings: text-embedding-3-large (3072 dimensions for pgvector compat)
  *
  * @module lib/ai/providers/openai
@@ -27,7 +27,7 @@ import type {
 // CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const DEFAULT_CHAT_MODEL = "gpt-4o-mini";
+const DEFAULT_CHAT_MODEL = "gpt-5-nano-2025-08-07";
 const EMBEDDING_MODEL = "text-embedding-3-large";
 const EMBEDDING_DIMENSIONS = 3072;
 
@@ -90,7 +90,7 @@ export class OpenAIProvider implements AIProvider {
       model: this.chatModel,
       messages: openaiMessages,
       temperature: options?.temperature,
-      max_tokens: options?.maxOutputTokens,
+      max_completion_tokens: options?.maxOutputTokens,
     });
 
     const choice = response.choices[0];
@@ -115,7 +115,7 @@ export class OpenAIProvider implements AIProvider {
       model: this.chatModel,
       messages: openaiMessages,
       temperature: options?.temperature,
-      max_tokens: options?.maxOutputTokens,
+      max_completion_tokens: options?.maxOutputTokens,
       stream: true,
     });
 
@@ -197,8 +197,7 @@ export class OpenAIProvider implements AIProvider {
           typeof parsed.confidence === "number"
             ? Math.max(0, Math.min(1, parsed.confidence))
             : 0.5,
-        language:
-          typeof parsed.language === "string" ? parsed.language : "en",
+        language: typeof parsed.language === "string" ? parsed.language : "en",
       };
     } catch (error) {
       console.error("[OpenAIProvider] Intent classification error:", error);
@@ -219,9 +218,7 @@ export class OpenAIProvider implements AIProvider {
 
     const embedding = response.data[0]?.embedding;
     if (!embedding || embedding.length === 0) {
-      throw new Error(
-        "[OpenAIProvider] No embedding returned from OpenAI API",
-      );
+      throw new Error("[OpenAIProvider] No embedding returned from OpenAI API");
     }
 
     return {

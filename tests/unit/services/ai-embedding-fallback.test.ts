@@ -27,6 +27,10 @@ class MockAnthropicProvider {
   readonly name = "Anthropic";
 }
 
+class MockDeepSeekProvider {
+  readonly name = "DeepSeek";
+}
+
 vi.mock("@/lib/ai/providers/gemini", () => ({
   GeminiProvider: MockGeminiProvider,
 }));
@@ -37,6 +41,10 @@ vi.mock("@/lib/ai/providers/openai", () => ({
 
 vi.mock("@/lib/ai/providers/anthropic", () => ({
   AnthropicProvider: MockAnthropicProvider,
+}));
+
+vi.mock("@/lib/ai/providers/deepseek", () => ({
+  DeepSeekProvider: MockDeepSeekProvider,
 }));
 
 // =============================================================================
@@ -88,6 +96,16 @@ describe("getEmbeddingProvider", () => {
     const { getEmbeddingProvider } = await importFactory();
     expect(() => getEmbeddingProvider()).toThrow(
       "Anthropic does not support embeddings",
+    );
+  });
+
+  it("should throw when AI_PROVIDER=deepseek and EMBEDDING_PROVIDER is not set", async () => {
+    vi.stubEnv("AI_PROVIDER", "deepseek");
+    vi.stubEnv("DEEPSEEK_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "");
+    const { getEmbeddingProvider } = await importFactory();
+    expect(() => getEmbeddingProvider()).toThrow(
+      "DeepSeek does not support embeddings",
     );
   });
 
