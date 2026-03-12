@@ -1,8 +1,8 @@
 # build-with-agentnative
 
-Interactive setup wizard for [AgentNative](https://agentnative.dev) — configure your SaaS in minutes, not hours.
+> Interactive setup wizard for [AgentNative](https://agentnative.dev) — configure your AI SaaS in minutes, not hours.
 
-Replaces manual `.env` file configuration with a guided 10-question setup flow.
+Replaces manual `.env` file configuration with a guided wizard that collects your project info, selects providers, and generates everything you need to start building.
 
 ## Quick Start
 
@@ -10,28 +10,96 @@ Replaces manual `.env` file configuration with a guided 10-question setup flow.
 npx build-with-agentnative@latest
 ```
 
-Or with a project name:
+Or specify a project name:
 
 ```bash
 npx build-with-agentnative@latest my-saas
 ```
 
-## What It Does
+## How It Works
 
-1. **Collects project info** — name, display name, support email
-2. **Selects providers** — payment (Stripe/Polar/LemonSqueezy/Dodo/Creem), AI (Gemini/OpenAI/Anthropic/DeepSeek), email (Resend/Postmark/SendGrid/Brevo)
-3. **Toggles features** — multi-tenancy, voice (ElevenLabs)
-4. **Collects API keys** — only for selected providers, with direct links to dashboards
-5. **Generates `.env.local`** — fully populated, organized by section
-6. **Generates `.env.local.example`** — safe to commit (placeholder values only)
-7. **Runs `npm install`** — optional
-8. **Pushes Supabase schema** — optional, if keys are provided
+The CLI runs a **3-step interactive wizard** powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
-## Flags
+### Step 1 — Project Identity
+
+| Prompt        | Description                              | Default        |
+| ------------- | ---------------------------------------- | -------------- |
+| Project name  | Lowercase slug (`a-z`, `0-9`, hyphens)   | `my-saas`      |
+| Display name  | Used in browser tab, emails, marketing   | Auto-generated |
+| Support email | Contact email for transactional messages | —              |
+
+### Step 2 — Infrastructure
+
+| Prompt           | Options                                           | Default  |
+| ---------------- | ------------------------------------------------- | -------- |
+| Payment provider | Stripe · Polar · Lemon Squeezy · Dodo · Creem     | `stripe` |
+| AI provider      | Gemini · OpenAI · Anthropic · DeepSeek            | `gemini` |
+| Email provider   | Resend · Postmark · SendGrid · Brevo              | `resend` |
+| Multi-tenancy    | Enable/disable organizations and team workspaces  | Enabled  |
+| Voice (TTS/STT)  | Enable ElevenLabs text-to-speech & speech-to-text | Disabled |
+
+### Step 3 — API Keys
+
+The wizard dynamically prompts **only for the keys your selections require**:
+
+| Always Required                        | Conditional                                  |
+| -------------------------------------- | -------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Payment provider key(s)                      |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | AI provider key                              |
+| `SUPABASE_SECRET_KEY`                  | Email provider key                           |
+| `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (only if voice enabled) |
+| `UPSTASH_REDIS_REST_TOKEN`             |                                              |
+
+> **Tip:** Press `Enter` to skip any key — you can always add it to `.env.local` later.
+
+Each prompt includes a direct link to the provider's dashboard for quick access.
+
+## Provider Reference
+
+<details>
+<summary><b>💳 Payment Providers</b></summary>
+
+| Provider      | Keys Required                                             | Dashboard                                                     |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| Stripe        | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | [stripe.com/apikeys](https://dashboard.stripe.com/apikeys)    |
+| Polar         | `POLAR_ACCESS_TOKEN`                                      | [polar.sh/settings](https://polar.sh/settings)                |
+| Lemon Squeezy | `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`           | [lemonsqueezy.com](https://app.lemonsqueezy.com/settings/api) |
+| Dodo          | `DODO_API_KEY`                                            | [dodopayments.com](https://dashboard.dodopayments.com)        |
+| Creem         | `CREEM_API_KEY`                                           | [creem.io](https://creem.io/dashboard)                        |
+
+</details>
+
+<details>
+<summary><b>🤖 AI Providers</b></summary>
+
+| Provider  | Key                 | Embeddings         | Dashboard                                                            |
+| --------- | ------------------- | ------------------ | -------------------------------------------------------------------- |
+| Gemini    | `GEMINI_API_KEY`    | ✅ Built-in        | [aistudio.google.com](https://aistudio.google.com/apikey)            |
+| OpenAI    | `OPENAI_API_KEY`    | ✅ Built-in        | [platform.openai.com](https://platform.openai.com/api-keys)          |
+| Anthropic | `ANTHROPIC_API_KEY` | ❌ Needs fallback¹ | [console.anthropic.com](https://console.anthropic.com/settings/keys) |
+| DeepSeek  | `DEEPSEEK_API_KEY`  | ❌ Needs fallback¹ | [platform.deepseek.com](https://platform.deepseek.com/api_keys)      |
+
+¹ Anthropic and DeepSeek don't support embeddings. The CLI auto-sets `EMBEDDING_PROVIDER=gemini` when these are selected.
+
+</details>
+
+<details>
+<summary><b>📧 Email Providers</b></summary>
+
+| Provider | Key                | Dashboard                                                  |
+| -------- | ------------------ | ---------------------------------------------------------- |
+| Resend   | `RESEND_API_KEY`   | [resend.com](https://resend.com/api-keys)                  |
+| Postmark | `POSTMARK_API_KEY` | [postmarkapp.com](https://account.postmarkapp.com/servers) |
+| SendGrid | `SENDGRID_API_KEY` | [sendgrid.com](https://app.sendgrid.com/settings/api_keys) |
+| Brevo    | `BREVO_API_KEY`    | [brevo.com](https://app.brevo.com/settings/keys/api)       |
+
+</details>
+
+## CLI Flags
 
 | Flag                | Description                                |
 | ------------------- | ------------------------------------------ |
-| `--skip-install`    | Skip `npm install` step                    |
+| `--skip-install`    | Skip the `npm install` step                |
 | `--skip-db`         | Skip Supabase schema push                  |
 | `--skip-validation` | Skip API key validation                    |
 | `--yes`             | Accept all defaults (non-interactive / CI) |
@@ -40,11 +108,57 @@ npx build-with-agentnative@latest my-saas
 
 ## CI / Non-Interactive Mode
 
+For automated pipelines, use `--yes` to skip all interactive prompts:
+
 ```bash
 npx build-with-agentnative@latest my-saas --yes --skip-install --skip-db
 ```
 
-This accepts all defaults and generates env files without any interactive prompts.
+This generates `.env.local` and `.env.local.example` using default values (Stripe + Gemini + Resend, orgs enabled, voice disabled) — no TTY required.
+
+## Generated Files
+
+| File                      | Description                                                         |
+| ------------------------- | ------------------------------------------------------------------- |
+| `.env.local`              | Fully populated environment variables (real keys or empty strings)  |
+| `.env.local.example`      | Placeholder version — safe to commit to version control             |
+| `lib/config/app.ts.patch` | Only generated if multi-tenancy is disabled — manual patch required |
+
+## Post-Setup Steps
+
+After the wizard completes, it optionally:
+
+1. **Runs `npm install`** — installs all dependencies (skip with `--skip-install`)
+2. **Pushes Supabase schema** — runs `npx supabase db push` if Supabase keys are provided (skip with `--skip-db`)
+3. **Prints a summary** — shows your selected configuration and next steps
+
+## Project Structure
+
+```
+packages/build-with-agentnative/
+├── src/
+│   ├── index.ts        # CLI entry point (Commander)
+│   ├── prompts.ts      # 3-group interactive wizard (@clack/prompts)
+│   ├── generator.ts    # .env file content generation (pure functions)
+│   ├── installer.ts    # Post-setup: npm install, Supabase push, summary
+│   ├── messages.ts     # All user-facing strings and branding
+│   ├── validator.ts    # API key validation (placeholder for future use)
+│   └── __tests__/      # Unit tests (Vitest)
+├── dist/               # Build output (tsup ESM)
+├── package.json
+├── tsconfig.json
+└── vitest.config.ts
+```
+
+## Tech Stack
+
+| Dependency                                                     | Purpose                       |
+| -------------------------------------------------------------- | ----------------------------- |
+| [commander](https://www.npmjs.com/package/commander)           | CLI argument parsing & flags  |
+| [@clack/prompts](https://www.npmjs.com/package/@clack/prompts) | Beautiful interactive prompts |
+| [picocolors](https://www.npmjs.com/package/picocolors)         | Terminal color output         |
+| [tsup](https://www.npmjs.com/package/tsup)                     | TypeScript bundler (ESM)      |
+| [vitest](https://www.npmjs.com/package/vitest)                 | Unit testing                  |
 
 ## Development
 
@@ -52,24 +166,28 @@ This accepts all defaults and generates env files without any interactive prompt
 # Install dependencies
 npm install
 
-# Build
+# Build for production
 npm run build
 
-# Watch mode
+# Watch mode (auto-rebuild on changes)
 npm run dev
 
 # Run tests
 npm run test
 ```
 
-## Generated Files
+## Requirements
 
-| File                        | Purpose                                     |
-| --------------------------- | ------------------------------------------- |
-| `.env.local`                | Your actual environment variables            |
-| `.env.local.example`        | Placeholder version, safe to commit          |
-| `lib/config/app.ts.patch`   | Only if orgs disabled — manual patch needed  |
+- **Node.js** ≥ 20.0.0
+- **npm** ≥ 9.0.0 (ships with Node 20+)
+
+## License
+
+UNLICENSED — proprietary.
 
 ---
 
-Built with ❤️ by [Scale with Alap](https://scalewithalap.com)
+**_Built with_ ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.
+[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)
