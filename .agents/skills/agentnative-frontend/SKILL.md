@@ -275,6 +275,26 @@ AgentNative MUST be 100% functional and visually polished down to 320px mobile v
 | **Overlay Height**   | Mobile navigation overlays/modals can extend beyond the viewport on short devices.                | Apply `max-h-[calc(100vh-6rem)]` with `overflow-y-auto` and a `custom-scrollbar` class.           |
 | **CTA Visibility**   | Top-right CTAs visually collide with the mobile menu overlay when both are visible.               | Conditionally hide header CTAs when mobile menu is open: `${isOpen ? "hidden md:flex" : "flex"}`. |
 
+### Responsive Spacing Standards (Per Route Group)
+
+All responsive adjustments are mobile-first — desktop layouts remain untouched.
+
+| Route Group                              | Container                     | Title                              | Extras                                                    |
+| :--------------------------------------- | :---------------------------- | :--------------------------------- | :-------------------------------------------------------- |
+| Dashboard                                | `p-3 md:p-6`                  | `text-2xl md:text-3xl`             | Content gap `space-y-4 md:space-y-6`                      |
+| Super-Admin (`AdminPageShell`)           | `p-3 md:p-6`                  | `text-xl md:text-2xl`              | `StatsCard` value `text-xl md:text-2xl`                   |
+| Super-Admin (post editors)               | `p-3 md:p-10`                 | —                                  | Wraps `AdminPostEditor`                                   |
+| Onboarding                               | `p-4 md:p-6` cards            | `text-2xl md:text-3xl`             | Button `h-12 md:h-14`, celebration `text-2xl md:text-4xl` |
+| Marketing (Legal: privacy/terms/cookies) | `py-6 md:py-12`               | `text-2xl md:text-4xl`             | Glass card `p-4 md:p-12`, title `mb-4 md:mb-8`            |
+| Marketing (Contact)                      | `pt-20 md:pt-40`              | `text-3xl sm:text-4xl lg:text-6xl` | Address grid `grid-cols-1 md:grid-cols-2`                 |
+| Marketing (Blog Post)                    | Glass card `p-4 md:p-12`      | `text-2xl sm:text-4xl md:text-5xl` | Description `text-base md:text-xl`                        |
+| Marketing (System Status)                | `px-3 py-12 md:px-6 md:py-24` | `text-3xl md:text-5xl lg:text-6xl` | `StatusCard` `p-4 md:p-6`, grid `gap-4 md:gap-6`          |
+| Marketing (Checkout Success)             | Glass card `p-6 md:p-12`      | `text-2xl md:text-3xl`             | Icon `w-16 h-16 md:w-24 md:h-24`                          |
+
+### Auth Theme Toggle & Locale Switcher
+
+All auth forms (`login`, `signup`, `forgot-password`, `reset-password`, `mfa-challenge`) include `<ThemeToggle />` and `<LocaleSwitcher />` positioned at top-right: `absolute top-2 right-2 flex items-center z-50`. These are visible across all breakpoints (mobile, tablet, desktop).
+
 ---
 
 ## Configuration
@@ -362,6 +382,9 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-white.png" className="hidden dark:block" />`?
 - [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
 - [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
+- [ ] Responsive Spacing: Padding/margins scale down on mobile (`p-3 md:p-6` or `p-4 md:p-12`) — see per-route-group table above?
+- [ ] Responsive Typography: Titles scale down on mobile (`text-2xl md:text-4xl`) without affecting desktop size?
+- [ ] Auth UI Controls: Auth pages include `<ThemeToggle />` and `<LocaleSwitcher />` at top-right (`absolute top-2 right-2`)?
 - [ ] i18n: Translation keys, not hardcoded strings?
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?

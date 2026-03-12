@@ -66,7 +66,7 @@ export default async function TicketPage({ params }: TicketPageProps) {
   const isViewerAdmin = profileResult[0]?.role === "super-admin";
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:p-8 md:pt-6">
       <div className="flex items-center space-x-4">
         <Link
           href="/dashboard/tickets"
@@ -76,7 +76,7 @@ export default async function TicketPage({ params }: TicketPageProps) {
         </Link>
         <h2 className="text-3xl font-bold tracking-tight">{t("title")}</h2>
       </div>
-      <div className="hidden h-full flex-1 flex-col space-y-8 md:flex">
+      <div className="flex h-full flex-1 flex-col space-y-4 md:space-y-8">
         <TicketDetail
           ticket={ticket}
           replies={replies}

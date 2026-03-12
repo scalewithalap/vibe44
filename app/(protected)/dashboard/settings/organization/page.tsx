@@ -83,7 +83,7 @@ export default async function OrganizationSettingsPage() {
   }
 
   return (
-    <div className="flex-1 space-y-4 p-8 pt-6">
+    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:p-8 md:pt-6">
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">{t("pageTitle")}</h2>
       </div>

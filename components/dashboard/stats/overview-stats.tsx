@@ -97,7 +97,7 @@ function CrystalCard({
         type: "spring",
         stiffness: 50,
       }}
-      className="group relative overflow-hidden rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] hover:bg-white/80"
+      className="group relative overflow-hidden rounded-3xl border border-white/80 p-4 md:p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] hover:bg-white/80"
       style={{
         boxShadow: `0 8px 32px -8px ${stat.chartColor}40`,
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, ${stat.chartColor}40 100%)`,
@@ -126,7 +126,7 @@ function CrystalCard({
             <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
               {stat.title}
             </span>
-            <h3 className="text-3xl font-bold text-slate-900 tracking-tight font-heading">
+            <h3 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight font-heading">
               {stat.value}
             </h3>
           </div>
@@ -218,7 +218,7 @@ function CrystalCard({
  */
 export function OverviewStats({ data }: { data: MetricCardProps[] }) {
   return (
-    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-4">
       {data.map((stat, index) => (
         <CrystalCard key={index} stat={stat} index={index} />
       ))}

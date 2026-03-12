@@ -191,7 +191,7 @@ export default function LegalGeneratorPage() {
         {DOC_TYPES.map((typeId) => (
           <TabsContent key={typeId} value={typeId} className="space-y-4">
             <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between space-y-0 pb-2">
                 <div className="space-y-1">
                   <CardTitle>{docLabels[typeId]}</CardTitle>
                   <CardDescription>
@@ -220,7 +220,7 @@ export default function LegalGeneratorPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="flex gap-4 mb-6">
+                <div className="flex flex-wrap gap-2 md:gap-4 mb-4 md:mb-6">
                   <Button
                     onClick={handleGenerate}
                     disabled={generating}
@@ -263,7 +263,7 @@ export default function LegalGeneratorPage() {
                 </div>
 
                 {currentDoc ? (
-                  <div className="grid grid-cols-2 gap-6 h-[600px]">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 h-auto md:h-[600px]">
                     <div className="flex flex-col gap-2">
                       <label className="text-sm font-medium">
                         {t("editor.editorLabel")}

@@ -164,14 +164,14 @@ export default function CheckoutSuccessPage() {
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="bg-white/60 dark:bg-white/5 backdrop-blur-2xl rounded-[32px] p-8 md:p-12 shadow-2xl shadow-slate-200/50 dark:shadow-black/50 border border-slate-200/50 dark:border-white/10"
+            className="bg-white/60 dark:bg-white/5 backdrop-blur-2xl rounded-[32px] p-6 md:p-12 shadow-2xl shadow-slate-200/50 dark:shadow-black/50 border border-slate-200/50 dark:border-white/10"
           >
             <div className="flex justify-center mb-6">
               <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
                 <Check className="w-8 h-8 text-slate-400 dark:text-slate-500" />
               </div>
             </div>
-            <h1 className="text-3xl tracking-tight font-heading font-bold text-slate-900 dark:text-white mb-4 text-center">
+            <h1 className="text-2xl md:text-3xl tracking-tight font-heading font-bold text-slate-900 dark:text-white mb-4 text-center">
               No Active Checkout
             </h1>
             <p className="text-slate-600 dark:text-slate-300 text-center mb-8 leading-relaxed">
@@ -218,7 +218,7 @@ export default function CheckoutSuccessPage() {
         className="relative w-full max-w-lg"
       >
         {/* Glass Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/40 dark:bg-black/40 backdrop-blur-3xl shadow-2xl p-8 md:p-12 text-center">
+        <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/40 dark:bg-black/40 backdrop-blur-3xl shadow-2xl p-6 md:p-12 text-center">
           {/* Iridescent Shine */}
           <div
             className="absolute inset-0 opacity-50 pointer-events-none"
@@ -234,9 +234,9 @@ export default function CheckoutSuccessPage() {
             initial={{ scale: 0, rotate: -45 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="mx-auto w-24 h-24 rounded-full bg-linear-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-8"
+            className="mx-auto w-16 h-16 md:w-24 md:h-24 rounded-full bg-linear-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-6 md:mb-8"
           >
-            <Check className="w-12 h-12 text-white stroke-[3px]" />
+            <Check className="w-8 h-8 md:w-12 md:h-12 text-white stroke-[3px]" />
           </m.div>
 
           {/* Content */}

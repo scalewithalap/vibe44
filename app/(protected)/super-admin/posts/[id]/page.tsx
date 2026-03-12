@@ -76,7 +76,7 @@ export default async function EditPostPage({
   };
 
   return (
-    <div className="p-10">
+    <div className="p-3 md:p-10">
       <AdminPostEditor post={serializedPost} />
     </div>
   );

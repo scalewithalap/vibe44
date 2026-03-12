@@ -240,17 +240,17 @@ export function AdminAffiliateClient({
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="space-y-6"
+      className="space-y-4 md:space-y-6"
     >
       <m.div variants={itemVariants}>
-        <h1 className="text-3xl font-heading font-bold tracking-tight">
+        <h1 className="text-2xl md:text-3xl font-heading font-bold tracking-tight">
           {t("title")}
         </h1>
         <p className="text-muted-foreground font-body">{t("description")}</p>
       </m.div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 md:gap-4 md:grid-cols-3">
         <m.div variants={itemVariants}>
           <Card className="relative overflow-hidden border-white/10 bg-white/50 hover:bg-white/10 transition-all duration-500 backdrop-blur-2xl">
             <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />

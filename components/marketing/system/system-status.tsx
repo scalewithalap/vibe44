@@ -106,9 +106,9 @@ export function SystemStatus() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-6 py-24">
+    <div className="w-full max-w-6xl mx-auto px-3 py-12 md:px-6 md:py-24">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-16 gap-6">
         <div>
           <m.div
             initial={{ opacity: 0, y: -20 }}
@@ -153,10 +153,10 @@ export function SystemStatus() {
             </span>
           </m.div>
 
-          <h1 className="font-heading text-5xl md:text-6xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-linear-to-r from-white via-white to-white/50">
+          <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-linear-to-r from-white via-white to-white/50">
             {tCommon("systemStatus")}
           </h1>
-          <p className="font-body text-xl text-muted-foreground max-w-2xl text-balance">
+          <p className="font-body text-base md:text-xl text-muted-foreground max-w-2xl text-balance">
             {t("description")}
           </p>
         </div>
@@ -186,7 +186,7 @@ export function SystemStatus() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"
       >
         {/* Core Services */}
         <StatusCard
@@ -295,7 +295,7 @@ export function SystemStatus() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="mt-20 pt-10 border-t border-white/5"
+        className="mt-10 pt-6 md:mt-20 md:pt-10 border-t border-white/5"
       >
         <h3 className="font-heading text-xl font-semibold mb-6 flex items-center gap-2">
           <Activity className="w-5 h-5 text-muted-foreground" />
@@ -392,12 +392,12 @@ function StatusCard({
     <m.div variants={variants} className="group relative">
       <div
         className={cn(
-          "h-full p-6 rounded-3xl border transition-all duration-300 backdrop-blur-xl",
+          "h-full p-4 md:p-6 rounded-3xl border transition-all duration-300 backdrop-blur-xl",
           "bg-white/5 border-white/10",
           "hover:bg-white/[0.07] hover:border-white/20 hover:shadow-2xl hover:shadow-black/50 hover:-translate-y-1",
         )}
       >
-        <div className="flex items-start justify-between mb-8">
+        <div className="flex items-start justify-between mb-4 md:mb-8">
           <div className="flex items-center gap-4">
             <div
               className={cn(

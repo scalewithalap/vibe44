@@ -166,13 +166,15 @@ export function OrganizationDashboard({
   };
 
   return (
-    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
-      <div className="flex items-center justify-between mb-4">
+    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:space-y-6 md:px-4 md:pt-4 md:pb-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-2 md:mb-4">
         <div className="space-y-0.5">
-          <h1 className="text-3xl font-bold tracking-tight font-heading">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
             {t("title")}
           </h1>
-          <p className="text-muted-foreground mt-1">{t("description")}</p>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">
+            {t("description")}
+          </p>
         </div>
         <Button
           className="bg-primary hover:bg-primary/90"
@@ -254,7 +256,7 @@ export function OrganizationDashboard({
                 {invitations.map((invite) => (
                   <div
                     key={invite.id}
-                    className="flex items-center justify-between p-4 rounded-lg border border-white/10 bg-white/5 border-dashed"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 md:p-4 rounded-lg border border-white/10 bg-white/5 border-dashed"
                   >
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-muted/50 flex items-center justify-center">

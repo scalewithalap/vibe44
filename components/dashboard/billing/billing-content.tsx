@@ -185,12 +185,12 @@ function StatusBadge({ status }: { status: string }) {
 function BillingLoadingSkeleton() {
   return (
     <div className="relative min-h-screen">
-      <div className="space-y-10 pb-20 py-6 px-8 relative z-10">
+      <div className="space-y-6 pb-20 py-4 px-2 md:space-y-10 md:py-6 md:px-8 relative z-10">
         <div className="space-y-2">
           <Skeleton className="h-10 w-32" />
           <Skeleton className="h-5 w-96" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
           <Skeleton className="h-64 rounded-3xl" />
           <Skeleton className="h-64 rounded-3xl" />
         </div>
@@ -218,7 +218,7 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
 
   return (
     <div
-      className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-blue-100/50 backdrop-blur-3xl p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
+      className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-blue-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
       style={{ boxShadow: "0 8px 32px -8px rgba(59, 130, 246, 0.2)" }}
     >
       {/* Iridescent Shine Effect */}
@@ -426,15 +426,15 @@ export function BillingContent() {
   // ---------------------------------------------------------------------------
   return (
     <div className="relative min-h-screen">
-      <div className="space-y-10 pb-20 py-6 px-8 relative z-10">
+      <div className="space-y-6 pb-12 py-4 px-2 md:space-y-10 md:pb-20 md:py-6 md:px-8 relative z-10">
         {/* ===================================================================
             HEADER
         =================================================================== */}
         <div className="space-y-2">
-          <h1 className="text-4xl font-bold font-heading tracking-tight text-slate-900">
+          <h1 className="text-2xl md:text-4xl font-bold font-heading tracking-tight text-slate-900">
             Billing
           </h1>
-          <p className="text-slate-700 text-base font-body max-w-2xl">
+          <p className="text-slate-700 text-sm md:text-base font-body max-w-2xl">
             Manage your subscription, view payment history, and update your
             billing details.
           </p>
@@ -449,11 +449,11 @@ export function BillingContent() {
           </h2>
 
           <div
-            className={`grid grid-cols-1 gap-8 ${isUsageBasedEnabled ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}
+            className={`grid grid-cols-1 gap-4 md:gap-8 ${isUsageBasedEnabled ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}
           >
             {/* CURRENT PLAN CARD - Glass 2.0 Surface */}
             <div
-              className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-100/50 backdrop-blur-3xl p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
+              className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
               style={{ boxShadow: "0 8px 32px -8px rgba(16, 185, 129, 0.2)" }}
             >
               {/* Iridescent Shine Effect */}
@@ -466,7 +466,7 @@ export function BillingContent() {
               />
 
               <div className="relative z-10 flex flex-col h-full justify-between space-y-8">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <h3 className="font-heading text-lg font-semibold text-slate-700">
                       Current Plan
@@ -511,7 +511,7 @@ export function BillingContent() {
 
                 <div className="space-y-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-heading text-5xl font-bold text-slate-900 tracking-tight">
+                    <span className="font-heading text-3xl md:text-5xl font-bold text-slate-900 tracking-tight">
                       {billingData.price}
                     </span>
                     <span className="text-slate-400 font-medium text-lg font-body">
@@ -614,11 +614,11 @@ export function BillingContent() {
             <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
               {t("subscriptions.title")}
             </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
               {billingData.subscriptions.map((sub) => (
                 <div
                   key={sub.id}
-                  className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-50/50 backdrop-blur-3xl p-6 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-0.5"
+                  className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-50/50 backdrop-blur-3xl p-4 md:p-6 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-0.5"
                 >
                   <div className="relative z-10 flex flex-col justify-between h-full space-y-4">
                     <div className="flex items-center justify-between">
@@ -679,7 +679,7 @@ export function BillingContent() {
             <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
               {t("purchases.title")}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
               {billingData.purchases.map((purchase) => (
                 <div
                   key={purchase.id}
@@ -786,19 +786,19 @@ export function BillingContent() {
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-black/5 bg-white/20">
-                    <th className="px-8 py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
                       {t("history.date")}
                     </th>
-                    <th className="px-8 py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
                       {t("history.description")}
                     </th>
-                    <th className="px-8 py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
                       {t("history.amount")}
                     </th>
-                    <th className="px-8 py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
                       {t("history.status")}
                     </th>
-                    <th className="px-8 py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading text-center">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading text-center">
                       {t("history.invoice")}
                     </th>
                   </tr>
@@ -811,7 +811,7 @@ export function BillingContent() {
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-8 py-12 text-center text-slate-500 font-body"
+                        className="px-3 py-8 md:px-8 md:py-12 text-center text-slate-500 font-body"
                       >
                         {t("history.empty")}
                       </td>
@@ -828,19 +828,19 @@ export function BillingContent() {
                           key={invoice.id}
                           className="hover:bg-white/40 dark:hover:bg-black/40 transition-colors cursor-default"
                         >
-                          <td className="px-8 py-5 font-bold text-slate-700 font-mono text-xs">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-700 font-mono text-xs">
                             {invoice.date}
                           </td>
-                          <td className="px-8 py-5 text-slate-500 font-medium font-body">
+                          <td className="px-3 py-3 md:px-8 md:py-5 text-slate-500 font-medium font-body">
                             {invoice.description || "Invoice"}
                           </td>
-                          <td className="px-8 py-5 font-bold text-slate-700 font-mono">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-700 font-mono">
                             {invoice.amount}
                           </td>
-                          <td className="px-8 py-5">
+                          <td className="px-3 py-3 md:px-8 md:py-5">
                             <StatusBadge status={invoice.status} />
                           </td>
-                          <td className="px-8 py-5 text-center">
+                          <td className="px-3 py-3 md:px-8 md:py-5 text-center">
                             <Button
                               variant="ghost"
                               size="sm"
@@ -868,13 +868,13 @@ export function BillingContent() {
             {t("paymentMethod.title")}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-4 md:gap-8">
             {billingData.paymentMethods &&
             billingData.paymentMethods.length > 0 ? (
               billingData.paymentMethods.map((pm, idx) => (
                 <div
                   key={`${pm.brand}-${pm.last4}-${idx}`}
-                  className="relative rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-slate-100/50 backdrop-blur-3xl p-8 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[220px]"
+                  className="relative rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-slate-100/50 backdrop-blur-3xl p-4 md:p-8 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[180px] md:min-h-[220px]"
                 >
                   <div className="flex justify-between items-start">
                     <CreditCard className="w-8 h-8 text-slate-700" />
@@ -900,7 +900,7 @@ export function BillingContent() {
                 </div>
               ))
             ) : (
-              <div className="relative rounded-3xl border border-white/80 bg-white/40 backdrop-blur-3xl p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[220px]">
+              <div className="relative rounded-3xl border border-white/80 bg-white/40 backdrop-blur-3xl p-4 md:p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[180px] md:min-h-[220px]">
                 <CreditCard className="w-8 h-8 text-slate-400 mb-2" />
                 <span className="font-heading text-sm font-bold text-slate-600">
                   {t("paymentMethod.noPaymentMethod")}
@@ -912,7 +912,7 @@ export function BillingContent() {
             <button
               onClick={handleManagePayment}
               disabled={actionLoading}
-              className="relative rounded-3xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-white/30 dark:bg-black/30 hover:bg-white/50 dark:hover:bg-black/50 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-sm min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1"
+              className="relative rounded-3xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-white/30 dark:bg-black/30 hover:bg-white/50 dark:hover:bg-black/50 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-sm min-h-[180px] md:min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1"
             >
               <div className="w-14 h-14 rounded-full bg-background shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-white/80 dark:ring-white/10 dark:group-hover:ring-white/20">
                 {actionLoading ? (

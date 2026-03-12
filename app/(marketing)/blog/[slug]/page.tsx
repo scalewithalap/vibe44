@@ -112,7 +112,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             variant="ghost"
             size="sm"
             asChild
-            className="mb-8 pl-0 hover:bg-transparent hover:text-primary"
+            className="mb-4 md:mb-8 pl-0 hover:bg-transparent hover:text-primary"
           >
             <Link href="/blog">
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -120,20 +120,20 @@ export default async function BlogPostPage({ params }: PageProps) {
             </Link>
           </Button>
 
-          <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm p-8 md:p-12">
+          <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm p-4 md:p-12">
             {/* Header */}
-            <header className="mb-12">
-              <div className="flex gap-2 mb-6">
+            <header className="mb-6 md:mb-12">
+              <div className="flex gap-2 mb-4 md:mb-6">
                 {post.tags?.map((tag) => (
                   <Badge key={tag} variant="secondary">
                     {tag}
                   </Badge>
                 ))}
               </div>
-              <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl mb-6">
+              <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-4xl md:text-5xl mb-4 md:mb-6">
                 {post.title}
               </h1>
-              <p className="text-xl text-muted-foreground mb-8">
+              <p className="text-base md:text-xl text-muted-foreground mb-4 md:mb-8">
                 {post.description}
               </p>
 

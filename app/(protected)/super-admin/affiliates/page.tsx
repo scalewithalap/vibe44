@@ -45,7 +45,7 @@ export default async function AdminAffiliatePage() {
     payoutsResult.success && payoutsResult.data ? payoutsResult.data : [];
 
   return (
-    <div className="p-6">
+    <div className="p-3 md:p-6">
       <AdminAffiliateClient
         initialApplications={applications}
         initialPayouts={payouts}

@@ -47,6 +47,32 @@ vi.mock("@/lib/ai/providers/deepseek", () => ({
   DeepSeekProvider: MockDeepSeekProvider,
 }));
 
+// Mock legacy barrel re-exports from lib/ai/index.ts to prevent real SDK
+// initialization (GoogleGenAI, ElevenLabs) from hanging during vi.resetModules()
+vi.mock("@/lib/ai/gemini", () => ({
+  chat: vi.fn(),
+  chatStream: vi.fn(),
+  classifyIntent: vi.fn(),
+}));
+
+vi.mock("@/lib/ai/elevenlabs", () => ({
+  generateVoice: vi.fn(),
+  generateVoiceBase64: vi.fn(),
+  generateVoiceStream: vi.fn(),
+  transcribeAudio: vi.fn(),
+  AVAILABLE_VOICES: [],
+}));
+
+vi.mock("@/lib/ai/context", () => ({
+  getUserContext: vi.fn(),
+  formatContextForAI: vi.fn(),
+  getFormattedUserContext: vi.fn(),
+}));
+
+vi.mock("@/lib/ai/legal", () => ({
+  generateLegalDocument: vi.fn(),
+}));
+
 // =============================================================================
 // TESTS
 // =============================================================================

@@ -98,10 +98,10 @@ export default async function SuperAdminDashboardPage() {
   ];
 
   return (
-    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
+    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:space-y-6 md:px-4 md:pt-4 md:pb-6">
       {/* Page Header */}
-      <div className="flex flex-col items-start justify-between mb-4">
-        <h1 className="text-3xl font-bold tracking-tight font-heading">
+      <div className="flex flex-col items-start justify-between mb-2 md:mb-4">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
           {t("dashboard")}
         </h1>
         <p className="text-muted-foreground mt-1">

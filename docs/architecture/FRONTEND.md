@@ -384,6 +384,47 @@ All full-width marketing/landing page sections MUST use a unified container patt
 - **Fluid Spacing**: Margin and padding scales gracefully (e.g., `max-w-7xl px-4 md:px-8`).
 - **Dynamic Typography**: Headings scale significantly (e.g., `text-3xl md:text-5xl`).
 
+### Per-Route-Group Responsive Spacing
+
+Every route group follows mobile-first responsive rules. Desktop values are never changed — only mobile/tablet values are reduced:
+
+| Route Group                   | Element                                        | Mobile                 | Desktop (`md:` / `lg:`)   |
+| :---------------------------- | :--------------------------------------------- | :--------------------- | :------------------------ |
+| **Dashboard**                 | Container                                      | `p-3`                  | `md:p-6`                  |
+|                               | Page title                                     | `text-2xl`             | `md:text-3xl`             |
+|                               | Content gap                                    | `space-y-4`            | `md:space-y-6`            |
+| **Super-Admin**               | `AdminPageShell` padding                       | `p-3`                  | `md:p-6`                  |
+|                               | `AdminPageShell` title                         | `text-xl`              | `md:text-2xl`             |
+|                               | `StatsCard` value                              | `text-xl`              | `md:text-2xl`             |
+|                               | Raw pages (posts, blog-categories, affiliates) | `p-3`                  | `md:p-6`                  |
+|                               | Post editor pages                              | `p-3`                  | `md:p-10`                 |
+|                               | Legal editor grid                              | Single col             | `md:grid-cols-2`          |
+| **Onboarding**                | Logo margin                                    | `mt-4`                 | `md:mt-8`                 |
+|                               | Progress bar margin                            | `mb-4`                 | `md:mb-8`                 |
+|                               | Step titles                                    | `text-2xl`             | `md:text-3xl`             |
+|                               | Card padding                                   | `p-4`                  | `md:p-6`                  |
+|                               | Button height                                  | `h-12`                 | `md:h-14`                 |
+|                               | Celebration title                              | `text-2xl`             | `md:text-4xl`             |
+| **Marketing (Legal)**         | Container                                      | `py-6`                 | `md:py-12`                |
+|                               | Glass card                                     | `p-4`                  | `md:p-12`                 |
+|                               | Title                                          | `text-2xl`             | `md:text-4xl`             |
+|                               | Title margin                                   | `mb-4`                 | `md:mb-8`                 |
+| **Marketing (Contact)**       | Top padding                                    | `pt-20`                | `md:pt-40`                |
+|                               | Title                                          | `text-3xl sm:text-4xl` | `lg:text-6xl`             |
+|                               | Header margin                                  | `mb-8`                 | `md:mb-16`                |
+|                               | Address grid                                   | `grid-cols-1`          | `md:grid-cols-2`          |
+| **Marketing (Blog Post)**     | Card padding                                   | `p-4`                  | `md:p-12`                 |
+|                               | Title                                          | `text-2xl sm:text-4xl` | `md:text-5xl`             |
+|                               | Description                                    | `text-base`            | `md:text-xl`              |
+| **Marketing (System Status)** | Container                                      | `px-3 py-12`           | `md:px-6 md:py-24`        |
+|                               | Title                                          | `text-3xl`             | `md:text-5xl lg:text-6xl` |
+|                               | Grid gap                                       | `gap-4`                | `md:gap-6`                |
+|                               | StatusCard padding                             | `p-4`                  | `md:p-6`                  |
+| **Marketing (Checkout)**      | Card padding                                   | `p-6`                  | `md:p-12`                 |
+|                               | Success icon                                   | `w-16 h-16`            | `md:w-24 md:h-24`         |
+
+> **Rule:** Changes are mobile-only. Desktop layouts MUST remain untouched.
+
 ### Mobile-First Content Alignment
 
 Text-heavy sections (e.g., Problems, Hero, DX) that split into multi-column layouts on desktop MUST center their text content on mobile:
@@ -409,6 +450,9 @@ Auth forms (`login`, `signup`, `forgot-password`, `reset-password`, `waitlist-si
 | Border     | `border-white/20 dark:border-white/10`                | `lg:border-none`    |
 | Shadow     | `shadow-2xl`                                          | `lg:shadow-none`    |
 | Padding    | `px-6 py-10 sm:px-10 sm:py-14`                        | `lg:px-16 xl:px-24` |
+
+**Theme Toggle & Locale Switcher:**
+All auth forms include `<ThemeToggle />` and `<LocaleSwitcher />` (when `config.features.i18n` is enabled) in an absolute-positioned container at the top-right corner: `absolute top-2 right-2 flex items-center z-50`. These are visible across all breakpoints.
 
 **Ambient Effects (Mobile Only):**
 

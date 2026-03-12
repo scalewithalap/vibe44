@@ -81,7 +81,7 @@ export default async function OrganizationPage() {
     const t = await getTranslations("Organization.emptyState");
 
     return (
-      <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center text-center p-8">
+      <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center text-center px-4 py-6 md:p-8">
         <Card className="relative overflow-hidden p-6 rounded-2xl border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 max-w-md w-full">
           {/* Iridescent Shine Overlay */}
           <div className="absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent opacity-30 pointer-events-none" />

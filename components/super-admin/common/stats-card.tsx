@@ -57,7 +57,9 @@ export function AdminStatsCard({
           </div>
         ) : (
           <div className="space-y-1">
-            <div className="text-2xl font-bold tracking-tight">{value}</div>
+            <div className="text-xl md:text-2xl font-bold tracking-tight">
+              {value}
+            </div>
             {(subtitle || trendValue) && (
               <div className="flex items-center text-xs">
                 {trendValue && (

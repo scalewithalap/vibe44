@@ -169,13 +169,15 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   };
 
   return (
-    <div className="flex-1 space-y-6 px-4 pt-4 pb-6">
-      <div className="flex items-center justify-between mb-4">
+    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:space-y-6 md:px-4 md:pt-4 md:pb-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2 md:mb-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-heading">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
             {t("title")}
           </h1>
-          <p className="text-muted-foreground mt-1">{t("description")}</p>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">
+            {t("description")}
+          </p>
         </div>
         <div className="flex items-center space-x-2">
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
@@ -255,7 +257,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           {searchQuery ? t("emptySearch") : t("empty")}
         </div>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project) => (
             <Card
               key={project.id}

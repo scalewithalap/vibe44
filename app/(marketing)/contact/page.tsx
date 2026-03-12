@@ -48,12 +48,12 @@ export default async function ContactPage() {
   const t = await getTranslations("Contact");
 
   return (
-    <div className="container mx-auto relative max-w-7xl px-4 sm:px-6 lg:px-10 pt-30 pb-10 md:pt-40 md:pb-30 overflow-x-hidden">
+    <div className="container mx-auto relative max-w-7xl px-4 sm:px-6 lg:px-10 pt-20 pb-10 md:pt-40 md:pb-30 overflow-x-hidden">
       {/* ──────────────────────────────────────────────────────────────── */}
       {/* Header (Centered)                                               */}
       {/* ──────────────────────────────────────────────────────────────── */}
-      <div className="mx-auto mb-12 md:mb-16 max-w-2xl text-center">
-        <h1 className="font-heading text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-foreground">
+      <div className="mx-auto mb-8 md:mb-16 max-w-2xl text-center">
+        <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl lg:text-6xl text-foreground">
           {t("title")}
         </h1>
         <p className="mt-2 sm:mt-6 text-base md:text-lg text-muted-foreground">
@@ -61,7 +61,7 @@ export default async function ContactPage() {
         </p>
       </div>
 
-      <div className="grid gap-12 lg:grid-cols-2 lg:gap-20">
+      <div className="grid gap-8 lg:grid-cols-2 lg:gap-20">
         {/* ──────────────────────────────────────────────────────────────── */}
         {/* Left Column: Form + Contact Info                                */}
         {/* ──────────────────────────────────────────────────────────────── */}
@@ -150,7 +150,7 @@ export default async function ContactPage() {
               <p className="text-sm text-muted-foreground">{t("visitDesc")}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
               {/* Location 1 */}
               <div className="space-y-2 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-heading font-semibold">

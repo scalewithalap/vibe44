@@ -25,7 +25,7 @@ import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";
  */
 export default function NewPostPage() {
   return (
-    <div className="p-10">
+    <div className="p-3 md:p-10">
       <AdminPostEditor isNew />
     </div>
   );

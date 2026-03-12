@@ -188,7 +188,9 @@ export default async function DashboardLayout({
         <SidebarInset className="bg-transparent">
           <DashboardBackground />
           <div className="flex h-screen w-full flex-col overflow-x-hidden">
-            <main className="flex flex-1 flex-col gap-4 px-2">{children}</main>
+            <main className="flex flex-1 flex-col gap-3 px-1 md:gap-4 md:px-2">
+              {children}
+            </main>
           </div>
         </SidebarInset>
         {/* Real-time admin notifications for support messages */}

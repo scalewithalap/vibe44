@@ -244,7 +244,7 @@ export default function OnboardingPage() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-[#FAFAFA] font-body text-slate-900">
       {/* 1. Top Header */}
-      <header className="flex w-full items-center justify-center mt-10">
+      <header className="flex w-full items-center justify-center mt-6 md:mt-10">
         <Image
           src="/logo.png"
           alt={t("welcome.logoAlt", { app_name: config.app.name })}
@@ -257,7 +257,7 @@ export default function OnboardingPage() {
       {/* 2. Main Content */}
       <main className="flex flex-1 flex-col items-center py-4 px-4">
         {/* Progress Bar & Stepper */}
-        <div className="w-full max-w-md mb-8 space-y-4">
+        <div className="w-full max-w-md mb-4 md:mb-8 space-y-4">
           <div className="flex justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
             <span>
               {t("navigation.next")} {Math.min(step, 5)} / 5
@@ -287,7 +287,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
                     {t("welcome.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -295,7 +295,7 @@ export default function OnboardingPage() {
                   </p>
                 </div>
 
-                <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
+                <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
                   <div className="flex justify-center">
                     <AvatarUpload
                       url={avatarUrl}
@@ -340,7 +340,7 @@ export default function OnboardingPage() {
 
                 <Button
                   size="lg"
-                  className="w-full h-14 font-semibold rounded-xl text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
+                  className="w-full h-12 md:h-14 font-semibold rounded-xl text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
                   disabled={!fullName.trim() || loading}
                   type="submit"
                 >
@@ -373,7 +373,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-3xl font-extrabold text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
                     {t("role.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -389,7 +389,7 @@ export default function OnboardingPage() {
                     <RadioGroup
                       value={role}
                       onValueChange={setRole}
-                      className="grid grid-cols-2 gap-3"
+                      className="grid grid-cols-2 gap-2 md:gap-3"
                     >
                       {ROLES.map((r) => (
                         <Label
@@ -418,7 +418,7 @@ export default function OnboardingPage() {
                     <RadioGroup
                       value={experienceLevel}
                       onValueChange={setExperienceLevel}
-                      className="grid grid-cols-3 gap-3"
+                      className="grid grid-cols-3 gap-2 md:gap-3"
                     >
                       {EXPERIENCE_LEVELS.map((level) => (
                         <Label
@@ -446,7 +446,7 @@ export default function OnboardingPage() {
                 <div className="flex gap-4">
                   <Button
                     variant="outline"
-                    className="w-1/3 h-14 text-md rounded-xl"
+                    className="w-1/3 h-12 md:h-14 text-md rounded-xl"
                     onClick={() => setStep(1)}
                     disabled={loading}
                     type="button"
@@ -454,7 +454,7 @@ export default function OnboardingPage() {
                     {tCommon("actions.back")}
                   </Button>
                   <Button
-                    className="w-2/3 h-14 text-lg font-semibold shadow-lg shadow-primary/20 rounded-xl"
+                    className="w-2/3 h-12 md:h-14 text-lg font-semibold shadow-lg shadow-primary/20 rounded-xl"
                     disabled={loading}
                     type="submit"
                   >
@@ -488,7 +488,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
                     {t("goals.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -534,7 +534,7 @@ export default function OnboardingPage() {
                 <div className="flex gap-4">
                   <Button
                     variant="outline"
-                    className="w-1/3 h-14 text-md rounded-xl"
+                    className="w-1/3 h-12 md:h-14 text-md rounded-xl"
                     onClick={() => setStep(2)}
                     disabled={loading}
                     type="button"
@@ -542,7 +542,7 @@ export default function OnboardingPage() {
                     {tCommon("actions.back")}
                   </Button>
                   <Button
-                    className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
+                    className="w-2/3 h-12 md:h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
                     disabled={loading || goals.length === 0}
                     type="submit"
                   >
@@ -576,7 +576,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
                     {t("usage.title", { app_name: config.app.shortName })}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -615,7 +615,7 @@ export default function OnboardingPage() {
                 <div className="flex gap-4">
                   <Button
                     variant="outline"
-                    className="w-1/3 h-14 text-md rounded-xl"
+                    className="w-1/3 h-12 md:h-14 text-md rounded-xl"
                     onClick={() => setStep(3)}
                     disabled={loading}
                     type="button"
@@ -623,7 +623,7 @@ export default function OnboardingPage() {
                     {tCommon("actions.back")}
                   </Button>
                   <Button
-                    className="w-2/3 h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
+                    className="w-2/3 h-12 md:h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
                     disabled={loading}
                     type="submit"
                   >
@@ -661,17 +661,17 @@ export default function OnboardingPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-4xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
                     {t("completion.title", { name: fullName.split(" ")[0] })}
                   </h1>
-                  <p className="text-muted-foreground text-xl max-w-md mx-auto">
+                  <p className="text-muted-foreground text-lg md:text-xl max-w-md mx-auto">
                     {t("completion.subtitle")}
                   </p>
                 </div>
 
                 <Button
                   size="lg"
-                  className="w-full h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
+                  className="w-full h-12 md:h-14 text-lg shadow-lg shadow-primary/20 font-semibold rounded-xl"
                   disabled={loading}
                   type="submit"
                 >

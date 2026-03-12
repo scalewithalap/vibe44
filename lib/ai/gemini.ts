@@ -3,7 +3,7 @@
  * GOOGLE GEMINI CLIENT
  * =============================================================================
  *
- * Wrapper for Google Gemini API (Gemini 3 Flash).
+ * Wrapper for Google Gemini API (Gemini 3.1 Flash Lite Preview).
  * Used for AI-powered customer support chat.
  * =============================================================================
  */
