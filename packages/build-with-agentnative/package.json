@@ -28,5 +28,5 @@
     "node": ">=20.0.0"
   },
   "license": "UNLICENSED",
-  "private": false
+  "private": true
 }

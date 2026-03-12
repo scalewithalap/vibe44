@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "postinstall": "fumadocs-mdx",
+    "agentnative-setup": "npm --prefix packages/build-with-agentnative install && npm --prefix packages/build-with-agentnative run build && node packages/build-with-agentnative/dist/index.js",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

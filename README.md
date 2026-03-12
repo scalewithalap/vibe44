@@ -420,10 +420,10 @@ npm install
 
 ### Step 2: Environment Setup
 
-Run the interactive CLI wizard:
+Run the interactive setup wizard:
 
 ```bash
-npx build-with-agentnative
+npm run agentnative-setup
 ```
 
 The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It generates two files:
@@ -431,10 +431,10 @@ The wizard walks you through 10 questions — project identity, infrastructure c
 - `.env.local` — your fully configured environment
 - `.env.local.example` — a reference copy with placeholder instructions
 
-For CI/automated environments:
+For CI/automated environments (Not recommended for beginners):
 
 ```bash
-npx build-with-agentnative --yes --skip-install
+npm run agentnative-setup -- --yes --skip-install
 ```
 
 ### Step 3: Push Database Schema

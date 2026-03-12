@@ -6,14 +6,10 @@ Replaces manual `.env` file configuration with a guided wizard that collects you
 
 ## Quick Start
 
-```bash
-npx build-with-agentnative@latest
-```
-
-Or specify a project name:
+From the root of your downloaded AgentNative repository:
 
 ```bash
-npx build-with-agentnative@latest my-saas
+npm run agentnative-setup
 ```
 
 ## How It Works
@@ -106,12 +102,12 @@ Each prompt includes a direct link to the provider's dashboard for quick access.
 | `-v, --version`     | Print CLI version                          |
 | `-h, --help`        | Print usage information                    |
 
-## CI / Non-Interactive Mode
+## CI / Non-Interactive Mode (Not recommended for beginners)
 
 For automated pipelines, use `--yes` to skip all interactive prompts:
 
 ```bash
-npx build-with-agentnative@latest my-saas --yes --skip-install --skip-db
+npm run agentnative-setup -- --yes --skip-install --skip-db
 ```
 
 This generates `.env.local` and `.env.local.example` using default values (Stripe + Gemini + Resend, orgs enabled, voice disabled) — no TTY required.
@@ -183,7 +179,7 @@ npm run test
 
 ## License
 
-UNLICENSED — proprietary.
+UNLICENSED — This is a commercial, proprietary product. All rights reserved. Please refer to `LICENSE.md` in the project root for permitted usage.
 
 ---
 
