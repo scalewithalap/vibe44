@@ -4,8 +4,7 @@
  * =============================================================================
  *
  * Re-exports all organization server actions from domain-specific files.
- * This preserves backward compatibility with existing
- * `from "@/app/actions/organization"` imports.
+ * Central import path — use `from "@/app/actions/organization"` for all org actions.
  *
  * Domain files:
  * - organization/core.ts        — Create, update, delete, get, list, switch, context

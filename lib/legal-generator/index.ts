@@ -4,7 +4,8 @@
  * =============================================================================
  *
  * AI-powered generator for Privacy Policy, Terms of Service, and other legal
- * documents using Gemini. Generates documents based on app configuration.
+ * documents using the Universal AI Provider Adapter. Generates documents
+ * based on app configuration.
  *
  * USAGE:
  * ```ts
@@ -16,18 +17,10 @@
  * =============================================================================
  */
 
-import { GoogleGenAI } from "@google/genai";
+import { getAIProvider } from "@/lib/ai";
 import { db } from "@/lib/db";
 import { generatedLegalDocs, type LegalDocType } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
-
-// =============================================================================
-// CONFIGURATION
-// =============================================================================
-
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const MODEL_ID = "gemini-3-flash";
-let _legalGenAIClient: GoogleGenAI | null = null;
 
 // =============================================================================
 // APP CONTEXT GATHERING
@@ -191,28 +184,18 @@ const DOCUMENT_TITLES: Record<LegalDocType, string> = {
 // =============================================================================
 
 /**
- * Generates a legal document using Gemini AI.
+ * Generates a legal document using the Universal AI Provider.
  */
 export async function generateLegalDocument(type: LegalDocType) {
-  if (!GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is required for legal document generation");
-  }
-
-  if (!_legalGenAIClient) {
-    _legalGenAIClient = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
-  }
+  const ai = getAIProvider();
 
   const appContext = getAppContext();
   const prompt = DOCUMENT_PROMPTS[type](appContext);
 
-  // Generate content
-  const response = await _legalGenAIClient.models.generateContent({
-    model: MODEL_ID,
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    config: {
-      systemInstruction:
-        "You are a legal document specialist. Generate professional, compliant legal documents in Markdown format.",
-    },
+  // Generate content via provider adapter
+  const response = await ai.chat([{ role: "user", content: prompt }], {
+    systemInstruction:
+      "You are a legal document specialist. Generate professional, compliant legal documents in Markdown format.",
   });
 
   const content = response.text;

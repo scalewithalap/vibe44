@@ -4,8 +4,7 @@
  * =============================================================================
  *
  * Re-exports all config from domain-specific files.
- * Preserves backward compatibility with existing
- * `from "@/lib/config"` imports.
+ * Central import path — use `from "@/lib/config"` for all config access.
  *
  * Domain files:
  * - config/app.ts         — Global config object (metadata, features, billing, etc.)

@@ -339,7 +339,7 @@ const TIER_LIMITS = {
 
 ## AI Services
 
-> **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly. NEVER use `getGeminiClient()` or `isGeminiEnabled()` — these are deprecated.
+> **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly.
 
 | Service    | Model                            | Provider      | Access                                       |
 | :--------- | :------------------------------- | :------------ | :------------------------------------------- |

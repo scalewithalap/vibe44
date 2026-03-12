@@ -32,12 +32,12 @@ Response → chat widget (Web Audio API)
 
 The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PROVIDER` env var and returns the configured provider. All providers implement the same `AIProvider` interface: `streamChat()`, `classifyIntent()`, `generateStructuredOutput()`.
 
-| Provider  | SDK                         | Models                                                              | Embeddings |
-| :-------- | :-------------------------- | :----------------------------------------------------------------- | :--------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` (default)                     | ✅ Built-in |
-| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`              | ✅ Built-in |
-| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                                | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning)       | ❌ Requires fallback |
+| Provider  | SDK                         | Models                                                       | Embeddings           |
+| :-------- | :-------------------------- | :----------------------------------------------------------- | :------------------- |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` (default)              | ✅ Built-in          |
+| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`       | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                         | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning) | ❌ Requires fallback |
 
 > DeepSeek reuses the OpenAI SDK with `baseURL: "https://api.deepseek.com"` — zero additional dependencies.
 
@@ -45,9 +45,9 @@ The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PRO
 
 ```typescript
 // lib/ai/index.ts — Universal AI Provider Factory
-import { getAIProvider, getEmbeddingProvider, isAIEnabled } from '@/lib/ai';
+import { getAIProvider, getEmbeddingProvider, isAIEnabled } from "@/lib/ai";
 
-const ai = getAIProvider();              // Gemini | OpenAI | Anthropic | DeepSeek
+const ai = getAIProvider(); // Gemini | OpenAI | Anthropic | DeepSeek
 const embedder = getEmbeddingProvider(); // Gemini | OpenAI (fallback for Anthropic/DeepSeek)
 ```
 
@@ -55,10 +55,10 @@ Singleton per provider — created once, reused. `isAIEnabled()` gates on all pr
 
 ### Embedding Config
 
-| Property      | Value                           |
-| :------------ | :------------------------------ |
-| Default Model | `gemini-embedding-2-preview`    |
-| Dimensions    | 3072                            |
+| Property      | Value                                                            |
+| :------------ | :--------------------------------------------------------------- |
+| Default Model | `gemini-embedding-2-preview`                                     |
+| Dimensions    | 3072                                                             |
 | Fallback      | Anthropic/DeepSeek → set `EMBEDDING_PROVIDER=gemini` or `openai` |
 
 ### Intent Classification
@@ -120,14 +120,14 @@ Per-tier limits in `PRICING_TIERS.credits.monthly`:
 
 ## ⚖️ AI Legal Document Generation
 
-Gemini generates versioned legal documents (Privacy Policy, Terms of Service, Cookie Policy, Refund Policy) via `lib/ai/legal.ts`.
+The Universal AI Provider generates versioned legal documents (Privacy Policy, Terms of Service, Cookie Policy, Refund Policy) via `lib/legal-generator/index.ts`.
 
 ### How It Works
 
 | Step                 | What Happens                                                                                            |
 | :------------------- | :------------------------------------------------------------------------------------------------------ |
 | 1. Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/admin/legal.ts`                                  |
-| 2. AI provider call | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
+| 2. AI provider call  | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
 | 3. Structured output | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
 | 4. Personalization   | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |
 | 5. Version control   | Auto-increments version per `type + locale` combination                                                 |

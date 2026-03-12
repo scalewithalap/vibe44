@@ -4,8 +4,7 @@
  * =============================================================================
  *
  * Re-exports all tables, types, and relations from domain-specific files.
- * Preserves backward compatibility with existing
- * `from "@/lib/db/schema"` imports.
+ * Central import path — use `from "@/lib/db/schema"` for all schema access.
  *
  * Domain files:
  * - schema/users.ts          — profiles, subscriptions, purchases

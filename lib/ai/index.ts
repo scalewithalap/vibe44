@@ -31,7 +31,11 @@
  * =============================================================================
  */
 
-import type { AIProvider, AIProviderType, EmbeddingProviderType } from "./types";
+import type {
+  AIProvider,
+  AIProviderType,
+  EmbeddingProviderType,
+} from "./types";
 import { DEFAULT_AI_PROVIDER } from "./types";
 
 // Provider class imports — tree-shaken at build time, mockable in tests
@@ -124,8 +128,8 @@ function createProvider(type: AIProviderType): AIProvider {
 /**
  * Get the currently configured AI provider (singleton).
  *
- * Reads `AI_PROVIDER` env var: "gemini" | "openai" | "anthropic"
- * Defaults to "gemini" if unset (backward compatibility).
+ * Reads `AI_PROVIDER` env var: "gemini" | "openai" | "anthropic" | "deepseek"
+ * Defaults to `DEFAULT_AI_PROVIDER` ("gemini") if unset.
  *
  * @returns The configured AIProvider instance
  * @throws Error if the required API key for the chosen provider is missing
@@ -204,15 +208,9 @@ export function isAIEnabled(): boolean {
   );
 }
 
-
 // =============================================================================
-// RE-EXPORTS — Preserve existing barrel exports for backward compatibility
+// RE-EXPORTS — Barrel exports for convenient `from '@/lib/ai'` imports
 // =============================================================================
-
-// Gemini AI Chat (direct Gemini SDK usage — preserved for existing call sites)
-export { chat, chatStream, classifyIntent } from "./gemini";
-export type { ChatMessage, ChatResponse as GeminiChatResponse } from "./gemini";
-
 
 // ElevenLabs AI TTS & STT
 export {

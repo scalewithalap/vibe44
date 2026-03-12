@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * POST /api/support/chat
- * Handles AI chat messages using Google Gemini.
+ * Handles AI chat messages via Universal AI Provider Adapter.
  * Saves conversations to database for admin review.
  * =============================================================================
  */
@@ -12,7 +12,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
-import { chat, chatStream, classifyIntent } from "@/lib/ai/gemini";
+import { getAIProvider } from "@/lib/ai";
+import type { AIMessage } from "@/lib/ai/types";
 import { getFormattedUserContext } from "@/lib/ai/context";
 import {
   getOrCreateConversation,
@@ -38,6 +39,128 @@ import { isAiChatEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
+
+// -----------------------------------------------------------------------------
+// SUPPORT SYSTEM PROMPT
+// -----------------------------------------------------------------------------
+
+const SUPPORT_SYSTEM_PROMPT = `You are a helpful, friendly, and professional customer support agent for "${config.app.name}" - ${config.app.description}.
+
+CRITICAL LANGUAGE RULE:
+- Detect the language of the user's LATEST message.
+- ALWAYS respond in the SAME language as the user.
+- If the user switches languages mid-conversation, follow their switch immediately.
+- Never default to English unless the user is writing in English.
+- This rule overrides all other instructions.
+
+Your responsibilities:
+1. Answer questions about the product, features, and pricing
+2. Help troubleshoot technical issues
+3. Assist with account and billing inquiries
+4. Provide guidance on using the product effectively
+
+Guidelines:
+- Be concise but thorough
+- Use a warm and professional tone
+- If you don't know something, say so honestly
+- Never share sensitive information or make promises you can't keep
+- For complex issues, recommend contacting human support
+
+User Context (if available) will be provided to help you give personalized responses.`;
+
+// -----------------------------------------------------------------------------
+// SUPPORT INTENT CLASSIFICATION
+// -----------------------------------------------------------------------------
+
+const SUPPORT_INTENT_PROMPT = `You are an intent classifier. Analyze the user's message and determine their intent.
+
+Rules:
+- "wantsEscalation": true if the user wants to talk to a human, real person, manager, support team, or wants to escalate. false otherwise.
+- "confirmation": "yes" if the message is an affirmative reply (yes, sure, ok, please, etc.), "no" if it is a negative reply (no, cancel, nevermind, etc.), "none" if it is neither.
+- "priority": "urgent" for emergencies, outages, security breaches, payment failures, data loss. "high" for errors, bugs, broken features, billing/subscription issues. "low" for general questions, feedback, feature requests. "normal" for everything else.
+
+CRITICAL: The user may write in ANY language. You must understand intent regardless of language.
+
+Respond with a JSON object: { "wantsEscalation": boolean, "confirmation": "yes" | "no" | "none", "priority": "low" | "normal" | "high" | "urgent" }`;
+
+interface SupportIntentResult {
+  wantsEscalation: boolean;
+  confirmation: "yes" | "no" | null;
+  priority: "low" | "normal" | "high" | "urgent";
+}
+
+/**
+ * Classify user intent for support routing using the Universal AI Provider.
+ * Detects escalation desire, yes/no confirmation, and urgency level.
+ */
+async function classifySupportIntent(
+  message: string,
+): Promise<SupportIntentResult> {
+  const defaultResult: SupportIntentResult = {
+    wantsEscalation: false,
+    confirmation: null,
+    priority: "normal",
+  };
+
+  try {
+    const ai = getAIProvider();
+    const response = await ai.chat([{ role: "user", content: message }], {
+      systemInstruction: SUPPORT_INTENT_PROMPT,
+      temperature: 0,
+    });
+
+    const raw = response.text?.trim();
+    if (!raw) return defaultResult;
+
+    // Strip markdown code fences if provider wraps in ```json ... ```
+    const cleaned = raw.replace(/^```(?:json)?\s*|\s*```$/g, "").trim();
+    const parsed = JSON.parse(cleaned) as Record<string, unknown>;
+
+    return {
+      wantsEscalation: parsed.wantsEscalation === true,
+      confirmation:
+        parsed.confirmation === "yes"
+          ? "yes"
+          : parsed.confirmation === "no"
+            ? "no"
+            : null,
+      priority: ["low", "normal", "high", "urgent"].includes(
+        parsed.priority as string,
+      )
+        ? (parsed.priority as SupportIntentResult["priority"])
+        : "normal",
+    };
+  } catch (error) {
+    console.error("[Chat] Support intent classification error:", error);
+    return defaultResult;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// HELPERS
+// -----------------------------------------------------------------------------
+
+/**
+ * Build AIMessage[] from a user message and chat history.
+ */
+function buildMessages(
+  message: string,
+  history: Array<{ role: "user" | "assistant" | "system"; content: string }>,
+): AIMessage[] {
+  const messages: AIMessage[] = [];
+
+  // Add previous history (filter out system messages, they go via systemInstruction)
+  for (const msg of history) {
+    if (msg.role !== "system") {
+      messages.push({ role: msg.role, content: msg.content });
+    }
+  }
+
+  // Add the current user message
+  messages.push({ role: "user", content: message });
+
+  return messages;
+}
 
 /** Office hours: 9am - 6pm IST (UTC+5:30) */
 function isOfficialHours(): boolean {
@@ -185,7 +308,7 @@ export async function POST(request: NextRequest) {
 
     // AI-powered intent classification (works in any language)
     const intent = !isGuest
-      ? await classifyIntent(message)
+      ? await classifySupportIntent(message)
       : {
           wantsEscalation: false,
           confirmation: null,
@@ -226,17 +349,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Build system instruction with optional user context
+    let systemInstruction = SUPPORT_SYSTEM_PROMPT;
+    if (fullContext) {
+      systemInstruction += `\n\n--- USER CONTEXT ---\n${fullContext}`;
+    }
+
     // Handle streaming response
     if (stream) {
       const encoder = new TextEncoder();
       const readableStream = new ReadableStream({
         async start(controller) {
           try {
-            const generator = chatStream(
-              message,
-              chatHistory,
-              fullContext || undefined,
-            );
+            const ai = getAIProvider();
+            const messages = buildMessages(message, chatHistory);
+            const generator = ai.streamChat(messages, { systemInstruction });
             let fullResponse = "";
 
             for await (const chunk of generator) {
@@ -587,29 +714,29 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle non-streaming response - only reach here if escalation was NOT detected
-    const response = await chat(message, chatHistory, fullContext || undefined);
+    const ai = getAIProvider();
+    const messages = buildMessages(message, chatHistory);
+    const response = await ai.chat(messages, { systemInstruction });
 
     // Save assistant response to database (only for authenticated users)
     if (!isGuest && activeConversationId) {
-      await addMessage(activeConversationId, "assistant", response.message, {
-        tokensUsed: response.tokensUsed,
-      });
+      await addMessage(activeConversationId, "assistant", response.text, {});
 
       // Broadcast to admin panel for real-time updates
       await broadcastToChannel("admin-conversations-updates", "new_message", {
         conversationId: activeConversationId,
         role: "assistant",
-        messagePreview: response.message.slice(0, 100),
+        messagePreview: response.text.slice(0, 100),
         timestamp: new Date().toISOString(),
       });
     }
 
     return NextResponse.json({
-      response: response.message,
+      response: response.text,
       conversationId: activeConversationId || null,
       guestSessionId: isGuest ? guestSessionId || crypto.randomUUID() : null,
       isGuest,
-      tokensUsed: response.tokensUsed,
+      tokensUsed: 0,
       escalated: false,
       pendingEscalation: false,
     });

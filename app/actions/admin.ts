@@ -4,8 +4,7 @@
  * =============================================================================
  *
  * Re-exports all admin server actions from domain-specific files.
- * This preserves backward compatibility with existing
- * `from "@/app/actions/admin"` imports.
+ * Central import path — use `from "@/app/actions/admin"` for all admin actions.
  *
  * Domain files:
  * - admin/users.ts        — User management

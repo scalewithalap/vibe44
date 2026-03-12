@@ -47,29 +47,29 @@ export async function createResource(input: z.infer<typeof schema>) {
 
 ### Action Inventory
 
-| File                          | Actions                                                    |
-| :---------------------------- | :--------------------------------------------------------- |
-| `user.ts`                     | Profile CRUD, avatar upload, account deletion with cascade |
-| `billing.ts`                  | Checkout, portal, credit deduction, subscription sync      |
-| `organization.ts`             | Org CRUD, invite/remove/role change, deletion cascade      |
-| `project.ts`                  | Project CRUD with org or user ownership                    |
-| `admin.ts`                    | User management, impersonation, role changes               |
-| `support.ts`                  | Ticket CRUD, replies, status transitions                   |
-| `knowledge-base.ts`           | KB CRUD, embedding generation, re-embedding                |
-| `ai-conversation.ts`          | Conversation CRUD, message creation, context injection     |
-| `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking       |
-| `blog.ts`                     | Post CRUD, publish/unpublish, categories                   |
+| File                          | Actions                                                                                                                               |
+| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| `user.ts`                     | Profile CRUD, avatar upload, account deletion with cascade                                                                            |
+| `billing.ts`                  | Checkout, portal, credit deduction, subscription sync                                                                                 |
+| `organization.ts`             | Org CRUD, invite/remove/role change, deletion cascade                                                                                 |
+| `project.ts`                  | Project CRUD with org or user ownership                                                                                               |
+| `admin.ts`                    | User management, impersonation, role changes                                                                                          |
+| `support.ts`                  | Ticket CRUD, replies, status transitions                                                                                              |
+| `knowledge-base.ts`           | KB CRUD, embedding generation, re-embedding                                                                                           |
+| `ai-conversation.ts`          | Conversation CRUD, message creation, context injection                                                                                |
+| `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |
+| `blog.ts`                     | Post CRUD, publish/unpublish, categories                                                                                              |
 | `admin/legal.ts`              | `generateLegalDocAction`, `publishLegalDocAction`, `getLegalDocsAction` — AI legal doc generation, version control, publish/unpublish |
-| `contact.ts`                  | Contact form submission                                    |
-| `affiliate.ts`                | Registration, referral tracking, payouts                   |
-| `waitlist.ts`                 | Pre-launch signup                                          |
-| `notification-preferences.ts` | Email preference toggles                                   |
-| `analytics.ts`                | Usage data for dashboard charts                            |
-| `onboarding.ts`               | Goal selection, profile completion tracking                |
-| `activity-log.ts`             | Activity history (36 typed actions)                        |
-| `storage.ts`                  | File upload/download, per-tier limits                      |
-| `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                   |
-| `passkeys.ts`                 | WebAuthn registration + login                              |
+| `contact.ts`                  | Contact form submission                                                                                                               |
+| `affiliate.ts`                | Registration, referral tracking, payouts                                                                                              |
+| `waitlist.ts`                 | Pre-launch signup                                                                                                                     |
+| `notification-preferences.ts` | Email preference toggles                                                                                                              |
+| `analytics.ts`                | Usage data for dashboard charts                                                                                                       |
+| `onboarding.ts`               | Goal selection, profile completion tracking                                                                                           |
+| `activity-log.ts`             | Activity history (36 typed actions)                                                                                                   |
+| `storage.ts`                  | File upload/download, per-tier limits                                                                                                 |
+| `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                                                                                              |
+| `passkeys.ts`                 | WebAuthn registration + login                                                                                                         |
 
 ### Return Pattern
 
@@ -145,27 +145,27 @@ Runs on every request before App Router:
 
 ## 🔗 API Routes
 
-| Route                          | Method | Purpose                             |
-| :----------------------------- | :----- | :---------------------------------- |
-| `/api/auth/callback`           | GET    | OAuth/magic link exchange (PKCE)    |
-| `/api/health`                  | GET    | Service health (DB, auth, payments) |
+| Route                          | Method | Purpose                                                |
+| :----------------------------- | :----- | :----------------------------------------------------- |
+| `/api/auth/callback`           | GET    | OAuth/magic link exchange (PKCE)                       |
+| `/api/health`                  | GET    | Service health (DB, auth, payments)                    |
 | `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
-| `/api/rpc/[...path]`           | ALL    | oRPC typed API                      |
-| `/api/webhooks/stripe`         | POST   | Stripe webhooks                     |
-| `/api/webhooks/polar`          | POST   | Polar webhooks                      |
-| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks              |
-| `/api/webhooks/dodo`           | POST   | Dodo webhooks                       |
-| `/api/webhooks/creem`          | POST   | Creem webhooks                      |
-| `/api/auth/passkey/register/*` | POST   | WebAuthn registration               |
-| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication             |
-| `/api/chat`                    | POST   | AI chat (SSE streaming)             |
-| `/api/voice/*`                 | POST   | TTS/STT (ElevenLabs)                |
+| `/api/rpc/[...path]`           | ALL    | oRPC typed API                                         |
+| `/api/webhooks/stripe`         | POST   | Stripe webhooks                                        |
+| `/api/webhooks/polar`          | POST   | Polar webhooks                                         |
+| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                 |
+| `/api/webhooks/dodo`           | POST   | Dodo webhooks                                          |
+| `/api/webhooks/creem`          | POST   | Creem webhooks                                         |
+| `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                  |
+| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                |
+| `/api/chat`                    | POST   | AI chat (SSE streaming)                                |
+| `/api/voice/*`                 | POST   | TTS/STT (ElevenLabs)                                   |
 
 ---
 
 ## ⚖️ AI Legal Document Generation
 
-AI-powered legal doc generation via `lib/ai/legal.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
+AI-powered legal doc generation via `lib/legal-generator/index.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
 
 ### Generation Flow
 
@@ -182,11 +182,11 @@ temperature: 0.3 (deterministic) + LegalDocContext personalization
 
 ### Publish & Serve
 
-| Step | Action | Guard |
-| :--- | :----- | :---- |
-| Generate | `generateLegalDocAction(type, locale)` | `requireAdmin()` + Zod |
-| Publish | `publishLegalDocAction(docId)` | `requireAdmin()` — auto-unpublishes prior version of same type + locale |
-| Serve | `GET /api/legal?type=privacy_policy&locale=en` | `edgeRateLimit(ip)` — public, no auth, `Cache-Control: s-maxage=3600` |
+| Step     | Action                                         | Guard                                                                   |
+| :------- | :--------------------------------------------- | :---------------------------------------------------------------------- |
+| Generate | `generateLegalDocAction(type, locale)`         | `requireAdmin()` + Zod                                                  |
+| Publish  | `publishLegalDocAction(docId)`                 | `requireAdmin()` — auto-unpublishes prior version of same type + locale |
+| Serve    | `GET /api/legal?type=privacy_policy&locale=en` | `edgeRateLimit(ip)` — public, no auth, `Cache-Control: s-maxage=3600`   |
 
 **Supported types:** `privacy_policy`, `terms_of_service`, `cookie_policy`, `refund_policy`
 

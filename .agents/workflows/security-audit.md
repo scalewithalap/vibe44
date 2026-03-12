@@ -213,7 +213,7 @@ if (!parsed.success)
 
 - [ ] All server actions / API routes verify auth
 - [ ] All mutations verify resource ownership
-- [ ] Use `getUser()` — NEVER `getSession()` (deprecated)
+- [ ] Use `getUser()` — NEVER use deprecated function `getSession()`
 - [ ] MFA runs on browser client — NEVER via server actions
 - [ ] CSRF cookie is `httpOnly: true`
 - [ ] AAL-aware middleware blocks `AAL1` when `AAL2` required

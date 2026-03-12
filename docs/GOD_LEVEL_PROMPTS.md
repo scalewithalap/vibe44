@@ -67,7 +67,6 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
 - NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
-- NEVER use `getGeminiClient()` or `isGeminiEnabled()`. Use `getAIProvider()` and `isAIEnabled()`.
 - NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
 
 </investigate_before_answering>

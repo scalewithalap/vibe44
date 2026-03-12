@@ -3,8 +3,8 @@
  * AI SERVICE UNIT TESTS
  * =============================================================================
  *
- * Tests for lib/ai/gemini.ts (chat, chatStream) and
- * lib/ai/elevenlabs.ts (generateVoice, transcribeAudio).
+ * Tests for all AI providers (Gemini, OpenAI, Anthropic, DeepSeek) via the
+ * Universal AI Provider interface, plus ElevenLabs TTS/STT services.
  *
  * =============================================================================
  */
@@ -12,27 +12,85 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // =============================================================================
-// GEMINI MOCKS
+// ENVIRONMENT STUBS
 // =============================================================================
 
 vi.stubEnv("GEMINI_API_KEY", "test_gemini_key");
+vi.stubEnv("OPENAI_API_KEY", "test_openai_key");
+vi.stubEnv("ANTHROPIC_API_KEY", "test_anthropic_key");
+vi.stubEnv("DEEPSEEK_API_KEY", "test_deepseek_key");
 vi.stubEnv("ELEVENLABS_API_KEY", "test_elevenlabs_key");
 
-const mockGenerateContent = vi.fn();
-const mockGenerateContentStream = vi.fn();
+// =============================================================================
+// GEMINI MOCKS
+// =============================================================================
+
+const mockGeminiGenerateContent = vi.fn();
+const mockGeminiGenerateContentStream = vi.fn();
 
 vi.mock("@google/genai", () => {
-  // Must use `function` (not arrow) so it can be called with `new`
   const GoogleGenAI = function (this: unknown) {
     return {
       models: {
-        generateContent: (...args: unknown[]) => mockGenerateContent(...args),
+        generateContent: (...args: unknown[]) =>
+          mockGeminiGenerateContent(...args),
         generateContentStream: (...args: unknown[]) =>
-          mockGenerateContentStream(...args),
+          mockGeminiGenerateContentStream(...args),
       },
     };
   };
-  return { GoogleGenAI, Content: {} };
+  return {
+    GoogleGenAI,
+    Content: {},
+    Type: {
+      OBJECT: "OBJECT",
+      STRING: "STRING",
+      NUMBER: "NUMBER",
+      BOOLEAN: "BOOLEAN",
+    },
+  };
+});
+
+// =============================================================================
+// OPENAI MOCKS (shared by OpenAI + DeepSeek providers)
+// =============================================================================
+
+const mockOpenAIChatCreate = vi.fn();
+const mockOpenAIEmbeddingsCreate = vi.fn();
+
+vi.mock("openai", () => {
+  const OpenAI = function (this: unknown) {
+    return {
+      chat: {
+        completions: {
+          create: (...args: unknown[]) => mockOpenAIChatCreate(...args),
+        },
+      },
+      embeddings: {
+        create: (...args: unknown[]) => mockOpenAIEmbeddingsCreate(...args),
+      },
+    };
+  };
+  return { default: OpenAI };
+});
+
+// =============================================================================
+// ANTHROPIC MOCKS
+// =============================================================================
+
+const mockAnthropicMessagesCreate = vi.fn();
+const mockAnthropicMessagesStream = vi.fn();
+
+vi.mock("@anthropic-ai/sdk", () => {
+  const Anthropic = function (this: unknown) {
+    return {
+      messages: {
+        create: (...args: unknown[]) => mockAnthropicMessagesCreate(...args),
+        stream: (...args: unknown[]) => mockAnthropicMessagesStream(...args),
+      },
+    };
+  };
+  return { default: Anthropic };
 });
 
 // =============================================================================
@@ -66,116 +124,430 @@ describe("AI Services", () => {
     vi.resetModules();
   });
 
-  // ---------------------------------------------------------------------------
-  // Gemini chat
-  // ---------------------------------------------------------------------------
+  // ===========================================================================
+  // GEMINI PROVIDER
+  // ===========================================================================
 
-  describe("Gemini chat", () => {
-    it("should return response text from Gemini", async () => {
-      mockGenerateContent.mockResolvedValue({
-        text: "Hello! How can I help you?",
-        usageMetadata: { totalTokenCount: 42 },
+  describe("GeminiProvider", () => {
+    describe("chat", () => {
+      it("should return response text", async () => {
+        mockGeminiGenerateContent.mockResolvedValue({
+          text: "Hello! How can I help you?",
+          candidates: [{ finishReason: "stop" }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        const result = await provider.chat([
+          { role: "user", content: "Hello" },
+        ]);
+
+        expect(result.text).toBe("Hello! How can I help you?");
+        expect(mockGeminiGenerateContent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "gemini-3.1-flash-lite-preview",
+            contents: expect.arrayContaining([
+              { role: "user", parts: [{ text: "Hello" }] },
+            ]),
+          }),
+        );
       });
 
-      const { chat } = await import("@/lib/ai/gemini");
-      const result = await chat("Hello");
+      it("should pass systemInstruction through options", async () => {
+        mockGeminiGenerateContent.mockResolvedValue({
+          text: "Personalized response",
+          candidates: [{ finishReason: "stop" }],
+        });
 
-      expect(result.message).toBe("Hello! How can I help you?");
-      expect(result.tokensUsed).toBe(42);
-      expect(mockGenerateContent).toHaveBeenCalledWith(
-        expect.objectContaining({
-          model: "gemini-3.1-flash-lite-preview",
-          contents: expect.arrayContaining([
-            { role: "user", parts: [{ text: "Hello" }] },
-          ]),
-        }),
-      );
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        await provider.chat([{ role: "user", content: "Help me" }], {
+          systemInstruction: "You are a helpful bot",
+        });
+
+        const callArgs = mockGeminiGenerateContent.mock.calls[0][0];
+        expect(callArgs.config.systemInstruction).toBe("You are a helpful bot");
+      });
+
+      it("should convert assistant role to model role", async () => {
+        mockGeminiGenerateContent.mockResolvedValue({
+          text: "Follow-up response",
+          candidates: [{ finishReason: "stop" }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        await provider.chat([
+          { role: "user", content: "First message" },
+          { role: "assistant", content: "First reply" },
+          { role: "user", content: "Follow up" },
+        ]);
+
+        const callArgs = mockGeminiGenerateContent.mock.calls[0][0];
+        expect(callArgs.contents[1]).toEqual({
+          role: "model",
+          parts: [{ text: "First reply" }],
+        });
+      });
+
+      it("should handle empty text response gracefully", async () => {
+        mockGeminiGenerateContent.mockResolvedValue({
+          text: "",
+          candidates: [{ finishReason: "stop" }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        const result = await provider.chat([{ role: "user", content: "Test" }]);
+
+        expect(result.text).toBe("");
+      });
     });
 
-    it("should include user context in system instruction", async () => {
-      mockGenerateContent.mockResolvedValue({
-        text: "Personalized response",
-        usageMetadata: { totalTokenCount: 10 },
+    describe("streamChat", () => {
+      it("should yield streamed text chunks", async () => {
+        const chunks = [{ text: "Hello" }, { text: " world" }, { text: "!" }];
+
+        mockGeminiGenerateContentStream.mockResolvedValue({
+          [Symbol.asyncIterator]: async function* () {
+            for (const chunk of chunks) {
+              yield chunk;
+            }
+          },
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        const collected: string[] = [];
+        for await (const chunk of provider.streamChat([
+          { role: "user", content: "Hello" },
+        ])) {
+          collected.push(chunk);
+        }
+
+        expect(collected).toEqual(["Hello", " world", "!"]);
       });
-
-      const { chat } = await import("@/lib/ai/gemini");
-      await chat("Help me", [], "Pro tier user, active since 2024");
-
-      const callArgs = mockGenerateContent.mock.calls[0][0];
-      expect(callArgs.config.systemInstruction).toContain(
-        "Pro tier user, active since 2024",
-      );
-    });
-
-    it("should convert history to Gemini format", async () => {
-      mockGenerateContent.mockResolvedValue({
-        text: "Follow-up response",
-        usageMetadata: {},
-      });
-
-      const { chat } = await import("@/lib/ai/gemini");
-      await chat("Follow up", [
-        { role: "user", content: "First message" },
-        { role: "assistant", content: "First reply" },
-      ]);
-
-      const callArgs = mockGenerateContent.mock.calls[0][0];
-      expect(callArgs.contents[0]).toEqual({
-        role: "user",
-        parts: [{ text: "First message" }],
-      });
-      expect(callArgs.contents[1]).toEqual({
-        role: "model",
-        parts: [{ text: "First reply" }],
-      });
-    });
-
-    it("should handle empty text response gracefully", async () => {
-      mockGenerateContent.mockResolvedValue({
-        text: "",
-        usageMetadata: {},
-      });
-
-      const { chat } = await import("@/lib/ai/gemini");
-      const result = await chat("Test");
-
-      expect(result.message).toBe("");
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // Gemini chatStream
-  // ---------------------------------------------------------------------------
+  // ===========================================================================
+  // OPENAI PROVIDER
+  // ===========================================================================
 
-  describe("Gemini chatStream", () => {
-    it("should yield streamed text chunks", async () => {
-      const chunks = [{ text: "Hello" }, { text: " world" }, { text: "!" }];
+  describe("OpenAIProvider", () => {
+    describe("chat", () => {
+      it("should return response text", async () => {
+        mockOpenAIChatCreate.mockResolvedValue({
+          choices: [
+            {
+              message: { content: "OpenAI response" },
+              finish_reason: "stop",
+            },
+          ],
+        });
 
-      mockGenerateContentStream.mockResolvedValue({
-        [Symbol.asyncIterator]: async function* () {
-          for (const chunk of chunks) {
-            yield chunk;
-          }
-        },
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+        const result = await provider.chat([
+          { role: "user", content: "Hello" },
+        ]);
+
+        expect(result.text).toBe("OpenAI response");
+        expect(result.finishReason).toBe("stop");
       });
 
-      const { chatStream } = await import("@/lib/ai/gemini");
-      const collected: string[] = [];
-      for await (const chunk of chatStream("Hello")) {
-        collected.push(chunk);
-      }
+      it("should prepend systemInstruction as system message", async () => {
+        mockOpenAIChatCreate.mockResolvedValue({
+          choices: [
+            { message: { content: "Response" }, finish_reason: "stop" },
+          ],
+        });
 
-      expect(collected).toEqual(["Hello", " world", "!"]);
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+        await provider.chat([{ role: "user", content: "Help" }], {
+          systemInstruction: "You are a helpful assistant",
+        });
+
+        const callArgs = mockOpenAIChatCreate.mock.calls[0][0];
+        expect(callArgs.messages[0]).toEqual({
+          role: "system",
+          content: "You are a helpful assistant",
+        });
+        expect(callArgs.messages[1]).toEqual({
+          role: "user",
+          content: "Help",
+        });
+      });
+
+      it("should handle empty response gracefully", async () => {
+        mockOpenAIChatCreate.mockResolvedValue({
+          choices: [{ message: { content: "" }, finish_reason: "stop" }],
+        });
+
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+        const result = await provider.chat([{ role: "user", content: "Test" }]);
+
+        expect(result.text).toBe("");
+      });
+    });
+
+    describe("streamChat", () => {
+      it("should yield streamed text chunks", async () => {
+        const streamChunks = [
+          { choices: [{ delta: { content: "Hello" } }] },
+          { choices: [{ delta: { content: " world" } }] },
+          { choices: [{ delta: { content: "!" } }] },
+        ];
+
+        mockOpenAIChatCreate.mockResolvedValue({
+          [Symbol.asyncIterator]: async function* () {
+            for (const chunk of streamChunks) {
+              yield chunk;
+            }
+          },
+        });
+
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+        const collected: string[] = [];
+        for await (const chunk of provider.streamChat([
+          { role: "user", content: "Hello" },
+        ])) {
+          collected.push(chunk);
+        }
+
+        expect(collected).toEqual(["Hello", " world", "!"]);
+      });
+    });
+
+    describe("generateEmbedding", () => {
+      it("should return embedding vector", async () => {
+        const fakeEmbedding = Array.from({ length: 3072 }, (_, i) => i * 0.001);
+        mockOpenAIEmbeddingsCreate.mockResolvedValue({
+          data: [{ embedding: fakeEmbedding }],
+        });
+
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+        const result = await provider.generateEmbedding("Test text");
+
+        expect(result.embedding).toEqual(fakeEmbedding);
+        expect(result.dimensions).toBe(3072);
+        expect(mockOpenAIEmbeddingsCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "text-embedding-3-large",
+            input: "Test text",
+            dimensions: 3072,
+          }),
+        );
+      });
     });
   });
 
-  // ---------------------------------------------------------------------------
-  // ElevenLabs generateVoice
-  // ---------------------------------------------------------------------------
+  // ===========================================================================
+  // ANTHROPIC PROVIDER
+  // ===========================================================================
+
+  describe("AnthropicProvider", () => {
+    describe("chat", () => {
+      it("should return response text from text block", async () => {
+        mockAnthropicMessagesCreate.mockResolvedValue({
+          content: [{ type: "text", text: "Claude response" }],
+          stop_reason: "end_turn",
+        });
+
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+        const result = await provider.chat([
+          { role: "user", content: "Hello" },
+        ]);
+
+        expect(result.text).toBe("Claude response");
+        expect(result.finishReason).toBe("end_turn");
+      });
+
+      it("should pass system instruction as separate system param", async () => {
+        mockAnthropicMessagesCreate.mockResolvedValue({
+          content: [{ type: "text", text: "Response" }],
+          stop_reason: "end_turn",
+        });
+
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+        await provider.chat([{ role: "user", content: "Help" }], {
+          systemInstruction: "You are Claude",
+        });
+
+        const callArgs = mockAnthropicMessagesCreate.mock.calls[0][0];
+        expect(callArgs.system).toBe("You are Claude");
+        expect(callArgs.messages).toEqual([{ role: "user", content: "Help" }]);
+      });
+
+      it("should handle empty content array", async () => {
+        mockAnthropicMessagesCreate.mockResolvedValue({
+          content: [],
+          stop_reason: "end_turn",
+        });
+
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+        const result = await provider.chat([{ role: "user", content: "Test" }]);
+
+        expect(result.text).toBe("");
+      });
+    });
+
+    describe("streamChat", () => {
+      it("should yield streamed text deltas", async () => {
+        const streamEvents = [
+          {
+            type: "content_block_delta",
+            delta: { type: "text_delta", text: "Hello" },
+          },
+          {
+            type: "content_block_delta",
+            delta: { type: "text_delta", text: " world" },
+          },
+          { type: "message_stop" },
+        ];
+
+        mockAnthropicMessagesStream.mockReturnValue({
+          [Symbol.asyncIterator]: async function* () {
+            for (const event of streamEvents) {
+              yield event;
+            }
+          },
+        });
+
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+        const collected: string[] = [];
+        for await (const chunk of provider.streamChat([
+          { role: "user", content: "Hello" },
+        ])) {
+          collected.push(chunk);
+        }
+
+        expect(collected).toEqual(["Hello", " world"]);
+      });
+    });
+
+    describe("generateEmbedding", () => {
+      it("should throw — Anthropic does not support embeddings", async () => {
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+
+        await expect(provider.generateEmbedding()).rejects.toThrow(
+          "does not support embeddings",
+        );
+      });
+    });
+  });
+
+  // ===========================================================================
+  // DEEPSEEK PROVIDER
+  // ===========================================================================
+
+  describe("DeepSeekProvider", () => {
+    describe("chat", () => {
+      it("should return response text via OpenAI-compatible SDK", async () => {
+        mockOpenAIChatCreate.mockResolvedValue({
+          choices: [
+            {
+              message: { content: "DeepSeek response" },
+              finish_reason: "stop",
+            },
+          ],
+        });
+
+        const { DeepSeekProvider } =
+          await import("@/lib/ai/providers/deepseek");
+        const provider = new DeepSeekProvider();
+        const result = await provider.chat([
+          { role: "user", content: "Hello" },
+        ]);
+
+        expect(result.text).toBe("DeepSeek response");
+        expect(result.finishReason).toBe("stop");
+      });
+
+      it("should prepend systemInstruction as system message", async () => {
+        mockOpenAIChatCreate.mockResolvedValue({
+          choices: [
+            { message: { content: "Response" }, finish_reason: "stop" },
+          ],
+        });
+
+        const { DeepSeekProvider } =
+          await import("@/lib/ai/providers/deepseek");
+        const provider = new DeepSeekProvider();
+        await provider.chat([{ role: "user", content: "Help" }], {
+          systemInstruction: "You are DeepSeek",
+        });
+
+        const callArgs = mockOpenAIChatCreate.mock.calls[0][0];
+        expect(callArgs.messages[0]).toEqual({
+          role: "system",
+          content: "You are DeepSeek",
+        });
+      });
+    });
+
+    describe("streamChat", () => {
+      it("should yield streamed text chunks", async () => {
+        const streamChunks = [
+          { choices: [{ delta: { content: "Deep" } }] },
+          { choices: [{ delta: { content: "Seek" } }] },
+        ];
+
+        mockOpenAIChatCreate.mockResolvedValue({
+          [Symbol.asyncIterator]: async function* () {
+            for (const chunk of streamChunks) {
+              yield chunk;
+            }
+          },
+        });
+
+        const { DeepSeekProvider } =
+          await import("@/lib/ai/providers/deepseek");
+        const provider = new DeepSeekProvider();
+        const collected: string[] = [];
+        for await (const chunk of provider.streamChat([
+          { role: "user", content: "Hello" },
+        ])) {
+          collected.push(chunk);
+        }
+
+        expect(collected).toEqual(["Deep", "Seek"]);
+      });
+    });
+
+    describe("generateEmbedding", () => {
+      it("should throw — DeepSeek does not support embeddings", async () => {
+        const { DeepSeekProvider } =
+          await import("@/lib/ai/providers/deepseek");
+        const provider = new DeepSeekProvider();
+
+        await expect(provider.generateEmbedding()).rejects.toThrow(
+          "does not support embeddings",
+        );
+      });
+    });
+  });
+
+  // ===========================================================================
+  // ELEVENLABS
+  // ===========================================================================
 
   describe("ElevenLabs generateVoice", () => {
     it("should call TTS and return audio buffer", async () => {
-      // generateVoice expects an async iterable from textToSpeech.convert
       const audioData = new Uint8Array([1, 2, 3, 4]);
       const asyncIterable = {
         [Symbol.asyncIterator]: async function* () {
@@ -192,17 +564,13 @@ describe("AI Services", () => {
       expect(result.audioBuffer.byteLength).toBe(4);
       expect(result.contentType).toBe("audio/mpeg");
       expect(mockTTSConvert).toHaveBeenCalledWith(
-        expect.any(String), // voiceId
+        expect.any(String),
         expect.objectContaining({
           text: "Hello world",
         }),
       );
     });
   });
-
-  // ---------------------------------------------------------------------------
-  // ElevenLabs transcribeAudio
-  // ---------------------------------------------------------------------------
 
   describe("ElevenLabs transcribeAudio", () => {
     it("should call STT and return transcription text", async () => {

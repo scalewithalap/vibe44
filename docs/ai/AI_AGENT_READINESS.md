@@ -76,21 +76,21 @@ Together: architectural constraints + procedural knowledge for correct operation
 
 Every directory = one domain. No file serves two masters. Average file: <200 lines.
 
-| Directory                 | Files | Avg Lines | Domain           |
-| :------------------------ | ----: | --------: | :--------------- |
-| `app/(auth)/`             |     6 |      ~100 | Auth pages       |
-| `app/(marketing)/`        |    14 |      ~120 | Public marketing |
-| `app/(protected)/`        |    38 |      ~150 | Dashboard pages  |
-| `app/actions/`            |    25 |      ~200 | Server Actions   |
-| `components/ui/`          |   57+ |       ~80 | UI primitives    |
-| `components/marketing/`   |    20 |      ~100 | Landing sections |
-| `components/dashboard/`   |    31 |      ~120 | Dashboard UI     |
-| `components/super-admin/` |    16 |      ~150 | Admin modules    |
-| `components/auth/`        |    10 |      ~100 | Auth UI          |
-| `components/support/`     |    11 |      ~120 | Support widgets  |
-| `lib/payments/`           |    10 |      ~150 | Payment adapters |
-| `lib/ai/`                 |     6 |      ~120 | Gemini, RAG      |
-| `lib/email/`              |    13 |      ~100 | Email adapters   |
+| Directory                 | Files | Avg Lines | Domain                    |
+| :------------------------ | ----: | --------: | :------------------------ |
+| `app/(auth)/`             |     6 |      ~100 | Auth pages                |
+| `app/(marketing)/`        |    14 |      ~120 | Public marketing          |
+| `app/(protected)/`        |    38 |      ~150 | Dashboard pages           |
+| `app/actions/`            |    25 |      ~200 | Server Actions            |
+| `components/ui/`          |   57+ |       ~80 | UI primitives             |
+| `components/marketing/`   |    20 |      ~100 | Landing sections          |
+| `components/dashboard/`   |    31 |      ~120 | Dashboard UI              |
+| `components/super-admin/` |    16 |      ~150 | Admin modules             |
+| `components/auth/`        |    10 |      ~100 | Auth UI                   |
+| `components/support/`     |    11 |      ~120 | Support widgets           |
+| `lib/payments/`           |    10 |      ~150 | Payment adapters          |
+| `lib/ai/`                 |    11 |      ~150 | Universal AI Adapter, RAG |
+| `lib/email/`              |    13 |      ~100 | Email adapters            |
 
 ### 2. Zero `any` — Strict Types
 
@@ -179,7 +179,7 @@ SKILL.md declares it. Every existing action reinforces it.
 | Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`     | 29+ languages, Web Audio API                                |
 | Voice (STT)        | ElevenLabs `scribe_v2`                  | Multilingual, MediaRecorder API, diarization, event tagging |
 | Credits            | PostgreSQL `FOR UPDATE`                 | Atomic deduction, monthly reset, tier-based                 |
-| Legal Generator    | Gemini                                  | Privacy, ToS, Refund — version-controlled                   |
+| Legal Generator    | Universal AI Provider                   | Privacy, ToS, Refund — version-controlled                   |
 
 ---
 

@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * Google Gemini implementation of the AIProvider interface.
- * Migrated from lib/ai/client.ts, lib/ai/gemini.ts, lib/ai/embeddings.ts,
+ * Migrated from lib/ai/client.ts, lib/ai/embeddings.ts,
  * and lib/ai/legal.ts.
  *
  * Models:
