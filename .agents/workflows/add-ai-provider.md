@@ -6,7 +6,7 @@ description: Add a new AI provider to the Universal AI Provider Adapter — impl
 
 ## Prerequisites
 
-- Read `.agent/skills/agentnative-backend/SKILL.md` (AI Services section)
+- Read `.agents/skills/agentnative-backend/SKILL.md` (AI Services section)
 - Read `lib/ai/types.ts` for the `AIProvider` interface contract
 
 ## Steps
@@ -36,12 +36,33 @@ export class NewProvider implements AIProvider {
     // Initialize SDK client
   }
 
-  async chat(messages: AIMessage[], options?: ChatOptions): Promise<ChatResponse> { /* ... */ }
-  async *streamChat(messages: AIMessage[], options?: ChatOptions): AsyncIterable<string> { /* ... */ }
-  async classifyIntent(input: string): Promise<IntentResult> { /* ... */ }
-  async generateEmbedding(text: string): Promise<EmbeddingResult> { /* ... */ }
-  async generateStructuredOutput<T>(prompt: string, schema: unknown): Promise<T> { /* ... */ }
-  async isAvailable(): Promise<boolean> { return !!process.env.NEW_PROVIDER_API_KEY; }
+  async chat(
+    messages: AIMessage[],
+    options?: ChatOptions,
+  ): Promise<ChatResponse> {
+    /* ... */
+  }
+  async *streamChat(
+    messages: AIMessage[],
+    options?: ChatOptions,
+  ): AsyncIterable<string> {
+    /* ... */
+  }
+  async classifyIntent(input: string): Promise<IntentResult> {
+    /* ... */
+  }
+  async generateEmbedding(text: string): Promise<EmbeddingResult> {
+    /* ... */
+  }
+  async generateStructuredOutput<T>(
+    prompt: string,
+    schema: unknown,
+  ): Promise<T> {
+    /* ... */
+  }
+  async isAvailable(): Promise<boolean> {
+    return !!process.env.NEW_PROVIDER_API_KEY;
+  }
 }
 ```
 
@@ -84,7 +105,7 @@ Create `tests/unit/services/ai-<provider>-provider.test.ts`:
 
 ### 7. Update Documentation
 
-- Update `.agent/skills/agentnative-backend/SKILL.md` AI Services section
+- Update `.agents/skills/agentnative-backend/SKILL.md` AI Services section
 - Add provider to the supported list
 
 ### 8. Verify

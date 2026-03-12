@@ -6,7 +6,7 @@ argument-hint: "[template-name]"
 
 # Add Email Template
 
-> 📖 **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) · `.agent/skills/agentnative-i18n/SKILL.md`
+> 📖 **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) · `.agents/skills/agentnative-i18n/SKILL.md`
 
 ## 1. Create Template Component
 

@@ -6,21 +6,21 @@ description: Add a new email provider to the Email Adapter — implement EmailPr
 
 ## Prerequisites
 
-- Read `.agent/skills/agentnative-backend/SKILL.md` (Email section)
+- Read `.agents/skills/agentnative-backend/SKILL.md` (Email section)
 - Read `lib/email/types.ts` for the `EmailProvider` interface contract
 - Read the new provider's **official SDK documentation** (npm README or API reference)
 
 ## Reference Files
 
-| File | Purpose |
-|------|---------|
-| `lib/email/types.ts` | `EmailProvider` interface, `SendEmailOptions`, `EmailResult`, `EmailConfig` |
-| `lib/email/index.ts` | Provider factory (`getEmailProvider`), `EmailProviderType`, fallback logic |
-| `lib/email/providers/sendgrid.ts` | Reference implementation (SDK-based, batch chunking) |
-| `lib/email/providers/postmark.ts` | Reference implementation (raw `fetch`, REST API) |
-| `lib/email/providers/resend.ts` | Reference implementation (SDK-based, batch chunking) |
-| `lib/email/providers/brevo.ts` | Reference implementation (Fern SDK client) |
-| `.env.example` | Environment variable declarations |
+| File                              | Purpose                                                                     |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `lib/email/types.ts`              | `EmailProvider` interface, `SendEmailOptions`, `EmailResult`, `EmailConfig` |
+| `lib/email/index.ts`              | Provider factory (`getEmailProvider`), `EmailProviderType`, fallback logic  |
+| `lib/email/providers/sendgrid.ts` | Reference implementation (SDK-based, batch chunking)                        |
+| `lib/email/providers/postmark.ts` | Reference implementation (raw `fetch`, REST API)                            |
+| `lib/email/providers/resend.ts`   | Reference implementation (SDK-based, batch chunking)                        |
+| `lib/email/providers/brevo.ts`    | Reference implementation (Fern SDK client)                                  |
+| `.env.example`                    | Environment variable declarations                                           |
 
 ## Steps
 
@@ -128,47 +128,55 @@ export const <provider>Provider = new <Provider>Provider();
 
 When mapping `SendEmailOptions` fields to the provider's API, verify each field against the **official docs**:
 
-| `SendEmailOptions` field | Description | Notes |
-|--------------------------|-------------|-------|
-| `to` | `string \| string[]` | Some APIs take comma-separated strings, others take arrays of `{email}` objects |
-| `from` | Sender override | Fall back to `config.fromEmail` / `config.fromName` |
-| `subject` | Email subject | Always a plain string |
-| `html` / `react` | HTML body | Render `react` via `render()` from `@react-email/components` |
-| `text` | Plain text body | Optional fallback |
-| `replyTo` | Reply-to address | Some APIs accept string, others accept `{email}` objects |
-| `cc` / `bcc` | Carbon copy | Check if provider accepts arrays or comma-separated strings |
-| `headers` | Custom headers | Format varies: `Record<string, string>` vs `[{Name, Value}]` |
-| `tags` | Analytics tags | `[{name, value}]` — map to provider equivalent (categories, tags, etc.) |
-| `scheduledAt` | Schedule send | ISO string — check if provider needs Unix timestamp or ISO format |
+| `SendEmailOptions` field | Description          | Notes                                                                           |
+| ------------------------ | -------------------- | ------------------------------------------------------------------------------- |
+| `to`                     | `string \| string[]` | Some APIs take comma-separated strings, others take arrays of `{email}` objects |
+| `from`                   | Sender override      | Fall back to `config.fromEmail` / `config.fromName`                             |
+| `subject`                | Email subject        | Always a plain string                                                           |
+| `html` / `react`         | HTML body            | Render `react` via `render()` from `@react-email/components`                    |
+| `text`                   | Plain text body      | Optional fallback                                                               |
+| `replyTo`                | Reply-to address     | Some APIs accept string, others accept `{email}` objects                        |
+| `cc` / `bcc`             | Carbon copy          | Check if provider accepts arrays or comma-separated strings                     |
+| `headers`                | Custom headers       | Format varies: `Record<string, string>` vs `[{Name, Value}]`                    |
+| `tags`                   | Analytics tags       | `[{name, value}]` — map to provider equivalent (categories, tags, etc.)         |
+| `scheduledAt`            | Schedule send        | ISO string — check if provider needs Unix timestamp or ISO format               |
 
 ### 4. Batch Limit Reference
 
 Always enforce the provider's batch limit with auto-chunking:
 
-| Provider | Batch Limit | Method |
-|----------|-------------|--------|
-| Postmark | 500 | Native `/email/batch` endpoint |
-| Resend | 100 | Native `batch.send()` SDK method |
-| SendGrid | 1000 | `sgMail.send(array)` parallel send |
-| Brevo | N/A | Sequential via `Promise.allSettled()` |
-| **New** | **Check docs** | Implement chunking accordingly |
+| Provider | Batch Limit    | Method                                |
+| -------- | -------------- | ------------------------------------- |
+| Postmark | 500            | Native `/email/batch` endpoint        |
+| Resend   | 100            | Native `batch.send()` SDK method      |
+| SendGrid | 1000           | `sgMail.send(array)` parallel send    |
+| Brevo    | N/A            | Sequential via `Promise.allSettled()` |
+| **New**  | **Check docs** | Implement chunking accordingly        |
 
 ### 5. Register in Factory
 
 Edit `lib/email/index.ts`:
 
 1. Add to `EmailProviderType` union:
+
    ```typescript
-   type EmailProviderType = "postmark" | "resend" | "sendgrid" | "brevo" | "<provider>";
+   type EmailProviderType =
+     | "postmark"
+     | "resend"
+     | "sendgrid"
+     | "brevo"
+     | "<provider>";
    ```
 
 2. Add env check to `isProviderAvailable()`:
+
    ```typescript
    case "<provider>":
      return !!process.env.<PROVIDER>_API_KEY;
    ```
 
 3. Add dynamic import case to **both** the primary switch and fallback switch inside `getEmailProvider()`:
+
    ```typescript
    case "<provider>": {
      const { <provider>Provider } = await import("./providers/<provider>");
@@ -206,6 +214,7 @@ function extract<Provider>Error(error: unknown): string {
 ```
 
 Key patterns by provider type:
+
 - **SDK-based**: Check the SDK's error class/type from docs
 - **REST API-based**: Check `response.ok` and parse error JSON
 
@@ -221,7 +230,7 @@ Create `tests/unit/services/email-<provider>-provider.test.ts`:
 
 ### 9. Update Documentation
 
-- Update `.agent/skills/agentnative-backend/SKILL.md` — Email Adapter section
+- Update `.agents/skills/agentnative-backend/SKILL.md` — Email Adapter section
 - Add provider to the supported providers list
 
 ### 10. Verify

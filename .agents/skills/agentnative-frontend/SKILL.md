@@ -31,7 +31,7 @@ user-invocable: false
 > 6. Adding `"use client"` to data-fetch-only components — keep as RSC
 > 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
 >
-> **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agent/skills/agentnative-i18n/SKILL.md`.
+> **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/agentnative-i18n/SKILL.md`.
 
 ---
 
@@ -265,15 +265,15 @@ onKeyDown={(e) => {
 
 AgentNative MUST be 100% functional and visually polished down to 320px mobile viewports (e.g., iPhone SE).
 
-| Rule                 | Description                                                                                       | Implementation                                                                                |
-| :------------------- | :------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------- |
-| **No Fixed Bounds**  | Never use hardcoded absolute widths (`w-[400px]`, `w-[600px]`). It will overflow micro-viewports. | Use bounding constraints: `w-full max-w-lg` or `max-w-[calc(100vw-2rem)]`.                    |
-| **Prevent iOS Zoom** | iOS Safari auto-zooms into inputs if `font-size` is < 16px, ruining layouts.                      | Inputs MUST be 16px on mobile: `text-base md:text-sm`.                                        |
-| **Grid Stacking**    | Rigid multi-column grids (`grid-cols-2`) break on 320px screens.                                  | Always provide stacking fallbacks: `flex-col sm:grid-cols-2` or `grid-cols-1 sm:grid-cols-2`. |
-| **Data Overflow**    | Data tables, detailed charts, or code blocks force horizontal page shifts.                        | Wrap horizontally-wide content inside `overflow-x-auto` to allow localized scrolling.         |
-| **Root Overflow**    | Complex positioning can sporadically cause the entire HTML body to horizontally scroll.           | Ensure top-level layouts use `overflow-x-hidden`.                                             |
-| **Overlay Height**   | Mobile navigation overlays/modals can extend beyond the viewport on short devices.               | Apply `max-h-[calc(100vh-6rem)]` with `overflow-y-auto` and a `custom-scrollbar` class.         |
-| **CTA Visibility**   | Top-right CTAs visually collide with the mobile menu overlay when both are visible.              | Conditionally hide header CTAs when mobile menu is open: `${isOpen ? "hidden md:flex" : "flex"}`. |
+| Rule                 | Description                                                                                       | Implementation                                                                                    |
+| :------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------ |
+| **No Fixed Bounds**  | Never use hardcoded absolute widths (`w-[400px]`, `w-[600px]`). It will overflow micro-viewports. | Use bounding constraints: `w-full max-w-lg` or `max-w-[calc(100vw-2rem)]`.                        |
+| **Prevent iOS Zoom** | iOS Safari auto-zooms into inputs if `font-size` is < 16px, ruining layouts.                      | Inputs MUST be 16px on mobile: `text-base md:text-sm`.                                            |
+| **Grid Stacking**    | Rigid multi-column grids (`grid-cols-2`) break on 320px screens.                                  | Always provide stacking fallbacks: `flex-col sm:grid-cols-2` or `grid-cols-1 sm:grid-cols-2`.     |
+| **Data Overflow**    | Data tables, detailed charts, or code blocks force horizontal page shifts.                        | Wrap horizontally-wide content inside `overflow-x-auto` to allow localized scrolling.             |
+| **Root Overflow**    | Complex positioning can sporadically cause the entire HTML body to horizontally scroll.           | Ensure top-level layouts use `overflow-x-hidden`.                                                 |
+| **Overlay Height**   | Mobile navigation overlays/modals can extend beyond the viewport on short devices.                | Apply `max-h-[calc(100vh-6rem)]` with `overflow-y-auto` and a `custom-scrollbar` class.           |
+| **CTA Visibility**   | Top-right CTAs visually collide with the mobile menu overlay when both are visible.               | Conditionally hide header CTAs when mobile menu is open: `${isOpen ? "hidden md:flex" : "flex"}`. |
 
 ---
 
@@ -310,7 +310,7 @@ import { config } from "@/lib/config";
 | `isEmailEnabled()`             | Email-dependent UI                                  |
 | `isAffiliatesEnabled()`        | Affiliate program UI + admin module                 |
 | `isSupportTicketsEnabled()`    | Support ticket UI + admin module                    |
-| `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links     |
+| `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links        |
 | `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)  |
 
 ### Server-Driven Feature Stripping
@@ -335,7 +335,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 
 ## Code Commenting Policy
 
-> 📖 **Canonical reference:** `.agent/skills/agentnative-backend/references/code-commenting.md`
+> 📖 **Canonical reference:** `.agents/skills/agentnative-backend/references/code-commenting.md`
 >
 > The same 4-layer hierarchy (L1 File Header, L2 Section Separator, L3 Declaration Doc, L4 Inline) applies to all `.tsx` files. Frontend-specific additions:
 >

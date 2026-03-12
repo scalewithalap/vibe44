@@ -1,6 +1,6 @@
 # 📋 Workflows
 
-> 16 step-by-step playbooks in `.agent/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
+> 16 step-by-step playbooks in `.agents/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
 
 ## How They Work
 
@@ -31,8 +31,8 @@ AI reads a workflow before performing a task. Each workflow:
 | Testing              | `testing.md`              | Playwright E2E + Vitest unit                   |
 | Remove Org Feature   | `remove-org-feature.md`   | Disable multi-tenancy safely                   |
 | Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                             |
-| Add AI Provider      | `add-ai-provider.md`      | `AIProvider` interface implementation           |
-| Add Email Provider   | `add-email-provider.md`   | `EmailProvider` interface implementation        |
+| Add AI Provider      | `add-ai-provider.md`      | `AIProvider` interface implementation          |
+| Add Email Provider   | `add-email-provider.md`   | `EmailProvider` interface implementation       |
 
 ---
 
@@ -41,7 +41,7 @@ AI reads a workflow before performing a task. Each workflow:
 ### With AI Agents
 
 ```text
-Read .agent/workflows/add-feature.md, then build a [feature name] feature.
+Read .agents/workflows/add-feature.md, then build a [feature name] feature.
 ```
 
 The workflow directs the agent to exact files, patterns, and verification steps.
@@ -104,12 +104,12 @@ Read: [SKILL.md sections + source files]
 
 ## 🔗 Relationship to Skills
 
-| Resource                              | Contains                          | Purpose          |
-| :------------------------------------ | :-------------------------------- | :--------------- |
-| `.agent/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context  |
-| `.agent/skills/agentnative-frontend/` | Design system, components, motion | Frontend context |
-| `.agent/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context     |
-| `.agent/workflows/`                   | Step-by-step procedures           | Task execution   |
+| Resource                               | Contains                          | Purpose          |
+| :------------------------------------- | :-------------------------------- | :--------------- |
+| `.agents/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context  |
+| `.agents/skills/agentnative-frontend/` | Design system, components, motion | Frontend context |
+| `.agents/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context     |
+| `.agents/workflows/`                   | Step-by-step procedures           | Task execution   |
 
 Skills = "what the architecture looks like" | Workflows = "how to change it safely"
 

@@ -38,7 +38,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                                    |
 | 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 30 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant.                                                |
-| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agent/skills/` + `.agent/workflows/` = zero hallucination.                                                                              |
+| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agents/skills/` + `.agents/workflows/` = zero hallucination.                                                                            |
 
 ---
 
@@ -173,16 +173,16 @@ Traditional cost: $2,000–5,000+ in legal fees. AgentNative includes AI-powered
 
 Complete AI support infrastructure — chat to knowledge base:
 
-| Feature                 | Technology                         | Description                                                 |
-| :---------------------- | :--------------------------------- | :---------------------------------------------------------- |
-| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview      | Detects input language, responds in kind                    |
-| **AI Intent Detection** | Gemini `classifyIntent()`          | Escalation, priority classification — any language          |
-| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector  | Semantic search over your knowledge base                    |
-| **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API | Voice conversations in 29+ languages                        |
-| **Real-Time Sync**      | Supabase Realtime Broadcasts       | Live sync between user widget and admin                     |
-| **Lazy Creation**       | Server Actions                     | Conversations created on first message — zero empty records |
-| **Escalation**          | Support Tickets                    | AI escalates complex issues to human queue                  |
-| **Guest Access**        | localStorage persistence           | Non-auth users chat with history preserved                  |
+| Feature                 | Technology                              | Description                                                 |
+| :---------------------- | :-------------------------------------- | :---------------------------------------------------------- |
+| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview           | Detects input language, responds in kind                    |
+| **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language          |
+| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                    |
+| **Multilingual Voice**  | ElevenLabs TTS/STT + Web Audio API      | Voice conversations in 29+ languages                        |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and admin                     |
+| **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records |
+| **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                  |
+| **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                  |
 
 ### 🤝 Affiliate & Referral System
 
@@ -228,7 +228,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                     | Credit inflation via negatives         |
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                  | Privilege escalation                   |
 | **Cursor Pagination**    | All admin queries cursor-based                                 | Memory exhaustion                      |
-| **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK   | User-fabricated or negative invoices   |
+| **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK       | User-fabricated or negative invoices   |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder                     | Cross-user file uploads                |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first            | Deploying broken code                  |
 
@@ -367,22 +367,22 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer          | Technology                       | Why                                                                                                          |
-| :------------- | :------------------------------- | :----------------------------------------------------------------------------------------------------------- |
-| **Framework**  | Next.js 16 (App Router)          | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security. |
-| **Styling**    | Tailwind v4 + shadcn/ui          | Native CSS approach. Component ownership (no npm dependency).                                                |
-| **Language**   | TypeScript 5 (Strict) + Zod      | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                              |
-| **Database**   | Supabase (PostgreSQL 15)         | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
-| **ORM**        | Drizzle ORM                      | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
-| **Payments**   | Universal Adapter                | Strategy Pattern — 5 providers. Swap via env var.                                                            |
-| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo) | Deliverability + DX. Swap via env var. 12 i18n-ready React Email templates.                              |
-| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var. |
-| **Embeddings** | `gemini-embedding-2-preview`       | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
-| **Voice**      | ElevenLabs + Web Audio API       | High-quality TTS/STT. No UI framework dependencies.                                                          |
-| **Queue**      | Upstash QStash                   | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
-| **Analytics**  | Universal Adapter (9 providers)  | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
-| **Rate Limit** | Upstash Redis                    | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
-| **i18n**       | next-intl (EN/ES/FR)             | Cookie-based locale switcher. 14 sub-modules. Automated discrepancy detection.                               |
+| Layer          | Technology                                              | Why                                                                                                          |
+| :------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
+| **Framework**  | Next.js 16 (App Router)                                 | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security. |
+| **Styling**    | Tailwind v4 + shadcn/ui                                 | Native CSS approach. Component ownership (no npm dependency).                                                |
+| **Language**   | TypeScript 5 (Strict) + Zod                             | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                              |
+| **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
+| **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
+| **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                            |
+| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 12 i18n-ready React Email templates.                                  |
+| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.              |
+| **Embeddings** | `gemini-embedding-2-preview`                            | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
+| **Voice**      | ElevenLabs + Web Audio API                              | High-quality TTS/STT. No UI framework dependencies.                                                          |
+| **Queue**      | Upstash QStash                                          | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
+| **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
+| **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
+| **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Automated discrepancy detection.                               |
 
 ---
 
@@ -398,15 +398,15 @@ Every technology choice is strategic:
 
 Service accounts needed:
 
-| Service              | Required?          | What You Need                                                     | Free Tier?             |
-| :------------------- | :----------------- | :---------------------------------------------------------------- | :--------------------- |
-| **Supabase**         | ✅ Yes             | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DATABASE_URL` | ✅ 2 free projects     |
-| **Payment Provider** | ⚡ For billing     | Stripe, Polar, LS, Dodo, or Creem credentials                     | ✅ Test mode           |
-| **Gemini**           | ⚡ For AI          | `GEMINI_API_KEY`                                                  | ✅ Free (1,500 RPD)    |
-| **Upstash**          | ⚡ For rate limits | `UPSTASH_REDIS_REST_URL` + token                                  | ✅ Free (10K/day)      |
+| Service              | Required?          | What You Need                                                                   | Free Tier?             |
+| :------------------- | :----------------- | :------------------------------------------------------------------------------ | :--------------------- |
+| **Supabase**         | ✅ Yes             | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`               | ✅ 2 free projects     |
+| **Payment Provider** | ⚡ For billing     | Stripe, Polar, LS, Dodo, or Creem credentials                                   | ✅ Test mode           |
+| **Gemini**           | ⚡ For AI          | `GEMINI_API_KEY`                                                                | ✅ Free (1,500 RPD)    |
+| **Upstash**          | ⚡ For rate limits | `UPSTASH_REDIS_REST_URL` + token                                                | ✅ Free (10K/day)      |
 | **Email**            | ⚡ For emails      | `SENDGRID_API_KEY` or `RESEND_API_KEY` or `POSTMARK_API_KEY` or `BREVO_API_KEY` | ✅ Dev mode            |
-| **ElevenLabs**       | ⚡ For voice       | `ELEVENLABS_API_KEY`                                              | ✅ Free (10K chars/mo) |
-| **DataFast**         | ⚡ For analytics   | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`                                 | ✅ Free tier           |
+| **ElevenLabs**       | ⚡ For voice       | `ELEVENLABS_API_KEY`                                                            | ✅ Free (10K chars/mo) |
+| **DataFast**         | ⚡ For analytics   | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`                                               | ✅ Free tier           |
 
 > 💡 Only Supabase is required to start. Everything else degrades gracefully — features simply disable without credentials.
 
@@ -563,13 +563,13 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ### 🏗️ Architecture & Design
 
-| Document                                                 | Description                               |
-| :------------------------------------------------------- | :---------------------------------------- |
-| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)     | System architecture, data flows, ERD      |
-| [PAYMENTS.md](docs/architecture/PAYMENTS.md)             | Payment system architecture               |
-| [AI_AGENT_READINESS.md](docs/ai/AI_AGENT_READINESS.md)   | AI agent integration, machine readability |
-| [DATABASE.md](docs/architecture/DATABASE.md)             | Schema and conventions                    |
-| [i18n SKILL.md](.agent/skills/agentnative-i18n/SKILL.md) | Namespace routing, locale architecture    |
+| Document                                                  | Description                               |
+| :-------------------------------------------------------- | :---------------------------------------- |
+| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)      | System architecture, data flows, ERD      |
+| [PAYMENTS.md](docs/architecture/PAYMENTS.md)              | Payment system architecture               |
+| [AI_AGENT_READINESS.md](docs/ai/AI_AGENT_READINESS.md)    | AI agent integration, machine readability |
+| [DATABASE.md](docs/architecture/DATABASE.md)              | Schema and conventions                    |
+| [i18n SKILL.md](.agents/skills/agentnative-i18n/SKILL.md) | Namespace routing, locale architecture    |
 
 ### 🔒 Security & Quality
 
@@ -579,7 +579,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)                   | STRIDE analysis + 6 abuse case scenarios  |
 | [LLM_SECURITY.md](docs/security/LLM_SECURITY.md)                   | Prompt injection audit, SSRF protections  |
 | [SUPPLY_CHAIN_SECURITY.md](docs/security/SUPPLY_CHAIN_SECURITY.md) | SBOM, Dependabot, CI audit pipeline       |
-| [WORKFLOWS.md](docs/operations/WORKFLOWS.md)                       | `.agent/workflows` system guide           |
+| [WORKFLOWS.md](docs/operations/WORKFLOWS.md)                       | `.agents/workflows` system guide          |
 | [GOD_LEVEL_PROMPTS.md](docs/GOD_LEVEL_PROMPTS.md)                  | AI assistant prompt library               |
 
 ### 🚀 Deployment & Operations

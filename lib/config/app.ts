@@ -122,7 +122,7 @@ export const config = {
    * 5. Run `npm run build` to verify
    *
    * @see /i18n/routing.ts for routing configuration
-   * @see /.agent/workflows/add-locale.md for full workflow
+   * @see /.agents/workflows/add-locale.md for full workflow
    */
   i18n: {
     /** Supported locales (ISO 639-1 codes) */

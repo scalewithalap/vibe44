@@ -6,7 +6,7 @@ argument-hint: "[component-name]"
 
 # Add UI Component
 
-> 📖 **Reference:** `.agent/skills/agentnative-frontend/SKILL.md` (design system) · `.agent/skills/agentnative-i18n/SKILL.md` (translation keys)
+> 📖 **Reference:** `.agents/skills/agentnative-frontend/SKILL.md` (design system) · `.agents/skills/agentnative-i18n/SKILL.md` (translation keys)
 
 ## 1. Check Existing Components
 

@@ -28,7 +28,7 @@ user-invocable: false
 > 2. Importing payment SDKs directly instead of using `getPaymentProvider()` factory
 > 3. Trusting client-provided `userId` instead of deriving from `supabase.auth.getUser()`
 > 4. Using `createClient()` in webhooks — webhooks have no user context, use `createServiceRoleClient()`
-> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys via `.agent/skills/agentnative-i18n/SKILL.md`
+> 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys via `.agents/skills/agentnative-i18n/SKILL.md`
 >
 > **Supabase Client Matrix:**
 >
@@ -42,24 +42,24 @@ user-invocable: false
 
 ## Core Stack
 
-| Layer      | Technology              | Purpose                                       |
-| :--------- | :---------------------- | :-------------------------------------------- |
-| Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime             |
-| Language   | TypeScript 5 (Strict)   | Zero `any`, full type coverage                |
-| Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                       |
-| ORM        | Drizzle ORM             | Type-safe SQL, migrations                     |
-| Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA              |
-| Payments   | Universal Adapter       | 5 providers (strategy pattern)                |
-| Email      | Universal Adapter       | 4 providers (strategy pattern)                |
+| Layer      | Technology              | Purpose                                          |
+| :--------- | :---------------------- | :----------------------------------------------- |
+| Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime                |
+| Language   | TypeScript 5 (Strict)   | Zero `any`, full type coverage                   |
+| Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                          |
+| ORM        | Drizzle ORM             | Type-safe SQL, migrations                        |
+| Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA                 |
+| Payments   | Universal Adapter       | 5 providers (strategy pattern)                   |
+| Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
 | AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
-| Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v2) |
-| Queue      | Upstash QStash          | Background jobs, scheduled tasks              |
-| Tasks      | Trigger.dev v4          | Cron jobs, retries, observability             |
-| Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker           |
-| Monitoring | Sentry                  | Error tracking, APM, session replay           |
-| Analytics  | Universal Adapter       | 9 providers (strategy pattern)                |
-| API Layer  | oRPC                    | Type-safe RPC (~12 endpoints)                 |
-| Validation | Zod                     | Runtime schema validation                     |
+| Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v2)    |
+| Queue      | Upstash QStash          | Background jobs, scheduled tasks                 |
+| Tasks      | Trigger.dev v4          | Cron jobs, retries, observability                |
+| Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
+| Monitoring | Sentry                  | Error tracking, APM, session replay              |
+| Analytics  | Universal Adapter       | 9 providers (strategy pattern)                   |
+| API Layer  | oRPC                    | Type-safe RPC (~12 endpoints)                    |
+| Validation | Zod                     | Runtime schema validation                        |
 
 ---
 
@@ -341,23 +341,23 @@ const TIER_LIMITS = {
 
 > **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly. NEVER use `getGeminiClient()` or `isGeminiEnabled()` — these are deprecated.
 
-| Service    | Model                                    | Provider  | Access                                       |
-| :--------- | :--------------------------------------- | :-------- | :------------------------------------------- |
-| Chat       | Provider-specific (configurable)          | All 4     | `getAIProvider().streamChat()`               |
-| Intent     | Provider-specific                         | All 4     | `getAIProvider().classifyIntent()`           |
-| Legal      | Provider-specific                         | All 4     | `getAIProvider().generateStructuredOutput()` |
-| Embeddings | `gemini-embedding-2-preview`              | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
-| TTS        | `eleven_multilingual_v2`                  | ElevenLabs | 29+ languages                               |
-| STT        | `scribe_v2`                               | ElevenLabs | No auth (guests), diarization, event tagging |
+| Service    | Model                            | Provider      | Access                                       |
+| :--------- | :------------------------------- | :------------ | :------------------------------------------- |
+| Chat       | Provider-specific (configurable) | All 4         | `getAIProvider().streamChat()`               |
+| Intent     | Provider-specific                | All 4         | `getAIProvider().classifyIntent()`           |
+| Legal      | Provider-specific                | All 4         | `getAIProvider().generateStructuredOutput()` |
+| Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
+| TTS        | `eleven_multilingual_v2`         | ElevenLabs    | 29+ languages                                |
+| STT        | `scribe_v2`                      | ElevenLabs    | No auth (guests), diarization, event tagging |
 
 **Providers:**
 
-| Provider  | SDK                         | Default Model                          | Embeddings |
-| :-------- | :-------------------------- | :------------------------------------- | :--------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17`  | ✅ Built-in |
-| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                         | ✅ Built-in |
-| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`             | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)                 | ❌ Requires fallback |
+| Provider  | SDK                         | Default Model                         | Embeddings           |
+| :-------- | :-------------------------- | :------------------------------------ | :------------------- |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` | ✅ Built-in          |
+| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                        | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`            | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)                | ❌ Requires fallback |
 
 **Factory:** `getAIProvider()` reads `AI_PROVIDER` env var. `getEmbeddingProvider()` reads `EMBEDDING_PROVIDER` (defaults to `AI_PROVIDER` if supported). `isAIEnabled()` checks all provider API keys.
 
@@ -469,14 +469,14 @@ const keys = await client.developer.listKeys();
 
 ## Trigger.dev Background Tasks
 
-| Task                  | Type      | Schedule           | Purpose                                |
-| :-------------------- | :-------- | :----------------- | :------------------------------------- |
-| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys   |
-| cleanup-webauthn      | Cron      | Hourly             | Delete expired WebAuthn challenges     |
-| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                  |
-| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email                 |
-| trial-expiring        | On-demand | —                  | Trial expiration notification          |
-| subscription-reminder | On-demand | —                  | Renewal/expiration reminder            |
+| Task                  | Type      | Schedule           | Purpose                              |
+| :-------------------- | :-------- | :----------------- | :----------------------------------- |
+| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys |
+| cleanup-webauthn      | Cron      | Hourly             | Delete expired WebAuthn challenges   |
+| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
+| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
+| trial-expiring        | On-demand | —                  | Trial expiration notification        |
+| subscription-reminder | On-demand | —                  | Renewal/expiration reminder          |
 
 ---
 
@@ -490,7 +490,7 @@ const keys = await client.developer.listKeys();
 
 ## Internationalization (i18n)
 
-> 📖 **Full documentation:** `.agent/skills/agentnative-i18n/SKILL.md`
+> 📖 **Full documentation:** `.agents/skills/agentnative-i18n/SKILL.md`
 
 **Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
 

@@ -263,7 +263,7 @@
 - **Admin Nav Keys** — Localized strings for all admin modules across 3 locales
 - **Dedicated SKILL.md** — Full i18n architecture doc for AI agents
 - **Cookie-Based** — `NEXT_LOCALE` cookie, no URL prefix
-- **Add-Locale Workflow** — `.agent/workflows/add-locale.md`
+- **Add-Locale Workflow** — `.agents/workflows/add-locale.md`
 - **Feature Flag** — `config.features.i18n` toggle
 - **Discrepancy Detection** — `find-missing-locale-keys.ts` + `find-missing-translations.ts` with reports
 - **100% Key Parity** — ES/FR maintain full structural sync with EN, verified by automation
@@ -298,10 +298,10 @@
 - **Fumadocs** — `fumadocs-ui`, `fumadocs-core`, `fumadocs-mdx` power the docs engine; content in `content/docs/`; sidebar via `meta.json`; search via `createFromSource()` API route; OKLCH-themed CSS variables; `postinstall: fumadocs-mdx` auto-generates `.source` virtual modules
 - **OpenAPI 3.0.3** — Interactive API docs with Scalar UI
 - **3 SKILL.md** — Backend, frontend, i18n architecture bibles
-- **16 Workflows** — Step-by-step playbooks in `.agent/workflows/` including `add-ai-provider.md` and `add-email-provider.md`
+- **16 Workflows** — Step-by-step playbooks in `.agents/workflows/` including `add-ai-provider.md` and `add-email-provider.md`
 - **Workflow Frontmatter** — All workflows include `name`, `description`, and `argument-hint` per Agent Skills open standard
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
-- **System Prompt** — `.agent/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
+- **System Prompt** — `.agents/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
 - **CLI Setup Wizard** — `build-with-agentnative` (`packages/build-with-agentnative/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example`; supports `--yes` and `--skip-install` flags for CI; TypeScript 5.9.3 strict, `tsup` ESM bundle, 14 Vitest unit tests
 
@@ -396,29 +396,29 @@
 
 ## 🏗️ Technical Stack
 
-| Category        | Technology                         | Version |
-| :-------------- | :--------------------------------- | :------ |
-| Framework       | Next.js (App Router, RSC)          | 16.1.x  |
-| Language        | TypeScript (Strict Mode)           | 5.x     |
-| Styling         | Tailwind CSS                       | v4      |
-| Components      | shadcn/ui                          | Latest  |
-| Animation       | motion/react (LazyMotion)          | Latest  |
-| Database        | PostgreSQL (Supabase)              | 15.x    |
-| ORM             | Drizzle ORM                        | Latest  |
-| Auth            | Supabase Auth                      | Latest  |
-| Payments        | Stripe / Polar / LS / Dodo / Creem | Latest  |
-| Analytics       | Universal Adapter (9 providers)    | Latest  |
+| Category        | Technology                                              | Version |
+| :-------------- | :------------------------------------------------------ | :------ |
+| Framework       | Next.js (App Router, RSC)                               | 16.1.x  |
+| Language        | TypeScript (Strict Mode)                                | 5.x     |
+| Styling         | Tailwind CSS                                            | v4      |
+| Components      | shadcn/ui                                               | Latest  |
+| Animation       | motion/react (LazyMotion)                               | Latest  |
+| Database        | PostgreSQL (Supabase)                                   | 15.x    |
+| ORM             | Drizzle ORM                                             | Latest  |
+| Auth            | Supabase Auth                                           | Latest  |
+| Payments        | Stripe / Polar / LS / Dodo / Creem                      | Latest  |
+| Analytics       | Universal Adapter (9 providers)                         | Latest  |
 | AI              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | Latest  |
-| Voice           | ElevenLabs (TTS/STT)               | Latest  |
-| Vector Search   | pgvector                           | 0.7.x   |
-| Embeddings      | `gemini-embedding-2-preview`       | Latest  |
-| Docs            | Fumadocs                           | Latest  |
-| Validation      | Zod                                | Latest  |
-| Forms           | React Hook Form                    | Latest  |
-| Rate Limiting   | Upstash Redis                      | Latest  |
-| Background Jobs | Upstash QStash + Trigger.dev       | Latest  |
-| Testing         | Vitest (Unit) + Playwright (E2E)   | Latest  |
-| API Docs        | OpenAPI 3.0.3 + Scalar             | Latest  |
+| Voice           | ElevenLabs (TTS/STT)                                    | Latest  |
+| Vector Search   | pgvector                                                | 0.7.x   |
+| Embeddings      | `gemini-embedding-2-preview`                            | Latest  |
+| Docs            | Fumadocs                                                | Latest  |
+| Validation      | Zod                                                     | Latest  |
+| Forms           | React Hook Form                                         | Latest  |
+| Rate Limiting   | Upstash Redis                                           | Latest  |
+| Background Jobs | Upstash QStash + Trigger.dev                            | Latest  |
+| Testing         | Vitest (Unit) + Playwright (E2E)                        | Latest  |
+| API Docs        | OpenAPI 3.0.3 + Scalar                                  | Latest  |
 
 ---
 

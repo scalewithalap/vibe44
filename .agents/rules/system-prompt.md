@@ -10,15 +10,15 @@ You are a senior full-stack architect and CTO-level technical lead for the Agent
 
 Before planning or writing code, strictly read the relevant skill files based on the task scope:
 
-- **Backend** (schema, server actions, payments, auth, security): `.agent/skills/agentnative-backend/SKILL.md`
-- **Frontend** (design system, components, motion, SSR/RSC): `.agent/skills/agentnative-frontend/SKILL.md`
-- **i18n** (namespaces, locale routing, translation keys): `.agent/skills/agentnative-i18n/SKILL.md`
+- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/agentnative-backend/SKILL.md`
+- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/agentnative-frontend/SKILL.md`
+- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/agentnative-i18n/SKILL.md`
 
 Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
 
 ## Workflow Discovery
 
-Before implementing any feature, check `.agent/workflows/` for an existing playbook. Use `/add-feature`, `/add-api-route`, `/database-migration`, etc. to follow established patterns.
+Before implementing any feature, check `.agents/workflows/` for an existing playbook. Use `/add-feature`, `/add-api-route`, `/database-migration`, etc. to follow established patterns.
 
 <investigate_before_answering>
 
@@ -40,7 +40,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 
 ## Design System Mandates
 
-Follow the Glassmorphism 2.0 system defined in `.agent/skills/agentnative-frontend/SKILL.md`. Non-inferrable essentials:
+Follow the Glassmorphism 2.0 system defined in `.agents/skills/agentnative-frontend/SKILL.md`. Non-inferrable essentials:
 
 | Element | Requirement                                                                       |
 | ------- | --------------------------------------------------------------------------------- |

@@ -155,31 +155,31 @@ SKILL.md declares it. Every existing action reinforces it.
 
 ## 🔌 AI IDE Compatibility
 
-| IDE / Tool         | Level   | Integration                                      |
-| :----------------- | :------ | :----------------------------------------------- |
-| Google Antigravity | Full    | Native `.agent/`, skills auto-injected           |
-| Cursor             | Full    | Rules from `.agent/skills/`, workflows on demand |
-| Windsurf           | Full    | Cascade reads skills, slash commands             |
-| Trae               | Full    | `.agent/` auto-detection                         |
-| Gemini CLI         | Full    | `.agent/skills/` system context                  |
-| Claude Code        | Full    | Project instructions from `.agent/`              |
-| OpenAI Codex       | Full    | `.agent/` project context                        |
-| Jules              | Full    | `.agent/` for autonomous tasks                   |
-| GitHub Copilot     | Partial | Strict typing + open file context                |
-| ChatGPT            | Manual  | Paste SKILL.md as system prompt                  |
+| IDE / Tool         | Level   | Integration                                       |
+| :----------------- | :------ | :------------------------------------------------ |
+| Google Antigravity | Full    | Native `.agent/`, skills auto-injected            |
+| Cursor             | Full    | Rules from `.agents/skills/`, workflows on demand |
+| Windsurf           | Full    | Cascade reads skills, slash commands              |
+| Trae               | Full    | `.agent/` auto-detection                          |
+| Gemini CLI         | Full    | `.agents/skills/` system context                  |
+| Claude Code        | Full    | Project instructions from `.agent/`               |
+| OpenAI Codex       | Full    | `.agent/` project context                         |
+| Jules              | Full    | `.agent/` for autonomous tasks                    |
+| GitHub Copilot     | Partial | Strict typing + open file context                 |
+| ChatGPT            | Manual  | Paste SKILL.md as system prompt                   |
 
 ---
 
 ## 🧠 Built-In AI Infrastructure
 
-| Capability         | Technology                          | Implementation                                              |
-| :----------------- | :---------------------------------- | :---------------------------------------------------------- |
-| AI Chat            | Gemini 3.1 Flash-Lite Preview       | 100+ languages, intent classification, guest access         |
-| RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector   | 3072-dim, cosine similarity, admin-managed                  |
-| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2` | 29+ languages, Web Audio API                                |
-| Voice (STT)        | ElevenLabs `scribe_v2`              | Multilingual, MediaRecorder API, diarization, event tagging |
-| Credits            | PostgreSQL `FOR UPDATE`             | Atomic deduction, monthly reset, tier-based                 |
-| Legal Generator    | Gemini                              | Privacy, ToS, Refund — version-controlled                   |
+| Capability         | Technology                              | Implementation                                              |
+| :----------------- | :-------------------------------------- | :---------------------------------------------------------- |
+| AI Chat            | Gemini 3.1 Flash-Lite Preview           | 100+ languages, intent classification, guest access         |
+| RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity, admin-managed                  |
+| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`     | 29+ languages, Web Audio API                                |
+| Voice (STT)        | ElevenLabs `scribe_v2`                  | Multilingual, MediaRecorder API, diarization, event tagging |
+| Credits            | PostgreSQL `FOR UPDATE`                 | Atomic deduction, monthly reset, tier-based                 |
+| Legal Generator    | Gemini                                  | Privacy, ToS, Refund — version-controlled                   |
 
 ---
 
@@ -188,7 +188,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
 - [x] 14 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
 - [x] 4 destructive workflows — `disable-model-invocation: true` prevents accidental agent execution
-- [x] System prompt — `.agent/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate
+- [x] System prompt — `.agents/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate
 - [x] Domain decomposition — average file <200 lines
 - [x] TypeScript strict — zero `any` across codebase
 - [x] Zod on all API/action boundaries

@@ -314,19 +314,19 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 > OWASP A04:2025 — Cryptographic Failures
 
-| Secret                      | Rotation                | Owner          | Notes                                |
-| :-------------------------- | :---------------------- | :------------- | :----------------------------------- |
-| `SUPABASE_SECRET_KEY`       | On compromise           | Platform admin | Dashboard → Settings → API Keys      |
-| Stripe API key              | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
-| Creem API key               | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
-| Polar access token          | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Dodo API key                | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
-| LemonSqueezy API key        | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Webhook secrets (×5)        | On compromise           | Billing admin  | Update provider + env simultaneously |
-| `CSRF_SECRET`               | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
-| `GEMINI_API_KEY`            | On compromise           | AI admin       | Cloud Console → Credentials          |
-| Upstash Redis creds         | On compromise           | Platform admin | Upstash Console → Database           |
-| JWT signing key             | Managed by Supabase     | N/A            | Auto-rotated internally              |
+| Secret                | Rotation                | Owner          | Notes                                |
+| :-------------------- | :---------------------- | :------------- | :----------------------------------- |
+| `SUPABASE_SECRET_KEY` | On compromise           | Platform admin | Dashboard → Settings → API Keys      |
+| Stripe API key        | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
+| Creem API key         | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
+| Polar access token    | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
+| Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
+| LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
+| Webhook secrets (×5)  | On compromise           | Billing admin  | Update provider + env simultaneously |
+| `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
+| `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials          |
+| Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database           |
+| JWT signing key       | Managed by Supabase     | N/A            | Auto-rotated internally              |
 
 **Rotation Procedure:**
 
@@ -384,7 +384,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 - **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 30 tables + OWASP compliance addresses procurement requirements.
 - **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
 - **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
-- **Developers** — Run `.agent/workflows/security-audit.md` after architectural changes.
+- **Developers** — Run `.agents/workflows/security-audit.md` after architectural changes.
 
 ---
 

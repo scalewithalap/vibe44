@@ -22,12 +22,12 @@ Switch providers with one env var. Zero code changes. If the primary provider fa
 
 ## 📦 Providers
 
-| Provider | SDK                         | Env Value    | Batch Limit   | Key Feature                                        |
-| :------- | :-------------------------- | :----------- | :------------ | :------------------------------------------------- |
-| SendGrid | `@sendgrid/mail` v8.1.6     | `sendgrid`   | 1000/request  | Default. High deliverability, native parallel send  |
-| Resend   | `resend` v6.8.0             | `resend`     | 100/request   | Developer-friendly, auto-chunked batches            |
-| Postmark | Native `fetch`              | `postmark`   | 500/request   | Deliverability-focused, auto-chunking               |
-| Brevo    | `@getbrevo/brevo` v4.0.1    | `brevo`      | Sequential    | `Promise.allSettled` metrics                        |
+| Provider | SDK                      | Env Value  | Batch Limit  | Key Feature                                        |
+| :------- | :----------------------- | :--------- | :----------- | :------------------------------------------------- |
+| SendGrid | `@sendgrid/mail` v8.1.6  | `sendgrid` | 1000/request | Default. High deliverability, native parallel send |
+| Resend   | `resend` v6.8.0          | `resend`   | 100/request  | Developer-friendly, auto-chunked batches           |
+| Postmark | Native `fetch`           | `postmark` | 500/request  | Deliverability-focused, auto-chunking              |
+| Brevo    | `@getbrevo/brevo` v4.0.1 | `brevo`    | Sequential   | `Promise.allSettled` metrics                       |
 
 > **Accepted values for `EMAIL_PROVIDER`:** `"sendgrid"` | `"resend"` | `"postmark"` | `"brevo"`
 >
@@ -88,21 +88,21 @@ Typos caught at compile time.
 
 ## 📋 Templates
 
-| Template                  | File                           | Trigger                 | Content                       |
-| :------------------------ | :----------------------------- | :---------------------- | :---------------------------- |
-| `welcome`                 | `welcome.tsx`                  | Post-signup             | Welcome + getting started CTA |
-| `password-reset`          | `password-reset.tsx`           | Forgot password         | Reset link                    |
-| `subscription-confirmed`  | `subscription-confirmed.tsx`   | Checkout complete       | Confirmation + plan details   |
-| `payment-receipt`         | `payment-receipt.tsx`          | Payment processed       | Receipt + invoice link        |
-| `trial-expiring`          | `trial-expiring.tsx`           | Trial nearing end       | Upgrade CTA                   |
-| `contact-notification`    | `contact-notification.tsx`     | Contact form submitted  | Admin notification            |
-| `credits-low`             | `credits-low.tsx`              | Credits below threshold | Top-up CTA                    |
-| `onboarding-day3`         | `onboarding-day3.tsx`          | Day 3 post-signup       | Engagement nudge              |
-| `org-member-joined`       | `org-member-joined.tsx`        | Team member joins       | Join notification             |
-| `payment-failed`          | `payment-failed.tsx`           | Payment fails           | Update payment method CTA     |
-| `purchase-confirmation`   | `purchase-confirmation.tsx`    | One-time purchase       | Purchase confirmation         |
-| `waitlist-approved`       | `waitlist-approved.tsx`        | Waitlist approval       | Access granted CTA            |
-| `weekly-digest`           | `weekly-digest.tsx`            | Weekly summary          | Activity digest               |
+| Template                 | File                         | Trigger                 | Content                       |
+| :----------------------- | :--------------------------- | :---------------------- | :---------------------------- |
+| `welcome`                | `welcome.tsx`                | Post-signup             | Welcome + getting started CTA |
+| `password-reset`         | `password-reset.tsx`         | Forgot password         | Reset link                    |
+| `subscription-confirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
+| `payment-receipt`        | `payment-receipt.tsx`        | Payment processed       | Receipt + invoice link        |
+| `trial-expiring`         | `trial-expiring.tsx`         | Trial nearing end       | Upgrade CTA                   |
+| `contact-notification`   | `contact-notification.tsx`   | Contact form submitted  | Admin notification            |
+| `credits-low`            | `credits-low.tsx`            | Credits below threshold | Top-up CTA                    |
+| `onboarding-day3`        | `onboarding-day3.tsx`        | Day 3 post-signup       | Engagement nudge              |
+| `org-member-joined`      | `org-member-joined.tsx`      | Team member joins       | Join notification             |
+| `payment-failed`         | `payment-failed.tsx`         | Payment fails           | Update payment method CTA     |
+| `purchase-confirmation`  | `purchase-confirmation.tsx`  | One-time purchase       | Purchase confirmation         |
+| `waitlist-approved`      | `waitlist-approved.tsx`      | Waitlist approval       | Access granted CTA            |
+| `weekly-digest`          | `weekly-digest.tsx`          | Weekly summary          | Activity digest               |
 
 ---
 
@@ -140,10 +140,10 @@ await sendEmail({
 
 Settings → Notifications:
 
-| Setting          | Column               | Default  |
-| :--------------- | :------------------- | :------- |
-| Marketing emails | `marketing_emails` | `true` |
-| Security alerts  | `security_emails`  | `true` |
+| Setting          | Column             | Default |
+| :--------------- | :----------------- | :------ |
+| Marketing emails | `marketing_emails` | `true`  |
+| Security alerts  | `security_emails`  | `true`  |
 
 Stored in `notification_preferences`. All send functions respect these.
 
@@ -151,17 +151,17 @@ Stored in `notification_preferences`. All send functions respect these.
 
 ## 📋 Background Safeguards
 
-| Safeguard          | Implementation                                           |
-| :----------------- | :------------------------------------------------------- |
+| Safeguard          | Implementation                                       |
+| :----------------- | :--------------------------------------------------- |
 | XSS prevention     | `escapeHtml()` sanitizes `user.fullName` before HTML |
-| Validated delivery | `result.value.success` checked before stats            |
-| Dynamic pricing    | Plan names from `getPricingTier()`, never hardcoded    |
+| Validated delivery | `result.value.success` checked before stats          |
+| Dynamic pricing    | Plan names from `getPricingTier()`, never hardcoded  |
 
 ---
 
 ## ➕ Adding a Template
 
-Follow `.agent/workflows/add-email-template.md`:
+Follow `.agents/workflows/add-email-template.md`:
 
 1. Define content in `locales/emails/{en,es,fr}.ts` (all 3 languages)
 2. Add to `EmailTemplateType` union
@@ -170,7 +170,7 @@ Follow `.agent/workflows/add-email-template.md`:
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

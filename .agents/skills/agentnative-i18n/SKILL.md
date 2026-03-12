@@ -312,7 +312,7 @@ return <span>{t("myNewKey")}</span>;
 
 ## How To: Add a New Locale
 
-Follow `.agent/workflows/add-locale.md`. Summary:
+Follow `.agents/workflows/add-locale.md`. Summary:
 
 1. Add ISO 639-1 code to `config.i18n.locales` in `lib/config.ts`
 2. Add display name to `config.i18n.localeNames`
