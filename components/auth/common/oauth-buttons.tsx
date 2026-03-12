@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * SOCIAL BUTTONS
+ * OAUTH BUTTONS
  * =============================================================================
  *
  * UI Component.
@@ -153,7 +153,7 @@ const OAUTH_PROVIDERS: OAuthProviderConfig[] = [
 // TYPES
 // =============================================================================
 
-interface SocialButtonsProps {
+interface OAuthButtonsProps {
   /** Optional parent loading state to disable all buttons */
   isLoading?: boolean;
   /** "login" renders "Login with...", "signup" renders "Sign up with..." */
@@ -165,7 +165,7 @@ interface SocialButtonsProps {
 // =============================================================================
 
 /**
- * @component SocialButtons
+ * @component OAuthButtons
  * @description Extensible OAuth provider buttons. Dynamically renders buttons
  * based on the `OAUTH_PROVIDERS` configuration array.
  *
@@ -183,7 +183,7 @@ interface SocialButtonsProps {
  * @prop {boolean} isLoading - Parent loading state disables all buttons.
  * @prop {"login" | "signup"} action - Determines button text ("Login with..." vs "Sign up with...")
  */
-export function SocialButtons({ isLoading, action }: SocialButtonsProps) {
+export default function OAuthButtons({ isLoading, action }: OAuthButtonsProps) {
   const t = useTranslations("Auth");
   // Track loading state per provider
   const [loadingProvider, setLoadingProvider] = useState<Provider | null>(null);
@@ -225,7 +225,7 @@ export function SocialButtons({ isLoading, action }: SocialButtonsProps) {
             type="button"
             disabled={isLoading || loadingProvider !== null}
             onClick={() => handleOAuthLogin(provider.id)}
-            className="w-full h-12 text-base font-semibold rounded-lg bg-white text-muted-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+            className="w-full h-12 text-base hover:border-primary font-semibold rounded-lg bg-background dark:bg-input/30 hover:bg-accent dark:hover:bg-input/50 text-foreground hover:text-accent-foreground transition-all duration-300 shadow-sm border border-input tracking-tight"
           >
             {!isProviderLoading && (
               <span className="flex h-4 w-4 items-center justify-center">

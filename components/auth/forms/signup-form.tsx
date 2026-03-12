@@ -26,10 +26,11 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
@@ -45,7 +46,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { PasswordStrengthMeter } from "@/components/auth/common/password-strength-meter";
-import { SocialButtons } from "@/components/auth/common/oauth-buttons";
+import OAuthButtons from "@/components/auth/common/oauth-buttons";
 import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 
 // =============================================================================
@@ -53,8 +54,9 @@ import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 // =============================================================================
 
 import { useTranslations } from "next-intl";
-
-// =============================================================================
+import { config } from "@/lib/config";
+import { ThemeToggle } from "@/components/global/theme-toggle";
+import { LocaleSwitcher } from "@/components/global/locale-switcher";
 // COMPONENT
 // =============================================================================
 
@@ -144,7 +146,14 @@ export function SignupForm() {
   }
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full relative items-center justify-center lg:items-stretch lg:justify-normal overflow-hidden">
+      {/* Mobile Ambient Background */}
+      <div className="absolute inset-0 lg:hidden pointer-events-none">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+        <div className="absolute top-[10%] left-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+        <div className="absolute bottom-[10%] right-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+      </div>
+
       {/* Left Panel - Branding */}
       <AuthBranding
         title={t("launchBigIdea")}
@@ -157,26 +166,48 @@ export function SignupForm() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-4 py-8 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
+        className="relative flex w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg lg:max-w-none lg:w-1/2 flex-col justify-center bg-white/50 dark:bg-white/5 lg:bg-background lg:dark:bg-background backdrop-blur-2xl lg:backdrop-blur-none px-6 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 overflow-hidden rounded-3xl lg:rounded-none border border-white/20 dark:border-white/10 lg:border-none shadow-2xl lg:shadow-none my-8 lg:my-0 z-10"
       >
+        {/* Absolute Toggles */}
+        <div className="absolute top-2 right-2 flex items-center z-50">
+          {config.features.i18n && <LocaleSwitcher />}
+          <ThemeToggle />
+        </div>
+
         {/* Ambient Gradient Orb */}
         <div className="absolute -top-[5%] left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-lg mx-auto">
           {/* Header */}
-          <div className="flex items-start justify-between mb-8">
-            <div>
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
-                {t("claimAccess")}
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("getStartedFree")}
-              </p>
+          <div className="flex flex-col items-center justify-center text-center lg:items-start lg:text-left mb-8 w-full">
+            <div className="flex justify-center mb-6 lg:hidden">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto dark:hidden"
+              />
+              <Image
+                src="/logo-white.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto hidden dark:block"
+              />
             </div>
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+              {t("claimAccess")}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("getStartedFree")}
+            </p>
           </div>
 
           {/* Social Auth */}
-          <SocialButtons isLoading={isLoading} action="signup" />
+          <OAuthButtons isLoading={isLoading} action="signup" />
 
           {/* Divider */}
           <div className="relative my-6">
@@ -357,7 +388,7 @@ export function SignupForm() {
                         />
                       </FormControl>
 
-                      <p className="text-sm text-muted-foreground font-normal text-balance ml-2.5">
+                      <p className="text-sm text-muted-foreground font-normal ml-2.5">
                         {t("bySigningUp")}{" "}
                         <Link
                           href="/terms"
@@ -384,7 +415,7 @@ export function SignupForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary hover:border-primary hover:border-2 shadow-lg hover:shadow-primary/20"
+                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:text-primary hover:bg-primary/5 transition-all duration-300 shadow-lg hover:border hover:border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading}
               >
                 {isLoading && (
@@ -395,6 +426,7 @@ export function SignupForm() {
                 )}
                 {!isLoading && (
                   <span className="flex items-center gap-2">
+                    <Sparkles className="h-4 w-4" />
                     {t("createAccount")}
                     <ArrowRight className="h-4 w-4" />
                   </span>

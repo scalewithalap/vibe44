@@ -28,6 +28,7 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { m } from "motion/react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 
 import { Button } from "@/components/ui/button";
@@ -46,8 +47,9 @@ import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 // =============================================================================
 
 import { useTranslations } from "next-intl";
-
-// =============================================================================
+import { config } from "@/lib/config";
+import { ThemeToggle } from "@/components/global/theme-toggle";
+import { LocaleSwitcher } from "@/components/global/locale-switcher";
 // COMPONENT
 // =============================================================================
 // COMPONENT
@@ -107,7 +109,14 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full relative items-center justify-center lg:items-stretch lg:justify-normal overflow-hidden">
+      {/* Mobile Ambient Background */}
+      <div className="absolute inset-0 lg:hidden pointer-events-none">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+        <div className="absolute top-[10%] left-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+        <div className="absolute bottom-[10%] right-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+      </div>
+
       {/* Left Panel - Branding */}
       <AuthBranding
         title={t("resetPasswordTitle")}
@@ -120,8 +129,14 @@ export function ForgotPasswordForm() {
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-4 py-8 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
+        className="relative flex w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg lg:max-w-none lg:w-1/2 flex-col justify-center bg-white/50 dark:bg-white/5 lg:bg-background lg:dark:bg-background backdrop-blur-2xl lg:backdrop-blur-none px-6 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 overflow-hidden rounded-3xl lg:rounded-none border border-white/20 dark:border-white/10 lg:border-none shadow-2xl lg:shadow-none my-8 lg:my-0 z-10"
       >
+        {/* Absolute Toggles */}
+        <div className="absolute top-2 right-2 flex items-center z-50">
+          {config.features.i18n && <LocaleSwitcher />}
+          <ThemeToggle />
+        </div>
+
         {/* Ambient Gradient Orb */}
         <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
@@ -139,7 +154,25 @@ export function ForgotPasswordForm() {
             {t("backToLogin")}
           </button>
 
-          <div className="mb-4">
+          <div className="flex flex-col items-center justify-center text-center lg:items-start lg:text-left mb-4 w-full">
+            <div className="flex justify-center mb-6 lg:hidden">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto dark:hidden"
+              />
+              <Image
+                src="/logo-white.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto hidden dark:block"
+              />
+            </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
               {t("resetPasswordTitle")}
             </h1>

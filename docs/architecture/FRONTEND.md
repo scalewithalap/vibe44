@@ -136,6 +136,7 @@ The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distribut
 - **Marketing Header:** Theme toggle in the main navigation bar.
 - **Dashboard Sidebars:** Both controls live inside `SidebarHeader` in the shared `AppSidebar` component, which automatically propagates to Admin and Super-Admin panels.
 - **Collapsible Behavior:** The `<LocaleSwitcher />` uses `group-data-[collapsible=icon]:hidden` on its text label so only the globe icon remains when the sidebar is minimized.
+- **Auth Pages:** Both controls are absolutely positioned at the top-right (`absolute top-2 right-2`) of each auth form container, visible on desktop, tablet, and mobile. Render order: `<LocaleSwitcher />` then `<ThemeToggle />`. The locale switcher is gated behind `config.features.i18n`.
 
 The `<ThemeToggle />` features premium micro-interactions:
 
@@ -353,12 +354,12 @@ All full-width marketing/landing page sections MUST use a unified container patt
 </section>
 ```
 
-| Property | Value | Purpose |
-| :--- | :--- | :--- |
-| `container mx-auto` | — | Centers the inner wrapper |
-| `px-4` | 16px | Mobile horizontal gutter |
-| `md:px-8` | 32px | Desktop horizontal gutter (≥ 768px) |
-| `max-w-7xl` | 1280px | Maximum content width cap |
+| Property            | Value  | Purpose                             |
+| :------------------ | :----- | :---------------------------------- |
+| `container mx-auto` | —      | Centers the inner wrapper           |
+| `px-4`              | 16px   | Mobile horizontal gutter            |
+| `md:px-8`           | 32px   | Desktop horizontal gutter (≥ 768px) |
+| `max-w-7xl`         | 1280px | Maximum content width cap           |
 
 > **Rule:** The `max-w-7xl` MUST live on the inner container `<div>`, NOT on the `<section>` element. Placing it on the section clips background glows and ambient effects.
 
@@ -395,6 +396,33 @@ Text-heavy sections (e.g., Problems, Hero, DX) that split into multi-column layo
 ```
 
 > **Rule:** Headings and descriptions default to `text-center` on mobile, switching to `text-left` at `lg:` breakpoint when a side-by-side layout is active.
+
+### Auth Pages: Mobile & Tablet Responsive Architecture
+
+Auth forms (`login`, `signup`, `forgot-password`, `reset-password`, `waitlist-signup`, `mfa-challenge`) use a **dual-layout system**: split-screen on desktop (`lg:`) and a floating glassmorphism card on mobile/tablet:
+
+| Property   | Mobile / Tablet                                       | Desktop (`lg:`)     |
+| :--------- | :---------------------------------------------------- | :------------------ |
+| Width      | `w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg` | `lg:w-1/2`          |
+| Background | `bg-white/50 dark:bg-white/5 backdrop-blur-2xl`       | `lg:bg-background`  |
+| Corners    | `rounded-3xl`                                         | `lg:rounded-none`   |
+| Border     | `border-white/20 dark:border-white/10`                | `lg:border-none`    |
+| Shadow     | `shadow-2xl`                                          | `lg:shadow-none`    |
+| Padding    | `px-6 py-10 sm:px-10 sm:py-14`                        | `lg:px-16 xl:px-24` |
+
+**Ambient Effects (Mobile Only):**
+
+- Grid overlay: `bg-[url('/grid.svg')] opacity-10` behind the form.
+- Gradient orbs: Two `bg-primary/20 blur-[100px]` circles at opposing corners create depth.
+
+**Centered Logo (Mobile Only):**
+All auth forms display the brand logo above the heading on `< lg` screens using the dynamic theme logo pattern (`/logo.png` + `/logo-white.png`), hidden on desktop via `lg:hidden`.
+
+**Auth Button Styling:**
+All auth action buttons (Email & Password, Magic Link, Passkey) use a unified primary style with a hover-to-outline effect: `bg-primary text-primary-foreground hover:text-primary hover:bg-primary/5 hover:border hover:border-primary`.
+
+**OAuth Button Styling:**
+OAuth buttons use the inverse pattern: `bg-background dark:bg-input/30 hover:bg-accent dark:hover:bg-input/50` — visually subdued by default, with a subtle fill on hover.
 
 ### iOS Safe Zones & Viewport Handling
 

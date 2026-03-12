@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/input-otp";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { m } from "motion/react";
 
 // =============================================================================
@@ -133,8 +134,14 @@ export function MfaChallenge({
       transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
       className="flex flex-col items-center gap-6 w-full"
     >
+      {/* Mobile Logo */}
+      <div className="flex justify-center -mb-2 lg:hidden w-full">
+        <Image src="/logo.png" alt="Logo" width={150} height={40} priority className="h-10 w-auto dark:hidden" />
+        <Image src="/logo-white.png" alt="Logo" width={150} height={40} priority className="h-10 w-auto hidden dark:block" />
+      </div>
+
       {/* Icon */}
-      <div className="relative flex size-16 items-center justify-center rounded-2xl border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl">
+      <div className="relative flex size-16 items-center justify-center rounded-2xl border border-white/20 dark:border-white/10 bg-white/50 dark:bg-white/5 shadow-2xl backdrop-blur-xl">
         <div className="absolute inset-0 rounded-2xl bg-linear-to-tr from-primary/20 via-primary/5 to-transparent opacity-50" />
         <ShieldCheck className="relative z-10 size-8 text-primary" />
       </div>
@@ -164,30 +171,30 @@ export function MfaChallenge({
           <InputOTPGroup>
             <InputOTPSlot
               index={0}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={1}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={2}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
             <InputOTPSlot
               index={3}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={4}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
             <InputOTPSlot
               index={5}
-              className="w-12 h-14 text-base sm:text-lg bg-background/50 border-white/10 backdrop-blur-md"
+              className="w-12 h-14 text-base sm:text-lg bg-white/50 dark:bg-white/5 border border-white/20 dark:border-white/10 backdrop-blur-md"
             />
           </InputOTPGroup>
         </InputOTP>

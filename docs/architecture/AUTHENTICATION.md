@@ -244,6 +244,43 @@ CREATE POLICY "Admins can view all"
 
 ---
 
+## 🎨 Auth Page UI Architecture
+
+### Layout
+
+All auth pages use a **split-screen** layout:
+
+- **Form Panel** (left on login, right on others): Contains the form, OAuth buttons, and action buttons.
+- **Branding Panel**: `AuthBranding` component with animated testimonial carousel and gradient effects.
+
+On mobile/tablet (`< lg`), the branding panel is hidden and the form panel floats as a **glassmorphism card** with `backdrop-blur-2xl`, `rounded-3xl`, and ambient gradient orbs in the background.
+
+### Theme & Locale Controls
+
+Every auth form includes `<ThemeToggle />` and `<LocaleSwitcher />` positioned absolutely at `top-2 right-2` of the form container:
+
+```tsx
+<div className="absolute top-2 right-2 flex items-center z-50">
+  {config.features.i18n && <LocaleSwitcher />}
+  <ThemeToggle />
+</div>
+```
+
+This ensures both controls are accessible on desktop, tablet, and mobile across all auth routes.
+
+### Button Styling
+
+| Button Type                                          | Style                                                                                                                   |
+| :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Primary Actions (Email Sign-in, Magic Link, Passkey) | `bg-primary text-primary-foreground` → hover: `hover:text-primary hover:bg-primary/5 hover:border hover:border-primary` |
+| OAuth Buttons (Google, GitHub, etc.)                 | `bg-background dark:bg-input/30` → hover: `hover:bg-accent dark:hover:bg-input/50`                                      |
+
+### Mobile Logo Branding
+
+All auth forms display the brand logo above the heading on mobile/tablet (`lg:hidden`) using the standard dynamic theme logo pattern with `next/image`.
+
+---
+
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)

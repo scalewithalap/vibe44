@@ -39,6 +39,7 @@ import {
 import { toast } from "sonner";
 import { m } from "motion/react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startAuthentication } from "@simplewebauthn/browser";
@@ -51,11 +52,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { SocialButtons } from "@/components/auth/common/oauth-buttons";
+import OAuthButtons from "@/components/auth/common/oauth-buttons";
 import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 import { MfaChallenge } from "@/components/auth/forms/mfa-challenge-form";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
+import { ThemeToggle } from "@/components/global/theme-toggle";
+import { LocaleSwitcher } from "@/components/global/locale-switcher";
 
 // =============================================================================
 // COMPONENT
@@ -408,13 +411,23 @@ export function LoginForm() {
   // ─── MFA Challenge Screen ──────────────────────────────────────────────
   if (showMfaChallenge && mfaFactorId) {
     return (
-      <div className="flex min-h-screen w-full">
+      <div className="flex min-h-screen w-full relative items-center justify-center lg:items-stretch lg:justify-normal overflow-hidden">
+        {/* Mobile Ambient Background */}
+        <div className="absolute inset-0 lg:hidden pointer-events-none">
+          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+          <div className="absolute top-[10%] left-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+        </div>
         <m.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.4 }}
-          className="flex w-full lg:w-1/2 flex-col items-center justify-center bg-primary/10 px-4 py-8 sm:px-12 lg:px-16 xl:px-24"
+          className="relative flex w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg lg:max-w-none lg:w-1/2 flex-col items-center justify-center bg-white/50 dark:bg-white/5 lg:bg-primary/10 lg:dark:bg-primary/10 backdrop-blur-2xl lg:backdrop-blur-none px-6 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 rounded-3xl lg:rounded-none border border-white/20 dark:border-white/10 lg:border-none shadow-2xl lg:shadow-none my-8 lg:my-0 z-10"
         >
+          {/* Absolute Toggles */}
+          <div className="absolute top-4 right-4 flex items-center gap-2 z-50">
+            <ThemeToggle />
+            {config.features.i18n && <LocaleSwitcher />}
+          </div>
           <div className="w-full max-w-md mx-auto">
             <MfaChallenge
               factorId={mfaFactorId}
@@ -443,14 +456,26 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="flex min-h-screen w-full relative items-center justify-center lg:items-stretch lg:justify-normal overflow-hidden">
+      {/* Mobile Ambient Background */}
+      <div className="absolute inset-0 lg:hidden pointer-events-none">
+        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+        <div className="absolute top-[10%] right-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+        <div className="absolute bottom-[10%] left-[10%] h-[300px] w-[300px] rounded-full bg-primary/20 blur-[100px]" />
+      </div>
       {/* Left Panel - Form */}
       <m.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative flex w-full lg:w-1/2 flex-col justify-center bg-background px-4 py-8 sm:px-12 lg:px-16 xl:px-24 overflow-hidden"
+        className="relative flex w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg lg:max-w-none lg:w-1/2 flex-col justify-center bg-white/50 dark:bg-white/5 lg:bg-background lg:dark:bg-background backdrop-blur-2xl lg:backdrop-blur-none px-6 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 overflow-hidden rounded-3xl lg:rounded-none border border-white/20 dark:border-white/10 lg:border-none shadow-2xl lg:shadow-none my-8 lg:my-0 z-10"
       >
+        {/* Absolute Toggles */}
+        <div className="absolute top-2 right-2 flex items-center z-50">
+          {config.features.i18n && <LocaleSwitcher />}
+          <ThemeToggle />
+        </div>
+
         {/* Ambient Gradient Orb */}
         <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
@@ -492,19 +517,35 @@ export function LoginForm() {
           )}
 
           {/* Header */}
-          <div className="flex items-start justify-between mb-8">
-            <div>
-              <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
-                {t("welcomeBack", { company: config.app.shortName })}
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("enterCredentials")}
-              </p>
+          <div className="flex flex-col items-center justify-center text-center lg:items-start lg:text-left mb-8 w-full">
+            <div className="flex justify-center mb-6 lg:hidden">
+              <Image
+                src="/logo.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto dark:hidden"
+              />
+              <Image
+                src="/logo-white.png"
+                alt="Logo"
+                width={150}
+                height={40}
+                priority
+                className="h-10 w-auto hidden dark:block"
+              />
             </div>
+            <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
+              {t("welcomeBack", { company: config.app.shortName })}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("enterCredentials")}
+            </p>
           </div>
 
           {/* Social Auth */}
-          <SocialButtons
+          <OAuthButtons
             isLoading={isLoading || isMagicLinkLoading || isPasskeyLoading}
             action="login"
           />
@@ -611,7 +652,7 @@ export function LoginForm() {
 
               <Button
                 type="submit"
-                className="w-full h-12 text-base font-bold rounded-lg bg-primary text-primary-foreground hover:bg-white hover:text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:text-primary hover:bg-primary/5 transition-all duration-300 shadow-lg hover:border hover:border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
               >
                 {!isLoading && <MailIcon className="mr-1 h-5 w-5" />}
@@ -623,7 +664,7 @@ export function LoginForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full h-12 border-input text-primary-foreground bg-muted-foreground hover:bg-primary-foreground text-[17px] hover:text-muted-foreground rounded-lg font-semibold transition-all duration-300"
+                className="w-full h-12 text-base font-semibold rounded-lg hover:bg-primary hover:text-primary-foreground text-primary bg-primary/5 transition-all duration-300 shadow-lg border border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handleMagicLinkLogin}
               >
@@ -637,7 +678,8 @@ export function LoginForm() {
               {/* Passkey */}
               <Button
                 type="button"
-                className="w-full h-12 text-base font-bold rounded-lg hover:bg-primary hover:text-primary-foreground bg-white text-primary transition-all duration-300 shadow-lg hover:shadow-primary/20"
+                variant="secondary"
+                className="w-full h-12 text-base font-semibold rounded-lg bg-primary text-primary-foreground hover:text-primary hover:bg-primary/5 transition-all duration-300 shadow-lg hover:border hover:border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handlePasskeyLogin}
               >
