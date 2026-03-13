@@ -12,12 +12,12 @@ AgentNative eliminates this asymmetry by design.
 
 ---
 
-## 📁 The `.agent/` Directory
+## 📁 The `.agents/` Directory
 
-Every AI IDE that supports project-level instructions reads from `.agent/`. AgentNative ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
+Every AI IDE that supports project-level instructions reads from `.agents/`. AgentNative ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
 
 ```
-.agent/
+.agents/
 ├── rules/
 │   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
 ├── skills/
@@ -157,14 +157,14 @@ SKILL.md declares it. Every existing action reinforces it.
 
 | IDE / Tool         | Level   | Integration                                       |
 | :----------------- | :------ | :------------------------------------------------ |
-| Google Antigravity | Full    | Native `.agent/`, skills auto-injected            |
+| Google Antigravity | Full    | Native `.agents/`, skills auto-injected           |
 | Cursor             | Full    | Rules from `.agents/skills/`, workflows on demand |
 | Windsurf           | Full    | Cascade reads skills, slash commands              |
-| Trae               | Full    | `.agent/` auto-detection                          |
+| Trae               | Full    | `.agents/` auto-detection                         |
 | Gemini CLI         | Full    | `.agents/skills/` system context                  |
-| Claude Code        | Full    | Project instructions from `.agent/`               |
-| OpenAI Codex       | Full    | `.agent/` project context                         |
-| Jules              | Full    | `.agent/` for autonomous tasks                    |
+| Claude Code        | Full    | Project instructions from `.agents/`              |
+| OpenAI Codex       | Full    | `.agents/` project context                        |
+| Jules              | Full    | `.agents/` for autonomous tasks                   |
 | GitHub Copilot     | Partial | Strict typing + open file context                 |
 | ChatGPT            | Manual  | Paste SKILL.md as system prompt                   |
 

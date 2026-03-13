@@ -4,27 +4,27 @@
 
 ## ⚙️ Technology Stack
 
-| Layer          | Technology                        | Purpose                                            |
-| :------------- | :-------------------------------- | :------------------------------------------------- |
-| Framework      | Next.js 16 (App Router)           | RSC, Server Actions, edge middleware               |
-| Language       | TypeScript 5 (Strict)             | Zero `any`, compile-time safety                    |
-| Database       | PostgreSQL 15 (Supabase)          | 30 tables, RLS on every table                      |
-| ORM            | Drizzle ORM                       | Type-safe SQL, schema-driven                       |
-| Auth           | Supabase Auth                     | PKCE, OAuth, MFA, passkeys                         |
-| Payments       | Universal Adapter (5 providers)   | Strategy pattern, env var swap                     |
-| AI             | Universal Adapter (4 providers)   | Gemini, OpenAI, Anthropic, DeepSeek            |
+| Layer          | Technology                              | Purpose                                            |
+| :------------- | :-------------------------------------- | :------------------------------------------------- |
+| Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware               |
+| Language       | TypeScript 5 (Strict)                   | Zero `any`, compile-time safety                    |
+| Database       | PostgreSQL 15 (Supabase)                | 30 tables, RLS on every table                      |
+| ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                       |
+| Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                         |
+| Payments       | Universal Adapter (5 providers)         | Strategy pattern, env var swap                     |
+| AI             | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek                |
 | Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                    |
-| Voice          | ElevenLabs                        | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
-| Email          | Universal Adapter (4 providers)   | SendGrid, Resend, Postmark, Brevo              |
-| Analytics      | Universal Adapter (9 providers)   | Swap via env var                                   |
-| Rate Limiting  | Upstash Redis                     | Edge middleware, circuit breaker                   |
-| Background     | Trigger.dev / QStash              | Scheduled tasks, email jobs                        |
-| Styling        | Tailwind CSS v4 + shadcn/ui (57)  | OKLCH, Glassmorphism 2.0                           |
-| Motion         | `motion/react` (LazyMotion)       | Spring physics, ~15KB vs ~100KB                    |
-| i18n           | next-intl                         | 3 languages, 14 sub-modules                        |
-| Testing        | Vitest + Playwright               | 466 unit + 6 E2E suites                            |
-| API            | oRPC + OpenAPI 3.0.3 + Scalar     | Type-safe RPC, interactive docs                    |
-| Error Tracking | Sentry                            | PII opt-in, GDPR-safe default                      |
+| Voice          | ElevenLabs                              | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
+| Email          | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                  |
+| Analytics      | Universal Adapter (9 providers)         | Swap via env var                                   |
+| Rate Limiting  | Upstash Redis                           | Edge middleware, circuit breaker                   |
+| Background     | Trigger.dev / QStash                    | Scheduled tasks, email jobs                        |
+| Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                           |
+| Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                    |
+| i18n           | next-intl                               | 3 languages, 14 sub-modules                        |
+| Testing        | Vitest + Playwright                     | 466 unit + 6 E2E suites                            |
+| API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                    |
+| Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                      |
 
 ---
 
@@ -109,7 +109,7 @@ locales/
 ├── frontend/             # UI: en.ts, es.ts, fr.ts (14 sub-modules each)
 └── emails/               # Email content: en.ts, es.ts, fr.ts
 
-.agent/
+.agents/
 ├── skills/               # 3 SKILL.md (backend, frontend, i18n)
 └── workflows/            # 14 step-by-step playbooks
 ```

@@ -923,7 +923,7 @@ Update PRICING_TIERS: names, prices (cents), provider IDs via env vars.
 
 ## Don't Touch
 
-lib/payments/ | lib/db/schema/ | .agent/ | supabase/ | proxy.ts
+lib/payments/ | lib/db/schema/ | .agents/ | supabase/ | proxy.ts
 ```
 
 ---
