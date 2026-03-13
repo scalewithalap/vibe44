@@ -146,7 +146,7 @@ Looks like you had a dedicated design team. You didn't.
 | **GlowCard**             | Animated shine, mesh gradient, colored glow            | Conversion-point attention magnet             |
 | **Spring Animations**    | `stiffness: 50`, staggered fade-ins via `motion/react` | Alive and responsive, not janky               |
 | **Bento Grids**          | 8-column responsive system                             | High info density, zero overload              |
-| **Tri-Font Stack**       | Host Grotesk + DM Sans + JetBrains Mono                | Professional hierarchy that guides the eye    |
+| **Tri-Font Stack**       | Host Grotesk + DM Sans + Fragment Mono                 | Professional hierarchy that guides the eye    |
 | **Split-Screen Auth**    | `AuthBranding` left + form right                       | Social proof during auth reduces drop-off     |
 | **OKLCH Colors**         | Perceptually uniform tokens                            | No "muddy" gradients across screens           |
 | **Emoji Loader**         | Spinning `⏳` replaces spinner icons                   | Distinctive, lightweight, consistent          |
