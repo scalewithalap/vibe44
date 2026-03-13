@@ -68,7 +68,6 @@
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var
 - **5 Providers** — Stripe, Polar, Lemon Squeezy, Dodo, Creem
 - **Billing Models** — Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits
-- **3 Tiers** — Free, Starter ($29/mo), Pro ($49/mo) via `lib/config/pricing.ts`
 - **Webhook Header Passthrough** — `handleProviderWebhook()` builds flat `Record<string, string>` for HMAC verification
 - **Entity-Only Idempotency** — Entity-ID-only keys; event type prefixes excluded to deduplicate `order.created` + `order.paid`
 - **Webhook Idempotency** — `webhook_logs` + `isWebhookEventProcessed()` + `logWebhookEventStart()`
