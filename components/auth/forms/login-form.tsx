@@ -526,6 +526,7 @@ export function LoginForm() {
                 height={40}
                 priority
                 className="h-10 w-auto dark:hidden"
+                style={{ width: "auto", height: "auto" }}
               />
               <Image
                 src="/logo-white.png"
@@ -534,6 +535,7 @@ export function LoginForm() {
                 height={40}
                 priority
                 className="h-10 w-auto hidden dark:block"
+                style={{ width: "auto", height: "auto" }}
               />
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">

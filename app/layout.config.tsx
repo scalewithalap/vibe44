@@ -12,6 +12,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
           height={200}
           priority
           className="h-10 w-auto object-contain dark:hidden mb-4"
+          style={{ width: "auto", height: "auto" }}
         />
         <Image
           src="/logo-white.png"
@@ -20,6 +21,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
           height={200}
           priority
           className="h-10 w-auto object-contain hidden dark:block mb-4"
+          style={{ width: "auto", height: "auto" }}
         />
       </>
     ),

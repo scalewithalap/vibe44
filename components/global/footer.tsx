@@ -146,6 +146,7 @@ export function Footer() {
                 width={100}
                 height={100}
                 className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden"
+                style={{ width: "auto", height: "auto" }}
               />
               <Image
                 src="/logo-white.png"
@@ -153,6 +154,7 @@ export function Footer() {
                 width={100}
                 height={100}
                 className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block"
+                style={{ width: "auto", height: "auto" }}
               />
             </Link>
             <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm">

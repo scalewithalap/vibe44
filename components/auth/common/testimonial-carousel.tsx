@@ -68,7 +68,7 @@ export function TestimonialCarousel() {
           {/* Author */}
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-full ring-2 ring-white/20 overflow-hidden relative shadow-lg">
-              <Image src={avatar} alt={author} fill className="object-cover" />
+              <Image src={avatar} alt={author} fill sizes="48px" className="object-cover" />
             </div>
             <div>
               <p className="font-bold text-white text-base tracking-wide">

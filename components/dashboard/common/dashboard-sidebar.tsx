@@ -80,6 +80,7 @@ export function AppSidebar({
                     width={200}
                     height={200}
                     className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 dark:hidden"
+                    style={{ width: "auto", height: "auto" }}
                   />
                   <Image
                     src="/logo-white.png"
@@ -87,6 +88,7 @@ export function AppSidebar({
                     width={200}
                     height={200}
                     className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 hidden dark:block"
+                    style={{ width: "auto", height: "auto" }}
                   />
                 </div>
               </div>
