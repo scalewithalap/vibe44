@@ -40,6 +40,7 @@ import {
 } from "@/lib/ratelimit";
 import { logAuthEvent } from "@/lib/security/alerts";
 import { config as appConfig } from "@/lib/config";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -326,11 +327,15 @@ export async function proxy(request: NextRequest) {
     const existingCsrf = request.cookies.get("__csrf_token")?.value;
     if (!existingCsrf) {
       const csrfSecret =
-        process.env.CSRF_SECRET ||
-        process.env.NEXTAUTH_SECRET ||
-        (isDev ? "dev-csrf-secret-not-for-production" : "");
+        process.env.CSRF_SECRET || process.env.NEXTAUTH_SECRET;
 
-      if (csrfSecret) {
+      if (!csrfSecret) {
+        if (!isDev) {
+          log.error(
+            "[proxy] CSRF_SECRET or NEXTAUTH_SECRET is required in production. CSRF cookie seeding skipped.",
+          );
+        }
+      } else {
         const timestamp = Math.floor(Date.now() / 1000);
         const nonceCsrf = randomBytes(16).toString("hex");
         const payload = `${timestamp}.${nonceCsrf}.${user.id}`;

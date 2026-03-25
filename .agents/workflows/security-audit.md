@@ -140,6 +140,7 @@ if (!success)
 - [ ] Production secrets in deployment platform
 - [ ] No `unsafe-eval` in CSP (nonce-based in `proxy.ts`)
 - [ ] CSRF tokens enforce 1-hour TTL expiry (prevents replay attacks)
+- [ ] CSRF secret fallback removed — enforce environment variables strictly
 - [ ] Background job logs redact PII
 - [ ] File uploads enforce server-side size limits
 
@@ -176,6 +177,7 @@ trackEvent("action", { feature: "billing", action: "upgrade" });
 - [ ] No PII in `trackEvent()` params
 - [ ] Analytics tokens validated before initialization
 - [ ] PostHog/Mixpanel via NPM SDKs (not CDN scripts)
+- [ ] Analytic scripts strictly sanitize `dangerouslySetInnerHTML` inputs to prevent XSS
 - [ ] `SSR_NOOP_ADAPTER` prevents server-side analytics
 
 ## 13. Error Response Sanitization

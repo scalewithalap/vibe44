@@ -707,22 +707,17 @@ export class PolarProvider implements PaymentProvider {
     try {
       const polar = getPolarClient();
 
-      // Check if customer exists by email
-      const customers = await polar.customers.list({
-        email,
-        limit: 1,
-      });
-
-      // Get first customer from paginated result
-      // page is CustomersListResponse with result.items
-      for await (const page of customers) {
+      // Check if customer exists by email (server-side filtered, limit 1)
+      // customers.list() returns Promise<PageIterator> — await first, then iterate
+      const customerPages = await polar.customers.list({ email, limit: 1 });
+      for await (const page of customerPages) {
         const items = page.result?.items;
         if (items && items.length > 0) {
           const customer = items[0];
           await saveCustomerId(userId, customer.id);
           return customer.id;
         }
-        break; // Only check first page
+        break; // Server-side filtered with limit:1; only one page expected
       }
 
       // Create new customer if not found

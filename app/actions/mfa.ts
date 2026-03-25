@@ -98,10 +98,15 @@ export async function enrollMfa(
     // Supabase limits the number of unverified TOTP factors per user
     const { data: existingFactors } = await supabase.auth.mfa.listFactors();
     if (existingFactors?.totp) {
-      for (const factor of existingFactors.totp) {
-        if ((factor.status as string) === "unverified") {
-          await supabase.auth.mfa.unenroll({ factorId: factor.id });
-        }
+      const unverified = existingFactors.totp.filter(
+        (f) => (f.status as string) === "unverified",
+      );
+      if (unverified.length > 0) {
+        await Promise.allSettled(
+          unverified.map((f) =>
+            supabase.auth.mfa.unenroll({ factorId: f.id }),
+          ),
+        );
       }
     }
 

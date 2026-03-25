@@ -179,20 +179,25 @@ export function MfaSettings() {
     setDisabling(true);
 
     try {
-      // Get the currently enrolled factors to unenroll
+      // Get the currently enrolled factors to unenroll concurrently
       const factors = await listMfaFactors();
-      let success = true;
+      const results = await Promise.allSettled(
+        factors.map((factor) => unenrollMfa(factor.id)),
+      );
 
-      for (const factor of factors) {
-        const result = await unenrollMfa(factor.id);
-        if (!result.success) {
-          toast.error(result.error || t("toasts.disableFailed"));
-          success = false;
-          break;
-        }
-      }
+      const failed = results.find(
+        (r) =>
+          r.status === "rejected" ||
+          (r.status === "fulfilled" && !r.value.success),
+      );
 
-      if (success) {
+      if (failed) {
+        const errorMsg =
+          failed.status === "fulfilled"
+            ? failed.value.error
+            : t("toasts.disableFailed");
+        toast.error(errorMsg || t("toasts.disableFailed"));
+      } else {
         toast.success(t("toasts.disabled"));
         setMfaEnabled(false);
         setFactorId(null);

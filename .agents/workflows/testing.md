@@ -77,18 +77,18 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 48 files
+### Unit Tests (`tests/unit/`) — 59 files
 
 | Category    | Tests                                                                                                                                                                                                                                                 | Dir            |
 | :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
-| Actions     | `auth`, `billing`, `mfa`, `passkeys`                                                                                                                                                                                                                  | `actions/`     |
+| Actions     | `auth`, `billing`, `mfa`, `passkeys`, `delete-project`                                                                                                                                                                                                                  | `actions/`     |
 | API Routes  | `routes`, `openapi-spec`                                                                                                                                                                                                                              | `api/`         |
 | Auth        | `csrf-validation`, `csrf`, `middleware`, `middleware-csrf-expiry`                                                                                                                                                                                     | `auth/`        |
-| Payments    | `db-sync-purchase`, `one-time-checkout`, `product-name-mapping`, `provider-factory`, webhooks (4)                                                                                                                                                     | `payments/`    |
-| Security    | `security-headers`, `url-validator`                                                                                                                                                                                                                   | `security/`    |
-| Services    | `ai`, `ai-embedding-fallback`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `qstash-signature`, `seat-limits`, `ratelimit`, `rate-limit-check`, `analytics`, `action-error-handler`, `payment-provider-health`, `uptime-formatted` | `services/`    |
+| Payments    | `db-sync-purchase`, `one-time-checkout`, `product-name-mapping`, `provider-factory`, webhooks (5)                                                                                                                                                     | `payments/`    |
+| Security    | `ssrf`, `crypto`, `security-headers`, `url-validator`                                                                                                                                                                                                                   | `security/`    |
+| Services    | `account-deletion`, `billing-usage`, `blog`, `downloads`, `legal-generator`, `ai`, `ai-embedding-fallback`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `qstash-signature`, `seat-limits`, `ratelimit`, `rate-limit-check`, `analytics`, `action-error-handler`, `payment-provider-health`, `uptime-formatted` | `services/`    |
 | Validations | `project-schemas`, `validation-schemas`, `validations`, `admin-schemas`                                                                                                                                                                               | `validations/` |
-| Utilities   | `utils`, `config-pricing`, `client-ip`, `config-env`, `format-compact-currency`, `format-context-ai`, `onboarding-constants`, `seo-metadata`                                                                                                          | `utils/`       |
+| Utilities   | `config-pricing`, `format-currency`, `utils`, `client-ip`, `config-env`, `format-compact-currency`, `format-context-ai`, `onboarding-constants`, `seo-metadata`                                                                                                          | `utils/`       |
 
 ### E2E Tests (`tests/e2e/`) — 9 spec files + 2 infrastructure files
 
@@ -304,7 +304,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (48 files)
+- [ ] All unit tests pass (59 files)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Env vars use `vi.stubEnv()` — NEVER `process.env.X = ...`

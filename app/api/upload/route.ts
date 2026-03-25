@@ -13,6 +13,10 @@ import { createClient } from "@/lib/auth/server";
 import { config } from "@/lib/config";
 import { isStorageEnabled } from "@/lib/config/app";
 import { secureRandomString } from "@/lib/security/crypto";
+import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +92,59 @@ export async function POST(request: Request) {
         { error: "Invalid storage bucket" },
         { status: 400 },
       );
+    }
+
+    // ── Storage Quota Enforcement ────────────────────────────────────────
+    // Enforce the storageMB limit from the user's pricing tier.
+    // -1 means unlimited; 0 means no storage allowed.
+    try {
+      const [profile] = await db
+        .select({ subscriptionTier: profiles.subscriptionTier })
+        .from(profiles)
+        .where(eq(profiles.id, user.id));
+
+      const tierId = profile?.subscriptionTier || getDefaultTierId();
+      const tierData = getPricingTier(tierId);
+      const storageLimitMB = tierData?.limits?.storageMB ?? 1024;
+
+      // Only enforce if limit is not unlimited (-1)
+      if (storageLimitMB !== -1) {
+        const fileSizeMB = fileSize / (1024 * 1024);
+
+        // Quick reject: single file exceeds remaining quota entirely
+        if (fileSizeMB > storageLimitMB) {
+          return NextResponse.json(
+            {
+              error: `File exceeds storage limit. Your plan allows ${storageLimitMB} MB.`,
+            },
+            { status: 403 },
+          );
+        }
+
+        // Estimate current storage usage from the user's folder in this bucket
+        const { data: files } = await supabase.storage
+          .from(bucket)
+          .list(user.id, { limit: 1000 });
+
+        if (files) {
+          const currentUsageMB = files.reduce(
+            (sum, f) => sum + (f.metadata?.size ?? 0) / (1024 * 1024),
+            0,
+          );
+
+          if (currentUsageMB + fileSizeMB > storageLimitMB) {
+            return NextResponse.json(
+              {
+                error: `Storage limit exceeded. Used: ${Math.round(currentUsageMB)} MB / ${storageLimitMB} MB.`,
+              },
+              { status: 403 },
+            );
+          }
+        }
+      }
+    } catch (quotaError) {
+      // Non-blocking: log but don't reject the upload on quota-check failure
+      console.error("[upload] Storage quota check failed:", quotaError);
     }
 
     // Validate content type

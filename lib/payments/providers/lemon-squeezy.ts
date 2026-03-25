@@ -1013,15 +1013,18 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       if (subs.length === 0) return [];
 
+      // Fetch all subscriptions concurrently instead of sequentially
+      const subsWithIds = subs.filter((sub) => !!sub.providerSubscriptionId);
+      const results = await Promise.all(
+        subsWithIds.map((sub) =>
+          lsGetSubscription(sub.providerSubscriptionId!),
+        ),
+      );
+
       const methods: PaymentMethod[] = [];
       const seen = new Set<string>();
 
-      for (const sub of subs) {
-        if (!sub.providerSubscriptionId) continue;
-
-        const { data, error } = await lsGetSubscription(
-          sub.providerSubscriptionId,
-        );
+      for (const { data, error } of results) {
         if (error || !data) continue;
 
         const attrs = data.data.attributes;

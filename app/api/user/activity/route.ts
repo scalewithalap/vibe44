@@ -47,9 +47,14 @@ export async function GET(request: Request) {
       let parsedMetadata = null;
       if (log.metadata) {
         try {
-          parsedMetadata = JSON.parse(log.metadata);
+          const parsed = JSON.parse(log.metadata);
+          // Only accept objects/arrays — reject primitives that parsed successfully
+          parsedMetadata =
+            typeof parsed === "object" && parsed !== null ? parsed : null;
         } catch {
-          parsedMetadata = log.metadata;
+          // Invalid JSON — return null instead of raw string to prevent
+          // unexpected data types reaching the frontend
+          parsedMetadata = null;
         }
       }
       return {

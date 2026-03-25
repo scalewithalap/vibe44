@@ -37,6 +37,7 @@ import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
 import { isAiChatEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +132,7 @@ async function classifySupportIntent(
         : "normal",
     };
   } catch (error) {
-    console.error("[Chat] Support intent classification error:", error);
+    log.error("[Chat] Support intent classification error:", error);
     return defaultResult;
   }
 }
@@ -324,7 +325,7 @@ export async function POST(request: NextRequest) {
         knowledgeContext = formatDocsAsContext(relevantDocs);
       }
     } catch (ragError) {
-      console.error("[Chat] RAG search error:", ragError);
+      log.error("[Chat] RAG search error:", ragError);
       // Continue without RAG context
     }
 
@@ -402,7 +403,7 @@ export async function POST(request: NextRequest) {
             controller.enqueue(encoder.encode("data: [DONE]\n\n"));
             controller.close();
           } catch (error) {
-            console.error("[Chat Stream] Error:", error);
+            log.error("[Chat Stream] Error:", error);
             controller.error(error);
           }
         },
@@ -467,7 +468,7 @@ export async function POST(request: NextRequest) {
         const detectedPriority = intent.priority;
 
         // Create a support ticket with the user's issue description
-        console.log(
+        log.debug(
           "[Chat] Creating offline support ticket for user:",
           user.id,
         );
@@ -482,7 +483,7 @@ export async function POST(request: NextRequest) {
             aiConversationId: activeConversationId,
           })
           .returning({ id: supportTickets.id });
-        console.log("[Chat] Ticket created successfully:", createdTicket?.id);
+        log.debug("[Chat] Ticket created successfully:", createdTicket?.id);
 
         // User message is already saved at line 353, no need to save again
 
@@ -527,7 +528,7 @@ export async function POST(request: NextRequest) {
           ticketCreated: true,
         });
       } catch (err) {
-        console.error("[Chat] Offline ticket creation error:", err);
+        log.error("[Chat] Offline ticket creation error:", err);
         // Fall through to normal AI response on error
       }
     }
@@ -611,7 +612,7 @@ export async function POST(request: NextRequest) {
               pendingEscalation: false,
             });
           } catch (err) {
-            console.error("[Chat] Escalation error:", err);
+            log.error("[Chat] Escalation error:", err);
           }
         } else {
           // Outside official hours - ask user to describe their issue
@@ -741,7 +742,7 @@ export async function POST(request: NextRequest) {
       pendingEscalation: false,
     });
   } catch (error) {
-    console.error("[Chat] Error:", error);
+    log.error("[Chat] Error:", error);
     return NextResponse.json(
       { error: tSupport("serverActions.processMessageError") }, // Fallback: tSupport("serverActions.processMessageError")
       { status: 500 },

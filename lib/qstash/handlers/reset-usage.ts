@@ -27,6 +27,7 @@ import { db } from "@/lib/db";
 import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq, and, lte, isNull, or, inArray } from "drizzle-orm";
 import { isUsageBasedBillingEnabled } from "@/lib/billing/usage";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // TYPES
@@ -110,7 +111,7 @@ export async function handleResetUsage(
       stats.reset = userIds.length;
 
       for (const user of usersToReset) {
-        console.log(
+        log.debug(
           `[ResetUsage] Reset credits for user ${user.userId} (tier: ${user.subscriptionTier})`,
         );
       }
@@ -119,14 +120,14 @@ export async function handleResetUsage(
     // If we hit the batch limit, there may be more users to process
     const hasMore = usersToReset.length === batchSize;
 
-    console.log("[ResetUsage] Reset complete:", stats);
+    log.debug("[ResetUsage] Reset complete:", stats);
 
     return {
       success: true,
       message: `Reset ${stats.reset}/${stats.checked} users${hasMore ? " (more pending)" : ""}`,
     };
   } catch (error) {
-    console.error("[ResetUsage] Reset failed:", error);
+    log.error("[ResetUsage] Reset failed:", error);
     throw error;
   }
 }

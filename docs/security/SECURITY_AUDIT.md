@@ -16,7 +16,7 @@
 | Server Actions      | 25                                       |
 | API Routes          | 14                                       |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 514 across 46 files                      |
+| Unit Tests          | 684 across 59 files                      |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -343,7 +343,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                   |
 | :------------ | :--------- | ----: | ----: | :----------------------------------------- |
-| Unit          | Vitest     |    46 |   514 | Actions, utilities, config, payments, auth |
+| Unit          | Vitest     |    59 |   684 | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions             |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                 |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal            |

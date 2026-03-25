@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 12th March, 2026
+## [1.0.0] - 1st April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -329,12 +329,18 @@
 - **Dynamic Imports** — Recharts, PDF generation on-demand
 - **Server-Only** — `@react-pdf/renderer` stays server-side (~200KB savings)
 - **Parallel Queries** — `Promise.all` for independent DB queries
+- **Concurrent MFA Unenrollment** — `Promise.allSettled()` for batch factor cleanup instead of sequential loop
+- **Concurrent Lemon Squeezy Fetches** — `Promise.all` for subscription data, resolving N+1 API bottleneck
+- **O(1) Pricing Lookups** — Lazily-initialized `Map` for reverse price-ID-to-tier resolution in `db-sync.ts`
+- **Request-Level Caching** — React `cache()` on `getUserIdBySubscriptionId` to deduplicate DB queries during webhook bursts
+- **Avatar Memoization** — `useMemo` on settings form avatar fallback to prevent redundant computations per render
 - **Bulk Email** — 3 queries + O(1) map lookups via `inArray` + `groupBy`
 - **Batch Reset** — `inArray` operations, no per-user updates
 - **Email Batch Optimization** — SendGrid: 1000/batch native parallel, Resend: 100/batch auto-chunked, Postmark: 500/batch auto-chunked, Brevo: sequential `Promise.allSettled`
 - **Module Client** — `lib/billing/usage.ts` caches Service Role client at module scope
 - **Code Splitting** — Per-route via App Router
 - **Environment Logger** — `log.debug()` no-op in production across webhook handlers + `db-sync.ts`
+- **Structured Logging Migration** — All `console.log`/`console.error` replaced with `@/lib/system/logger` across support chat, QStash handlers, and usage-reset
 - **3-Tier Indexing** — Partial index for RLS admin, 20 composites for feeds/queues/analytics, single-column for low-cardinality
 - **RLS Admin Index** — `profiles(id) WHERE role = 'super-admin'` eliminates sequential scans across 15+ policies
 - **Composite Indexes** — `activity_logs`, `api_usage_logs`, `invoices`, `ai_conversations`, `support_tickets`, `webhook_logs`, `org_members`, `org_invitations`, `referrals`
@@ -360,9 +366,12 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — 46 files, 514 tests, all passing; real code, mocked boundaries
-- **Coverage** — Utilities, services, API, validation, actions (auth, billing, MFA, passkeys)
+- **Unit Tests (Vitest)** — 59 files, 684 tests, all passing; real code, mocked boundaries
+- **Coverage** — Utilities, services, API, validation, actions (auth, billing, MFA, passkeys, projects)
+- **Security Tests** — SSRF protection (25+ tests covering internal IPs, obfuscated formats, cloud metadata), cryptographic security (`secureRandomString`, `secureRandomHex`), CSP headers
+- **Service Tests** — Downloads (JWT tokens, expiry, signed URLs), billing-usage (atomic credit deduction, usage limits), legal-generator (AI doc synthesis, versioning), blog (3-way SQL joins, i18n fallback), account-deletion (multi-step orchestration with failure recovery)
 - **Analytics Tests** — 19 dedicated tests for token validation, SSR guards, PII protection
+- **Payment Tests** — All 5 webhook providers, product-name-mapping (case-insensitive, fuzzy matching), provider factory, one-time checkout, db-sync purchases
 - **E2E (Playwright)** — 9 spec files: auth, admin, billing, checkout, org invites, account deletion, MFA, passkeys, example
 - **MFA E2E Suite** — TOTP enrollment dialog, QR code rendering, manual secret display, 6-digit OTP input validation
 - **Passkey E2E Suite** — WebAuthn security tab rendering, passkey section visibility, Add Passkey button interaction with headless-safe assertions
@@ -372,6 +381,8 @@
 - **Hydration Guards** — Authenticated tests wait for React component rendering (Profile tab) before interacting with UI elements
 - **Env Mocking** — `vi.stubEnv()` prevents pollution; wrapper functions over `vi.resetModules()`
 - **Mocking Principle** — "Mock boundaries, test real code" — external deps mocked, function logic runs real
+- **`vi.hoisted()` Pattern** — Service-level tests use `vi.hoisted()` for complex dependency mocking (DB, AI, Supabase) to resolve Vitest factory hoisting order
+- **Env Stub Pattern** — `beforeAll`/`afterAll` hooks stub `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for service tests that call `getSupabaseClient()`
 
 ### 🔧 Infrastructure
 

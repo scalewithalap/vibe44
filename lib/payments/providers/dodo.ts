@@ -774,15 +774,12 @@ export class DodoProvider implements PaymentProvider {
 
     const client = getDodoClient();
 
-    // Search for existing customer by email
+    // Search for existing customer by email (server-side filtered by Dodo API)
     try {
-      for await (const customer of client.customers.list({
-        email,
-      })) {
-        if (customer.email === email) {
-          await saveCustomerId(userId, customer.customer_id);
-          return customer.customer_id;
-        }
+      for await (const customer of client.customers.list({ email })) {
+        // Server already filters by email — take the first match
+        await saveCustomerId(userId, customer.customer_id);
+        return customer.customer_id;
       }
     } catch {
       // If listing fails, proceed to create

@@ -15,6 +15,7 @@
  * =============================================================================
  */
 
+import { cache } from "react";
 import { db } from "@/lib/db";
 import {
   profiles,
@@ -292,36 +293,82 @@ export async function getUserIdByCustomerId(
  * Gets user ID from a subscription ID.
  * Useful for webhook processing.
  *
+ * Wrapped with React `cache()` for request-level deduplication —
+ * repeated lookups for the same subscription within a single webhook
+ * request reuse the cached result instead of hitting the DB again.
+ *
  * @param subscriptionId - Provider subscription ID
  * @param provider - Payment provider type
  * @returns User ID or null if not found
  */
-export async function getUserIdBySubscriptionId(
-  subscriptionId: string,
-  provider: PaymentProviderType,
-): Promise<string | null> {
-  const subscription = await db.query.subscriptions.findFirst({
-    where: and(
-      eq(subscriptions.providerSubscriptionId, subscriptionId),
-      eq(subscriptions.provider, provider),
-    ),
-    columns: {
-      userId: true,
-    },
-  });
+export const getUserIdBySubscriptionId = cache(
+  async (
+    subscriptionId: string,
+    provider: PaymentProviderType,
+  ): Promise<string | null> => {
+    const subscription = await db.query.subscriptions.findFirst({
+      where: and(
+        eq(subscriptions.providerSubscriptionId, subscriptionId),
+        eq(subscriptions.provider, provider),
+      ),
+      columns: {
+        userId: true,
+      },
+    });
 
-  return subscription?.userId ?? null;
-}
+    return subscription?.userId ?? null;
+  },
+);
 
 // =============================================================================
 // HELPERS
 // =============================================================================
 
 /**
+ * Lazily-initialized reverse lookup map: priceId/productId/variantId → tierId.
+ * Computed once from PRICING_TIERS on first access for O(1) lookups.
+ */
+let _priceIdToTierMap: Map<string, string> | null = null;
+
+function getPriceIdToTierMap(): Map<string, string> {
+  if (_priceIdToTierMap) return _priceIdToTierMap;
+
+  const map = new Map<string, string>();
+
+  for (const [tierId, tierConfig] of Object.entries(PRICING_TIERS)) {
+    // Collect all price/product/variant IDs for this tier
+    const ids = [
+      tierConfig.stripe?.monthlyPriceId,
+      tierConfig.stripe?.yearlyPriceId,
+      tierConfig.stripe?.lifetimePriceId,
+      tierConfig.polar?.monthlyProductId,
+      tierConfig.polar?.yearlyProductId,
+      tierConfig.polar?.lifetimeProductId,
+      tierConfig.lemonSqueezy?.monthlyVariantId,
+      tierConfig.lemonSqueezy?.yearlyVariantId,
+      tierConfig.lemonSqueezy?.lifetimeVariantId,
+      tierConfig.dodo?.monthlyProductId,
+      tierConfig.dodo?.yearlyProductId,
+      tierConfig.dodo?.lifetimeProductId,
+      tierConfig.creem?.monthlyProductId,
+      tierConfig.creem?.yearlyProductId,
+      tierConfig.creem?.lifetimeProductId,
+    ];
+
+    for (const id of ids) {
+      if (id) map.set(id, tierId);
+    }
+  }
+
+  _priceIdToTierMap = map;
+  return map;
+}
+
+/**
  * Maps a provider price/product/variant ID to a subscription tier name.
  *
- * ARCHITECTURE: Uses the central PRICING_TIERS config as the single source of truth.
- * This ensures tier mapping works correctly regardless of what the price IDs look like.
+ * ARCHITECTURE: Uses a pre-computed reverse lookup map built from PRICING_TIERS.
+ * First call builds the map; subsequent calls are O(1).
  *
  * @param priceId - Provider-specific price/product/variant ID
  * @returns Tier name (e.g., 'free', 'starter', 'pro')
@@ -330,53 +377,8 @@ function mapPriceIdToTier(priceId: string): string {
   // Handle empty or undefined price IDs
   if (!priceId) return getDefaultTierId();
 
-  // Search through all tiers for a matching price ID
-  for (const [tierId, tierConfig] of Object.entries(PRICING_TIERS)) {
-    // Check Stripe price IDs
-    if (
-      tierConfig.stripe?.monthlyPriceId === priceId ||
-      tierConfig.stripe?.yearlyPriceId === priceId ||
-      tierConfig.stripe?.lifetimePriceId === priceId
-    ) {
-      return tierId;
-    }
-
-    // Check Polar product IDs
-    if (
-      tierConfig.polar?.monthlyProductId === priceId ||
-      tierConfig.polar?.yearlyProductId === priceId ||
-      tierConfig.polar?.lifetimeProductId === priceId
-    ) {
-      return tierId;
-    }
-
-    // Check Lemon Squeezy variant IDs
-    if (
-      tierConfig.lemonSqueezy?.monthlyVariantId === priceId ||
-      tierConfig.lemonSqueezy?.yearlyVariantId === priceId ||
-      tierConfig.lemonSqueezy?.lifetimeVariantId === priceId
-    ) {
-      return tierId;
-    }
-
-    // Check Dodo product IDs
-    if (
-      tierConfig.dodo?.monthlyProductId === priceId ||
-      tierConfig.dodo?.yearlyProductId === priceId ||
-      tierConfig.dodo?.lifetimeProductId === priceId
-    ) {
-      return tierId;
-    }
-
-    // Check Creem product IDs
-    if (
-      tierConfig.creem?.monthlyProductId === priceId ||
-      tierConfig.creem?.yearlyProductId === priceId ||
-      tierConfig.creem?.lifetimeProductId === priceId
-    ) {
-      return tierId;
-    }
-  }
+  const tier = getPriceIdToTierMap().get(priceId);
+  if (tier) return tier;
 
   // Log warning for unmapped price IDs in development
   if (isDevMode()) {

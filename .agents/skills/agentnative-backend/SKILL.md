@@ -498,7 +498,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **46 files, 466+ tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **59 files, 684 tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
@@ -512,6 +512,8 @@ const keys = await client.developer.listKeys();
 6. **Auth mocking** — Export `requireUser`, `getUser`, `createClient` from `@/lib/auth/server` mock
 7. **`vi.resetModules()`** — AVOID. Invalidates top-level mock refs. Use wrapper functions
 8. **`vi.stubEnv()`** — Use for type-safe env var mocking
+9. **`vi.hoisted()` Pattern** — Service tests use `vi.hoisted()` for complex dependency variables to resolve Vitest factory hoisting order
+10. **Env Stubs** — `beforeAll`/`afterAll` hooks stub `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for tests calling `getSupabaseClient()`
 
 ---
 

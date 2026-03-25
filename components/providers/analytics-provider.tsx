@@ -49,14 +49,16 @@ function AnalyticsScript({ nonce }: { nonce?: string }) {
       />
 
       {/* Inline init script (GA4, Mixpanel, PostHog) */}
-      {scriptConfig.inlineScript && (
-        <Script
-          id={`analytics-init-${adapter.name}`}
-          strategy="afterInteractive"
-          nonce={nonce}
-          dangerouslySetInnerHTML={{ __html: scriptConfig.inlineScript }}
-        />
-      )}
+      {/* SECURITY: Reject scripts containing HTML tags to prevent XSS injection */}
+      {scriptConfig.inlineScript &&
+        !/<\/?script/i.test(scriptConfig.inlineScript) && (
+          <Script
+            id={`analytics-init-${adapter.name}`}
+            strategy="afterInteractive"
+            nonce={nonce}
+            dangerouslySetInnerHTML={{ __html: scriptConfig.inlineScript }}
+          />
+        )}
     </>
   );
 }

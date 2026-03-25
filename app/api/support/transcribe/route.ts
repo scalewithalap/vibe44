@@ -76,7 +76,6 @@ export async function POST(request: NextRequest) {
 
     // Convert File to Blob for ElevenLabs
     const arrayBuffer = await file.arrayBuffer();
-    // const buffer = Buffer.from(arrayBuffer); // Not needed for pure fetch/elevenlabs-js usually, but let's see.
     // ElevenLabs SDK usually takes a Blob or File-like object.
     const audioBlob = new Blob([arrayBuffer], { type: file.type });
 

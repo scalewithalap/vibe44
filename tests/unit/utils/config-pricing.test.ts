@@ -121,3 +121,79 @@ describe("getCreditsForTier", () => {
     expect(getCreditsForTier("nonexistent")).toBe(0);
   });
 });
+
+// =============================================================================
+// getTierCredits() TESTS
+// =============================================================================
+
+import { getTierCredits } from "@/lib/config/pricing";
+
+describe("getTierCredits", () => {
+  it("should return 100 for free tier", () => {
+    expect(getTierCredits("free")).toBe(100);
+  });
+
+  it("should return 1000 for starter tier", () => {
+    expect(getTierCredits("starter")).toBe(1000);
+  });
+
+  it("should return 10000 for pro tier", () => {
+    expect(getTierCredits("pro")).toBe(10000);
+  });
+
+  it("should fallback to 0 for unknown tier", () => {
+    expect(getTierCredits("enterprise")).toBe(0);
+    expect(getTierCredits("")).toBe(0);
+    expect(getTierCredits("nonexistent")).toBe(0);
+  });
+
+  it("should return a number for every tier in PRICING_TIERS", () => {
+    const tiers = ["free", "starter", "pro"];
+    for (const tier of tiers) {
+      const credits = getTierCredits(tier);
+      expect(typeof credits).toBe("number");
+      expect(credits).toBeGreaterThanOrEqual(0);
+    }
+  });
+});
+
+// =============================================================================
+// getPricingTier() TESTS
+// =============================================================================
+
+import { getPricingTier } from "@/lib/config/pricing";
+
+describe("getPricingTier", () => {
+  it("should return tier config for 'free'", () => {
+    const tier = getPricingTier("free");
+    expect(tier).toBeDefined();
+    expect(tier?.id).toBe("free");
+  });
+
+  it("should return tier config for 'starter'", () => {
+    const tier = getPricingTier("starter");
+    expect(tier).toBeDefined();
+    expect(tier?.id).toBe("starter");
+  });
+
+  it("should return tier config for 'pro'", () => {
+    const tier = getPricingTier("pro");
+    expect(tier).toBeDefined();
+    expect(tier?.id).toBe("pro");
+  });
+
+  it("should return undefined for non-existent tier", () => {
+    expect(getPricingTier("enterprise")).toBeUndefined();
+    expect(getPricingTier("")).toBeUndefined();
+    expect(getPricingTier("nonexistent")).toBeUndefined();
+  });
+
+  it("should include expected properties on returned tier config", () => {
+    const tier = getPricingTier("pro");
+    expect(tier).toHaveProperty("id");
+    expect(tier).toHaveProperty("name");
+    expect(tier).toHaveProperty("credits");
+    expect(tier).toHaveProperty("isAvailable");
+  });
+});
+

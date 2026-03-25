@@ -12,6 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { log } from "@/lib/system/logger";
 import { isDevMode } from "@/lib/config";
 import { parseVerifiedBody, isReceiverConfigured } from "@/lib/qstash/receiver";
 import { handleTrialExpiring } from "@/lib/qstash/handlers/trial-expiring";
@@ -112,7 +113,7 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
   const handler = handlers[type];
 
   if (!handler) {
-    console.warn(`[QStash] Unknown task type: ${type}`);
+    log.warn(`[QStash] Unknown task type: ${type}`);
     return NextResponse.json(
       { error: t("unknownTaskType", { type }) },
       { status: 400 },
@@ -120,9 +121,9 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
   }
 
   try {
-    console.log(`[QStash] Processing task: ${type}`);
+    log.debug(`[QStash] Processing task: ${type}`);
     const result = await handler(payload);
-    console.log(`[QStash] Task ${type} completed: success=${result.success}`);
+    log.debug(`[QStash] Task ${type} completed: success=${result.success}`);
 
     return NextResponse.json({
       success: result.success,
@@ -130,7 +131,7 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
       type,
     });
   } catch (error) {
-    console.error(`[QStash] Task ${type} failed:`, error);
+    log.error(`[QStash] Task ${type} failed:`, error);
 
     return NextResponse.json(
       {

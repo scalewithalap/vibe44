@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
@@ -81,6 +81,18 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   const [saving, setSaving] = useState(false);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
+
+  // Memoize avatar fallback to avoid re-computing on every render
+  const avatarFallback = useMemo(() => {
+    if (!initialData?.fullName) return "AP";
+    return initialData.fullName
+      .split(" ")
+      .filter(Boolean)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  }, [initialData?.fullName]);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(schemas.profile),
@@ -172,17 +184,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                 <div className="space-y-6 relative">
                   <AvatarUpload
                     url={initialData?.avatarUrl}
-                    fallback={
-                      initialData?.fullName
-                        ? initialData.fullName
-                            .split(" ")
-                            .filter(Boolean)
-                            .map((w) => w[0])
-                            .slice(0, 2)
-                            .join("")
-                            .toUpperCase()
-                        : "AP"
-                    }
+                    fallback={avatarFallback}
                   />
                   <FormField
                     control={form.control}
