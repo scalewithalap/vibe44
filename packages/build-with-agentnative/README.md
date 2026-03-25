@@ -1,6 +1,6 @@
 # build-with-agentnative
 
-> Interactive setup wizard for [AgentNative](https://agentnative.dev) — configure your AI SaaS in minutes, not hours.
+> Interactive setup wizard for [AgentNative](https://scalewithalap.com/agentnative) — configure your AI SaaS in minutes, not hours.
 
 Replaces manual `.env` file configuration with a guided wizard that collects your project info, selects providers, and generates everything you need to start building.
 
