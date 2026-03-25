@@ -323,6 +323,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 | Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
 | LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
 | Webhook secrets (×5)  | On compromise           | Billing admin  | Update provider + env simultaneously |
+| `NEXTAUTH_SECRET`     | On compromise           | DevOps         | Requires user re-authentication      |
 | `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
 | `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials          |
 | Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database           |

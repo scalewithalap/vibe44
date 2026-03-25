@@ -23,6 +23,8 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase → Settings → API                                       |
 | `SUPABASE_SECRET_KEY`                  | Supabase → Settings → API                                       |
 | `DATABASE_URL`                         | Supabase → Database → Pooler (port 6543)                        |
+| `NEXTAUTH_SECRET`                      | `openssl rand -base64 32` (Required for Production)               |
+| `CSRF_SECRET`                          | `openssl rand -base64 32` (Required for Production)               |
 | `PAYMENT_PROVIDER`                     | `stripe` / `polar` / `lemon-squeezy` / `dodo` / `creem` |
 | Payment provider keys                    | Provider dashboard                                                |
 | `EMAIL_PROVIDER`                       | `postmark` / `resend`                                         |
