@@ -32,6 +32,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER use the `any` type. TypeScript strict mode is enforced.
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
+- NEVER pass `defaultTranslationValues` as a prop to `NextIntlClientProvider`. Use `i18n.ts` `getRequestConfig()` instead (next-intl v4).
 - NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
 - NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
 

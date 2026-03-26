@@ -114,19 +114,32 @@ This generates `.env.local` and `.env.local.example` using default values (Strip
 
 ## Generated Files
 
-| File                      | Description                                                         |
-| ------------------------- | ------------------------------------------------------------------- |
-| `.env.local`              | Fully populated environment variables (real keys or empty strings)  |
-| `.env.local.example`      | Placeholder version — safe to commit to version control             |
-| `lib/config/app.ts.patch` | Only generated if multi-tenancy is disabled — manual patch required |
+| File                      | Description                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------ |
+| `.env.local`              | Fully populated environment variables with real keys, security placeholders, and `DATABASE_URL` |
+| `.env.local.example`      | Placeholder version — safe to commit to version control                                    |
+| `lib/config/app.ts.patch` | Only generated if multi-tenancy is disabled — manual patch required                        |
+
+### Security Secrets
+
+The generated `.env.local` includes pre-populated security fields:
+
+| Variable         | Default (dev)                              | Production                   |
+| ---------------- | ------------------------------------------ | ---------------------------- |
+| `CSRF_SECRET`    | `dev_secret_csrf_do_not_use_in_prod`       | `openssl rand -base64 32`    |
+| `NEXTAUTH_SECRET`| `dev_secret_nextauth_do_not_use_in_prod`   | `openssl rand -base64 32`    |
+| `DATABASE_URL`   | _(empty — fill from Supabase Dashboard)_   | Supabase connection string   |
 
 ## Post-Setup Steps
 
 After the wizard completes, it optionally:
 
 1. **Runs `npm install`** — installs all dependencies (skip with `--skip-install`)
-2. **Pushes Supabase schema** — runs `npx supabase db push` if Supabase keys are provided (skip with `--skip-db`)
-3. **Prints a summary** — shows your selected configuration and next steps
+2. **Installs Supabase CLI** — runs `npm install --save-dev supabase@latest` automatically before schema push
+3. **Pushes Supabase schema** — runs `npx supabase db push` if Supabase keys are provided (skip with `--skip-db`)
+4. **Prints a summary** — shows your selected configuration and next steps
+
+> The CLI runs in-place — no `cd` navigation is required. Your `.env.local` is generated in the current directory.
 
 ## Project Structure
 
@@ -143,7 +156,7 @@ packages/setup-wizard/
 ├── dist/               # Build output (tsup ESM)
 ├── package.json
 ├── tsconfig.json
-└── vitest.config.ts
+└── vitest.config.ts    # Plain object export (Node16-compatible)
 ```
 
 ## Tech Stack

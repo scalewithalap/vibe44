@@ -289,7 +289,7 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 - 🎯 **Zero hallucination** — AI reads your actual schema, not guessed table names; `<investigate_before_answering>` XML tags enforce read-before-answering
 - 🎯 **Pattern consistency** — Every new feature follows established conventions
 - 🎯 **Token efficiency** — Modular files + progressive disclosure = AI reads only what's relevant
-- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 14 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
+- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 16 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
 - 🎯 **Safety-first** — Destructive workflows (deploy, migration, removal) include `disable-model-invocation: true` to prevent accidental agent execution
 - 🎯 **Verification mandate** — System prompt requires `tsc --noEmit`, test suite run, and build confirmation before marking work complete
 
@@ -336,7 +336,7 @@ Every technology choice is strategic:
 | **Queue**      | Upstash QStash                                          | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
 | **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
 | **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
-| **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Automated discrepancy detection.                               |
+| **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection. |
 
 ---
 
@@ -380,9 +380,9 @@ Run the interactive setup wizard:
 npm run setup-wizard
 ```
 
-The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It generates two files:
+The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It auto-generates `CSRF_SECRET` and `NEXTAUTH_SECRET` security placeholders, and creates two files:
 
-- `.env.local` — your fully configured environment
+- `.env.local` — your fully configured environment (with security secrets and `DATABASE_URL`)
 - `.env.local.example` — a reference copy with placeholder instructions
 
 For CI/automated environments (Not recommended for beginners):
@@ -397,7 +397,7 @@ npm run setup-wizard -- --yes --skip-install
 npm run db:push
 ```
 
-Drizzle Kit pushes 30 tables to Supabase. Verify in Dashboard > Table Editor.
+Drizzle Kit pushes 30 tables to Supabase. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. Verify in Dashboard > Table Editor.
 
 ### Step 4: Launch
 
@@ -444,7 +444,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
     /backend   #    Backend SKILL.md (DB, payments, security)
     /frontend  #    Frontend SKILL.md (design system, motion)
     /i18n      #    i18n SKILL.md (locales, namespaces, routing)
-  /workflows               # 📋 14 step-by-step task playbooks
+  /workflows               # 📋 16 step-by-step task playbooks
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)

@@ -112,6 +112,7 @@ if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 | Gate        | `config.features.i18n`       |
 | Strategy    | Cookie-based (no URL prefix) |
 | Sub-modules | 14 domains, 40+ namespaces   |
+| Globals     | `company`, `app_name` via `i18n.ts` |
 
 Full ref: `.agents/skills/i18n/SKILL.md`.
 
@@ -124,6 +125,19 @@ const t = useTranslations("dashboard");
 import { getTranslations } from "next-intl/server";
 const t = await getTranslations("dashboard");
 ```
+
+### Global Translation Values
+
+Global variables like `company` and `app_name` are injected via `i18n.ts` using `getRequestConfig()`. Available in all components without prop drilling:
+
+```typescript
+// In translation files:
+{ "welcome": "Welcome to {app_name}" }
+
+// Automatically resolved — no extra props needed
+```
+
+> Do NOT pass `defaultTranslationValues` as a prop to `NextIntlClientProvider`. That prop was removed in next-intl v4. Use `i18n.ts` instead.
 
 ### Validation
 

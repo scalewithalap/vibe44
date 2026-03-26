@@ -186,7 +186,7 @@ SKILL.md declares it. Every existing action reinforces it.
 ## ✅ Verification Checklist
 
 - [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
-- [x] 14 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
+- [x] 16 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
 - [x] 4 destructive workflows — `disable-model-invocation: true` prevents accidental agent execution
 - [x] System prompt — `.agents/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate
 - [x] Domain decomposition — average file <200 lines

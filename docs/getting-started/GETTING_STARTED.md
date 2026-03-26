@@ -44,8 +44,10 @@ The wizard walks you through 10 questions:
 
 The wizard generates two files:
 
-- `.env.local` — your fully configured environment
+- `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET`, `NEXTAUTH_SECRET`, and `DATABASE_URL` placeholders)
 - `.env.local.example` — a reference copy with placeholder instructions
+
+> The wizard runs in-place — no `cd` navigation is required.
 
 For CI/automated environments:
 
@@ -75,7 +77,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 npm run db:push
 ```
 
-Creates all 30 tables, indexes, and SQL functions. See [DATABASE.md](../architecture/DATABASE.md).
+Creates all 30 tables, indexes, and SQL functions. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. See [DATABASE.md](../architecture/DATABASE.md).
 
 ### Apply RLS
 

@@ -262,6 +262,7 @@
 - **Admin Nav Keys** — Localized strings for all admin modules across 3 locales
 - **Dedicated SKILL.md** — Full i18n architecture doc for AI agents
 - **Cookie-Based** — `NEXT_LOCALE` cookie, no URL prefix
+- **Global Translation Values** — `company` and `app_name` variables injected via `i18n.ts` request config using `next-intl` v4's `getRequestConfig()` pattern — available in all server and client components without per-component prop drilling
 - **Add-Locale Workflow** — `.agents/workflows/add-locale.md`
 - **Feature Flag** — `config.features.i18n` toggle
 - **Discrepancy Detection** — `find-missing-locale-keys.ts` + `find-missing-translations.ts` with reports
@@ -302,7 +303,7 @@
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
 - **System Prompt** — `.agents/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
-- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example`; supports `--yes` and `--skip-install` flags for CI; TypeScript 5.9.3 strict, `tsup` ESM bundle, 14 Vitest unit tests
+- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXTAUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); TypeScript 5.9.3 strict, `tsup` ESM bundle, 16 Vitest unit tests
 
 ### 📢 Marketing Pages
 

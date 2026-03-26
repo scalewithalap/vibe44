@@ -41,6 +41,7 @@ user-invocable: false
 | Locales      | `en`, `es`, `fr`   | English, Spanish, French                   |
 | Default      | `en`               | Fallback when cookie missing               |
 | Feature flag | `config.i18n`      | Toggle via `isI18nEnabled()` helper        |
+| Globals      | `i18n.ts` config   | `company`, `app_name` via `getRequestConfig()` |
 
 ---
 
@@ -212,6 +213,39 @@ export async function POST(req: Request) {
   // ...
 }
 ```
+
+### Global Translation Values
+
+Global variables (`company`, `app_name`) are injected via `i18n.ts` using next-intl v4's `getRequestConfig()` pattern. These values are available in **all** server and client components without per-component prop drilling.
+
+```typescript
+// i18n.ts
+import { getRequestConfig } from "next-intl/server";
+
+export default getRequestConfig(async ({ locale }) => {
+  const messages = (await import(`@/locales/frontend/${locale}`)).default;
+  return {
+    locale,
+    messages,
+    defaultTranslationValues: {
+      company: "Your Company",
+      app_name: "Your App",
+    },
+  };
+});
+```
+
+Use in translations:
+
+```json
+{
+  "welcome": "Welcome to {app_name}",
+  "copyright": "© 2026 {company}. All rights reserved."
+}
+```
+
+> [!CAUTION]
+> **Do NOT use `defaultTranslationValues` as a prop on `NextIntlClientProvider`.** That prop was removed in next-intl v4. The `getRequestConfig()` approach in `i18n.ts` is the only supported pattern.
 
 ---
 

@@ -111,7 +111,7 @@ locales/
 
 .agents/
 ├── skills/               # 3 SKILL.md (backend, frontend, i18n)
-└── workflows/            # 14 step-by-step playbooks
+└── workflows/            # 16 step-by-step playbooks
 ```
 
 ---

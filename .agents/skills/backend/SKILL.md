@@ -491,7 +491,7 @@ const keys = await client.developer.listKeys();
 
 > 📖 **Full documentation:** `.agents/skills/i18n/SKILL.md`
 
-**Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`.
+**Quick Reference:** `useTranslations("Namespace")` (client) / `getTranslations("Namespace")` (server). API routes with `getTranslations()` → MUST export `export const dynamic = "force-dynamic"`. Global translation values (`company`, `app_name`) are injected via `i18n.ts` `getRequestConfig()` — available in all components without prop drilling.
 
 ---
 
