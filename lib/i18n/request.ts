@@ -18,6 +18,7 @@ import { getRequestConfig } from "next-intl/server";
 import { cookies } from "next/headers";
 import { routing } from "./routing";
 import { config } from "@/lib/config";
+import { injectGlobalValues } from "./inject-global-values";
 
 export default getRequestConfig(async () => {
   let locale = routing.defaultLocale;
@@ -37,10 +38,9 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages: (await import(`../../locales/frontend/${locale}`)).default,
-    defaultTranslationValues: {
-      company: config.app.name,
-      app_name: config.app.shortName,
-    },
+    messages: injectGlobalValues(
+      (await import(`../../locales/frontend/${locale}`)).default,
+      { company: config.app.name, app_name: config.app.shortName },
+    ),
   };
 });
