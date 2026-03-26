@@ -1,6 +1,6 @@
 # ⚡ Vibe44
 
-> **The only 100% AI-Agents-Ready Next.js Boilerplate.**
+> **The only 100% AI-Agents-Native Next.js Boilerplate.**
 > The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize. Built on Next.js 16, Supabase, and a Universal Payment Core.
 
 [![License: Commercial](https://img.shields.io/badge/License-Commercial-blue.svg)](LICENSE.md)
@@ -321,21 +321,21 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer          | Technology                                              | Why                                                                                                          |
-| :------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------------------------------- |
-| **Framework**  | Next.js 16 (App Router)                                 | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security. |
-| **Styling**    | Tailwind v4 + shadcn/ui                                 | Native CSS approach. Component ownership (no npm dependency).                                                |
-| **Language**   | TypeScript 5 (Strict) + Zod                             | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                              |
-| **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                 |
-| **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                           |
-| **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                            |
-| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 12 i18n-ready React Email templates.                                  |
-| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.              |
-| **Embeddings** | `gemini-embedding-2-preview`                            | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                    |
-| **Voice**      | ElevenLabs + Web Audio API                              | High-quality TTS/STT. No UI framework dependencies.                                                          |
-| **Queue**      | Upstash QStash                                          | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                  |
-| **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.   |
-| **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                            |
+| Layer          | Technology                                              | Why                                                                                                                     |
+| :------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------- |
+| **Framework**  | Next.js 16 (App Router)                                 | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.            |
+| **Styling**    | Tailwind v4 + shadcn/ui                                 | Native CSS approach. Component ownership (no npm dependency).                                                           |
+| **Language**   | TypeScript 5 (Strict) + Zod                             | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                         |
+| **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                            |
+| **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                      |
+| **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                                       |
+| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 12 i18n-ready React Email templates.                                             |
+| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.                         |
+| **Embeddings** | `gemini-embedding-2-preview`                            | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                               |
+| **Voice**      | ElevenLabs + Web Audio API                              | High-quality TTS/STT. No UI framework dependencies.                                                                     |
+| **Queue**      | Upstash QStash                                          | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                             |
+| **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.              |
+| **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                       |
 | **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection. |
 
 ---
