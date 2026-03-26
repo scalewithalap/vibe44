@@ -134,11 +134,12 @@ export default async function RootLayout({
           disableTransitionOnChange
           storageKey="theme"
         >
-          <NextIntlClientProvider locale={locale} messages={messages}>
+          <NextIntlClientProvider
+            locale={locale}
+            messages={messages}
+          >
             <MotionProvider>
-              <RootProvider
-                search={{ options: { api: "/api/docs-search" } }}
-              >
+              <RootProvider search={{ options: { api: "/api/docs-search" } }}>
                 {children}
               </RootProvider>
             </MotionProvider>

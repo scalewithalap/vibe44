@@ -100,10 +100,7 @@ export function DeveloperExperience() {
   }, []);
 
   return (
-    <section
-      id="dx"
-      className="py-24 relative overflow-hidden bg-background"
-    >
+    <section id="dx" className="py-24 relative overflow-hidden bg-background">
       {/* Background Grid & Ambient Glows */}
       <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
         <div className="absolute top-[10%] left-[-10%] w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px]" />
@@ -452,7 +449,7 @@ export async function middleware(request: NextRequest) {
                   </m.div>
                   <CodeBlock
                     code={`// Cross-reference checkout session with affiliate tracking
-const referralCookie = req.cookies.get("agentnative_ref")?.value;
+const referralCookie = req.cookies.get("cookies_ref")?.value;
 
 if (referralCookie && paymentData.status === "paid") {
   // Line item attribution

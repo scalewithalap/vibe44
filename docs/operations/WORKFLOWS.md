@@ -104,12 +104,12 @@ Read: [SKILL.md sections + source files]
 
 ## 🔗 Relationship to Skills
 
-| Resource                               | Contains                          | Purpose          |
-| :------------------------------------- | :-------------------------------- | :--------------- |
-| `.agents/skills/agentnative-backend/`  | Schema, patterns, security        | Backend context  |
-| `.agents/skills/agentnative-frontend/` | Design system, components, motion | Frontend context |
-| `.agents/skills/agentnative-i18n/`     | Namespaces, routing, conventions  | i18n context     |
-| `.agents/workflows/`                   | Step-by-step procedures           | Task execution   |
+| Resource                   | Contains                          | Purpose          |
+| :------------------------- | :-------------------------------- | :--------------- |
+| `.agents/skills/backend/`  | Schema, patterns, security        | Backend context  |
+| `.agents/skills/frontend/` | Design system, components, motion | Frontend context |
+| `.agents/skills/i18n/`     | Namespaces, routing, conventions  | i18n context     |
+| `.agents/workflows/`       | Step-by-step procedures           | Task execution   |
 
 Skills = "what the architecture looks like" | Workflows = "how to change it safely"
 

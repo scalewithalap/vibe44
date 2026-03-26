@@ -1,12 +1,10 @@
 ---
-name: remove-mock-data
 description: Remove all mock/demo data and placeholder content from the codebase for production deployment. Destructive operation — only invoke manually.
-disable-model-invocation: true
 ---
 
 # Remove Mock Data
 
-AgentNative ships with mock data for demo/development. Remove it once real data populates the database.
+This codebase ships with mock data for demo/development. Remove it once real data populates the database.
 
 // turbo-all
 

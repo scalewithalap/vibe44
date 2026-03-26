@@ -352,7 +352,7 @@ const DesignHeader = () => (
 );
 
 // -----------------------------------------------------------------------------
-// NEW VISUAL HEADERS (AgentNative AI Features)
+// NEW VISUAL HEADERS (AI Features)
 // -----------------------------------------------------------------------------
 
 const ChatHeader = () => (
@@ -522,7 +522,7 @@ const ApiDocsHeader = () => (
         </div>
         <div className="text-emerald-300 mt-4 bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
           <span className="text-slate-400 block mb-2">200 OK</span>
-          "url": "https://pay.agentnative.com/..."
+          "url": "https://pay.example.com/"
         </div>
       </div>
     </div>

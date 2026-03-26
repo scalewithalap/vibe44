@@ -1,6 +1,6 @@
 # 🤖 AI Agent Readiness
 
-> How AgentNative makes every AI coding assistant — Cursor, Windsurf, Trae, Gemini CLI, Claude Code, GitHub Copilot, Google Antigravity, OpenAI Codex, Jules — produce correct, pattern-consistent code on the first generation. Zero hallucination. Zero guesswork. Zero debugging AI output.
+> How this codebase makes every AI coding assistant — Cursor, Windsurf, Trae, Gemini CLI, Claude Code, GitHub Copilot, Google Antigravity, OpenAI Codex, Jules — produce correct, pattern-consistent code on the first generation. Zero hallucination. Zero guesswork. Zero debugging AI output.
 
 ## 🎯 The Problem
 
@@ -8,24 +8,24 @@ AI coding assistants fail in most codebases because they lack architectural inte
 
 **Root cause:** Information asymmetry. A typical codebase gives AI ~20,000 tokens of noise to parse before a non-trivial edit. Signal-to-noise ratio makes hallucination inevitable.
 
-AgentNative eliminates this asymmetry by design.
+This codebase eliminates this asymmetry by design.
 
 ---
 
 ## 📁 The `.agents/` Directory
 
-Every AI IDE that supports project-level instructions reads from `.agents/`. AgentNative ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
+Every AI IDE that supports project-level instructions reads from `.agents/`. This codebase ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
 
 ```
 .agents/
 ├── rules/
 │   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
 ├── skills/
-│   ├── agentnative-backend/
+│   ├── backend/
 │   │   └── SKILL.md       ← Schema (30 tables), Server Actions, payments, auth, AI, security
-│   ├── agentnative-frontend/
+│   ├── frontend/
 │   │   └── SKILL.md       ← Design tokens, 57 components, motion physics, SSR/RSC rules
-│   └── agentnative-i18n/
+│   └── i18n/
 │       └── SKILL.md       ← 14 sub-modules, 40+ namespaces, locale routing, key categorization
 └── workflows/
     ├── add-feature.md             ← End-to-end feature playbook
@@ -59,14 +59,14 @@ Together: architectural constraints + procedural knowledge for correct operation
 
 ## 📊 Token Economics
 
-| Metric             | Traditional Repo       | AgentNative            |
-| :----------------- | :--------------------- | :--------------------- |
-| Tokens per edit    | ~20,000                | ~800                   |
-| Time to understand | Variable (often fails) | < 1 minute             |
-| Hallucination rate | High                   | Near-zero              |
-| Pattern drift      | Accelerating           | Structurally prevented |
+| Metric             | Traditional Boilerplate | This codebase          |
+| :----------------- | :---------------------- | :--------------------- |
+| Tokens per edit    | ~20,000                 | ~1000                  |
+| Time to understand | Variable (often fails)  | < 1 minute             |
+| Hallucination rate | High                    | Near-zero              |
+| Pattern drift      | Accelerating            | Structurally prevented |
 
-**25× difference:** Modifying payments loads only `SKILL.md` + relevant provider (~800 tokens). Monolithic codebases load the entire service, utilities, shared types, adjacent modules (~20,000 tokens) — mostly irrelevant noise increasing hallucination probability.
+**25× difference:** Modifying payments loads only `SKILL.md` + relevant provider (~1000 tokens). Monolithic codebases load the entire service, utilities, shared types, adjacent modules (~20,000 tokens) — mostly irrelevant noise increasing hallucination probability.
 
 ---
 

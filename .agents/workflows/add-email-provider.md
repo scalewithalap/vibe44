@@ -6,7 +6,7 @@ description: Add a new email provider to the Email Adapter — implement EmailPr
 
 ## Prerequisites
 
-- Read `.agents/skills/agentnative-backend/SKILL.md` (Email section)
+- Read `.agents/skills/backend/SKILL.md` (Email section)
 - Read `lib/email/types.ts` for the `EmailProvider` interface contract
 - Read the new provider's **official SDK documentation** (npm README or API reference)
 
@@ -230,7 +230,7 @@ Create `tests/unit/services/email-<provider>-provider.test.ts`:
 
 ### 9. Update Documentation
 
-- Update `.agents/skills/agentnative-backend/SKILL.md` — Email Adapter section
+- Update `.agents/skills/backend/SKILL.md` — Email Adapter section
 - Add provider to the supported providers list
 
 ### 10. Verify

@@ -26,7 +26,7 @@ npm install
 Run the interactive CLI wizard:
 
 ```bash
-npx build-with-agentnative
+npx setup-wizard
 ```
 
 The wizard walks you through 10 questions:
@@ -50,7 +50,7 @@ The wizard generates two files:
 For CI/automated environments:
 
 ```bash
-npx build-with-agentnative --yes --skip-install
+npx setup-wizard --yes --skip-install
 ```
 
 `--yes` accepts defaults. `--skip-install` skips `npm install`.
@@ -62,7 +62,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 | Service       | Env Var                          | Setup                                                            |
 | :------------ | :------------------------------- | :--------------------------------------------------------------- |
 | Payments      | `PAYMENT_PROVIDER` + keys        | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
-| AI Chat       | `AI_PROVIDER` + provider key     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                        |
+| AI Chat       | `AI_PROVIDER` + provider key     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
 | Voice         | `ELEVENLABS_API_KEY`             | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)     |
 | Email         | `EMAIL_PROVIDER` + provider key  | [EMAIL.md](../architecture/EMAIL.md)                             |
 | Rate Limiting | `UPSTASH_REDIS_REST_URL` + token | [console.upstash.com](https://console.upstash.com/redis)         |

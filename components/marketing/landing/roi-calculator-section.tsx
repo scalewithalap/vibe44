@@ -4,7 +4,7 @@
  * =============================================================================
  *
  * UI Component.
- * Multi-axis ROI calculator grounded in AgentNative's real value props:
+ * Multi-axis ROI calculator grounded in real-world value props:
  * - Feature complexity sliders (mapped to real engineering hours)
  * - Developer hourly rate
  * - Legal cost avoidance
@@ -96,7 +96,7 @@ function AnimatedNumber({
 
 /**
  * @component RoiCalculator
- * @description Multi-axis ROI calculator grounded in AgentNative's real value props.
+ * @description Multi-axis ROI calculator grounded in real-world value props.
  */
 export function RoiCalculator() {
   const t = useTranslations("Roi");

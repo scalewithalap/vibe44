@@ -6,7 +6,7 @@ description: Add a new AI provider to the Universal AI Provider Adapter — impl
 
 ## Prerequisites
 
-- Read `.agents/skills/agentnative-backend/SKILL.md` (AI Services section)
+- Read `.agents/skills/backend/SKILL.md` (AI Services section)
 - Read `lib/ai/types.ts` for the `AIProvider` interface contract
 
 ## Steps
@@ -105,7 +105,7 @@ Create `tests/unit/services/ai-<provider>-provider.test.ts`:
 
 ### 7. Update Documentation
 
-- Update `.agents/skills/agentnative-backend/SKILL.md` AI Services section
+- Update `.agents/skills/backend/SKILL.md` AI Services section
 - Add provider to the supported list
 
 ### 8. Verify

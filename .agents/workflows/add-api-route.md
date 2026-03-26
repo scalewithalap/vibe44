@@ -6,7 +6,7 @@ argument-hint: "[route-path]"
 
 # Add API Route
 
-> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · `.agents/skills/agentnative-backend/SKILL.md`
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · `.agents/skills/backend/SKILL.md`
 
 ## Decision: Server Action vs API Route
 

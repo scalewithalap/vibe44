@@ -136,9 +136,9 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
   // ---------------------------------------------------------------------------
   // PRODUCT 1 — Supabase Storage download (generates signed URLs)
   // ---------------------------------------------------------------------------
-  "agentnative-starter": {
-    id: "agentnative-starter",
-    name: "AgentNative Starter Kit",
+  "my-first-product": {
+    id: "my-first-product",
+    name: "My First Product",
     description:
       "The ultimate Next.js 16 boilerplate for building AI agents and SaaS applications. Save weeks of development time.",
     priceInCents: 19900, // $199.00
@@ -149,8 +149,8 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
     },
 
     // Delivery — Supabase Storage (generates time-limited signed URLs)
-    downloadFileName: "agentnative-starter-v1.zip",
-    downloadStoragePath: "digital-products/agentnative-starter-v1.zip",
+    downloadFileName: "my-first-product-v1.zip",
+    downloadStoragePath: "digital-products/my-first-product-v1.zip",
     downloadStorageType: "supabase",
     downloadExpiryHours: 72,
 

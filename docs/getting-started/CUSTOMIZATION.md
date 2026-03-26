@@ -113,7 +113,7 @@ if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 | Strategy    | Cookie-based (no URL prefix) |
 | Sub-modules | 14 domains, 40+ namespaces   |
 
-Full ref: `.agents/skills/agentnative-i18n/SKILL.md`.
+Full ref: `.agents/skills/i18n/SKILL.md`.
 
 ```typescript
 // Client

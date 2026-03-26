@@ -15,11 +15,11 @@ import pc from "picocolors";
 // BRANDING
 // =============================================================================
 
-export const BRAND = "build-with-agentnative";
+export const BRAND = "setup-wizard";
 export const VERSION = "1.0.0";
 
 export const INTRO_BANNER = `${pc.bgCyan(pc.black(` ${BRAND} v${VERSION} `))}`;
-export const OUTRO_SUCCESS = `Problems? ${pc.underline(pc.cyan("https://docs.agentnative.dev"))}`;
+export const OUTRO_SUCCESS = `Problems? ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`;
 
 // =============================================================================
 // GROUP LABELS
@@ -113,10 +113,26 @@ export const AI_PROVIDERS = [
 
 export const EMAIL_PROVIDER_MSG = "Email provider";
 export const EMAIL_PROVIDERS = [
-  { value: "resend" as const, label: "Resend", hint: "Modern, developer-first" },
-  { value: "postmark" as const, label: "Postmark", hint: "Best deliverability" },
-  { value: "sendgrid" as const, label: "SendGrid", hint: "High-volume, Twilio-backed" },
-  { value: "brevo" as const, label: "Brevo", hint: "All-in-one marketing + transactional" },
+  {
+    value: "resend" as const,
+    label: "Resend",
+    hint: "Modern, developer-first",
+  },
+  {
+    value: "postmark" as const,
+    label: "Postmark",
+    hint: "Best deliverability",
+  },
+  {
+    value: "sendgrid" as const,
+    label: "SendGrid",
+    hint: "High-volume, Twilio-backed",
+  },
+  {
+    value: "brevo" as const,
+    label: "Brevo",
+    hint: "All-in-one marketing + transactional",
+  },
 ] as const;
 
 // =============================================================================
@@ -135,7 +151,8 @@ export const VOICE_ENABLED_NOTE =
 // API KEY PROMPTS
 // =============================================================================
 
-export const API_KEY_SKIP_HINT = "Press Enter to skip — you can add this to .env.local later.";
+export const API_KEY_SKIP_HINT =
+  "Press Enter to skip — you can add this to .env.local later.";
 
 export const API_KEY_URLS: Record<string, string> = {
   // Supabase
@@ -193,7 +210,8 @@ export const INSTALLING_DEPS = "Installing dependencies...";
 export const INSTALL_SUCCESS = "Dependencies installed.";
 export const INSTALL_FAIL = "npm install failed. Run it manually after setup.";
 
-export const DB_PUSH_PROMPT = "Push database schema to Supabase now? (requires Supabase CLI)";
+export const DB_PUSH_PROMPT =
+  "Push database schema to Supabase now? (requires Supabase CLI)";
 export const DB_PUSHING = "Pushing schema to Supabase...";
 export const DB_PUSH_SUCCESS = "Database schema pushed.";
 export const DB_PUSH_FAIL =
@@ -227,6 +245,6 @@ export function summaryBox(opts: {
     `  2. npm run dev`,
     `  3. Open ${pc.cyan("http://localhost:3000")}`,
     "",
-    `Docs: ${pc.underline(pc.cyan("https://docs.agentnative.dev"))}`,
+    `Docs: ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`,
   ].join("\n");
 }

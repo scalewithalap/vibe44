@@ -1,10 +1,10 @@
 {
-  "name": "build-with-agentnative",
+  "name": "setup-wizard",
   "version": "1.0.0",
   "type": "module",
-  "description": "Interactive setup wizard for AgentNative — configure your SaaS in minutes, not hours.",
+  "description": "Interactive setup wizard — configure your SaaS in minutes, not hours.",
   "bin": {
-    "build-with-agentnative": "./dist/index.js"
+    "setup-wizard": "./dist/index.js"
   },
   "files": [
     "dist"

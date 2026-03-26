@@ -1,4 +1,4 @@
-# ⚡ AgentNative
+# ⚡ Vibe44
 
 > **The only 100% AI-Agents-Ready Next.js Boilerplate.**
 > The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize. Built on Next.js 16, Supabase, and a Universal Payment Core.
@@ -11,7 +11,7 @@
 
 ## Table of Contents
 
-1. [Why AgentNative?](#-why-agentnative)
+1. [Why Vibe44?](#-why-vibe44)
 2. [Who Is This For?](#-who-is-this-for)
 3. [Architecture](#-architecture)
 4. [Features](#-features)
@@ -19,19 +19,19 @@
 6. [Quick Start](#-quick-start)
 7. [Project Structure](#-project-structure)
 8. [Documentation](#-documentation-index)
-9. [Competitive Comparison](#️-how-agentnative-compares)
+9. [Competitive Comparison](#️-how-vibe44-compares)
 10. [License](#-license)
 11. [Support](#-support)
 
 ---
 
-## 🚀 Why AgentNative?
+## 🚀 Why Vibe44?
 
-Most boilerplates ship a landing page and a Stripe integration. You architect everything else from scratch. **AgentNative is the complete** **production-grade** **infrastructure layer your product runs on** — engineered with ❤️ by Alap Putatunda (Scale with Alap) to help you build & ship your AI SaaS/Startup or web app in weeks instead of months.
+Most boilerplates ship a landing page and a Stripe integration. You architect everything else from scratch. **Vibe44 is the complete** **production-grade** **infrastructure layer your product runs on** — engineered with ❤️ by Alap Putatunda (Scale with Alap) to help you build & ship your AI SaaS/Startup or web app in weeks instead of months.
 
 > 💡 Every line of code exists because it solves a real problem between "idea" and "a ready product." Nothing vanity. Everything velocity.
 
-| Problem                      | Real-World Cost                                                   | AgentNative Solution                                                                                                                                                      |
+| Problem                      | Real-World Cost                                                   | Vibe44 Solution                                                                                                                                                           |
 | :--------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 💸**Payment vendor lock-in** | Migrations cost 50+ engineering hours                             | **Universal Payment Adapter** — swap 5 providers with one env var. Zero code changes.                                                                                     |
 | 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography, collapsible nested navigation, and fully localized marketing forms. Premium from pixel #1. |
@@ -70,7 +70,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│                              AGENTNATIVE ARCHITECTURE                                │
+│                              VIBE44 ARCHITECTURE                                │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                      │
 │   ┌──────────────┐     ┌──────────────────┐     ┌──────────────────┐                 │
@@ -119,7 +119,7 @@ Vendor lock-in is dead. Switch providers with **one env var** — zero code chan
 | **Dodo**          | `dodo`          | Emerging markets         | Merchant of Record |
 | **Creem**         | `creem`         | Global tax compliance    | Merchant of Record |
 
-Average SaaS changes payment providers at least once in 3 years. Traditional migration = weeks. AgentNative:
+Average SaaS changes payment providers at least once in 3 years. Traditional migration = weeks. Vibe44:
 
 ```bash
 PAYMENT_PROVIDER=polar  # Was "stripe". Done.
@@ -159,7 +159,7 @@ Looks like you had a dedicated design team. You didn't.
 
 ### ⚖️ AI Legal Compliance Engine
 
-Traditional cost: $2,000–5,000+ in legal fees. AgentNative includes AI-powered generation:
+Traditional cost: $2,000–5,000+ in legal fees. Vibe44 includes AI-powered generation:
 
 - 📄 **Privacy Policies** — GDPR, CCPA, PIPEDA compliant
 - 📄 **Terms of Service** — Liability, acceptable use, termination clauses
@@ -253,7 +253,7 @@ Security isn't a feature you add later. It's in every layer:
 
 One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever, deploy unlimited projects.
 
-👉 Check our **[Pricing page](https://scalewithalap.com/agentnative/#pricing "https://scalewithalap.com/agentnative/#pricing")** for detailed tier breakdowns (Starter, Growth, Agency), return-on-investment calculations, and exactly how much time and money you save compared to building these modules yourself.
+👉 Check our **[Pricing page](https://vibe44.com/pricing "https://vibe44.com/pricing")** for detailed tier breakdowns (Starter, Growth, Agency), return-on-investment calculations, and exactly how much time and money you save compared to building these modules yourself.
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 
@@ -264,9 +264,9 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 ├── rules/
 │   └── system-prompt.md                # Always-on system prompt (role, anti-hallucination, verification)
 ├── skills/
-│   ├── agentnative-backend/SKILL.md    # Backend architecture bible
-│   ├── agentnative-frontend/SKILL.md   # Frontend design system bible
-│   └── agentnative-i18n/SKILL.md       # i18n namespace routing & locale architecture
+│   ├── backend/SKILL.md    # Backend architecture bible
+│   ├── frontend/SKILL.md   # Frontend design system bible
+│   └── i18n/SKILL.md       # i18n namespace routing & locale architecture
 └── workflows/
     ├── add-feature.md          # End-to-end feature building
     ├── add-api-route.md        # API route with auth + validation + rate limiting
@@ -367,7 +367,7 @@ Service accounts needed:
 ### Step 1: Clone & Install
 
 ```bash
-git clone https://github.com/scalewithalap/agentnative.git my-saas
+git clone https://github.com/scalewithalap/vibe44.git my-saas
 cd my-saas
 npm install
 ```
@@ -377,7 +377,7 @@ npm install
 Run the interactive setup wizard:
 
 ```bash
-npm run agentnative-setup
+npm run setup-wizard
 ```
 
 The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It generates two files:
@@ -388,7 +388,7 @@ The wizard walks you through 10 questions — project identity, infrastructure c
 For CI/automated environments (Not recommended for beginners):
 
 ```bash
-npm run agentnative-setup -- --yes --skip-install
+npm run setup-wizard -- --yes --skip-install
 ```
 
 ### Step 3: Push Database Schema
@@ -441,9 +441,9 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 /.agents
   /rules                   # 📜 Always-on system prompt (anti-hallucination, verification)
   /skills                  # 🧠 Authoritative Architecture Standards
-    /agentnative-backend   #    Backend SKILL.md (DB, payments, security)
-    /agentnative-frontend  #    Frontend SKILL.md (design system, motion)
-    /agentnative-i18n      #    i18n SKILL.md (locales, namespaces, routing)
+    /backend   #    Backend SKILL.md (DB, payments, security)
+    /frontend  #    Frontend SKILL.md (design system, motion)
+    /i18n      #    i18n SKILL.md (locales, namespaces, routing)
   /workflows               # 📋 14 step-by-step task playbooks
 
 /app
@@ -491,7 +491,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /docs                    # 📝 MDX documentation pages (Fumadocs)
 
 /packages
-  /build-with-agentnative  # 🛠️ Interactive CLI setup wizard
+  /setup-wizard  # 🛠️ Interactive CLI setup wizard
 
 /an_docs                   # 📖 Comprehensive architecture documentation suite
 
@@ -517,13 +517,13 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ### 🏗️ Architecture & Design
 
-| Document                                                  | Description                               |
-| :-------------------------------------------------------- | :---------------------------------------- |
-| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)      | System architecture, data flows, ERD      |
-| [PAYMENTS.md](docs/architecture/PAYMENTS.md)              | Payment system architecture               |
-| [AI_AGENT_READINESS.md](docs/ai/AI_AGENT_READINESS.md)    | AI agent integration, machine readability |
-| [DATABASE.md](docs/architecture/DATABASE.md)              | Schema and conventions                    |
-| [i18n SKILL.md](.agents/skills/agentnative-i18n/SKILL.md) | Namespace routing, locale architecture    |
+| Document                                               | Description                               |
+| :----------------------------------------------------- | :---------------------------------------- |
+| [ARCHITECTURE.md](docs/architecture/ARCHITECTURE.md)   | System architecture, data flows, ERD      |
+| [PAYMENTS.md](docs/architecture/PAYMENTS.md)           | Payment system architecture               |
+| [AI_AGENT_READINESS.md](docs/ai/AI_AGENT_READINESS.md) | AI agent integration, machine readability |
+| [DATABASE.md](docs/architecture/DATABASE.md)           | Schema and conventions                    |
+| [i18n SKILL.md](.agents/skills/i18n/SKILL.md)          | Namespace routing, locale architecture    |
 
 ### 🔒 Security & Quality
 
@@ -545,9 +545,9 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ---
 
-## ⚖️ How AgentNative Compares
+## ⚖️ How Vibe44 Compares
 
-| Feature                     |       AgentNative       |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
+| Feature                     |         Vibe44          |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
 | :-------------------------- | :---------------------: | :------------: | :------------: | :------------: | :-------: |
 | **Multi-Payment Provider**  |     ✅ 5, swappable     | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
 | **AI Chat + RAG**           |  ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |

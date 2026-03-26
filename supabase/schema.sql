@@ -1,7 +1,7 @@
 -- =============================================================================
 -- CONSOLIDATED DATABASE SCHEMA
 -- =============================================================================
--- AgentNative - Full Schema
+-- Database Schema
 -- Generated: 2026-01-27
 -- 
 -- This file contains the complete database schema for fresh deployments.

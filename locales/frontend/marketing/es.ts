@@ -397,7 +397,7 @@ const messages = {
     hoursLabel: "Horas Ahorradas",
     hoursSubLabel: "tiempo de desarrollo recuperado",
     costPerHourLabel: "Costo por Hora",
-    costPerHourSubLabel: "de AgentNative vs. construir internamente",
+    costPerHourSubLabel: "de {company} vs. construir internamente",
     devValueLabel: "Valor Dev",
     devValueSubLabel: "horas × equipo × tarifa",
     legalLabel: "Costos Legales",
@@ -472,7 +472,7 @@ const messages = {
       "0": {
         question: "¿Es una suscripción o un pago único?",
         answer:
-          "AgentNative es estrictamente una compra única. No hay cuotas mensuales recurrentes, ni impuestos ocultos de SaaS, y eres dueño del código fuente completo para siempre.",
+          "{company} es estrictamente una compra única. No hay cuotas mensuales recurrentes, ni impuestos ocultos de SaaS, y eres dueño del código fuente completo para siempre.",
       },
       "1": {
         question:
@@ -512,7 +512,7 @@ const messages = {
       "6": {
         question: "¿Cuál es el stack tecnológico principal?",
         answer:
-          "AgentNative funciona con Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis y framer-motion.",
+          "{company} funciona con Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis y framer-motion.",
       },
       "7": {
         question: "¿Proporcionan actualizaciones?",

@@ -16,6 +16,7 @@ import { m } from "motion/react";
 import { TestimonialCarousel } from "@/components/auth/common/testimonial-carousel";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { config } from "@/lib/config";
 import { useTranslations } from "next-intl";
 
 interface AuthBrandingProps {
@@ -101,7 +102,7 @@ export function AuthBranding({
             <Link href="/" className="mb-4 relative h-15">
               <Image
                 src="/logo-white.png"
-                alt={tCommon("logoAlt", { app_name: "AgentNative" })}
+                alt={tCommon("logoAlt", { app_name: config.app.name })}
                 width={200}
                 height={200}
                 className="h-full w-auto object-contain"

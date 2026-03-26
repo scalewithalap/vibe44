@@ -1,6 +1,6 @@
 # 🏗️ Architecture
 
-> System design, data flows, component boundaries, and integration topology for the AgentNative stack.
+> System design, data flows, component boundaries, and integration topology for this codebase.
 
 ## ⚙️ Technology Stack
 

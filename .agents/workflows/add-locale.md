@@ -6,7 +6,7 @@ argument-hint: "[locale-code]"
 
 # Add Locale
 
-> 📖 **Reference:** `.agents/skills/agentnative-i18n/SKILL.md` (full architecture) · `lib/config/app.ts` (i18n section) · `lib/i18n/routing.ts`
+> 📖 **Reference:** `.agents/skills/i18n/SKILL.md` (full architecture) · `lib/config/app.ts` (i18n section) · `lib/i18n/routing.ts`
 
 ## Prerequisites
 

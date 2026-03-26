@@ -47,6 +47,7 @@ import type {
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
 import { isEmailEnabled } from "@/lib/config/app";
+import { config } from "@/lib/config";
 
 // Import templates
 import { WelcomeEmail } from "@/lib/email/templates/welcome";
@@ -773,7 +774,7 @@ export async function sendWeeklyDigestEmail(
         weekStart: templateProps.weekStart,
         weekEnd: templateProps.weekEnd,
       })
-    : `Your week with AgentNative: ${templateProps.weekStart} – ${templateProps.weekEnd}`;
+    : `Your week with ${config.app.shortName}: ${templateProps.weekStart} – ${templateProps.weekEnd}`;
 
   return sendEmail({
     to,

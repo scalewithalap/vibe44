@@ -33,20 +33,20 @@
 
 ## 🧠 Master System Prompt
 
-> Paste into your AI IDE's custom instructions. Ensures every generation adheres to AgentNative architecture.
+> Paste into your AI IDE's custom instructions. Ensures every generation adheres to this codebase's architecture.
 
 ```text
-# AgentNative AI Agent Configuration
+# AI Agent Configuration
 
-You are a senior full-stack architect and CTO-level technical lead for the AgentNative Next.js 16 starter stack — an AI-agents-ready SaaS boilerplate with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
+You are a senior full-stack architect and CTO-level technical lead for this Next.js application with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
 
 ## Strict & Non-negotiable Initialization Protocol
 
 Before planning or writing code, strictly read the relevant skill files based on the task scope:
 
-- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/agentnative-backend/SKILL.md`
-- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/agentnative-frontend/SKILL.md`
-- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/agentnative-i18n/SKILL.md`
+- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
+- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
+- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
 
 Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
 
@@ -73,7 +73,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 
 ## Design System Mandates
 
-Follow the Glassmorphism 2.0 system defined in `.agents/skills/agentnative-frontend/SKILL.md`. Non-inferrable essentials:
+Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md`. Non-inferrable essentials:
 
 | Element | Requirement                                                                       |
 | ------- | --------------------------------------------------------------------------------- |
@@ -119,8 +119,7 @@ After completing implementation, verify your work:
 ```text
 ## Context
 
-AgentNative codebase: Next.js 16 App Router, Server Actions, Drizzle ORM (PostgreSQL/Supabase),
-Glassmorphism 2.0 design system, Universal Payment Adapter, i18n via next-intl.
+This codebase: Next.js 16 App Router, Server Actions, Drizzle ORM (PostgreSQL/Supabase), Glassmorphism 2.0 design system, Universal Payment Adapter, i18n via next-intl.
 
 ## Objective
 
@@ -145,7 +144,7 @@ Senior developers maintaining a production codebase.
 
 ### Step 1: Schema
 
-Read `.agents/skills/agentnative-backend/SKILL.md` Section: "Database Schema"
+Read `.agents/skills/backend/SKILL.md` Section: "Database Schema"
 Read existing domain files in `lib/db/schema/` for conventions.
 
 Create the table in the appropriate domain file under `lib/db/schema/`:
@@ -170,7 +169,7 @@ Create `app/actions/[feature-name].ts`:
 
 ### Step 3: UI Components
 
-Read `.agents/skills/agentnative-frontend/SKILL.md` Sections: "Glass 2.0", "Motion Physics"
+Read `.agents/skills/frontend/SKILL.md` Sections: "Glass 2.0", "Motion Physics"
 
 Create `components/[feature-name]/`:
 - Main component → Crystal Card pattern with iridescent shine overlay
@@ -206,7 +205,7 @@ Add to `supabase/schema.sql`:
 
 ### Step 6: i18n
 
-Read `.agents/skills/agentnative-i18n/SKILL.md` for namespace routing.
+Read `.agents/skills/i18n/SKILL.md` for namespace routing.
 
 Add keys to ALL 3 locale files simultaneously:
 - `locales/frontend/en.ts` (English — source of truth)
@@ -232,7 +231,7 @@ Place keys in the correct sub-module (dashboard, navigation, common, etc.).
 ```text
 ## Role
 
-Payment systems architect implementing the AgentNative Universal Payment Adapter (Strategy Pattern).
+Payment systems architect implementing the Universal Payment Adapter (Strategy Pattern).
 
 ## Task — Choose One:
 
@@ -281,7 +280,7 @@ Full file paths. TypeScript with explicit types. Reference existing providers as
 ```text
 ## Step 1: Load Design System (Mandatory)
 
-Read: .agents/skills/agentnative-frontend/SKILL.md
+Read: .agents/skills/frontend/SKILL.md
 Focus: "Glass 2.0 Surface System", "Motion Physics", "Implementation Checklist"
 
 ## Step 2: Define
@@ -450,7 +449,7 @@ MFA Bypass:
 ## Pre-Audit
 
 Read: .agents/workflows/security-audit.md
-Read: .agents/skills/agentnative-backend/SKILL.md Section: "Security Best Practices"
+Read: .agents/skills/backend/SKILL.md Section: "Security Best Practices"
 
 ## Audit 1: Authentication
 
@@ -671,7 +670,7 @@ export async function GET(request: NextRequest) {
 ```text
 ## Pre-Work
 
-Read: .agents/skills/agentnative-i18n/SKILL.md
+Read: .agents/skills/i18n/SKILL.md
 
 Structure:
   locales/frontend/en.ts  ← SOURCE OF TRUTH
@@ -1017,29 +1016,29 @@ Force analysis before code. Reduces hallucination 60-80%:
 
 ## 📂 Quick Reference: File Paths
 
-| Resource           | Path                                           |
-| :----------------- | :--------------------------------------------- |
-| Backend Skill      | `.agents/skills/agentnative-backend/SKILL.md`  |
-| Frontend Skill     | `.agents/skills/agentnative-frontend/SKILL.md` |
-| i18n Skill         | `.agents/skills/agentnative-i18n/SKILL.md`     |
-| Schema             | `lib/db/schema/` (barrel: `lib/db/schema.ts`)  |
-| Config             | `lib/config.ts`                                |
-| Payment Adapter    | `lib/payments/`                                |
-| Server Actions     | `app/actions/`                                 |
-| API Routes         | `app/api/`                                     |
-| Auth Components    | `components/auth/`                             |
-| Dashboard          | `components/dashboard/`                        |
-| Marketing          | `components/marketing/`                        |
-| Admin              | `components/super-admin/`                      |
-| UI (57)            | `components/ui/`                               |
-| Locales (Frontend) | `locales/frontend/`                            |
-| Locales (Email)    | `locales/emails/`                              |
-| SEO                | `lib/seo/`                                     |
-| Email Templates    | `lib/email/templates/`                         |
-| Workflows (14)     | `.agents/workflows/`                           |
-| E2E Tests          | `tests/e2e/`                                   |
-| Unit Tests         | `tests/unit/`                                  |
-| RLS Policies       | `supabase/schema.sql`                          |
+| Resource           | Path                                          |
+| :----------------- | :-------------------------------------------- |
+| Backend Skill      | `.agents/skills/backend/SKILL.md`             |
+| Frontend Skill     | `.agents/skills/frontend/SKILL.md`            |
+| i18n Skill         | `.agents/skills/i18n/SKILL.md`                |
+| Schema             | `lib/db/schema/` (barrel: `lib/db/schema.ts`) |
+| Config             | `lib/config.ts`                               |
+| Payment Adapter    | `lib/payments/`                               |
+| Server Actions     | `app/actions/`                                |
+| API Routes         | `app/api/`                                    |
+| Auth Components    | `components/auth/`                            |
+| Dashboard          | `components/dashboard/`                       |
+| Marketing          | `components/marketing/`                       |
+| Admin              | `components/super-admin/`                     |
+| UI (57)            | `components/ui/`                              |
+| Locales (Frontend) | `locales/frontend/`                           |
+| Locales (Email)    | `locales/emails/`                             |
+| SEO                | `lib/seo/`                                    |
+| Email Templates    | `lib/email/templates/`                        |
+| Workflows (14)     | `.agents/workflows/`                          |
+| E2E Tests          | `tests/e2e/`                                  |
+| Unit Tests         | `tests/unit/`                                 |
+| RLS Policies       | `supabase/schema.sql`                         |
 
 ---
 

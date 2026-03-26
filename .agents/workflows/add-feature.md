@@ -6,7 +6,7 @@ argument-hint: "[feature-name]"
 
 # Add Feature
 
-> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md) · `.agents/skills/agentnative-backend/SKILL.md` · `.agents/skills/agentnative-frontend/SKILL.md` · `.agents/skills/agentnative-i18n/SKILL.md`
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md) · `.agents/skills/backend/SKILL.md` · `.agents/skills/frontend/SKILL.md` · `.agents/skills/i18n/SKILL.md`
 
 ## 1. Plan the Feature
 
@@ -106,11 +106,11 @@ Location: `components/[domain]/[feature-name]/`
 - Use `m` from `motion/react` (NOT `framer-motion`)
 - ALL user-facing strings MUST use translation keys
 
-> 📖 **Design rules:** `.agents/skills/agentnative-frontend/SKILL.md`
+> 📖 **Design rules:** `.agents/skills/frontend/SKILL.md`
 
 ### 4b. Add Translation Keys (i18n)
 
-1. Identify namespace via [Namespace Routing Table](../../.agents/skills/agentnative-i18n/SKILL.md)
+1. Identify namespace via [Namespace Routing Table](../../.agents/skills/i18n/SKILL.md)
 2. Add keys to ALL 3 locale files (`en.ts`, `es.ts`, `fr.ts`)
 3. Use `useTranslations("Namespace")` (client) or `getTranslations("Namespace")` (server)
 

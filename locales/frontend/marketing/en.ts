@@ -403,7 +403,7 @@ const messages = {
     hoursLabel: "Hours Saved",
     hoursSubLabel: "development time recovered",
     costPerHourLabel: "Cost per Hour",
-    costPerHourSubLabel: "of AgentNative vs. building in-house",
+    costPerHourSubLabel: "of using {company} vs. building in-house",
     devValueLabel: "Dev Value",
     devValueSubLabel: "hours × team × rate",
     legalLabel: "Legal Costs",
@@ -476,7 +476,7 @@ const messages = {
       "0": {
         question: "Is this a subscription or a one-time payment?",
         answer:
-          "AgentNative is a strictly one-time purchase. There are no recurring monthly fees, no hidden SaaS taxes, and you own the full source code forever.",
+          "{company} is a strictly one-time purchase. There are no recurring monthly fees, no hidden SaaS taxes, and you own the full source code forever.",
       },
       "1": {
         question: "What payment providers are supported out of the box?",
@@ -512,7 +512,7 @@ const messages = {
       "6": {
         question: "What is the core technology stack?",
         answer:
-          "AgentNative runs on Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis, and framer-motion.",
+          "{company} runs on Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis, and framer-motion.",
       },
       "7": {
         question: "Do you provide updates?",

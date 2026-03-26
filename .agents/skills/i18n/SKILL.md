@@ -1,7 +1,7 @@
 ---
-name: agentnative-i18n
+name: i18n
 description: >-
-  Complete internationalization (i18n) architecture for AgentNative. Covers next-intl
+  Complete internationalization (i18n) architecture for this codebase. Covers next-intl
   integration, 14 domain sub-modules with 40+ namespaces, locale resolution, namespace
   routing table, string categorization rules, and AI agent guidelines for adding/modifying
   translation keys across en/es/fr. Use when creating any component, page, server action,
@@ -14,7 +14,7 @@ metadata:
 user-invocable: false
 ---
 
-# AgentNative Internationalization (i18n)
+# Internationalization (i18n)
 
 > **Source of Truth** for all translation work. Every user-facing string MUST pass through this system. Read this file before creating any component, page, server action, or API route.
 

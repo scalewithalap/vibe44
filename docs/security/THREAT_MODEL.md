@@ -1,6 +1,6 @@
 # 🛡️ Threat Model (STRIDE)
 
-> Systematic threat analysis for AgentNative's critical flows. Updated per major feature change.
+> Systematic threat analysis for this codebase's critical flows. Updated per major feature change.
 
 ## Trust Boundaries
 
@@ -46,16 +46,16 @@ graph TB
 
 **Scope:** Email + password, OAuth (Google/GitHub/Discord), magic link, passkeys, MFA (TOTP).
 
-| Threat               | Category            | Mitigation                                                                    | Status |
-| :------------------- | :------------------ | :---------------------------------------------------------------------------- | :----- |
+| Threat               | Category            | Mitigation                                                                   | Status |
+| :------------------- | :------------------ | :--------------------------------------------------------------------------- | :----- |
 | Credential stuffing  | Spoofing            | Edge rate limiting (60 req/min/IP), circuit breaker (5 violations → 24h ban) | ✅     |
-| Session hijacking    | Spoofing            | httpOnly + Secure + SameSite=Lax cookies, CSRF double-submit                  | ✅     |
-| MFA bypass via OAuth | Spoofing            | Universal MFA in middleware — AAL1→AAL2 on all auth methods                 | ✅     |
-| Password brute force | Spoofing            | Argon2id (Supabase), failed attempts →`auth_events`                        | ✅     |
-| Token replay         | Tampering           | Short-expiry JWT, auto-refresh in middleware, PKCE for OAuth                  | ✅     |
-| Login enumeration    | Info Disclosure     | Generic error, no timing leaks                                                | ✅     |
-| MFA service failure  | DoS                 | Fail-closed: redirect to login on AAL check error                             | ✅     |
-| Role escalation      | Privilege Elevation | RLS prevents self-role-update,`IS NOT DISTINCT FROM` check                  | ✅     |
+| Session hijacking    | Spoofing            | httpOnly + Secure + SameSite=Lax cookies, CSRF double-submit                 | ✅     |
+| MFA bypass via OAuth | Spoofing            | Universal MFA in middleware — AAL1→AAL2 on all auth methods                  | ✅     |
+| Password brute force | Spoofing            | Argon2id (Supabase), failed attempts →`auth_events`                          | ✅     |
+| Token replay         | Tampering           | Short-expiry JWT, auto-refresh in middleware, PKCE for OAuth                 | ✅     |
+| Login enumeration    | Info Disclosure     | Generic error, no timing leaks                                               | ✅     |
+| MFA service failure  | DoS                 | Fail-closed: redirect to login on AAL check error                            | ✅     |
+| Role escalation      | Privilege Elevation | RLS prevents self-role-update,`IS NOT DISTINCT FROM` check                   | ✅     |
 
 **Residual Risks:**
 
@@ -68,13 +68,13 @@ graph TB
 
 **Scope:** 5 providers (Stripe, Polar, LemonSqueezy, Dodo, Creem), webhooks, subscription sync.
 
-| Threat                 | Category        | Mitigation                                                      | Status |
-| :--------------------- | :-------------- | :-------------------------------------------------------------- | :----- |
-| Webhook forgery        | Spoofing        | HMAC-SHA256 per provider                                        | ✅     |
-| Duplicate replay       | Tampering       | Event ID dedup via `webhook_logs` table                       | ✅     |
-| Price manipulation     | Tampering       | Server-side lookup from `PRICING_TIERS`, never trusts client  | ✅     |
-| Provider API hang      | DoS             | 30s timeout via AbortController                                 | ✅     |
-| Subscription tampering | Tampering       | Service-role-only INSERT/UPDATE RLS                             | ✅     |
+| Threat                 | Category        | Mitigation                                                     | Status |
+| :--------------------- | :-------------- | :------------------------------------------------------------- | :----- |
+| Webhook forgery        | Spoofing        | HMAC-SHA256 per provider                                       | ✅     |
+| Duplicate replay       | Tampering       | Event ID dedup via `webhook_logs` table                        | ✅     |
+| Price manipulation     | Tampering       | Server-side lookup from `PRICING_TIERS`, never trusts client   | ✅     |
+| Provider API hang      | DoS             | 30s timeout via AbortController                                | ✅     |
+| Subscription tampering | Tampering       | Service-role-only INSERT/UPDATE RLS                            | ✅     |
 | PCI data exposure      | Info Disclosure | Zero card storage — delegated to providers via hosted checkout | ✅     |
 
 **Residual Risks:**
@@ -88,14 +88,14 @@ graph TB
 
 **Scope:** Gemini-powered support, RAG pipeline, knowledge base.
 
-| Threat           | Category        | Mitigation                                                            | Status |
-| :--------------- | :-------------- | :-------------------------------------------------------------------- | :----- |
-| Prompt injection | Tampering       | System prompt via `systemInstruction` (separated from user content) | ⚠️   |
-| KB poisoning     | Tampering       | Admin-only management (RLS)                                           | ✅     |
+| Threat           | Category        | Mitigation                                                          | Status |
+| :--------------- | :-------------- | :------------------------------------------------------------------ | :----- |
+| Prompt injection | Tampering       | System prompt via `systemInstruction` (separated from user content) | ⚠️     |
+| KB poisoning     | Tampering       | Admin-only management (RLS)                                         | ✅     |
 | Credit farming   | DoS             | Per-tier rate limiting,`credits_used` tracking                      | ✅     |
-| PII in responses | Info Disclosure | System prompt instructs no PII disclosure                             | ⚠️   |
+| PII in responses | Info Disclosure | System prompt instructs no PII disclosure                           | ⚠️     |
 | API key leak     | Info Disclosure | Server-side only, never in `NEXT_PUBLIC_*`                          | ✅     |
-| Gemini failure   | DoS             | Try-catch + user-friendly error                                       | ✅     |
+| Gemini failure   | DoS             | Try-catch + user-friendly error                                     | ✅     |
 
 **Residual Risks:**
 
@@ -108,13 +108,13 @@ graph TB
 
 **Scope:** Super-admin dashboard, user management, impersonation, analytics.
 
-| Threat                    | Category            | Mitigation                                             | Status |
-| :------------------------ | :------------------ | :----------------------------------------------------- | :----- |
-| Unauthorized admin access | Spoofing            | Middleware-level `profiles.role` check               | ✅     |
-| Impersonation abuse       | Repudiation         | Logged with admin ID, target ID, timestamp; 1h expiry  | ✅     |
-| Mass data modification    | Tampering           | Append-only `activity_logs` + `auth_events`        | ✅     |
-| Admin session theft       | Spoofing            | Same session security + admin-only cookie scope        | ✅     |
-| Privilege escalation      | Privilege Elevation | RLS `IS NOT DISTINCT FROM` prevents self-role change | ✅     |
+| Threat                    | Category            | Mitigation                                            | Status |
+| :------------------------ | :------------------ | :---------------------------------------------------- | :----- |
+| Unauthorized admin access | Spoofing            | Middleware-level `profiles.role` check                | ✅     |
+| Impersonation abuse       | Repudiation         | Logged with admin ID, target ID, timestamp; 1h expiry | ✅     |
+| Mass data modification    | Tampering           | Append-only `activity_logs` + `auth_events`           | ✅     |
+| Admin session theft       | Spoofing            | Same session security + admin-only cookie scope       | ✅     |
+| Privilege escalation      | Privilege Elevation | RLS `IS NOT DISTINCT FROM` prevents self-role change  | ✅     |
 
 **Residual Risks:**
 
@@ -128,7 +128,7 @@ graph TB
 
 | Threat                | Category            | Mitigation                                          | Status |
 | :-------------------- | :------------------ | :-------------------------------------------------- | :----- |
-| Cross-org data access | Info Disclosure     | `active_org_id` scoping + RLS                     | ✅     |
+| Cross-org data access | Info Disclosure     | `active_org_id` scoping + RLS                       | ✅     |
 | Invitation forgery    | Spoofing            | Server-side token validation, single-use            | ✅     |
 | Org role escalation   | Privilege Elevation | Owner/admin permission required (server-side)       | ✅     |
 | Seat limit bypass     | DoS                 | Server-side seat count validation before member add | ✅     |
@@ -146,55 +146,55 @@ graph TB
 
 ### AI Credit Farming
 
-| Attribute          | Detail                                                                                                            |
-| :----------------- | :---------------------------------------------------------------------------------------------------------------- |
-| **Scenario** | Multiple free-tier accounts exhaust AI credits without paying                                                     |
+| Attribute    | Detail                                                                                                        |
+| :----------- | :------------------------------------------------------------------------------------------------------------ |
+| **Scenario** | Multiple free-tier accounts exhaust AI credits without paying                                                 |
 | **Controls** | Per-tier daily limits in `lib/config/pricing.ts`, `credits_used` tracking, edge rate limiting (60 req/min/IP) |
-| **Residual** | Distributed farming across IPs (mitigate: email verification, CAPTCHA)                                            |
+| **Residual** | Distributed farming across IPs (mitigate: email verification, CAPTCHA)                                        |
 
 ### Support Ticket Spam
 
-| Attribute          | Detail                                                           |
-| :----------------- | :--------------------------------------------------------------- |
+| Attribute    | Detail                                                           |
+| :----------- | :--------------------------------------------------------------- |
 | **Scenario** | Bot/user floods support queue                                    |
-| **Controls** | Auth-only creation, rate limiting,`activity_logs` tracking     |
+| **Controls** | Auth-only creation, rate limiting,`activity_logs` tracking       |
 | **Residual** | Auth spam within limits (mitigate: per-user ticket-per-hour cap) |
 
 ### Affiliate Fraud
 
-| Attribute          | Detail                                                                                                   |
-| :----------------- | :------------------------------------------------------------------------------------------------------- |
-| **Scenario** | Fake referral clicks or self-referrals                                                                   |
+| Attribute    | Detail                                                                                          |
+| :----------- | :---------------------------------------------------------------------------------------------- |
+| **Scenario** | Fake referral clicks or self-referrals                                                          |
 | **Controls** | SHA-256 IP anonymization, duplicate detection in `referrals`, server-side conversion validation |
-| **Residual** | VPN-distributed fraud (mitigate: manual review, payout thresholds)                                       |
+| **Residual** | VPN-distributed fraud (mitigate: manual review, payout thresholds)                              |
 
 ### Mass Enumeration
 
-| Attribute          | Detail                                                                               |
-| :----------------- | :----------------------------------------------------------------------------------- |
+| Attribute    | Detail                                                                               |
+| :----------- | :----------------------------------------------------------------------------------- |
 | **Scenario** | Probing login/signup for user existence                                              |
 | **Controls** | Generic errors, constant-time responses, edge rate limiting                          |
 | **Residual** | Timing side-channels in OAuth (mitigate: constant-time rendering, aggressive limits) |
 
 ### Free Tier Abuse
 
-| Attribute          | Detail                                                                                                 |
-| :----------------- | :----------------------------------------------------------------------------------------------------- |
+| Attribute    | Detail                                                                                                 |
+| :----------- | :----------------------------------------------------------------------------------------------------- |
 | **Scenario** | Disproportionate compute/storage consumption                                                           |
 | **Controls** | Feature flags gate premium features server-side, per-tier limits, pagination caps (100), upload limits |
 | **Residual** | Heavy usage near boundaries (mitigate: usage dashboard, upgrade prompts)                               |
 
 ### Webhook Replay
 
-| Attribute          | Detail                                                                                 |
-| :----------------- | :------------------------------------------------------------------------------------- |
-| **Scenario** | Replaying valid webhook for duplicate payments                                         |
+| Attribute    | Detail                                                                         |
+| :----------- | :----------------------------------------------------------------------------- |
+| **Scenario** | Replaying valid webhook for duplicate payments                                 |
 | **Controls** | Event ID dedup in `webhook_logs`, idempotency via event_id lookup, HMAC-SHA256 |
-| **Residual** | None — signature + dedup fully prevents replay                                        |
+| **Residual** | None — signature + dedup fully prevents replay                                 |
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

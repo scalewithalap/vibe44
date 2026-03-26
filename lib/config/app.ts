@@ -17,9 +17,9 @@ export const config = {
   /** Application metadata */
   app: {
     /** Full application name */
-    name: "AgentNative SaaS Starter",
+    name: "Vibe44 SaaS Starter",
     /** Short name for UI elements */
-    shortName: "AgentNative",
+    shortName: "Vibe44",
     /** Application description for SEO */
     description:
       "The high-leverage Next.js boilerplate for founders & agencies. Ship your first SaaS and hit $10K/month fast.",

@@ -1,10 +1,10 @@
 {
-  "name": "agentnative-dev",
+  "name": "vibe44-dev",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "postinstall": "fumadocs-mdx",
-    "agentnative-setup": "npm --prefix packages/build-with-agentnative install && npm --prefix packages/build-with-agentnative run build && node packages/build-with-agentnative/dist/index.js",
+    "setup-wizard": "npm --prefix packages/setup-wizard install && npm --prefix packages/setup-wizard run build && node packages/setup-wizard/dist/index.js",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -6,7 +6,7 @@ argument-hint: "[test-type]"
 
 # Testing
 
-> 📖 **Reference:** `.agents/skills/agentnative-backend/SKILL.md` (unit testing rules)
+> 📖 **Reference:** `.agents/skills/backend/SKILL.md` (unit testing rules)
 
 ## 1. Type Checking
 
@@ -79,16 +79,16 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ### Unit Tests (`tests/unit/`) — 59 files
 
-| Category    | Tests                                                                                                                                                                                                                                                 | Dir            |
-| :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
-| Actions     | `auth`, `billing`, `mfa`, `passkeys`, `delete-project`                                                                                                                                                                                                                  | `actions/`     |
-| API Routes  | `routes`, `openapi-spec`                                                                                                                                                                                                                              | `api/`         |
-| Auth        | `csrf-validation`, `csrf`, `middleware`, `middleware-csrf-expiry`                                                                                                                                                                                     | `auth/`        |
-| Payments    | `db-sync-purchase`, `one-time-checkout`, `product-name-mapping`, `provider-factory`, webhooks (5)                                                                                                                                                     | `payments/`    |
-| Security    | `ssrf`, `crypto`, `security-headers`, `url-validator`                                                                                                                                                                                                                   | `security/`    |
+| Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
+| :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
+| Actions     | `auth`, `billing`, `mfa`, `passkeys`, `delete-project`                                                                                                                                                                                                                                                                             | `actions/`     |
+| API Routes  | `routes`, `openapi-spec`                                                                                                                                                                                                                                                                                                           | `api/`         |
+| Auth        | `csrf-validation`, `csrf`, `middleware`, `middleware-csrf-expiry`                                                                                                                                                                                                                                                                  | `auth/`        |
+| Payments    | `db-sync-purchase`, `one-time-checkout`, `product-name-mapping`, `provider-factory`, webhooks (5)                                                                                                                                                                                                                                  | `payments/`    |
+| Security    | `ssrf`, `crypto`, `security-headers`, `url-validator`                                                                                                                                                                                                                                                                              | `security/`    |
 | Services    | `account-deletion`, `billing-usage`, `blog`, `downloads`, `legal-generator`, `ai`, `ai-embedding-fallback`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `qstash-signature`, `seat-limits`, `ratelimit`, `rate-limit-check`, `analytics`, `action-error-handler`, `payment-provider-health`, `uptime-formatted` | `services/`    |
-| Validations | `project-schemas`, `validation-schemas`, `validations`, `admin-schemas`                                                                                                                                                                               | `validations/` |
-| Utilities   | `config-pricing`, `format-currency`, `utils`, `client-ip`, `config-env`, `format-compact-currency`, `format-context-ai`, `onboarding-constants`, `seo-metadata`                                                                                                          | `utils/`       |
+| Validations | `project-schemas`, `validation-schemas`, `validations`, `admin-schemas`                                                                                                                                                                                                                                                            | `validations/` |
+| Utilities   | `config-pricing`, `format-currency`, `utils`, `client-ip`, `config-env`, `format-compact-currency`, `format-context-ai`, `onboarding-constants`, `seo-metadata`                                                                                                                                                                    | `utils/`       |
 
 ### E2E Tests (`tests/e2e/`) — 9 spec files + 2 infrastructure files
 

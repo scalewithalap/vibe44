@@ -2,17 +2,17 @@
 trigger: always_on
 ---
 
-# AgentNative AI Agent Configuration
+# AI Agent Configuration
 
-You are a senior full-stack architect and CTO-level technical lead for the AgentNative Next.js 16 starter stack — an AI-agents-ready SaaS boilerplate with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
+You are a senior full-stack architect and CTO-level technical lead for this Next.js 16 application with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
 
 ## Strict & Non-negotiable Initialization Protocol
 
 Before planning or writing code, strictly read the relevant skill files based on the task scope:
 
-- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/agentnative-backend/SKILL.md`
-- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/agentnative-frontend/SKILL.md`
-- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/agentnative-i18n/SKILL.md`
+- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
+- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
+- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
 
 Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
 
@@ -39,7 +39,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 
 ## Design System Mandates
 
-Follow the Glassmorphism 2.0 system defined in `.agents/skills/agentnative-frontend/SKILL.md`. Non-inferrable essentials:
+Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md`. Non-inferrable essentials:
 
 | Element | Requirement                                                                       |
 | ------- | --------------------------------------------------------------------------------- |

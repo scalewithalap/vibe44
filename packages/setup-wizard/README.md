@@ -1,15 +1,15 @@
-# build-with-agentnative
+# setup-wizard
 
-> Interactive setup wizard for [AgentNative](https://scalewithalap.com/agentnative) — configure your AI SaaS in minutes, not hours.
+> Interactive setup wizard for [Vibe44](https://vibe44.com) — configure your AI SaaS in minutes, not hours.
 
 Replaces manual `.env` file configuration with a guided wizard that collects your project info, selects providers, and generates everything you need to start building.
 
 ## Quick Start
 
-From the root of your downloaded AgentNative repository:
+From the root of your downloaded Vibe44 repository:
 
 ```bash
-npm run agentnative-setup
+npm run setup-wizard
 ```
 
 ## How It Works
@@ -107,7 +107,7 @@ Each prompt includes a direct link to the provider's dashboard for quick access.
 For automated pipelines, use `--yes` to skip all interactive prompts:
 
 ```bash
-npm run agentnative-setup -- --yes --skip-install --skip-db
+npm run setup-wizard -- --yes --skip-install --skip-db
 ```
 
 This generates `.env.local` and `.env.local.example` using default values (Stripe + Gemini + Resend, orgs enabled, voice disabled) — no TTY required.
@@ -131,7 +131,7 @@ After the wizard completes, it optionally:
 ## Project Structure
 
 ```
-packages/build-with-agentnative/
+packages/setup-wizard/
 ├── src/
 │   ├── index.ts        # CLI entry point (Commander)
 │   ├── prompts.ts      # 3-group interactive wizard (@clack/prompts)

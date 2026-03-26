@@ -29,7 +29,7 @@ type Support = "yes" | "no" | "partial";
 interface ComparisonFeature {
   category: string;
   name: string;
-  agentNative: Support;
+  thisApp: Support;
   shipfast: Support;
   supastarter: Support;
   makerkit: Support;
@@ -77,7 +77,7 @@ export function ComparisonSection() {
     {
       category: t("categoryPayments"),
       name: t("feature_paymentProviders"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "partial",
       supastarter: "yes",
       makerkit: "partial",
@@ -86,7 +86,7 @@ export function ComparisonSection() {
     {
       category: t("categoryPayments"),
       name: t("feature_swapViaEnvVar"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -94,7 +94,7 @@ export function ComparisonSection() {
     {
       category: t("categoryPayments"),
       name: t("feature_webhookSecurity"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "partial",
       supastarter: "partial",
       makerkit: "partial",
@@ -102,7 +102,7 @@ export function ComparisonSection() {
     {
       category: t("categoryPayments"),
       name: t("feature_guestCheckout"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -111,7 +111,7 @@ export function ComparisonSection() {
     {
       category: t("categoryAI"),
       name: t("feature_aiChat"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "partial",
       makerkit: "partial",
@@ -120,7 +120,7 @@ export function ComparisonSection() {
     {
       category: t("categoryAI"),
       name: t("feature_ragPipeline"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -128,7 +128,7 @@ export function ComparisonSection() {
     {
       category: t("categoryAI"),
       name: t("feature_voiceChat"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -137,7 +137,7 @@ export function ComparisonSection() {
     {
       category: t("categoryAI"),
       name: t("feature_aiLegal"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -145,7 +145,7 @@ export function ComparisonSection() {
     {
       category: t("categoryAI"),
       name: t("feature_agentArchitecture"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "partial",
@@ -155,7 +155,7 @@ export function ComparisonSection() {
     {
       category: t("categorySecurity"),
       name: t("feature_multiTenancy"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "yes",
       makerkit: "yes",
@@ -163,7 +163,7 @@ export function ComparisonSection() {
     {
       category: t("categorySecurity"),
       name: t("feature_rls"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "yes",
       makerkit: "yes",
@@ -171,7 +171,7 @@ export function ComparisonSection() {
     {
       category: t("categorySecurity"),
       name: t("feature_rateLimiting"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "partial",
       makerkit: "no",
@@ -180,7 +180,7 @@ export function ComparisonSection() {
     {
       category: t("categorySecurity"),
       name: t("feature_securityAudit"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -189,7 +189,7 @@ export function ComparisonSection() {
     {
       category: t("categoryDX"),
       name: t("feature_e2eTests"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "yes",
       makerkit: "yes",
@@ -197,7 +197,7 @@ export function ComparisonSection() {
     {
       category: t("categoryDX"),
       name: t("feature_i18n"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "yes",
       makerkit: "yes",
@@ -205,7 +205,7 @@ export function ComparisonSection() {
     {
       category: t("categoryDX"),
       name: t("feature_adminPanel"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "partial",
       supastarter: "yes",
       makerkit: "yes",
@@ -213,7 +213,7 @@ export function ComparisonSection() {
     {
       category: t("categoryDX"),
       name: t("feature_affiliateSystem"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "no",
       supastarter: "no",
       makerkit: "no",
@@ -221,7 +221,7 @@ export function ComparisonSection() {
     {
       category: t("categoryDX"),
       name: t("feature_analyticsAdapter"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "partial",
       supastarter: "partial",
       makerkit: "partial",
@@ -231,7 +231,7 @@ export function ComparisonSection() {
     {
       category: t("categoryLicensing"),
       name: t("feature_oneTimePurchase"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "yes",
       supastarter: "no",
       makerkit: "yes",
@@ -239,7 +239,7 @@ export function ComparisonSection() {
     {
       category: t("categoryLicensing"),
       name: t("feature_unlimitedProjects"),
-      agentNative: "yes",
+      thisApp: "yes",
       shipfast: "yes",
       supastarter: "no",
       makerkit: "yes",
@@ -259,7 +259,7 @@ export function ComparisonSection() {
   const cols = [
     {
       label: config.app.shortName,
-      key: "agentNative" as const,
+      key: "thisApp" as const,
       highlight: true,
     },
     { label: "ShipFast", key: "shipfast" as const, highlight: false },
@@ -321,7 +321,7 @@ export function ComparisonSection() {
                         : "text-muted-foreground",
                     )}
                   >
-                    {/* Vertical highlight for AgentNative column */}
+                    {/* Vertical highlight for thisApp column */}
                     {col.highlight && (
                       <div className="absolute inset-y-0 left-0 w-px bg-primary/10" />
                     )}

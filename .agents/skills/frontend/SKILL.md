@@ -1,7 +1,7 @@
 ---
-name: agentnative-frontend
+name: frontend
 description: >-
-  The authoritative design system for AgentNative's frontend. Enforces "Glassmorphism 2.0,"
+  The authoritative design system for this application's frontend. Enforces "Glassmorphism 2.0,"
   "Bento" layouts, and high-precision motion. Covers tri-font typography, OKLCH color palette,
   57 shadcn/ui components, LazyMotion animation physics, SSR/RSC patterns, bundle optimization,
   accessibility standards, and auth split-screen patterns. Use when building UI components,
@@ -14,7 +14,7 @@ metadata:
 user-invocable: false
 ---
 
-# AgentNative Visual Language
+# Visual Language
 
 > **Source of Truth** for all frontend development. "Glassmorphism 2.0" is non-negotiable.
 
@@ -31,7 +31,7 @@ user-invocable: false
 > 6. Adding `"use client"` to data-fetch-only components — keep as RSC
 > 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
 >
-> **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/agentnative-i18n/SKILL.md`.
+> **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
 ---
 
@@ -263,7 +263,7 @@ onKeyDown={(e) => {
 
 ## Mobile & Responsive Standards
 
-AgentNative MUST be 100% functional and visually polished down to 320px mobile viewports (e.g., iPhone SE).
+This application MUST be 100% functional and visually polished down to 320px mobile viewports (e.g., iPhone SE).
 
 | Rule                 | Description                                                                                       | Implementation                                                                                    |
 | :------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------ |
@@ -306,7 +306,7 @@ import { config } from "@/lib/config";
 <span>{config.app.name}</span>
 
 // ❌ Hardcoded (breaks white-labeling)
-<span>AgentNative</span>
+<span>Vibe44</span>
 ```
 
 **Feature Gate Helpers** (from `lib/config/app.ts`) — ALWAYS use helpers, NEVER check `config.features.*` directly:
@@ -355,7 +355,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 
 ## Code Commenting Policy
 
-> 📖 **Canonical reference:** `.agents/skills/agentnative-backend/references/code-commenting.md`
+> 📖 **Canonical reference:** `.agents/skills/backend/references/code-commenting.md`
 >
 > The same 4-layer hierarchy (L1 File Header, L2 Section Separator, L3 Declaration Doc, L4 Inline) applies to all `.tsx` files. Frontend-specific additions:
 >

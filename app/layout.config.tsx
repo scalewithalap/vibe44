@@ -1,5 +1,6 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
 import Image from "next/image";
+import { config } from "@/lib/config";
 
 export const docsLayoutOptions: BaseLayoutProps = {
   nav: {
@@ -7,7 +8,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
       <>
         <Image
           src="/logo.png"
-          alt="AgentNative"
+          alt={config.app.name}
           width={200}
           height={200}
           priority
@@ -16,7 +17,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
         />
         <Image
           src="/logo-white.png"
-          alt="AgentNative"
+          alt={config.app.name}
           width={200}
           height={200}
           priority

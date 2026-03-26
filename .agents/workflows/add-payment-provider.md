@@ -6,7 +6,7 @@ argument-hint: "[provider-name]"
 
 # Add Payment Provider
 
-> 📖 **Reference:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) · `.agents/skills/agentnative-backend/SKILL.md`
+> 📖 **Reference:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) · `.agents/skills/backend/SKILL.md`
 
 Strategy pattern — all providers implement `PaymentProvider` from `lib/payments/types.ts`.
 
