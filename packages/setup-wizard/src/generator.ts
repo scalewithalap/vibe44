@@ -71,6 +71,15 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   lines.push({ key: "NEXT_PUBLIC_APP_NAME", value: answers.displayName });
   lines.push({ blank: true });
 
+  // ─── SECURITY ───────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " SECURITY" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " Generate strong secrets for production: openssl rand -base64 32" });
+  lines.push({ key: "CSRF_SECRET", value: "dev_secret_csrf_do_not_use_in_prod" });
+  lines.push({ key: "NEXTAUTH_SECRET", value: "dev_secret_nextauth_do_not_use_in_prod" });
+  lines.push({ blank: true });
+
   // ─── ENVIRONMENT ──────────────────────────────────────────────────────
   lines.push({ comment: "==============================================================================" });
   lines.push({ comment: " ENVIRONMENT" });
@@ -85,6 +94,14 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   lines.push({ key: "NEXT_PUBLIC_SUPABASE_URL", value: k("NEXT_PUBLIC_SUPABASE_URL") });
   lines.push({ key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") });
   lines.push({ key: "SUPABASE_SECRET_KEY", value: k("SUPABASE_SECRET_KEY") });
+  lines.push({ blank: true });
+
+  // ─── DATABASE ─────────────────────────────────────────────────────
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " DATABASE" });
+  lines.push({ comment: "==============================================================================" });
+  lines.push({ comment: " Get from: Supabase Dashboard > Settings > Database > Connection string" });
+  lines.push({ key: "DATABASE_URL", value: "" });
   lines.push({ blank: true });
 
   // ─── PAYMENT PROVIDER ────────────────────────────────────────────────

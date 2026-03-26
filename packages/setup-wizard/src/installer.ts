@@ -15,6 +15,9 @@ import {
   INSTALLING_DEPS,
   INSTALL_SUCCESS,
   INSTALL_FAIL,
+  SUPABASE_CLI_INSTALLING,
+  SUPABASE_CLI_INSTALLED,
+  SUPABASE_CLI_FAIL,
   DB_PUSH_PROMPT,
   DB_PUSHING,
   DB_PUSH_SUCCESS,
@@ -59,13 +62,29 @@ export async function runDbPush(projectDir: string): Promise<boolean> {
     return false;
   }
 
+  // Install Supabase CLI as a devDependency
+  const installSpinner = p.spinner();
+  installSpinner.start(SUPABASE_CLI_INSTALLING);
+  try {
+    execSync("npm install --save-dev supabase@latest", {
+      cwd: projectDir,
+      stdio: "pipe",
+      timeout: 120_000, // 2 minutes
+    });
+    installSpinner.stop(SUPABASE_CLI_INSTALLED);
+  } catch {
+    installSpinner.stop(SUPABASE_CLI_FAIL);
+    return false;
+  }
+
+  // Push schema
   const s = p.spinner();
   s.start(DB_PUSHING);
   try {
     execSync("npx supabase db push", {
       cwd: projectDir,
       stdio: "pipe",
-      timeout: 120_000, // 2 minutes
+      timeout: 180_000, // 3 minutes
     });
     s.stop(DB_PUSH_SUCCESS);
     return true;

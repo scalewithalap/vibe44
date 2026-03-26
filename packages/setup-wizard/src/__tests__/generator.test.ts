@@ -175,6 +175,25 @@ describe("generateEnvContent", () => {
     expect(content).toContain("NEXT_PUBLIC_APP_NAME=My Cool SaaS");
     expect(content).toContain("EMAIL_REPLY_TO=cool@example.com");
   });
+
+  // ─── Security secrets ──────────────────────────────────────────────
+
+  it("includes CSRF_SECRET and NEXTAUTH_SECRET with dev defaults", () => {
+    const answers = makeAnswers();
+    const content = generateEnvContent(answers);
+
+    expect(content).toContain("CSRF_SECRET=dev_secret_csrf_do_not_use_in_prod");
+    expect(content).toContain("NEXTAUTH_SECRET=dev_secret_nextauth_do_not_use_in_prod");
+  });
+
+  // ─── Database URL ──────────────────────────────────────────────────
+
+  it("includes DATABASE_URL placeholder", () => {
+    const answers = makeAnswers();
+    const content = generateEnvContent(answers);
+
+    expect(content).toContain("DATABASE_URL=");
+  });
 });
 
 // =============================================================================

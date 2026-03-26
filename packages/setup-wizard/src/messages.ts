@@ -210,12 +210,16 @@ export const INSTALLING_DEPS = "Installing dependencies...";
 export const INSTALL_SUCCESS = "Dependencies installed.";
 export const INSTALL_FAIL = "npm install failed. Run it manually after setup.";
 
-export const DB_PUSH_PROMPT =
-  "Push database schema to Supabase now? (requires Supabase CLI)";
+export const SUPABASE_CLI_INSTALLING = "Installing Supabase CLI...";
+export const SUPABASE_CLI_INSTALLED = "Supabase CLI installed.";
+export const SUPABASE_CLI_FAIL =
+  "Supabase CLI installation failed. Run manually: npm install --save-dev supabase@latest";
+
+export const DB_PUSH_PROMPT = "Push database schema to Supabase now?";
 export const DB_PUSHING = "Pushing schema to Supabase...";
 export const DB_PUSH_SUCCESS = "Database schema pushed.";
 export const DB_PUSH_FAIL =
-  "Schema push failed. Install the Supabase CLI and run: npx supabase db push";
+  "Schema push failed. Run manually: npx supabase db push";
 
 export const ORGS_PATCH_NOTE = `Apply this patch manually or set config.features.organizations = false in lib/config/app.ts`;
 
@@ -241,9 +245,8 @@ export function summaryBox(opts: {
     `Voice:    ${opts.voiceEnabled ? "enabled" : "disabled"}`,
     "",
     `Next steps:`,
-    `  1. cd ${opts.projectName}`,
-    `  2. npm run dev`,
-    `  3. Open ${pc.cyan("http://localhost:3000")}`,
+    `  1. npm run dev`,
+    `  2. Open ${pc.cyan("http://localhost:3000")}`,
     "",
     `Docs: ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`,
   ].join("\n");
