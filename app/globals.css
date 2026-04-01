@@ -183,32 +183,32 @@
   --card-foreground: #f3f4f6;
   --popover: #1f2937;
   --popover-foreground: #f3f4f6;
-  --primary: #fbbf24;
+  --primary: #00e0fd;
   --primary-foreground: #111827;
   --secondary: #374151;
   --secondary-foreground: #f9fafb;
   --muted: #374151;
   --muted-foreground: #9ca3af;
   --accent: #374151;
-  --accent-foreground: #fbbf24;
+  --accent-foreground: #00e0fd;
   --destructive: #7f1d1d;
   --destructive-foreground: #fef2f2;
   --border: #374151;
   --input: #1f2937;
-  --ring: #fbbf24;
-  --chart-1: #fbbf24;
+  --ring: #00e0fd;
+  --chart-1: #00e0fd;
   --chart-2: #34d399;
   --chart-3: #60a5fa;
   --chart-4: #f472b6;
   --chart-5: #a78bfa;
   --sidebar: #111827;
   --sidebar-foreground: #9ca3af;
-  --sidebar-primary: #fbbf24;
+  --sidebar-primary: #00e0fd;
   --sidebar-primary-foreground: #111827;
   --sidebar-accent: #1f2937;
-  --sidebar-accent-foreground: #fbbf24;
+  --sidebar-accent-foreground: #00e0fd;
   --sidebar-border: #1f2937;
-  --sidebar-ring: #fbbf24;
+  --sidebar-ring: #00e0fd;
   --radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 1px;
@@ -231,7 +231,7 @@
   --shadow-2xl: 0px 24px 48px 0px hsl(0 0% 0% / 0.5);
 
   /* Fumadocs Design System Overrides */
-  --fd-primary: #fbbf24;
+  --fd-primary: #00e0fd;
   --fd-background: #111827;
   --fd-sidebar-background: #111827;
 }
@@ -336,5 +336,3 @@
     @apply bg-border rounded-full hover:bg-muted-foreground/50 transition-colors;
   }
 }
-
-

@@ -55,7 +55,7 @@ export function AuthBranding({
   title,
   highlight,
   description,
-  gradientClass = "bg-linear-to-bl from-indigo-900 via-purple-800 to-violet-900",
+  gradientClass = "bg-linear-to-bl from-indigo-900 from-purple-800 to-violet-900",
   className,
 }: AuthBrandingProps) {
   const tCommon = useTranslations("Common");
@@ -112,9 +112,7 @@ export function AuthBranding({
             <h1 className="font-heading text-4xl font-bold sm:text-5xl lg:text-7xl mb-6 leading-18 tracking-tighter">
               {title}
               <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-cyan-200 to-cyan-300">
-                {highlight}
-              </span>
+              <span className="text-[#00E0FD]">{highlight}</span>
             </h1>
             <p className="max-w-2xl text-xl text-white leading-tight font-body">
               {description}

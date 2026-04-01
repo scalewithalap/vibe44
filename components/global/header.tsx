@@ -100,10 +100,7 @@ export function Header() {
       <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
-          <Link
-            href="/"
-            className="flex items-center transition-opacity hover:opacity-80"
-          >
+          <Link href="/" className="flex items-center">
             <Image
               src="/logo.png"
               alt={t("logoAlt", { company: config.app.shortName })}
