@@ -526,7 +526,7 @@ export function LoginForm() {
                 height={40}
                 priority
                 className="h-10 w-auto dark:hidden"
-                style={{ width: "auto", height: "auto" }}
+                style={{ width: "auto" }}
               />
               <Image
                 src="/logo-white.png"
@@ -535,7 +535,7 @@ export function LoginForm() {
                 height={40}
                 priority
                 className="h-10 w-auto hidden dark:block"
-                style={{ width: "auto", height: "auto" }}
+                style={{ width: "auto" }}
               />
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
@@ -666,7 +666,7 @@ export function LoginForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full h-12 text-base font-semibold rounded-lg hover:bg-primary dark:hover:text-foreground hover:text-primary-foreground text-primary bg-primary/5 transition-all duration-300 shadow-lg border border-primary hover:shadow-primary/20 tracking-tight"
+                className="w-full h-12 text-base font-semibold rounded-lg hover:bg-primary hover:text-primary-foreground text-primary bg-primary/5 transition-all duration-300 shadow-lg border border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handleMagicLinkLogin}
               >

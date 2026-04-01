@@ -37,7 +37,7 @@ const FloatingLabelInput = React.forwardRef<
       />
       <Label
         htmlFor={id}
-        className="absolute left-3 top-3.25 z-10 origin-left scale-75 transform text-base sm:text-sm text-muted-foreground duration-200 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-3.75 peer-focus:scale-75 peer-focus:text-primary pointer-events-none"
+        className="absolute left-3 top-3.75 z-10 origin-left -translate-y-3.75 scale-75 transform text-base sm:text-sm text-muted-foreground duration-200 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:-translate-y-3.75 peer-focus:scale-75 peer-focus:text-primary pointer-events-none"
       >
         {label}
       </Label>

@@ -58,7 +58,7 @@ export function DigitalProductsSection({
 }: DigitalProductsSectionProps) {
   const format = useFormatter();
   const t = useTranslations("Checkout.products");
-  
+
   const displayTitle = title ?? t("title");
   const displayDescription = description ?? t("description");
 
@@ -111,9 +111,7 @@ export function DigitalProductsSection({
       const data = await res.json();
 
       if (!res.ok || !data.checkoutUrl) {
-        toast.error(
-          data.error || t("errorCreate"),
-        );
+        toast.error(data.error || t("errorCreate"));
         setLoadingProduct(null);
         return;
       }
@@ -259,9 +257,9 @@ export function DigitalProductsSection({
                     onClick={() => initiateCheckout(product)}
                     disabled={isLoading}
                     className={cn(
-                      "group/btn relative w-full h-14 rounded-2xl font-bold text-[15px] transition-all duration-300 overflow-hidden",
-                      "bg-linear-to-r from-emerald-500 to-teal-500 text-white",
-                      "shadow-xl shadow-emerald-500/20 hover:shadow-2xl hover:shadow-emerald-500/40",
+                      "group/btn relative w-full h-14 rounded-2xl font-bold text-lg transition-all duration-300 overflow-hidden",
+                      "bg-linear-to-r from-indigo-600 to-primary text-primary-foreground",
+                      "shadow-xl shadow-indigo-500/20 hover:shadow-2xl hover:shadow-indigo-500/40",
                       "hover:-translate-y-1 border border-white/20",
                       "disabled:opacity-50 disabled:cursor-not-allowed",
                     )}

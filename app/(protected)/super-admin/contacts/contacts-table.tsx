@@ -49,7 +49,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   const formatDate = (date: Date | null) => {
     if (!date) return "-";
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat("en-US", {
       month: "short",
       day: "numeric",
       hour: "2-digit",

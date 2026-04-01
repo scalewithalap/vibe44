@@ -100,24 +100,6 @@ export function Hero({ children }: HeroProps) {
           transition={{ duration: 0.5, delay: 0.3 }}
           className="flex flex-col sm:flex-row items-center gap-6 md:gap-10"
         >
-          {/* Primary CTA */}
-          {isWaitlistEnabled() ? (
-            <WaitlistModal>
-              <button className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]">
-                <span className="mr-2">{tWaitlist("join")}</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-            </WaitlistModal>
-          ) : (
-            <Link
-              href={primaryCta.href}
-              className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
-            >
-              <span className="mr-2">{primaryCta.text}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          )}
-
           {/* Social Proof */}
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
@@ -126,13 +108,13 @@ export function Hero({ children }: HeroProps) {
                   key={i}
                   className="w-10 h-10 rounded-full border-2 border-background bg-muted overflow-hidden relative"
                 >
-                    <Image
-                      src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                      alt={tCommon("Labels.user")}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                    />
+                  <Image
+                    src={`https://i.pravatar.cc/100?img=${i + 10}`}
+                    alt={tCommon("Labels.user")}
+                    fill
+                    sizes="40px"
+                    className="object-cover"
+                  />
                 </div>
               ))}
             </div>
@@ -150,6 +132,24 @@ export function Hero({ children }: HeroProps) {
               </span>
             </div>
           </div>
+
+          {/* Primary CTA */}
+          {isWaitlistEnabled() ? (
+            <WaitlistModal>
+              <button className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]">
+                <span className="mr-2">{tWaitlist("join")}</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </button>
+            </WaitlistModal>
+          ) : (
+            <Link
+              href={primaryCta.href}
+              className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
+            >
+              <span className="mr-2">{primaryCta.text}</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </Link>
+          )}
         </m.div>
 
         {/* Optional 3D Mockup (Hidden by default to match reference) */}

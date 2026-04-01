@@ -11,7 +11,7 @@
 import type { Metadata } from "next";
 import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
 import { headers } from "next/headers";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";

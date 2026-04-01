@@ -245,7 +245,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground font-body tracking-tighter;
+    @apply bg-background text-foreground font-body tracking-[0.1px];
   }
   h1,
   h2,

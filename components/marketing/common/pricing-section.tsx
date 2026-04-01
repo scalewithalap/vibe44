@@ -409,7 +409,7 @@ export function PricingSection({
                     onClick={() => handleCheckout(tier)}
                     disabled={isLoading || isPending || unavailableInLifetime}
                     className={cn(
-                      "group relative w-full h-14 rounded-2xl font-bold text-[15px] transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
+                      "group relative w-full h-14 rounded-2xl font-bold text-lg transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
                       isPopular
                         ? "bg-linear-to-r from-primary to-indigo-600 text-primary-foreground shadow-xl shadow-indigo-500/20 hover:shadow-2xl hover:shadow-indigo-500/40 hover:-translate-y-1 border border-white/20"
                         : "backdrop-blur-xl bg-white/60 dark:bg-white/5 border-[1.5px] border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all",

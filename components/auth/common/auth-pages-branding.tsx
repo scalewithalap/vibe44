@@ -99,14 +99,15 @@ export function AuthBranding({
             transition={{ duration: 0.6, delay: 0.2 }}
             className="flex flex-col items-start text-left"
           >
-            <Link href="/" className="mb-4 relative h-15">
+            <Link href="/" className="mb-2 relative h-15">
               <Image
                 src="/logo-white.png"
                 alt={tCommon("logoAlt", { app_name: config.app.name })}
-                width={200}
-                height={200}
-                className="h-full w-auto object-contain"
+                width={100}
+                height={50}
                 priority
+                className="h-8 object-contain"
+                style={{ width: "auto" }}
               />
             </Link>
             <h1 className="font-heading text-4xl font-bold sm:text-5xl lg:text-7xl mb-6 leading-18 tracking-tighter">

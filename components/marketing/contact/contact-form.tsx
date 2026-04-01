@@ -30,7 +30,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { useTransition } from "react";
-import { SendHorizonal } from "lucide-react";
+import { Send } from "lucide-react";
 
 /**
  * Contact Form component.
@@ -111,7 +111,7 @@ export function ContactForm() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="relative min-w-0 overflow-hidden"
+      className="relative min-w-0 overflow-hidden px-2"
     >
       <div className="mb-6">
         <h2 className="font-heading text-2xl font-semibold text-foreground">
@@ -236,7 +236,7 @@ export function ContactForm() {
               name="message"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <FormLabel className="text-xs mb-1 pl-0.5 font-bold uppercase tracking-wider text-muted-foreground">
                     {t("labels.message")}
                   </FormLabel>
                   <FormControl>
@@ -280,7 +280,7 @@ export function ContactForm() {
             <Button
               type="submit"
               size="lg"
-              className="w-full bg-foreground text-background hover:bg-foreground/90"
+              className="w-full bg-primary font-semibold text-md text-background hover:bg-foreground"
               disabled={isPending}
             >
               {isPending ? (
@@ -291,7 +291,7 @@ export function ContactForm() {
               ) : (
                 <>
                   {tCommon("sendMessage")}
-                  <SendHorizonal className="w-4 h-4" />
+                  <Send className="w-6 h-6 -ml-0.5" />
                 </>
               )}
             </Button>

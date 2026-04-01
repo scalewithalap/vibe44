@@ -20,6 +20,7 @@ import { useTranslations } from "next-intl";
 
 import { config } from "@/lib/config";
 import { isTrialEnabled } from "@/lib/config/app";
+import { CircleQuestionMark } from "lucide-react";
 
 /**
  * @component FAQ
@@ -112,16 +113,18 @@ export function FAQ({
     },
   ];
   return (
-    <section className="py-24 relative" id="faq">
-      <div className="container mx-auto px-4 md:px-8 max-w-3xl">
-        <div className="text-center mb-16">
-          <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-4">
+    <section className="py-18 relative" id="faq">
+      <div className="container mx-auto px-4 md:px-8 max-w-7xl">
+        <div className="text-center mb-6">
+          <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-2">
             {displayTitle}
           </h2>
-          <p className="text-lg text-muted-foreground">{displayDescription}</p>
+          <p className="text-lg text-slate-250 dark:text-slate-750">
+            {displayDescription}
+          </p>
         </div>
 
-        <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl p-4 sm:p-8 transition-all duration-500 hover:bg-white/10">
+        <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl p-4 sm:px-10 transition-all duration-500 hover:bg-white/10">
           <Accordion type="single" collapsible className="w-full">
             {displayItems.map((faq, index) => (
               <AccordionItem
@@ -129,10 +132,12 @@ export function FAQ({
                 value={`item-${index}`}
                 className="border-white/10"
               >
-                <AccordionTrigger className="text-left font-medium text-lg hover:no-underline">
-                  {faq.question}
+                <AccordionTrigger className="text-left text-primary font-medium tracking-tight text-xl hover:no-underline">
+                  <div className="flex items-center justify-start gap-2">
+                    <CircleQuestionMark className="w-5 h-5" /> {faq.question}
+                  </div>
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground leading-relaxed">
+                <AccordionContent className="text-slate-250 dark:text-slate-750 leading-relaxed tracking-tight text-lg">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>
