@@ -48,6 +48,7 @@ export const authEvents = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   },
   (table) => [
+    index("auth_events_user_id_idx").on(table.userId),
     index("auth_events_event_type_created_at_idx").on(
       table.eventType,
       table.createdAt,

@@ -126,12 +126,13 @@ export function Hero({ children }: HeroProps) {
                   key={i}
                   className="w-10 h-10 rounded-full border-2 border-background bg-muted overflow-hidden relative"
                 >
-                  <Image
-                    src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                    alt={tCommon("Labels.user")}
-                    fill
-                    className="object-cover"
-                  />
+                    <Image
+                      src={`https://i.pravatar.cc/100?img=${i + 10}`}
+                      alt={tCommon("Labels.user")}
+                      fill
+                      sizes="40px"
+                      className="object-cover"
+                    />
                 </div>
               ))}
             </div>

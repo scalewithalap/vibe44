@@ -69,6 +69,7 @@ export function LogoTicker({ logos, title, className }: LogoTickerProps) {
                   src={logo.src}
                   alt={logo.alt}
                   fill
+                  sizes="(max-width: 768px) 100vw, 128px"
                   className="object-contain"
                 />
               </div>

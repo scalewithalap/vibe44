@@ -666,7 +666,7 @@ export function LoginForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full h-12 text-base font-semibold rounded-lg hover:bg-primary hover:text-primary-foreground text-primary bg-primary/5 transition-all duration-300 shadow-lg border border-primary hover:shadow-primary/20 tracking-tight"
+                className="w-full h-12 text-base font-semibold rounded-lg hover:bg-primary dark:hover:text-foreground hover:text-primary-foreground text-primary bg-primary/5 transition-all duration-300 shadow-lg border border-primary hover:shadow-primary/20 tracking-tight"
                 disabled={isLoading || isMagicLinkLoading || isPasskeyLoading}
                 onClick={handleMagicLinkLogin}
               >

@@ -316,6 +316,7 @@ WITH CHECK ((SELECT auth.role()) = 'service_role');
 
 -- SECURITY: No UPDATE or DELETE policies — append-only table (tamper protection)
 
+CREATE INDEX IF NOT EXISTS auth_events_user_id_idx ON auth_events(user_id);
 CREATE INDEX IF NOT EXISTS auth_events_event_type_created_at_idx ON auth_events(event_type, created_at DESC);
 CREATE INDEX IF NOT EXISTS auth_events_ip_address_created_at_idx ON auth_events(ip_address, created_at DESC);
 CREATE INDEX IF NOT EXISTS auth_events_email_event_type_idx ON auth_events(email, event_type);
@@ -1886,22 +1887,20 @@ CREATE TABLE IF NOT EXISTS user_legal_consents (
 
 ALTER TABLE user_legal_consents ENABLE ROW LEVEL SECURITY;
 
--- Users can view their own consent records
-CREATE POLICY "Users can view own consents"
+-- Consolidated SELECT policy: users see own OR admin sees all (performance fix)
+CREATE POLICY "Users can view own consents or admin can view all"
 ON user_legal_consents FOR SELECT
-USING ((select auth.uid()) = user_id);
+USING (
+  (SELECT auth.uid()) = user_id
+  OR EXISTS (
+    SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin'
+  )
+);
 
 -- Users can record their own consent
 CREATE POLICY "Users can insert own consents"
 ON user_legal_consents FOR INSERT
 WITH CHECK ((select auth.uid()) = user_id);
-
--- Admin can view all consent records (for compliance auditing)
-CREATE POLICY "Admin can view all consents"
-ON user_legal_consents FOR SELECT
-USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
-);
 
 -- No UPDATE or DELETE policies — consent records are immutable (compliance requirement)
 
