@@ -180,11 +180,10 @@ export function Header() {
               >
                 <AnimatedText
                   text={item.key === "blog" ? tCommon("blog") : t(item.key)}
-                  className="py-0.5"
                 />
               </Link>
             ))}
-            <div className="hidden md:flex items-center pl-1 gap-1">
+            <div className="hidden md:flex items-center pl-1 gap-2">
               {isI18nEnabled() && <LocaleSwitcher />}
               <ThemeToggle />
             </div>

@@ -56,13 +56,13 @@ export function ThemeToggle() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
       >
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence initial={false}>
           <m.div
             key={theme}
-            initial={{ y: -20, opacity: 0, rotate: -45 }}
+            initial={{ y: -10, opacity: 0, rotate: -45 }}
             animate={{ y: 0, opacity: 1, rotate: 0 }}
-            exit={{ y: 20, opacity: 0, rotate: 45 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+            exit={{ y: 10, opacity: 0, rotate: 45 }}
+            transition={{ type: "spring", stiffness: 600, damping: 35 }}
             className="absolute flex items-center justify-center p-2 pointer-events-none"
           >
             {isDark ? (

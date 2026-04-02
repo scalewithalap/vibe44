@@ -14,7 +14,7 @@ export function AnimatedText({ text, className, active }: AnimatedTextProps) {
   return (
     <div
       className={cn(
-        "relative overflow-hidden inline-flex items-center justify-center leading-none",
+        "relative overflow-hidden inline-flex items-center justify-center",
         className,
       )}
     >
