@@ -154,6 +154,8 @@ Looks like you had a dedicated design team. You didn't.
 | **Theme-Aware Logos**    | `dark:hidden` / `hidden dark:block` conditional render | Brand integrity across light and dark modes   |
 | **Collapsible Nav**      | Animated dropdown sub-links on Home (hover + tap)      | Clean header with deep navigation hierarchy   |
 | **Localized Forms**      | Newsletter inputs use `next-intl` translation keys     | End-to-end i18n across all marketing surfaces |
+| **Sidebar Hover Isolation** | Scoped `group/name` namespaces (`group/text`, `group/theme`) | CSS-safe child animations without parent leakage |
+| **Collapsed Sidebar Branding** | Theme-aware compact icons in `collapsible=icon` mode | Professional brand identity at every density |
 
 > 💡 Built on Tailwind v4 CSS custom properties. Override any design token in global CSS — no component files touched.
 
@@ -207,6 +209,7 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 - 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry
 - 📝 **Blog CMS** — Full CRUD with SEO fields, tags, publishing workflow
 - 🛡️ **Security Dashboard** — `auth_events` stat cards, event table, severity badges, brute-force alerts
+- 📰 **Newsletter Management** — Subscriber CRUD, source tracking, dedicated `/super-admin/newsletter` interface
 
 ### 🔒 Enterprise Security (Baked In, Not Bolted On)
 
@@ -292,6 +295,16 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 - 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 16 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
 - 🎯 **Safety-first** — Destructive workflows (deploy, migration, removal) include `disable-model-invocation: true` to prevent accidental agent execution
 - 🎯 **Verification mandate** — System prompt requires `tsc --noEmit`, test suite run, and build confirmation before marking work complete
+
+### 📰 Newsletter System
+
+Independent newsletter subscription infrastructure — decoupled from waitlist and auth:
+
+- 📧 **Public Subscription** — `subscribeToNewsletter` server action with IP-based rate limiting and Zod input validation
+- 🔁 **Idempotent Signup** — Duplicate email submissions return success without creating duplicate records
+- 📊 **Source Tracking** — `source` column tracks subscription origin (`website`, `landing_page`, `footer`)
+- 🛡️ **Admin Management** — Dedicated `/super-admin/newsletter` interface with subscriber CRUD and oversight
+- 🎨 **Brand-Consistent UI** — `NewsletterForm` component with `motion/react` success/error states and `next-intl` label resolution
 
 ### 🏢 Multi-Tenancy & Organizations
 

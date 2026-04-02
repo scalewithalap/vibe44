@@ -22,7 +22,7 @@
 | Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                           |
 | Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                    |
 | i18n           | next-intl                               | 3 languages, 14 sub-modules                        |
-| Testing        | Vitest + Playwright                     | 466 unit + 6 E2E suites                            |
+| Testing        | Vitest + Playwright                     | 684 unit + 6 E2E suites                            |
 | API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                    |
 | Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                      |
 
@@ -234,6 +234,7 @@ Standalone:
     ├── generated_legal_docs
     ├── contact_submissions
     ├── waitlist
+    ├── newsletter_subscribers
     ├── webhook_logs
     ├── webauthn_challenges
     ├── auth_events (append-only)

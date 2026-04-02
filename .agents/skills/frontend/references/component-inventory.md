@@ -84,7 +84,7 @@
 
 - **Split-Screen Layout:** Desktop shows form panel + animated `AuthBranding` panel side-by-side. Mobile/tablet hides branding and floats the form as a glassmorphism card (`bg-white/50 dark:bg-white/5 backdrop-blur-2xl rounded-3xl shadow-2xl`).
 - **Ambient Effects (Mobile):** Grid overlay + two `bg-primary/20 blur-[100px]` gradient orbs behind the form card.
-- **Mobile Logo:** All forms display `/logo.png` (light) + `/logo-white.png` (dark) centered above the heading, hidden at `lg:`.
+- **Mobile Logo:** All forms display `/logo.png` (light) + `/logo-light.png` (dark) centered above the heading, hidden at `lg:`.
 - **Theme & Locale Toggles:** Absolute-positioned at `top-2 right-2` of the form container on every auth page. Order: `<LocaleSwitcher />` (gated by `config.features.i18n`) then `<ThemeToggle />`.
 - **Primary Buttons:** All auth action buttons use unified styling: `bg-primary text-primary-foreground` with hover-to-outline: `hover:text-primary hover:bg-primary/5 hover:border hover:border-primary`.
 - **OAuth Buttons:** Subdued default: `bg-background dark:bg-input/30` → hover fill: `hover:bg-accent dark:hover:bg-input/50`.

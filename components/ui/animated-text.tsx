@@ -21,7 +21,7 @@ export function AnimatedText({ text, className, active }: AnimatedTextProps) {
       <span
         className={cn(
           "flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]",
-          !active && "group-hover:-translate-y-full",
+          !active && "group-hover/text:-translate-y-full",
         )}
       >
         {text}
@@ -31,7 +31,7 @@ export function AnimatedText({ text, className, active }: AnimatedTextProps) {
           "absolute inset-0 flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.65,0,0.35,1)]",
           active
             ? "translate-y-0"
-            : "translate-y-full group-hover:translate-y-0",
+            : "translate-y-full group-hover/text:translate-y-0",
         )}
       >
         {text}

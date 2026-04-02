@@ -27,8 +27,9 @@
 | :-------------------- | :----------------------- | :--------------------------------------------------------------------- |
 | `posts`               | Blog articles            | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
 | `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                         |
-| `contact_submissions` | Contact form entries     | `name`, `email`, `message`, `status`                                   |
-| `waitlist`            | Pre-launch email capture | `email`, `referral_source`                                             |
+| `contact_submissions`    | Contact form entries           | `name`, `email`, `message`, `status`                                   |
+| `waitlist`               | Pre-launch email capture       | `email`, `referral_source`                                             |
+| `newsletter_subscribers` | Newsletter subscription domain | `email`, `source`, `subscribed_at`, `unsubscribed_at`                  |
 
 ### AI & Support Domain
 
@@ -87,7 +88,7 @@ lib/db/
     ├── index.ts           # Barrel re-export
     ├── users.ts           # profiles, activity_logs, notification_preferences
     ├── billing.ts         # subscriptions, purchases, invoices, webhook_logs
-    ├── content.ts         # posts, blog_categories, contact_submissions, waitlist
+    ├── content.ts         # posts, blog_categories, contact_submissions, waitlist, newsletter_subscribers
     ├── ai-support.ts      # ai_conversations, ai_messages, knowledge_base, tickets, replies, legal
     ├── organizations.ts   # organizations, org_members, org_invitations
     ├── api-keys.ts        # api_keys, api_usage_logs, projects

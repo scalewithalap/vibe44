@@ -110,7 +110,7 @@ export function Header() {
               style={{ width: "auto", height: "auto" }}
             />
             <Image
-              src="/logo-white.png"
+              src="/logo-light.png"
               alt={t("logoAlt", { company: config.app.shortName })}
               width={150}
               height={40}
@@ -129,7 +129,7 @@ export function Header() {
               onMouseEnter={() => setIsDropdownOpen(true)}
               onMouseLeave={() => setIsDropdownOpen(false)}
             >
-              <button className="group flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body outline-none pointer-events-auto">
+              <button className="group/text flex items-center gap-1 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body outline-none pointer-events-auto">
                 <AnimatedText text={tCommon("nav.home")} />
                 <ChevronDown
                   className={`h-4 w-4 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""}`}
@@ -153,7 +153,7 @@ export function Header() {
                             setIsDropdownOpen(false);
                             router.push(item.href);
                           }}
-                          className="group flex items-center w-full text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2 rounded-lg"
+                          className="group/text flex items-center w-full text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors duration-200 font-body px-3 py-2 rounded-lg"
                         >
                           <span>
                             {item.key === "faq"
@@ -176,7 +176,7 @@ export function Header() {
               <Link
                 key={item.key}
                 href={item.href}
-                className="group flex items-center text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body"
+                className="group/text flex items-center text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground px-4 py-1.5 rounded-full transition-colors duration-200 font-body"
               >
                 <AnimatedText
                   text={item.key === "blog" ? tCommon("blog") : t(item.key)}

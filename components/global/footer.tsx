@@ -148,7 +148,7 @@ export function Footer() {
                 style={{ width: "auto", height: "auto" }}
               />
               <Image
-                src="/logo-white.png"
+                src="/logo-light.png"
                 alt={`${config.app.shortName} logo`}
                 width={100}
                 height={100}

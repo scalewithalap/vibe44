@@ -49,6 +49,7 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 | Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                         |
 | Loading | Spinning ⏳ emoji, not spinner icons                                              |
 | Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                           |
+| Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations |
 
 ## Code Pattern Rules
 

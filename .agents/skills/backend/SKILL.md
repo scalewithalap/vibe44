@@ -66,7 +66,7 @@ user-invocable: false
 
 ```
 app/
-├── actions/              # Server Actions (27 files across root + subdirs)
+├── actions/              # Server Actions (28 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
 │   ├── admin/            # Admin-only server actions (8 files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
@@ -95,7 +95,8 @@ app/
 │   ├── projects.ts       # Project CRUD
 │   ├── support-tickets.ts # Support system
 │   ├── user.ts           # Profile operations
-│   └── waitlist.ts       # Waitlist signup
+│   ├── waitlist.ts       # Waitlist signup
+│   └── newsletter.ts     # Newsletter subscription, admin CRUD
 └── api/                  # API Routes (22 groups)
     ├── admin/            # Admin endpoints
     ├── affiliate/        # Affiliate tracking
@@ -178,7 +179,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ## API Route Security Rules
 
 > [!IMPORTANT]
-> **Top 10 Rules (enforced across 78 API routes + 27 server action files):**
+> **Top 10 Rules (enforced across 78 API routes + 28 server action files):**
 >
 > 1. **NEVER return raw `error.message`** — use generic/translated errors only
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`

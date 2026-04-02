@@ -63,6 +63,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `contact.ts`                  | Contact form submission                                                                                                               |
 | `affiliate.ts`                | Registration, referral tracking, payouts                                                                                              |
 | `waitlist.ts`                 | Pre-launch signup                                                                                                                     |
+| `newsletter.ts`               | Newsletter subscription, admin CRUD, source tracking                                                                                  |
 | `notification-preferences.ts` | Email preference toggles                                                                                                              |
 | `analytics.ts`                | Usage data for dashboard charts                                                                                                       |
 | `onboarding.ts`               | Goal selection, profile completion tracking                                                                                           |

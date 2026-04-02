@@ -101,7 +101,7 @@ export function AuthBranding({
           >
             <Link href="/" className="mb-2 relative h-15">
               <Image
-                src="/logo-white.png"
+                src="/logo-light.png"
                 alt={tCommon("logoAlt", { app_name: config.app.name })}
                 width={100}
                 height={50}

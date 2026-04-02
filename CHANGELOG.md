@@ -15,7 +15,7 @@
 - **Fluid Layout Architecture** — Seamless scaling padding/margins (`p-4` to `p-6`), dynamic typography headers (`text-3xl` to `text-5xl`), and automatic Bento Grid column collapse (`grid-cols-1` on `< 768px`)
 - **Standardized Container Padding** — All marketing/landing page sections use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper for pixel-perfect left/right alignment across Hero, Features, Problems, ROI Calculator, Pricing, Digital Products, Testimonials, Comparison, FAQ, and Developer Experience sections
 - **Mobile-First Content Alignment** — Split-layout text sections (Problems, Hero, DX) center headings and descriptions on mobile (`text-center items-center`) and left-align on desktop (`lg:text-left lg:items-start`)
-- **Dynamic Theme-Aware Logos** — Header, Footer, and Sidebar conditionally render `logo.png` (light) / `logo-white.png` (dark) via `dark:hidden` / `hidden dark:block` classes
+- **Dynamic Theme-Aware Logos** — Header, Footer, and Sidebar conditionally render `logo.png` (light) / `logo-light.png` (dark) via `dark:hidden` / `hidden dark:block` classes
 - **Dark Mode Deep Audit** — Systematic pass across all landing page surfaces: header pills (`dark:bg-white/5`), terminal badges (`dark:border-white/5`), floating inputs (`dark:bg-white/5`), comparison tables, testimonial cards, ROI calculator controls, and footer CTA gradients
 - **iOS Safe Area Integration** — Comprehensive `env(safe-area-inset-bottom)` and `min-h-screen-dvh` handling to prevent browser chrome collisions and overlapping sticky overlays
 - **Bento Grid Layouts** — 8-column responsive grid for high information density
@@ -33,6 +33,9 @@
 - **Mobile Footer Ergonomics** — Brand column (logo, tagline, social links) centers horizontally on mobile; link sections use `grid-cols-2` for compact dual-column layouts; legal links wrap into a tight `flex-wrap` row
 - **Localized Newsletter Forms** — Footer email placeholders and "Subscribe" button text use `next-intl` translation keys (`tCommon("emailPlaceholder")`, `tCommon("subscribe")`) across all 3 locales (en, es, fr)
 - **Mobile Overlay Scroll Safety** — Navigation overlays apply `max-h-[calc(100vh-6rem)]` + `overflow-y-auto` with a `custom-scrollbar` class to prevent content cutoff on short devices; header CTAs gracefully hide when the mobile menu is open
+- **Sidebar Hover Isolation** — Scoped `group/name` namespaces (`group/text`, `group/theme`) prevent parent container hover states from triggering child component animations in `LocaleSwitcher` and `ThemeToggle`
+- **Collapsed Sidebar Branding** — Theme-aware compact icons (`sidebar-icon.png` / `sidebar-icon-light.png`) replace the full logo when sidebar enters `collapsible=icon` mode; pixel-perfect icon centering via symmetric flex context
+- **Adaptive Sidebar Visibility** — `LocaleSwitcher` hides via `group-data-[collapsible=icon]:hidden` in collapsed sidebar to maintain aesthetic density
 
 ### 🔐 Authentication & Authorization
 
@@ -168,7 +171,7 @@
 
 ### 🛡️ Admin Panel (Super Admin)
 
-- **14 Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs, Security Dashboard, Waitlist Management
+- **15 Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs, Security Dashboard, Waitlist Management, Newsletter Management
 - **Dynamic Sidebar** — `filteredAdminItems` respects feature flags; disabled modules stripped entirely
 - **Iconography** — High-fidelity `lucide-react` icons per module
 - **User Impersonation** — Cookie-based with 1-hour auto-expiry and audit trail
@@ -237,9 +240,18 @@
 - **Config Split** — `config.ts` (652 lines) → `pricing.ts`, `app.ts`, `environment.ts` with barrel re-export
 - **Circular Deps** — `users.ts ↔ affiliates.ts` FK constraints managed via migrations + `_relations.ts`
 
+### 📰 Newsletter System
+
+- **Independent Subscription Domain** — `newsletter_subscribers` table decoupled from waitlist and auth layers for maximum conversion potential
+- **Public Subscription API** — `subscribeToNewsletter` server action with IP-based rate limiting and Zod input sanitization
+- **Idempotent Signup** — Duplicate email submissions return success without creating duplicate records
+- **Source Tracking** — `source` column tracks subscription origin (e.g., `website`, `landing_page`, `footer`)
+- **Super-Admin Management** — Dedicated `/super-admin/newsletter` interface with `NewsletterTable` for CRUD operations and subscriber oversight
+- **Client-Side Integration** — Brand-consistent `NewsletterForm` with `motion/react` success/error states and `next-intl` label resolution
+
 ### 🔧 Server Action Architecture
 
-- **`ActionResult` type** — Single canonical response type for all 25 server action files
+- **`ActionResult` type** — Single canonical response type for all 27 server action files
 - **Centralized Auth** — `requireUser()` / `getUser()` + `verifyAdmin()` across all actions
 - **Error Handler** — `handleActionError()` for consistent `{ success, error }` responses
 - **Activity Logging** — `logActivity()` with 36 typed `ActivityAction` strings

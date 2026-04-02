@@ -55,12 +55,12 @@ export function LocaleSwitcher() {
     >
       <button
         className={cn(
-          "group flex items-center gap-1.5 px-4 py-1.5 text-[15px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground transition-colors duration-200 pointer-events-auto font-body",
+          "group/text flex items-center gap-1 text-[16px] font-semibold text-slate-700 dark:text-slate-200 hover:text-foreground transition-colors duration-200 pointer-events-auto font-body",
           isPending && "opacity-50 pointer-events-none",
         )}
         aria-label={t("changeLanguage")}
       >
-        <Globe className="h-4 w-4 transition-transform duration-200 group-hover:rotate-180" />
+        <Globe className="h-4 w-4 transition-transform duration-200 group-hover/text:rotate-180" />
         <AnimatedText
           text={config.i18n.localeNames[locale] ?? locale.toUpperCase()}
           className="hidden sm:inline-flex group-data-[collapsible=icon]:hidden"
@@ -74,7 +74,7 @@ export function LocaleSwitcher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full -right-3.5 pt-3.5 min-w-[120px]"
+            className="absolute top-full -right-3.5 pt-3.5 min-w-[120px] z-50"
           >
             <div className="p-2 rounded-xl bg-white dark:bg-slate-900 backdrop-blur-xl border border-slate-200/50 dark:border-slate-800/50 shadow-xl overflow-hidden pointer-events-auto flex flex-col gap-1">
               {config.i18n.locales.map((loc) => (
@@ -85,7 +85,7 @@ export function LocaleSwitcher() {
                     setLocale(loc);
                   }}
                   className={cn(
-                    "group w-full text-left text-sm font-medium px-3 py-1.5 rounded-lg transition-colors duration-200",
+                    "group/text w-full text-left text-sm font-medium px-3 py-1.5 rounded-lg transition-colors duration-200",
                     loc === locale
                       ? "bg-slate-100 dark:bg-slate-800 text-foreground"
                       : "text-slate-600 dark:text-slate-300 hover:text-foreground hover:bg-slate-100 dark:hover:bg-slate-800",

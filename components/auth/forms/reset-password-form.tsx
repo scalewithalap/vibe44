@@ -258,7 +258,7 @@ export function ResetPasswordForm() {
                   style={{ width: "auto", height: "auto" }}
                 />
                 <Image
-                  src="/logo-white.png"
+                  src="/logo-light.png"
                   alt="Logo"
                   width={150}
                   height={40}

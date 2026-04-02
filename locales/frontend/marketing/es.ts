@@ -332,6 +332,7 @@ const messages = {
           "2": "Soporte por email",
           "3": "5GB de almacenamiento",
           "4": "Dominios personalizados",
+          "5": "Colaboración en equipo (hasta 5)",
         },
       },
       pro: {
@@ -344,7 +345,7 @@ const messages = {
           "3": "25GB de almacenamiento",
           "4": "Dominios personalizados",
           "5": "Acceso a API",
-          "6": "Colaboración en equipo (hasta 5)",
+          "6": "Colaboración en equipo (hasta 10)",
         },
       },
     },

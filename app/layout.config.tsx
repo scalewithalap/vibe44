@@ -16,7 +16,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
           style={{ width: "auto" }}
         />
         <Image
-          src="/logo-white.png"
+          src="/logo-light.png"
           alt={config.app.name}
           width={100}
           height={50}

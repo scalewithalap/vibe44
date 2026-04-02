@@ -119,7 +119,7 @@ Whenever the primary brand logo is displayed (Header, Footer, Sidebar, Auth), yo
   /* Dark Mode Logo */
 }
 <Image
-  src="/logo-white.png"
+  src="/logo-light.png"
   className="hidden dark:block"
   alt="Logo"
   width={120}
@@ -460,7 +460,7 @@ All auth forms include `<ThemeToggle />` and `<LocaleSwitcher />` (when `config.
 - Gradient orbs: Two `bg-primary/20 blur-[100px]` circles at opposing corners create depth.
 
 **Centered Logo (Mobile Only):**
-All auth forms display the brand logo above the heading on `< lg` screens using the dynamic theme logo pattern (`/logo.png` + `/logo-white.png`), hidden on desktop via `lg:hidden`.
+All auth forms display the brand logo above the heading on `< lg` screens using the dynamic theme logo pattern (`/logo.png` + `/logo-light.png`), hidden on desktop via `lg:hidden`.
 
 **Auth Button Styling:**
 All auth action buttons (Email & Password, Magic Link, Passkey) use a unified primary style with a hover-to-outline effect: `bg-primary text-primary-foreground hover:text-primary hover:bg-primary/5 hover:border hover:border-primary`.
@@ -511,6 +511,19 @@ Primary navigation items that contain sub-links (e.g., "Home" → Features, Prob
 - **Link Columns**: Footer navigation link groups use `grid-cols-2` on mobile for dual-column layouts, expanding to multi-column at `lg:`.
 - **Newsletter i18n**: Email placeholders and submit button text MUST use `next-intl` translation keys (e.g., `tCommon("emailPlaceholder")`, `tCommon("subscribe")`), never hardcoded strings.
 - **Legal Links**: Copyright and legal links (Privacy, Terms, Cookies) wrap into a compact `flex-wrap` row on mobile.
+
+### Dashboard Sidebar UI Architecture
+
+The dashboard sidebar (`components/dashboard/common/dashboard-sidebar.tsx`) implements three key patterns:
+
+| Pattern | Implementation | Why |
+| :--- | :--- | :--- |
+| **Hover Isolation** | Scoped `group/name` namespaces (`group/text`, `group/theme`) | Prevents parent sidebar hover states from triggering child animations in `LocaleSwitcher` and `ThemeToggle` |
+| **Collapsed Branding** | Theme-aware compact icons (`sidebar-icon.png` / `sidebar-icon-light.png`) replace full logo in `collapsible=icon` mode | Professional brand identity at every sidebar density |
+| **Adaptive Visibility** | `group-data-[collapsible=icon]:hidden` on `LocaleSwitcher` | Maintains aesthetic density when sidebar is collapsed |
+| **Icon Centering** | `flex items-center justify-center w-full` on footer controls | Pixel-perfect horizontal centering for `ThemeToggle` and `SidebarTrigger` in collapsed state |
+
+> **Rule:** Always use `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside the sidebar. Never use bare `group` classes — they cause cascading hover conflicts.
 
 ---
 

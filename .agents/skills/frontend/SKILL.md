@@ -30,6 +30,7 @@ user-invocable: false
 > 5. Hardcoding app name — use `config.app.name` from `lib/config.ts`
 > 6. Adding `"use client"` to data-fetch-only components — keep as RSC
 > 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
+> 8. **Using bare `group` classes in the sidebar** — use scoped `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside `dashboard-sidebar.tsx`. Bare `group` causes cascading hover conflicts.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
@@ -379,7 +380,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Touch Ergonomics: Inputs/OTP scale to `text-base` strictly on mobile to prevent iOS zoom?
 - [ ] Data Containers: Contains `overflow-x-auto` around wide content (Tables, Charts)?
 - [ ] Dark Mode: Scanned for hardcoded `bg-white`, `bg-slate-50`, `border-slate-200` — each has a `dark:` sibling (`dark:bg-slate-950`, `dark:border-white/5`, etc.)?
-- [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-white.png" className="hidden dark:block" />`?
+- [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-light.png" className="hidden dark:block" />`?
 - [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
 - [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
 - [ ] Responsive Spacing: Padding/margins scale down on mobile (`p-3 md:p-6` or `p-4 md:p-12`) — see per-route-group table above?

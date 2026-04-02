@@ -49,7 +49,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       asChild
-      className="relative w-10 h-10 rounded-full hover:bg-muted/50 transition-all group"
+      className="relative w-10 h-10 rounded-full hover:bg-muted/50 transition-all group/theme"
     >
       <m.button
         onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -63,7 +63,7 @@ export function ThemeToggle() {
             animate={{ y: 0, opacity: 1, rotate: 0 }}
             exit={{ y: 20, opacity: 0, rotate: 45 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="absolute flex items-center justify-center p-2"
+            className="absolute flex items-center justify-center p-2 pointer-events-none"
           >
             {isDark ? (
               <Moon className="h-5 w-5 text-indigo-400 fill-indigo-400/20 drop-shadow-[0_0_8px_rgba(129,140,248,0.5)]" />
@@ -75,7 +75,7 @@ export function ThemeToggle() {
         <span className="sr-only">{t("toggleTheme")}</span>
 
         {/* Glossy effect overlay */}
-        <div className="absolute inset-0 rounded-full bg-linear-to-tr from-white/20 via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+        <div className="absolute inset-0 rounded-full bg-linear-to-tr from-white/20 via-white/5 to-transparent opacity-0 group-hover/theme:opacity-100 transition-opacity pointer-events-none" />
       </m.button>
     </Button>
   );

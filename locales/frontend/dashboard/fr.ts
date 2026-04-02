@@ -294,6 +294,7 @@ const messages = {
         name: "Nom du Projet",
         desc: "Description du Projet",
         search: "Rechercher des projets...",
+        status: "Statut du Projet",
       },
       buttons: {
         create: "Créer un Projet",
@@ -317,6 +318,21 @@ const messages = {
         hoursAgo: "il y a {count}h",
         daysAgo: "il y a {count}j",
         unknown: "Inconnu",
+      },
+      status: {
+        active: "Actif",
+        in_progress: "En Cours",
+        completed: "Terminé",
+        archived: "Archivé",
+      },
+      details: {
+        title: "Détails du Projet",
+        description: "Gérer les détails du projet.",
+        status: "Statut du Projet",
+        back: "Retour aux Projets",
+        meta: "Méta",
+        created: "Créé",
+        lastUpdated: "Dernière Mise à Jour",
       },
     },
     RecentSales: {

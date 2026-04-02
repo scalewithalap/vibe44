@@ -64,40 +64,58 @@ export function AppSidebar({
   return (
     <Sidebar
       collapsible="icon"
-      className="border-r-0 [&>div[data-sidebar=sidebar]]:bg-transparent! [&>div[data-sidebar=sidebar]]:bg-linear-to-b [&>div[data-sidebar=sidebar]]:from-white/80 [&>div[data-sidebar=sidebar]]:via-violet-100/20 [&>div[data-sidebar=sidebar]]:to-transparent [&>div[data-sidebar=sidebar]]:backdrop-blur-xl [&>div[data-sidebar=sidebar]]:shadow-none [&>div[data-sidebar=sidebar]]:border-r [&>div[data-sidebar=sidebar]]:border-white/50 dark:[&>div[data-sidebar=sidebar]]:bg-[#111827]! dark:[&>div[data-sidebar=sidebar]]:bg-none dark:[&>div[data-sidebar=sidebar]]:border-[#1f2937]"
+      className="border-r-0 [&>div[data-sidebar=sidebar]]:bg-transparent! [&>div[data-sidebar=sidebar]]:bg-linear-to-b [&>div[data-sidebar=sidebar]]:from-white/80 [&>div[data-sidebar=sidebar]]:via-violet-100/20 [&>div[data-sidebar=sidebar]]:to-transparent [&>div[data-sidebar=sidebar]]:shadow-none [&>div[data-sidebar=sidebar]]:border-r [&>div[data-sidebar=sidebar]]:border-white/50 dark:[&>div[data-sidebar=sidebar]]:bg-[#111827]! dark:[&>div[data-sidebar=sidebar]]:bg-none dark:[&>div[data-sidebar=sidebar]]:border-[#1f2937]"
       {...props}
     >
-      <SidebarHeader className="pt-6 pb-2 px-4 group-data-[collapsible=icon]:px-1">
+      <SidebarHeader className="pt-6 pb-2 px-4 group-data-[collapsible=icon]:px-0 relative z-50">
         <SidebarMenu>
           <SidebarMenuItem>
             <div className="flex items-center justify-between group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-4 transition-all w-full">
               <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:justify-center transition-all">
                 {/* Logo Container - Adjusted sizing */}
                 <div className="flex items-center justify-center">
+                  {/* Desktop Full Logos */}
                   <Image
                     src="/logo.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={200}
-                    height={200}
-                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 dark:hidden"
-                    style={{ width: "auto", height: "auto" }}
+                    height={40}
+                    priority
+                    className="h-10 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
                   />
                   <Image
-                    src="/logo-white.png"
+                    src="/logo-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={200}
-                    height={200}
-                    className="h-10 w-auto group-data-[collapsible=icon]:size-8 object-contain transition-all duration-300 hidden dark:block"
-                    style={{ width: "auto", height: "auto" }}
+                    height={40}
+                    priority
+                    className="h-10 w-auto group-data-[collapsible=icon]:hidden hidden dark:block"
+                  />
+                  {/* Collapsed Sidebar Icons */}
+                  <Image
+                    src="/sidebar-icon-light.png"
+                    alt={tCommon("logoAlt", { app_name: config.app.name })}
+                    width={32}
+                    height={32}
+                    className="size-8 hidden group-data-[collapsible=icon]:block dark:hidden"
+                  />
+                  <Image
+                    src="/sidebar-icon.png"
+                    alt={tCommon("logoAlt", { app_name: config.app.name })}
+                    width={32}
+                    height={32}
+                    className="size-8 hidden dark:group-data-[collapsible=icon]:block"
                   />
                 </div>
               </div>
 
               {/* Sidebar Trigger */}
-              <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-4">
-                <LocaleSwitcher />
+              <div className="flex items-center pl-2 gap-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
+                <div className="group-data-[collapsible=icon]:hidden">
+                  <LocaleSwitcher />
+                </div>
                 <ThemeToggle />
-                <SidebarTrigger className="text-muted-foreground hover:text-foreground/80 transition-colors group-data-[collapsible=icon]:mx-auto" />
+                <SidebarTrigger className="text-muted-foreground hover:text-foreground/80 transition-colors group-data-[collapsible=icon]:m-0" />
               </div>
             </div>
           </SidebarMenuItem>
@@ -153,7 +171,7 @@ export function AppSidebar({
       <SidebarFooter className="pb-6 px-3 group-data-[collapsible=icon]:pb-2 group-data-[collapsible=icon]:px-2">
         {!isOnAdminRoute && !isAdmin && (
           <div className="p-2 group-data-[collapsible=icon]:hidden">
-            <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 shadow-xl backdrop-blur-md">
+            <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 shadow-xl">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-violet-500/10 pointer-events-none" />
 
               <div className="relative z-10 flex flex-col gap-3">

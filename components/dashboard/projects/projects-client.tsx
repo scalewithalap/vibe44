@@ -15,6 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import Link from "next/link";
 import {
   Plus,
   Search,
@@ -69,6 +78,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editStatus, setEditStatus] = useState<Project["status"]>("active");
   const [updating, setUpdating] = useState(false);
 
   const handleCreate = async () => {
@@ -118,6 +128,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     setEditingProject(project);
     setEditTitle(project.title);
     setEditDescription(project.description || "");
+    setEditStatus(project.status || "active");
   };
 
   const handleUpdate = async () => {
@@ -133,6 +144,14 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
         id: editingProject.id,
         title: editTitle,
         description: editDescription || undefined,
+        status:
+          editStatus === null
+            ? undefined
+            : (editStatus as
+                | "active"
+                | "in_progress"
+                | "completed"
+                | "archived"),
       });
 
       if (res.success && res.project) {
@@ -166,6 +185,21 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     if (hours < 24) return t("time.hoursAgo", { count: hours });
     const days = Math.floor(hours / 24);
     return t("time.daysAgo", { count: days });
+  };
+
+  const getStatusColor = (status: Project["status"]) => {
+    switch (status) {
+      case "active":
+        return "bg-green-500/10 text-green-500 hover:bg-green-500/20 border-green-500/20";
+      case "in_progress":
+        return "bg-blue-500/10 text-blue-500 hover:bg-blue-500/20 border-blue-500/20";
+      case "completed":
+        return "bg-purple-500/10 text-purple-500 hover:bg-purple-500/20 border-purple-500/20";
+      case "archived":
+        return "bg-gray-500/10 text-gray-400 hover:bg-gray-500/20 border-gray-500/20";
+      default:
+        return "bg-white/10 text-white hover:bg-white/20";
+    }
   };
 
   return (
@@ -268,13 +302,28 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
 
               <div className="relative z-10">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 justify-center">
                     <div className="p-2 bg-primary/10 rounded-md">
                       <Folder className="h-4 w-4 text-primary" />
                     </div>
-                    <CardTitle className="text-base font-heading">
-                      {project.title}
-                    </CardTitle>
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/dashboard/projects/${project.id}`}
+                        className="hover:underline"
+                      >
+                        <CardTitle className="text-base font-heading">
+                          {project.title}
+                        </CardTitle>
+                      </Link>
+                      {project.status && (
+                        <Badge
+                          variant="outline"
+                          className={`text-[10px] uppercase font-semibold tracking-wider ${getStatusColor(project.status)}`}
+                        >
+                          {t(`status.${project.status}`)}
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -284,7 +333,19 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => handleEdit(project)}>
+                      <DropdownMenuItem asChild>
+                        <Link
+                          href={`/dashboard/projects/${project.id}`}
+                          className="cursor-pointer"
+                        >
+                          <Folder className="mr-1 h-4 w-4" />{" "}
+                          {t("details.title")}
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={() => handleEdit(project)}
+                        className="cursor-pointer"
+                      >
                         <Pencil className="mr-1 h-4 w-4" /> {tCommon("edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
@@ -361,6 +422,31 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                 onChange={(e) => setEditDescription(e.target.value)}
                 className="bg-white/5 border-white/10 focus-visible:bg-white/10 h-12"
               />
+              <div className="space-y-2">
+                <label className="text-sm text-muted-foreground">
+                  {t("placeholders.status")}
+                </label>
+                <Select
+                  value={editStatus || "active"}
+                  onValueChange={(value: any) => setEditStatus(value)}
+                >
+                  <SelectTrigger className="bg-white/5 border-white/10 h-12">
+                    <SelectValue placeholder={t("placeholders.status")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">{t("status.active")}</SelectItem>
+                    <SelectItem value="in_progress">
+                      {t("status.in_progress")}
+                    </SelectItem>
+                    <SelectItem value="completed">
+                      {t("status.completed")}
+                    </SelectItem>
+                    <SelectItem value="archived">
+                      {t("status.archived")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
           <DialogFooter>

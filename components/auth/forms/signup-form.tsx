@@ -191,7 +191,7 @@ export function SignupForm() {
                 style={{ width: "auto" }}
               />
               <Image
-                src="/logo-white.png"
+                src="/logo-light.png"
                 alt="Logo"
                 width={150}
                 height={40}
