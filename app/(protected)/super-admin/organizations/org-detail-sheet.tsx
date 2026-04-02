@@ -19,7 +19,7 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { getOrgMembers } from "@/app/actions/organization";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Mail, Shield, User } from "lucide-react";
@@ -36,7 +36,7 @@ interface OrgMember {
   userId: string;
   email: string;
   fullName: string | null;
-  avatarUrl: string | null;
+
   role: string;
   joinedAt: Date | null;
   isOwner: boolean;
@@ -114,13 +114,9 @@ export function OrgDetailSheet({
                       className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10"
                     >
                       <div className="flex items-center gap-3">
-                        <Avatar className="h-9 w-9 border border-white/10">
-                          <AvatarImage src={member.avatarUrl || undefined} />
-                          <AvatarFallback>
-                            {member.fullName?.[0] ||
-                              member.email[0].toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="h-9 w-9 border border-white/10 rounded-md flex items-center justify-center bg-white/5 text-muted-foreground font-medium shrink-0">
+                          {member.fullName?.[0] || member.email[0].toUpperCase()}
+                        </div>
                         <div className="flex flex-col">
                           <span className="text-sm font-medium">
                             {member.fullName || tCommon("unknownUser")}

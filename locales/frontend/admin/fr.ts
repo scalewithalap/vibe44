@@ -41,6 +41,7 @@ const messages = {
       knowledgeBase: "Base de Connaissances",
       waitlist: "Liste d'attente",
       contacts: "Soumissions de Contact",
+      newsletter: "Bulletin",
       users: "Utilisateurs",
       apiAnalytics: "Analyses API",
       organizations: "Organisations",
@@ -227,6 +228,27 @@ const messages = {
       filter: {
         title: "Catégories",
         allDocuments: "Tous les Documents",
+      },
+    },
+
+    /** Gestion des abonnés à la newsletter */
+    newsletter: {
+      title: "Abonnés à la Newsletter",
+      description: "Gérer les inscriptions à la newsletter ({count} au total)",
+      table: {
+        source: "Source",
+        copyAll: "Copier Tous les Emails",
+        empty: {
+          title: "Aucun abonné pour le moment",
+          description:
+            "Les inscriptions à la newsletter apparaîtront ici lorsque les utilisateurs s'abonneront.",
+        },
+        deleteConfirm: "Supprimer cet abonné ?",
+        deleteSuccess: "Abonné supprimé",
+        deleteError: "Échec de la suppression de l'abonné",
+        copySuccess: "Email copié",
+        copiedEmails: "{count} emails copiés",
+        emailCopied: "Email copié",
       },
     },
 
@@ -650,6 +672,7 @@ const messages = {
       adminRequired: "Accès super-administrateur requis",
       deleteOrgError: "Échec de la suppression de l'organisation",
       invalidRequest: "Requête invalide",
+      invalidInput: "Entrée invalide fournie",
       fetchConversationsError: "Échec de la récupération des conversations",
       conversationNotFound: "Conversation introuvable",
       fetchUsersError: "Échec de la récupération des utilisateurs",

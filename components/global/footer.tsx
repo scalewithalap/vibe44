@@ -14,11 +14,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { config } from "@/lib/config";
 import { isBlogEnabled, isDocsEnabled } from "@/lib/config/app";
-import { ArrowRight, Send, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ArrowRight, Check } from "lucide-react";
 import { m } from "motion/react";
 import { useTranslations } from "next-intl";
+import { NewsletterForm } from "@/components/global/newsletter-form";
 
 /**
  * @component Footer
@@ -190,10 +189,10 @@ export function Footer() {
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.product")}
             </h4>
-            <ul className="space-y-4 text-sm">
-              <FooterLink href="#features">{t("features")}</FooterLink>
+            <ul className="space-y-4 text-sm font-medium">
+              <FooterLink href="/#features">{t("features")}</FooterLink>
               <FooterLink href="/pricing">{t("pricing")}</FooterLink>
-              <FooterLink href="/changelog">{t("changelog")}</FooterLink>
+              <FooterLink href="/system-status">{t("systemStatus")}</FooterLink>
               {isDocsEnabled() && (
                 <FooterLink href="/docs">{t("docs")}</FooterLink>
               )}
@@ -210,13 +209,13 @@ export function Footer() {
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
               {tCommon("nav.company")}
             </h4>
-            <ul className="space-y-4 text-sm">
+            <ul className="space-y-4 text-sm font-medium">
               <FooterLink href="/about">{t("about")}</FooterLink>
+              <FooterLink href="/contact">{t("contact")}</FooterLink>
               {isBlogEnabled() && (
                 <FooterLink href="/blog">{tCommon("blog")}</FooterLink>
               )}
-              <FooterLink href="/careers">{t("careers")}</FooterLink>
-              <FooterLink href="/contact">{t("contact")}</FooterLink>
+              <FooterLink href="/signup">{tCommon("getStarted")}</FooterLink>
             </ul>
           </m.div>
 
@@ -234,26 +233,7 @@ export function Footer() {
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
               {t("newsletterDesc")}
             </p>
-            <form
-              className="flex flex-col sm:flex-row gap-3 w-full"
-              onSubmit={(e) => e.preventDefault()}
-            >
-              <Input
-                type="email"
-                id="newsletter-email"
-                placeholder={tCommon("emailPlaceholder")}
-                className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-100 focus-visible:ring-primary/20 focus-visible:border-primary rounded-xl h-12 shadow-sm w-full px-4"
-              />
-              <Button
-                size="icon"
-                className="bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shrink-0 h-12 w-full sm:w-12 shadow-sm transition-transform active:scale-95 flex items-center justify-center font-bold"
-              >
-                <span className="sm:hidden text-lg">
-                  {tCommon("subscribe")}
-                </span>
-                <Send className="w-5 h-5 shrink-0" />
-              </Button>
-            </form>
+            <NewsletterForm source="footer" variant="inline" />
           </m.div>
         </div>
 
@@ -304,7 +284,7 @@ function SocialLink({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className="text-slate-400 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm h-10 w-10 flex items-center justify-center rounded-full transition-all duration-300"
+      className="text-slate-700 dark:text-slate-100 bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 hover:text-slate-100 dark:hover:text-slate-900 hover:bg-primary dark:hover:bg-primary hover:shadow-sm h-10 w-10 flex items-center justify-center rounded-full transition-all duration-300"
     >
       {icon}
     </Link>
@@ -322,7 +302,7 @@ function FooterLink({
     <li>
       <Link
         href={href}
-        className="text-slate-500 dark:text-slate-400 hover:text-primary hover:translate-x-1 inline-block transition-all duration-300"
+        className="text-slate-700 dark:text-slate-300 dark:hover:text-primary hover:text-primary hover:translate-x-1 hover:underline-offset-3 hover:underline inline-block transition-all duration-300"
       >
         {children}
       </Link>

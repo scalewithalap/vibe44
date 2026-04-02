@@ -63,7 +63,7 @@ export default async function OrganizationSettingsPage() {
   }
 
   const { activeOrg, role } = contextResult.data;
-  const isAdmin = role === "admin";
+  const isAdmin = role === "admin" || role === "owner";
 
   const [orgResult, membersResult, invitationsResult] = await Promise.all([
     getOrganization(activeOrg.id),

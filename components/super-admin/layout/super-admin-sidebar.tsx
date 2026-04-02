@@ -27,6 +27,7 @@ import {
   NotebookTabs,
   BotMessageSquare,
   Shield,
+  Newspaper,
 } from "lucide-react";
 
 import {
@@ -76,6 +77,11 @@ export function SuperAdminSidebar() {
       name: t("waitlist"),
       url: "/super-admin/waitlist",
       icon: NotebookTabs,
+    },
+    {
+      name: t("newsletter"),
+      url: "/super-admin/newsletter",
+      icon: Newspaper,
     },
     {
       name: t("organizations"),

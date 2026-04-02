@@ -38,7 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
 import { Badge } from "@/components/ui/badge";
 import {
   MoreHorizontal,
@@ -134,7 +134,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="px-4 rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-white/10">
@@ -166,12 +166,6 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9 border border-white/10 rounded-md">
-                        <AvatarImage src={org.logoUrl || undefined} />
-                        <AvatarFallback className="rounded-md">
-                          {org.name[0].toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
                       <div className="flex flex-col">
                         <span className="font-medium text-sm">{org.name}</span>
                         <span className="text-xs text-muted-foreground">

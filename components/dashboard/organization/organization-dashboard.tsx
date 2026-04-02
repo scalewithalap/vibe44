@@ -22,7 +22,15 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Mail, Clock, Users } from "lucide-react";
+import {
+  Search,
+  Plus,
+  Mail,
+  Clock,
+  Users,
+  Trash2,
+  Settings,
+} from "lucide-react";
 import {
   TeamMemberList,
   TeamMember,
@@ -37,6 +45,7 @@ import {
   createInvitation,
 } from "@/app/actions/organization";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useTranslations, useFormatter } from "next-intl";
 
 // -----------------------------------------------------------------------------
@@ -57,6 +66,8 @@ interface PendingInvite {
 interface OrganizationDashboardProps {
   /** Organization ID */
   orgId: string;
+  /** Organization name */
+  orgName: string;
   /** Current user's ID */
   currentUserId: string;
   /** Organization members */
@@ -85,6 +96,7 @@ interface OrganizationDashboardProps {
 
 export function OrganizationDashboard({
   orgId,
+  orgName,
   currentUserId,
   members,
   invitations,
@@ -98,7 +110,8 @@ export function OrganizationDashboard({
 
   const currentMember = members.find((m) => m.userId === currentUserId);
   const isAdmin =
-    currentMember?.role === "owner" || currentMember?.role === "admin";
+    currentMember?.role === "admin" || currentMember?.role === "owner";
+  const isOwner = currentMember?.role === "owner";
 
   const filteredMembers = members.filter(
     (m) =>
@@ -170,19 +183,33 @@ export function OrganizationDashboard({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-2 md:mb-4">
         <div className="space-y-0.5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
-            {t("title")}
+            {orgName}
           </h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">
             {t("description")}
           </p>
         </div>
-        <Button
-          className="bg-primary hover:bg-primary/90"
-          onClick={() => setIsInviteOpen(true)}
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          {tCommon("inviteMember")}
-        </Button>
+        <div className="flex items-center gap-2">
+          {isAdmin && (
+            <Button
+              variant="outline"
+              className="border-white/20 bg-white/5 hover:bg-white/10"
+              asChild
+            >
+              <Link href="/dashboard/organization/settings">
+                <Settings className="mr-2 h-4 w-4" />
+                {tCommon("settings")}
+              </Link>
+            </Button>
+          )}
+          <Button
+            className="bg-primary hover:bg-primary/90"
+            onClick={() => setIsInviteOpen(true)}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            {tCommon("inviteMember")}
+          </Button>
+        </div>
       </div>
       <Separator className="my-6" />
 
@@ -228,7 +255,7 @@ export function OrganizationDashboard({
                 <TeamMemberList
                   members={filteredMembers}
                   currentUserId={currentUserId}
-                  isAdmin={isAdmin}
+                  isAdmin={isOwner}
                   onRoleChange={handleRoleChange}
                   onRemoveMember={handleRemoveMember}
                 />
@@ -259,12 +286,18 @@ export function OrganizationDashboard({
                     className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 md:p-4 rounded-lg border border-white/10 bg-white/5 border-dashed"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-full bg-muted/50 flex items-center justify-center">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
+                      <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                        <Mail className="h-4 w-4 text-primary" />
                       </div>
                       <div>
-                        <p className="font-medium text-muted-foreground italic">
+                        <p className="flex items-center gap-2 justify-center font-medium text-muted-foreground italic">
                           {invite.email}
+                          <Badge
+                            variant="default"
+                            className="border-white/10 capitalize"
+                          >
+                            {invite.role}
+                          </Badge>
                         </p>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
@@ -272,6 +305,7 @@ export function OrganizationDashboard({
                             {t("invitedTime", {
                               time: format.relativeTime(
                                 new Date(invite.invitedAt),
+                                new Date(),
                               ),
                             })}
                           </span>
@@ -279,15 +313,13 @@ export function OrganizationDashboard({
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge variant="outline" className="border-white/10">
-                        {invite.role}
-                      </Badge>
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        className="text-destructive-foreground bg-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => handleRevokeInvite(invite.id)}
                       >
+                        <Trash2 className="h-4 w-4" />
                         {t("revoke")}
                       </Button>
                     </div>

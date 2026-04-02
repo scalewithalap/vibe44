@@ -48,11 +48,11 @@ const messages = {
     overview: "Visión general",
   },
   Footer: {
-    copyright: "© {year} {company}. Todos los derechos reservados.",
+    copyright:
+      "Derechos de autor © {year} {company}. Todos los derechos reservados.",
     legal: "Legal",
     about: "Sobre nosotros",
-    careers: "Empleo",
-    changelog: "Historial de cambios",
+    systemStatus: "Estado del sistema",
     features: "Características",
     pricing: "Precios",
     docs: "Documentación",

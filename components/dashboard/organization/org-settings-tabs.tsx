@@ -14,7 +14,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Card,
@@ -36,7 +35,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { AvatarUpload } from "@/components/dashboard/settings/avatar-upload";
 import {
   updateOrganization,
   deleteOrganization,
@@ -116,6 +114,7 @@ export function OrgSettingsTabs({
   const { csrfFetch } = useCSRF();
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteConfirmationText, setDeleteConfirmationText] = useState("");
   const [isBillingLoading, setIsBillingLoading] = useState(false);
   const [orgName, setOrgName] = useState(org?.name || "");
   const [orgSlug, setOrgSlug] = useState(org?.slug || "");
@@ -255,116 +254,144 @@ export function OrgSettingsTabs({
 
       {/* General Tab */}
       <TabsContent value="general" className="space-y-6">
-        <div className="space-y-6">
-          <div className="space-y-2">
-            <h3 className="text-lg font-medium font-heading">
-              {t("general.identityTitle")}
-            </h3>
-            <p className="text-sm text-muted-foreground">
+        <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl">
+          <CardHeader>
+            <CardTitle>{t("general.identityTitle")}</CardTitle>
+            <CardDescription>
               {t("general.identityDescription")}
-            </p>
-          </div>
-          <Separator className="bg-white/10" />
-          <AvatarUpload url={org?.logoUrl} fallback={org?.name?.[0]} />
-          <div className="grid gap-4 max-w-xl">
-            <div className="grid gap-2">
-              <FloatingLabelInput
-                id="org-name"
-                label={t("general.nameLabel")}
-                placeholder={t("general.nameLabel")}
-                value={orgName}
-                onChange={(e) => setOrgName(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !isSaving) {
-                    e.preventDefault();
-                    handleSaveChanges();
-                  }
-                }}
-                className="bg-white/5 border-white/10 h-12"
-              />
-            </div>
-            <div className="grid gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground bg-white/5 px-3 py-2 rounded-md border border-white/10 h-12 flex items-center">
-                  {config.app.url}/org/
-                </span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-8">
+            <div className="grid gap-6 max-w-2xl">
+              <div className="grid gap-2">
+                <FloatingLabelInput
+                  id="org-name"
+                  label={t("general.nameLabel")}
+                  placeholder={t("general.nameLabel")}
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !isSaving) {
+                      e.preventDefault();
+                      handleSaveChanges();
+                    }
+                  }}
+                  className="bg-white/5 border-white/10 h-12"
+                />
+              </div>
+              <div className="grid gap-2">
                 <FloatingLabelInput
                   id="org-slug"
                   label={t("general.slugLabel")}
-                  placeholder={t("general.slugLabel")}
-                  value={orgSlug}
+                  value={`${config.app.url.replace(/^https?:\/\//, "")}/org/${orgSlug}`}
                   onChange={(e) => setOrgSlug(e.target.value)}
-                  className="bg-white/5 border-white/10 h-12"
                   disabled
+                  className="bg-white/5 border-white/10 h-12"
                 />
+                <p className="text-xs text-muted-foreground mt-1 ml-1">
+                  {t("general.slugHelp")}
+                </p>
               </div>
-              <p className="text-xs text-muted-foreground">
-                {t("general.slugHelp")}
-              </p>
+              <div className="pt-2">
+                <Button
+                  onClick={handleSaveChanges}
+                  disabled={isSaving}
+                  className="w-auto"
+                >
+                  {isSaving ? (
+                    <>
+                      {tCommon("saving")}
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                    </>
+                  ) : (
+                    <>
+                      {t("general.save")}
+                      <CornerDownLeft
+                        className="ml-2 h-4 w-4"
+                        strokeWidth={3}
+                      />
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
-            <Button onClick={handleSaveChanges} disabled={isSaving}>
-              {isSaving ? (
-                <>
-                  {tCommon("saving")}
-                  <span className="ml-0.5 animate-spin">⏳</span>
-                </>
-              ) : (
-                <>
-                  {t("general.save")}
-                  <CornerDownLeft strokeWidth={3} />
-                </>
-              )}
-            </Button>
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* Danger Zone */}
-          <div className="pt-6">
-            <div className="rounded-md border border-destructive/20 bg-destructive/5 p-4">
-              <h4 className="font-medium text-destructive">
-                {t("general.dangerZone")}
-              </h4>
-              <p className="text-sm text-muted-foreground mt-1 mb-4">
-                {t("general.deleteWarning")}
-              </p>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm" disabled={isDeleting}>
-                    {isDeleting ? (
-                      <>
-                        {tCommon("deleting")}
-                        <span className="ml-0.5 animate-spin">⏳</span>
-                      </>
-                    ) : (
-                      <>
-                        <Trash2 className="mr-2 h-4 w-4" />
-                        {tCommon("deleteOrganization")}
-                      </>
-                    )}
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      {t("general.deleteConfirmTitle", { name: org?.name })}
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t("general.deleteConfirmDescription")}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t("general.cancel")}</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleDeleteOrganization}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                    >
-                      {t("general.deleteConfirm")}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          </div>
-        </div>
+        {/* Danger Zone */}
+        <Card className="border-destructive/20 bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="text-destructive">
+              {t("general.dangerZone")}
+            </CardTitle>
+            <CardDescription>{t("general.deleteWarning")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm" disabled={isDeleting}>
+                  {isDeleting ? (
+                    <>
+                      {tCommon("deleting")}
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="mr-2 h-4 w-4" />
+                      {tCommon("deleteOrganization")}
+                    </>
+                  )}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {t("general.deleteConfirmTitle", { name: org?.name })}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {t("general.deleteConfirmDescription")}
+                  </AlertDialogDescription>
+
+                  <div className="mt-4 pt-4 space-y-3 w-full">
+                    <p className="text-sm font-medium text-foreground">
+                      {t.rich("general.deleteConfirmTypeToConfirm", {
+                        name: org?.name || "",
+                        bold: (chunks) => <strong>{chunks}</strong>,
+                      })}
+                    </p>
+                    <FloatingLabelInput
+                      id="delete-org-input-settings"
+                      label={t("general.nameLabel")}
+                      value={deleteConfirmationText}
+                      onChange={(e) =>
+                        setDeleteConfirmationText(e.target.value)
+                      }
+                      placeholder={org?.name || ""}
+                      autoComplete="off"
+                      className="w-full bg-white/5 border-white/10"
+                    />
+                  </div>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t("general.cancel")}</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleDeleteOrganization}
+                    disabled={
+                      isDeleting ||
+                      (deleteConfirmationText !== org?.name &&
+                        deleteConfirmationText !== org?.id)
+                    }
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {isDeleting
+                      ? t("general.deleting")
+                      : t("general.deleteConfirm")}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardContent>
+        </Card>
       </TabsContent>
 
       {/* Members Tab */}

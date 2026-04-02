@@ -2,15 +2,15 @@
 
 ## UI Primitives (`components/ui/`) — 57 shadcn/ui
 
-| Category   | Components                                                                               |
-| :--------- | :--------------------------------------------------------------------------------------- |
-| Forms      | Button, Input, **FloatingLabelInput**, Textarea, Select, Checkbox, Radio, Switch, Slider |
-| Display    | Card, Badge, Avatar, Skeleton, Progress, Separator, **GlowCard**                         |
-| Feedback   | Alert, AlertDialog, Dialog, Sheet, Drawer, Tooltip                                       |
-| Navigation | Tabs, Accordion, Breadcrumb, Pagination, NavigationMenu                                  |
-| Data       | Table, Calendar, Chart                                                                   |
-| Overlay    | Popover, HoverCard, ContextMenu, DropdownMenu, Command                                   |
-| Layout     | Sidebar, ScrollArea, Resizable, Collapsible                                              |
+| Category   | Components                                                                              |
+| :--------- | :-------------------------------------------------------------------------------------- |
+| Forms      | Button, Input,**FloatingLabelInput**, Textarea, Select, Checkbox, Radio, Switch, Slider |
+| Display    | Card, Badge, Avatar, Skeleton, Progress, Separator,**GlowCard**                         |
+| Feedback   | Alert, AlertDialog, Dialog, Sheet, Drawer, Tooltip                                      |
+| Navigation | Tabs, Accordion, Breadcrumb, Pagination, NavigationMenu                                 |
+| Data       | Table, Calendar, Chart                                                                  |
+| Overlay    | Popover, HoverCard, ContextMenu, DropdownMenu, Command                                  |
+| Layout     | Sidebar, ScrollArea, Resizable, Collapsible                                             |
 
 ## Dashboard (`components/dashboard/`)
 
@@ -56,16 +56,16 @@
 | `blog/`        | Blog discovery UI (`blog-hero`, `blog-search`, `blog-card`)                                                   |
 | `common/`      | Reusable marketing elements (`section-header`, `pricing-section`, `digital-products-section`, `code-browser`) |
 | `contact/`     | Contact form (`contact-form.tsx`)                                                                             |
-| `interactive/` | Interactive modals (`waitlist-modal`, `guest-checkout-modal`)                                                 |
+| `interactive/` | Interactive modals (`guest-checkout-modal`)                                                                   |
 | `system/`      | System status page (`system-status.tsx`)                                                                      |
 
 ## Providers (`components/providers/`)
 
-| File                     | Purpose                                    |
-| :----------------------- | :----------------------------------------- |
-| `analytics-provider.tsx` | Universal analytics provider wrappers      |
-| `motion-provider.tsx`    | Top-level LazyMotion context               |
-| `csrf-provider.tsx`      | CSRF token context + `csrfFetch()` wrapper |
+| File                     | Purpose                                   |
+| :----------------------- | :---------------------------------------- |
+| `analytics-provider.tsx` | Universal analytics provider wrappers     |
+| `motion-provider.tsx`    | Top-level LazyMotion context              |
+| `csrf-provider.tsx`      | CSRF token context +`csrfFetch()` wrapper |
 
 ## Auth UI (`components/auth/`)
 

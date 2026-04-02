@@ -100,6 +100,11 @@ const messages = {
     unknownUser: "Unknown User",
     actions: {
       back: "Back",
+      openMenu: "Open menu",
+      copyEmail: "Copy email",
+      delete: "Delete",
+      deleteConfirm: "Confirm Deletion",
+      cancel: "Cancel",
     },
     categories: {
       technical: "Technical",

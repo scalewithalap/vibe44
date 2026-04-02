@@ -1944,3 +1944,26 @@ SET search_path = public
 AS $$
   DELETE FROM webauthn_challenges WHERE expires_at < now();
 $$;
+
+-- =============================================================================
+-- NEWSLETTER SUBSCRIBERS TABLE
+-- =============================================================================
+-- Pure newsletter signups, independent of the waitlist system.
+
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  source TEXT DEFAULT 'website',
+  status TEXT NOT NULL DEFAULT 'active',
+  unsubscribed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+
+-- Admin-only read via service_role (no user-facing RLS policies needed)
+-- Public inserts are handled via server actions with service_role client
+
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON newsletter_subscribers(email);
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_created_at ON newsletter_subscribers(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_status ON newsletter_subscribers(status);

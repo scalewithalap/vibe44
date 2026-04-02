@@ -41,6 +41,7 @@ const messages = {
       knowledgeBase: "Knowledge Base",
       waitlist: "Waitlist",
       contacts: "Contact Submissions",
+      newsletter: "Newsletter",
       users: "Users",
       apiAnalytics: "API Analytics",
       organizations: "Organizations",
@@ -222,6 +223,27 @@ const messages = {
       filter: {
         title: "Categories",
         allDocuments: "All Documents",
+      },
+    },
+
+    /** Newsletter subscriber management */
+    newsletter: {
+      title: "Newsletter Subscribers",
+      description: "Manage newsletter signups ({count} total)",
+      table: {
+        source: "Source",
+        copyAll: "Copy All Emails",
+        empty: {
+          title: "No subscribers yet",
+          description:
+            "Newsletter signups will appear here when users subscribe.",
+        },
+        deleteConfirm: "Remove this subscriber?",
+        deleteSuccess: "Subscriber removed",
+        deleteError: "Failed to remove subscriber",
+        copySuccess: "Email copied",
+        copiedEmails: "Copied {count} emails",
+        emailCopied: "Email copied",
       },
     },
 
@@ -633,6 +655,7 @@ const messages = {
       adminRequired: "Super-admin access required",
       deleteOrgError: "Failed to delete organization",
       invalidRequest: "Invalid request",
+      invalidInput: "Invalid input provided",
       fetchConversationsError: "Failed to fetch conversations",
       conversationNotFound: "Conversation not found",
       fetchUsersError: "Failed to fetch users",

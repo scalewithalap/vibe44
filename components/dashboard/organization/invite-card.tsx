@@ -18,7 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+
 import { Check, X, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -67,11 +67,11 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
       </CardHeader>
       <CardContent className="grid gap-6">
         <div className="flex flex-col items-center justify-center p-6 rounded-xl border border-white/10 bg-white/5 space-y-4">
-          <Avatar className="h-16 w-16 border-2 border-white/10">
-            <AvatarFallback className="text-xl bg-indigo-500/10 text-indigo-500 font-bold">
+          <div className="h-16 w-16 border-2 border-white/10 rounded-full flex items-center justify-center bg-indigo-500/10 text-indigo-500 font-bold overflow-hidden">
+            <span className="text-xl">
               {invite.orgName.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+            </span>
+          </div>
           <div className="text-center space-y-1">
             <p className="font-medium text-lg">{invite.orgName}</p>
             <p className="text-sm text-muted-foreground flex items-center justify-center gap-1">

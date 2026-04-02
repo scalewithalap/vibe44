@@ -131,7 +131,7 @@ export default async function OrganizationPage() {
       ? membersResult.data.map((m) => ({
           id: m.id,
           userId: m.userId,
-          email: m.email || "",
+          email: m.email,
           name: m.fullName || null,
           avatarUrl: m.avatarUrl || null,
           role: m.role as "owner" | "admin" | "member",
@@ -161,6 +161,7 @@ export default async function OrganizationPage() {
   return (
     <OrganizationDashboard
       orgId={orgId}
+      orgName={orgResult.data.activeOrg.name}
       currentUserId={user.id}
       members={members}
       invitations={invitations}

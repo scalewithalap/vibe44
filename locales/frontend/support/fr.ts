@@ -43,8 +43,8 @@ const messages = {
       title: "Agent de Support IA",
       subtitle: "Demandez-moi n'importe quoi sur {app_name}",
       poweredBy: "Propulsé par",
-      welcomeUser: "Bonjour {name} ! Comment puis-je vous aider aujourd'hui ?",
-      welcomeUserGeneric: "Bonjour ! Comment puis-je vous aider aujourd'hui ?",
+      welcomeUser: "Bonjour {name} ! Comment puis-je vous aider ?",
+      welcomeUserGeneric: "Bonjour ! Comment puis-je vous aider ?",
       welcomeGuest:
         "Bonjour ! Je suis le bot de support {app_name}. Comment puis-je vous assister ?",
       suggested: {

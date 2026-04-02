@@ -42,7 +42,7 @@ export function ChatInput({
   const t = useTranslations("Support.chat");
   const tCommon = useTranslations("Common");
 
-  const handleSubmit = async (e?: React.FormEvent) => {
+  const handleSubmit = async (e?: React.SyntheticEvent) => {
     e?.preventDefault();
     if (!value.trim() || isSending) return;
     const content = value;

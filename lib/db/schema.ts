@@ -47,12 +47,18 @@ export type {
 } from "./schema/blog";
 
 // Marketing
-export { waitlistSubscribers, contactSubmissions } from "./schema/marketing";
+export {
+  waitlistSubscribers,
+  contactSubmissions,
+  newsletterSubscribers,
+} from "./schema/marketing";
 export type {
   WaitlistSubscriber,
   NewWaitlistSubscriber,
   ContactSubmission,
   NewContactSubmission,
+  NewsletterSubscriber,
+  NewNewsletterSubscriber,
 } from "./schema/marketing";
 
 // Projects

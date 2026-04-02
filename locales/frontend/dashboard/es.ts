@@ -69,7 +69,7 @@ const messages = {
         "Añade una nueva organización para gestionar proyectos y miembros.",
       nameLabel: "Nombre de la Organización",
       namePlaceholder: "Acme Corp.",
-      slugLabel: "Slug URL",
+      slugLabel: "Organización URL",
       slugPlaceholder: "acme-corp",
       uploadLogo: "Subir Logo",
       logoHelp: "Tamaño recomendado 256x256px.",
@@ -146,8 +146,8 @@ const messages = {
         identityTitle: "Identidad de la Organización",
         identityDescription: "Gestiona el logo y nombre de tu organización.",
         nameLabel: "Nombre de la Organización",
-        slugLabel: "Slug URL",
-        slugHelp: "El slug no se puede cambiar después de la creación.",
+        slugLabel: "Organización URL",
+        slugHelp: "La URL de la organización no se puede cambiar después de la creación.",
         dangerZone: "Zona de Peligro",
         deleteWarning:
           "Eliminar esta organización es irreversible. Todos los proyectos y datos se perderán.",
@@ -155,6 +155,8 @@ const messages = {
         deleteConfirmDescription:
           "Esta acción no se puede deshacer. Esto eliminará permanentemente tu organización, todos los miembros perderán acceso y todos los datos asociados serán eliminados de nuestros servidores.",
         deleteConfirm: "Sí, eliminar organización",
+        deleteConfirmTypeToConfirm: 'Por favor, escribe "<bold>{name}</bold>" para confirmar.',
+        deleting: "Eliminando...",
         toasts: {
           updated: "Organización actualizada exitosamente",
           updateFailed: "Error al actualizar la organización",
@@ -408,6 +410,7 @@ const messages = {
           description: "Obtenga un resumen semanal de su actividad.",
         },
         toasts: {
+          updateSuccess: "Preferencias actualizadas correctamente",
           updateFailed: "Error al actualizar las preferencias",
         },
       },

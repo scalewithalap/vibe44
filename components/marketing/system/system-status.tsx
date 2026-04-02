@@ -106,7 +106,7 @@ export function SystemStatus() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3 py-12 md:px-6 md:py-24">
+    <div className="w-full max-w-7xl mx-auto px-3 py-20 md:px-6 md:py-40">
       {/* Header Section */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-16 gap-6">
         <div>
@@ -153,7 +153,7 @@ export function SystemStatus() {
             </span>
           </m.div>
 
-          <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 bg-clip-text text-transparent bg-linear-to-r from-white via-white to-white/50">
+          <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-4 text-primary">
             {tCommon("systemStatus")}
           </h1>
           <p className="font-body text-base md:text-xl text-muted-foreground max-w-2xl text-balance">
@@ -200,8 +200,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -214,8 +214,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -228,8 +228,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -242,8 +242,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -256,8 +256,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -270,8 +270,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
 
         <StatusCard
@@ -285,8 +285,8 @@ export function SystemStatus() {
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
-            up: t("metrics.up"),
           }}
+          t={t}
         />
       </m.div>
 
@@ -358,7 +358,9 @@ interface StatusCardProps {
   status?: "healthy" | "degraded" | "unhealthy";
   latency?: number;
   uptime?: number;
-  tMetrics: { daysAgo: string; up: string };
+  tMetrics: { daysAgo: string };
+  t: any; // Using any for simplicity in this quick fix, or could use (key: string, values?: any) => string
+
   variants?: {
     hidden: { opacity: number; y: number };
     show: { opacity: number; y: number };
@@ -374,6 +376,8 @@ function StatusCard({
   latency,
   uptime,
   tMetrics,
+  t,
+
   variants,
 }: StatusCardProps) {
   // 90-day mock bars
@@ -482,10 +486,9 @@ function StatusCard({
             {uptime && (
               <span className="flex items-center gap-1.5 text-muted-foreground/80">
                 <Server className="w-3 h-3" />
-                {tMetrics.up.replace(
-                  "{hours}",
-                  Math.floor(uptime / 3600).toString(),
-                )}
+                {t("metrics.up", {
+                  hours: Math.floor(uptime / 3600).toString(),
+                })}
               </span>
             )}
             {latency && (

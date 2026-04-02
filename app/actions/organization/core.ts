@@ -36,6 +36,8 @@ export type { OrgRole } from "./_shared";
  */
 export async function createOrganization(
   name: string,
+  slug?: string,
+  logoUrl?: string,
 ): Promise<ActionResult<{ orgId: string; slug: string }>> {
   const tCommon = await getTranslations("Common.serverErrors");
   const tOrg = await getTranslations("Organization.errors");
@@ -71,14 +73,17 @@ export async function createOrganization(
       return { success: false, error: tOrg("upgradeRequired") };
     }
 
-    const slug = generateSlug(parsed.data.name);
+    const finalSlug = slug?.trim()
+      ? slug.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "")
+      : generateSlug(parsed.data.name);
 
     const [org] = await db
       .insert(organizations)
       .values({
         name: parsed.data.name,
-        slug,
+        slug: finalSlug,
         ownerId: user.id,
+        logoUrl: logoUrl || null,
         subscriptionTier: tier,
         maxMembers,
       })
@@ -480,7 +485,7 @@ export async function getActiveOrgContext(): Promise<
       success: true,
       data: {
         activeOrg: membership.org,
-        role: membership.membership.role,
+        role: membership.org.ownerId === effectiveUserId ? "owner" : membership.membership.role,
         isOwner: membership.org.ownerId === effectiveUserId,
       },
     };

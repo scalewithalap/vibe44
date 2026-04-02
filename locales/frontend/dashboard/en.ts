@@ -68,7 +68,7 @@ const messages = {
         "Add a new organization to manage projects and team members.",
       nameLabel: "Organization Name",
       namePlaceholder: "Acme Corp.",
-      slugLabel: "URL Slug",
+      slugLabel: "Organization URL",
       slugPlaceholder: "acme-corp",
       uploadLogo: "Upload Logo",
       logoHelp: "Recommended size 256x256px.",
@@ -142,8 +142,8 @@ const messages = {
         identityTitle: "Organization Identity",
         identityDescription: "Manage your organization's logo and name.",
         nameLabel: "Organization Name",
-        slugLabel: "URL Slug",
-        slugHelp: "Slug cannot be changed after creation.",
+        slugLabel: "Organization URL",
+        slugHelp: "Organization URL cannot be changed after creation.",
         dangerZone: "Danger Zone",
         deleteWarning:
           "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
@@ -151,6 +151,8 @@ const messages = {
         deleteConfirmDescription:
           "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
         deleteConfirm: "Yes, delete organization",
+        deleteConfirmTypeToConfirm: 'Please type "<bold>{name}</bold>" to confirm.',
+        deleting: "Deleting...",
         toasts: {
           updated: "Organization updated successfully",
           updateFailed: "Failed to update organization",
@@ -403,6 +405,7 @@ const messages = {
           description: "Get a weekly summary of your activity.",
         },
         toasts: {
+          updateSuccess: "Preferences updated successfully",
           updateFailed: "Failed to update preferences",
         },
       },

@@ -40,6 +40,7 @@ import { Mail, User, CornerDownLeft } from "lucide-react";
 import { GOALS_MAP } from "@/lib/constants/onboarding";
 import { useTranslations } from "next-intl";
 import { getSettingsSchemas, type ProfileFormValues } from "@/lib/validations";
+import { useRouter } from "next/navigation";
 
 interface SettingsFormProps {
   initialData?: {
@@ -74,6 +75,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   const tValidations = useTranslations("Validations");
   const tCommon = useTranslations("Common");
   const { csrfFetch } = useCSRF();
+  const router = useRouter();
 
   // Get localized schemas
   const schemas = getSettingsSchemas(tValidations);
@@ -119,6 +121,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
 
       if (res.ok) {
         toast.success(t("toasts.profileUpdated"));
+        router.refresh();
       } else {
         const err = await res.json();
         toast.error(err.error || t("toasts.updateFailed"));

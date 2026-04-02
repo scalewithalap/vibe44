@@ -14,7 +14,7 @@ import * as React from "react";
 import { ChevronsUpDown, Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Building, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -60,9 +60,7 @@ type Org = {
  */
 export function OrgSwitcher({
   className,
-  userEmail,
   userName,
-  userAvatar,
 }: React.HTMLAttributes<HTMLDivElement> & {
   userEmail?: string;
   userName?: string;
@@ -126,20 +124,9 @@ export function OrgSwitcher({
     }
   };
 
-  // Get initials from name
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
-  };
 
   const activeOrg = organizations.find((o) => o.id === activeOrgId);
   const displayName = activeOrg?.name || userName || t("personal");
-  // Prefer org logo, then user avatar, no external fallback
-  const displayImage = activeOrg?.logoUrl || (!activeOrgId ? userAvatar : null);
 
   if (loading) {
     return (
@@ -170,14 +157,11 @@ export function OrgSwitcher({
           )}
           disabled={switching}
         >
-          <Avatar className="mr-2 h-5 w-5">
-            <AvatarImage
-              src={displayImage || undefined}
-              alt={displayName}
-              className="grayscale"
-            />
-            <AvatarFallback>{getInitials(displayName)}</AvatarFallback>
-          </Avatar>
+          {!activeOrgId ? (
+            <User className="mr-2 h-4 w-4" />
+          ) : (
+            <Building className="mr-2 h-4 w-4" />
+          )}
           <span className="truncate">{displayName}</span>
           {switching ? (
             <span className="ml-auto shrink-0 animate-spin">⏳</span>
@@ -198,16 +182,7 @@ export function OrgSwitcher({
                 onSelect={() => handleSwitchOrg(null)}
                 className="text-sm cursor-pointer aria-selected:bg-white/10 aria-selected:text-white"
               >
-                <Avatar className="mr-2 h-5 w-5 border border-white/20">
-                  <AvatarImage
-                    src={userAvatar}
-                    alt={userName || t("personal")}
-                    className="grayscale"
-                  />
-                  <AvatarFallback>
-                    {getInitials(userName || userEmail || "U")}
-                  </AvatarFallback>
-                </Avatar>
+                <User className="mr-2 h-4 w-4 opacity-70" />
                 {userName || t("personal")}
                 <Check
                   className={cn(
@@ -227,14 +202,7 @@ export function OrgSwitcher({
                     onSelect={() => handleSwitchOrg(org.id)}
                     className="text-sm cursor-pointer aria-selected:bg-white/10 aria-selected:text-white"
                   >
-                    <Avatar className="mr-2 h-5 w-5 border border-white/20">
-                      <AvatarImage
-                        src={org.logoUrl || undefined}
-                        alt={org.name}
-                        className="grayscale"
-                      />
-                      <AvatarFallback>{getInitials(org.name)}</AvatarFallback>
-                    </Avatar>
+                    <Building className="mr-2 h-4 w-4 opacity-70" />
                     <span className="truncate">{org.name}</span>
                     <Check
                       className={cn(

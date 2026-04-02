@@ -58,3 +58,29 @@ export type ContactSubmission = typeof contactSubmissions.$inferSelect;
  * New Contact Submission type definition.
  */
 export type NewContactSubmission = typeof contactSubmissions.$inferInsert;
+
+// =============================================================================
+// NEWSLETTER SUBSCRIBERS TABLE
+// =============================================================================
+
+/**
+ * Newsletter subscribers for email marketing.
+ * Independent of the waitlist system — always active regardless of waitlist config.
+ */
+export const newsletterSubscribers = pgTable("newsletter_subscribers", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  source: text("source").default("website"), // Where signup came from (e.g. "footer", "landing", "blog")
+  status: text("status").default("active").notNull(), // 'active' | 'unsubscribed'
+  unsubscribedAt: timestamp("unsubscribed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+});
+
+/**
+ * Newsletter Subscriber type definition.
+ */
+export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+/**
+ * New Newsletter Subscriber type definition.
+ */
+export type NewNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;

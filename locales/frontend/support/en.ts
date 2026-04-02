@@ -47,8 +47,8 @@ const messages = {
       title: "AI Support Agent",
       subtitle: "Ask me anything about {app_name}",
       poweredBy: "Powered by",
-      welcomeUser: "Hi {name}! How can I help you today?",
-      welcomeUserGeneric: "Hi! How can I help you today?",
+      welcomeUser: "Hi {name}! How can I help you?",
+      welcomeUserGeneric: "Hi! How can I help you?",
       welcomeGuest:
         "Hi! I'm the {app_name} AI support bot. How can I assist you?",
       suggested: {

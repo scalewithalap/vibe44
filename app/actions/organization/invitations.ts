@@ -25,6 +25,7 @@ import type { ActionResult } from "@/lib/types/action-result";
 import {
   createInvitationSchema,
   generateInviteToken,
+  getMaxMembersForTier,
   type OrgRole,
 } from "./_shared";
 import { isOrganizationsEnabled } from "@/lib/config/app";
@@ -75,6 +76,7 @@ export async function createInvitation(
         name: organizations.name,
         maxMembers: organizations.maxMembers,
         seatCount: organizations.seatCount,
+        ownerId: organizations.ownerId,
       })
       .from(organizations)
       .where(eq(organizations.id, orgId));
@@ -83,10 +85,21 @@ export async function createInvitation(
       return { success: false, error: "Organization not found" };
     }
 
+    // Derive the limit from the owner's CURRENT subscription tier,
+    // not the stale max_members column (which is only set at org creation).
+    const [ownerProfile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, org.ownerId));
+
+    const ownerTier = ownerProfile?.subscriptionTier || "free";
+    const tierLimit = getMaxMembersForTier(ownerTier);
+
+    // Seat-based billing overrides tier limit if purchased seats are higher
     const effectiveLimit =
-      org.seatCount && org.seatCount > 0
+      org.seatCount && org.seatCount > tierLimit
         ? org.seatCount
-        : (org.maxMembers ?? 1);
+        : tierLimit;
 
     const [memberCount] = await db
       .select({ count: count() })
@@ -243,7 +256,12 @@ export async function getOrgInvitations(orgId: string): Promise<
         createdAt: orgInvitations.createdAt,
       })
       .from(orgInvitations)
-      .where(eq(orgInvitations.orgId, orgId))
+      .where(
+        and(
+          eq(orgInvitations.orgId, orgId),
+          eq(orgInvitations.status, "pending"),
+        ),
+      )
       .orderBy(desc(orgInvitations.createdAt));
 
     const result = invitations.map((inv) => ({
@@ -455,10 +473,19 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
       .from(orgMembers)
       .where(eq(orgMembers.orgId, invitation.org.id));
 
+    // Derive the limit from the owner's CURRENT subscription tier
+    const [ownerProfile] = await db
+      .select({ subscriptionTier: profiles.subscriptionTier })
+      .from(profiles)
+      .where(eq(profiles.id, invitation.org.ownerId));
+
+    const ownerTier = ownerProfile?.subscriptionTier || "free";
+    const tierLimit = getMaxMembersForTier(ownerTier);
+
     const effectiveLimit =
-      invitation.org.seatCount && invitation.org.seatCount > 0
+      invitation.org.seatCount && invitation.org.seatCount > tierLimit
         ? invitation.org.seatCount
-        : (invitation.org.maxMembers ?? 1);
+        : tierLimit;
 
     if ((memberCount?.count ?? 0) >= effectiveLimit) {
       return { success: false, error: tOrg("memberCapacityReached") };

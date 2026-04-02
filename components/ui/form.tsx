@@ -130,7 +130,7 @@ function FormLabel({
       data-slot="form-label"
       data-error={!!error}
       className={cn(
-        "data-[error=true]:text-destructive dark:data-[error=true]:text-red-500",
+        "data-[error=true]:text-destructive cursor-pointer dark:data-[error=true]:text-red-500",
         className,
       )}
       htmlFor={formItemId}

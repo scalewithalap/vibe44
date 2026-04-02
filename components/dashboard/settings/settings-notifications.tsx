@@ -79,6 +79,7 @@ export function SettingsNotifications() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [key]: value }),
       });
+      toast.success(t("toasts.updateSuccess"));
     } catch {
       setNotifications((prev) => ({ ...prev, [key]: !value }));
       toast.error(t("toasts.updateFailed"));

@@ -11,7 +11,6 @@
 "use client";
 
 import { useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +38,6 @@ export interface TeamMember {
   userId: string;
   email: string;
   name: string | null;
-  avatarUrl: string | null;
   role: MemberRole;
   joinedAt: string;
 }
@@ -135,17 +133,7 @@ export function TeamMemberList({
     }
   };
 
-  const getInitials = (name: string | null, email: string): string => {
-    if (name) {
-      return name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2);
-    }
-    return email.slice(0, 2).toUpperCase();
-  };
+
 
   return (
     <div className="space-y-3">
@@ -162,12 +150,9 @@ export function TeamMemberList({
             className="flex items-center justify-between p-4 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
           >
             <div className="flex items-center gap-4">
-              <Avatar className="h-10 w-10">
-                {member.avatarUrl && <AvatarImage src={member.avatarUrl} />}
-                <AvatarFallback className="bg-primary/10 text-primary">
-                  {getInitials(member.name, member.email)}
-                </AvatarFallback>
-              </Avatar>
+              <div className="h-10 w-10 flex items-center justify-center rounded-full bg-white/10 border border-white/20">
+                <User className="h-5 w-5 opacity-70" />
+              </div>
               <div>
                 <div className="flex items-center gap-2">
                   <p className="font-medium">

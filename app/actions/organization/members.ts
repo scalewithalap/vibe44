@@ -81,7 +81,7 @@ export async function getOrgMembers(orgId: string): Promise<
       email: m.profile.email,
       fullName: m.profile.fullName,
       avatarUrl: m.profile.avatarUrl,
-      role: m.membership.role,
+      role: org?.ownerId === m.profile.id ? "owner" : m.membership.role,
       joinedAt: m.membership.joinedAt,
       isOwner: org?.ownerId === m.profile.id,
     }));

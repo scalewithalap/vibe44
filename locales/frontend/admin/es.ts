@@ -40,6 +40,7 @@ const messages = {
       knowledgeBase: "Base de Conocimiento",
       waitlist: "Lista de Espera",
       contacts: "Envíos de Contacto",
+      newsletter: "Boletín",
       users: "Usuarios",
       apiAnalytics: "Analíticas de API",
       organizations: "Organizaciones",
@@ -175,6 +176,25 @@ const messages = {
       filter: {
         title: "Categorías",
         allDocuments: "Todos los Documentos",
+      },
+    },
+    newsletter: {
+      title: "Suscriptores del Boletín",
+      description: "Gestionar suscripciones al boletín ({count} total)",
+      table: {
+        source: "Fuente",
+        copyAll: "Copiar Todos los Correos",
+        empty: {
+          title: "Sin suscriptores aún",
+          description:
+            "Las suscripciones al boletín aparecerán aquí cuando los usuarios se suscriban.",
+        },
+        deleteConfirm: "¿Eliminar este suscriptor?",
+        deleteSuccess: "Suscriptor eliminado",
+        deleteError: "Error al eliminar suscriptor",
+        copySuccess: "Correo copiado",
+        copiedEmails: "{count} correos copiados",
+        emailCopied: "Correo copiado",
       },
     },
     contacts: {
@@ -623,6 +643,7 @@ const messages = {
       adminRequired: "Se requiere acceso de superadministrador",
       deleteOrgError: "Fallo al eliminar la organización",
       invalidRequest: "Solicitud inválida",
+      invalidInput: "Entrada inválida proporcionada",
       fetchConversationsError: "Error al obtener conversaciones",
       conversationNotFound: "Conversación no encontrada",
       fetchUsersError: "Error al obtener usuarios",

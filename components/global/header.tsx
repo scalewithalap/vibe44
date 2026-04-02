@@ -23,7 +23,6 @@ import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/ui/button";
-import { WaitlistModal } from "@/components/marketing/interactive/waitlist-modal";
 
 // =============================================================================
 // CONSTANTS
@@ -217,30 +216,21 @@ export function Header() {
                 {tCommon("logIn")}
               </Link>
 
-              {isWaitlistEnabled() ? (
-                <WaitlistModal>
-                  <Button
-                    className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
-                      isOpen ? "hidden md:flex" : "flex"
-                    }`}
-                  >
+              <Button
+                asChild
+                className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+                  isOpen ? "hidden md:flex" : "flex"
+                }`}
+              >
+                <Link href="/signup" className="flex items-center">
+                  {isWaitlistEnabled() ? (
                     <span>{tWaitlist("join")}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Button>
-                </WaitlistModal>
-              ) : (
-                <Button
-                  asChild
-                  className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
-                    isOpen ? "hidden md:flex" : "flex"
-                  }`}
-                >
-                  <Link href="/signup" className="flex items-center">
+                  ) : (
                     <span>{t("createAccount")}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-              )}
+                  )}
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+              </Button>
             </>
           )}
 
@@ -296,7 +286,11 @@ export function Header() {
                           onClick={() => setIsOpen(false)}
                           className="px-4 py-2 text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors ml-2"
                         >
-                          {t(item.key)}
+                          <span>
+                            {item.key === "faq"
+                              ? tCommon("nav.faq")
+                              : t(item.key)}
+                          </span>
                         </Link>
                       ))}
                     </div>
@@ -336,20 +330,18 @@ export function Header() {
                   >
                     {tCommon("logIn")}
                   </Link>
-                  {isWaitlistEnabled() ? (
-                    <WaitlistModal>
-                      <Button className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2">
-                        {tWaitlist("join")}
-                      </Button>
-                    </WaitlistModal>
-                  ) : (
-                    <Button
-                      asChild
-                      className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
-                    >
-                      <Link href="/signup">{tCommon("getStarted")}</Link>
-                    </Button>
-                  )}
+                  <Button
+                    asChild
+                    className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg h-12 mt-2"
+                  >
+                    <Link href="/signup">
+                      {isWaitlistEnabled() ? (
+                        <span>{tWaitlist("join")}</span>
+                      ) : (
+                        <span>{tCommon("getStarted")}</span>
+                      )}
+                    </Link>
+                  </Button>
                 </>
               )}
             </div>

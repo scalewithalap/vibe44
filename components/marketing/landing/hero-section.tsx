@@ -24,7 +24,6 @@ import { useTranslations } from "next-intl";
  */
 import { config } from "@/lib/config";
 import { isWaitlistEnabled } from "@/lib/config/app";
-import { WaitlistModal } from "@/components/marketing/interactive/waitlist-modal";
 
 interface HeroProps {
   children?: React.ReactNode;
@@ -134,22 +133,15 @@ export function Hero({ children }: HeroProps) {
           </div>
 
           {/* Primary CTA */}
-          {isWaitlistEnabled() ? (
-            <WaitlistModal>
-              <button className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]">
-                <span className="mr-2">{tWaitlist("join")}</span>
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </button>
-            </WaitlistModal>
-          ) : (
-            <Link
-              href={primaryCta.href}
-              className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
-            >
-              <span className="mr-2">{primaryCta.text}</span>
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-          )}
+          <Link
+            href={primaryCta.href}
+            className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
+          >
+            <span className="mr-2">
+              {isWaitlistEnabled() ? tWaitlist("join") : primaryCta.text}
+            </span>
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+          </Link>
         </m.div>
 
         {/* Optional 3D Mockup (Hidden by default to match reference) */}

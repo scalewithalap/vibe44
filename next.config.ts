@@ -41,7 +41,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "avatar.vercel.sh", // For Unsplash images
+        hostname: "images.pexels.com", // For Pexels images
+      },
+      {
+        protocol: "https",
+        hostname: "avatar.vercel.sh", // For Vercel avatars
       },
       {
         protocol: "https",

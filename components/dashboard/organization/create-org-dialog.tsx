@@ -14,7 +14,7 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { Plus, Upload } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { createOrganization as createOrganizationAction } from "@/app/actions/organization";
@@ -36,25 +36,21 @@ import {
   FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 /**
  * @component CreateOrgDialog
- * @description Modal form for creating a new organization/team. Handles logo upload and slug generation.
+ * @description Modal form for creating a new organization/team. Handles slug generation.
  *
  * Features:
- * - **Logo Upload**: Client-side preview using FileReader.
  * - **Slug Generation**: Live validation for URL-safe slugs.
  */
 export function CreateOrgDialog() {
   const t = useTranslations("Organization.create");
   const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
-  const [logo, setLogo] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
 
   const formSchema = z.object({
@@ -82,7 +78,7 @@ export function CreateOrgDialog() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      const result = await createOrganizationAction(values.name);
+      const result = await createOrganizationAction(values.name, values.slug);
 
       if (!result.success) {
         toast.error(result.error || t("createFailed"));
@@ -92,7 +88,6 @@ export function CreateOrgDialog() {
       toast.success(tCommon("created"));
       setOpen(false);
       form.reset();
-      setLogo("");
     } catch {
       toast.error(t("genericError"));
     } finally {
@@ -100,20 +95,11 @@ export function CreateOrgDialog() {
     }
   }
 
-  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setLogo(reader.result as string);
-      reader.readAsDataURL(file);
-    }
-  };
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="w-full justify-start">
-          <Plus className="mr-2 h-4 w-4" />
+        <Button variant="default" className="w-full justify-center">
+          <Plus className="h-4 w-4" />
           {t("title")}
         </Button>
       </DialogTrigger>
@@ -124,29 +110,6 @@ export function CreateOrgDialog() {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="flex items-center gap-4 py-4">
-              <Avatar className="h-16 w-16 border border-dashed border-white/20 bg-white/5">
-                <AvatarImage src={logo} />
-                <AvatarFallback className="bg-transparent text-muted-foreground">
-                  <Upload className="h-6 w-6" />
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <FormLabel className="cursor-pointer text-xs text-primary hover:underline relative">
-                  {t("uploadLogo")}
-                  <input
-                    type="file"
-                    className="absolute inset-0 opacity-0 cursor-pointer"
-                    onChange={handleLogoUpload}
-                    accept="image/*"
-                  />
-                </FormLabel>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {t("logoHelp")}
-                </p>
-              </div>
-            </div>
-
             <FormField
               control={form.control}
               name="name"
@@ -179,7 +142,7 @@ export function CreateOrgDialog() {
                       className="bg-white/5 border-white/10 h-12"
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-sm mt-1.5 ml-0.5">
                     {config.app.url}/org/{field.value || "slug"}
                   </FormDescription>
                   <FormMessage />

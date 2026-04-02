@@ -105,6 +105,11 @@ const messages = {
     unknownUser: "Utilisateur inconnu",
     actions: {
       back: "Retour",
+      openMenu: "Ouvrir le menu",
+      copyEmail: "Copier l'e-mail",
+      delete: "Supprimer",
+      deleteConfirm: "Confirmer la suppression",
+      cancel: "Annuler",
     },
     categories: {
       technical: "Technique",

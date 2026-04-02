@@ -90,12 +90,12 @@ export function InviteMemberDialog({
     setIsLoading(true);
     try {
       await onInvite(email, role);
-      toast.success(t("invited"));
+      // Success: Reset form state. The onInvite callback handles success toasts and closing the dialog.
       setEmail("");
       setRole("member");
-      setIsOpen(false);
     } catch {
-      toast.error(t("inviteFailed"));
+      // Error: The onInvite callback already handles error toasts.
+      // We just catch it here so we can reset the loading state.
     } finally {
       setIsLoading(false);
     }
@@ -123,7 +123,7 @@ export function InviteMemberDialog({
         <div className="grid gap-2">
           <Label htmlFor="role">{t("roleLabel")}</Label>
           <Select value={role} onValueChange={setRole} disabled={isLoading}>
-            <SelectTrigger className="bg-white/5 border-white/10">
+            <SelectTrigger className="bg-white/5 border-white/10 w-full">
               <SelectValue placeholder={t("rolePlaceholder")} />
             </SelectTrigger>
             <SelectContent>

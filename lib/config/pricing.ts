@@ -264,8 +264,8 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     id: "starter",
     name: "Starter",
     description: "For indie hackers and solo founders.",
-    monthlyPriceInCents: 2900, // $29/month
-    yearlyPriceInCents: 29000, // $290/year (save ~17%)
+    monthlyPriceInCents: 4900, // $29/month
+    yearlyPriceInCents: 49000, // $290/year (save ~17%)
     lifetimePriceInCents: 49900, // $499 lifetime
     stripe: {
       monthlyPriceId: process.env.STRIPE_STARTER_MONTHLY_PRICE_ID,
@@ -298,10 +298,11 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
       "Email support",
       "5GB storage",
       "Custom domains",
+      "Team collaboration (up to 5)",
     ],
     limits: {
       projects: 10,
-      teamMembers: 1,
+      teamMembers: 5,
       apiRequestsPerDay: 1000,
       storageMB: 5120,
     },
@@ -315,8 +316,8 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     id: "pro",
     name: "Pro",
     description: "For small agencies and teams",
-    monthlyPriceInCents: 4900, // $49/month
-    yearlyPriceInCents: 49000, // $490/year (save ~17%)
+    monthlyPriceInCents: 9900, // $49/month
+    yearlyPriceInCents: 99000, // $490/year (save ~17%)
     lifetimePriceInCents: 99900, // $999 lifetime
     stripe: {
       monthlyPriceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID,
@@ -350,11 +351,11 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
       "25GB storage",
       "Custom domains",
       "API access",
-      "Team collaboration (up to 5)",
+      "Team collaboration (up to 10)",
     ],
     limits: {
       projects: -1,
-      teamMembers: 5,
+      teamMembers: 10,
       apiRequestsPerDay: 10000,
       storageMB: 25600,
     },
