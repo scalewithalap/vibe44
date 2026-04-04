@@ -205,7 +205,7 @@ export function KnowledgeBaseManager({
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-white/5 border-white/10 focus-visible:ring-primary/20 h-10 w-full md:w-[300px]"
+            className="pl-10 bg-muted/50 border-border focus-visible:ring-primary/20 h-10 w-full md:w-[300px]"
           />
         </div>
         <Button
@@ -230,8 +230,8 @@ export function KnowledgeBaseManager({
         {/* Document Grid */}
         <div className="flex-1 w-full">
           {filteredDocuments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-64 border border-dashed border-white/10 rounded-2xl bg-white/5 p-8 text-center text-muted-foreground">
-              <div className="bg-white/5 p-4 rounded-full mb-4">
+            <div className="flex flex-col items-center justify-center h-64 border border-dashed border-border rounded-2xl bg-muted/30 p-8 text-center text-muted-foreground">
+              <div className="bg-muted/50 p-4 rounded-full mb-4">
                 <Search className="w-8 h-8 opacity-50" />
               </div>
               <p className="text-lg font-medium">{t("empty.title")}</p>

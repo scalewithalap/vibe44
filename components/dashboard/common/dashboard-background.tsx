@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * @component DashboardBackground
  * @description Fixed background with an "Aurora Mesh Gradient" effect.
@@ -10,10 +12,23 @@
  * - **Blending**: `mix-blend-multiply` for natural color interaction.
  * - **Performance**: Static gradients, no animations (low GPU cost).
  *
- * Inspired by: Dribbble glassmorphism dashboards, Figma Aurora Mesh packs.
+ * This background will only be visible in light mode.
  */
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+
 export function DashboardBackground() {
- 
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted || resolvedTheme === "dark") {
+    return null;
+  }
+
   return (
     <div className="pointer-events-none fixed inset-0 z-[-1] overflow-hidden">
       {/* Primary Aurora Blob - Top Right (Violet → Transparent) */}

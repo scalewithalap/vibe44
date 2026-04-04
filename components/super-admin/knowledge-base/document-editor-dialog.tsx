@@ -134,10 +134,10 @@ export function DocumentEditorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col bg-slate-950/80 backdrop-blur-xl border-white/10 p-0 overflow-hidden">
-        <div className="p-6 pb-2 border-b border-white/10">
+      <DialogContent className="sm:max-w-3xl max-h-[85vh] flex flex-col bg-background/95 backdrop-blur-xl border-border p-0 overflow-hidden shadow-2xl">
+        <div className="p-6 pb-2 border-b border-border">
           <DialogHeader>
-            <DialogTitle className="text-xl font-heading font-bold text-white">
+            <DialogTitle className="text-xl font-heading font-bold text-foreground">
               {document ? t("editor.editTitle") : t("editor.createTitle")}
             </DialogTitle>
             <DialogDescription>
@@ -165,7 +165,7 @@ export function DocumentEditorDialog({
                         <FloatingLabelInput
                           label={t("editor.titleLabel")}
                           placeholder={t("editor.titlePlaceholder")}
-                          className="bg-white/5 border-white/10 focus-visible:ring-primary/20 h-12"
+                          className="bg-muted/50 border-border focus-visible:ring-primary/20 h-10"
                           {...field}
                         />
                       </FormControl>
@@ -185,13 +185,13 @@ export function DocumentEditorDialog({
                         defaultValue={field.value}
                       >
                         <FormControl>
-                          <SelectTrigger className="bg-white/5 border-white/10">
+                          <SelectTrigger className="bg-muted/50 border-border h-10">
                             <SelectValue
                               placeholder={t("editor.selectPlaceholder")}
                             />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent className="bg-slate-900 border-white/10">
+                        <SelectContent className="bg-background border-border shadow-xl">
                           <SelectItem value="general">
                             {t("categories.general")}
                           </SelectItem>
@@ -256,17 +256,17 @@ export function DocumentEditorDialog({
                         }
                         className="w-40"
                       >
-                        <TabsList className="grid w-full grid-cols-2 h-7 bg-white/5">
+                        <TabsList className="grid w-full grid-cols-2 h-7 bg-muted/50">
                           <TabsTrigger
                             value="write"
-                            className="text-xs h-5 px-0 data-[state=active]:bg-white/10"
+                            className="text-xs h-5 px-0 data-[state=active]:bg-background data-[state=active]:shadow-sm"
                           >
                             <PenLine className="w-3 h-3 mr-1" />{" "}
                             {t("editor.write")}
                           </TabsTrigger>
                           <TabsTrigger
                             value="preview"
-                            className="text-xs h-5 px-0 data-[state=active]:bg-white/10"
+                            className="text-xs h-5 px-0 data-[state=active]:bg-background data-[state=active]:shadow-sm"
                           >
                             <Eye className="w-3 h-3 mr-1" />{" "}
                             {tCommon("Labels.preview")}
@@ -276,7 +276,7 @@ export function DocumentEditorDialog({
                     </div>
 
                     <FormControl>
-                      <div className="relative flex-1 rounded-md border border-white/10 bg-white/5 min-h-[300px]">
+                      <div className="relative flex-1 rounded-xl border border-border bg-muted/30 min-h-[400px] shadow-inner transition-colors focus-within:border-primary/50">
                         {activeTab === "write" ? (
                           <Textarea
                             placeholder={t("editor.contentPlaceholder")}
@@ -284,7 +284,7 @@ export function DocumentEditorDialog({
                             {...field}
                           />
                         ) : (
-                          <div className="absolute inset-0 w-full h-full p-4 overflow-y-auto prose prose-invert prose-sm max-w-none">
+                          <div className="absolute inset-0 w-full h-full p-4 overflow-y-auto prose dark:prose-invert prose-sm max-w-none">
                             {field.value ? (
                               <ReactMarkdown>{field.value}</ReactMarkdown>
                             ) : (
@@ -305,14 +305,14 @@ export function DocumentEditorDialog({
               />
             </div>
 
-            <div className="p-6 pt-2 border-t border-white/10 bg-black/20">
+            <div className="p-6 pt-2 border-t border-border bg-muted/20">
               <DialogFooter className="gap-2 sm:gap-0">
                 <Button
                   type="button"
                   variant="ghost"
                   onClick={() => onOpenChange(false)}
                   disabled={isSaving}
-                  className="hover:bg-white/10"
+                  className="hover:bg-muted font-medium"
                 >
                   {tCommon("cancel")}
                 </Button>

@@ -13,6 +13,8 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 import { m } from "motion/react";
 import { CHART_COLORS } from "@/lib/constants/chart-colors";
+import { useTheme } from "next-themes";
+import { useState, useEffect } from "react";
 
 /**
  * Default fallback data when no real data is available.
@@ -43,7 +45,15 @@ interface ActivityChartProps {
  * @prop {ActivityDataPoint[]} data - Array of data points (default: defaultData)
  */
 export function ActivityChart({ data = defaultData }: ActivityChartProps) {
-  const chartColor = "#0ea5e9"; // sky-500
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+  const chartColor = CHART_COLORS.sky[500];
 
   return (
     <m.div
@@ -51,16 +61,20 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-sky-100/50 backdrop-blur-2xl pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.01]"
+      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 backdrop-blur-2xl pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.01]"
       style={{
-        boxShadow: `0 8px 32px -8px ${chartColor}20`,
+        boxShadow: mounted
+          ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`
+          : undefined,
       }}
     >
       {/* Iridescent Shine Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
         style={{
-          background: `linear-gradient(105deg, transparent 40%, ${chartColor}10 45%, white 50%, ${chartColor}10 55%, transparent 60%)`,
+          backgroundImage: mounted
+            ? `linear-gradient(105deg, transparent 40%, ${chartColor}${isDark ? "05" : "10"} 45%, ${isDark ? "rgba(255,255,255,0.05)" : "white"} 50%, ${chartColor}${isDark ? "05" : "10"} 55%, transparent 60%)`
+            : undefined,
           backgroundSize: "200% 100%",
           animation: "shimmer 2s infinite linear",
         }}
@@ -69,7 +83,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
       <div className="relative z-10 flex flex-col h-full">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-sky-100/50 text-sky-600">
+            <div className="p-3 rounded-2xl bg-sky-500/10 text-sky-500">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -86,7 +100,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
               </svg>
             </div>
             <div>
-              <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+              <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                 Weekly Activity
               </h3>
             </div>
@@ -97,15 +111,20 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ bottom: 18 }}>
               <Tooltip
-                cursor={{ fill: CHART_COLORS.slate[100], radius: 4 }}
+                cursor={{
+                  fill: isDark
+                    ? "rgba(255,255,255,0.05)"
+                    : CHART_COLORS.slate[100],
+                  radius: 4,
+                }}
                 content={({ active, payload }) => {
                   if (active && payload && payload.length) {
                     return (
-                      <div className="rounded-2xl border border-white/50 bg-white/80 backdrop-blur-xl p-3 shadow-xl">
+                      <div className="rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl p-3 shadow-xl">
                         <span className="text-[0.65rem] uppercase text-muted-foreground font-semibold">
                           Activity
                         </span>
-                        <span className="font-bold text-slate-900 block font-heading text-lg">
+                        <span className="font-bold text-foreground block font-heading text-lg">
                           {payload[0].value}
                         </span>
                       </div>
@@ -116,7 +135,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
               />
               <XAxis
                 dataKey="name"
-                stroke="#94a3b8"
+                stroke={isDark ? "#475569" : "#94a3b8"}
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}

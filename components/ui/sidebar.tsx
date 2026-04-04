@@ -518,7 +518,7 @@ const sidebarMenuButtonVariants = cva(
         outline:
           "bg-background shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
         glass:
-          "text-sidebar-foreground/90 hover:bg-white/20 hover:text-sidebar-foreground hover:backdrop-blur-lg hover:shadow-sm transition-all duration-300 ease-out active:scale-95",
+          "text-sidebar-foreground/90 hover:bg-white/20 hover:text-sidebar-foreground hover:shadow-sm transition-all duration-300 ease-out active:scale-95",
       },
       size: {
         default: "h-9 text-sm",

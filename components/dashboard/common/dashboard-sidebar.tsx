@@ -79,38 +79,40 @@ export function AppSidebar({
                     src="/logo.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={100}
-                    height={21}
+                    height={50}
                     priority
-                    className="h-[21px] w-auto max-w-[100px] group-data-[collapsible=icon]:hidden dark:hidden object-contain"
+                    loading="eager"
+                    className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden dark:hidden object-contain"
                   />
                   <Image
                     src="/logo-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
                     width={100}
-                    height={21}
+                    height={50}
                     priority
-                    className="h-[21px] w-auto max-w-[100px] group-data-[collapsible=icon]:hidden hidden dark:block object-contain"
+                    loading="eager"
+                    className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain"
                   />
                   {/* Collapsed Sidebar Icons */}
                   <Image
-                    src="/sidebar-icon-light.png"
-                    alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={20}
-                    height={20}
-                    className="size-5 hidden group-data-[collapsible=icon]:block dark:hidden"
-                  />
-                  <Image
                     src="/sidebar-icon.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={20}
-                    height={20}
-                    className="size-5 hidden dark:group-data-[collapsible=icon]:block"
+                    width={50}
+                    height={25}
+                    className="h-5 w-auto hidden group-data-[collapsible=icon]:block dark:hidden"
+                  />
+                  <Image
+                    src="/sidebar-icon-light.png"
+                    alt={tCommon("logoAlt", { app_name: config.app.name })}
+                    width={50}
+                    height={25}
+                    className="h-5 w-auto hidden dark:group-data-[collapsible=icon]:block"
                   />
                 </div>
               </div>
 
               {/* Sidebar Trigger */}
-              <div className="flex items-center ml-auto gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
+              <div className="flex items-center ml-auto group-data-[collapsible=icon]:ml-0 gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
                 <div className="group-data-[collapsible=icon]:hidden">
                   <LocaleSwitcher />
                 </div>
@@ -132,9 +134,10 @@ export function AppSidebar({
                   tooltip={t("backToDashboard")}
                   variant="glass"
                   asChild
+                  className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
                 >
                   <Link href="/dashboard">
-                    <span className="font-medium">
+                    <span className="font-medium text-foreground">
                       ← {t("backToDashboard")}
                     </span>
                   </Link>
@@ -153,10 +156,11 @@ export function AppSidebar({
                     tooltip={t("adminPanel")}
                     variant="glass"
                     asChild
+                    className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
                   >
                     <Link href="/super-admin" className="ml-2">
-                      <Rocket className="size-4 transition-transform duration-300 fill-current group-data-[collapsible=icon]:justify-center" />
-                      <span className="font-medium group-data-[collapsible=icon]:hidden">
+                      <Rocket className="size-4 text-foreground transition-transform duration-300 fill-current group-data-[collapsible=icon]:justify-center" />
+                      <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                         {t("adminPanel")}
                       </span>
                     </Link>

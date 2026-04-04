@@ -418,18 +418,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             </div>
 
             {/* Post Nav / Bottom Meta */}
-            <div className="mt-20 pt-10 border-t border-border/50 flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex flex-wrap gap-2">
-                {post.tags?.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="outline"
-                    className="rounded-full px-4 border-border text-muted-foreground hover:border-primary/30 transition-colors"
-                  >
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
+            <div className="mt-10 pt-5 border-t border-border/50 flex flex-col md:flex-row md:items-center justify-end gap-6">
               <Button
                 variant="ghost"
                 size="sm"

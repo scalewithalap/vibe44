@@ -69,15 +69,15 @@ export function CategoryFilter({
           className={cn(
             "flex items-center justify-between w-full p-2 rounded-lg text-sm transition-all duration-200",
             selectedCategory === null
-              ? "bg-primary/10 text-primary font-medium"
-              : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+              ? "bg-primary/20 text-primary font-bold shadow-sm"
+              : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
           )}
         >
           <div className="flex items-center gap-2">
             <FolderOpen className="w-4 h-4" />
             <span>{t("filter.allDocuments")}</span>
           </div>
-          <Badge variant="secondary" className="bg-white/10 text-xs">
+          <Badge variant="secondary" className="bg-muted text-[10px] font-mono">
             {totalCount}
           </Badge>
         </button>
@@ -88,10 +88,10 @@ export function CategoryFilter({
             key={category.id}
             onClick={() => onSelectCategory(category.id)}
             className={cn(
-              "flex items-center justify-between w-full p-2 rounded-lg text-sm transition-all duration-200",
+              "flex items-center justify-between w-full p-2.5 rounded-xl text-sm transition-all duration-200",
               selectedCategory === category.id
-                ? "bg-primary/10 text-primary font-medium"
-                : "text-muted-foreground hover:bg-white/5 hover:text-foreground",
+                ? "bg-primary/20 text-primary font-bold shadow-sm"
+                : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
             )}
           >
             <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ export function CategoryFilter({
               <span>{t(`categories.${category.id}`)}</span>
             </div>
             {counts[category.id] > 0 && (
-              <Badge variant="secondary" className="bg-white/10 text-xs">
+              <Badge variant="secondary" className="bg-muted text-[10px] font-mono">
                 {counts[category.id]}
               </Badge>
             )}

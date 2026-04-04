@@ -165,8 +165,8 @@ export function NavUser({
                 onClick={() => router.push("/dashboard/settings")}
                 className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
               >
-                <BadgeCheck className="mr-1 h-4 w-4 text-muted-foreground" />
-                <span className="font-body font-medium text-md">
+                <BadgeCheck className="mr-1 h-4 w-4 text-foreground" />
+                <span className="font-body font-medium text-md text-foreground">
                   {tCommon("nav.account")}
                 </span>
               </DropdownMenuItem>
@@ -174,8 +174,8 @@ export function NavUser({
                 onClick={() => router.push("/billing")}
                 className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
               >
-                <CreditCard className="mr-1 h-4 w-4 text-muted-foreground" />
-                <span className="font-body font-medium text-md">
+                <CreditCard className="mr-1 h-4 w-4 text-foreground" />
+                <span className="font-body font-medium text-md text-foreground">
                   {tCommon("billing")}
                 </span>
               </DropdownMenuItem>
@@ -183,8 +183,8 @@ export function NavUser({
                 onClick={() => router.push("/dashboard/settings/notifications")}
                 className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
               >
-                <Bell className="mr-1 h-4 w-4 text-muted-foreground" />
-                <span className="font-body font-medium text-md">
+                <Bell className="mr-1 h-4 w-4 text-foreground" />
+                <span className="font-body font-medium text-md text-foreground">
                   {tCommon("nav.notifications")}
                 </span>
               </DropdownMenuItem>

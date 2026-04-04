@@ -206,7 +206,7 @@ export default function AdminBlogCategoriesPage() {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
+      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm">
         <Table>
           <TableHeader>
             <TableRow>
@@ -271,7 +271,7 @@ export default function AdminBlogCategoriesPage() {
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent
-          className="sm:max-w-[425px]"
+          className="sm:max-w-[425px] bg-background/95 backdrop-blur-xl border-border"
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();

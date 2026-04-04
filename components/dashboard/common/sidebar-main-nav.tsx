@@ -71,10 +71,11 @@ export function NavMain() {
             isActive={pathname === "/dashboard"}
             variant="glass"
             asChild
+            className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
           >
             <Link href="/dashboard">
-              <Home className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
+              <Home className="size-4 text-foreground transition-transform duration-300" />
+              <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                 {tCommon("dashboard")}
               </span>
             </Link>
@@ -88,10 +89,11 @@ export function NavMain() {
               isActive={pathname?.startsWith("/dashboard/projects")}
               variant="glass"
               asChild
+              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
             >
               <Link href="/dashboard/projects">
-                <Folder className="size-4 transition-transform duration-300" />
-                <span className="font-medium group-data-[collapsible=icon]:hidden">
+                <Folder className="size-4 text-foreground transition-transform duration-300" />
+                <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                   {tCommon("nav.projects")}
                 </span>
               </Link>
@@ -106,10 +108,11 @@ export function NavMain() {
               isActive={pathname?.startsWith("/dashboard/organization")}
               variant="glass"
               asChild
+              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
             >
               <Link href="/dashboard/organization">
-                <Building2 className="size-4 transition-transform duration-300" />
-                <span className="font-medium group-data-[collapsible=icon]:hidden">
+                <Building2 className="size-4 text-foreground transition-transform duration-300" />
+                <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                   {tCommon("organization")}
                 </span>
               </Link>
@@ -118,15 +121,16 @@ export function NavMain() {
         )}
 
         <SidebarMenuItem>
-          <SidebarMenuButton
-            tooltip={tCommon("nav.analytics")}
-            isActive={pathname?.startsWith("/dashboard/analytics")}
-            variant="glass"
-            asChild
-          >
+            <SidebarMenuButton
+              tooltip={tCommon("nav.analytics")}
+              isActive={pathname?.startsWith("/dashboard/analytics")}
+              variant="glass"
+              asChild
+              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
+            >
             <Link href="/dashboard/analytics">
-              <BarChart2 className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
+              <BarChart2 className="size-4 text-foreground transition-transform duration-300" />
+              <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                 {tCommon("nav.analytics")}
               </span>
             </Link>
@@ -140,10 +144,11 @@ export function NavMain() {
               isActive={pathname?.startsWith("/dashboard/affiliate")}
               variant="glass"
               asChild
+              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
             >
               <Link href="/dashboard/affiliate">
-                <Users className="size-4 transition-transform duration-300" />
-                <span className="font-medium group-data-[collapsible=icon]:hidden">
+                <Users className="size-4 text-foreground transition-transform duration-300" />
+                <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                   {tCommon("nav.affiliates")}
                 </span>
               </Link>
@@ -157,10 +162,11 @@ export function NavMain() {
             isActive={pathname?.startsWith("/billing")}
             variant="glass"
             asChild
+            className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
           >
             <Link href="/billing">
-              <CreditCard className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
+              <CreditCard className="size-4 text-foreground transition-transform duration-300" />
+              <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                 {tCommon("billing")}
               </span>
             </Link>
@@ -173,10 +179,11 @@ export function NavMain() {
             isActive={pathname?.startsWith("/dashboard/settings")}
             variant="glass"
             asChild
+            className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
           >
             <Link href="/dashboard/settings">
-              <Settings className="size-4 transition-transform duration-300" />
-              <span className="font-medium group-data-[collapsible=icon]:hidden">
+              <Settings className="size-4 text-foreground transition-transform duration-300" />
+              <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                 {tCommon("settings")}
               </span>
             </Link>
@@ -192,10 +199,11 @@ export function NavMain() {
                   isActive={pathname?.startsWith("/dashboard/tickets")}
                   variant="glass"
                   asChild
+                  className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
                 >
                   <Link href="#">
-                    <HelpCircle className="size-4 transition-transform duration-300" />
-                    <span className="group-data-[collapsible=icon]:hidden">
+                    <HelpCircle className="size-4 text-foreground transition-transform duration-300" />
+                    <span className="text-foreground group-data-[collapsible=icon]:hidden">
                       {t("helpSupport")}
                     </span>
                     <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
@@ -208,7 +216,7 @@ export function NavMain() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton asChild>
                         <Link href="/dashboard/tickets">
-                          <span>{t("myTickets")}</span>
+                          <span className="text-foreground">{t("myTickets")}</span>
                         </Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
@@ -217,7 +225,7 @@ export function NavMain() {
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton asChild>
                         <Link href="/docs" target="_blank">
-                          <span>{t("docs")}</span>
+                          <span className="text-foreground">{t("docs")}</span>
                         </Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>

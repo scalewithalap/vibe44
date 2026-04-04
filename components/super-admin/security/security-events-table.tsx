@@ -72,7 +72,7 @@ export function SecurityEventsTable({ events, total }: Props) {
   };
 
   return (
-    <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm mt-8">
+    <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm mt-8">
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 font-heading">
           <Shield className="h-5 w-5" />
@@ -85,7 +85,7 @@ export function SecurityEventsTable({ events, total }: Props) {
       <CardContent>
         <Table>
           <TableHeader>
-            <TableRow className="border-white/10">
+            <TableRow className="border-border/50">
               <TableHead>{t("events.time")}</TableHead>
               <TableHead>{t("events.event")}</TableHead>
               <TableHead>{t("events.severity")}</TableHead>
@@ -107,7 +107,7 @@ export function SecurityEventsTable({ events, total }: Props) {
               events.map((event) => (
                 <TableRow
                   key={event.id}
-                  className="hover:bg-white/5 dark:hover:bg-white/5 border-white/5 transition-colors"
+                  className="hover:bg-muted/50 border-border/50 transition-colors"
                 >
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {formatRelativeTime(event.createdAt)}
@@ -142,7 +142,7 @@ export function SecurityEventsTable({ events, total }: Props) {
               size="sm"
               onClick={handleLoadMore}
               disabled={isLoadingMore}
-              className="bg-transparent border-white/20 hover:bg-white/10 text-muted-foreground"
+              className="bg-transparent border-border hover:bg-muted text-muted-foreground"
             >
               <ChevronDown className="mr-2 h-4 w-4" />{" "}
               {isLoadingMore ? "..." : t("events.loadMore")}

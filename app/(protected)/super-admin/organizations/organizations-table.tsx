@@ -128,16 +128,16 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white/5 border-white/10 focus-visible:ring-indigo-500"
+            className="pl-9 bg-muted/50 border-border focus-visible:ring-indigo-500"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="px-4 rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="px-4 rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent border-white/10">
+            <TableRow className="hover:bg-transparent border-border/50">
               <TableHead>{t("table.organization")}</TableHead>
               <TableHead>{tCommon("Roles.owner")}</TableHead>
               <TableHead>{t("table.subscription")}</TableHead>
@@ -162,7 +162,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
               filteredOrgs.map((org) => (
                 <TableRow
                   key={org.id}
-                  className="hover:bg-white/5 border-white/10 transition-colors"
+                  className="hover:bg-muted/50 border-border/50 transition-colors"
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -192,7 +192,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                           ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-500"
                           : org.subscriptionTier === "starter"
                             ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
-                            : "border-white/20 bg-white/5 text-muted-foreground"
+                            : "border-border bg-muted text-muted-foreground"
                       }`}
                     >
                       {org.subscriptionTier || "Free"}
@@ -265,6 +265,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         onOpenChange={(open) => !open && setOrgToDelete(null)}
       >
         <AlertDialogContent
+          className="bg-background/95 backdrop-blur-xl border-border"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !isDeleting) {
               e.preventDefault();

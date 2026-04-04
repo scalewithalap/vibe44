@@ -239,7 +239,7 @@ export function ConversationViewer({
   // If no conversation provided, show placeholder
   if (!conversation) {
     return (
-      <div className="flex flex-col h-[600px] rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden items-center justify-center">
+      <div className="flex flex-col h-[600px] rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden items-center justify-center">
         <p className="text-muted-foreground">{t("noSelection")}</p>
       </div>
     );
@@ -250,9 +250,9 @@ export function ConversationViewer({
   const initials = getInitials(conversation.user, conversation.email);
 
   return (
-    <div className="flex flex-col h-[600px] rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
+    <div className="flex flex-col h-[600px] rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
       {/* Header */}
-      <div className="flex h-14 items-center justify-between border-b border-white/10 px-4 bg-white/5">
+      <div className="flex h-14 items-center justify-between border-b border-border px-4 bg-muted/30">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -321,11 +321,11 @@ export function ConversationViewer({
       </div>
 
       {/* Input */}
-      <div className="p-4 border-t border-white/10 bg-white/5">
+      <div className="p-4 border-t border-border bg-muted/30">
         <div className="flex items-center gap-2">
           <Input
             placeholder={tCommon("inputPlaceholder")}
-            className="flex-1 bg-white/5 border-white/10 focus-visible:ring-indigo-500"
+            className="flex-1 bg-muted/50 border-border focus-visible:ring-indigo-500"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}

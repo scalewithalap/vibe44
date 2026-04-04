@@ -138,16 +138,16 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-white/5 border-white/10 focus-visible:ring-indigo-500"
+            className="pl-9 bg-muted/50 border-border focus-visible:ring-indigo-500"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl pl-3 pt-1 pb-2 border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="rounded-xl pl-3 pt-1 pb-2 border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent border-white/10">
+            <TableRow className="hover:bg-transparent border-border/50">
               <TableHead className="text-left pl-40">
                 {tCommon("Labels.user")}
               </TableHead>
@@ -175,7 +175,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               filteredUsers.map((user) => (
                 <TableRow
                   key={user.id}
-                  className="hover:bg-white/5 border-white/10 transition-colors [&>td]:py-3"
+                  className="hover:bg-muted/50 border-border/50 transition-colors [&>td]:py-3"
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">
@@ -204,7 +204,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                           ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-500"
                           : user.subscriptionTier === "starter"
                             ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
-                            : "border-white/20 bg-white/5 text-muted-foreground"
+                            : "border-border/50 bg-muted/50 text-muted-foreground"
                       }`}
                     >
                       {user.subscriptionTier || tCommon("Roles.free")}
@@ -222,7 +222,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                               ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
                               : user.orgRole === "member"
                                 ? "border-sky-500/50 bg-sky-500/10 text-sky-500"
-                                : "border-white/20 bg-white/5 text-muted-foreground"
+                                : "border-border/50 bg-muted/50 text-muted-foreground"
                       }`}
                     >
                       {user.role === "super-admin" && (
@@ -308,6 +308,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
         onOpenChange={(open) => !open && setImpersonatingUserId(null)}
       >
         <AlertDialogContent
+          className="bg-background/95 backdrop-blur-xl border-border"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !isPending) {
               e.preventDefault();
@@ -359,6 +360,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
         onOpenChange={(open) => !open && setDeletingUserId(null)}
       >
         <AlertDialogContent
+          className="bg-background/95 backdrop-blur-xl border-border"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !isPending) {
               e.preventDefault();

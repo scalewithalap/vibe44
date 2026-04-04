@@ -14,6 +14,8 @@
 // IMPORTS
 // =============================================================================
 import { m } from "motion/react";
+import { useTheme } from "next-themes";
+import { useState, useEffect } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -86,6 +88,15 @@ function CrystalCard({
 }) {
   const isPositive = stat.trend === "up";
 
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
+
   return (
     <m.div
       initial={{ opacity: 0, y: 20 }}
@@ -97,17 +108,23 @@ function CrystalCard({
         type: "spring",
         stiffness: 50,
       }}
-      className="group relative overflow-hidden rounded-3xl border border-white/80 p-4 md:p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] hover:bg-white/80"
+      className="group relative overflow-hidden rounded-3xl border border-border/40 p-4 md:p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] bg-white/80 dark:bg-card/5 hover:bg-white/10 dark:hover:bg-card/20"
       style={{
-        boxShadow: `0 8px 32px -8px ${stat.chartColor}40`,
-        background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, ${stat.chartColor}40 100%)`,
+        boxShadow: mounted
+          ? `0 8px 32px -8px ${stat.chartColor}${isDark ? "20" : "40"}`
+          : undefined,
+        background: mounted
+          ? isDark
+            ? `linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.01) 60%, ${stat.chartColor}15 100%)`
+            : `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, ${stat.chartColor}40 100%)`
+          : undefined,
       }}
     >
       {/* Iridescent Shine Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
         style={{
-          background: `linear-gradient(105deg, transparent 40%, ${stat.chartColor}20 45%, white 50%, ${stat.chartColor}20 55%, transparent 60%)`,
+          backgroundImage: `linear-gradient(105deg, transparent 40%, ${stat.chartColor}20 45%, white 50%, ${stat.chartColor}20 55%, transparent 60%)`,
           backgroundSize: "200% 100%",
           animation: "shimmer 2s infinite linear",
         }}
@@ -123,15 +140,15 @@ function CrystalCard({
         {/* Header content */}
         <div className="flex justify-between items-start">
           <div className="flex flex-col space-y-1">
-            <span className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+            <span className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
               {stat.title}
             </span>
-            <h3 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight font-heading">
+            <h3 className="text-2xl md:text-3xl font-bold text-foreground tracking-tight font-heading">
               {stat.value}
             </h3>
           </div>
 
-          <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+          <div className="flex items-center justify-center p-3 rounded-2xl bg-muted/20 dark:bg-white/5 shadow-sm border border-border/20 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
             <DynamicIcon
               name={stat.icon}
               className="size-6"
@@ -160,7 +177,7 @@ function CrystalCard({
               )}
               {stat.change}
             </div>
-            <span className="text-[10px] font-medium text-slate-400 mt-1.5 ml-1">
+            <span className="text-[10px] font-medium text-muted-foreground/60 mt-1.5 ml-1">
               vs last month
             </span>
           </div>

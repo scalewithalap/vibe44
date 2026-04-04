@@ -114,7 +114,7 @@ export default async function SuperAdminDashboardPage() {
 
       {/* Placeholder for future charts or activity feeds */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-8">
-        <div className="col-span-full h-96 rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-8 flex items-center justify-center">
+        <div className="col-span-full h-96 rounded-3xl border border-border bg-muted/30 backdrop-blur-2xl p-8 flex items-center justify-center">
           <p className="text-muted-foreground font-medium flex flex-col items-center gap-2 text-center">
             <span>More detailed analytics components can be added here.</span>
             <span className="text-sm opacity-70">

@@ -201,10 +201,11 @@ export function SuperAdminSidebar() {
               variant="glass"
               asChild
               isActive={pathname === item.url}
+              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
             >
               <Link href={item.url}>
-                <item.icon />
-                <span className="group-data-[collapsible=icon]:hidden">
+                <item.icon className="size-4 text-foreground transition-transform duration-300" />
+                <span className="text-foreground group-data-[collapsible=icon]:hidden">
                   {item.name}
                 </span>
               </Link>

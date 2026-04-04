@@ -81,7 +81,7 @@ export function OrgDetailSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-md w-full border-l border-white/10 bg-black/80 backdrop-blur-xl">
+      <SheetContent className="sm:max-w-md w-full border-l border-border bg-background/95 backdrop-blur-xl">
         <SheetHeader className="mb-6">
           <SheetTitle className="font-heading text-2xl">
             {t("title")}
@@ -103,7 +103,7 @@ export function OrgDetailSheet({
               </div>
 
               {members.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-white/10 rounded-lg">
+                <div className="text-center py-8 text-muted-foreground text-sm border border-dashed border-border rounded-lg">
                   {t("empty")}
                 </div>
               ) : (
@@ -111,10 +111,10 @@ export function OrgDetailSheet({
                   {members.map((member) => (
                     <div
                       key={member.id}
-                      className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10"
+                      className="flex items-center justify-between p-3 rounded-lg bg-muted/50 border border-border"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="h-9 w-9 border border-white/10 rounded-md flex items-center justify-center bg-white/5 text-muted-foreground font-medium shrink-0">
+                        <div className="h-9 w-9 border border-border rounded-md flex items-center justify-center bg-muted/50 text-muted-foreground font-medium shrink-0">
                           {member.fullName?.[0] || member.email[0].toUpperCase()}
                         </div>
                         <div className="flex flex-col">
@@ -134,7 +134,7 @@ export function OrgDetailSheet({
                             ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
                             : member.role === "admin"
                               ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-500"
-                              : "border-white/20 bg-white/5 text-muted-foreground"
+                              : "border-border bg-muted text-muted-foreground"
                         }`}
                       >
                         {member.role === "owner" ? (

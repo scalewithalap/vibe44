@@ -95,7 +95,7 @@ function DependencyCard({
 }) {
   const status = dependency.status as HealthStatus;
   return (
-    <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm transition-all hover:bg-white/60 dark:hover:bg-black/60">
+    <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm transition-all hover:bg-muted/50">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium font-heading text-muted-foreground">
           {title}
@@ -200,7 +200,7 @@ export default async function AdminSystemPage() {
       }
     >
       {/* Overall Status */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 font-heading">
             <Activity className="h-5 w-5" />
@@ -252,14 +252,14 @@ export default async function AdminSystemPage() {
       </div>
 
       {/* Maintenance Actions */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="font-heading">
             {t("maintenance.title")}
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-4">
+          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/30 p-4">
             <div>
               <p className="font-medium">{t("maintenance.resetUsage")}</p>
               <p className="text-sm text-muted-foreground">
@@ -277,7 +277,7 @@ export default async function AdminSystemPage() {
       </Card>
 
       {/* System Info */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="font-heading">
             {t("systemInfo.title")}

@@ -185,18 +185,20 @@ export function SignupForm() {
                 src="/logo.png"
                 alt="Logo"
                 width={150}
-                height={40}
+                height={50}
                 priority
-                className="h-10 w-auto dark:hidden"
+                loading="eager"
+                className="h-9 w-auto dark:hidden"
                 style={{ width: "auto" }}
               />
               <Image
                 src="/logo-light.png"
                 alt="Logo"
                 width={150}
-                height={40}
+                height={50}
                 priority
-                className="h-10 w-auto hidden dark:block"
+                loading="eager"
+                className="h-9 w-auto hidden dark:block"
                 style={{ width: "auto" }}
               />
             </div>

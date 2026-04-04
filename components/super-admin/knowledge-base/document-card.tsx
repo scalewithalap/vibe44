@@ -70,8 +70,8 @@ export function DocumentCard({
       variants={itemVariants}
       className={cn(
         "group relative flex flex-col p-5 rounded-2xl border transition-all duration-300",
-        "bg-white/5 backdrop-blur-md border-white/10",
-        "hover:bg-white/10 hover:border-white/20 hover:shadow-lg hover:shadow-primary/5",
+        "bg-background/80 glass-morphism border-border",
+        "hover:bg-muted/50 hover:border-primary/50 hover:shadow-xl hover:shadow-primary/5",
         !doc.isActive && "opacity-60 grayscale-[0.5]",
       )}
       whileHover={{ scale: 1.01 }}
@@ -102,7 +102,7 @@ export function DocumentCard({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
-            className="w-48 backdrop-blur-xl bg-black/80 border-white/10"
+            className="w-48 backdrop-blur-xl bg-popover/90 border-border"
           >
             <DropdownMenuLabel>{tCommon("Labels.actions")}</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => onEdit(doc)}>
@@ -119,7 +119,7 @@ export function DocumentCard({
                 </>
               )}
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-white/10" />
+            <DropdownMenuSeparator className="bg-border" />
             <DropdownMenuItem
               onClick={() => onDelete(doc)}
               className="text-red-500 focus:text-red-500 focus:bg-red-500/10"
@@ -148,7 +148,7 @@ export function DocumentCard({
       </div>
 
       {/* Footer */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground mt-auto pt-3 border-t border-white/5">
+      <div className="flex items-center justify-between text-xs text-muted-foreground mt-auto pt-3 border-t border-border/50">
         <div className="flex items-center gap-1.5">
           <FileText className="w-3 h-3" />
           <span>{t("card.chars", { count: doc.content.length })}</span>

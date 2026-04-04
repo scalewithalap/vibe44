@@ -18,6 +18,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { m } from "motion/react";
 import { cn } from "@/lib/utils";
+import { useTheme } from "next-themes";
+import { useState, useEffect } from "react";
 import {
   DashboardSaleData,
   MOCK_SALES,
@@ -52,6 +54,14 @@ export function RecentSales({
 }) {
   const t = useTranslations("Dashboard.RecentSales");
   const tCommon = useTranslations("Common");
+  const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isDark = theme === "dark" || theme === "system";
   const chartColor = CHART_COLORS.primary; // violet-500
   const sales = salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : []);
 
@@ -61,28 +71,28 @@ export function RecentSales({
         return {
           icon: CheckCircle2,
           color: "text-emerald-500",
-          bg: "bg-emerald-100/50",
+          bg: "bg-emerald-100/50 dark:bg-emerald-500/10",
           label: t("stockStatus.inStock"),
         };
       case "low_stock":
         return {
           icon: Clock,
           color: "text-amber-500",
-          bg: "bg-amber-100/50",
+          bg: "bg-amber-100/50 dark:bg-amber-500/10",
           label: t("stockStatus.lowStock"),
         };
       case "out_of_stock":
         return {
           icon: AlertCircle,
           color: "text-rose-500",
-          bg: "bg-rose-100/50",
+          bg: "bg-rose-100/50 dark:bg-rose-500/10",
           label: t("stockStatus.outOfStock"),
         };
       default:
         return {
           icon: Package,
           color: "text-slate-500",
-          bg: "bg-slate-100",
+          bg: "bg-slate-100 dark:bg-slate-800/50",
           label: t("stockStatus.unknown"),
         };
     }
@@ -94,37 +104,41 @@ export function RecentSales({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-violet-100/50 backdrop-blur-2xl shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
+      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 backdrop-blur-2xl shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
       style={{
-        boxShadow: `0 8px 32px -8px ${chartColor}20`,
+        boxShadow: mounted
+          ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`
+          : undefined,
       }}
     >
       {/* Iridescent Shine Effect */}
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
         style={{
-          background: `linear-gradient(105deg, transparent 40%, ${chartColor}10 45%, white 50%, ${chartColor}10 55%, transparent 60%)`,
+          backgroundImage: mounted
+            ? `linear-gradient(105deg, transparent 40%, ${chartColor}${isDark ? "05" : "10"} 45%, ${isDark ? "rgba(255,255,255,0.05)" : "white"} 50%, ${chartColor}${isDark ? "05" : "10"} 55%, transparent 60%)`
+            : undefined,
           backgroundSize: "200% 100%",
           animation: "shimmer 2s infinite linear",
         }}
       />
 
       <div className="relative z-10">
-        <div className="p-6 border-b border-black/5 flex items-center justify-between">
+        <div className="p-6 border-b border-border/40 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-violet-100/50 text-violet-600">
+            <div className="p-3 rounded-2xl bg-violet-100/50 dark:bg-violet-500/10 text-violet-600 dark:text-violet-400">
               <PackageOpen className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold tracking-wide text-slate-500 uppercase">
+              <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
                 {t("title")}
               </h3>
-              <p className="text-sm text-slate-400 mt-1">
+              <p className="text-sm text-muted-foreground/80 mt-1">
                 {t("description", { count: sales.length })}
               </p>
             </div>
           </div>
-          <div className="px-3 py-1 rounded-full bg-white/50 border border-white/60 text-xs font-medium text-violet-600 cursor-pointer hover:bg-violet-50 transition-colors backdrop-blur-sm">
+          <div className="px-3 py-1 rounded-full bg-white/50 dark:bg-white/5 border border-white/60 dark:border-white/10 text-xs font-medium text-violet-600 dark:text-violet-400 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors backdrop-blur-sm">
             {tCommon("viewAll")}
           </div>
         </div>
@@ -132,20 +146,20 @@ export function RecentSales({
           <div className="flex flex-col">
             {sales.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100">
-                  <PackageOpen className="h-8 w-8 text-slate-400" />
+                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 dark:bg-card/20">
+                  <PackageOpen className="h-8 w-8 text-slate-400 dark:text-muted-foreground/40" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="text-lg font-semibold text-foreground">
                   {t("noSalesTitle")}
                 </h3>
-                <p className="max-w-xs text-sm text-slate-500">
+                <p className="max-w-xs text-sm text-muted-foreground">
                   {t("noSalesDescription")}
                 </p>
               </div>
             ) : (
               <>
                 {/* Header Row */}
-                <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 text-xs font-semibold text-slate-400 border-b border-black/5 uppercase tracking-wider">
+                <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 dark:bg-white/5 text-xs font-semibold text-muted-foreground/60 border-b border-border/40 uppercase tracking-wider">
                   <div className="w-[30%]">{tCommon("nav.product")}</div>
                   <div className="w-[15%]">{tCommon("Labels.category")}</div>
                   <div className="w-[15%]">{t("headers.stock")}</div>
@@ -163,24 +177,24 @@ export function RecentSales({
                   return (
                     <div
                       key={i}
-                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-black/5 dark:border-white/5 group/row gap-4 lg:gap-0"
+                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-border/40 dark:border-white/5 group/row gap-4 lg:gap-0"
                     >
                       {/* Product Info */}
                       <div className="flex items-center gap-4 w-full lg:w-[30%]">
-                        <Avatar className="h-10 w-10 border-2 border-white shadow-sm transition-transform duration-300 group-hover/row:scale-110">
+                        <Avatar className="h-10 w-10 border-2 border-border/50 dark:border-white/10 shadow-sm transition-transform duration-300 group-hover/row:scale-110">
                           <AvatarImage
                             src={`https://avatar.vercel.sh/${sale.product}`}
                             alt={t("altAvatar")}
                           />
-                          <AvatarFallback className="bg-violet-100 text-violet-700 font-bold">
+                          <AvatarFallback className="bg-violet-100 dark:bg-violet-500/20 text-violet-700 dark:text-violet-300 font-bold">
                             {sale.product[0]}
                           </AvatarFallback>
                         </Avatar>
                         <div className="grid gap-1 overflow-hidden">
-                          <p className="text-sm font-bold text-slate-800 leading-none truncate group-hover/row:text-violet-600 transition-colors">
+                          <p className="text-sm font-bold text-foreground leading-none truncate group-hover/row:text-violet-600 dark:group-hover/row:text-violet-400 transition-colors">
                             {sale.product}
                           </p>
-                          <p className="text-xs text-slate-500 truncate">
+                          <p className="text-xs text-muted-foreground truncate">
                             {sale.email}
                           </p>
                         </div>
@@ -190,7 +204,7 @@ export function RecentSales({
                       <div className="hidden lg:flex items-center w-[15%]">
                         <Badge
                           variant="secondary"
-                          className="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 backdrop-blur-sm font-medium border-slate-200 dark:border-slate-800"
+                          className="bg-slate-100/80 dark:bg-white/5 text-slate-600 dark:text-muted-foreground/80 hover:bg-slate-200/80 dark:hover:bg-white/10 backdrop-blur-sm font-medium border-slate-200 dark:border-white/10"
                         >
                           {sale.category ?? t("categoryFallback")}
                         </Badge>
@@ -208,7 +222,7 @@ export function RecentSales({
                             className={cn("w-3.5 h-3.5", stock.color)}
                           />
                         </div>
-                        <span className="text-xs font-medium text-slate-600 lg:hidden">
+                        <span className="text-xs font-medium text-muted-foreground lg:hidden">
                           {stock.label}
                         </span>
                       </div>
@@ -232,13 +246,13 @@ export function RecentSales({
 
                       {/* Price/Amount */}
                       <div className="flex items-center justify-end lg:w-[15%]">
-                        <span className="text-sm font-bold text-slate-700 font-mono">
+                        <span className="text-sm font-bold text-foreground font-mono">
                           {sale.amount}
                         </span>
                       </div>
 
                       {/* Date */}
-                      <div className="flex items-center justify-end lg:w-[10%] text-xs font-medium text-slate-400">
+                      <div className="flex items-center justify-end lg:w-[10%] text-xs font-medium text-muted-foreground/60">
                         {sale.date}
                       </div>
                     </div>

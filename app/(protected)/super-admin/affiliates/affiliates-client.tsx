@@ -252,8 +252,8 @@ export function AdminAffiliateClient({
       {/* Stats */}
       <div className="grid gap-3 md:gap-4 md:grid-cols-3">
         <m.div variants={itemVariants}>
-          <Card className="relative overflow-hidden border-white/10 bg-white/50 hover:bg-white/10 transition-all duration-500 backdrop-blur-2xl">
-            <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+          <Card className="relative overflow-hidden border-border bg-background/50 hover:bg-muted/50 transition-all duration-500 backdrop-blur-2xl">
+            <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-20 pointer-events-none" />
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
               <CardTitle className="text-sm font-medium font-heading">
                 {t("stats.total")}
@@ -269,8 +269,8 @@ export function AdminAffiliateClient({
         </m.div>
 
         <m.div variants={itemVariants}>
-          <Card className="relative overflow-hidden border-white/10 bg-white/50 hover:bg-white/10 transition-all duration-500 backdrop-blur-2xl">
-            <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+          <Card className="relative overflow-hidden border-border bg-background/50 hover:bg-muted/50 transition-all duration-500 backdrop-blur-2xl">
+            <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-20 pointer-events-none" />
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
               <CardTitle className="text-sm font-medium font-heading">
                 {t("stats.pendingApps")}
@@ -286,8 +286,8 @@ export function AdminAffiliateClient({
         </m.div>
 
         <m.div variants={itemVariants}>
-          <Card className="relative overflow-hidden border-white/10 bg-white/50 hover:bg-white/10 transition-all duration-500 backdrop-blur-2xl">
-            <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+          <Card className="relative overflow-hidden border-border bg-background/50 hover:bg-muted/50 transition-all duration-500 backdrop-blur-2xl">
+            <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-20 pointer-events-none" />
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
               <CardTitle className="text-sm font-medium font-heading">
                 {t("stats.pendingPayouts")}
@@ -306,10 +306,10 @@ export function AdminAffiliateClient({
       {/* Tabs */}
       <m.div variants={itemVariants}>
         <Tabs defaultValue="applications" className="space-y-4">
-          <TabsList className="bg-white/5 border border-white/10">
+          <TabsList className="bg-muted/50 border border-border">
             <TabsTrigger
               value="applications"
-              className="data-[state=active]:bg-white/10"
+              className="data-[state=active]:bg-background/80"
             >
               {t("tabs.applications")}{" "}
               {pendingApps.length > 0 && `(${pendingApps.length})`}
@@ -323,7 +323,7 @@ export function AdminAffiliateClient({
             </TabsTrigger>
             <TabsTrigger
               value="all"
-              className="data-[state=active]:bg-white/10"
+              className="data-[state=active]:bg-background/80"
             >
               {t("tabs.all")}
             </TabsTrigger>
@@ -331,8 +331,8 @@ export function AdminAffiliateClient({
 
           {/* Applications Tab */}
           <TabsContent value="applications">
-            <Card className="relative overflow-hidden border-white/10 bg-white/50 backdrop-blur-2xl">
-              <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+            <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
+              <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
               <CardHeader className="relative z-10">
                 <CardTitle className="font-heading">
                   {t("applications.title")}
@@ -349,7 +349,7 @@ export function AdminAffiliateClient({
                 ) : (
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-white/5 border-white/10">
+                      <TableRow className="hover:bg-muted/30 border-border/50">
                         <TableHead className="font-heading">
                           {tCommon("Labels.user")}
                         </TableHead>
@@ -371,7 +371,7 @@ export function AdminAffiliateClient({
                       {pendingApps.map((app) => (
                         <TableRow
                           key={app.id}
-                          className="hover:bg-white/5 border-white/10 transition-colors"
+                          className="hover:bg-muted/30 border-border/50 transition-colors"
                         >
                           <TableCell>
                             <div>
@@ -399,7 +399,7 @@ export function AdminAffiliateClient({
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="bg-white/5 border-white/10 hover:bg-white/20"
+                                className="bg-muted/30 border-border/50 hover:bg-muted/50"
                                 onClick={() => openApproveModal(app.id)}
                                 disabled={processingIds.has(app.id)}
                               >
@@ -412,7 +412,7 @@ export function AdminAffiliateClient({
                               <Button
                                 size="sm"
                                 variant="outline"
-                                className="bg-white/5 border-white/10 hover:bg-destructive/20 hover:text-destructive hover:border-destructive/30"
+                                className="bg-muted/30 border-border/50 hover:bg-destructive/20 hover:text-destructive hover:border-destructive/30"
                                 onClick={() => openRejectModal(app.id)}
                                 disabled={processingIds.has(app.id)}
                               >
@@ -435,8 +435,8 @@ export function AdminAffiliateClient({
 
           {/* Payouts Tab */}
           <TabsContent value="payouts">
-            <Card className="relative overflow-hidden border-white/10 bg-white/50 backdrop-blur-2xl">
-              <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+            <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
+              <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
               <CardHeader className="relative z-10">
                 <CardTitle className="font-heading">
                   {t("payouts.title")}
@@ -524,8 +524,8 @@ export function AdminAffiliateClient({
 
           {/* All Affiliates Tab */}
           <TabsContent value="all">
-            <Card className="relative overflow-hidden border-white/10 bg-white/50 backdrop-blur-2xl">
-              <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
+            <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
+              <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
               <CardHeader className="relative z-10">
                 <CardTitle className="font-heading">{t("all.title")}</CardTitle>
                 <CardDescription className="font-body">
@@ -601,7 +601,7 @@ export function AdminAffiliateClient({
 
       {/* Approve Modal */}
       <Dialog open={approveModalOpen} onOpenChange={setApproveModalOpen}>
-        <DialogContent className="bg-white/50 backdrop-blur-2xl border-white/10">
+        <DialogContent className="bg-background/95 backdrop-blur-xl border-border">
           <DialogHeader>
             <DialogTitle className="font-heading">
               {t("modals.approve.title")}
@@ -622,7 +622,7 @@ export function AdminAffiliateClient({
                 max="100"
                 value={commissionRate}
                 onChange={(e) => setCommissionRate(e.target.value)}
-                className="bg-white/5 border-white/10"
+                className="bg-muted/50 border-border"
               />
             </div>
           </div>
@@ -630,7 +630,7 @@ export function AdminAffiliateClient({
             <Button
               variant="outline"
               onClick={() => setApproveModalOpen(false)}
-              className="bg-transparent border-white/10 hover:bg-white/5"
+              className="bg-transparent border-border hover:bg-muted/50"
             >
               {tCommon("cancel")}
             </Button>
@@ -647,7 +647,7 @@ export function AdminAffiliateClient({
 
       {/* Reject Modal */}
       <Dialog open={rejectModalOpen} onOpenChange={setRejectModalOpen}>
-        <DialogContent className="bg-white/10 backdrop-blur-2xl border-white/10">
+        <DialogContent className="bg-background/95 backdrop-blur-xl border-border">
           <DialogHeader>
             <DialogTitle className="font-heading">
               {t("modals.reject.title")}
@@ -666,7 +666,7 @@ export function AdminAffiliateClient({
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder={t("modals.reject.placeholder")}
-                className="bg-white/5 border-white/10"
+                className="bg-muted/50 border-border"
               />
             </div>
           </div>
@@ -688,7 +688,7 @@ export function AdminAffiliateClient({
 
       {/* Process Payout Modal */}
       <Dialog open={payoutModalOpen} onOpenChange={setPayoutModalOpen}>
-        <DialogContent className="bg-white/10 backdrop-blur-2xl border-white/10">
+        <DialogContent className="bg-background/95 backdrop-blur-xl border-border">
           <DialogHeader>
             <DialogTitle className="font-heading">
               {t("modals.payout.title")}

@@ -99,24 +99,24 @@ export function Header() {
       <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex items-center justify-center">
             <Image
               src="/logo.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={125}
-              height={40}
+              width={150}
+              height={50}
               priority
-              className="h-8 w-auto object-contain dark:hidden"
-              style={{ width: "auto", height: "auto" }}
+              loading="eager"
+              className="object-contain dark:hidden"
             />
             <Image
               src="/logo-light.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={125}
-              height={40}
+              width={150}
+              height={50}
               priority
-              className="h-8 w-auto object-contain hidden dark:block"
-              style={{ width: "auto", height: "auto" }}
+              loading="eager"
+              className="object-contain hidden dark:block"
             />
           </Link>
         </div>
