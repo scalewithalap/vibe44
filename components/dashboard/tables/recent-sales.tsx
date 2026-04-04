@@ -104,7 +104,7 @@ export function RecentSales({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 backdrop-blur-2xl shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
+      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`

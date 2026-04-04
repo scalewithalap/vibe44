@@ -61,7 +61,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 backdrop-blur-2xl pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.01]"
+      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.01]"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`

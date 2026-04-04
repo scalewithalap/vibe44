@@ -108,7 +108,7 @@ function CrystalCard({
         type: "spring",
         stiffness: 50,
       }}
-      className="group relative overflow-hidden rounded-3xl border border-border/40 p-4 md:p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.02] bg-white/80 dark:bg-card/5 hover:bg-white/10 dark:hover:bg-card/20"
+      className="group relative overflow-hidden rounded-3xl border border-border/40 p-4 md:p-6 transition-all duration-500 hover:scale-[1.02] bg-white/80 dark:bg-card/5 hover:bg-white/10 dark:hover:bg-card/20"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${stat.chartColor}${isDark ? "20" : "40"}`
