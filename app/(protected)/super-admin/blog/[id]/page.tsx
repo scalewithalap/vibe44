@@ -9,7 +9,7 @@
  */
 
 import { notFound, redirect } from "next/navigation";
-import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";
+import { AdminPostEditor } from "@/components/super-admin/blog/post-editor";
 import { db } from "@/lib/db";
 import { posts, profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";

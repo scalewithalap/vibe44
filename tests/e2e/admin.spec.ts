@@ -46,7 +46,7 @@ test.describe("Admin Access Control", () => {
   });
 
   test("admin posts page redirects unauthenticated users", async ({ page }) => {
-    await page.goto("/super-admin/posts");
+    await page.goto("/super-admin/blog");
 
     // Should redirect to login
     await expect(page).toHaveURL(/login/);

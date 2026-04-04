@@ -40,7 +40,7 @@ const updatePostSchema = z.object({
   categoryId: z.uuid().optional().nullable(),
 });
 
-// GET /api/admin/posts/[id] - Get single post
+// GET /api/admin/blog/[id] - Get single post
 /**
  * Handles GET requests for admin posts [id].
  * @param request - Next.js request object
@@ -84,7 +84,7 @@ export async function GET(
   }
 }
 
-// PATCH /api/admin/posts/[id] - Update post
+// PATCH /api/admin/blog/[id] - Update post
 /**
  * Handles PATCH requests for admin posts [id].
  * @param request - Next.js request object
@@ -148,7 +148,7 @@ export async function PATCH(
   }
 }
 
-// DELETE /api/admin/posts/[id] - Delete post
+// DELETE /api/admin/blog/[id] - Delete post
 /**
  * Handles DELETE requests for admin posts [id].
  * @param request - Next.js request object

@@ -60,7 +60,7 @@ export default function AdminPostsPage() {
 
   const fetchPosts = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/posts");
+      const res = await fetch("/api/admin/blog");
       if (res.ok) {
         const data = await res.json();
         setPosts(data);
@@ -86,7 +86,7 @@ export default function AdminPostsPage() {
     if (!confirm(t("table.deleteConfirm", { title }))) return;
 
     try {
-      const res = await csrfFetch(`/api/admin/posts/${id}`, {
+      const res = await csrfFetch(`/api/admin/blog/${id}`, {
         method: "DELETE",
       });
 
@@ -119,7 +119,7 @@ export default function AdminPostsPage() {
           <p className="text-muted-foreground">{t("description")}</p>
         </div>
         <Button asChild>
-          <Link href="/super-admin/posts/new">
+          <Link href="/super-admin/blog/new">
             <Plus className="mr-2 h-4 w-4" />
             {t("create")}
           </Link>
@@ -181,7 +181,7 @@ export default function AdminPostsPage() {
                         asChild
                         title={t("table.edit")}
                       >
-                        <Link href={`/super-admin/posts/${post.id}`}>
+                        <Link href={`/super-admin/blog/${post.id}`}>
                           <Edit className="h-4 w-4" />
                         </Link>
                       </Button>

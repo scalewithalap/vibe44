@@ -10,7 +10,7 @@
 
 "use client";
 
-import { AdminPostEditor } from "@/components/super-admin/posts/post-editor";
+import { AdminPostEditor } from "@/components/super-admin/blog/post-editor";
 
 /**
  * =============================================================================

@@ -170,7 +170,7 @@ export function AdminPostEditor({
 
     setLoading(true);
     try {
-      const url = isNew ? "/api/admin/posts" : `/api/admin/posts/${post?.id}`;
+      const url = isNew ? "/api/admin/blog" : `/api/admin/blog/${post?.id}`;
 
       const method = isNew ? "POST" : "PATCH";
 
@@ -192,7 +192,7 @@ export function AdminPostEditor({
       toast.success(shouldPublish ? t("publishSuccess") : t("draftSuccess"));
 
       if (isNew) {
-        router.push(`/super-admin/posts/${savedPost.id}`);
+        router.push(`/super-admin/blog/${savedPost.id}`);
       } else {
         router.refresh();
       }
@@ -216,7 +216,7 @@ export function AdminPostEditor({
           </div>
           <Button
             variant="ghost"
-            onClick={() => router.push("/super-admin/posts")}
+            onClick={() => router.push("/super-admin/blog")}
             className="text-muted-foreground hover:bg-white/10"
           >
             <ArrowLeft className="mr-2 h-4 w-4" />

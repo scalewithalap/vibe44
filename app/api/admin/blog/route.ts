@@ -39,7 +39,7 @@ const createPostSchema = z.object({
   categoryId: z.uuid().optional().nullable(),
 });
 
-// GET /api/admin/posts - List all posts
+// GET /api/admin/blog - List all posts
 /**
  * Handles GET requests for admin posts.
  * @param request - Next.js request object
@@ -75,7 +75,7 @@ export async function GET() {
   }
 }
 
-// POST /api/admin/posts - Create new post
+// POST /api/admin/blog - Create new post
 /**
  * Handles POST requests for admin posts.
  * @param request - Next.js request object

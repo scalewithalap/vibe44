@@ -121,7 +121,7 @@ export function SuperAdminSidebar() {
     },
     {
       name: t("posts"),
-      url: "/super-admin/posts",
+      url: "/super-admin/blog",
       icon: FileText,
     },
     {
@@ -154,7 +154,7 @@ export function SuperAdminSidebar() {
   const filteredAdminItems = adminItems.filter((item) => {
     if (
       !isBlogEnabled() &&
-      ["/super-admin/posts", "/super-admin/blog-categories"].includes(item.url)
+      ["/super-admin/blog", "/super-admin/blog-categories"].includes(item.url)
     ) {
       return false;
     }
