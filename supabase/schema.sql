@@ -2,7 +2,7 @@
 -- CONSOLIDATED DATABASE SCHEMA
 -- =============================================================================
 -- Database Schema
--- Generated: 2026-01-27
+-- Generated: 2026-04-04
 -- 
 -- This file contains the complete database schema for fresh deployments.
 -- For incremental updates, use individual migration files in /supabase/migrations
@@ -931,8 +931,14 @@ ON storage.objects FOR DELETE
 USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
 
 -- Post images bucket
-INSERT INTO storage.buckets (id, name, public) 
-VALUES ('post-images', 'post-images', true)
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'post-images',
+  'post-images',
+  true,
+  10485760, -- 10MB
+  ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
+)
 ON CONFLICT (id) DO NOTHING;
 
 CREATE POLICY "Post images are publicly viewable"

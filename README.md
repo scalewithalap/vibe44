@@ -139,23 +139,23 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 
 Looks like you had a dedicated design team. You didn't.
 
-| Element                  | Implementation                                         | Why                                           |
-| :----------------------- | :----------------------------------------------------- | :-------------------------------------------- |
-| **Crystal Surfaces**     | `bg-white/5 backdrop-blur-2xl border-white/10`         | Depth without heaviness — premium feel        |
-| **Touch-First UI**       | Strict 44px tap targets, iOS safe-zones (`min-h-dvh`)  | Native mobile app feel on the web             |
-| **GlowCard**             | Animated shine, mesh gradient, colored glow            | Conversion-point attention magnet             |
-| **Spring Animations**    | `stiffness: 50`, staggered fade-ins via `motion/react` | Alive and responsive, not janky               |
-| **Bento Grids**          | 8-column responsive system                             | High info density, zero overload              |
-| **Tri-Font Stack**       | Host Grotesk + DM Sans + Fragment Mono                 | Professional hierarchy that guides the eye    |
-| **Split-Screen Auth**    | `AuthBranding` left + form right                       | Social proof during auth reduces drop-off     |
-| **OKLCH Colors**         | Perceptually uniform tokens                            | No "muddy" gradients across screens           |
-| **Emoji Loader**         | Spinning `⏳` replaces spinner icons                   | Distinctive, lightweight, consistent          |
-| **Pixel-Perfect Mobile** | `px-4 md:px-8 max-w-7xl` standardized + adaptive align | Consistent boundaries, no layout drift        |
-| **Theme-Aware Logos**    | `dark:hidden` / `hidden dark:block` conditional render | Brand integrity across light and dark modes   |
-| **Collapsible Nav**      | Animated dropdown sub-links on Home (hover + tap)      | Clean header with deep navigation hierarchy   |
-| **Localized Forms**      | Newsletter inputs use `next-intl` translation keys     | End-to-end i18n across all marketing surfaces |
-| **Sidebar Hover Isolation** | Scoped `group/name` namespaces (`group/text`, `group/theme`) | CSS-safe child animations without parent leakage |
-| **Collapsed Sidebar Branding** | Theme-aware compact icons in `collapsible=icon` mode | Professional brand identity at every density |
+| Element                        | Implementation                                               | Why                                              |
+| :----------------------------- | :----------------------------------------------------------- | :----------------------------------------------- |
+| **Crystal Surfaces**           | `bg-white/5 backdrop-blur-2xl border-white/10`               | Depth without heaviness — premium feel           |
+| **Touch-First UI**             | Strict 44px tap targets, iOS safe-zones (`min-h-dvh`)        | Native mobile app feel on the web                |
+| **GlowCard**                   | Animated shine, mesh gradient, colored glow                  | Conversion-point attention magnet                |
+| **Spring Animations**          | `stiffness: 50`, staggered fade-ins via `motion/react`       | Alive and responsive, not janky                  |
+| **Bento Grids**                | 8-column responsive system                                   | High info density, zero overload                 |
+| **Tri-Font Stack**             | Space Grotesk + DM Sans + Fragment Mono                      | Professional hierarchy that guides the eye       |
+| **Split-Screen Auth**          | `AuthBranding` left + form right                             | Social proof during auth reduces drop-off        |
+| **OKLCH Colors**               | Perceptually uniform tokens                                  | No "muddy" gradients across screens              |
+| **Emoji Loader**               | Spinning `⏳` replaces spinner icons                         | Distinctive, lightweight, consistent             |
+| **Pixel-Perfect Mobile**       | `px-4 md:px-8 max-w-7xl` standardized + adaptive align       | Consistent boundaries, no layout drift           |
+| **Theme-Aware Logos**          | `dark:hidden` / `hidden dark:block` conditional render       | Brand integrity across light and dark modes      |
+| **Collapsible Nav**            | Animated dropdown sub-links on Home (hover + tap)            | Clean header with deep navigation hierarchy      |
+| **Localized Forms**            | Newsletter inputs use `next-intl` translation keys           | End-to-end i18n across all marketing surfaces    |
+| **Sidebar Hover Isolation**    | Scoped `group/name` namespaces (`group/text`, `group/theme`) | CSS-safe child animations without parent leakage |
+| **Collapsed Sidebar Branding** | Theme-aware compact icons in `collapsible=icon` mode         | Professional brand identity at every density     |
 
 > 💡 Built on Tailwind v4 CSS custom properties. Override any design token in global CSS — no component files touched.
 

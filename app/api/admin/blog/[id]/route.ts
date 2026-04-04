@@ -35,7 +35,7 @@ const updatePostSchema = z.object({
   slug: z.string().min(1).max(200).optional(),
   content: z.string().min(1).optional(),
   excerpt: z.string().max(500).optional().nullable(),
-  coverImage: z.url().optional().nullable(),
+  coverImage: z.union([z.url(), z.literal("")]).optional().nullable(),
   published: z.boolean().optional(),
   categoryId: z.uuid().optional().nullable(),
 });

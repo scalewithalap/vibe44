@@ -74,7 +74,7 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 
 | Scope     | Font          | Class          | Style                                   | Usage                  |
 | :-------- | :------------ | :------------- | :-------------------------------------- | :--------------------- |
-| Headings  | Host Grotesk  | `font-heading` | `font-bold tracking-tight leading-none` | H1–H6, card headers    |
+| Headings  | Space Grotesk | `font-heading` | `font-bold tracking-tight leading-none` | H1–H6, card headers    |
 | Body      | DM Sans       | `font-body`    | `font-normal leading-relaxed`           | Paragraphs, UI text    |
 | Data/Code | Fragment Mono | `font-mono`    | `text-xs uppercase tracking-wider`      | Prices, API keys, code |
 

@@ -34,7 +34,10 @@ const createPostSchema = z.object({
   slug: z.string().min(1).max(200),
   content: z.string().min(1),
   excerpt: z.string().max(500).optional().nullable(),
-  coverImage: z.url().optional().nullable(),
+  coverImage: z
+    .union([z.url(), z.literal("")])
+    .optional()
+    .nullable(),
   published: z.boolean().optional().default(false),
   categoryId: z.uuid().optional().nullable(),
 });

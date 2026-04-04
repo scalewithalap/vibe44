@@ -9,7 +9,7 @@
 ### 🎨 Design System — "Glassmorphism 2.0"
 
 - **Crystal Card Surfaces** — `bg-white/50 backdrop-blur-2xl border-white/10` with iridescent shine overlays
-- **Tri-Font Typography** — Host Grotesk (headings) + DM Sans (body) + Fragment Mono (data)
+- **Tri-Font Typography** — Space Grotesk (headings) + DM Sans (body) + Fragment Mono (data)
 - **OKLCH Color System** — Perceptually uniform tokens for consistent rendering
 - **Touch-First Ergonomics** — Strict minimum 44px tap targets (`min-h-[44px] min-w-[44px]`) mapped across all interactive elements
 - **Fluid Layout Architecture** — Seamless scaling padding/margins (`p-4` to `p-6`), dynamic typography headers (`text-3xl` to `text-5xl`), and automatic Bento Grid column collapse (`grid-cols-1` on `< 768px`)

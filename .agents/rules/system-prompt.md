@@ -42,14 +42,14 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 
 Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md`. Non-inferrable essentials:
 
-| Element | Requirement                                                                       |
-| ------- | --------------------------------------------------------------------------------- |
-| Fonts   | `font-heading` (Host Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
-| Motion  | Staggered fade-in with `m.div`, spring physics, `LazyMotion`                      |
-| Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                         |
-| Loading | Spinning ⏳ emoji, not spinner icons                                              |
-| Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                           |
-| Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations |
+| Element | Requirement                                                                        |
+| ------- | ---------------------------------------------------------------------------------- |
+| Fonts   | `font-heading` (Space Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
+| Motion  | Staggered fade-in with `m.div`, spring physics, `LazyMotion`                       |
+| Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                          |
+| Loading | Spinning ⏳ emoji, not spinner icons                                               |
+| Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                            |
+| Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations  |
 
 ## Code Pattern Rules
 

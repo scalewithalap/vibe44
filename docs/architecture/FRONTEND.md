@@ -46,7 +46,7 @@ import { GlowCard } from "@/components/ui/glow-card";
 
 | Font          | CSS Variable     | Class          | Usage                |
 | :------------ | :--------------- | :------------- | :------------------- |
-| Host Grotesk  | `--font-heading` | `font-heading` | Headlines, CTAs, nav |
+| Space Grotesk | `--font-heading` | `font-heading` | Headlines, CTAs, nav |
 | DM Sans       | `--font-body`    | `font-body`    | Body, descriptions   |
 | Fragment Mono | `--font-mono`    | `font-mono`    | Code, data, metrics  |
 
@@ -516,12 +516,12 @@ Primary navigation items that contain sub-links (e.g., "Home" → Features, Prob
 
 The dashboard sidebar (`components/dashboard/common/dashboard-sidebar.tsx`) implements three key patterns:
 
-| Pattern | Implementation | Why |
-| :--- | :--- | :--- |
-| **Hover Isolation** | Scoped `group/name` namespaces (`group/text`, `group/theme`) | Prevents parent sidebar hover states from triggering child animations in `LocaleSwitcher` and `ThemeToggle` |
-| **Collapsed Branding** | Theme-aware compact icons (`sidebar-icon.png` / `sidebar-icon-light.png`) replace full logo in `collapsible=icon` mode | Professional brand identity at every sidebar density |
-| **Adaptive Visibility** | `group-data-[collapsible=icon]:hidden` on `LocaleSwitcher` | Maintains aesthetic density when sidebar is collapsed |
-| **Icon Centering** | `flex items-center justify-center w-full` on footer controls | Pixel-perfect horizontal centering for `ThemeToggle` and `SidebarTrigger` in collapsed state |
+| Pattern                 | Implementation                                                                                                         | Why                                                                                                         |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------- |
+| **Hover Isolation**     | Scoped `group/name` namespaces (`group/text`, `group/theme`)                                                           | Prevents parent sidebar hover states from triggering child animations in `LocaleSwitcher` and `ThemeToggle` |
+| **Collapsed Branding**  | Theme-aware compact icons (`sidebar-icon.png` / `sidebar-icon-light.png`) replace full logo in `collapsible=icon` mode | Professional brand identity at every sidebar density                                                        |
+| **Adaptive Visibility** | `group-data-[collapsible=icon]:hidden` on `LocaleSwitcher`                                                             | Maintains aesthetic density when sidebar is collapsed                                                       |
+| **Icon Centering**      | `flex items-center justify-center w-full` on footer controls                                                           | Pixel-perfect horizontal centering for `ThemeToggle` and `SidebarTrigger` in collapsed state                |
 
 > **Rule:** Always use `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside the sidebar. Never use bare `group` classes — they cause cascading hover conflicts.
 

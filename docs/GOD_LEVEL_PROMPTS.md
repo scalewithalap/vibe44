@@ -77,7 +77,7 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 
 | Element | Requirement                                                                       |
 | ------- | --------------------------------------------------------------------------------- |
-| Fonts   | `font-heading` (Host Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
+| Fonts   | `font-heading` (Space Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
 | Motion  | Staggered fade-in with `m.div`, spring physics, `LazyMotion`                      |
 | Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                         |
 | Loading | Spinning ⏳ emoji, not spinner icons                                              |

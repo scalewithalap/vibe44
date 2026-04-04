@@ -10,10 +10,15 @@
 
 import { notFound, redirect } from "next/navigation";
 import { AdminPostEditor } from "@/components/super-admin/blog/post-editor";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
+import { Button } from "@/components/ui/button";
 import { db } from "@/lib/db";
 import { posts, profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getUser } from "@/lib/auth/server";
+import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 /**
  * =============================================================================
@@ -75,9 +80,22 @@ export default async function EditPostPage({
     publishedAt: post.publishedAt?.toISOString() || null,
   };
 
+  const t = await getTranslations("SuperAdmin.posts.editor");
+
   return (
-    <div className="p-3 md:p-10">
+    <AdminPageShell
+      title={t("editTitle")}
+      description={t("description")}
+      headerAction={
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/super-admin/blog">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            {t("back")}
+          </Link>
+        </Button>
+      }
+    >
       <AdminPostEditor post={serializedPost} />
-    </div>
+    </AdminPageShell>
   );
 }

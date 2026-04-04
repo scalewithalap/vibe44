@@ -9,7 +9,7 @@
  */
 
 import type { Metadata } from "next";
-import { Host_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
+import { Space_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
 import { headers } from "next/headers";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
@@ -27,7 +27,7 @@ import "./globals.css";
 // FONTS
 // =============================================================================
 
-const hostGrotesk = Host_Grotesk({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-heading",
   display: "swap",
@@ -112,7 +112,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${hostGrotesk.variable} ${dmSans.variable} ${fragmentMono.variable}`}
+      className={`${spaceGrotesk.variable} ${dmSans.variable} ${fragmentMono.variable}`}
     >
       <head>
         <AnalyticsProvider nonce={nonce} />

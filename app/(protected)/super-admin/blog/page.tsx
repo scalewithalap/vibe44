@@ -13,6 +13,7 @@
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import {
   Table,
   TableBody,
@@ -110,22 +111,18 @@ export default function AdminPostsPage() {
   }
 
   return (
-    <div className="space-y-4 p-3 md:space-y-6 md:p-10">
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-            {t("title")}
-          </h1>
-          <p className="text-muted-foreground">{t("description")}</p>
-        </div>
+    <AdminPageShell
+      title={t("title")}
+      description={t("description")}
+      headerAction={
         <Button asChild>
           <Link href="/super-admin/blog/new">
             <Plus className="mr-2 h-4 w-4" />
             {t("create")}
           </Link>
         </Button>
-      </div>
-
+      }
+    >
       <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
         <Table>
           <TableHeader>
@@ -202,6 +199,6 @@ export default function AdminPostsPage() {
           </TableBody>
         </Table>
       </div>
-    </div>
+    </AdminPageShell>
   );
 }

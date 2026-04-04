@@ -50,6 +50,8 @@ interface UploadResult {
 interface UploadOptions {
   /** Callback for upload progress (0-100) */
   onProgress?: (percent: number) => void;
+  /** Custom fetch function (e.g. csrfFetch) for CSRF-protected endpoints */
+  fetchFn?: typeof fetch;
 }
 
 // -----------------------------------------------------------------------------
@@ -100,8 +102,9 @@ async function requestSignedUploadUrl(
   filename: string,
   contentType: string,
   fileSize: number,
+  fetchFn: typeof fetch = fetch,
 ): Promise<PresignedUrlResponse> {
-  const res = await fetch("/api/upload", {
+  const res = await fetchFn("/api/upload", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ bucket, filename, contentType, fileSize }),
@@ -192,6 +195,7 @@ export async function uploadFile(
     file.name,
     file.type,
     file.size,
+    options?.fetchFn,
   );
 
   // Step 2: Upload directly to Supabase Storage

@@ -11,20 +11,19 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
 import {
   Select,
@@ -43,12 +42,20 @@ import {
   Code,
   Save,
   Send,
-  ArrowLeft,
+  Strikethrough,
+  Quote,
+  Heading,
+  Table as TableIcon,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
+import { LazyMotion, domAnimation, m } from "motion/react";
+import Image from "next/image";
+import { uploadFile } from "@/lib/storage/upload";
 
 const postSchema = z.object({
   title: z.string().min(1, "Title is required").max(200, "Title too long"),
@@ -65,20 +72,11 @@ const postSchema = z.object({
     .min(1, "Content is required")
     .max(50000, "Content too long"),
   excerpt: z.string().max(500, "Excerpt too long").optional().default(""),
-  coverImage: z
-    .string()
-    .url("Cover image must be a valid URL")
-    .or(z.literal(""))
-    .optional()
-    .default(""),
+  coverImage: z.string().optional().default(""),
   published: z.boolean(),
   categoryId: z.string().nullable(),
 });
 
-/**
- * Serialized post data with ISO date strings instead of Date objects.
- * Used when receiving post data from a Server Component.
- */
 interface SerializedPost {
   id: string;
   title: string;
@@ -100,14 +98,17 @@ interface Category {
   icon: string | null;
 }
 
-/**
- * @component AdminPostEditor
- * @description A rich text editor interface for creating and managing blog posts.
- * Includes a toolbar for formatting and saving drafts.
- *
- * @prop {boolean} isNew - Whether creating a new post
- * @prop {SerializedPost} post - Existing post data to edit
- */
+const staggerVariants = {
+  hidden: { opacity: 0, y: 15 },
+  visible: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.1,
+      duration: 0.5,
+    },
+  }),
+};
 
 export function AdminPostEditor({
   isNew = false,
@@ -129,8 +130,43 @@ export function AdminPostEditor({
   const [categoryId, setCategoryId] = useState(post?.categoryId || "");
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
-  // Fetch categories on mount
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const insertText = (
+    before: string,
+    after: string = "",
+    defaultText: string = "",
+  ) => {
+    if (!textareaRef.current) return;
+    const area = textareaRef.current;
+    const start = area.selectionStart;
+    const end = area.selectionEnd;
+    const currentText = area.value;
+
+    const selectedText = currentText.substring(start, end) || defaultText;
+    const newText =
+      currentText.substring(0, start) +
+      before +
+      selectedText +
+      after +
+      currentText.substring(end);
+
+    setContent(newText);
+
+    setTimeout(() => {
+      area.focus();
+      area.setSelectionRange(
+        start + before.length,
+        start + before.length + selectedText.length,
+      );
+    }, 0);
+  };
+
   useEffect(() => {
     fetch("/api/admin/blog-categories")
       .then((res) => (res.ok ? res.json() : []))
@@ -138,7 +174,6 @@ export function AdminPostEditor({
       .catch(() => setCategories([]));
   }, []);
 
-  // Update state if post prop changes (e.g. revalidation)
   useEffect(() => {
     if (post) {
       setTitle(post.title);
@@ -171,7 +206,6 @@ export function AdminPostEditor({
     setLoading(true);
     try {
       const url = isNew ? "/api/admin/blog" : `/api/admin/blog/${post?.id}`;
-
       const method = isNew ? "POST" : "PATCH";
 
       const res = await csrfFetch(url, {
@@ -188,7 +222,6 @@ export function AdminPostEditor({
       const savedPost = await res.json();
 
       setPublished(shouldPublish);
-
       toast.success(shouldPublish ? t("publishSuccess") : t("draftSuccess"));
 
       if (isNew) {
@@ -204,219 +237,417 @@ export function AdminPostEditor({
     }
   };
 
+  const handleImageFile = async (file: File) => {
+    setIsUploading(true);
+    setUploadProgress(0);
+    try {
+      const result = await uploadFile(file, "post-images", {
+        fetchFn: csrfFetch,
+        onProgress: (progress) => {
+          setUploadProgress(progress);
+        },
+      });
+      setCoverImage(result.publicUrl);
+      toast.success(t("uploadSuccess"));
+    } catch (error) {
+      console.error("Upload error:", error);
+      toast.error(t("uploadError"));
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const handleImageDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    if (isUploading) return;
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      handleImageFile(file);
+    }
+  };
+
   return (
-    <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <CardTitle className="font-heading">
-              {isNew ? t("createTitle") : t("editTitle")}
-            </CardTitle>
-            <CardDescription>{t("description")}</CardDescription>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={() => router.push("/super-admin/blog")}
-            className="text-muted-foreground hover:bg-white/10"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            {t("back")}
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <FloatingLabelInput
-              id="title"
-              label={t("titleLabel")}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t("titlePlaceholder")}
-              className="text-lg font-medium bg-white/5 border-white/10 h-12"
-            />
-          </div>
-          <div className="space-y-2">
-            <FloatingLabelInput
-              id="slug"
-              label={t("slugLabel")}
-              value={slug}
-              onChange={(e) => setSlug(e.target.value)}
-              placeholder={t("slugPlaceholder")}
-              className="font-mono text-sm bg-white/5 border-white/10 h-12"
-            />
-          </div>
-        </div>
+    <LazyMotion features={domAnimation}>
+      <m.div
+        initial="hidden"
+        animate="visible"
+        className="flex-1 grid gap-6 lg:grid-cols-3 min-h-0"
+      >
+        <m.div
+          variants={staggerVariants}
+          custom={0}
+          className="lg:col-span-2 gap-6 h-full flex flex-col min-h-0"
+        >
+          <Card className="border-border bg-card/60 backdrop-blur-xl h-full flex flex-col overflow-hidden">
+            <CardContent className="gap-6 flex-1 flex flex-col min-h-0">
+              <FloatingLabelInput
+                id="title"
+                label={t("titleLabel")}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder={t("titlePlaceholder")}
+                className="text-xl font-medium bg-background border-border h-14 shrink-0"
+              />
 
-        <div className="space-y-2">
-          <FloatingLabelInput
-            id="excerpt"
-            label={t("excerptLabel")}
-            value={excerpt}
-            onChange={(e) => setExcerpt(e.target.value)}
-            placeholder={t("excerptPlaceholder")}
-            className="bg-white/5 border-white/10 h-12"
-          />
-        </div>
+              <div className="rounded-xl overflow-hidden border border-border bg-muted/40 dark:bg-[#0f0f0f]/80 shadow-inner transition-all hover:border-foreground/20 flex-1 flex flex-col min-h-0">
+                <div className="flex flex-wrap items-center gap-1 p-2 border-b border-border bg-background dark:bg-white/5 text-muted-foreground shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("### ", "", "Heading")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.heading")}
+                  >
+                    <Heading className="h-4 w-4" />
+                  </Button>
+                  <Separator
+                    orientation="vertical"
+                    className="h-6 mx-1 bg-border"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("**", "**", "text")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.bold")}
+                  >
+                    <Bold className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("*", "*", "text")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.italic")}
+                  >
+                    <Italic className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("~~", "~~", "text")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.strikethrough")}
+                  >
+                    <Strikethrough className="h-4 w-4" />
+                  </Button>
+                  <Separator
+                    orientation="vertical"
+                    className="h-6 mx-1 bg-border"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("> ", "", "quote")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.quote")}
+                  >
+                    <Quote className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("- ", "", "item")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.unorderedList")}
+                  >
+                    <List className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("1. ", "", "item")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.orderedList")}
+                  >
+                    <ListOrdered className="h-4 w-4" />
+                  </Button>
+                  <Separator
+                    orientation="vertical"
+                    className="h-6 mx-1 bg-border"
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("[", "](url)", "link text")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.link")}
+                  >
+                    <LinkIcon className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("![", "](image-url)", "alt text")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.image")}
+                  >
+                    <ImageIcon className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() =>
+                      insertText(
+                        "| Column 1 | Column 2 |\n|----------|----------|\n| Data 1   | Data 2   |",
+                        "",
+                        "",
+                      )
+                    }
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.table")}
+                  >
+                    <TableIcon className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => insertText("```\n", "\n```", "code")}
+                    className="h-8 w-8 hover:bg-black/10 dark:hover:bg-white/10 hover:text-foreground dark:hover:text-white transition-colors"
+                    title={t("toolbar.codeBlock")}
+                  >
+                    <Code className="h-4 w-4" />
+                  </Button>
+                </div>
+                <textarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={(e) => setContent(e.target.value)}
+                  className="w-full flex-1 bg-transparent p-5 resize-none outline-none font-mono text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/50 overflow-auto"
+                  placeholder={t("contentPlaceholder")}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        </m.div>
 
-        <div className="space-y-2">
-          <FloatingLabelInput
-            id="coverImage"
-            label={t("coverImageLabel")}
-            value={coverImage}
-            onChange={(e) => setCoverImage(e.target.value)}
-            placeholder={t("coverImagePlaceholder")}
-            className="bg-white/5 border-white/10 h-12"
-          />
-        </div>
+        <m.div
+          variants={staggerVariants}
+          custom={1}
+          className="space-y-6 h-full flex flex-col min-h-0"
+        >
+          <Card className="border-border bg-card/60 backdrop-blur-xl shadow-lg shrink-0 gap-0">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base font-heading font-medium">
+                <div className="flex items-center justify-between">
+                  {t("publishSettings")}
+                  <div className="flex items-center justify-between">
+                    {published ? (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm font-medium">
+                        <span className="relative flex h-2 w-2">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+                        {t("published")}
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-sm font-medium">
+                        <div className="h-2 w-2 rounded-full bg-amber-500" />
+                        {t("draft")}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="space-y-2">
+                <FloatingLabelInput
+                  id="slug"
+                  label={t("slugLabel")}
+                  value={slug}
+                  onChange={(e) => setSlug(e.target.value)}
+                  placeholder={t("slugPlaceholder")}
+                  className="font-mono text-sm bg-background border-border h-12"
+                />
+              </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="category">{t("categoryLabel")}</Label>
-            <Select
-              value={categoryId}
-              onValueChange={(val) => setCategoryId(val === "none" ? "" : val)}
-            >
-              <SelectTrigger className="bg-white/5 border-white/10">
-                <SelectValue placeholder={t("categoryPlaceholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{t("noCategory")}</SelectItem>
-                {categories.map((cat) => (
-                  <SelectItem key={cat.id} value={cat.id}>
-                    {cat.icon} {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+              <div className="space-y-2">
+                <Label htmlFor="excerpt" className="text-muted-foreground">
+                  {t("excerptLabel")}
+                </Label>
+                <Textarea
+                  id="excerpt"
+                  value={excerpt}
+                  onChange={(e) => setExcerpt(e.target.value)}
+                  placeholder={t("excerptPlaceholder")}
+                  className="bg-background border-border transition-colors hover:border-foreground/20 w-full resize-y"
+                  rows={5}
+                />
+              </div>
 
-        <div className="rounded-md border border-white/10 bg-white/5">
-          <div className="flex items-center gap-1 p-2 border-b border-white/10 bg-white/5">
-            {/* Toolbar buttons remain the same, they have titles but strictly UI icons usually universally understood, but I could localize titles too if needed. For now sticking to visible text. */}
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.bold")}
-            >
-              <Bold className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.italic")}
-            >
-              <Italic className="h-4 w-4" />
-            </Button>
-            <Separator
-              orientation="vertical"
-              className="h-6 mx-1 bg-white/10"
-            />
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.unorderedList")}
-            >
-              <List className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.orderedList")}
-            >
-              <ListOrdered className="h-4 w-4" />
-            </Button>
-            <Separator
-              orientation="vertical"
-              className="h-6 mx-1 bg-white/10"
-            />
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.link")}
-            >
-              <LinkIcon className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.image")}
-            >
-              <ImageIcon className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-8 w-8 hover:bg-white/10"
-              title={t("toolbar.codeBlock")}
-            >
-              <Code className="h-4 w-4" />
-            </Button>
-          </div>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            className="w-full min-h-[400px] bg-transparent p-4 resize-y outline-none font-mono text-sm leading-relaxed"
-            placeholder={t("contentPlaceholder")}
-          />
-        </div>
-      </CardContent>
-      <CardFooter className="justify-between border-t border-white/10 pt-4">
-        <div className="flex items-center gap-2 text-sm">
-          {published ? (
-            <span className="text-green-500 flex items-center gap-1 font-medium bg-green-500/10 px-2 py-1 rounded">
-              {t("published")}
-            </span>
-          ) : (
-            <span className="text-yellow-500 flex items-center gap-1 font-medium bg-yellow-500/10 px-2 py-1 rounded">
-              {t("draft")}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            className="gap-2 bg-transparent border-white/10 hover:bg-white/5"
-            onClick={() => handleSave(false)}
-            disabled={loading}
-          >
-            {loading ? (
-              <span className="h-4 w-4 animate-spin flex items-center justify-center">
-                ⏳
-              </span>
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            {t("saveDraft")}
-          </Button>
-          <Button
-            className={cn(
-              "gap-2 text-white transition-all",
-              published
-                ? "bg-green-600 hover:bg-green-700"
-                : "bg-indigo-600 hover:bg-indigo-700",
-            )}
-            onClick={() => handleSave(true)}
-            disabled={loading}
-          >
-            {loading ? (
-              <span className="h-4 w-4 animate-spin flex items-center justify-center">
-                ⏳
-              </span>
-            ) : (
-              <Send className="h-4 w-4" />
-            )}
-            {published ? t("updatePublish") : t("publish")}
-          </Button>
-        </div>
-      </CardFooter>
-    </Card>
+              <div className="space-y-2 mb-5">
+                <Label htmlFor="category" className="text-muted-foreground">
+                  {t("categoryLabel")}
+                </Label>
+                <Select
+                  value={categoryId}
+                  onValueChange={setCategoryId}
+                >
+                  <SelectTrigger className="bg-background border-border h-10 transition-colors hover:border-foreground/20 w-full">
+                    <SelectValue placeholder={t("categoryPlaceholder")} />
+                  </SelectTrigger>
+                  <SelectContent className="bg-popover border-border w-full">
+                    {categories.map((cat) => (
+                      <SelectItem
+                        className="cursor-pointer"
+                        key={cat.id}
+                        value={cat.id}
+                      >
+                        {cat.icon} {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+            <CardFooter className="pt-4 flex-col gap-3 justify-stretch border-t border-border mt-auto">
+              <Button
+                className={cn(
+                  "w-full gap-2 text-white transition-all h-11",
+                  published
+                    ? "bg-emerald-600 hover:bg-emerald-700 shadow-[0_0_20px_-5px_rgba(5,150,105,0.5)]"
+                    : "bg-indigo-600 hover:bg-indigo-700 shadow-[0_0_20px_-5px_rgba(79,70,229,0.5)]",
+                )}
+                onClick={() => handleSave(true)}
+                disabled={loading}
+              >
+                {loading ? (
+                  <span className="h-4 w-4 animate-spin flex items-center justify-center">
+                    ⏳
+                  </span>
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                {published ? t("updatePublish") : t("publish")}
+              </Button>
+
+              <Button
+                variant="outline"
+                className="w-full gap-2 bg-transparent border-border hover:bg-muted h-11"
+                onClick={() => handleSave(false)}
+                disabled={loading}
+              >
+                {loading ? (
+                  <span className="h-4 w-4 animate-spin flex items-center justify-center">
+                    ⏳
+                  </span>
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                {t("saveDraft")}
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card className="border-border bg-card/60 shadow-lg gap-0">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-base font-heading font-medium tracking-wide">
+                {t("coverImageTitle")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {!coverImage ? (
+                <div
+                  className={cn(
+                    "relative group cursor-pointer h-40 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed transition-colors",
+                    isDragging
+                      ? "border-indigo-500 bg-indigo-500/10"
+                      : "border-border hover:border-foreground/20 bg-background",
+                    isUploading &&
+                      "pointer-events-none border-border bg-muted/30",
+                  )}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    if (!isUploading) setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleImageDrop}
+                  onClick={() => !isUploading && fileInputRef.current?.click()}
+                >
+                  {isUploading ? (
+                    <div className="flex flex-col items-center gap-3">
+                      <span className="h-8 w-8 animate-spin flex items-center justify-center text-xl">
+                        ⏳
+                      </span>
+                      <p className="text-sm font-medium text-muted-foreground">
+                        {t("uploadProgress", {
+                          progress: Math.round(uploadProgress),
+                        })}
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="h-10 w-10 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <ImagePlus className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <p className="text-sm text-center text-muted-foreground px-4 max-w-[200px]">
+                        {t("coverImageUploadLabel")}
+                      </p>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="relative group rounded-xl overflow-hidden border border-border aspect-video bg-black/50">
+                  <Image
+                    src={coverImage}
+                    alt={t("coverImagePreview")}
+                    fill
+                    unoptimized
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() => setCoverImage("")}
+                    >
+                      <X className="h-4 w-4" />
+                      {t("coverImageRemove")}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept="image/*"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleImageFile(file);
+                  // Reset input
+                  if (fileInputRef.current) fileInputRef.current.value = "";
+                }}
+              />
+
+              <div className="relative mt-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-card px-2 text-muted-foreground">
+                    {t("orUrl")}
+                  </span>
+                </div>
+              </div>
+
+              <FloatingLabelInput
+                id="coverImageUrl"
+                label={t("coverImageLabel")}
+                value={coverImage}
+                onChange={(e) => setCoverImage(e.target.value)}
+                placeholder={t("coverImagePlaceholder")}
+                className="bg-background border-border h-12 mt-4"
+              />
+            </CardContent>
+          </Card>
+        </m.div>
+      </m.div>
+    </LazyMotion>
   );
 }

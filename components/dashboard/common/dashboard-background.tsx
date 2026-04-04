@@ -13,6 +13,7 @@
  * Inspired by: Dribbble glassmorphism dashboards, Figma Aurora Mesh packs.
  */
 export function DashboardBackground() {
+ 
   return (
     <div className="pointer-events-none fixed inset-0 z-[-1] overflow-hidden">
       {/* Primary Aurora Blob - Top Right (Violet → Transparent) */}
