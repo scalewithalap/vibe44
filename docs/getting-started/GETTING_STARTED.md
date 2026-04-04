@@ -107,16 +107,16 @@ npm run dev
 
 ### Key URLs
 
-| URL            | Purpose                |
-| :------------- | :--------------------- |
-| `/`            | Landing page           |
-| `/login`       | Sign in                |
-| `/signup`      | Create account         |
-| `/dashboard`   | Dashboard              |
-| `/billing`     | Subscriptions          |
-| `/super-admin` | Admin panel            |
-| `/docs`        | Docs (Fumadocs)        |
-| `/docs/api`    | API reference (Scalar) |
+| URL               | Purpose                |
+| :---------------- | :--------------------- |
+| `/`               | Landing page           |
+| `/login`          | Sign in                |
+| `/signup`         | Create account         |
+| `/dashboard`      | Dashboard              |
+| `/billing`        | Subscriptions          |
+| `/super-admin`    | Admin panel            |
+| `/docs`           | Docs (Fumadocs)        |
+| `/api-references` | API reference (Scalar) |
 
 ## 6. Commands
 

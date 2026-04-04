@@ -70,47 +70,47 @@ export function AppSidebar({
       <SidebarHeader className="pt-6 pb-2 px-4 group-data-[collapsible=icon]:px-0 relative z-50">
         <SidebarMenu>
           <SidebarMenuItem>
-            <div className="flex items-center justify-between group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-4 transition-all w-full">
-              <div className="flex items-center gap-3 px-2 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:justify-center transition-all">
+            <div className="flex items-center gap-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-4 transition-all w-full">
+              <div className="flex items-center gap-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:justify-center transition-all">
                 {/* Logo Container - Adjusted sizing */}
-                <div className="flex items-center justify-center">
+                <div className="flex items-center justify-center shrink-0">
                   {/* Desktop Full Logos */}
                   <Image
                     src="/logo.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={200}
-                    height={40}
+                    width={100}
+                    height={21}
                     priority
-                    className="h-10 w-auto group-data-[collapsible=icon]:hidden dark:hidden"
+                    className="h-[21px] w-auto max-w-[100px] group-data-[collapsible=icon]:hidden dark:hidden object-contain"
                   />
                   <Image
                     src="/logo-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={200}
-                    height={40}
+                    width={100}
+                    height={21}
                     priority
-                    className="h-10 w-auto group-data-[collapsible=icon]:hidden hidden dark:block"
+                    className="h-[21px] w-auto max-w-[100px] group-data-[collapsible=icon]:hidden hidden dark:block object-contain"
                   />
                   {/* Collapsed Sidebar Icons */}
                   <Image
                     src="/sidebar-icon-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={32}
-                    height={32}
-                    className="size-8 hidden group-data-[collapsible=icon]:block dark:hidden"
+                    width={20}
+                    height={20}
+                    className="size-5 hidden group-data-[collapsible=icon]:block dark:hidden"
                   />
                   <Image
                     src="/sidebar-icon.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={32}
-                    height={32}
-                    className="size-8 hidden dark:group-data-[collapsible=icon]:block"
+                    width={20}
+                    height={20}
+                    className="size-5 hidden dark:group-data-[collapsible=icon]:block"
                   />
                 </div>
               </div>
 
               {/* Sidebar Trigger */}
-              <div className="flex items-center pl-2 gap-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
+              <div className="flex items-center ml-auto gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
                 <div className="group-data-[collapsible=icon]:hidden">
                   <LocaleSwitcher />
                 </div>

@@ -103,19 +103,19 @@ export function Header() {
             <Image
               src="/logo.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={150}
+              width={125}
               height={40}
               priority
-              className="h-10 w-auto object-contain dark:hidden"
+              className="h-8 w-auto object-contain dark:hidden"
               style={{ width: "auto", height: "auto" }}
             />
             <Image
               src="/logo-light.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={150}
+              width={125}
               height={40}
               priority
-              className="h-10 w-auto object-contain hidden dark:block"
+              className="h-8 w-auto object-contain hidden dark:block"
               style={{ width: "auto", height: "auto" }}
             />
           </Link>

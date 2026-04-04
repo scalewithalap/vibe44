@@ -107,7 +107,7 @@ export const config = {
     supportTickets: true,
     /** Enable documentation site (/docs) */
     docs: true,
-    /** Enable API reference page (/docs/api) */
+    /** Enable API reference page (/api-references) */
     apiReference: true,
   },
 
@@ -509,7 +509,7 @@ export function isDocsEnabled(): boolean {
 /**
  * Check if the API reference page is enabled.
  *
- * When this returns false, /docs/api redirects to the home page.
+ * When this returns false, /api-references redirects to the home page.
  * Requires `docs` to also be enabled for the parent route to work.
  */
 export function isApiReferenceEnabled(): boolean {

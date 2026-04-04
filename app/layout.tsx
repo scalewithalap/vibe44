@@ -57,7 +57,7 @@ const fragmentMono = Fragment_Mono({
 export const metadata: Metadata = {
   title: {
     default: config.app.name,
-    template: `%s | ${config.app.name}`,
+    template: `%s - ${config.app.name}`,
   },
   description: config.app.description,
   keywords: config.app.seo.keywords,
@@ -128,16 +128,13 @@ export default async function RootLayout({
         */}
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={true}
           nonce={nonce}
           disableTransitionOnChange
           storageKey="theme"
         >
-          <NextIntlClientProvider
-            locale={locale}
-            messages={messages}
-          >
+          <NextIntlClientProvider locale={locale} messages={messages}>
             <MotionProvider>
               <RootProvider search={{ options: { api: "/api/docs-search" } }}>
                 {children}

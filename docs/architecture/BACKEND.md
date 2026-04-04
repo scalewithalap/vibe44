@@ -86,7 +86,7 @@ No action throws to client. Error messages use i18n via `getTranslations()`.
 
 ## 🔌 oRPC API Layer
 
-Type-safe RPC at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3. Interactive docs via Scalar at `/docs/api`.
+Type-safe RPC at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3. Interactive docs via Scalar at `/api-references`.
 
 ```
 lib/api/
