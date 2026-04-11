@@ -73,7 +73,10 @@ export function AppSidebar({
             <div className="flex items-center gap-4 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-4 transition-all w-full">
               <div className="flex items-center gap-3 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:w-auto group-data-[collapsible=icon]:justify-center transition-all">
                 {/* Logo Container - Adjusted sizing */}
-                <div className="flex items-center justify-center shrink-0">
+                <Link
+                  className="flex items-center justify-center shrink-0"
+                  href={"/dashboard"}
+                >
                   {/* Desktop Full Logos */}
                   <Image
                     src="/logo.png"
@@ -108,7 +111,7 @@ export function AppSidebar({
                     height={25}
                     className="h-5 w-auto hidden dark:group-data-[collapsible=icon]:block"
                   />
-                </div>
+                </Link>
               </div>
 
               {/* Sidebar Trigger */}
