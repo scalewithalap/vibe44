@@ -87,14 +87,17 @@ const messages = {
       input: {},
       status: {},
       date: {
-        justNow: "just now",
+        justNow: "Just now",
+        minutesAgo: "{minutes}m ago",
         hoursAgo: "{hours}h ago",
         yesterday: "Yesterday",
         daysAgo: "{days}d ago",
       },
       statusLabel: {
+        active: "Active",
         resolved: "Resolved",
         pending: "Pending",
+        escalated: "Escalated",
       },
       guest: {
         preview: "Guest conversation",

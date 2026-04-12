@@ -323,7 +323,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 | Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
 | LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
 | Webhook secrets (×5)  | On compromise           | Billing admin  | Update provider + env simultaneously |
-| `NEXTAUTH_SECRET`     | On compromise           | DevOps         | Requires user re-authentication      |
+| `NEXT_AUTH_SECRET`    | On compromise           | DevOps         | Requires user re-authentication      |
 | `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
 | `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials          |
 | Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database           |
@@ -342,18 +342,18 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 ## 🧪 Testing Coverage
 
-| Suite         | Tool       | Files | Tests | Coverage                                   |
-| :------------ | :--------- | ----: | ----: | :----------------------------------------- |
+| Suite         | Tool       | Files | Tests | Coverage                                                       |
+| :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
 | Unit          | Vitest     |    59 |   684 | Actions, utilities, config, payments, auth, security, services |
-| E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions             |
-| E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                 |
-| E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal            |
-| E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection             |
-| E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members             |
-| E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination     |
-| E2E: MFA      | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input        |
-| E2E: Passkeys | Playwright |     1 |     — | WebAuthn registration, security tab UI     |
-| E2E: Example  | Playwright |     1 |     — | Template for new E2E tests                 |
+| E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
+| E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
+| E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
+| E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection                                 |
+| E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members                                 |
+| E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination                         |
+| E2E: MFA      | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                            |
+| E2E: Passkeys | Playwright |     1 |     — | WebAuthn registration, security tab UI                         |
+| E2E: Example  | Playwright |     1 |     — | Template for new E2E tests                                     |
 
 ### CI Pipeline
 

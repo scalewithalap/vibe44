@@ -58,7 +58,7 @@ check(
 check(
   "CSRF Secret",
   !!process.env.CSRF_SECRET,
-  "CSRF_SECRET should be set (not relying on NEXTAUTH_SECRET fallback)",
+  "CSRF_SECRET should be set (not relying on NEXT_AUTH_SECRET fallback)",
 );
 
 // 4. Rate limiting

@@ -50,11 +50,11 @@ const CSRF_COOKIE_NAME = "__csrf_token";
  * Throws in production if not configured — CSRF bypass is a critical vulnerability.
  */
 function getCSRFSecret(): string {
-  const secret = process.env.CSRF_SECRET || process.env.NEXTAUTH_SECRET;
+  const secret = process.env.CSRF_SECRET || process.env.NEXT_AUTH_SECRET;
   if (!secret) {
     if (!isDevMode()) {
       throw new Error(
-        "[CSRF] CSRF_SECRET is required in production. Set CSRF_SECRET or NEXTAUTH_SECRET environment variable.",
+        "[CSRF] CSRF_SECRET is required in production. Set CSRF_SECRET or NEXT_AUTH_SECRET environment variable.",
       );
     }
     // Use a deterministic fallback for development only

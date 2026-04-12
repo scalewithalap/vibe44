@@ -205,6 +205,7 @@ export async function proxy(request: NextRequest) {
     "/api/qstash",
     "/api/waitlist",
     "/api/affiliate/track",
+    "/api/support/",
   ];
   const CSRF_EXEMPT_EXACT = [
     "/api/billing/guest-checkout",
@@ -327,12 +328,12 @@ export async function proxy(request: NextRequest) {
     const existingCsrf = request.cookies.get("__csrf_token")?.value;
     if (!existingCsrf) {
       const csrfSecret =
-        process.env.CSRF_SECRET || process.env.NEXTAUTH_SECRET;
+        process.env.CSRF_SECRET || process.env.NEXT_AUTH_SECRET;
 
       if (!csrfSecret) {
         if (!isDev) {
           log.error(
-            "[proxy] CSRF_SECRET or NEXTAUTH_SECRET is required in production. CSRF cookie seeding skipped.",
+            "[proxy] CSRF_SECRET or NEXT_AUTH_SECRET is required in production. CSRF cookie seeding skipped.",
           );
         }
       } else {

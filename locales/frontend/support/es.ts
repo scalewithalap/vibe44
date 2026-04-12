@@ -85,7 +85,8 @@ const messages = {
       input: {},
       status: {},
       date: {
-        justNow: "justo ahora",
+        justNow: "Justo ahora",
+        minutesAgo: "Hace {minutes}m",
         hoursAgo: "Hace {hours}h",
         yesterday: "Ayer",
         daysAgo: "Hace {days}d",
@@ -94,8 +95,10 @@ const messages = {
         preview: "Conversación de invitado",
       },
       statusLabel: {
+        active: "Activo",
         resolved: "Resuelto",
         pending: "Pendiente",
+        escalated: "Escalado",
       },
       defaultTitle: "Conversación con IA",
       toggleChat: "Alternar chat",

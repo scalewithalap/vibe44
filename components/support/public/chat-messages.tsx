@@ -15,6 +15,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { MessageCircle, UserRound, Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export interface Message {
   id: string;
@@ -148,7 +150,7 @@ export function ChatMessages({
                 )}
                 <div
                   className={cn(
-                    "rounded-2xl px-3.5 py-2 text-sm shadow-sm leading-relaxed",
+                    "rounded-2xl px-3.5 py-2 text-sm shadow-sm leading-relaxed wrap-break-word",
                     message.role === "user"
                       ? "bg-primary text-primary-foreground rounded-br-md"
                       : message.isHuman
@@ -156,7 +158,55 @@ export function ChatMessages({
                         : "bg-card border border-border/50 text-foreground rounded-bl-md",
                   )}
                 >
-                  {message.content}
+                  <ReactMarkdown
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      p: ({ ...props }) => (
+                        <p className="mb-2 last:mb-0" {...props} />
+                      ),
+                      a: ({ ...props }) => (
+                        <a
+                          className="underline font-medium hover:text-primary transition-colors cursor-pointer"
+                          {...props}
+                        />
+                      ),
+                      strong: ({ ...props }) => (
+                        <strong className="font-semibold" {...props} />
+                      ),
+                      ul: ({ ...props }) => (
+                        <ul
+                          className="list-disc pl-4 mb-2 last:mb-0"
+                          {...props}
+                        />
+                      ),
+                      ol: ({ ...props }) => (
+                        <ol
+                          className="list-decimal pl-4 mb-2 last:mb-0"
+                          {...props}
+                        />
+                      ),
+                      li: ({ ...props }) => (
+                        <li className="mb-1 last:mb-0" {...props} />
+                      ),
+                      em: ({ ...props }) => (
+                        <em className="italic" {...props} />
+                      ),
+                      code: ({ inline, ...props }: any) =>
+                        inline ? (
+                          <code
+                            className="bg-background/50 px-1.5 py-0.5 rounded text-[13px] font-mono"
+                            {...props}
+                          />
+                        ) : (
+                          <code
+                            className="block bg-background/50 p-2.5 rounded-md text-[13px] font-mono my-2 overflow-x-auto border border-border/50"
+                            {...props}
+                          />
+                        ),
+                    }}
+                  >
+                    {message.content}
+                  </ReactMarkdown>
                 </div>
                 <span className="text-[10px] text-muted-foreground/50 mt-1 px-1">
                   {message.timestamp}

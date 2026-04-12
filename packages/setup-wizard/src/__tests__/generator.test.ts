@@ -10,10 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  generateEnvContent,
-  generateEnvExampleContent,
-} from "../generator.js";
+import { generateEnvContent, generateEnvExampleContent } from "../generator.js";
 import type { SetupAnswers } from "../prompts.js";
 
 // =============================================================================
@@ -55,7 +52,11 @@ describe("generateEnvContent", () => {
   it.each([
     ["stripe", "STRIPE_SECRET_KEY", "PAYMENT_PROVIDER=stripe"],
     ["polar", "POLAR_ACCESS_TOKEN", "PAYMENT_PROVIDER=polar"],
-    ["lemon-squeezy", "LEMON_SQUEEZY_API_KEY", "PAYMENT_PROVIDER=lemon-squeezy"],
+    [
+      "lemon-squeezy",
+      "LEMON_SQUEEZY_API_KEY",
+      "PAYMENT_PROVIDER=lemon-squeezy",
+    ],
     ["dodo", "DODO_PAYMENTS_API_KEY", "PAYMENT_PROVIDER=dodo"],
     ["creem", "CREEM_API_KEY", "PAYMENT_PROVIDER=creem"],
   ] as const)(
@@ -65,8 +66,11 @@ describe("generateEnvContent", () => {
         paymentProvider: provider,
         apiKeys: {
           ...makeAnswers().apiKeys,
-          [expectedKey === "LEMON_SQUEEZY_API_KEY" ? "LEMONSQUEEZY_API_KEY" : expectedKey === "DODO_PAYMENTS_API_KEY" ? "DODO_API_KEY" : expectedKey]:
-            "test_key_value",
+          [expectedKey === "LEMON_SQUEEZY_API_KEY"
+            ? "LEMONSQUEEZY_API_KEY"
+            : expectedKey === "DODO_PAYMENTS_API_KEY"
+              ? "DODO_API_KEY"
+              : expectedKey]: "test_key_value",
         },
       });
       const content = generateEnvContent(answers);
@@ -178,12 +182,14 @@ describe("generateEnvContent", () => {
 
   // ─── Security secrets ──────────────────────────────────────────────
 
-  it("includes CSRF_SECRET and NEXTAUTH_SECRET with dev defaults", () => {
+  it("includes CSRF_SECRET and NEXT_AUTH_SECRET with dev defaults", () => {
     const answers = makeAnswers();
     const content = generateEnvContent(answers);
 
     expect(content).toContain("CSRF_SECRET=dev_secret_csrf_do_not_use_in_prod");
-    expect(content).toContain("NEXTAUTH_SECRET=dev_secret_nextauth_do_not_use_in_prod");
+    expect(content).toContain(
+      "NEXT_AUTH_SECRET=dev_secret_next_auth_do_not_use_in_prod",
+    );
   });
 
   // ─── Database URL ──────────────────────────────────────────────────

@@ -23,7 +23,8 @@ const PLACEHOLDERS: Record<string, string> = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_your_key_here",
   SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
   STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
-  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
+  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
+    "pk_test_your_stripe_publishable_key_here",
   POLAR_ACCESS_TOKEN: "your_polar_access_token_here",
   LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
   LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
@@ -53,7 +54,10 @@ interface EnvLine {
   blank?: boolean;
 }
 
-function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine[] {
+function buildEnvLines(
+  answers: SetupAnswers,
+  usePlaceholders: boolean,
+): EnvLine[] {
   const k = (key: string): string => {
     if (usePlaceholders) {
       return PLACEHOLDERS[key] ?? "your_value_here";
@@ -64,58 +68,116 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   const lines: EnvLine[] = [];
 
   // ─── APPLICATION ──────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " APPLICATION" });
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ key: "NEXT_PUBLIC_APP_URL", value: "http://localhost:3000" });
   lines.push({ key: "NEXT_PUBLIC_APP_NAME", value: answers.displayName });
   lines.push({ blank: true });
 
   // ─── SECURITY ───────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " SECURITY" });
-  lines.push({ comment: "==============================================================================" });
-  lines.push({ comment: " Generate strong secrets for production: openssl rand -base64 32" });
-  lines.push({ key: "CSRF_SECRET", value: "dev_secret_csrf_do_not_use_in_prod" });
-  lines.push({ key: "NEXTAUTH_SECRET", value: "dev_secret_nextauth_do_not_use_in_prod" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({
+    comment: " Generate strong secrets for production: openssl rand -base64 32",
+  });
+  lines.push({
+    key: "CSRF_SECRET",
+    value: "dev_secret_csrf_do_not_use_in_prod",
+  });
+  lines.push({
+    key: "NEXT_AUTH_SECRET",
+    value: "dev_secret_next_auth_do_not_use_in_prod",
+  });
   lines.push({ blank: true });
 
   // ─── ENVIRONMENT ──────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " ENVIRONMENT" });
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ key: "NODE_ENV", value: "development" });
   lines.push({ blank: true });
 
   // ─── SUPABASE ─────────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " SUPABASE" });
-  lines.push({ comment: "==============================================================================" });
-  lines.push({ key: "NEXT_PUBLIC_SUPABASE_URL", value: k("NEXT_PUBLIC_SUPABASE_URL") });
-  lines.push({ key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({
+    key: "NEXT_PUBLIC_SUPABASE_URL",
+    value: k("NEXT_PUBLIC_SUPABASE_URL"),
+  });
+  lines.push({
+    key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  });
   lines.push({ key: "SUPABASE_SECRET_KEY", value: k("SUPABASE_SECRET_KEY") });
   lines.push({ blank: true });
 
   // ─── DATABASE ─────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " DATABASE" });
-  lines.push({ comment: "==============================================================================" });
-  lines.push({ comment: " Get from: Supabase Dashboard > Settings > Database > Connection string" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({
+    comment:
+      " Get from: Supabase Dashboard > Settings > Database > Connection string",
+  });
   lines.push({ key: "DATABASE_URL", value: "" });
   lines.push({ blank: true });
 
   // ─── PAYMENT PROVIDER ────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " PAYMENT PROVIDER" });
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ key: "PAYMENT_PROVIDER", value: answers.paymentProvider });
   lines.push({ blank: true });
 
   switch (answers.paymentProvider) {
     case "stripe":
       lines.push({ key: "STRIPE_SECRET_KEY", value: k("STRIPE_SECRET_KEY") });
-      lines.push({ key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", value: k("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") });
-      lines.push({ comment: " Add webhook secret and price IDs from your Stripe dashboard" });
+      lines.push({
+        key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+        value: k("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"),
+      });
+      lines.push({
+        comment: " Add webhook secret and price IDs from your Stripe dashboard",
+      });
       lines.push({ key: "STRIPE_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "STRIPE_STARTER_MONTHLY_PRICE_ID", value: "" });
       lines.push({ key: "STRIPE_STARTER_YEARLY_PRICE_ID", value: "" });
@@ -137,13 +199,22 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
       lines.push({ key: "POLAR_PRO_LIFETIME_PRODUCT_ID", value: "" });
       break;
     case "lemon-squeezy":
-      lines.push({ key: "LEMON_SQUEEZY_API_KEY", value: k("LEMONSQUEEZY_API_KEY") });
-      lines.push({ key: "LEMON_SQUEEZY_STORE_ID", value: k("LEMONSQUEEZY_STORE_ID") });
+      lines.push({
+        key: "LEMON_SQUEEZY_API_KEY",
+        value: k("LEMONSQUEEZY_API_KEY"),
+      });
+      lines.push({
+        key: "LEMON_SQUEEZY_STORE_ID",
+        value: k("LEMONSQUEEZY_STORE_ID"),
+      });
       lines.push({ key: "LEMON_SQUEEZY_TEST_MODE", value: "true" });
       lines.push({ key: "LEMON_SQUEEZY_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "LEMONSQUEEZY_STARTER_MONTHLY_VARIANT_ID", value: "" });
       lines.push({ key: "LEMONSQUEEZY_STARTER_YEARLY_VARIANT_ID", value: "" });
-      lines.push({ key: "LEMONSQUEEZY_STARTER_LIFETIME_VARIANT_ID", value: "" });
+      lines.push({
+        key: "LEMONSQUEEZY_STARTER_LIFETIME_VARIANT_ID",
+        value: "",
+      });
       lines.push({ key: "LEMONSQUEEZY_PRO_MONTHLY_VARIANT_ID", value: "" });
       lines.push({ key: "LEMONSQUEEZY_PRO_YEARLY_VARIANT_ID", value: "" });
       lines.push({ key: "LEMONSQUEEZY_PRO_LIFETIME_VARIANT_ID", value: "" });
@@ -174,9 +245,15 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   lines.push({ blank: true });
 
   // ─── EMAIL PROVIDER ──────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " EMAIL PROVIDER" });
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ key: "EMAIL_PROVIDER", value: answers.emailProvider });
 
   const emailKeyMap: Record<EmailProvider, string> = {
@@ -185,7 +262,10 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
     sendgrid: "SENDGRID_API_KEY",
     brevo: "BREVO_API_KEY",
   };
-  lines.push({ key: emailKeyMap[answers.emailProvider], value: k(emailKeyMap[answers.emailProvider]) });
+  lines.push({
+    key: emailKeyMap[answers.emailProvider],
+    value: k(emailKeyMap[answers.emailProvider]),
+  });
   lines.push({ key: "EMAIL_FROM", value: `noreply@yourdomain.com` });
   lines.push({ key: "EMAIL_FROM_NAME", value: answers.displayName });
   lines.push({ key: "EMAIL_REPLY_TO", value: answers.supportEmail });
@@ -193,9 +273,15 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   lines.push({ blank: true });
 
   // ─── AI PROVIDER ─────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " AI SERVICES" });
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ key: "AI_PROVIDER", value: answers.aiProvider });
 
   // Embedding provider: anthropic/deepseek need a separate embedding provider
@@ -209,7 +295,10 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
     anthropic: "ANTHROPIC_API_KEY",
     deepseek: "DEEPSEEK_API_KEY",
   };
-  lines.push({ key: aiKeyMap[answers.aiProvider], value: k(aiKeyMap[answers.aiProvider]) });
+  lines.push({
+    key: aiKeyMap[answers.aiProvider],
+    value: k(aiKeyMap[answers.aiProvider]),
+  });
 
   if (answers.voiceEnabled) {
     lines.push({ blank: true });
@@ -219,11 +308,23 @@ function buildEnvLines(answers: SetupAnswers, usePlaceholders: boolean): EnvLine
   lines.push({ blank: true });
 
   // ─── UPSTASH ──────────────────────────────────────────────────────────
-  lines.push({ comment: "==============================================================================" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
   lines.push({ comment: " UPSTASH (Rate Limiting)" });
-  lines.push({ comment: "==============================================================================" });
-  lines.push({ key: "UPSTASH_REDIS_REST_URL", value: k("UPSTASH_REDIS_REST_URL") });
-  lines.push({ key: "UPSTASH_REDIS_REST_TOKEN", value: k("UPSTASH_REDIS_REST_TOKEN") });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({
+    key: "UPSTASH_REDIS_REST_URL",
+    value: k("UPSTASH_REDIS_REST_URL"),
+  });
+  lines.push({
+    key: "UPSTASH_REDIS_REST_TOKEN",
+    value: k("UPSTASH_REDIS_REST_TOKEN"),
+  });
   lines.push({ blank: true });
 
   return lines;

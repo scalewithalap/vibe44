@@ -114,21 +114,21 @@ This generates `.env.local` and `.env.local.example` using default values (Strip
 
 ## Generated Files
 
-| File                      | Description                                                                                |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
+| File                      | Description                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
 | `.env.local`              | Fully populated environment variables with real keys, security placeholders, and `DATABASE_URL` |
-| `.env.local.example`      | Placeholder version — safe to commit to version control                                    |
-| `lib/config/app.ts.patch` | Only generated if multi-tenancy is disabled — manual patch required                        |
+| `.env.local.example`      | Placeholder version — safe to commit to version control                                         |
+| `lib/config/app.ts.patch` | Only generated if multi-tenancy is disabled — manual patch required                             |
 
 ### Security Secrets
 
 The generated `.env.local` includes pre-populated security fields:
 
-| Variable         | Default (dev)                              | Production                   |
-| ---------------- | ------------------------------------------ | ---------------------------- |
-| `CSRF_SECRET`    | `dev_secret_csrf_do_not_use_in_prod`       | `openssl rand -base64 32`    |
-| `NEXTAUTH_SECRET`| `dev_secret_nextauth_do_not_use_in_prod`   | `openssl rand -base64 32`    |
-| `DATABASE_URL`   | _(empty — fill from Supabase Dashboard)_   | Supabase connection string   |
+| Variable           | Default (dev)                             | Production                 |
+| ------------------ | ----------------------------------------- | -------------------------- |
+| `CSRF_SECRET`      | `dev_secret_csrf_do_not_use_in_prod`      | `openssl rand -base64 32`  |
+| `NEXT_AUTH_SECRET` | `dev_secret_next_auth_do_not_use_in_prod` | `openssl rand -base64 32`  |
+| `DATABASE_URL`     | _(empty — fill from Supabase Dashboard)_  | Supabase connection string |
 
 ## Post-Setup Steps
 

@@ -393,7 +393,7 @@ Run the interactive setup wizard:
 npm run setup-wizard
 ```
 
-The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It auto-generates `CSRF_SECRET` and `NEXTAUTH_SECRET` security placeholders, and creates two files:
+The wizard walks you through 10 questions — project identity, infrastructure configuration (Supabase, AI, email, payment, analytics providers), and API key entry. It auto-generates `CSRF_SECRET` and `NEXT_AUTH_SECRET` security placeholders, and creates two files:
 
 - `.env.local` — your fully configured environment (with security secrets and `DATABASE_URL`)
 - `.env.local.example` — a reference copy with placeholder instructions

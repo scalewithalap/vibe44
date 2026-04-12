@@ -201,10 +201,12 @@ export function useChat(): UseChatReturn {
     (date: Date): string => {
       const now = new Date();
       const diffMs = now.getTime() - date.getTime();
+      const diffMinutes = Math.floor(diffMs / (1000 * 60));
       const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-      if (diffHours < 1) return t("date.justNow");
+      if (diffMinutes < 1) return t("date.justNow");
+      if (diffHours < 1) return t("date.minutesAgo", { minutes: diffMinutes });
       if (diffHours < 24) return t("date.hoursAgo", { hours: diffHours });
       if (diffDays === 1) return t("date.yesterday");
       if (diffDays < 7) return t("date.daysAgo", { days: diffDays });
@@ -257,7 +259,7 @@ export function useChat(): UseChatReturn {
         .select("id, title, status, updated_at")
         .eq("user_id", user.user.id)
         .order("updated_at", { ascending: false })
-        .limit(3);
+        .limit(2);
 
       if (conversations) {
         setRecentConversations(
@@ -785,6 +787,7 @@ export function useChat(): UseChatReturn {
               role: m.role === "agent" ? "assistant" : "user",
               content: m.content,
             })),
+          stream: !isEscalated && !pendingOfflineTicket,
           skipAiResponse: isEscalated,
           pendingEscalation: pendingEscalation,
           pendingOfflineTicket: pendingOfflineTicket,
@@ -805,59 +808,44 @@ export function useChat(): UseChatReturn {
         });
 
         if (!response.ok) {
-          throw new Error(tError("sendFailed"));
+          const errorData = await response.json().catch(() => ({}));
+          const serverMessage =
+            (errorData as Record<string, string>)?.error ||
+            `HTTP ${response.status}`;
+          console.error(
+            "[useChat] Server error:",
+            response.status,
+            serverMessage,
+          );
+          throw new Error(serverMessage);
         }
 
-        const data = await response.json();
+        const contentType = response.headers.get("Content-Type") || "";
 
-        if (data.conversationId && !conversationId) {
-          setConversationId(data.conversationId);
-        }
+        if (contentType.includes("text/event-stream")) {
+          const newConvId = response.headers.get("X-Conversation-Id");
+          const newGuestId = response.headers.get("X-Guest-Session");
 
-        if (data.guestSessionId && !guestSessionId) {
-          setGuestSessionId(data.guestSessionId);
-          if (typeof window !== "undefined") {
-            localStorage.setItem(
-              STORAGE_KEYS.CHAT_GUEST_SESSION,
-              data.guestSessionId,
-            );
+          if (newConvId && !conversationId) setConversationId(newConvId);
+
+          if (newGuestId && !guestSessionId) {
+            setGuestSessionId(newGuestId);
+            if (typeof window !== "undefined") {
+              localStorage.setItem(STORAGE_KEYS.CHAT_GUEST_SESSION, newGuestId);
+            }
           }
-        }
 
-        if (data.escalated) {
-          setIsEscalated(true);
-          setPendingEscalation(false);
-          setPendingOfflineTicket(false);
-        } else if (data.pendingEscalation !== undefined) {
-          setPendingEscalation(data.pendingEscalation);
-        }
-
-        if (data.pendingOfflineTicket !== undefined) {
-          setPendingOfflineTicket(data.pendingOfflineTicket);
-        }
-        if (data.ticketCreated) {
-          setPendingOfflineTicket(false);
-        }
-
-        if (data.response) {
           const agentMessageId = `agent-${Date.now()}`;
-
           setMessages((prev) => {
-            const responseAlreadyExists = prev.some(
-              (m) => m.role === "agent" && m.content === data.response,
-            );
-            if (responseAlreadyExists) return prev;
-
             const updatedMessages = prev.map((m) =>
               m.id === userMessageId ? { ...m, id: `user-${Date.now()}` } : m,
             );
-
             return [
               ...updatedMessages,
               {
                 id: agentMessageId,
                 role: "agent" as const,
-                content: data.response,
+                content: "",
                 timestamp: new Date().toLocaleTimeString([], {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -866,14 +854,126 @@ export function useChat(): UseChatReturn {
             ];
           });
 
-          if (isVoiceInput && data.response) {
+          if (!response.body) throw new Error("No readable stream in response");
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let fullResponseText = "";
+          let done = false;
+
+          while (!done) {
+            const { value, done: readerDone } = await reader.read();
+            done = readerDone;
+            if (value) {
+              const chunk = decoder.decode(value, { stream: true });
+              const lines = chunk.split("\n");
+
+              for (const line of lines) {
+                if (line.startsWith("data: ")) {
+                  const dataStr = line.slice(6).trim();
+                  if (dataStr === "[DONE]") {
+                    done = true;
+                    break;
+                  }
+                  if (!dataStr) continue;
+
+                  try {
+                    const parsed = JSON.parse(dataStr);
+                    if (parsed.chunk) {
+                      fullResponseText += parsed.chunk;
+                      setMessages((prev) =>
+                        prev.map((m) =>
+                          m.id === agentMessageId
+                            ? { ...m, content: fullResponseText }
+                            : m,
+                        ),
+                      );
+                    }
+                  } catch {
+                    // Ignore parse errors for incomplete chunks
+                  }
+                }
+              }
+            }
+          }
+
+          if (isVoiceInput && fullResponseText) {
             setTimeout(() => {
-              handleSpeakRef.current(agentMessageId, data.response);
+              handleSpeakRef.current(agentMessageId, fullResponseText);
             }, 100);
+          }
+        } else {
+          // Fallback parsing (for escalations, offline tickets, errors)
+          const data = await response.json();
+
+          if (data.conversationId && !conversationId) {
+            setConversationId(data.conversationId);
+          }
+
+          if (data.guestSessionId && !guestSessionId) {
+            setGuestSessionId(data.guestSessionId);
+            if (typeof window !== "undefined") {
+              localStorage.setItem(
+                STORAGE_KEYS.CHAT_GUEST_SESSION,
+                data.guestSessionId,
+              );
+            }
+          }
+
+          if (data.escalated) {
+            setIsEscalated(true);
+            setPendingEscalation(false);
+            setPendingOfflineTicket(false);
+          } else if (data.pendingEscalation !== undefined) {
+            setPendingEscalation(data.pendingEscalation);
+          }
+
+          if (data.pendingOfflineTicket !== undefined) {
+            setPendingOfflineTicket(data.pendingOfflineTicket);
+          }
+          if (data.ticketCreated) {
+            setPendingOfflineTicket(false);
+          }
+
+          if (data.response) {
+            const agentMessageId = `agent-${Date.now()}`;
+
+            setMessages((prev) => {
+              const responseAlreadyExists = prev.some(
+                (m) => m.role === "agent" && m.content === data.response,
+              );
+              if (responseAlreadyExists) return prev;
+
+              const updatedMessages = prev.map((m) =>
+                m.id === userMessageId ? { ...m, id: `user-${Date.now()}` } : m,
+              );
+
+              return [
+                ...updatedMessages,
+                {
+                  id: agentMessageId,
+                  role: "agent" as const,
+                  content: data.response,
+                  timestamp: new Date().toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
+                },
+              ];
+            });
+
+            if (isVoiceInput && data.response) {
+              setTimeout(() => {
+                handleSpeakRef.current(agentMessageId, data.response);
+              }, 100);
+            }
           }
         }
       } catch (err) {
         console.error("[useChat] Send error:", err);
+        const errorMessage =
+          err instanceof Error ? err.message : tError("sendFailed");
+        toast.error(errorMessage);
         setMessages((prev) =>
           prev.map((m) =>
             m.id === userMessageId ? { ...m, id: `error-${Date.now()}` } : m,

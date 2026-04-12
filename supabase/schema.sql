@@ -1595,7 +1595,7 @@ CREATE TABLE IF NOT EXISTS public.knowledge_base (
 -- Index for vector similarity search
 CREATE INDEX IF NOT EXISTS knowledge_base_embedding_idx 
 ON public.knowledge_base 
-USING hnsw (embedding extensions.vector_cosine_ops);
+USING hnsw ((embedding::extensions.halfvec(3072)) extensions.halfvec_cosine_ops);
 
 -- Index for category filtering
 CREATE INDEX IF NOT EXISTS knowledge_base_category_idx 
@@ -1667,7 +1667,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = public, extensions
 AS $$
 BEGIN
   -- SECURITY: Clamp match_count to prevent excessive result sets (L5 audit fix)

@@ -355,71 +355,6 @@ export async function POST(request: NextRequest) {
     if (fullContext) {
       systemInstruction += `\n\n--- USER CONTEXT ---\n${fullContext}`;
     }
-
-    // Handle streaming response
-    if (stream) {
-      const encoder = new TextEncoder();
-      const readableStream = new ReadableStream({
-        async start(controller) {
-          try {
-            const ai = getAIProvider();
-            const messages = buildMessages(message, chatHistory);
-            const generator = ai.streamChat(messages, { systemInstruction });
-            let fullResponse = "";
-
-            for await (const chunk of generator) {
-              fullResponse += chunk;
-              controller.enqueue(
-                encoder.encode(`data: ${JSON.stringify({ chunk })}
-
-`),
-              );
-            }
-
-            // Save assistant response to database (only for authenticated users)
-            if (!isGuest && activeConversationId) {
-              await addMessage(
-                activeConversationId,
-                "assistant",
-                fullResponse,
-                {
-                  stream: true,
-                },
-              );
-
-              // Broadcast to admin panel for real-time updates
-              await broadcastToChannel(
-                "admin-conversations-updates",
-                "new_message",
-                {
-                  conversationId: activeConversationId,
-                  role: "assistant",
-                  messagePreview: fullResponse.slice(0, 100),
-                  timestamp: new Date().toISOString(),
-                },
-              );
-            }
-
-            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-            controller.close();
-          } catch (error) {
-            log.error("[Chat Stream] Error:", error);
-            controller.error(error);
-          }
-        },
-      });
-
-      return new Response(readableStream, {
-        headers: {
-          "Content-Type": "text/event-stream",
-          "Cache-Control": "no-cache",
-          Connection: "keep-alive",
-          "X-Conversation-Id": activeConversationId || "",
-          "X-Guest-Session": isGuest ? guestSessionId || "" : "",
-        },
-      });
-    }
-
     // If skipAiResponse is true (escalated to human), save message and notify admins
     if (skipAiResponse) {
       // Broadcast notification to admin panel for follow-up messages
@@ -713,6 +648,67 @@ export async function POST(request: NextRequest) {
         pendingEscalation: true,
       });
     }
+    // Handle streaming response
+    if (stream) {
+      const encoder = new TextEncoder();
+      const readableStream = new ReadableStream({
+        async start(controller) {
+          try {
+            const ai = getAIProvider();
+            const messages = buildMessages(message, chatHistory);
+            const generator = ai.streamChat(messages, { systemInstruction });
+            let fullResponse = "";
+
+            for await (const chunk of generator) {
+              fullResponse += chunk;
+              controller.enqueue(
+                encoder.encode(`data: ${JSON.stringify({ chunk })}\n\n`),
+              );
+            }
+
+            // Save assistant response to database (only for authenticated users)
+            if (!isGuest && activeConversationId) {
+              await addMessage(
+                activeConversationId,
+                "assistant",
+                fullResponse,
+                {
+                  stream: true,
+                },
+              );
+
+              // Broadcast to admin panel for real-time updates
+              await broadcastToChannel(
+                "admin-conversations-updates",
+                "new_message",
+                {
+                  conversationId: activeConversationId,
+                  role: "assistant",
+                  messagePreview: fullResponse.slice(0, 100),
+                  timestamp: new Date().toISOString(),
+                },
+              );
+            }
+
+            controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+            controller.close();
+          } catch (error) {
+            log.error("[Chat Stream] Error:", error);
+            controller.error(error);
+          }
+        },
+      });
+
+      return new Response(readableStream, {
+        headers: {
+          "Content-Type": "text/event-stream",
+          "Cache-Control": "no-cache",
+          Connection: "keep-alive",
+          "X-Conversation-Id": activeConversationId || "",
+          "X-Guest-Session": isGuest ? guestSessionId || "" : "",
+        },
+      });
+    }
 
     // Handle non-streaming response - only reach here if escalation was NOT detected
     const ai = getAIProvider();
@@ -743,9 +739,34 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     log.error("[Chat] Error:", error);
+
+    // Extract actionable error details for the client
+    let statusCode = 500;
+    let errorDetail = tSupport("serverActions.processMessageError");
+
+    if (error instanceof Error) {
+      const msg = error.message.toLowerCase();
+      if (msg.includes("api key") || msg.includes("authentication") || msg.includes("unauthorized")) {
+        errorDetail = "AI provider authentication failed. Check your API key configuration.";
+        statusCode = 503;
+      } else if (msg.includes("rate limit") || msg.includes("quota") || msg.includes("429")) {
+        errorDetail = "AI provider rate limit exceeded. Please try again in a moment.";
+        statusCode = 429;
+      } else if (msg.includes("timeout") || msg.includes("timed out")) {
+        errorDetail = "AI provider request timed out. Please try again.";
+        statusCode = 504;
+      } else if (msg.includes("unavailable") || msg.includes("high demand") || msg.includes("503") || msg.includes("overloaded")) {
+        errorDetail = "AI provider is temporarily unavailable due to high demand. Please try again in a moment.";
+        statusCode = 503;
+      } else if (msg.includes("model") && (msg.includes("not found") || msg.includes("does not exist"))) {
+        errorDetail = `AI model configuration error: ${error.message}`;
+        statusCode = 503;
+      }
+    }
+
     return NextResponse.json(
-      { error: tSupport("serverActions.processMessageError") }, // Fallback: tSupport("serverActions.processMessageError")
-      { status: 500 },
+      { error: errorDetail },
+      { status: statusCode },
     );
   }
 }

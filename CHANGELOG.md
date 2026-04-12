@@ -315,7 +315,7 @@
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
 - **System Prompt** — `.agents/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
-- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXTAUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); TypeScript 5.9.3 strict, `tsup` ESM bundle, 16 Vitest unit tests
+- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); TypeScript 5.9.3 strict, `tsup` ESM bundle, 16 Vitest unit tests
 
 ### 📢 Marketing Pages
 

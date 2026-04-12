@@ -218,9 +218,27 @@ export class GeminiProvider implements AIProvider {
       throw new Error("[GeminiProvider] No embedding returned from Gemini API");
     }
 
+    // Guard: Ensure output matches the expected dimensionality for pgvector.
+    // Some models may ignore `outputDimensionality` and return their default (e.g., 768).
+    // Truncate if too long, zero-pad if too short to prevent pgvector dimension mismatch errors.
+    let finalEmbedding = embedding;
+    if (embedding.length !== EMBEDDING_DIMENSIONS) {
+      console.warn(
+        `[GeminiProvider] Embedding dimension mismatch: got ${embedding.length}, expected ${EMBEDDING_DIMENSIONS}. Adjusting to match DB schema.`,
+      );
+      if (embedding.length > EMBEDDING_DIMENSIONS) {
+        finalEmbedding = embedding.slice(0, EMBEDDING_DIMENSIONS);
+      } else {
+        finalEmbedding = [
+          ...embedding,
+          ...new Array(EMBEDDING_DIMENSIONS - embedding.length).fill(0),
+        ];
+      }
+    }
+
     return {
-      embedding,
-      dimensions: embedding.length,
+      embedding: finalEmbedding,
+      dimensions: finalEmbedding.length,
     };
   }
 
