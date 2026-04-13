@@ -57,7 +57,7 @@ export const listKeys = protectedProcedure.handler(async ({ context }) => {
 
   return keys.map((k) => ({
     ...k,
-    keyHint: `${k.keyPrefix}...`,
+    keyHint: `${k.keyPrefix}...`, // prefix stored by generateApiKey()
   }));
 });
 

@@ -443,6 +443,10 @@ const messages = {
         createNew: "Create New Key",
         create: "Create Key",
         cancel: "Cancel",
+        revoke: "Revoke Key",
+        revoking: "Revoking...",
+        creating: "Creating...",
+        revokeConfirm: "Yes, Revoke Key",
       },
       toasts: {
         copied: "Copied to clipboard",
@@ -453,6 +457,10 @@ const messages = {
         nameRequired: "Please enter a name for the key",
       },
       keyNameLabel: "Key Name",
+      createdOn: "(Created on {date})",
+      revokeConfirmTitle: "Revoke API Key",
+      revokeConfirmDesc:
+        "Are you sure you want to revoke <bold>{name}</bold>? This action cannot be undone and any applications using this key will stop working immediately.",
       usageLimit: "{count} of {max} keys used",
     },
     Affiliate: {

@@ -75,17 +75,6 @@ export function GlowCard({
       }}
       {...props}
     >
-      {/* Iridescent Shine Effect (Animated)
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          background: `linear-gradient(105deg, transparent 40%, ${baseColor}20 45%, white 50%, ${baseColor}20 55%, transparent 60%)`,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
-      */}
-
       {/* Subtle Mesh Gradient Background (Static/Hover-Transform) */}
       <div
         className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl"

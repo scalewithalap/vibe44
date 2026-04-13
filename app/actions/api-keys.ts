@@ -11,6 +11,10 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import {
+  generateApiKey,
+  validateApiKey as validateApiKeyService,
+} from "@/lib/api-keys";
 
 /**
  * =============================================================================
@@ -29,7 +33,6 @@ import { apiKeys } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
-import { createHash, randomBytes } from "crypto";
 import {
   getApiKeySchemas,
   type CreateApiKeyInput,
@@ -38,22 +41,8 @@ import {
 } from "@/lib/validations";
 import { getTranslations } from "next-intl/server";
 
-// -----------------------------------------------------------------------------
-// HELPERS
-// -----------------------------------------------------------------------------
-
-/**
- * Generates a cryptographically secure API key.
- * Format: sk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxx
- */
-function generateApiKey(): { key: string; prefix: string; hash: string } {
-  const randomPart = randomBytes(24).toString("hex");
-  const key = `sk_live_${randomPart}`;
-  const prefix = key.substring(0, 12) + "...";
-  const hash = createHash("sha256").update(key).digest("hex");
-
-  return { key, prefix, hash };
-}
+// NOTE: generateApiKey, hashApiKey, and validateApiKeyService
+// are imported from @/lib/api-keys (single source of truth).
 
 // -----------------------------------------------------------------------------
 // CREATE API KEY
@@ -90,8 +79,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
   }
 
   try {
-    // Generate key
-    const { key, prefix, hash } = generateApiKey();
+    // Generate key via canonical service
+    const { key, keyPrefix, keyHash } = generateApiKey();
 
     // Calculate expiration
     let expiresAt: Date | null = null;
@@ -106,8 +95,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
       .values({
         userId: user.id,
         name,
-        keyHash: hash,
-        keyPrefix: prefix,
+        keyHash,
+        keyPrefix,
         scopes,
         expiresAt,
       })
@@ -328,42 +317,27 @@ export async function getApiKeys() {
 
 /**
  * Validates an API key and returns the associated user ID.
+ * Delegates to the canonical service in @/lib/api-keys.
  * For use in API route authentication.
  */
 export async function validateApiKey(
   key: string,
 ): Promise<{ valid: boolean; userId?: string; scopes?: string }> {
-  if (!key || !key.startsWith("sk_live_")) {
+  if (!key) {
     return { valid: false };
   }
 
   try {
-    const hash = createHash("sha256").update(key).digest("hex");
+    const result = await validateApiKeyService(key);
 
-    const [apiKey] = await db
-      .select()
-      .from(apiKeys)
-      .where(and(eq(apiKeys.keyHash, hash), eq(apiKeys.isActive, true)));
-
-    if (!apiKey) {
+    if (!result) {
       return { valid: false };
     }
-
-    // Check expiration
-    if (apiKey.expiresAt && new Date() > new Date(apiKey.expiresAt)) {
-      return { valid: false };
-    }
-
-    // Update last used timestamp
-    await db
-      .update(apiKeys)
-      .set({ lastUsedAt: new Date() })
-      .where(eq(apiKeys.id, apiKey.id));
 
     return {
       valid: true,
-      userId: apiKey.userId,
-      scopes: apiKey.scopes || "read",
+      userId: result.userId,
+      scopes: result.scopes,
     };
   } catch (error) {
     captureError(error, "validateApiKey");

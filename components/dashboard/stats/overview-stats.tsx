@@ -120,16 +120,6 @@ function CrystalCard({
           : undefined,
       }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          backgroundImage: `linear-gradient(105deg, transparent 40%, ${stat.chartColor}20 45%, white 50%, ${stat.chartColor}20 55%, transparent 60%)`,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
-
       {/* Subtle Mesh Gradient Background */}
       <div
         className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"

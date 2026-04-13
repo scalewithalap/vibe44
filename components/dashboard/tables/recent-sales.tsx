@@ -111,17 +111,6 @@ export function RecentSales({
           : undefined,
       }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          backgroundImage: mounted
-            ? `linear-gradient(105deg, transparent 40%, ${chartColor}${isDark ? "05" : "10"} 45%, ${isDark ? "rgba(255,255,255,0.05)" : "white"} 50%, ${chartColor}${isDark ? "05" : "10"} 55%, transparent 60%)`
-            : undefined,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
 
       <div className="relative z-10">
         <div className="p-6 border-b border-border/40 flex items-center justify-between">

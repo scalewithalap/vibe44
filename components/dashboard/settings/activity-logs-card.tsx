@@ -124,15 +124,6 @@ export function ActivityLogsCard() {
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, rgba(16, 185, 129, 0.1) 100%)`,
       }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          background: `linear-gradient(105deg, transparent 40%, rgba(16, 185, 129, 0.1) 45%, white 50%, rgba(16, 185, 129, 0.1) 55%, transparent 60%)`,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
 
       {/* Subtle Mesh Gradient Background */}
       <div

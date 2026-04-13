@@ -36,8 +36,8 @@ import type {
 
 const MURF_API_KEY = process.env.MURFAI_API_KEY;
 
-/** Global endpoint auto-routes to nearest region */
-const MURF_BASE_URL = "https://global.api.murf.ai/v1/speech";
+/** Base API endpoint */
+const MURF_BASE_URL = "https://api.murf.ai/v1/speech";
 
 /** Default voice — "Natalie" (en-US, female, natural conversational) */
 const DEFAULT_VOICE_ID = "Natalie";

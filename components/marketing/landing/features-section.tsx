@@ -518,7 +518,7 @@ const ApiDocsHeader = () => (
         </div>
         <div className="text-slate-500 font-mono mt-2">
           <span className="text-rose-400">Authorization</span>: Bearer
-          sk_test_...
+          sk_live_...
         </div>
         <div className="text-emerald-300 mt-4 bg-emerald-950/30 p-4 rounded-xl border border-emerald-900/50">
           <span className="text-slate-400 block mb-2">200 OK</span>

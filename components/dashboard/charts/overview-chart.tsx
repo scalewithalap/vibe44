@@ -94,17 +94,6 @@ export function OverviewChart({
           : undefined,
       }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          backgroundImage: mounted
-            ? `linear-gradient(105deg, transparent 40%, ${chartColor}${isDark ? "05" : "10"} 45%, ${isDark ? "rgba(255,255,255,0.05)" : "white"} 50%, ${chartColor}${isDark ? "05" : "10"} 55%, transparent 60%)`
-            : undefined,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
 
       <div className="relative z-10">
         <div className="mb-6 flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-0">

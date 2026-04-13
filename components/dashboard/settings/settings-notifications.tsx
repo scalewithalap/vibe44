@@ -96,7 +96,6 @@ export function SettingsNotifications() {
 
   return (
     <GlowCard color="amber">
-      {/* Content removed: Iridescent Shine Effect and Mesh Gradient (handled by GlowCard) */}
 
       <div className="flex items-center gap-4 mb-6 relative z-10">
         <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">

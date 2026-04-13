@@ -14,7 +14,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { apiKeys } from "@/lib/db/schema";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
 import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
@@ -68,10 +68,10 @@ export async function GET() {
       .where(eq(apiKeys.userId, user.id))
       .orderBy(desc(apiKeys.createdAt));
 
-    // Mask keys: show only prefix
+    // Use the stored keyPrefix which now includes prefix, ellipsis, and suffix
     const formatted = keys.map((k) => ({
       ...k,
-      keyHint: `${k.keyPrefix}...`,
+      keyHint: k.keyPrefix,
     }));
 
     return NextResponse.json(formatted);
@@ -113,6 +113,19 @@ export async function POST(request: Request) {
     }
 
     const { name, scopes, expiresInDays } = parsed.data;
+
+    // Ensure the name is unique for this user
+    const [existingKey] = await db
+      .select({ id: apiKeys.id })
+      .from(apiKeys)
+      .where(and(eq(apiKeys.userId, user.id), eq(apiKeys.name, name)));
+
+    if (existingKey) {
+      return NextResponse.json(
+        { error: "An API key with this name already exists." },
+        { status: 400 },
+      );
+    }
 
     // Limit: max 10 keys per user
     const [countResult] = await db

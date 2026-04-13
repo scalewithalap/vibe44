@@ -71,26 +71,26 @@ describe("API Keys Service", () => {
   // ---------------------------------------------------------------------------
 
   describe("generateApiKey", () => {
-    it("should generate a key starting with sk_", async () => {
+    it("should generate a key starting with sk_live_", async () => {
       const { generateApiKey } = await import("@/lib/api-keys");
       const { key } = generateApiKey();
 
-      expect(key).toMatch(/^sk_/);
+      expect(key).toMatch(/^sk_live_/);
     });
 
-    it("should generate a full key of correct length (sk_ + 64 hex chars)", async () => {
+    it("should generate a full key of correct length (sk_live_ + 64 hex chars)", async () => {
       const { generateApiKey } = await import("@/lib/api-keys");
       const { key } = generateApiKey();
 
-      // sk_ (3 chars) + 64 hex chars = 67 total
-      expect(key).toHaveLength(67);
+      // sk_live_ (8 chars) + 64 hex chars = 72 total
+      expect(key).toHaveLength(72);
     });
 
-    it("should generate prefix as first 12 chars of key", async () => {
+    it("should generate prefix as first 15 chars of key", async () => {
       const { generateApiKey } = await import("@/lib/api-keys");
       const { key, keyPrefix } = generateApiKey();
 
-      expect(keyPrefix).toBe(key.substring(0, 12));
+      expect(keyPrefix).toBe(key.substring(0, 15));
     });
 
     it("should generate deterministic hash from the key", async () => {
@@ -171,7 +171,7 @@ describe("API Keys Service", () => {
 
       const { validateApiKey } = await import("@/lib/api-keys");
       const result = await validateApiKey(
-        "sk_test_valid_key_here_000000000000000000000000000000000000000000000",
+        "sk_live_test_valid_key_here_00000000000000000000000000000000000000000000",
       );
 
       expect(result).toEqual({
@@ -189,7 +189,7 @@ describe("API Keys Service", () => {
 
       const { validateApiKey } = await import("@/lib/api-keys");
       const result = await validateApiKey(
-        "sk_invalid_key_does_not_exist_00000000000000000000000000000000000000",
+        "sk_live_invalid_key_does_not_exist_0000000000000000000000000000000000000",
       );
 
       expect(result).toBeNull();
@@ -214,7 +214,7 @@ describe("API Keys Service", () => {
 
       const { validateApiKey } = await import("@/lib/api-keys");
       const result = await validateApiKey(
-        "sk_expired_key_test_000000000000000000000000000000000000000000000000",
+        "sk_live_expired_key_test_000000000000000000000000000000000000000000000000",
       );
 
       expect(result).toBeNull();
@@ -241,7 +241,7 @@ describe("API Keys Service", () => {
 
       const { validateApiKey } = await import("@/lib/api-keys");
       await validateApiKey(
-        "sk_valid_active_key_0000000000000000000000000000000000000000000000000",
+        "sk_live_valid_active_key_000000000000000000000000000000000000000000000000",
       );
 
       expect(mockDbUpdate).toHaveBeenCalled();

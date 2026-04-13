@@ -221,14 +221,6 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
       className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-blue-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
       style={{ boxShadow: "0 8px 32px -8px rgba(59, 130, 246, 0.2)" }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          background: `linear-gradient(105deg, transparent 40%, rgba(59, 130, 246, 0.1) 45%, white 50%, rgba(59, 130, 246, 0.1) 55%, transparent 60%)`,
-          backgroundSize: "200% 100%",
-        }}
-      />
 
       <div className="relative z-10 space-y-8">
         <h3 className="font-heading text-lg font-semibold text-slate-700">
@@ -456,14 +448,6 @@ export function BillingContent() {
               className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
               style={{ boxShadow: "0 8px 32px -8px rgba(16, 185, 129, 0.2)" }}
             >
-              {/* Iridescent Shine Effect */}
-              <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                style={{
-                  background: `linear-gradient(105deg, transparent 40%, rgba(16, 185, 129, 0.1) 45%, white 50%, rgba(16, 185, 129, 0.1) 55%, transparent 60%)`,
-                  backgroundSize: "200% 100%",
-                }}
-              />
 
               <div className="relative z-10 flex flex-col h-full justify-between space-y-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

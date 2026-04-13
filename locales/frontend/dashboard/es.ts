@@ -448,6 +448,10 @@ const messages = {
         createNew: "Crear Nueva Clave",
         create: "Crear Clave",
         cancel: "Cancelar",
+        revoke: "Revocar Clave",
+        revoking: "Revocando...",
+        creating: "Creando...",
+        revokeConfirm: "Sí, Revocar Clave",
       },
       toasts: {
         copied: "Copiado al portapapeles",
@@ -458,6 +462,10 @@ const messages = {
         nameRequired: "Por favor ingresa un nombre para la clave",
       },
       keyNameLabel: "Nombre de la Clave",
+      createdOn: "(Creado el {date})",
+      revokeConfirmTitle: "Revocar Clave API",
+      revokeConfirmDesc:
+        "¿Estás seguro de que quieres revocar <bold>{name}</bold>? Esta acción no se puede deshacer.",
       usageLimit: "{count} de {max} claves usadas",
     },
     Affiliate: {

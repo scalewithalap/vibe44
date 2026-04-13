@@ -24,7 +24,15 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Check, Copy, Plus, Trash2, Key } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Plus,
+  Trash2,
+  Key,
+  XCircle,
+  AlertTriangle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 import { useTranslations, useFormatter } from "next-intl";
@@ -79,6 +87,10 @@ export function ApiKeysCard() {
   const [creating, setCreating] = useState(false);
   const [newKeyName, setNewKeyName] = useState("");
   const [createdKey, setCreatedKey] = useState<NewKeyResponse | null>(null);
+
+  // Revoke confirmation state
+  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
+  const [keyToRevoke, setKeyToRevoke] = useState<ApiKey | null>(null);
 
   // Fetch keys on mount
   const fetchKeys = useCallback(async () => {
@@ -187,38 +199,147 @@ export function ApiKeysCard() {
     <div
       className="rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.01] hover:bg-white/80 shadow-xl relative overflow-hidden group"
       style={{
-        boxShadow: `0 8px 32px -8px rgba(6, 182, 212, 0.2)`,
-        background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, rgba(6, 182, 212, 0.1) 100%)`,
+        boxShadow: `0 8px 32px -8px var(--primary-shadow, rgba(var(--primary), 0.2))`,
+        background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, var(--primary-glow, rgba(var(--primary), 0.1)) 100%)`,
       }}
     >
-      {/* Iridescent Shine Effect */}
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-        style={{
-          background: `linear-gradient(105deg, transparent 40%, rgba(6, 182, 212, 0.1) 45%, white 50%, rgba(6, 182, 212, 0.1) 55%, transparent 60%)`,
-          backgroundSize: "200% 100%",
-          animation: "shimmer 2s infinite linear",
-        }}
-      />
-
       {/* Subtle Mesh Gradient Background */}
-      <div
-        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
-        style={{ background: "#06b6d4" }} // Cyan-500
-      />
+      <div className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150 bg-primary" />
 
-      <div className="flex items-center gap-4 mb-6 relative z-10">
-        <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
-          <Key className="size-6 text-cyan-600" strokeWidth={2.5} />
+      <div className="flex items-center justify-between gap-4 mb-6 relative z-10">
+        <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+            <Key className="size-6 text-primary" strokeWidth={2.5} />
+          </div>
+          <div>
+            <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
+              {t("cardTitle")}
+            </h3>
+            <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase font-heading">
+              {t("cardDesc")}
+            </p>
+          </div>
         </div>
-        <div>
-          <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
-            {t("cardTitle")}
-          </h3>
-          <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
-            {t("cardDesc")}
-          </p>
-        </div>
+
+        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+          <DialogTrigger asChild>
+            <Button
+              size="sm"
+              className="h-10 px-4 gap-2 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground backdrop-blur-md transition-all font-semibold font-heading rounded-lg"
+              disabled={keys.length >= 10}
+            >
+              <Plus className="h-4 w-4" />
+              {t("buttons.createNew")}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[600px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl rounded-2xl">
+            {createdKey ? (
+              <div className="space-y-4">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-heading font-bold">
+                    {t("title")}
+                  </DialogTitle>
+                  <DialogDescription className="font-body text-sm">
+                    {t("copyKeyDesc")}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                  <Label className="font-body text-sm font-medium mb-2 block">
+                    {t("yourKey")}
+                  </Label>
+                  <div className="flex items-center gap-2 mt-2">
+                    <code className="flex-1 px-3 py-2 bg-slate-100 text-primary rounded-lg text-md font-mono break-all border border-white/10 shadow-inner">
+                      {createdKey.key}
+                    </code>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="h-10 w-10 rounded-lg border-border bg-white/5 hover:bg-white/10"
+                      onClick={() => copyToClipboard(createdKey.key, "new")}
+                    >
+                      {copiedId === "new" ? (
+                        <Check className="h-5 w-5 text-green-700 dark:text-green-300" />
+                      ) : (
+                        <Copy className="h-5 w-5" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button
+                    onClick={resetCreateDialog}
+                    className="h-10 w-full gap-2 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground transition-all font-bold font-heading rounded-xl"
+                  >
+                    <Check className="h-4 w-4" />
+                    {tCommon("done")}
+                  </Button>
+                </DialogFooter>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleCreate();
+                }}
+                className="space-y-4"
+              >
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-heading font-bold">
+                    {t("createTitle")}
+                  </DialogTitle>
+                  <DialogDescription className="font-body text-sm">
+                    {t("createDesc")}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="py-4">
+                  <Label
+                    htmlFor="key-name"
+                    className="font-body text-sm font-medium mb-2 block"
+                  >
+                    {t("keyNameLabel")}
+                  </Label>
+                  <Input
+                    id="key-name"
+                    placeholder={t("placeholder")}
+                    value={newKeyName}
+                    onChange={(e) => setNewKeyName(e.target.value)}
+                    className="h-10 bg-white/40 border-border focus:border-primary focus:ring-primary/20 font-body rounded-lg shadow-sm transition-all"
+                    disabled={creating}
+                    autoFocus
+                  />
+                </div>
+                <DialogFooter className="gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setCreateOpen(false)}
+                    disabled={creating}
+                    className="h-10 px-4 font-heading font-semibold hover:bg-secondary rounded-lg"
+                  >
+                    {t("buttons.cancel")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={creating}
+                    className="h-10 px-6 gap-2 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground transition-all font-bold font-heading rounded-lg"
+                  >
+                    {creating ? (
+                      <>
+                        <span className="ml-0.5 animate-spin">⏳</span>
+                        {t("buttons.creating")}
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="h-4 w-4" />
+                        {t("buttons.create")}
+                      </>
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
       <CardContent className="space-y-4 relative z-10">
         {keys.length === 0 ? (
@@ -238,38 +359,33 @@ export function ApiKeysCard() {
               className="flex items-center justify-between p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
             >
               <div className="flex flex-col gap-1">
-                <span className="text-sm font-medium font-body">{k.name}</span>
-                <code className="text-xs font-mono text-muted-foreground bg-black/20 px-1 py-0.5 rounded">
-                  {k.keyHint}
-                </code>
+                <p className="text-md font-medium font-body flex items-center gap-1">
+                  {k.name}{" "}
+                  <span className="text-xs text-muted-foreground">
+                    {t("createdOn", {
+                      date: formatKeyDate(k.createdAt),
+                    })}
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground">{k.keyHint}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground hidden sm:block font-body">
-                  {formatKeyDate(k.createdAt)}
-                </span>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 hover:bg-white/10"
-                  onClick={() => copyToClipboard(k.keyHint, k.id)}
-                >
-                  {copiedId === k.id ? (
-                    <Check className="h-4 w-4 text-green-500" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 hover:bg-destructive/20 text-muted-foreground hover:text-destructive"
-                  onClick={() => handleDelete(k.id)}
+                  size="sm"
+                  variant="outline"
+                  className="h-8 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => {
+                    setKeyToRevoke(k);
+                    setRevokeConfirmOpen(true);
+                  }}
                   disabled={deleting === k.id}
                 >
                   {deleting === k.id ? (
-                    <span className="h-4 w-4 animate-spin">⏳</span>
+                    t("buttons.revoking")
                   ) : (
-                    <Trash2 className="h-4 w-4" />
+                    <span className="flex items-center gap-2">
+                      <Trash2 className="h-4 w-4" /> {t("buttons.revoke")}
+                    </span>
                   )}
                 </Button>
               </div>
@@ -277,104 +393,89 @@ export function ApiKeysCard() {
           ))
         )}
       </CardContent>
-      <CardFooter className="flex justify-between border-t border-slate-200/50 pt-4 relative z-10">
+      <CardFooter className="flex justify-between border-t border-border/50 pt-4 relative z-10">
         <span className="text-xs text-muted-foreground flex items-center font-body">
           {t("usageLimit", { count: keys.length, max: 10 })}
         </span>
-        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogTrigger asChild>
-            <Button
-              size="sm"
-              className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
-              disabled={keys.length >= 10}
-            >
-              <Plus className="h-3.5 w-3.5" />
-              {t("buttons.createNew")}
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
-            {createdKey ? (
-              <>
-                <DialogHeader>
-                  <DialogTitle>{t("title")}</DialogTitle>
-                  <DialogDescription className="font-body">
-                    {t("copyKeyDesc")}
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-4">
-                  <Label className="font-body">{t("yourKey")}</Label>
-                  <div className="flex items-center gap-2 mt-2">
-                    <code className="flex-1 p-3 bg-black/40 rounded-lg text-sm font-mono break-all border border-white/10">
-                      {createdKey.key}
-                    </code>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => copyToClipboard(createdKey.key, "new")}
-                    >
-                      {copiedId === "new" ? (
-                        <Check className="h-4 w-4 text-green-500" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button
-                    onClick={resetCreateDialog}
-                    className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
-                  >
-                    {tCommon("done")}
-                  </Button>
-                </DialogFooter>
-              </>
-            ) : (
-              <>
-                <DialogHeader>
-                  <DialogTitle>{t("createTitle")}</DialogTitle>
-                  <DialogDescription className="font-body">
-                    {t("createDesc")}
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="py-4">
-                  <Label htmlFor="key-name" className="font-body">
-                    {t("keyNameLabel")}
-                  </Label>
-                  <Input
-                    id="key-name"
-                    placeholder={t("placeholder")}
-                    value={newKeyName}
-                    onChange={(e) => setNewKeyName(e.target.value)}
-                    className="mt-2 bg-white/5 border-white/10 font-body"
-                    disabled={creating}
-                  />
-                </div>
-                <DialogFooter>
-                  <Button
-                    variant="outline"
-                    onClick={() => setCreateOpen(false)}
-                    disabled={creating}
-                    className="font-heading"
-                  >
-                    {t("buttons.cancel")}
-                  </Button>
-                  <Button
-                    onClick={handleCreate}
-                    disabled={creating}
-                    className="h-9 gap-1 shadow-lg shadow-primary/20 bg-primary/90 hover:bg-primary backdrop-blur-md transition-all font-medium font-heading"
-                  >
-                    {t("buttons.create")}
-                    {creating && (
-                      <span className="ml-0.5 animate-spin">⏳</span>
-                    )}
-                  </Button>
-                </DialogFooter>
-              </>
-            )}
-          </DialogContent>
-        </Dialog>
       </CardFooter>
+
+      {/* Revoke Confirmation Dialog */}
+      <Dialog
+        open={revokeConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRevokeConfirmOpen(false);
+            setKeyToRevoke(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[450px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl rounded-2xl p-0 overflow-hidden border-none shadow-2xl">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (keyToRevoke) {
+                handleDelete(keyToRevoke.id);
+                setRevokeConfirmOpen(false);
+                setKeyToRevoke(null);
+              }
+            }}
+          >
+            <div className="p-8 space-y-6">
+              <DialogHeader>
+                <div className="h-14 w-14 rounded-2xl bg-destructive/10 flex items-center justify-center mb-2">
+                  <AlertTriangle className="size-8 text-destructive" />
+                </div>
+                <DialogTitle className="text-2xl font-heading font-bold text-foreground">
+                  {t("revokeConfirmTitle")}
+                </DialogTitle>
+                <DialogDescription className="font-body text-base text-muted-foreground leading-relaxed">
+                  {t.rich("revokeConfirmDesc", {
+                    name: keyToRevoke?.name || "",
+                    bold: (chunks) => (
+                      <span className="font-bold text-foreground underline decoration-destructive/30 decoration-2 underline-offset-4">
+                        {chunks}
+                      </span>
+                    ),
+                  })}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="flex gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setRevokeConfirmOpen(false);
+                    setKeyToRevoke(null);
+                  }}
+                  disabled={deleting !== null}
+                  className="flex-1 h-12 font-heading font-bold rounded-xl border-border hover:bg-secondary gap-2 transition-all active:scale-95"
+                >
+                  <XCircle className="size-4" />
+                  {t("buttons.cancel")}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={deleting !== null}
+                  className="flex-1 h-12 gap-2 shadow-lg shadow-destructive/20 bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all font-bold font-heading rounded-xl active:scale-95"
+                  autoFocus
+                >
+                  {deleting ? (
+                    <>
+                      <span className="ml-0.5 animate-spin">⏳</span>
+                      {t("buttons.revoking")}
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="size-4" />
+                      {t("buttons.revokeConfirm")}
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
