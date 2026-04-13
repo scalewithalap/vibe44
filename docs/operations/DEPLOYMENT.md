@@ -38,7 +38,7 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `ELEVENLABS_API_KEY`               | Voice (TTS/STT)    |
 | `UPSTASH_REDIS_REST_URL` + `TOKEN` | Edge rate limiting |
 | `SENTRY_DSN` + `SENTRY_AUTH_TOKEN` | Error monitoring   |
-| `NEXT_PUBLIC_ANALYTICS_PROVIDER`   | Analytics          |
+| `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | Analytics          |
 
 ### 3. Build Settings
 

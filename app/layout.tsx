@@ -20,7 +20,7 @@ import { MotionProvider } from "@/components/providers/motion-provider";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { LazyChatWidget as ChatWidget } from "@/components/support/public/lazy-chat-widget";
 import { config } from "@/lib/config";
-import { isAiChatEnabled } from "@/lib/config/app";
+import { isAiChatEnabled, isVoiceEnabled, isSTTEnabled } from "@/lib/config";
 import "./globals.css";
 
 // =============================================================================
@@ -154,7 +154,9 @@ export default async function RootLayout({
                 },
               }}
             />
-            {isAiChatEnabled() && <ChatWidget />}
+            {isAiChatEnabled() && (
+              <ChatWidget voiceEnabled={isVoiceEnabled()} sttEnabled={isSTTEnabled()} />
+            )}
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

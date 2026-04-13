@@ -48,13 +48,6 @@ vi.mock("@/lib/ai/providers/deepseek", () => ({
   DeepSeekProvider: MockDeepSeekProvider,
 }));
 
-vi.mock("@/lib/ai/elevenlabs", () => ({
-  generateVoice: vi.fn(),
-  generateVoiceBase64: vi.fn(),
-  generateVoiceStream: vi.fn(),
-  transcribeAudio: vi.fn(),
-  AVAILABLE_VOICES: [],
-}));
 
 vi.mock("@/lib/ai/context", () => ({
   getUserContext: vi.fn(),

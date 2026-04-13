@@ -65,7 +65,7 @@ export function GlowCard({
       className={cn(
         "group relative overflow-hidden rounded-3xl border border-white/80 p-6 shadow-xl",
         "backdrop-blur-2xl transition-all duration-500",
-        "hover:scale-[1.02] hover:bg-white/80",
+        "hover:bg-white/80",
         className,
       )}
       style={{
@@ -75,7 +75,7 @@ export function GlowCard({
       }}
       {...props}
     >
-      {/* Iridescent Shine Effect (Animated) */}
+      {/* Iridescent Shine Effect (Animated)
       <div
         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
         style={{
@@ -84,10 +84,11 @@ export function GlowCard({
           animation: "shimmer 2s infinite linear",
         }}
       />
+      */}
 
       {/* Subtle Mesh Gradient Background (Static/Hover-Transform) */}
       <div
-        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
+        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl"
         style={{ background: baseColor }}
       />
 

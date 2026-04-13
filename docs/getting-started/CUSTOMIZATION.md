@@ -105,13 +105,13 @@ if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 
 ## 🌐 Internationalization (i18n)
 
-| Property    | Value                        |
-| :---------- | :--------------------------- |
-| Library     | `next-intl`                  |
-| Locales     | `en`, `es`, `fr`             |
-| Gate        | `config.features.i18n`       |
-| Strategy    | Cookie-based (no URL prefix) |
-| Sub-modules | 14 domains, 40+ namespaces   |
+| Property    | Value                               |
+| :---------- | :---------------------------------- |
+| Library     | `next-intl`                         |
+| Locales     | `en`, `es`, `fr`                    |
+| Gate        | `config.features.i18n`              |
+| Strategy    | Cookie-based (no URL prefix)        |
+| Sub-modules | 14 domains, 40+ namespaces          |
 | Globals     | `company`, `app_name` via `i18n.ts` |
 
 Full ref: `.agents/skills/i18n/SKILL.md`.
@@ -155,7 +155,7 @@ Global variables like `company` and `app_name` are injected via `i18n.ts` using 
 One env var:
 
 ```bash
-NEXT_PUBLIC_ANALYTICS_PROVIDER=datafast
+NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast
 ```
 
 | Provider  | Env Var(s)                              | Integration |

@@ -113,7 +113,7 @@ ngrok http 3000  # All others
 | Problem             | Fix                                                  |
 | :------------------ | :--------------------------------------------------- |
 | "API key not valid" | Verify `GEMINI_API_KEY`, enable API                  |
-| Embeddings failing  | Ensure `@google/genai` SDK is up to date               |
+| Embeddings failing  | Ensure `@google/genai` SDK is up to date             |
 | Widget not loading  | `config.features.aiChat` = `true`                    |
 | RAG empty           | Re-embed after model change, enable pgvector         |
 | Mic denied          | HTTPS (or localhost), check permissions              |
@@ -137,14 +137,14 @@ ngrok http 3000  # All others
 
 ## 📊 Analytics
 
-| Problem              | Fix                                      |
-| :------------------- | :--------------------------------------- |
-| Not loading          | Verify `NEXT_PUBLIC_ANALYTICS_PROVIDER`  |
-| PostHog not tracking | Host URL must start with `https:`        |
-| GA4 ID rejected      | Only `G-` prefix (not `UA-`)             |
-| Duplicate pageviews  | Plausible/Pirsch/DataFast auto-track     |
-| SSR hydration        | `"use client"` on analytics components   |
-| PII leak             | `trackSignup()` excludes email by design |
+| Problem              | Fix                                       |
+| :------------------- | :---------------------------------------- |
+| Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER` |
+| PostHog not tracking | Host URL must start with `https:`         |
+| GA4 ID rejected      | Only `G-` prefix (not `UA-`)              |
+| Duplicate pageviews  | Plausible/Pirsch/DataFast auto-track      |
+| SSR hydration        | `"use client"` on analytics components    |
+| PII leak             | `trackSignup()` excludes email by design  |
 
 ---
 

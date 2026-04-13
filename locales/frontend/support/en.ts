@@ -235,6 +235,8 @@ const messages = {
       transcriptionFailed: "Failed to transcribe audio",
       voiceGenerationError: "Failed to generate voice",
       voiceStreamError: "Failed to generate voice stream",
+      sttNotAvailable:
+        "Speech-to-text is not available with the current voice provider",
       createConversationError: "Failed to create conversation",
     },
   },

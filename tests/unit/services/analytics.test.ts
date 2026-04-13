@@ -153,7 +153,7 @@ describe("Analytics Subsystem", () => {
       // @ts-expect-error — intentionally removing window for SSR test
       delete global.window;
 
-      vi.stubEnv("NEXT_PUBLIC_ANALYTICS_PROVIDER", "posthog");
+      vi.stubEnv("NEXT_EXTERNAL_ANALYTICS_PROVIDER", "posthog");
 
       const { getAnalyticsAdapter } = await import("@/lib/analytics");
       const adapter = getAnalyticsAdapter();
@@ -175,7 +175,7 @@ describe("Analytics Subsystem", () => {
 
   describe("Event Helpers", () => {
     it("trackSignup should NOT accept email field (B1 — PII protection)", async () => {
-      vi.stubEnv("NEXT_PUBLIC_ANALYTICS_PROVIDER", "datafast");
+      vi.stubEnv("NEXT_EXTERNAL_ANALYTICS_PROVIDER", "datafast");
 
       const { trackSignup } = await import("@/lib/analytics");
 
@@ -189,7 +189,7 @@ describe("Analytics Subsystem", () => {
     });
 
     it("trackSignup should accept all supported auth methods (Q2)", async () => {
-      vi.stubEnv("NEXT_PUBLIC_ANALYTICS_PROVIDER", "datafast");
+      vi.stubEnv("NEXT_EXTERNAL_ANALYTICS_PROVIDER", "datafast");
 
       const { trackSignup } = await import("@/lib/analytics");
 

@@ -14,6 +14,7 @@ metadata:
   version: "1.0"
 user-invocable: false
 ---
+
 # Backend Architecture
 
 > **Source of Truth** for all backend development. Read `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`) for exact column definitions. Read `lib/config/` (barrel: `lib/config.ts`) for pricing, features, and limits.
@@ -31,8 +32,8 @@ user-invocable: false
 >
 > **Supabase Client Matrix:**
 >
-> | Context                   | Client                        | Import                    |
-> | :------------------------ | :---------------------------- | :------------------------ |
+> | Context                   | Client                      | Import                  |
+> | :------------------------ | :-------------------------- | :---------------------- |
 > | Server Component / Action | `createClient()`            | `@/lib/supabase/server` |
 > | Browser Component         | `createClient()`            | `@/lib/supabase/client` |
 > | Webhook / Service Role    | `createServiceRoleClient()` | `@/lib/supabase/server` |
@@ -44,7 +45,7 @@ user-invocable: false
 | Layer      | Technology              | Purpose                                          |
 | :--------- | :---------------------- | :----------------------------------------------- |
 | Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime                |
-| Language   | TypeScript 5 (Strict)   | Zero `any`, full type coverage                 |
+| Language   | TypeScript 5 (Strict)   | Zero `any`, full type coverage                   |
 | Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                          |
 | ORM        | Drizzle ORM             | Type-safe SQL, migrations                        |
 | Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA                 |
@@ -164,13 +165,13 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 ## Server Action vs API Route
 
-| Use Case                       | Pattern                                     | Why                                            |
-| :----------------------------- | :------------------------------------------ | :--------------------------------------------- |
-| Form submissions, DB mutations | **Server Action** (`app/actions/`)  | Direct RPC, auto-revalidation, no fetch needed |
-| Data fetching (RSC)            | **Direct query** in Server Component  | No waterfall, co-located                       |
-| Webhooks                       | **API Route** (`app/api/webhooks/`) | External services POST to HTTP endpoints       |
-| File uploads, streaming        | **API Route**                         | Need raw request body / ReadableStream         |
-| WebAuthn ceremonies            | **API Route**                         | Challenge-response protocol needs HTTP         |
+| Use Case                       | Pattern                              | Why                                            |
+| :----------------------------- | :----------------------------------- | :--------------------------------------------- |
+| Form submissions, DB mutations | **Server Action** (`app/actions/`)   | Direct RPC, auto-revalidation, no fetch needed |
+| Data fetching (RSC)            | **Direct query** in Server Component | No waterfall, co-located                       |
+| Webhooks                       | **API Route** (`app/api/webhooks/`)  | External services POST to HTTP endpoints       |
+| File uploads, streaming        | **API Route**                        | Need raw request body / ReadableStream         |
+| WebAuthn ceremonies            | **API Route**                        | Challenge-response protocol needs HTTP         |
 
 > ⚠️ **Build Requirement:** Any API route calling `getTranslations()` from `next-intl/server` MUST export `export const dynamic = "force-dynamic"`.
 
@@ -202,17 +203,17 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **MANDATORY:** NEVER define `ActionResult` or auth helpers locally. ALWAYS import from shared locations.
 
-| Utility              | Import                        | Purpose                                                             |
-| :------------------- | :---------------------------- | :------------------------------------------------------------------ |
-| `ActionResult<T>`  | `@/lib/types/action-result` | Canonical response type for all server actions                      |
-| `requireUser()`    | `@/lib/auth/server`         | Auth check — throws if unauthenticated                             |
+| Utility            | Import                      | Purpose                                                          |
+| :----------------- | :-------------------------- | :--------------------------------------------------------------- |
+| `ActionResult<T>`  | `@/lib/types/action-result` | Canonical response type for all server actions                   |
+| `requireUser()`    | `@/lib/auth/server`         | Auth check — throws if unauthenticated                           |
 | `getUser()`        | `@/lib/auth/server`         | Auth check — returns `null` if unauthenticated                   |
-| `verifyAdmin()`    | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`       |
+| `verifyAdmin()`    | `@/lib/admin`               | Admin auth — returns `{ userId, email, role }` or `null`         |
 | `logActivity()`    | `@/lib/activity`            | Activity logging — NEVER use inline `db.insert(activityLogs)`    |
-| `cachedQuery()`    | `@/lib/cache`               | Caches async functions; gated by `shouldEnableCache()`            |
-| `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation  |
-| `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s) |
-| `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID       |
+| `cachedQuery()`    | `@/lib/cache`               | Caches async functions; gated by `shouldEnableCache()`           |
+| `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation |
+| `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)    |
+| `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID    |
 
 ### Server Action Template
 
@@ -257,17 +258,17 @@ export async function createResource(
 
 All schemas with user-facing messages are **factory functions** accepting a translation function `t`.
 
-| Factory Function            | Schemas                                         | Used In                        |
-| :-------------------------- | :---------------------------------------------- | :----------------------------- |
-| `getUserSchemas(t)`       | `updateProfile`, `notificationPreferences`  | `actions/user.ts`            |
-| `getUserProfileSchema(t)` | profile form                                    | `actions/user.ts`            |
-| `getProjectSchemas(t)`    | `create`, `update`, `delete`              | `actions/projects.ts`        |
-| `getApiKeySchemas(t)`     | `create`, `revoke`, `update`              | `actions/api-keys.ts`        |
-| `getContactSchemas(t)`    | `submit`, `updateStatus`                    | `actions/contact.ts`         |
-| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate` | `actions/support-tickets.ts` |
-| `getWaitlistSchemas(t)`   | `join`                                        | `actions/waitlist.ts`        |
-| `getAuthSchemas(t)`       | auth form schemas                               | `actions/auth.ts`            |
-| `getSettingsSchemas(t)`   | settings form schemas                           | `actions/user.ts`            |
+| Factory Function          | Schemas                                    | Used In                      |
+| :------------------------ | :----------------------------------------- | :--------------------------- |
+| `getUserSchemas(t)`       | `updateProfile`, `notificationPreferences` | `actions/user.ts`            |
+| `getUserProfileSchema(t)` | profile form                               | `actions/user.ts`            |
+| `getProjectSchemas(t)`    | `create`, `update`, `delete`               | `actions/projects.ts`        |
+| `getApiKeySchemas(t)`     | `create`, `revoke`, `update`               | `actions/api-keys.ts`        |
+| `getContactSchemas(t)`    | `submit`, `updateStatus`                   | `actions/contact.ts`         |
+| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/support-tickets.ts` |
+| `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts`        |
+| `getAuthSchemas(t)`       | auth form schemas                          | `actions/auth.ts`            |
+| `getSettingsSchemas(t)`   | settings form schemas                      | `actions/user.ts`            |
 
 **Non-i18n factories** (no translation function): `getOnboardingSchemas()`, `getSupportSchemas()`, `getAdminSchemas()`
 
@@ -341,19 +342,19 @@ const TIER_LIMITS = {
 
 > **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly.
 
-| Service    | Model                            | Provider      | Access                                         |
-| :--------- | :------------------------------- | :------------ | :--------------------------------------------- |
+| Service    | Model                            | Provider      | Access                                       |
+| :--------- | :------------------------------- | :------------ | :------------------------------------------- |
 | Chat       | Provider-specific (configurable) | All 4         | `getAIProvider().streamChat()`               |
 | Intent     | Provider-specific                | All 4         | `getAIProvider().classifyIntent()`           |
 | Legal      | Provider-specific                | All 4         | `getAIProvider().generateStructuredOutput()` |
-| Embeddings | `gemini-embedding-2-preview`   | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
-| TTS        | `eleven_multilingual_v2`       | ElevenLabs    | 29+ languages                                  |
-| STT        | `scribe_v2`                    | ElevenLabs    | No auth (guests), diarization, event tagging   |
+| Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
+| TTS        | `eleven_multilingual_v2`         | ElevenLabs    | 29+ languages                                |
+| STT        | `scribe_v2`                      | ElevenLabs    | No auth (guests), diarization, event tagging |
 
 **Providers:**
 
-| Provider  | SDK                           | Default Model                           | Embeddings           |
-| :-------- | :---------------------------- | :-------------------------------------- | :------------------- |
+| Provider  | SDK                         | Default Model                         | Embeddings           |
+| :-------- | :-------------------------- | :------------------------------------ | :------------------- |
 | Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` | ✅ Built-in          |
 | OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                        | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`            | ❌ Requires fallback |
@@ -403,7 +404,7 @@ const TIER_LIMITS = {
 
 **9 Providers:** DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
 
-**Switch:** `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var. Async `import()` factory — only active provider loaded.
+**Switch:** `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var. Async `import()` factory — only active provider loaded.
 
 **Pre-built events:** `trackSignup()`, `trackCheckout()`, `trackPageView()`, `identifyUser()`, `resetAnalytics()`
 
@@ -415,10 +416,10 @@ const TIER_LIMITS = {
 
 | Action                | Member | Org Admin | Owner | Super-Admin |
 | :-------------------- | :----: | :-------: | :---: | :---------: |
-| View org data         |   ✅   |    ✅    |  ✅  |     ✅     |
-| Invite/remove members |   ❌   |    ✅    |  ✅  |     ✅     |
-| Update org settings   |   ❌   |    ✅    |  ✅  |     ✅     |
-| Delete org / transfer |   ❌   |    ❌    |  ✅  |     ✅     |
+| View org data         |   ✅   |    ✅     |  ✅   |     ✅      |
+| Invite/remove members |   ❌   |    ✅     |  ✅   |     ✅      |
+| Update org settings   |   ❌   |    ✅     |  ✅   |     ✅      |
+| Delete org / transfer |   ❌   |    ❌     |  ✅   |     ✅      |
 
 **Seat Billing:** `org.seatCount` overrides `maxMembers`. `isSeatsEnabled()` auto-returns `false` when orgs disabled.
 
@@ -435,8 +436,8 @@ import { getEffectiveUserId } from "@/lib/admin/impersonation";
 const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 ```
 
-| Operation         | User ID Source                  | Why                                                          |
-| :---------------- | :------------------------------ | :----------------------------------------------------------- |
+| Operation         | User ID Source                | Why                                                          |
+| :---------------- | :---------------------------- | :----------------------------------------------------------- |
 | Read (data fetch) | `getEffectiveUserId(user.id)` | Shows impersonated user's data                               |
 | Write (mutation)  | `user.id` (raw auth)          | Prevents accidental modification of impersonated user's data |
 
@@ -475,8 +476,8 @@ const keys = await client.developer.listKeys();
 | cleanup-webauthn      | Cron      | Hourly             | Delete expired WebAuthn challenges   |
 | reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
 | email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
-| trial-expiring        | On-demand | —                 | Trial expiration notification        |
-| subscription-reminder | On-demand | —                 | Renewal/expiration reminder          |
+| trial-expiring        | On-demand | —                  | Trial expiration notification        |
+| subscription-reminder | On-demand | —                  | Renewal/expiration reminder          |
 
 ---
 

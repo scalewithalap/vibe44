@@ -4,22 +4,17 @@
  * =============================================================================
  *
  * POST /api/support/voice
- * Generates voice audio from text using ElevenLabs TTS.
+ * Generates voice audio from text using the configured voice provider.
  * Rate-limited to prevent abuse of paid API credits.
  *
  * GET /api/support/voice
- * Returns available voices.
+ * Returns available voices for the active provider.
  * =============================================================================
  */
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  generateVoice,
-  generateVoiceBase64,
-  generateVoiceStream,
-  AVAILABLE_VOICES,
-} from "@/lib/ai/elevenlabs";
+import { getVoiceProvider } from "@/lib/voice";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getTranslations } from "next-intl/server";
@@ -51,7 +46,7 @@ export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
-    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    // Rate limit to prevent abuse of paid API credits
     const rateLimitResult = await checkRateLimit(request, "free");
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
@@ -72,11 +67,13 @@ export async function POST(request: NextRequest) {
     }
 
     const { text, voiceId, format, stream, base64 } = parsed.data;
+    const voice = getVoiceProvider();
 
     // Handle streaming response
     if (stream) {
-      const audioStream = await generateVoiceStream(text, {
+      const audioStream = await voice.generateVoiceStream(text, {
         voiceId,
+        format,
       });
 
       if (!audioStream) {
@@ -96,8 +93,9 @@ export async function POST(request: NextRequest) {
 
     // Handle base64 response (for embedding in JSON)
     if (base64) {
-      const { audio, contentType } = await generateVoiceBase64(text, {
+      const { audio, contentType } = await voice.generateVoiceBase64(text, {
         voiceId,
+        format,
       });
 
       return NextResponse.json({
@@ -108,8 +106,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle binary response
-    const { audioBuffer, contentType } = await generateVoice(text, {
+    const { audioBuffer, contentType } = await voice.generateVoice(text, {
       voiceId,
+      format,
     });
 
     return new Response(audioBuffer, {
@@ -137,10 +136,8 @@ export async function POST(request: NextRequest) {
  * @returns JSON response
  */
 export async function GET() {
+  const voice = getVoiceProvider();
   return NextResponse.json({
-    voices: Object.entries(AVAILABLE_VOICES).map(([id, voice]) => ({
-      id,
-      ...voice,
-    })),
+    voices: voice.getAvailableVoices(),
   });
 }

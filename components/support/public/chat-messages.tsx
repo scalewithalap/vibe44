@@ -13,7 +13,7 @@
 import * as React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { MessageCircle, UserRound, Volume2 } from "lucide-react";
+import { MessageCircle, UserRound, Volume2, Loader2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -251,7 +251,7 @@ function SpeakButton({
       title={isSpeaking ? t("stopSpeaking") : t("readAloud")}
     >
       {isLoading ? (
-        <span className="animate-spin">⏳</span>
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
       ) : isSpeaking ? (
         <Volume2 className="h-3.5 w-3.5" />
       ) : (

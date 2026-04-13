@@ -61,15 +61,15 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 
 ### Optional Services
 
-| Service       | Env Var                          | Setup                                                            |
-| :------------ | :------------------------------- | :--------------------------------------------------------------- |
-| Payments      | `PAYMENT_PROVIDER` + keys        | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
-| AI Chat       | `AI_PROVIDER` + provider key     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Voice         | `ELEVENLABS_API_KEY`             | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)     |
-| Email         | `EMAIL_PROVIDER` + provider key  | [EMAIL.md](../architecture/EMAIL.md)                             |
-| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token | [console.upstash.com](https://console.upstash.com/redis)         |
-| Analytics     | `NEXT_PUBLIC_ANALYTICS_PROVIDER` | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
-| Errors        | `SENTRY_DSN`                     | [sentry.io](https://sentry.io)                                   |
+| Service       | Env Var                            | Setup                                                            |
+| :------------ | :--------------------------------- | :--------------------------------------------------------------- |
+| Payments      | `PAYMENT_PROVIDER` + keys          | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
+| AI Chat       | `AI_PROVIDER` + provider key       | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
+| Voice         | `ELEVENLABS_API_KEY`               | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)     |
+| Email         | `EMAIL_PROVIDER` + provider key    | [EMAIL.md](../architecture/EMAIL.md)                             |
+| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)         |
+| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
+| Errors        | `SENTRY_DSN`                       | [sentry.io](https://sentry.io)                                   |
 
 ## 3. Database
 

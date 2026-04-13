@@ -218,6 +218,8 @@ const messages = {
       transcriptionFailed: "Échec de la transcription audio",
       voiceGenerationError: "Échec de la génération vocale",
       voiceStreamError: "Échec de la génération du flux vocal",
+      sttNotAvailable:
+        "La transcription vocale n'est pas disponible avec le fournisseur vocal actuel",
       createConversationError: "Échec de la création de la conversation",
     },
     chatResponses: {

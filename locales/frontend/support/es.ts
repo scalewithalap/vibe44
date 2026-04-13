@@ -218,6 +218,8 @@ const messages = {
       transcriptionFailed: "Error en la transcripción de audio",
       voiceGenerationError: "Error al generar voz",
       voiceStreamError: "Error al generar flujo de voz",
+      sttNotAvailable:
+        "La conversión de voz a texto no está disponible con el proveedor de voz actual",
       createConversationError: "Error al crear conversación",
     },
     chatResponses: {

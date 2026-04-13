@@ -15,7 +15,7 @@
 
 /**
  * Supported analytics providers.
- * Set via NEXT_PUBLIC_ANALYTICS_PROVIDER environment variable.
+ * Set via NEXT_EXTERNAL_ANALYTICS_PROVIDER environment variable.
  */
 export type AnalyticsProvider =
   | "datafast"

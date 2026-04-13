@@ -585,7 +585,8 @@ export function useChat(): UseChatReturn {
       setIsTranscribing(true);
       try {
         const formData = new FormData();
-        formData.append("audio", audioBlob, "recording.webm");
+        const extension = audioBlob.type.includes("webm") ? "webm" : "mp4";
+        formData.append("file", audioBlob, `recording.${extension}`);
 
         const response = await fetch(API_ROUTES.SUPPORT_TRANSCRIBE, {
           method: "POST",

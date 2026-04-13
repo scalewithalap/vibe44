@@ -4,8 +4,11 @@
  * =============================================================================
  *
  * POST /api/support/voice/stt
- * Transcribes audio to text using ElevenLabs Scribe v2.
+ * Transcribes audio to text using the STT provider (currently ElevenLabs only).
  * Rate-limited to prevent abuse of paid API credits.
+ *
+ * NOTE: Murf AI does NOT support STT. When VOICE_PROVIDER=murf and no
+ * ELEVENLABS_API_KEY is present, this endpoint returns 501.
  *
  * Accepts multipart/form-data with an audio file.
  * =============================================================================
@@ -13,7 +16,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { transcribeAudio } from "@/lib/ai/elevenlabs";
+import { getSTTProvider, isSTTEnabled } from "@/lib/voice";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getTranslations } from "next-intl/server";
@@ -47,15 +50,6 @@ const ACCEPTED_AUDIO_TYPES = [
 
 const STTOptionsSchema = z.object({
   languageCode: z.string().min(2).max(10).optional(),
-  modelId: z.enum(["scribe_v1", "scribe_v2"]).optional(),
-  diarize: z
-    .string()
-    .transform((v) => v === "true")
-    .optional(),
-  tagAudioEvents: z
-    .string()
-    .transform((v) => v === "true")
-    .optional(),
 });
 
 // -----------------------------------------------------------------------------
@@ -72,7 +66,23 @@ export async function POST(request: NextRequest) {
   const tServerErrors = await getTranslations("serverErrors");
 
   try {
-    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    // Guard: STT requires ElevenLabs — Murf AI has no STT capability
+    if (!isSTTEnabled()) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.sttNotAvailable") },
+        { status: 501 },
+      );
+    }
+
+    const sttProvider = getSTTProvider();
+    if (!sttProvider?.transcribeAudio) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.sttNotAvailable") },
+        { status: 501 },
+      );
+    }
+
+    // Rate limit to prevent abuse of paid API credits
     const rateLimitResult = await checkRateLimit(request, "free");
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
@@ -122,9 +132,6 @@ export async function POST(request: NextRequest) {
     // Parse optional parameters
     const optionsParsed = STTOptionsSchema.safeParse({
       languageCode: formData.get("languageCode") ?? undefined,
-      modelId: formData.get("modelId") ?? undefined,
-      diarize: formData.get("diarize") ?? undefined,
-      tagAudioEvents: formData.get("tagAudioEvents") ?? undefined,
     });
 
     if (!optionsParsed.success) {
@@ -139,12 +146,9 @@ export async function POST(request: NextRequest) {
 
     const options = optionsParsed.data;
 
-    // Transcribe using ElevenLabs
-    const result = await transcribeAudio(audioFile, {
-      modelId: options.modelId,
+    // Transcribe using the STT provider (ElevenLabs)
+    const result = await sttProvider.transcribeAudio(audioFile, {
       languageCode: options.languageCode,
-      diarize: options.diarize,
-      tagAudioEvents: options.tagAudioEvents,
     });
 
     return NextResponse.json({

@@ -138,7 +138,7 @@
 ### 📊 Universal Analytics Adapter
 
 - **9 Providers** — DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
-- **Zero-Code Switching** — `NEXT_PUBLIC_ANALYTICS_PROVIDER` env var
+- **Zero-Code Switching** — `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var
 - **10 Event Helpers** — `trackSignup()`, `trackPurchase()`, `trackPageView()`, etc.
 - **Modern Module Loading** — Factory pattern with async `import()` for tree-shaking
 - **NPM SDK Integration** — PostHog/Mixpanel use NPM packages, not CDN scripts — eliminates XSS surface

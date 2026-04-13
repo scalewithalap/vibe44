@@ -4,13 +4,16 @@
  * =============================================================================
  *
  * POST /api/support/transcribe
- * Transcribes audio to text using ElevenLabs STT.
+ * Transcribes audio to text using the STT provider (currently ElevenLabs only).
  * Rate-limited to prevent abuse of paid API credits.
+ *
+ * NOTE: Murf AI does NOT support STT. When VOICE_PROVIDER=murf and no
+ * ELEVENLABS_API_KEY is present, this endpoint returns 501.
  * =============================================================================
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { transcribeAudio } from "@/lib/ai/elevenlabs";
+import { getSTTProvider, isSTTEnabled } from "@/lib/voice";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
@@ -29,7 +32,23 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
   try {
-    // Rate limit to prevent abuse of paid ElevenLabs API credits
+    // Guard: STT requires ElevenLabs — Murf AI has no STT capability
+    if (!isSTTEnabled()) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.sttNotAvailable") },
+        { status: 501 },
+      );
+    }
+
+    const sttProvider = getSTTProvider();
+    if (!sttProvider?.transcribeAudio) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.sttNotAvailable") },
+        { status: 501 },
+      );
+    }
+
+    // Rate limit to prevent abuse of paid API credits
     const rateLimitResult = await checkRateLimit(request, "free");
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
@@ -52,12 +71,14 @@ export async function POST(request: NextRequest) {
       "audio/mpeg",
       "audio/wav",
       "audio/ogg",
+      "audio/mp4",
       "audio/x-m4a",
     ];
     // Simple extension check fallback
     const isM4a = file.name.endsWith(".m4a");
 
-    if (!validTypes.includes(file.type) && !isM4a) {
+    const mimeType = file.type.split(";")[0].toLowerCase();
+    if (!validTypes.includes(mimeType) && !isM4a) {
       return NextResponse.json(
         {
           error: tSupport("serverActions.invalidAudioFormat"),
@@ -74,21 +95,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Convert File to Blob for ElevenLabs
+    // Convert File to Blob for the STT provider
     const arrayBuffer = await file.arrayBuffer();
-    // ElevenLabs SDK usually takes a Blob or File-like object.
     const audioBlob = new Blob([arrayBuffer], { type: file.type });
 
-    const text = await transcribeAudio(audioBlob);
+    const result = await sttProvider.transcribeAudio(audioBlob);
 
-    if (!text) {
+    if (!result) {
       return NextResponse.json(
         { error: tSupport("serverActions.transcriptionError") },
         { status: 500 },
       );
     }
 
-    return NextResponse.json({ text });
+    return NextResponse.json({ text: result.text });
   } catch (error) {
     console.error("[Transcribe] Error:", error);
     return NextResponse.json(

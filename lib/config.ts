@@ -46,6 +46,9 @@ export {
   isAnalyticsEnabled,
   isStorageEnabled,
   isEmailEnabled,
+  isAiChatEnabled,
+  isVoiceEnabled,
+  isSTTEnabled,
 } from "./config/app";
 
 export {

@@ -212,15 +212,8 @@ export function isAIEnabled(): boolean {
 // RE-EXPORTS — Barrel exports for convenient `from '@/lib/ai'` imports
 // =============================================================================
 
-// ElevenLabs AI TTS & STT
-export {
-  generateVoice,
-  generateVoiceBase64,
-  generateVoiceStream,
-  transcribeAudio,
-  AVAILABLE_VOICES,
-} from "./elevenlabs";
-export type { VoiceOptions, VoiceId } from "./elevenlabs";
+// Voice — moved to lib/voice/ (Universal Voice Provider Adapter)
+// Import from '@/lib/voice' for provider-agnostic TTS/STT.
 
 // User Context
 export {

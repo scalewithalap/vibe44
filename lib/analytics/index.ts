@@ -7,7 +7,7 @@
  * The entire app imports from here, NEVER from concrete provider files.
  *
  * CONFIGURATION:
- * Set NEXT_PUBLIC_ANALYTICS_PROVIDER environment variable to switch providers:
+ * Set NEXT_EXTERNAL_ANALYTICS_PROVIDER environment variable to switch providers:
  * - 'datafast' (default)
  * - 'google'
  * - 'mixpanel'
@@ -123,13 +123,13 @@ let initPromise: Promise<AnalyticsAdapter> | null = null;
 
 /**
  * Gets the currently configured analytics provider type.
- * Reads from NEXT_PUBLIC_ANALYTICS_PROVIDER env var.
+ * Reads from NEXT_EXTERNAL_ANALYTICS_PROVIDER env var.
  *
  * @returns The active provider type string
  */
 export function getAnalyticsProviderType(): AnalyticsProvider {
   return (
-    (process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER as AnalyticsProvider) ||
+    (process.env.NEXT_EXTERNAL_ANALYTICS_PROVIDER as AnalyticsProvider) ||
     DEFAULT_ANALYTICS_PROVIDER
   );
 }
@@ -147,7 +147,7 @@ export function getAnalyticsProviderType(): AnalyticsProvider {
  * adapter.trackEvent('signup', { method: 'google' });
  * ```
  *
- * The adapter is determined by the NEXT_PUBLIC_ANALYTICS_PROVIDER env var.
+ * The adapter is determined by the NEXT_EXTERNAL_ANALYTICS_PROVIDER env var.
  * Defaults to 'datafast' if not set.
  *
  * @returns The configured AnalyticsAdapter instance (or no-op if not yet loaded)

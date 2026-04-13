@@ -82,6 +82,8 @@ export const config = {
     blog: true,
     /** Enable AI support chat */
     aiChat: true,
+    /** Enable voice-related features (ElevenLabs/Murf AI) */
+    voice: true,
     /** Enable waitlist */
     waitlist: false,
     /** Enable internationalization (i18n) — language switcher and translations */
@@ -97,7 +99,7 @@ export const config = {
      */
     projects: true,
     /**
-     * Enable organization / multi-tenancy features (sidebar, pages, actions).
+     * Enable organization/multi-tenancy features (sidebar, pages, actions).
      * Independent of projects — can be toggled without affecting projects.
      */
     organizations: true,
@@ -229,7 +231,7 @@ export const config = {
 
   /**
    * Analytics configuration (Universal Adapter).
-   * Set NEXT_PUBLIC_ANALYTICS_PROVIDER to switch providers.
+   * Set NEXT_EXTERNAL_ANALYTICS_PROVIDER to switch providers.
    *
    * @see lib/analytics/index.ts for the factory
    * @see lib/analytics/providers/ for individual adapters
@@ -238,7 +240,7 @@ export const config = {
     /** Master toggle — set to false to disable all analytics tracking. */
     enabled: true,
     /** Active analytics provider */
-    provider: process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER as
+    provider: process.env.NEXT_EXTERNAL_ANALYTICS_PROVIDER as
       | "datafast"
       | "google"
       | "mixpanel"
@@ -514,6 +516,29 @@ export function isDocsEnabled(): boolean {
  */
 export function isApiReferenceEnabled(): boolean {
   return config.features.apiReference && config.features.docs;
+}
+
+/**
+ * Check if voice-related features are enabled.
+ *
+ * When this returns false, voice-related buttons (Mic, Read Aloud) are hidden
+ * from the support system UI.
+ */
+export function isVoiceEnabled(): boolean {
+  return (
+    config.features.voice &&
+    (!!process.env.ELEVENLABS_API_KEY || !!process.env.MURFAI_API_KEY)
+  );
+}
+
+/**
+ * Check if Speech-to-Text (STT) features are enabled.
+ *
+ * When this returns false, the microphone button is hidden.
+ * STT requires ElevenLabs specifically.
+ */
+export function isSTTEnabled(): boolean {
+  return config.features.voice && !!process.env.ELEVENLABS_API_KEY;
 }
 
 // =============================================================================

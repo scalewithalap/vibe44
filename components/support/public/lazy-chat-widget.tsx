@@ -23,6 +23,11 @@ const ChatWidget = dynamic(
   { ssr: false },
 );
 
-export function LazyChatWidget() {
-  return <ChatWidget />;
+interface LazyChatWidgetProps {
+  voiceEnabled?: boolean;
+  sttEnabled?: boolean;
+}
+
+export function LazyChatWidget({ voiceEnabled, sttEnabled }: LazyChatWidgetProps) {
+  return <ChatWidget voiceEnabled={voiceEnabled} sttEnabled={sttEnabled} />;
 }

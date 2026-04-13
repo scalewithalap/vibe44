@@ -195,7 +195,7 @@ lib/email/
 
 ```
 lib/analytics/
-├── index.ts              # getAnalyticsProvider() — NEXT_PUBLIC_ANALYTICS_PROVIDER
+├── index.ts              # getAnalyticsProvider() — NEXT_EXTERNAL_ANALYTICS_PROVIDER
 ├── types.ts              # AnalyticsProvider (10 event helpers)
 └── providers/            # 9 implementations
 ```

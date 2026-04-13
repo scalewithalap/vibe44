@@ -33,7 +33,13 @@ import { useChat } from "../../../hooks/use-chat";
  * - Supabase Realtime for instant message sync (authenticated only)
  * - Manual + automatic escalation to human support (authenticated only)
  */
-export function ChatWidget() {
+export function ChatWidget({
+  voiceEnabled = false,
+  sttEnabled = false,
+}: {
+  voiceEnabled?: boolean;
+  sttEnabled?: boolean;
+}) {
   const {
     isOpen,
     setIsOpen,
@@ -185,7 +191,7 @@ export function ChatWidget() {
                   ) : (
                     <ChatMessages
                       messages={messages}
-                      onSpeak={handleSpeak}
+                      onSpeak={voiceEnabled ? handleSpeak : undefined}
                       speakingMessageId={speakingMessageId}
                       isGeneratingAudio={isGeneratingAudio}
                     />
@@ -200,8 +206,8 @@ export function ChatWidget() {
                       isSending={isSending}
                       isRecording={isRecording}
                       isTranscribing={isTranscribing}
-                      onStartRecording={handleStartRecording}
-                      onStopRecording={handleStopRecording}
+                      onStartRecording={sttEnabled ? handleStartRecording : undefined}
+                      onStopRecording={sttEnabled ? handleStopRecording : undefined}
                     />
                   </div>
                 )}
