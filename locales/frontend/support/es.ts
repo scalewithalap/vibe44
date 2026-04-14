@@ -162,10 +162,39 @@ const messages = {
         replyError: "Error al enviar respuesta",
         replyLabel: "Responder al ticket",
         attach: "Adjuntar archivos",
+        // Actions
+        actions: "Acciones",
+        closeTicket: "Cerrar Ticket",
+        archiveTicket: "Archivar Ticket",
+        markResolved: "Marcar como Resuelto",
+        updateStatus: "Actualizar Estado",
+        updatePriority: "Actualizar Prioridad",
+        // Confirmation dialogs
+        confirmCloseTitle: "Cerrar Ticket",
+        confirmClose:
+          "¿Estás seguro de que deseas cerrar este ticket? El usuario ya no podrá responder.",
+        confirmArchiveTitle: "Archivar Ticket",
+        confirmArchive:
+          "Este ticket será archivado y ocultado de la lista de tickets. Esta acción puede ser revertida por un administrador de base de datos.",
+        // Success messages
+        ticketClosed: "Ticket cerrado exitosamente",
+        ticketArchived: "Ticket archivado exitosamente",
+        statusUpdated: "Estado actualizado exitosamente",
+        priorityUpdated: "Prioridad actualizada exitosamente",
+        // Error messages
+        closeError: "Error al cerrar ticket",
+        archiveError: "Error al archivar ticket",
+        updateError: "Error al actualizar ticket",
+        // Closed state
+        ticketClosedMessage:
+          "Este ticket está cerrado. No se pueden agregar más respuestas.",
       },
       statusLabel: {
         open: "Abierto",
+        in_progress: "En Progreso",
+        waiting: "En Espera",
         resolved: "Resuelto",
+        closed: "Cerrado",
         pending: "Pendiente",
         unknown: "Desconocido",
       },
@@ -204,6 +233,7 @@ const messages = {
       replyError: "Error al agregar respuesta",
 
       escalateError: "Error al escalar conversación",
+      deleteError: "Error al archivar ticket",
       deleteConversationError: "Error al eliminar conversación",
       chatSubject: "Chat de Soporte",
       chatDescription: "Conversación de chat iniciada desde el widget",

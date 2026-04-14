@@ -41,7 +41,7 @@ import {
   profiles,
 } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, isNull } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
@@ -183,11 +183,19 @@ export async function getTickets(): Promise<
       .from(supportTickets)
       .leftJoin(profiles, eq(supportTickets.userId, profiles.id));
 
-    // Apply where clause only for non-admins
+    // Apply where clause — always exclude archived tickets
     const tickets = isAdmin
-      ? await baseQuery.orderBy(desc(supportTickets.createdAt)).limit(100)
+      ? await baseQuery
+          .where(isNull(supportTickets.archivedAt))
+          .orderBy(desc(supportTickets.createdAt))
+          .limit(100)
       : await baseQuery
-          .where(eq(supportTickets.userId, effectiveUserId))
+          .where(
+            and(
+              eq(supportTickets.userId, effectiveUserId),
+              isNull(supportTickets.archivedAt),
+            ),
+          )
           .orderBy(desc(supportTickets.createdAt))
           .limit(100);
 
@@ -426,6 +434,146 @@ export async function updateTicket(
   } catch (error) {
     captureError(error, "updateTicket");
     return { success: false, error: t_support("updateError") };
+  }
+}
+
+// =============================================================================
+// CLOSE TICKET
+// =============================================================================
+
+/**
+ * Close a ticket. Users can close their own tickets; admins can close any.
+ */
+export async function closeTicket(
+  ticketId: string,
+): Promise<ActionResult<void>> {
+  const t_support = await getTranslations("Support.serverActions");
+  try {
+    const idResult = z.uuid().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: t_support("unauthorized") };
+    }
+
+    // Check role
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // Verify access
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
+      return { success: false, error: t_support("accessDenied") };
+    }
+
+    await db
+      .update(supportTickets)
+      .set({ status: "closed", resolvedAt: new Date(), updatedAt: new Date() })
+      .where(eq(supportTickets.id, ticketId));
+
+    await logActivity({
+      userId: user.id,
+      action: "ticket_closed",
+      description: `Closed ticket ${ticketId}`,
+    });
+
+    return { success: true, data: undefined };
+  } catch (error) {
+    captureError(error, "closeTicket");
+    return { success: false, error: t_support("updateError") };
+  }
+}
+
+// =============================================================================
+// ARCHIVE TICKET (SOFT-DELETE)
+// =============================================================================
+
+/**
+ * Archive a ticket (soft-delete). Users can archive their own; admins can archive any.
+ */
+export async function archiveTicket(
+  ticketId: string,
+): Promise<ActionResult<void>> {
+  const t_support = await getTranslations("Support.serverActions");
+  try {
+    const idResult = z.uuid().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: t_support("unauthorized") };
+    }
+
+    // Check role
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // Verify access
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
+      return { success: false, error: t_support("accessDenied") };
+    }
+
+    await db
+      .update(supportTickets)
+      .set({ archivedAt: new Date(), updatedAt: new Date() })
+      .where(eq(supportTickets.id, ticketId));
+
+    await logActivity({
+      userId: user.id,
+      action: "ticket_archived",
+      description: `Archived ticket ${ticketId}`,
+    });
+
+    return { success: true, data: undefined };
+  } catch (error) {
+    captureError(error, "archiveTicket");
+    return { success: false, error: t_support("deleteError") };
   }
 }
 

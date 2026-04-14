@@ -40,6 +40,8 @@ export type ActivityAction =
   | "project_deleted"
   | "ticket_created"
   | "ticket_updated"
+  | "ticket_closed"
+  | "ticket_archived"
   | "ticket_escalated"
   | "widget_chat_started"
   | "impersonation_start"

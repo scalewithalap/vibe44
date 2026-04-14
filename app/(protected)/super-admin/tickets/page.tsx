@@ -56,7 +56,7 @@ export default async function AdminTicketsPage() {
 
   return (
     <AdminPageShell title={t("title")} description={t("description")}>
-      <TicketList tickets={tickets} />
+      <TicketList tickets={tickets} basePath="/super-admin/tickets" />
     </AdminPageShell>
   );
 }

@@ -162,10 +162,39 @@ const messages = {
         replyError: "Échec de l'envoi de la réponse",
         replyLabel: "Répondre au ticket",
         attach: "Joindre des fichiers",
+        // Actions
+        actions: "Actions",
+        closeTicket: "Fermer le Ticket",
+        archiveTicket: "Archiver le Ticket",
+        markResolved: "Marquer comme Résolu",
+        updateStatus: "Mettre à jour le Statut",
+        updatePriority: "Mettre à jour la Priorité",
+        // Confirmation dialogs
+        confirmCloseTitle: "Fermer le Ticket",
+        confirmClose:
+          "Êtes-vous sûr de vouloir fermer ce ticket ? L'utilisateur ne pourra plus répondre.",
+        confirmArchiveTitle: "Archiver le Ticket",
+        confirmArchive:
+          "Ce ticket sera archivé et masqué de la liste des tickets. Cette action peut être annulée par un administrateur de base de données.",
+        // Success messages
+        ticketClosed: "Ticket fermé avec succès",
+        ticketArchived: "Ticket archivé avec succès",
+        statusUpdated: "Statut mis à jour avec succès",
+        priorityUpdated: "Priorité mise à jour avec succès",
+        // Error messages
+        closeError: "Échec de la fermeture du ticket",
+        archiveError: "Échec de l'archivage du ticket",
+        updateError: "Échec de la mise à jour du ticket",
+        // Closed state
+        ticketClosedMessage:
+          "Ce ticket est fermé. Aucune réponse supplémentaire ne peut être ajoutée.",
       },
       statusLabel: {
         open: "Ouvert",
+        in_progress: "En Cours",
+        waiting: "En Attente",
         resolved: "Résolu",
+        closed: "Fermé",
         pending: "En attente",
         unknown: "Inconnu",
       },
@@ -204,6 +233,7 @@ const messages = {
       replyError: "Échec de l'ajout de la réponse",
 
       escalateError: "Échec de l'escalade de la conversation",
+      deleteError: "Échec de l'archivage du ticket",
       deleteConversationError: "Échec de la suppression de la conversation",
       chatSubject: "Chat de Support",
       chatDescription: "Conversation de chat démarrée depuis le widget",

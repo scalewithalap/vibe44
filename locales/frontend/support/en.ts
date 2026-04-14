@@ -164,10 +164,39 @@ const messages = {
         replySent: "Reply sent successfully",
         replyError: "Failed to send reply",
         attach: "Attach File",
+        // Actions
+        actions: "Actions",
+        closeTicket: "Close Ticket",
+        archiveTicket: "Archive Ticket",
+        markResolved: "Mark as Resolved",
+        updateStatus: "Update Status",
+        updatePriority: "Update Priority",
+        // Confirmation dialogs
+        confirmCloseTitle: "Close Ticket",
+        confirmClose:
+          "Are you sure you want to close this ticket? The user will no longer be able to reply.",
+        confirmArchiveTitle: "Archive Ticket",
+        confirmArchive:
+          "This ticket will be archived and hidden from the ticket list. This action can be reversed by a database admin.",
+        // Success messages
+        ticketClosed: "Ticket closed successfully",
+        ticketArchived: "Ticket archived successfully",
+        statusUpdated: "Status updated successfully",
+        priorityUpdated: "Priority updated successfully",
+        // Error messages
+        closeError: "Failed to close ticket",
+        archiveError: "Failed to archive ticket",
+        updateError: "Failed to update ticket",
+        // Closed state
+        ticketClosedMessage:
+          "This ticket is closed. No further replies can be added.",
       },
       statusLabel: {
         open: "Open",
+        in_progress: "In Progress",
+        waiting: "Waiting",
         resolved: "Resolved",
+        closed: "Closed",
         pending: "Pending",
         unknown: "Unknown",
       },
@@ -221,6 +250,7 @@ const messages = {
       replyError: "Failed to add reply",
 
       escalateError: "Failed to escalate conversation",
+      deleteError: "Failed to archive ticket",
       deleteConversationError: "Failed to delete conversation",
 
       chatSubject: "Support Chat",
