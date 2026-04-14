@@ -74,7 +74,7 @@ export function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
       <div className="relative group">
         <Textarea
           placeholder={t("detail.replyPlaceholder")}
-          className="min-h-[150px] text-[17px] font-body bg-white/5 dark:bg-black/20 border-foreground/20 focus:border-primary/40 focus:ring-primary/20 transition-all duration-300 resize-y rounded-2xl leading-relaxed"
+          className="min-h-[150px] text-[16px] font-body bg-white/5 dark:bg-black/20 border-foreground/20 focus:border-primary/40 focus:ring-primary/20 transition-all duration-300 resize-y rounded-2xl leading-relaxed"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           disabled={isPending}

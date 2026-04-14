@@ -96,7 +96,7 @@ export function getSettingsSchemas(t: TranslationFn) {
       bio: z.string().min(4, t("bioMin")).max(160, t("bioMax")),
       urls: z
         .object({
-          value: z.string().url({ message: t("urlInvalid") }),
+          value: z.url({ message: t("urlInvalid") }),
         })
         .optional(),
     }),
