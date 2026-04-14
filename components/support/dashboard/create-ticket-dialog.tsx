@@ -121,9 +121,9 @@ export function CreateTicketDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          {tCommon("create")}
+        <Button className="font-semibold">
+          <Plus className="h-4 w-4" />
+          {t("create")}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -175,7 +175,7 @@ export function CreateTicketDialog() {
                     {t("categoryLabels.billing")}
                   </SelectItem>
                   <SelectItem value="technical">
-                    {tCommon("categories.technical")}
+                    {t("categoryLabels.technical")}
                   </SelectItem>
                   <SelectItem value="feature_request">
                     {t("categoryLabels.feature_request")}

@@ -77,7 +77,7 @@ export function TicketList({
         <Table>
           <TableHeader>
             <TableRow className="border-white/10 hover:bg-white/5">
-              <TableHead className="w-[100px]">{t("id")}</TableHead>
+              <TableHead className="w-fit">{t("id")}</TableHead>
               <TableHead>{tCommon("Labels.subject")}</TableHead>
               {isAdminView && <TableHead>{tCommon("Labels.user")}</TableHead>}
               <TableHead>{tCommon("Labels.status")}</TableHead>
@@ -103,7 +103,7 @@ export function TicketList({
                   onClick={() => router.push(`${basePath}/${ticket.id}`)}
                 >
                   <TableCell className="font-medium font-mono text-muted-foreground">
-                    {ticket.id.substring(0, 8)}...
+                    {ticket.id}
                   </TableCell>
                   <TableCell className="font-medium">
                     {ticket.subject}
@@ -131,14 +131,14 @@ export function TicketList({
                   </TableCell>
                   <TableCell>
                     <Badge
-                      variant="outline"
+                      variant="default"
                       className={
                         ticket.priority?.toLowerCase() === "high" ||
                         ticket.priority?.toLowerCase() === "urgent"
-                          ? "border-red-500/50 text-red-500"
-                          : ticket.priority?.toLowerCase() === "medium"
-                            ? "border-amber-500/50 text-amber-500"
-                            : "border-blue-500/50 text-blue-500"
+                          ? "border-red-600/50 bg-red-600 text-white"
+                          : ticket.priority?.toLowerCase() === "normal"
+                            ? "border-blue-400/50 bg-blue-400 text-black"
+                            : "border-amber-400/50 bg-amber-400 text-black"
                       }
                     >
                       {ticket.priority

@@ -236,14 +236,24 @@ export async function getTicketById(ticketId: string): Promise<
       priority: string | null;
       category: string | null;
       createdAt: Date | null;
-      user: { email: string; fullName: string | null };
+      user: {
+        email: string;
+        fullName: string | null;
+        role: string;
+        avatarUrl?: string | null;
+      };
     };
     replies: Array<{
       id: string;
       content: string;
       isInternal: boolean | null;
-      createdAt: Date | null;
-      user: { email: string; fullName: string | null };
+      createdAt: Date | null | string;
+      user: {
+        email: string;
+        fullName: string | null;
+        role: string;
+        avatarUrl?: string | null;
+      };
     }>;
   }>
 > {
@@ -290,6 +300,8 @@ export async function getTicketById(ticketId: string): Promise<
         userId: supportTickets.userId,
         userEmail: profiles.email,
         userFullName: profiles.fullName,
+        userRole: profiles.role,
+        userAvatarUrl: profiles.avatarUrl,
       })
       .from(supportTickets)
       .leftJoin(profiles, eq(supportTickets.userId, profiles.id))
@@ -314,6 +326,8 @@ export async function getTicketById(ticketId: string): Promise<
         createdAt: ticketReplies.createdAt,
         userEmail: profiles.email,
         userFullName: profiles.fullName,
+        userRole: profiles.role,
+        userAvatarUrl: profiles.avatarUrl,
       })
       .from(ticketReplies)
       .leftJoin(profiles, eq(ticketReplies.userId, profiles.id))
@@ -343,6 +357,8 @@ export async function getTicketById(ticketId: string): Promise<
           user: {
             email: ticket.userEmail || "",
             fullName: ticket.userFullName,
+            role: ticket.userRole || "user",
+            avatarUrl: ticket.userAvatarUrl,
           },
         },
         replies: replies.map((r) => ({
@@ -350,7 +366,12 @@ export async function getTicketById(ticketId: string): Promise<
           content: r.content,
           isInternal: r.isInternal,
           createdAt: r.createdAt,
-          user: { email: r.userEmail || "", fullName: r.userFullName },
+          user: {
+            email: r.userEmail || "",
+            fullName: r.userFullName,
+            role: r.userRole || "user",
+            avatarUrl: r.userAvatarUrl,
+          },
         })),
       },
     };
@@ -393,6 +414,17 @@ export async function updateTicket(
       return { success: false, error: t_support("unauthorized") };
     }
 
+    // Fetch ticket to verify ownership
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, parsed.data.id))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
     // Verify admin
     const [profile] = await db
       .select({ role: profiles.role })
@@ -400,11 +432,29 @@ export async function updateTicket(
       .where(eq(profiles.id, user.id))
       .limit(1);
 
-    if (profile?.role !== "super-admin") {
-      return { success: false, error: tServerErrors("adminRequired") };
+    const isAdmin = profile?.role === "super-admin";
+    const isOwner = ticket.userId === user.id;
+
+    if (!isAdmin && !isOwner) {
+      return { success: false, error: t_support("accessDenied") };
     }
 
     const { id, status, priority, assignedTo } = parsed.data;
+
+    // Permissions logic
+    if (!isAdmin) {
+      // Non-admins can ONLY change status to resolved or closed
+      if (priority !== undefined || assignedTo !== undefined) {
+        return { success: false, error: tServerErrors("adminRequired") };
+      }
+      if (
+        status !== undefined &&
+        status !== "resolved" &&
+        status !== "closed"
+      ) {
+        return { success: false, error: tServerErrors("adminRequired") };
+      }
+    }
 
     // Build update object
     const updates: Record<string, unknown> = {};

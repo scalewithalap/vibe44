@@ -32,6 +32,7 @@ import {
   Key,
   XCircle,
   AlertTriangle,
+  CornerDownLeft,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
@@ -197,7 +198,7 @@ export function ApiKeysCard() {
 
   return (
     <div
-      className="rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.01] hover:bg-white/80 shadow-xl relative overflow-hidden group"
+      className="rounded-3xl border border-black/20 dark:border-white/20 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.01] hover:bg-white/80 shadow-xl relative overflow-hidden group"
       style={{
         boxShadow: `0 8px 32px -8px var(--primary-shadow, rgba(var(--primary), 0.2))`,
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, var(--primary-glow, rgba(var(--primary), 0.1)) 100%)`,
@@ -208,7 +209,7 @@ export function ApiKeysCard() {
 
       <div className="flex items-center justify-between gap-4 mb-6 relative z-10">
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+          <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 dark:bg-black/50 shadow-sm border border-white/50 dark:border-black/20 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
             <Key className="size-6 text-primary" strokeWidth={2.5} />
           </div>
           <div>
@@ -225,14 +226,14 @@ export function ApiKeysCard() {
           <DialogTrigger asChild>
             <Button
               size="sm"
-              className="h-10 px-4 gap-2 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground backdrop-blur-md transition-all font-semibold font-heading rounded-lg"
+              className="h-10 px-4 gap-1 shadow-lg shadow-primary/20 bg-primary hover:bg-primary/90 text-primary-foreground backdrop-blur-md transition-all font-semibold font-heading rounded-lg"
               disabled={keys.length >= 10}
             >
               <Plus className="h-4 w-4" />
               {t("buttons.createNew")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl rounded-2xl">
+          <DialogContent className="sm:max-w-[550px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl rounded-2xl">
             {createdKey ? (
               <div className="space-y-4">
                 <DialogHeader>
@@ -248,7 +249,7 @@ export function ApiKeysCard() {
                     {t("yourKey")}
                   </Label>
                   <div className="flex items-center gap-2 mt-2">
-                    <code className="flex-1 px-3 py-2 bg-slate-100 text-primary rounded-lg text-md font-mono break-all border border-white/10 shadow-inner">
+                    <code className="flex-1 px-3 py-2 bg-slate-100 dark:bg-slate-900 text-primary rounded-lg text-md font-mono break-all border border-white/10 shadow-inner">
                       {createdKey.key}
                     </code>
                     <Button
@@ -330,8 +331,8 @@ export function ApiKeysCard() {
                       </>
                     ) : (
                       <>
-                        <Plus className="h-4 w-4" />
                         {t("buttons.create")}
+                        <CornerDownLeft strokeWidth={3} />
                       </>
                     )}
                   </Button>
@@ -356,9 +357,9 @@ export function ApiKeysCard() {
           keys.map((k) => (
             <div
               key={k.id}
-              className="flex items-center justify-between p-3 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+              className="flex items-center justify-between px-4 py-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
             >
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 <p className="text-md font-medium font-body flex items-center gap-1">
                   {k.name}{" "}
                   <span className="text-xs text-muted-foreground">
@@ -367,13 +368,13 @@ export function ApiKeysCard() {
                     })}
                   </span>
                 </p>
-                <p className="text-xs text-muted-foreground">{k.keyHint}</p>
+                <p className="text-sm text-primary">{k.keyHint}</p>
               </div>
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  className="h-9 border-red-500/50 text-red-500 hover:text-red-500"
                   onClick={() => {
                     setKeyToRevoke(k);
                     setRevokeConfirmOpen(true);
@@ -393,8 +394,8 @@ export function ApiKeysCard() {
           ))
         )}
       </CardContent>
-      <CardFooter className="flex justify-between border-t border-border/50 pt-4 relative z-10">
-        <span className="text-xs text-muted-foreground flex items-center font-body">
+      <CardFooter className="flex justify-start pt-4 relative z-10">
+        <span className="text-xs text-muted-foreground flex items-center pl-0.5 font-body">
           {t("usageLimit", { count: keys.length, max: 10 })}
         </span>
       </CardFooter>

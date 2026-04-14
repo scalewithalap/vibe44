@@ -14,7 +14,6 @@ import { useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import {
   ArrowLeft,
   MoreVertical,
@@ -24,7 +23,8 @@ import {
   ShieldAlert,
   Info,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { config } from "@/lib/config";
 import { TicketReplyForm } from "@/components/support/dashboard/ticket-reply-form";
 import Link from "next/link";
 import { useTranslations, useFormatter } from "next-intl";
@@ -68,6 +68,8 @@ interface TicketDetailProps {
     user?: {
       email: string;
       fullName: string | null;
+      role: string;
+      avatarUrl?: string | null;
     };
   };
   replies: Array<{
@@ -77,6 +79,8 @@ interface TicketDetailProps {
     user: {
       email: string;
       fullName: string | null;
+      role: string;
+      avatarUrl?: string | null;
     } | null;
   }>;
   isAdmin: boolean;
@@ -205,27 +209,28 @@ export function TicketDetail({
           </div>
         </div>
         <div className="ml-auto flex items-center gap-2">
+          {/* Badge Priority and Badge Status
           <Badge variant={isClosed ? "secondary" : "default"}>
             {ticket.status
               ? t(`statusLabel.${ticketStatus}`)
               : tCommon("Status.open")}
           </Badge>
           <Badge
-            variant="outline"
+            variant="default"
             className={
-              ticket.priority === "High" || ticket.priority === "high"
-                ? "border-red-500/50 text-red-500"
-                : ticket.priority === "Medium" || ticket.priority === "medium"
-                  ? "border-amber-500/50 text-amber-500"
-                  : ticket.priority === "urgent"
-                    ? "border-red-500/50 text-red-500"
-                    : "border-blue-500/50 text-blue-500"
+              ticket.priority?.toLowerCase() === "high" ||
+              ticket.priority?.toLowerCase() === "urgent"
+                ? "border-red-600/50 bg-red-600 text-white"
+                : ticket.priority?.toLowerCase() === "normal"
+                  ? "border-blue-400/50 bg-blue-400 text-black"
+                  : "border-amber-400/50 bg-amber-400 text-black"
             }
           >
             {ticket.priority
               ? t(`priorityLabel.${ticket.priority.toLowerCase()}`)
               : t("priorityLabel.normal")}
           </Badge>
+          */}
 
           {/* ── Actions Dropdown ──────────────────────────────────────── */}
           <DropdownMenu>
@@ -341,27 +346,38 @@ export function TicketDetail({
       <div className="grid gap-6 md:grid-cols-3">
         <div className="md:col-span-2 space-y-6">
           {/* Original Ticket */}
-          <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
-            <CardHeader className="pb-4 gap-0">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/20 p-6 backdrop-blur-2xl bg-white/40 dark:bg-white/5 transition-all duration-500 shadow-xl shadow-primary/5">
+            <div className="relative z-10 space-y-3 pb-4">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar>
-                    <AvatarFallback>
+                <div className="flex items-center gap-4">
+                  <Avatar className="h-10 w-10 ring-1 ring-foreground ring-offset-1 ring-offset-background">
+                    {ticket.user?.avatarUrl && (
+                      <AvatarImage
+                        src={ticket.user.avatarUrl}
+                        alt={ticket.user.fullName || ""}
+                      />
+                    )}
+                    <AvatarFallback className="bg-muted text-muted-foreground font-heading">
                       {ticket.user?.fullName?.[0] ||
                         ticket.user?.email?.[0] ||
                         "U"}
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="text-sm font-medium">
+                    <p className="text-md font-heading font-semibold flex items-center gap-1">
                       {ticket.user?.fullName || tCommon("Labels.user")}
+                      <span className="text-xs capitalize font-bold px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
+                        {t("detail.customer")}
+                      </span>
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {ticket.user?.email}
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground/70 font-semibold">
+                        {ticket.user?.email}
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {ticket.createdAt
                     ? format.dateTime(new Date(ticket.createdAt), {
                         month: "short",
@@ -372,82 +388,98 @@ export function TicketDetail({
                     : ""}
                 </span>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                {ticket.description}
-              </p>
-            </CardContent>
-          </Card>
 
-          {/* Replies */}
-          {replies.map((reply) => {
-            const isSupport = reply.user?.email !== ticket.user?.email;
+              <div className="pl-14">
+                <p className="text-md leading-relaxed text-foreground/90 whitespace-pre-wrap">
+                  {ticket.description}
+                </p>
+              </div>
+            </div>
 
-            return (
-              <Card
-                key={reply.id}
-                className={
-                  isSupport
-                    ? "border-indigo-500/20 bg-indigo-500/5"
-                    : "border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm"
-                }
-              >
-                <CardHeader className="pb-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <Avatar
-                        className={
-                          isSupport ? "border-2 border-indigo-500" : ""
-                        }
-                      >
-                        <AvatarFallback
-                          className={
-                            isSupport ? "bg-indigo-600 text-white" : ""
-                          }
-                        >
-                          {reply.user?.fullName?.[0] ||
-                            reply.user?.email?.[0] ||
-                            "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="text-sm font-medium">
-                          {reply.user?.fullName || tCommon("Labels.user")}
-                        </p>
-                        <p
-                          className={
+            {/* Replies */}
+            {replies.map((reply) => {
+              const isSupport = reply.user?.role === "super-admin";
+              return (
+                <div
+                  key={reply.id}
+                  className="space-y-6 pt-5 border-t border-primary/20"
+                >
+                  <div className="relative z-10 space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-4">
+                        <Avatar
+                          className={`h-10 w-10 ${
                             isSupport
-                              ? "text-xs text-indigo-400"
-                              : "text-xs text-muted-foreground"
-                          }
+                              ? "ring-1 ring-primary ring-offset-1 ring-offset-background"
+                              : "ring-1 ring-foreground ring-offset-1 ring-offset-background"
+                          }`}
                         >
-                          {isSupport
-                            ? t("detail.supportAgent")
-                            : t("detail.customer")}
-                        </p>
+                          {reply.user?.avatarUrl && (
+                            <AvatarImage
+                              src={reply.user.avatarUrl}
+                              alt={reply.user.fullName || ""}
+                            />
+                          )}
+                          <AvatarFallback
+                            className={
+                              isSupport
+                                ? "bg-linear-to-br from-primary to-primary/80 text-primary-foreground font-heading"
+                                : "bg-muted text-muted-foreground font-heading"
+                            }
+                          >
+                            {reply.user?.fullName?.[0] ||
+                              reply.user?.email?.[0] ||
+                              "U"}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <p className="text-md font-heading font-semibold flex items-center gap-1">
+                            {reply.user?.fullName || tCommon("Labels.user")}
+                            <span
+                              className={`text-xs capitalize font-bold px-2 py-0.5 rounded-md ${
+                                isSupport
+                                  ? "bg-primary/5 text-primary"
+                                  : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {isSupport
+                                ? t("detail.supportAgent")
+                                : t("detail.customer")}
+                            </span>
+                          </p>
+                          <div className="flex items-center gap-2">
+                            {(isSupport
+                              ? config.app.supportEmail
+                              : reply.user?.email) && (
+                              <span className="text-sm text-muted-foreground/70 font-semibold">
+                                {isSupport
+                                  ? config.app.supportEmail
+                                  : reply.user?.email}
+                              </span>
+                            )}
+                          </div>
+                        </div>
                       </div>
+                      <span className="text-sm text-muted-foreground">
+                        {reply.createdAt
+                          ? format.dateTime(new Date(reply.createdAt), {
+                              month: "short",
+                              day: "numeric",
+                              hour: "numeric",
+                              minute: "numeric",
+                            })
+                          : ""}
+                      </span>
                     </div>
-                    <span className="text-xs text-muted-foreground">
-                      {reply.createdAt
-                        ? format.dateTime(new Date(reply.createdAt), {
-                            month: "short",
-                            day: "numeric",
-                            hour: "numeric",
-                            minute: "numeric",
-                          })
-                        : ""}
-                    </span>
+
+                    <p className="text-md leading-relaxed text-foreground/90 whitespace-pre-wrap pl-14">
+                      {reply.content}
+                    </p>
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <p className="text-sm leading-relaxed whitespace-pre-wrap">
-                    {reply.content}
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
 
           {/* Reply form — hide if ticket is closed/resolved */}
           {!isClosed && <TicketReplyForm ticketId={ticket.id} />}
@@ -460,39 +492,37 @@ export function TicketDetail({
 
         {/* ── Sidebar ──────────────────────────────────────────────────── */}
         <div className="space-y-6">
-          <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
-            <CardHeader className="gap-0">
+          <Card className="relative gap-3 overflow-hidden rounded-3xl border border-primary/20 backdrop-blur-2xl bg-white/40 dark:bg-white/5 transition-all duration-500 shadow-xl shadow-primary/5">
+            <CardHeader className="gap-2">
               <CardTitle className="text-base">{t("detail.title")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Separator className="bg-white/10" />
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">{t("priority")}</span>
-                <span
-                  className={
-                    ticket.priority?.toLowerCase() === "high" ||
-                    ticket.priority?.toLowerCase() === "urgent"
-                      ? "text-red-500 font-medium"
-                      : "text-foreground font-medium"
-                  }
-                >
-                  {ticket.priority
-                    ? t(`priorityLabel.${ticket.priority.toLowerCase()}`)
-                    : t("priorityLabel.normal")}
-                </span>
-              </div>
-              <Separator className="bg-white/10" />
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">
-                  {tCommon("select")}
-                </span>
+                <span className="text-muted-foreground">{t("category")}</span>
                 <span>
                   {ticket.category
                     ? t(`categoryLabels.${ticket.category}`)
                     : t("categoryLabels.general")}
                 </span>
               </div>
-              <Separator className="bg-white/10" />
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">{t("priority")}</span>
+                <Badge
+                  variant="default"
+                  className={
+                    ticket.priority?.toLowerCase() === "high" ||
+                    ticket.priority?.toLowerCase() === "urgent"
+                      ? "border-red-600/50 bg-red-600 text-white"
+                      : ticket.priority?.toLowerCase() === "normal"
+                        ? "border-blue-400/50 bg-blue-400 text-black"
+                        : "border-amber-400/50 bg-amber-400 text-black"
+                  }
+                >
+                  {ticket.priority
+                    ? t(`priorityLabel.${ticket.priority.toLowerCase()}`)
+                    : t("priorityLabel.normal")}
+                </Badge>
+              </div>
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">
                   {tCommon("Labels.status")}
