@@ -114,11 +114,9 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   if (entries.length === 0) {
     return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-dashed border-white/20 bg-white/5 p-12 text-center animate-in fade-in-50">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white/10">
-          <Mail className="h-12 w-12 text-muted-foreground mb-4" />
-        </div>
-        <h3 className="mt-4 text-lg font-semibold">{t("empty.title")}</h3>
+      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-border bg-background/50 backdrop-blur-xl p-12 text-center animate-in fade-in-50">
+        <Mail className="h-12 w-12 text-muted-foreground/30 mb-4" />
+        <h3 className="text-lg font-semibold">{t("empty.title")}</h3>
         <p className="mb-4 mt-2 text-sm text-muted-foreground max-w-sm">
           {t("empty.description")}
         </p>
@@ -135,10 +133,10 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-white/5">
+            <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
               <TableHead className="w-[100px]">{tCommon("Labels.status")}</TableHead>
               <TableHead>{t("sender")}</TableHead>
               <TableHead>{tCommon("Labels.subject")}</TableHead>
@@ -150,7 +148,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
             {entries.map((entry) => (
               <TableRow
                 key={entry.id}
-                className="cursor-pointer hover:bg-white/10 transition-colors"
+                className="cursor-pointer hover:bg-muted/50 border-border/50 transition-colors"
                 onClick={() => setSelectedId(entry.id)}
               >
                 <TableCell>

@@ -61,7 +61,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.01]"
+      className="col-span-3 rounded-2xl border border-border bg-background/50 pt-6 px-6 pb-0 shadow-sm group relative overflow-hidden transition-all duration-500 hover:scale-[1.005] backdrop-blur-xl"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`
@@ -72,7 +72,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
       <div className="relative z-10 flex flex-col h-full">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-sky-500/10 text-sky-500">
+            <div className="p-3 rounded-xl bg-sky-500/10 text-sky-500">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

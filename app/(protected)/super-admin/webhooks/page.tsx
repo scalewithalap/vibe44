@@ -390,7 +390,7 @@ export default function WebhookLogsPage() {
             </Select>
           </div>
         </CardHeader>
-        <CardContent className="overflow-x-auto">
+        <div className="overflow-x-auto">
           {loading ? (
             <div className="flex items-center justify-center py-8">
               <span className="animate-spin text-3xl">⏳</span>
@@ -398,7 +398,7 @@ export default function WebhookLogsPage() {
           ) : logs.length > 0 ? (
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="bg-muted/10">
                   <TableHead className="w-10" />
                   <TableHead>{t("table.provider")}</TableHead>
                   <TableHead>{t("table.eventType")}</TableHead>
@@ -420,7 +420,7 @@ export default function WebhookLogsPage() {
               {t("table.empty")}
             </div>
           )}
-        </CardContent>
+        </div>
       </Card>
     </AdminPageShell>
   );

@@ -104,7 +104,7 @@ export function RecentSales({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ delay: 0.2, duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-3 rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
+      className="col-span-3 rounded-2xl border border-border bg-background/50 shadow-sm overflow-hidden group relative transition-all duration-500 hover:scale-[1.005]"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`
@@ -127,7 +127,7 @@ export function RecentSales({
               </p>
             </div>
           </div>
-          <div className="px-3 py-1 rounded-full bg-white/50 dark:bg-white/5 border border-white/60 dark:border-white/10 text-xs font-medium text-violet-600 dark:text-violet-400 cursor-pointer hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-colors backdrop-blur-sm">
+          <div className="px-3 py-1 rounded-full bg-background/50 border border-border text-xs font-medium text-violet-600 dark:text-violet-400 cursor-pointer hover:bg-muted/50 transition-colors backdrop-blur-sm">
             {tCommon("viewAll")}
           </div>
         </div>
@@ -148,7 +148,7 @@ export function RecentSales({
             ) : (
               <>
                 {/* Header Row */}
-                <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-slate-50/50 dark:bg-white/5 text-xs font-semibold text-muted-foreground/60 border-b border-border/40 uppercase tracking-wider">
+                <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-muted/50 text-xs font-semibold text-muted-foreground/60 border-b border-border/50 uppercase tracking-wider">
                   <div className="w-[30%]">{tCommon("nav.product")}</div>
                   <div className="w-[15%]">{tCommon("Labels.category")}</div>
                   <div className="w-[15%]">{t("headers.stock")}</div>
@@ -166,7 +166,7 @@ export function RecentSales({
                   return (
                     <div
                       key={i}
-                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-white/40 dark:hover:bg-white/5 transition-colors border-b last:border-0 border-border/40 dark:border-white/5 group/row gap-4 lg:gap-0"
+                      className="flex flex-col lg:flex-row lg:items-center justify-between p-4 px-6 hover:bg-muted/50 transition-colors border-b last:border-0 border-border/50 group/row gap-4 lg:gap-0"
                     >
                       {/* Product Info */}
                       <div className="flex items-center gap-4 w-full lg:w-[30%]">
@@ -193,7 +193,7 @@ export function RecentSales({
                       <div className="hidden lg:flex items-center w-[15%]">
                         <Badge
                           variant="secondary"
-                          className="bg-slate-100/80 dark:bg-white/5 text-slate-600 dark:text-muted-foreground/80 hover:bg-slate-200/80 dark:hover:bg-white/10 backdrop-blur-sm font-medium border-slate-200 dark:border-white/10"
+                          className="bg-muted/50 text-muted-foreground hover:bg-muted border-border/50 backdrop-blur-sm font-medium"
                         >
                           {sale.category ?? t("categoryFallback")}
                         </Badge>

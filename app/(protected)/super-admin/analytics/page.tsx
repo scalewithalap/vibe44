@@ -123,7 +123,7 @@ export default function AnalyticsDashboardPage() {
       >
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
-            <Card key={i} className="animate-pulse bg-white/50 border-white/20">
+            <Card key={i} className="animate-pulse bg-background/20 border-border/50">
               <CardHeader className="space-y-0 pb-2">
                 <div className="h-4 w-24 bg-muted rounded" />
               </CardHeader>
@@ -208,7 +208,7 @@ export default function AnalyticsDashboardPage() {
       {/* Charts Row */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Requests Over Time */}
-        <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+        <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
           <CardHeader>
             <CardTitle>{t("charts.requestsOverTime")}</CardTitle>
           </CardHeader>
@@ -248,7 +248,7 @@ export default function AnalyticsDashboardPage() {
         </Card>
 
         {/* Top Endpoints */}
-        <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+        <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
           <CardHeader>
             <CardTitle>{t("charts.topEndpoints")}</CardTitle>
           </CardHeader>
@@ -289,7 +289,7 @@ export default function AnalyticsDashboardPage() {
       </div>
 
       {/* Top Users Table */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm">
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -300,7 +300,7 @@ export default function AnalyticsDashboardPage() {
           {stats.topUsers.length > 0 ? (
             <Table>
               <TableHeader>
-                <TableRow>
+                <TableRow className="hover:bg-transparent border-border/50">
                   <TableHead>{t("table.rank")}</TableHead>
                   <TableHead>{t("table.userId")}</TableHead>
                   <TableHead className="text-right">
@@ -310,7 +310,10 @@ export default function AnalyticsDashboardPage() {
               </TableHeader>
               <TableBody>
                 {stats.topUsers.map((user, index) => (
-                  <TableRow key={user.userId}>
+                  <TableRow
+                    key={user.userId}
+                    className="hover:bg-muted/50 border-border/50 transition-colors"
+                  >
                     <TableCell className="font-medium">{index + 1}</TableCell>
                     <TableCell className="font-mono text-sm">
                       {user.userId.slice(0, 8)}...

@@ -374,7 +374,7 @@ export function ApiKeysCard() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-9 border-red-500/50 text-red-500 hover:text-red-500"
+                  className="h-9 border-red-500/50 text-red-500 hover:text-red-500 hover:bg-background"
                   onClick={() => {
                     setKeyToRevoke(k);
                     setRevokeConfirmOpen(true);

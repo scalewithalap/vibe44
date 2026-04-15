@@ -190,54 +190,54 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
   };
 
   return (
-    <div>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-white/10 gap-4">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="bg-muted/50 border border-border">
-            <TabsTrigger value="all">
-              {t("filterAll", { fallback: "All" })}
-            </TabsTrigger>
-            <TabsTrigger value="pending">
-              {t("filterPending", { fallback: "Pending" })}
-            </TabsTrigger>
-            <TabsTrigger value="approved">
-              {t("filterApproved", { fallback: "Approved" })}
-            </TabsTrigger>
-            <TabsTrigger value="rejected">
-              {t("filterRejected", { fallback: "Rejected" })}
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleCopyAll}
-          disabled={filteredEntries.length === 0}
-        >
-          <Copy className="h-4 w-4 mr-2" />
-          {t("copyAllEmail", { fallback: "Copy Emails" })}
-        </Button>
-      </div>
-
-      {filteredEntries.length === 0 ? (
-        <div className="p-12 text-center text-muted-foreground">
-          <p>{t("empty")}</p>
+      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-border/50 bg-muted/30 gap-4">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="bg-background/50 border border-border">
+              <TabsTrigger value="all">
+                {t("filterAll", { fallback: "All" })}
+              </TabsTrigger>
+              <TabsTrigger value="pending">
+                {t("filterPending", { fallback: "Pending" })}
+              </TabsTrigger>
+              <TabsTrigger value="approved">
+                {t("filterApproved", { fallback: "Approved" })}
+              </TabsTrigger>
+              <TabsTrigger value="rejected">
+                {t("filterRejected", { fallback: "Rejected" })}
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCopyAll}
+            disabled={filteredEntries.length === 0}
+          >
+            <Copy className="h-4 w-4 mr-2" />
+            {t("copyAllEmail", { fallback: "Copy Emails" })}
+          </Button>
         </div>
-      ) : (
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("email")}</TableHead>
-                <TableHead>{t("name", { fallback: "Name" })}</TableHead>
-                <TableHead>{t("status", { fallback: "Status" })}</TableHead>
-                <TableHead>{t("source")}</TableHead>
-                <TableHead>{t("signedUp")}</TableHead>
-                <TableHead className="w-[120px] text-right">
-                  {tCommon("Labels.actions")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
+
+        {filteredEntries.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground bg-background/20">
+            <p>{t("empty")}</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent border-border/50 bg-muted/10">
+                  <TableHead>{t("email")}</TableHead>
+                  <TableHead>{t("name", { fallback: "Name" })}</TableHead>
+                  <TableHead>{t("status", { fallback: "Status" })}</TableHead>
+                  <TableHead>{t("source")}</TableHead>
+                  <TableHead>{t("signedUp")}</TableHead>
+                  <TableHead className="w-[120px] text-right">
+                    {tCommon("Labels.actions")}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {filteredEntries.map((entry) => (
                 <TableRow key={entry.id}>

@@ -241,8 +241,8 @@ export function MfaSettings() {
             <div
               className={`flex size-12 items-center justify-center rounded-xl ${
                 mfaEnabled
-                  ? "bg-primary/10 text-primary/80"
-                  : "bg-emerald-500/10 text-emerald-700"
+                  ? "bg-primary/10 text-primary"
+                  : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-500"
               }`}
             >
               {mfaEnabled ? (
@@ -286,7 +286,7 @@ export function MfaSettings() {
               variant="outline"
               size="sm"
               onClick={handleStartEnrollment}
-              className="bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 hover:text-emerald-900 font-semibold"
+              className="bg-emerald-500/5 text-emerald-600 hover:text-emerald-700 dark:text-emerald-500 hover:bg-emerald-500/10 font-semibold"
             >
               <Shield className="ml-0.5 size-4" />
               {t("buttons.enable")}

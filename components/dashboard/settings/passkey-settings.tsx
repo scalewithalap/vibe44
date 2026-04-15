@@ -249,7 +249,7 @@ export function PasskeySettings() {
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-start gap-4">
-            <div className="flex size-12 items-center justify-center rounded-xl bg-violet-500/10 text-violet-800">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Fingerprint className="size-6" />
             </div>
             <div>
@@ -267,7 +267,7 @@ export function PasskeySettings() {
             size="sm"
             onClick={handleRegister}
             disabled={registering}
-            className="bg-violet-500/10 text-violet-700 hover:bg-violet-500/20 hover:text-violet-900 font-semibold"
+            className="bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary font-semibold"
           >
             {registering ? (
               <>
@@ -301,9 +301,9 @@ export function PasskeySettings() {
               >
                 <div className="flex items-center gap-3">
                   {passkey.deviceType === "multiDevice" ? (
-                    <Smartphone className="size-5 text-violet-500" />
+                    <Smartphone className="size-5 text-primary" />
                   ) : (
-                    <Monitor className="size-5 text-violet-500" />
+                    <Monitor className="size-5 text-primary" />
                   )}
                   <div>
                     {renamingId === passkey.id ? (

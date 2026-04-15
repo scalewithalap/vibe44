@@ -108,7 +108,7 @@ function CrystalCard({
         type: "spring",
         stiffness: 50,
       }}
-      className="group relative overflow-hidden rounded-3xl border border-border/40 p-4 md:p-6 transition-all duration-500 hover:scale-[1.02] bg-white/80 dark:bg-card/5 hover:bg-white/10 dark:hover:bg-card/20"
+      className="group relative overflow-hidden rounded-2xl border border-border p-4 md:p-6 transition-all duration-500 hover:scale-[1.01] bg-background/50 backdrop-blur-xl"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${stat.chartColor}${isDark ? "20" : "40"}`
@@ -138,7 +138,7 @@ function CrystalCard({
             </h3>
           </div>
 
-          <div className="flex items-center justify-center p-3 rounded-2xl bg-muted/20 dark:bg-white/5 shadow-sm border border-border/20 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+          <div className="flex items-center justify-center p-3 rounded-xl bg-background border border-border/50 shadow-sm backdrop-blur-md group-hover:rotate-6 transition-transform duration-500">
             <DynamicIcon
               name={stat.icon}
               className="size-6"
@@ -156,8 +156,8 @@ function CrystalCard({
               className={cn(
                 "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border backdrop-blur-sm transition-colors duration-300",
                 isPositive
-                  ? "bg-emerald-100/50 text-emerald-700 border-emerald-200"
-                  : "bg-rose-100/50 text-rose-700 border-rose-200",
+                  ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                  : "bg-rose-500/10 text-rose-500 border-rose-500/20",
               )}
             >
               {isPositive ? (

@@ -295,10 +295,10 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           {filteredProjects.map((project) => (
             <Card
               key={project.id}
-              className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 hover:bg-white/10 transition-all duration-500 cursor-pointer group"
+              className="relative overflow-hidden rounded-2xl border-border bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5 hover:bg-muted/50 transition-all duration-500 cursor-pointer group"
             >
               {/* Iridescent Shine Overlay */}
-              <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-20 pointer-events-none group-hover:opacity-30 transition-opacity" />
+              <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none group-hover:opacity-30 transition-opacity" />
 
               <div className="relative z-10">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

@@ -138,17 +138,17 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-muted/50 border-border focus-visible:ring-indigo-500"
+            className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="rounded-xl pl-3 pt-1 pb-2 border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">
-              <TableHead className="text-left pl-40">
+              <TableHead className="text-left">
                 {tCommon("Labels.user")}
               </TableHead>
               <TableHead className="text-left">
@@ -175,7 +175,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               filteredUsers.map((user) => (
                 <TableRow
                   key={user.id}
-                  className="hover:bg-muted/50 border-border/50 transition-colors [&>td]:py-3"
+                  className="hover:bg-muted/50 border-border/50 transition-colors"
                 >
                   <TableCell>
                     <div className="flex items-center gap-3">

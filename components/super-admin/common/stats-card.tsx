@@ -39,7 +39,7 @@ export function AdminStatsCard({
   return (
     <Card
       className={cn(
-        "border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm hover:bg-white/60 dark:hover:bg-black/60 transition-all duration-300",
+        "border-border bg-background/50 backdrop-blur-2xl shadow-sm hover:bg-muted/50 transition-all duration-300",
         className,
       )}
     >

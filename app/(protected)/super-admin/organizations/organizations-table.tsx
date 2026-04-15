@@ -128,13 +128,13 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-muted/50 border-border focus-visible:ring-indigo-500"
+            className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
           />
         </div>
       </div>
 
       {/* Table */}
-      <div className="px-4 rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">

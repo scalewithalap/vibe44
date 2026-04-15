@@ -123,10 +123,10 @@ export default function AdminPostsPage() {
         </Button>
       }
     >
-      <div className="rounded-xl border border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
+      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent border-border/50">
               <TableHead>{tCommon("Labels.title")}</TableHead>
               <TableHead>{tCommon("Labels.slug")}</TableHead>
               <TableHead>{tCommon("Labels.status")}</TableHead>
@@ -145,7 +145,10 @@ export default function AdminPostsPage() {
               </TableRow>
             ) : (
               posts.map((post) => (
-                <TableRow key={post.id}>
+                <TableRow
+                  key={post.id}
+                  className="hover:bg-muted/50 border-border/50 transition-colors"
+                >
                   <TableCell className="font-medium">{post.title}</TableCell>
                   <TableCell className="text-muted-foreground text-sm font-mono">
                     /{post.slug}
@@ -185,7 +188,7 @@ export default function AdminPostsPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="text-destructive hover:text-destructive"
+                        className="text-destructive hover:text-destructive/80"
                         onClick={() => handleDelete(post.id, post.title)}
                         title={t("table.delete")}
                       >

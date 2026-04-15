@@ -147,10 +147,10 @@ export function TeamMemberList({
         return (
           <div
             key={member.id}
-            className="flex items-center justify-between p-4 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
+            className="flex items-center justify-between p-4 rounded-lg border border-border/50 bg-background/50 hover:bg-muted/50 transition-colors"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 flex items-center justify-center rounded-full bg-white/10 border border-white/20">
+              <div className="h-10 w-10 flex items-center justify-center rounded-full bg-muted/50 border border-border/50">
                 <User className="h-5 w-5 opacity-70" />
               </div>
               <div>
@@ -176,7 +176,7 @@ export function TeamMemberList({
                     ? "bg-primary/20 text-primary hover:bg-primary/30 border-primary/20"
                     : member.role === "admin"
                       ? "bg-amber-500/20 text-amber-600 hover:bg-amber-500/30 border-amber-500/20"
-                      : "bg-white/10 text-muted-foreground hover:bg-white/20 border-white/10"
+                      : "bg-muted/50 text-muted-foreground hover:bg-muted border-border/50"
                 }
               >
                 <RoleIcon className="mr-1.5 h-3 w-3" />

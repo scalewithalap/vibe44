@@ -87,7 +87,7 @@ export function OverviewChart({
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.6, type: "spring", stiffness: 50 }}
-      className="col-span-4 lg:col-span-5 relative overflow-hidden rounded-3xl border border-border/40 bg-white/80 dark:bg-card/5 p-6 shadow-sm group hover:scale-[1.01] transition-all duration-500"
+      className="col-span-4 lg:col-span-5 relative overflow-hidden rounded-2xl border border-border bg-background/50 p-6 shadow-sm group hover:scale-[1.005] transition-all duration-500 backdrop-blur-xl"
       style={{
         boxShadow: mounted
           ? `0 8px 32px -8px ${chartColor}${isDark ? "20" : "40"}`
@@ -98,7 +98,7 @@ export function OverviewChart({
       <div className="relative z-10">
         <div className="mb-6 flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-0">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-2xl bg-emerald-500/10 text-emerald-500">
+            <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-500">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"

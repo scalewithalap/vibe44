@@ -73,12 +73,12 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
 
   if (subscribers.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border rounded-xl border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950">
-        <Mail className="w-12 h-12 text-slate-300 dark:text-slate-600 mb-4" />
-        <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100 mb-1">
+      <div className="flex flex-col items-center justify-center p-12 text-center border rounded-xl border-border bg-background/50 backdrop-blur-xl shadow-sm">
+        <Mail className="w-12 h-12 text-muted-foreground/30 mb-4" />
+        <h3 className="text-lg font-medium text-foreground mb-1">
           {t("empty.title")}
         </h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+        <p className="text-sm text-muted-foreground max-w-sm">
           {t("empty.description")}
         </p>
       </div>
@@ -99,10 +99,10 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 overflow-hidden">
+      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
-            <TableRow className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+            <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
               <TableHead>Email</TableHead>
               <TableHead>{t("source")}</TableHead>
               <TableHead>Date</TableHead>
@@ -113,7 +113,7 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
             {subscribers.map((subscriber) => (
               <TableRow
                 key={subscriber.id}
-                className="hover:bg-slate-50/50 dark:hover:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800/50 transition-colors"
+                className="hover:bg-muted/50 border-border/50 transition-colors"
                 style={
                   isDeleting === subscriber.id
                     ? { opacity: 0.5, pointerEvents: "none" }

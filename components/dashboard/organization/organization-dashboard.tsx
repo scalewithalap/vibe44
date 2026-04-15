@@ -193,7 +193,7 @@ export function OrganizationDashboard({
           {isAdmin && (
             <Button
               variant="outline"
-              className="border-white/20 bg-white/5 hover:bg-white/10"
+              className="border-border bg-background/50 hover:bg-muted/50"
               asChild
             >
               <Link href="/dashboard/organization/settings">
@@ -214,9 +214,9 @@ export function OrganizationDashboard({
       <Separator className="my-6" />
 
       {/* Team Members Card */}
-      <Card className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl shadow-primary/5">
+      <Card className="relative overflow-hidden rounded-2xl border-border bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
         {/* Iridescent Shine Overlay */}
-        <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-20 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none" />
 
         <div className="relative z-10">
           <CardHeader>
@@ -245,7 +245,7 @@ export function OrganizationDashboard({
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder={t("searchPlaceholder")}
-                      className="pl-9 bg-white/5 border-white/10 focus-visible:bg-white/10 transition-colors"
+                      className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -266,9 +266,9 @@ export function OrganizationDashboard({
       </Card>
 
       {/* Pending Invites Card */}
-      <Card className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl shadow-xl shadow-primary/5">
+      <Card className="relative overflow-hidden rounded-2xl border-border bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
         {/* Iridescent Shine Overlay */}
-        <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-20 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none" />
 
         <div className="relative z-10">
           <CardHeader>
@@ -283,7 +283,7 @@ export function OrganizationDashboard({
                 {invitations.map((invite) => (
                   <div
                     key={invite.id}
-                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 md:p-4 rounded-lg border border-white/10 bg-white/5 border-dashed"
+                    className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-3 md:p-4 rounded-lg border border-border/50 bg-background/50 border-dashed"
                   >
                     <div className="flex items-center gap-4">
                       <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">

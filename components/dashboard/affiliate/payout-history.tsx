@@ -34,7 +34,7 @@ export function PayoutHistory({ payouts }: PayoutHistoryProps) {
   const t = useTranslations("Dashboard.Affiliate");
     const tCommon = useTranslations("Common");
   return (
-    <Card className="flex flex-col h-full border-white/20 bg-white/60 dark:bg-black/60 backdrop-blur-3xl shadow-lg">
+    <Card className="flex flex-col h-full border-border bg-background/50 backdrop-blur-2xl shadow-lg overflow-hidden">
       <div className="p-6 border-b border-border/50">
         <h3 className="font-heading text-lg font-semibold">
           {t("payoutHistory")}

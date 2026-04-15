@@ -349,7 +349,7 @@ export function AdminAffiliateClient({
                 ) : (
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-muted/30 border-border/50">
+                      <TableRow className="hover:bg-transparent border-border/50">
                         <TableHead className="font-heading">
                           {tCommon("Labels.user")}
                         </TableHead>
@@ -371,7 +371,7 @@ export function AdminAffiliateClient({
                       {pendingApps.map((app) => (
                         <TableRow
                           key={app.id}
-                          className="hover:bg-muted/30 border-border/50 transition-colors"
+                          className="hover:bg-muted/50 border-border/50 transition-colors"
                         >
                           <TableCell>
                             <div>
@@ -453,7 +453,7 @@ export function AdminAffiliateClient({
                 ) : (
                   <Table>
                     <TableHeader>
-                      <TableRow className="hover:bg-white/5 border-white/10">
+                      <TableRow className="hover:bg-transparent border-border/50">
                         <TableHead className="font-heading">
                           {t("payouts.table.affiliate")}
                         </TableHead>
@@ -478,7 +478,7 @@ export function AdminAffiliateClient({
                       {payouts.map((payout) => (
                         <TableRow
                           key={payout.id}
-                          className="hover:bg-white/5 border-white/10 transition-colors"
+                          className="hover:bg-muted/50 border-border/50 transition-colors"
                         >
                           <TableCell className="font-body">
                             {payout.affiliateEmail}
@@ -535,7 +535,7 @@ export function AdminAffiliateClient({
               <CardContent className="relative z-10">
                 <Table>
                   <TableHeader>
-                    <TableRow className="hover:bg-white/5 border-white/10">
+                    <TableRow className="hover:bg-transparent border-border/50">
                       <TableHead className="font-heading">
                         {tCommon("Labels.user")}
                       </TableHead>
@@ -554,7 +554,7 @@ export function AdminAffiliateClient({
                     {applications.map((app) => (
                       <TableRow
                         key={app.id}
-                        className="hover:bg-white/5 border-white/10 transition-colors"
+                        className="hover:bg-muted/50 border-border/50 transition-colors"
                       >
                         <TableCell>
                           <div>

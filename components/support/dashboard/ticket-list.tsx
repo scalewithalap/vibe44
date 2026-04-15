@@ -20,7 +20,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CreateTicketDialog } from "./create-ticket-dialog";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardHeader } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Suspense } from "react";
@@ -61,17 +61,17 @@ export function TicketList({
   const isAdminView = basePath.includes("super-admin");
 
   return (
-    <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
+    <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <Suspense fallback={null}>
           <TicketFilters />
         </Suspense>
         {!isAdminView && <CreateTicketDialog />}
       </CardHeader>
-      <CardContent>
+      <div className="relative z-10">
         <Table>
           <TableHeader>
-            <TableRow className="border-white/10 hover:bg-white/5">
+            <TableRow className="hover:bg-transparent border-border/50">
               <TableHead className="w-fit">{t("id")}</TableHead>
               <TableHead>{tCommon("Labels.subject")}</TableHead>
               {isAdminView && <TableHead>{tCommon("Labels.user")}</TableHead>}
@@ -95,7 +95,7 @@ export function TicketList({
               tickets.map((ticket) => (
                 <TableRow
                   key={ticket.id}
-                  className="border-white/10 hover:bg-white/5 cursor-pointer transition-colors"
+                  className="hover:bg-muted/50 border-border/50 transition-colors cursor-pointer"
                   onClick={() => router.push(`${basePath}/${ticket.id}`)}
                 >
                   <TableCell className="font-medium font-mono text-muted-foreground">
@@ -166,7 +166,7 @@ export function TicketList({
             )}
           </TableBody>
         </Table>
-      </CardContent>
+      </div>
     </Card>
   );
 }

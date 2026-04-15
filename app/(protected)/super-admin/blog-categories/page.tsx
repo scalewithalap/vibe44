@@ -209,7 +209,7 @@ export default function AdminBlogCategoriesPage() {
       <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm">
         <Table>
           <TableHeader>
-            <TableRow>
+            <TableRow className="hover:bg-transparent border-border/50">
               <TableHead>{t("table.icon")}</TableHead>
               <TableHead>{tCommon("Labels.name")}</TableHead>
               <TableHead>{tCommon("Labels.slug")}</TableHead>
@@ -228,7 +228,10 @@ export default function AdminBlogCategoriesPage() {
               </TableRow>
             ) : (
               categories.map((category) => (
-                <TableRow key={category.id}>
+                <TableRow
+                  key={category.id}
+                  className="hover:bg-muted/50 border-border/50 transition-colors"
+                >
                   <TableCell className="text-xl">
                     {category.icon || (
                       <Tag className="h-4 w-4 text-muted-foreground" />
