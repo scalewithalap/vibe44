@@ -120,8 +120,8 @@ export function TicketList({
                           ? "default"
                           : ticket.status?.toLowerCase() === "closed" ||
                               ticket.status?.toLowerCase() === "resolved"
-                            ? "secondary"
-                            : "outline"
+                            ? "outline"
+                            : "secondary"
                       }
                     >
                       {ticket.status

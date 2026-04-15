@@ -308,7 +308,7 @@ export function TicketDetail({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
               {/* Admin: Status submenu */}
-              {isAdmin && (
+              {isAdmin && !isClosed && (
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="cursor-pointer">
                     <Info className="mr-1 h-4 w-4" />
@@ -333,7 +333,7 @@ export function TicketDetail({
               )}
 
               {/* Admin: Priority submenu */}
-              {isAdmin && (
+              {isAdmin && !isClosed && (
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger className="cursor-pointer">
                     <ShieldAlert className="mr-1 h-4 w-4" />
@@ -370,7 +370,7 @@ export function TicketDetail({
                 </DropdownMenuItem>
               )}
 
-              {isAdmin && <DropdownMenuSeparator />}
+              {isAdmin && !isClosed && <DropdownMenuSeparator />}
 
               {/* Close (both roles, if not already closed) */}
               {!isClosed && (
@@ -383,7 +383,7 @@ export function TicketDetail({
                 </DropdownMenuItem>
               )}
 
-              <DropdownMenuSeparator />
+              {!isClosed && <DropdownMenuSeparator />}
 
               {/* Archive (both roles) */}
               <DropdownMenuItem
