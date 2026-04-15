@@ -203,7 +203,7 @@ export function NavMain({ isAdmin }: { isAdmin?: boolean }) {
                 >
                   <Link href="#">
                     <HelpCircle className="size-4 text-foreground transition-transform duration-300" />
-                    <span className="text-foreground group-data-[collapsible=icon]:hidden">
+                    <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                       {t("helpSupport")}
                     </span>
                     <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />

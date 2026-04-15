@@ -205,7 +205,7 @@ export function SuperAdminSidebar() {
             >
               <Link href={item.url}>
                 <item.icon className="size-4 text-foreground transition-transform duration-300" />
-                <span className="text-foreground group-data-[collapsible=icon]:hidden">
+                <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                   {item.name}
                 </span>
               </Link>
