@@ -475,6 +475,18 @@ export function getTicketSchemas(t: TranslationFn) {
         .optional()
         .default("general"),
       aiConversationId: z.uuid().optional(),
+      attachments: z
+        .array(
+          z.object({
+            name: z.string(),
+            url: z.url(),
+            path: z.string().optional(),
+            size: z.number(),
+            type: z.string(),
+          }),
+        )
+        .optional()
+        .default([]),
     }),
 
     /**
@@ -496,6 +508,18 @@ export function getTicketSchemas(t: TranslationFn) {
       ticketId: z.uuid(),
       content: z.string().min(1).max(5000),
       isInternal: z.boolean().optional().default(false),
+      attachments: z
+        .array(
+          z.object({
+            name: z.string(),
+            url: z.url(),
+            path: z.string().optional(),
+            size: z.number(),
+            type: z.string(),
+          }),
+        )
+        .optional()
+        .default([]),
     }),
 
     /**
@@ -514,7 +538,7 @@ type TicketSchemasReturn = ReturnType<typeof getTicketSchemas>;
 /**
  * Create Ticket Input type definition.
  */
-export type CreateTicketInput = z.infer<TicketSchemasReturn["create"]>;
+export type CreateTicketInput = z.input<TicketSchemasReturn["create"]>;
 /**
  * Update Ticket Input type definition.
  */
@@ -522,7 +546,7 @@ export type UpdateTicketInput = z.infer<TicketSchemasReturn["update"]>;
 /**
  * Reply Ticket Input type definition.
  */
-export type ReplyTicketInput = z.infer<TicketSchemasReturn["reply"]>;
+export type ReplyTicketInput = z.input<TicketSchemasReturn["reply"]>;
 /**
  * Escalate Ticket Input type definition.
  */

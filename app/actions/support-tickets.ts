@@ -40,6 +40,7 @@ import {
   aiMessages,
   profiles,
 } from "@/lib/db/schema";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { logActivity } from "@/lib/activity";
 import { eq, desc, and, isNull } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
@@ -94,8 +95,14 @@ export async function createTicket(
       return { success: false, error: t_support("unauthorized") };
     }
 
-    const { subject, description, priority, category, aiConversationId } =
-      parsed.data;
+    const {
+      subject,
+      description,
+      priority,
+      category,
+      aiConversationId,
+      attachments,
+    } = parsed.data;
 
     // Create ticket
     const [ticket] = await db
@@ -107,6 +114,7 @@ export async function createTicket(
         priority,
         category,
         aiConversationId: aiConversationId || null,
+        attachments: attachments || [],
       })
       .returning({ id: supportTickets.id });
 
@@ -242,6 +250,7 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
+      attachments: Array<{ name: string; url: string; size: number; type: string }> | null;
     };
     replies: Array<{
       id: string;
@@ -254,6 +263,7 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
+      attachments: Array<{ name: string; url: string; size: number; type: string }> | null;
     }>;
   }>
 > {
@@ -302,6 +312,7 @@ export async function getTicketById(ticketId: string): Promise<
         userFullName: profiles.fullName,
         userRole: profiles.role,
         userAvatarUrl: profiles.avatarUrl,
+        attachments: supportTickets.attachments,
       })
       .from(supportTickets)
       .leftJoin(profiles, eq(supportTickets.userId, profiles.id))
@@ -328,6 +339,7 @@ export async function getTicketById(ticketId: string): Promise<
         userFullName: profiles.fullName,
         userRole: profiles.role,
         userAvatarUrl: profiles.avatarUrl,
+        attachments: ticketReplies.attachments,
       })
       .from(ticketReplies)
       .leftJoin(profiles, eq(ticketReplies.userId, profiles.id))
@@ -360,6 +372,7 @@ export async function getTicketById(ticketId: string): Promise<
             role: ticket.userRole || "user",
             avatarUrl: ticket.userAvatarUrl,
           },
+          attachments: (ticket.attachments as any) || [],
         },
         replies: replies.map((r) => ({
           id: r.id,
@@ -372,6 +385,7 @@ export async function getTicketById(ticketId: string): Promise<
             role: r.userRole || "user",
             avatarUrl: r.userAvatarUrl,
           },
+          attachments: (r.attachments as any) || [],
         })),
       },
     };
@@ -659,7 +673,7 @@ export async function replyToTicket(
       return { success: false, error: t_support("unauthorized") };
     }
 
-    const { ticketId, content, isInternal } = parsed.data;
+    const { ticketId, content, isInternal, attachments } = parsed.data;
 
     // Check if admin for internal notes
     const [profile] = await db
@@ -701,6 +715,7 @@ export async function replyToTicket(
         userId: user.id,
         content,
         isInternal: isInternal || false,
+        attachments: attachments || [],
       })
       .returning({ id: ticketReplies.id });
 
@@ -989,5 +1004,93 @@ export async function getOrCreateWidgetConversation(): Promise<
   } catch (error) {
     captureError(error, "getOrCreateWidgetConversation");
     return { success: false, error: t_support("loadConversationError") };
+  }
+}
+
+// =============================================================================
+// GET ATTACHMENT SIGNED URL
+// =============================================================================
+
+/**
+ * Generate a temporary signed URL for a private attachment.
+ * Checks if the user is the owner of the ticket or a super-admin.
+ */
+export async function getAttachmentSignedUrl(
+  ticketId: string,
+  path: string,
+): Promise<ActionResult<{ url: string }>> {
+  const t_support = await getTranslations("Support.serverActions");
+  try {
+    // Sanitize path: Strip bucket prefix if accidentally included
+    const sanitizedPath = path.replace(/^support-attachments\//, "");
+    
+    // Validate ticketId format
+    const idResult = z.uuid().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: t_support("unauthorized") };
+    }
+
+    // Check if admin
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+
+    // Verify access to ticket
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
+    if (!isAdmin && ticket.userId !== user.id) {
+      return { success: false, error: t_support("accessDenied") };
+    }
+
+    // Generate signed URL via Admin client (bypasses bucket privacy)
+    // The URL is valid for 60 seconds
+    const admin = getSupabaseAdmin();
+    
+    // Debug: List buckets if dev
+    if (process.env.NODE_ENV === "development") {
+       const { data: buckets } = await admin.storage.listBuckets();
+       console.log("[Support] Available buckets:", buckets?.map(b => b.id));
+    }
+
+    const { data, error } = await admin.storage
+      .from("support-attachments")
+      .createSignedUrl(sanitizedPath, 60);
+
+    if (error || !data?.signedUrl) {
+      console.error("[getAttachmentSignedUrl] Storage error:", error);
+      // Fallback: Check if bucket exists
+      const { data: bucketData } = await admin.storage.getBucket("support-attachments");
+      if (!bucketData) {
+        console.error("[getAttachmentSignedUrl] Bucket 'support-attachments' missing or inaccessible");
+      }
+      return { success: false, error: t_support("fetchError") };
+    }
+
+    return { success: true, data: { url: data.signedUrl } };
+  } catch (error) {
+    captureError(error, "getAttachmentSignedUrl");
+    return { success: false, error: t_support("fetchError") };
   }
 }

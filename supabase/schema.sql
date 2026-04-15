@@ -804,6 +804,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   assigned_to UUID REFERENCES profiles(id) ON DELETE SET NULL,
   
   resolved_at TIMESTAMPTZ,
+  attachments JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
 );
@@ -865,6 +866,7 @@ CREATE TABLE IF NOT EXISTS ticket_replies (
   
   content TEXT NOT NULL,
   is_internal BOOLEAN DEFAULT false,
+  attachments JSONB DEFAULT '[]'::jsonb,
   
   created_at TIMESTAMPTZ DEFAULT now()
 );
@@ -1973,3 +1975,77 @@ ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON newsletter_subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_created_at ON newsletter_subscribers(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_status ON newsletter_subscribers(status);
+
+-- =============================================================================
+-- STORAGE SETUP & POLICIES
+-- =============================================================================
+-- Configures storage buckets and RLS policies for file attachments.
+
+-- Create support-attachments bucket
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('support-attachments', 'support-attachments', false)
+ON CONFLICT (id) DO NOTHING;
+
+-- Allow authenticated users to view buckets (required for private buckets)
+CREATE POLICY "view_buckets" ON storage.buckets
+FOR SELECT TO authenticated USING (true);
+
+-- RLS Policies for support-attachments bucket
+-- Pattern: Storage policies are defined on the storage.objects table.
+
+-- SELECT: Authenticated users can view their own attachments or if they are super-admins
+CREATE POLICY "support_attachments_select"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'support-attachments'
+  AND (
+    (select auth.uid()) = owner
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE profiles.id = (select auth.uid()) 
+      AND profiles.role = 'super-admin'
+    )
+  )
+);
+
+-- INSERT: Authenticated users can upload to the support-attachments bucket
+CREATE POLICY "support_attachments_insert"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (
+  bucket_id = 'support-attachments'
+  AND (select auth.uid()) = owner
+);
+
+-- UPDATE: Owners and admins can update their own attachments
+CREATE POLICY "support_attachments_update"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (
+  bucket_id = 'support-attachments'
+  AND (
+    (select auth.uid()) = owner
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE profiles.id = (select auth.uid()) 
+      AND profiles.role = 'super-admin'
+    )
+  )
+);
+
+-- DELETE: Owners and admins can delete their own attachments
+CREATE POLICY "support_attachments_delete"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'support-attachments'
+  AND (
+    (select auth.uid()) = owner
+    OR EXISTS (
+      SELECT 1 FROM public.profiles 
+      WHERE profiles.id = (select auth.uid()) 
+      AND profiles.role = 'super-admin'
+    )
+  )
+);

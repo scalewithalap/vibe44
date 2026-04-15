@@ -22,6 +22,9 @@ import {
   Archive,
   ShieldAlert,
   Info,
+  FileText,
+  Download,
+  Loader2,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { config } from "@/lib/config";
@@ -30,6 +33,7 @@ import Link from "next/link";
 import { useTranslations, useFormatter } from "next-intl";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { getAttachmentSignedUrl } from "@/app/actions/support-tickets";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,6 +75,13 @@ interface TicketDetailProps {
       role: string;
       avatarUrl?: string | null;
     };
+    attachments?: Array<{
+      name: string;
+      url: string;
+      path?: string;
+      size: number;
+      type: string;
+    }> | null;
   };
   replies: Array<{
     id: string;
@@ -82,9 +93,15 @@ interface TicketDetailProps {
       role: string;
       avatarUrl?: string | null;
     } | null;
+    attachments?: Array<{
+      name: string;
+      url: string;
+      path?: string;
+      size: number;
+      type: string;
+    }> | null;
   }>;
   isAdmin: boolean;
-  /** Base path for navigation (back link, post-delete redirect). */
   basePath?: string;
 }
 
@@ -110,6 +127,7 @@ export function TicketDetail({
   // Confirmation dialogs
   const [showCloseDialog, setShowCloseDialog] = useState(false);
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
+  const [downloadingPath, setDownloadingPath] = useState<string | null>(null);
 
   const ticketStatus = ticket.status?.toLowerCase() ?? "open";
   const isClosed = ticketStatus === "closed" || ticketStatus === "resolved";
@@ -122,6 +140,44 @@ export function TicketDetail({
     | "resolved"
     | "closed";
   type TicketPriority = "low" | "normal" | "high" | "urgent";
+
+  const handleDownload = async (file: {
+    path?: string;
+    url: string;
+    name: string;
+  }) => {
+    if (downloadingPath) return;
+
+    // Extraction logic for legacy attachments missing the 'path' field
+    let storagePath = file.path;
+    if (!storagePath && file.url) {
+      // Extract everything after /support-attachments/
+      const match = file.url.match(/\/support-attachments\/(.+)$/);
+      if (match && match[1]) {
+        // Decode and strip any query parameters
+        storagePath = decodeURIComponent(match[1].split("?")[0]);
+      }
+    }
+
+    if (!storagePath) {
+      window.open(file.url, "_blank");
+      return;
+    }
+
+    setDownloadingPath(storagePath);
+    try {
+      const result = await getAttachmentSignedUrl(ticket.id, storagePath);
+      if (result.success && result.data?.url) {
+        window.open(result.data.url, "_blank");
+      } else {
+        toast.error(result.error || "Failed to get download link");
+      }
+    } catch {
+      toast.error("An error occurred while fetching the download link!");
+    } finally {
+      setDownloadingPath(null);
+    }
+  };
 
   const handleClose = () => {
     startTransition(async () => {
@@ -393,6 +449,37 @@ export function TicketDetail({
                 <p className="text-md leading-relaxed text-foreground/90 whitespace-pre-wrap">
                   {ticket.description}
                 </p>
+
+                {/* Ticket Attachments */}
+                {ticket.attachments && ticket.attachments.length > 0 && (
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    {ticket.attachments.map((file) => (
+                      <button
+                        key={file.url}
+                        onClick={() => handleDownload(file)}
+                        disabled={!!downloadingPath}
+                        className="group flex items-center gap-3 px-4 py-3 rounded-2xl bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/10 text-primary">
+                          {downloadingPath === file.path ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <FileText className="h-4 w-4" />
+                          )}
+                        </div>
+                        <div className="flex flex-col text-left">
+                          <span className="text-sm font-semibold text-foreground/80 truncate max-w-[150px]">
+                            {file.name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {(file.size / 1024).toFixed(1)} KB
+                          </span>
+                        </div>
+                        <Download className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors ml-2" />
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -402,7 +489,7 @@ export function TicketDetail({
               return (
                 <div
                   key={reply.id}
-                  className="space-y-6 pt-5 border-t border-primary/20"
+                  className="space-y-6 pt-5 pb-4 border-t border-primary/20"
                 >
                   <div className="relative z-10 space-y-3">
                     <div className="flex items-start justify-between">
@@ -475,6 +562,32 @@ export function TicketDetail({
                     <p className="text-md leading-relaxed text-foreground/90 whitespace-pre-wrap pl-14">
                       {reply.content}
                     </p>
+
+                    {/* Reply Attachments */}
+                    {reply.attachments && reply.attachments.length > 0 && (
+                      <div className="ml-14 mt-4 flex flex-wrap gap-3">
+                        {reply.attachments.map((file) => (
+                          <button
+                            key={file.url}
+                            onClick={() => handleDownload(file)}
+                            disabled={!!downloadingPath}
+                            className="group flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-primary/5 border border-primary/20 hover:bg-primary/10 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {downloadingPath === file.path ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                            ) : (
+                              <FileText className="h-3.5 w-3.5 text-primary" />
+                            )}
+                            <div className="flex flex-col text-left">
+                              <span className="text-xs font-semibold text-foreground/80 truncate max-w-[120px]">
+                                {file.name}
+                              </span>
+                            </div>
+                            <Download className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors ml-1" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               );

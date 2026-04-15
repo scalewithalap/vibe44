@@ -206,6 +206,7 @@ export async function proxy(request: NextRequest) {
     "/api/waitlist",
     "/api/affiliate/track",
     "/api/support/",
+    "/api/upload",
   ];
   const CSRF_EXEMPT_EXACT = [
     "/api/billing/guest-checkout",

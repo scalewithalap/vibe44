@@ -293,7 +293,7 @@ export const config = {
     /** Master toggle — set to false to disable all file uploads (presigned URLs). */
     enabled: true,
     /** Buckets that the upload API permits */
-    allowedBuckets: ["post-images", "avatars"] as const,
+    allowedBuckets: ["post-images", "avatars", "support-attachments"] as const,
     /** Maximum file size in bytes (default 50 MB) */
     maxFileSizeBytes: 50 * 1024 * 1024,
     /** Maximum avatar file size in bytes (default 5 MB) */
@@ -312,6 +312,14 @@ export const config = {
       "image/webp",
       "image/gif",
       "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.ms-powerpoint",
+      "text/plain",
+      "application/zip",
     ] as const,
   },
 

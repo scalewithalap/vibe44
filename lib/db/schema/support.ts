@@ -136,6 +136,11 @@ export const supportTickets = pgTable(
       onDelete: "set null",
     }),
 
+    // Attachments
+    attachments: jsonb("attachments")
+      .$type<Array<{ name: string; url: string; size: number; type: string }>>()
+      .default([]),
+
     // Timestamps
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
     archivedAt: timestamp("archived_at", { withTimezone: true }), // Soft-delete
@@ -205,6 +210,11 @@ export const ticketReplies = pgTable(
     // Reply content
     content: text("content").notNull(),
     isInternal: boolean("is_internal").default(false), // Admin-only notes
+
+    // Attachments
+    attachments: jsonb("attachments")
+      .$type<Array<{ name: string; url: string; size: number; type: string }>>()
+      .default([]),
 
     // Timestamp
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
