@@ -115,7 +115,7 @@ export function AppSidebar({
               </div>
 
               {/* Sidebar Trigger */}
-              <div className="flex items-center ml-auto group-data-[collapsible=icon]:ml-0 gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
+              <div className="flex items-center ml-auto group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
                 <div className="group-data-[collapsible=icon]:hidden">
                   <LocaleSwitcher />
                 </div>
@@ -127,7 +127,7 @@ export function AppSidebar({
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarContent className="px-3 py-2 gap-4 group-data-[collapsible=icon]:px-2">
+      <SidebarContent className="px-3 py-2 group-data-[collapsible=icon]:px-2">
         {/* Show admin nav when on admin routes, otherwise show main nav */}
         {isAdmin && isOnAdminRoute ? (
           <>

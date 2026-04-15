@@ -476,7 +476,7 @@ CREATE OR REPLACE FUNCTION public.get_waitlist_count()
 RETURNS INTEGER
 LANGUAGE sql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
   SELECT COUNT(*)::INTEGER FROM waitlist_subscribers;
 $$;
@@ -908,59 +908,6 @@ CREATE INDEX IF NOT EXISTS idx_ticket_replies_ticket_id ON ticket_replies(ticket
 CREATE INDEX IF NOT EXISTS idx_ticket_replies_user_id ON ticket_replies(user_id);
 
 -- =============================================================================
--- STORAGE BUCKETS
--- =============================================================================
-
--- Avatars bucket
-INSERT INTO storage.buckets (id, name, public) 
-VALUES ('avatars', 'avatars', true)
-ON CONFLICT (id) DO NOTHING;
-
-CREATE POLICY "Avatar images are publicly viewable"
-ON storage.objects FOR SELECT
-USING (bucket_id = 'avatars');
-
-CREATE POLICY "Users can upload their own avatar"
-ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
-CREATE POLICY "Users can update their own avatar"
-ON storage.objects FOR UPDATE
-USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
-CREATE POLICY "Users can delete their own avatar"
-ON storage.objects FOR DELETE
-USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- Post images bucket
-INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES (
-  'post-images',
-  'post-images',
-  true,
-  10485760, -- 10MB
-  ARRAY['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml']
-)
-ON CONFLICT (id) DO NOTHING;
-
-CREATE POLICY "Post images are publicly viewable"
-ON storage.objects FOR SELECT
-USING (bucket_id = 'post-images');
-
--- SECURITY: Scope post-image uploads to user's own folder (C2 audit fix)
-CREATE POLICY "Authenticated users can upload post images"
-ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
-CREATE POLICY "Users can update own post images"
-ON storage.objects FOR UPDATE
-USING (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
-CREATE POLICY "Users can delete own post images"
-ON storage.objects FOR DELETE
-USING (bucket_id = 'post-images' AND (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- =============================================================================
 -- GENERIC UPDATED_AT FUNCTION
 -- =============================================================================
 
@@ -1063,7 +1010,7 @@ CREATE POLICY "referrals_select_policy"
 CREATE POLICY "referrals_insert_policy"
   ON referrals FOR INSERT
   WITH CHECK (
-    (SELECT auth.role()) = 'service_role'
+    (SELECT (SELECT auth.role()) = 'service_role')
   );
 
 CREATE POLICY "referrals_update_policy"
@@ -1141,7 +1088,7 @@ CREATE POLICY "Users can view own purchases"
 
 CREATE POLICY "Service role can insert purchases"
   ON purchases FOR INSERT
-  WITH CHECK ((SELECT auth.role()) = 'service_role');
+  WITH CHECK ((SELECT (SELECT auth.role()) = 'service_role'));
 
 CREATE INDEX IF NOT EXISTS purchases_user_id_idx ON purchases(user_id);
 CREATE INDEX IF NOT EXISTS purchases_provider_payment_id_idx ON purchases(provider_payment_id);
@@ -1254,7 +1201,7 @@ CREATE POLICY "org_members_insert_policy"
   WITH CHECK (
     EXISTS (SELECT 1 FROM org_members AS om WHERE om.org_id = org_members.org_id AND om.user_id = (SELECT auth.uid()) AND om.role = 'admin')
     OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
-    OR (SELECT auth.role()) = 'service_role'
+    OR (SELECT (SELECT auth.role()) = 'service_role')
   );
 
 CREATE POLICY "org_members_update_policy"
@@ -1292,7 +1239,7 @@ CREATE POLICY "org_invitations_update_policy"
   USING (
     EXISTS (SELECT 1 FROM org_members WHERE org_members.org_id = org_invitations.org_id AND org_members.user_id = (SELECT auth.uid()) AND org_members.role = 'admin')
     OR EXISTS (SELECT 1 FROM profiles WHERE id = (SELECT auth.uid()) AND role = 'super-admin')
-    OR (SELECT auth.role()) = 'service_role'
+    OR (SELECT (SELECT auth.role()) = 'service_role')
   );
 
 CREATE POLICY "org_invitations_delete_policy"
@@ -1365,7 +1312,7 @@ CREATE POLICY "api_usage_logs_select_policy"
 -- Service role can insert
 CREATE POLICY "api_usage_logs_service_insert"
   ON api_usage_logs FOR INSERT
-  WITH CHECK ((SELECT auth.role()) = 'service_role');
+  WITH CHECK ((SELECT (SELECT auth.role()) = 'service_role'));
 
 -- Composite indexes for analytics queries (replace single-column indexes)
 CREATE INDEX IF NOT EXISTS api_usage_logs_user_id_created_at_idx ON api_usage_logs(user_id, created_at DESC);
@@ -1428,7 +1375,7 @@ CREATE POLICY "webhook_logs_update_policy"
 -- Service role can insert
 CREATE POLICY "webhook_logs_service_insert"
   ON webhook_logs FOR INSERT
-  WITH CHECK ((SELECT auth.role()) = 'service_role');
+  WITH CHECK ((SELECT (SELECT auth.role()) = 'service_role'));
 
 -- Composite indexes for monitoring and retry queries (replace single-column indexes)
 CREATE INDEX IF NOT EXISTS webhook_logs_status_created_at_idx ON webhook_logs(status, created_at DESC);
@@ -1458,7 +1405,7 @@ CREATE OR REPLACE FUNCTION public.deduct_credits(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
   v_current_tier TEXT;
@@ -1478,7 +1425,7 @@ BEGIN
 
   -- SECURITY: Prevent IDOR — caller can only deduct their own credits (S1 audit fix)
   -- Allow service_role to deduct on behalf of users (M2 audit fix)
-  IF p_user_id != (SELECT auth.uid()) AND (SELECT auth.role()) != 'service_role' THEN
+  IF p_user_id != (SELECT auth.uid()) AND (SELECT (SELECT auth.role()) != 'service_role') THEN
     RETURN jsonb_build_object(
       'success', false,
       'error', 'UNAUTHORIZED',
@@ -1669,7 +1616,7 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, extensions
+SET search_path = ''
 AS $$
 BEGIN
   -- SECURITY: Clamp match_count to prevent excessive result sets (L5 audit fix)
@@ -1699,7 +1646,7 @@ CREATE OR REPLACE FUNCTION public.handle_knowledge_base_updated_at()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
   NEW.updated_at = NOW();
@@ -1890,7 +1837,7 @@ CREATE TABLE IF NOT EXISTS user_legal_consents (
   consented_at TIMESTAMPTZ DEFAULT now(),
   ip_address TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
-  UNIQUE(user_id, document_type)
+  UNIQUE(user_id, document_type, document_version)
 );
 
 ALTER TABLE user_legal_consents ENABLE ROW LEVEL SECURITY;
@@ -1948,7 +1895,7 @@ CREATE OR REPLACE FUNCTION public.cleanup_expired_webauthn_challenges()
 RETURNS void
 LANGUAGE sql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
   DELETE FROM webauthn_challenges WHERE expires_at < now();
 $$;
@@ -1969,8 +1916,21 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
 
 ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 
--- Admin-only read via service_role (no user-facing RLS policies needed)
--- Public inserts are handled via server actions with service_role client
+-- Admins can view all subscribers via dashboard
+CREATE POLICY "Admins can view newsletter subscribers" 
+ON public.newsletter_subscribers
+FOR SELECT 
+TO authenticated
+USING (
+  EXISTS (
+    SELECT 1 FROM public.profiles 
+    WHERE id = (select auth.uid()) 
+    AND role = 'super-admin'
+  )
+);
+
+-- Public inserts are handled via server actions with service_role client (bypass RLS)
+-- No user-facing INSERT policy needed for security.
 
 CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_email ON newsletter_subscribers(email);
 CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_created_at ON newsletter_subscribers(created_at DESC);
@@ -1981,19 +1941,28 @@ CREATE INDEX IF NOT EXISTS idx_newsletter_subscribers_status ON newsletter_subsc
 -- =============================================================================
 -- Configures storage buckets and RLS policies for file attachments.
 
--- Create support-attachments bucket
+-- Create buckets
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('support-attachments', 'support-attachments', false)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('avatars', 'avatars', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('post-images', 'post-images', true)
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('digital-products', 'digital-products', false)
 ON CONFLICT (id) DO NOTHING;
 
 -- Allow authenticated users to view buckets (required for private buckets)
 CREATE POLICY "view_buckets" ON storage.buckets
 FOR SELECT TO authenticated USING (true);
 
--- RLS Policies for support-attachments bucket
--- Pattern: Storage policies are defined on the storage.objects table.
-
--- SELECT: Authenticated users can view their own attachments or if they are super-admins
+-- SELECT: Owners and admins
 CREATE POLICY "support_attachments_select"
 ON storage.objects FOR SELECT
 TO authenticated
@@ -2009,7 +1978,7 @@ USING (
   )
 );
 
--- INSERT: Authenticated users can upload to the support-attachments bucket
+-- INSERT: Owners
 CREATE POLICY "support_attachments_insert"
 ON storage.objects FOR INSERT
 TO authenticated
@@ -2018,7 +1987,7 @@ WITH CHECK (
   AND (select auth.uid()) = owner
 );
 
--- UPDATE: Owners and admins can update their own attachments
+-- UPDATE: Owners and admins
 CREATE POLICY "support_attachments_update"
 ON storage.objects FOR UPDATE
 TO authenticated
@@ -2034,7 +2003,7 @@ USING (
   )
 );
 
--- DELETE: Owners and admins can delete their own attachments
+-- DELETE: Owners and admins
 CREATE POLICY "support_attachments_delete"
 ON storage.objects FOR DELETE
 TO authenticated
@@ -2049,3 +2018,78 @@ USING (
     )
   )
 );
+
+-- =============================================================================
+-- AVATARS (Public)
+-- =============================================================================
+-- Hardening: No SELECT policy to prevent directory listing.
+
+CREATE POLICY "Users can upload own avatar"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (
+  bucket_id = 'avatars'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+CREATE POLICY "Users can update own avatar"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (
+  bucket_id = 'avatars'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+CREATE POLICY "Users can delete own avatar"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'avatars'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+-- =============================================================================
+-- POST IMAGES (Public)
+-- =============================================================================
+-- Hardening: No SELECT policy to prevent directory listing.
+
+CREATE POLICY "Authenticated users can upload post images"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (
+  bucket_id = 'post-images'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text -- Enforce personal folder
+);
+
+CREATE POLICY "Users can update own post images"
+ON storage.objects FOR UPDATE
+TO authenticated
+USING (
+  bucket_id = 'post-images'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+CREATE POLICY "Users can delete own post images"
+ON storage.objects FOR DELETE
+TO authenticated
+USING (
+  bucket_id = 'post-images'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
+
+-- =============================================================================
+-- DIGITAL PRODUCTS (Private)
+-- =============================================================================
+
+CREATE POLICY "Admins can manage digital-products"
+ON storage.objects FOR ALL
+TO authenticated
+USING (
+  bucket_id = 'digital-products'
+  AND EXISTS (SELECT 1 FROM public.profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+)
+WITH CHECK (
+  bucket_id = 'digital-products'
+  AND EXISTS (SELECT 1 FROM public.profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
