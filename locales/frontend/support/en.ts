@@ -224,8 +224,12 @@ const messages = {
       },
       filterStatus: "Status",
       filterPriority: "Priority",
+      filterCategory: "Category",
       filterAll: "All",
       filterClear: "Clear",
+      showArchived: "Show Archived",
+      hideArchived: "Hide Archived",
+      searchPlaceholder: "Search by subject, ID, or name...",
     },
     chatResponses: {
       escalationSuccess:
@@ -263,6 +267,7 @@ const messages = {
       deleteConversationError: "Failed to delete conversation",
 
       chatSubject: "Support Chat",
+      escalatedFromAi: "Escalated Ticket from AI Conversation",
       chatDescription: "Chat conversation started from widget",
 
       processMessageError: "Failed to process message",

@@ -46,12 +46,31 @@ export const dynamic = "force-dynamic";
  * - **Server-Side Rendering**: Fetches tickets via `force-dynamic` to ensure freshness.
  * - **Glassmorphism 2.0**: Updated cards to use `bg-white/50` and `backdrop-blur-2xl`.
  */
-export default async function AdminTicketsPage() {
+
+export default async function AdminTicketsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    status?: string;
+    priority?: string;
+    category?: string;
+    search?: string;
+    archived?: string;
+  }>;
+}) {
   if (!isSupportTicketsEnabled()) redirect("/super-admin");
 
+  const params = await searchParams;
   const t = await getTranslations("SuperAdmin.tickets");
-  // Fetch tickets. Admin sees all tickets due to RLS/Action logic.
-  const result = await getTickets();
+
+  // Fetch tickets with filters. Admin sees all tickets due to RLS/Action logic.
+  const result = await getTickets({
+    status: params.status,
+    priority: params.priority,
+    category: params.category,
+    search: params.search,
+    archived: params.archived === "true",
+  });
   const tickets = result.success && result.data ? result.data : [];
 
   return (

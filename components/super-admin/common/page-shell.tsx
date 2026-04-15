@@ -32,14 +32,16 @@ export function AdminPageShell({
   className,
 }: AdminPageShellProps) {
   return (
-    <div className={cn("space-y-4 p-3 md:space-y-6 md:p-6", className)}>
+    <div className={cn("space-y-4 p-3 md:p-6", className)}>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading leading-tighter">
             {title}
           </h1>
           {description && (
-            <p className="text-muted-foreground">{description}</p>
+            <p className="text-muted-foreground mt-1 text-sm md:text-base">
+              {description}
+            </p>
           )}
         </div>
         {headerAction && <div>{headerAction}</div>}

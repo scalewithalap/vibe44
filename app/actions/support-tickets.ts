@@ -42,7 +42,7 @@ import {
 } from "@/lib/db/schema";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { logActivity } from "@/lib/activity";
-import { eq, desc, and, isNull } from "drizzle-orm";
+import { eq, desc, and, isNull, ilike, or, isNotNull } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
@@ -56,6 +56,19 @@ import type {
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
+
+// =============================================================================
+// UTILS
+// =============================================================================
+
+/**
+ * Generate a random 10-digit numeric ID for support tickets.
+ */
+function generateTicketId(): string {
+  return Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join(
+    "",
+  );
+}
 
 // =============================================================================
 // CREATE TICKET
@@ -104,10 +117,14 @@ export async function createTicket(
       attachments,
     } = parsed.data;
 
+    // Generate 10-digit ID
+    const ticketId = generateTicketId();
+
     // Create ticket
     const [ticket] = await db
       .insert(supportTickets)
       .values({
+        id: ticketId,
         userId: user.id,
         subject,
         description,
@@ -139,7 +156,13 @@ export async function createTicket(
 /**
  * Get tickets for current user (or all tickets for admins).
  */
-export async function getTickets(): Promise<
+export async function getTickets(filters?: {
+  status?: string;
+  priority?: string;
+  category?: string;
+  search?: string;
+  archived?: boolean;
+}): Promise<
   ActionResult<
     Array<{
       id: string;
@@ -191,21 +214,46 @@ export async function getTickets(): Promise<
       .from(supportTickets)
       .leftJoin(profiles, eq(supportTickets.userId, profiles.id));
 
-    // Apply where clause — always exclude archived tickets
-    const tickets = isAdmin
-      ? await baseQuery
-          .where(isNull(supportTickets.archivedAt))
-          .orderBy(desc(supportTickets.createdAt))
-          .limit(100)
-      : await baseQuery
-          .where(
-            and(
-              eq(supportTickets.userId, effectiveUserId),
-              isNull(supportTickets.archivedAt),
-            ),
-          )
-          .orderBy(desc(supportTickets.createdAt))
-          .limit(100);
+    // Apply filtering and search
+    const whereConditions = [];
+
+    // Base scoping: users see only their own, admins see all
+    if (!isAdmin) {
+      whereConditions.push(eq(supportTickets.userId, effectiveUserId));
+    }
+
+    // Archived status filter
+    if (filters?.archived) {
+      whereConditions.push(isNotNull(supportTickets.archivedAt));
+    } else {
+      whereConditions.push(isNull(supportTickets.archivedAt));
+    }
+
+    // Enum-based filters
+    if (filters?.status)
+      whereConditions.push(eq(supportTickets.status, filters.status));
+    if (filters?.priority)
+      whereConditions.push(eq(supportTickets.priority, filters.priority));
+    if (filters?.category)
+      whereConditions.push(eq(supportTickets.category, filters.category));
+
+    // Global Search (Subject, User Name, Ticket ID)
+    if (filters?.search) {
+      const searchPattern = `%${filters.search}%`;
+      whereConditions.push(
+        or(
+          ilike(supportTickets.subject, searchPattern),
+          ilike(supportTickets.id, searchPattern),
+          ilike(profiles.fullName, searchPattern),
+          ilike(profiles.email, searchPattern),
+        ),
+      );
+    }
+
+    const tickets = await baseQuery
+      .where(and(...whereConditions))
+      .orderBy(desc(supportTickets.createdAt))
+      .limit(100);
 
     return {
       success: true,
@@ -250,7 +298,12 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
-      attachments: Array<{ name: string; url: string; size: number; type: string }> | null;
+      attachments: Array<{
+        name: string;
+        url: string;
+        size: number;
+        type: string;
+      }> | null;
     };
     replies: Array<{
       id: string;
@@ -263,14 +316,19 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
-      attachments: Array<{ name: string; url: string; size: number; type: string }> | null;
+      attachments: Array<{
+        name: string;
+        url: string;
+        size: number;
+        type: string;
+      }> | null;
     }>;
   }>
 > {
   const t_support = await getTranslations("Support.serverActions");
   try {
     // Validate ticketId format
-    const idResult = z.uuid().safeParse(ticketId);
+    const idResult = z.string().safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -513,7 +571,7 @@ export async function closeTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.uuid().safeParse(ticketId);
+    const idResult = z.string().safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -583,7 +641,7 @@ export async function archiveTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.uuid().safeParse(ticketId);
+    const idResult = z.string().safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -800,12 +858,16 @@ export async function escalateAiConversation(
       .filter(Boolean)
       .join("\n\n---\n\n");
 
+    // Generate ticket ID
+    const ticketId = generateTicketId();
+
     // Create ticket
     const [ticket] = await db
       .insert(supportTickets)
       .values({
+        id: ticketId,
         userId: user.id,
-        subject: subject || conversation.title || "Escalated from AI Chat",
+        subject: subject || conversation.title || t_support("escalatedFromAi"),
         description,
         priority: "normal",
         category: "general",
@@ -945,10 +1007,14 @@ export async function getOrCreateWidgetConversation(): Promise<
     if (existingTicket) {
       ticketId = existingTicket.id;
     } else {
+      // Generate ticket ID
+      const ticketId_new = generateTicketId();
+
       // Create a new chat ticket
       const [newTicket] = await db
         .insert(supportTickets)
         .values({
+          id: ticketId_new,
           userId: user.id,
           subject: t_support("chatSubject"),
           description: t_support("chatDescription"),
@@ -1023,9 +1089,9 @@ export async function getAttachmentSignedUrl(
   try {
     // Sanitize path: Strip bucket prefix if accidentally included
     const sanitizedPath = path.replace(/^support-attachments\//, "");
-    
+
     // Validate ticketId format
-    const idResult = z.uuid().safeParse(ticketId);
+    const idResult = z.string().safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -1067,11 +1133,14 @@ export async function getAttachmentSignedUrl(
     // Generate signed URL via Admin client (bypasses bucket privacy)
     // The URL is valid for 60 seconds
     const admin = getSupabaseAdmin();
-    
+
     // Debug: List buckets if dev
     if (process.env.NODE_ENV === "development") {
-       const { data: buckets } = await admin.storage.listBuckets();
-       console.log("[Support] Available buckets:", buckets?.map(b => b.id));
+      const { data: buckets } = await admin.storage.listBuckets();
+      console.log(
+        "[Support] Available buckets:",
+        buckets?.map((b) => b.id),
+      );
     }
 
     const { data, error } = await admin.storage
@@ -1081,9 +1150,13 @@ export async function getAttachmentSignedUrl(
     if (error || !data?.signedUrl) {
       console.error("[getAttachmentSignedUrl] Storage error:", error);
       // Fallback: Check if bucket exists
-      const { data: bucketData } = await admin.storage.getBucket("support-attachments");
+      const { data: bucketData } = await admin.storage.getBucket(
+        "support-attachments",
+      );
       if (!bucketData) {
-        console.error("[getAttachmentSignedUrl] Bucket 'support-attachments' missing or inaccessible");
+        console.error(
+          "[getAttachmentSignedUrl] Bucket 'support-attachments' missing or inaccessible",
+        );
       }
       return { success: false, error: t_support("fetchError") };
     }

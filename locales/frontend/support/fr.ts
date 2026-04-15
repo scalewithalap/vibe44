@@ -222,8 +222,12 @@ const messages = {
       },
       filterStatus: "Statut",
       filterPriority: "Priorité",
+      filterCategory: "Catégorie",
       filterAll: "Tous",
       filterClear: "Effacer",
+      showArchived: "Voir Archivés",
+      hideArchived: "Masquer Archivés",
+      searchPlaceholder: "Rechercher par sujet, ID ou nom...",
     },
     serverActions: {
       unauthorized: "Authentification requise",
@@ -245,6 +249,7 @@ const messages = {
       deleteError: "Échec de l'archivage du ticket",
       deleteConversationError: "Échec de la suppression de la conversation",
       chatSubject: "Chat de Support",
+      escalatedFromAi: "Ticket escalé depuis une conversation IA",
       chatDescription: "Conversation de chat démarrée depuis le widget",
 
       processMessageError: "Échec du traitement du message",

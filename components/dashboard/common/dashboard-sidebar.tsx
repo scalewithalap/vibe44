@@ -151,7 +151,7 @@ export function AppSidebar({
           </>
         ) : (
           <>
-            <NavMain />
+            <NavMain isAdmin={isAdmin} />
             {isAdmin && (
               <SidebarMenu>
                 <SidebarMenuItem>

@@ -493,7 +493,7 @@ export function getTicketSchemas(t: TranslationFn) {
      * Update ticket (admin) — no user-facing messages
      */
     update: z.object({
-      id: z.uuid(),
+      id: z.string(),
       status: z
         .enum(["open", "in_progress", "waiting", "resolved", "closed"])
         .optional(),
@@ -505,7 +505,7 @@ export function getTicketSchemas(t: TranslationFn) {
      * Reply to ticket
      */
     reply: z.object({
-      ticketId: z.uuid(),
+      ticketId: z.string(),
       content: z.string().min(1).max(5000),
       isInternal: z.boolean().optional().default(false),
       attachments: z

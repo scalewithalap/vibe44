@@ -8,10 +8,8 @@
  * =============================================================================
  */
 
-import { Suspense } from "react";
 import { getTickets } from "@/app/actions/support-tickets";
 import { TicketList } from "@/components/support/dashboard/ticket-list";
-import { TicketFilters } from "@/components/support/dashboard/ticket-filters";
 import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -50,43 +48,37 @@ export const dynamic = "force-dynamic";
 export default async function SupportTicketsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; priority?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    priority?: string;
+    category?: string;
+    search?: string;
+    archived?: string;
+  }>;
 }) {
   if (!isSupportTicketsEnabled()) redirect("/dashboard");
 
-  const result = await getTickets();
-  const allTickets = result.success && result.data ? result.data : [];
-  const t = await getTranslations("Support.tickets");
-
-  // Apply server-side filtering from URL search params
   const params = await searchParams;
-  const statusFilter = params.status;
-  const priorityFilter = params.priority;
-
-  const tickets = allTickets.filter((ticket) => {
-    if (statusFilter && ticket.status?.toLowerCase() !== statusFilter) {
-      return false;
-    }
-    if (priorityFilter && ticket.priority?.toLowerCase() !== priorityFilter) {
-      return false;
-    }
-    return true;
+  const result = await getTickets({
+    status: params.status,
+    priority: params.priority,
+    category: params.category,
+    search: params.search,
+    archived: params.archived === "true",
   });
 
+  const tickets = result.success && result.data ? result.data : [];
+  const t = await getTranslations("Support.tickets");
+
   return (
-    <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:space-y-6 md:px-4 md:pt-4 md:pb-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2 md:mb-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading">
-            {t("title")}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm md:text-base">
-            {t("description")}
-          </p>
-        </div>
-        <Suspense fallback={null}>
-          <TicketFilters />
-        </Suspense>
+    <div className="flex-1 space-y-4 px-2 pt-4 pb-4 md:space-y-6 md:px-6 md:py-6">
+      <div className="flex flex-col items-start mb-2 md:mb-4">
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight font-heading leading-tighter">
+          {t("title")}
+        </h1>
+        <p className="text-muted-foreground mt-1 text-sm md:text-base">
+          {t("description")}
+        </p>
       </div>
       <div className="flex h-full flex-1 flex-col space-y-4 md:space-y-8">
         <TicketList tickets={tickets} />

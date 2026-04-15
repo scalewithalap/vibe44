@@ -20,15 +20,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CreateTicketDialog } from "./create-ticket-dialog";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { TicketFilters } from "@/components/support/dashboard/ticket-filters";
 
 interface Ticket {
   id: string;
@@ -67,10 +63,9 @@ export function TicketList({
   return (
     <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <div>
-          <CardTitle className="font-heading">{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </div>
+        <Suspense fallback={null}>
+          <TicketFilters />
+        </Suspense>
         {!isAdminView && <CreateTicketDialog />}
       </CardHeader>
       <CardContent>
@@ -82,6 +77,7 @@ export function TicketList({
               {isAdminView && <TableHead>{tCommon("Labels.user")}</TableHead>}
               <TableHead>{tCommon("Labels.status")}</TableHead>
               <TableHead>{t("priority")}</TableHead>
+              <TableHead>{t("category")}</TableHead>
               <TableHead className="text-right">{t("lastUpdated")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -89,7 +85,7 @@ export function TicketList({
             {tickets.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={isAdminView ? 6 : 5}
+                  colSpan={isAdminView ? 7 : 6}
                   className="h-24 text-center"
                 >
                   {t("empty")}
@@ -110,7 +106,7 @@ export function TicketList({
                   </TableCell>
                   {isAdminView && (
                     <TableCell className="text-sm text-muted-foreground">
-                      {ticket.user?.fullName || ticket.user?.email || "—"}
+                      {ticket.user?.fullName || ticket.user?.email}
                     </TableCell>
                   )}
                   <TableCell>
@@ -144,6 +140,16 @@ export function TicketList({
                       {ticket.priority
                         ? t(`priorityLabel.${ticket.priority.toLowerCase()}`)
                         : t("priorityLabel.normal")}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge
+                      variant="secondary"
+                      className="text-foreground text-sm"
+                    >
+                      {ticket.category
+                        ? t(`categoryLabels.${ticket.category.toLowerCase()}`)
+                        : t("categoryLabels.general")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right text-muted-foreground">

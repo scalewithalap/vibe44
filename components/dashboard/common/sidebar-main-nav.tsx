@@ -57,7 +57,7 @@ import {
  * - **Source of Truth**: This file is the single source of truth for all sidebar navigation links. Edit this file to add/remove sidebar items.
  */
 
-export function NavMain() {
+export function NavMain({ isAdmin }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("Sidebar.Nav");
   const tCommon = useTranslations("Common");
@@ -121,13 +121,13 @@ export function NavMain() {
         )}
 
         <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={tCommon("nav.analytics")}
-              isActive={pathname?.startsWith("/dashboard/analytics")}
-              variant="glass"
-              asChild
-              className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
-            >
+          <SidebarMenuButton
+            tooltip={tCommon("nav.analytics")}
+            isActive={pathname?.startsWith("/dashboard/analytics")}
+            variant="glass"
+            asChild
+            className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
+          >
             <Link href="/dashboard/analytics">
               <BarChart2 className="size-4 text-foreground transition-transform duration-300" />
               <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
@@ -212,11 +212,13 @@ export function NavMain() {
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub>
-                  {isSupportTicketsEnabled() && (
+                  {isSupportTicketsEnabled() && !isAdmin && (
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton asChild>
                         <Link href="/dashboard/tickets">
-                          <span className="text-foreground">{t("myTickets")}</span>
+                          <span className="text-foreground">
+                            {t("myTickets")}
+                          </span>
                         </Link>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>

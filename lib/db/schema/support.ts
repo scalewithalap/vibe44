@@ -113,7 +113,7 @@ export type NewAiMessage = typeof aiMessages.$inferInsert;
 export const supportTickets = pgTable(
   "support_tickets",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: text("id").primaryKey(),
     userId: uuid("user_id")
       .notNull()
       .references(() => profiles.id, { onDelete: "cascade" }),
@@ -200,7 +200,7 @@ export const ticketReplies = pgTable(
   "ticket_replies",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    ticketId: uuid("ticket_id")
+    ticketId: text("ticket_id")
       .notNull()
       .references(() => supportTickets.id, { onDelete: "cascade" }),
     userId: uuid("user_id")

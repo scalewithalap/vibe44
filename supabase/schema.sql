@@ -791,7 +791,7 @@ CREATE TRIGGER generated_legal_docs_updated_at
 -- =============================================================================
 
 CREATE TABLE IF NOT EXISTS support_tickets (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id TEXT PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   ai_conversation_id UUID REFERENCES ai_conversations(id) ON DELETE SET NULL,
   
@@ -861,7 +861,7 @@ CREATE TRIGGER support_tickets_updated_at
 
 CREATE TABLE IF NOT EXISTS ticket_replies (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  ticket_id UUID NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+  ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   
   content TEXT NOT NULL,
