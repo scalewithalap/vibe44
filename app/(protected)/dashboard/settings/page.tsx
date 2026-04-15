@@ -28,6 +28,8 @@ import { SettingsNotifications } from "@/components/dashboard/settings/settings-
 import { SecuritySettings } from "@/components/dashboard/settings/security-settings";
 import { ApiKeysCard } from "@/components/dashboard/settings/api-keys-card";
 import { ActivityLogsCard } from "@/components/dashboard/settings/activity-logs-card";
+import { SettingsSkeleton } from "@/components/dashboard/settings/settings-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Profile {
   id: string;
@@ -88,8 +90,15 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center p-20 min-h-[60vh]">
-        <span className="animate-spin text-2xl">⏳</span>
+      <div className="flex-1 space-y-4 px-2 pt-3 pb-4 md:space-y-6 md:px-4 md:pt-4 md:pb-6 font-body">
+        <div className="flex flex-col items-start justify-between mb-2 md:mb-4">
+          <Skeleton className="h-9 w-48 bg-white/10 dark:bg-white/5" />
+          <Skeleton className="h-5 w-96 mt-1 bg-white/10 dark:bg-white/5" />
+        </div>
+        <div className="sticky top-4 z-40 -mx-2 px-2 md:-mx-6 md:px-6 lg:mx-0 lg:px-1 py-2">
+           <Skeleton className="h-14 w-full rounded-full bg-white/10 dark:bg-white/5" />
+        </div>
+        <SettingsSkeleton rows={4} />
       </div>
     );
   }
@@ -126,7 +135,7 @@ export default function SettingsPage() {
         {/* GLASS TAB LIST */}
         {/* GLASS TAB LIST - FLOATING CRYSTAL DOCK */}
         <div className="sticky top-4 z-40 -mx-2 px-2 md:-mx-6 md:px-6 lg:mx-0 lg:px-1 py-2 overflow-x-auto scrollbar-none">
-          <TabsList className="h-auto w-auto gap-1 rounded-full border border-black/20 dark:border-white/20 bg-white/20 py-2.5 md:py-4 backdrop-blur-3xl shadow-2xl flex-nowrap inline-flex min-w-max">
+          <TabsList className="h-auto w-auto gap-1 rounded-full border border-border/50 bg-muted/50 py-2.5 md:py-4 backdrop-blur-3xl shadow-2xl flex-nowrap inline-flex min-w-max">
             <TabsTrigger
               value="profile"
               className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"

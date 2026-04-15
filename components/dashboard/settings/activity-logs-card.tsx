@@ -12,9 +12,10 @@
 
 import { useTranslations, useFormatter } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Activity } from "lucide-react";
+import { SettingsSkeleton } from "./settings-skeleton";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -107,39 +108,26 @@ export function ActivityLogsCard() {
   };
 
   if (loading) {
-    return (
-      <Card className="border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm h-full">
-        <CardContent className="flex items-center justify-center py-12">
-          <span className="animate-spin text-xl">⏳</span>
-        </CardContent>
-      </Card>
-    );
+    return <SettingsSkeleton rows={4} />;
   }
 
   return (
-    <div
-      className="rounded-3xl border border-white/80 p-6 backdrop-blur-2xl transition-all duration-500 hover:bg-white/80 shadow-xl w-full h-[calc(100vh-220px)] flex flex-col relative overflow-hidden group"
-      style={{
-        boxShadow: `0 8px 32px -8px rgba(16, 185, 129, 0.2)`,
-        background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, rgba(16, 185, 129, 0.1) 100%)`,
-      }}
-    >
-
+    <div className="rounded-3xl border border-border/50 p-6 bg-background/50 backdrop-blur-xl transition-all duration-500 hover:bg-background/80 shadow-xl w-full h-[calc(100vh-220px)] flex flex-col relative overflow-hidden group">
       {/* Subtle Mesh Gradient Background */}
       <div
-        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-20 blur-3xl transition-transform duration-700 group-hover:scale-150"
+        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-10 blur-3xl transition-transform duration-700 group-hover:scale-150"
         style={{ background: "#10b981" }} // Emerald-500
       />
 
       <div className="flex-none flex items-center gap-4 mb-6 relative z-10 w-full">
-        <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+        <div className="flex items-center justify-center p-3 rounded-2xl bg-background/80 shadow-sm border border-border/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
           <Activity className="size-6 text-emerald-600" strokeWidth={2.5} />
         </div>
         <div>
-          <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
+          <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
             {t("title")}
           </h3>
-          <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
+          <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase font-heading">
             {t("subtitle")}
           </p>
         </div>

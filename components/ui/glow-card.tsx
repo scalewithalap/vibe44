@@ -63,14 +63,13 @@ export function GlowCard({
   return (
     <Card
       className={cn(
-        "group relative overflow-hidden rounded-3xl border border-white/80 p-6 shadow-xl",
-        "backdrop-blur-2xl transition-all duration-500",
-        "hover:bg-white/80",
+        "group relative overflow-hidden rounded-3xl border border-border/50 p-6 shadow-xl",
+        "bg-background/50 backdrop-blur-2xl transition-all duration-500",
+        "hover:bg-background/80 hover:border-border/80",
         className,
       )}
       style={{
-        boxShadow: `0 8px 32px -8px ${baseColor}40`, // 25% opacity
-        background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, ${baseColor}15 100%)`, // ~10% opacity at end
+        boxShadow: `0 8px 32px -8px ${baseColor}40`,
         ...style,
       }}
       {...props}

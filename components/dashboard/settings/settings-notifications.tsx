@@ -20,6 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { GlowCard } from "@/components/ui/glow-card";
 import { useTranslations } from "next-intl";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { SettingsSkeleton } from "./settings-skeleton";
 
 interface NotificationPreferences {
   marketingEmails: boolean;
@@ -87,40 +88,36 @@ export function SettingsNotifications() {
   };
 
   if (loading) {
-    return (
-      <div className="flex h-40 items-center justify-center">
-        <span className="animate-spin text-2xl">⏳</span>
-      </div>
-    );
+    return <SettingsSkeleton rows={4} />;
   }
 
   return (
     <GlowCard color="amber">
 
       <div className="flex items-center gap-4 mb-6 relative z-10">
-        <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+        <div className="flex items-center justify-center p-3 rounded-2xl bg-background/80 shadow-sm border border-border/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
           <Bell className="size-6 text-amber-600" strokeWidth={2.5} />
         </div>
         <div>
-          <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
+          <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
             {t("title")}
           </h3>
-          <p className="text-sm font-semibold tracking-wide text-slate-500 uppercase font-heading">
+          <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase font-heading">
             {t("subtitle")}
           </p>
         </div>
       </div>
 
       <CardContent className="space-y-6 p-0 relative z-10">
-        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-muted/50">
           <Label
             htmlFor="security"
             className="flex flex-col cursor-pointer items-start"
           >
-            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+            <span className="font-heading text-lg font-semibold text-foreground leading-none">
               {t("security.title")}
             </span>
-            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+            <span className="font-body text-muted-foreground text-sm text-pretty pr-8">
               {t("security.description")}
             </span>
           </Label>
@@ -133,16 +130,16 @@ export function SettingsNotifications() {
             disabled
           />
         </div>
-        <Separator className="bg-slate-200/50" />
-        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+        <Separator className="bg-border/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-muted/50">
           <Label
             htmlFor="marketing"
             className="flex flex-col cursor-pointer items-start"
           >
-            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+            <span className="font-heading text-lg font-semibold text-foreground leading-none">
               {t("marketing.title")}
             </span>
-            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+            <span className="font-body text-muted-foreground text-sm text-pretty pr-8">
               {t("marketing.description")}
             </span>
           </Label>
@@ -154,16 +151,16 @@ export function SettingsNotifications() {
             }
           />
         </div>
-        <Separator className="bg-slate-200/50" />
-        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+        <Separator className="bg-border/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-muted/50">
           <Label
             htmlFor="updates"
             className="flex flex-col cursor-pointer items-start"
           >
-            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+            <span className="font-heading text-lg font-semibold text-foreground leading-none">
               {tCommon("nav.productUpdates")}
             </span>
-            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+            <span className="font-body text-muted-foreground text-sm text-pretty pr-8">
               {t("updates.description")}
             </span>
           </Label>
@@ -175,16 +172,16 @@ export function SettingsNotifications() {
             }
           />
         </div>
-        <Separator className="bg-slate-200/50" />
-        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-white/40">
+        <Separator className="bg-border/50" />
+        <div className="flex items-center justify-between space-x-2 rounded-xl p-4 transition-colors hover:bg-muted/50">
           <Label
             htmlFor="digest"
             className="flex flex-col cursor-pointer items-start"
           >
-            <span className="font-heading text-lg font-semibold text-slate-900 leading-none">
+            <span className="font-heading text-lg font-semibold text-foreground leading-none">
               {t("digest.title")}
             </span>
-            <span className="font-body text-slate-500 text-sm text-pretty pr-8">
+            <span className="font-body text-muted-foreground text-sm text-pretty pr-8">
               {t("digest.description")}
             </span>
           </Label>

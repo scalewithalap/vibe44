@@ -36,7 +36,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Mail, User, CornerDownLeft } from "lucide-react";
+import { Mail, User, CornerDownLeft, AlertTriangle } from "lucide-react";
 import { GOALS_MAP } from "@/lib/constants/onboarding";
 import { useTranslations } from "next-intl";
 import { getSettingsSchemas, type ProfileFormValues } from "@/lib/validations";
@@ -169,17 +169,17 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
             <div className="space-y-6">
               <GlowCard color="violet" className="h-full">
                 <div className="mb-6 relative flex items-center gap-4 z-10">
-                  <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+                  <div className="flex items-center justify-center p-3 rounded-2xl bg-background/80 shadow-sm border border-border/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
                     <User
                       className="size-6 text-violet-600"
                       strokeWidth={2.5}
                     />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
+                    <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
                       {t("profile.title")}
                     </h3>
-                    <p className="text-sm font-semibold font-heading tracking-wide text-slate-500 uppercase">
+                    <p className="text-sm font-semibold font-heading tracking-wide text-muted-foreground uppercase">
                       {t("profile.desc")}
                     </p>
                   </div>
@@ -243,17 +243,17 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
             <div className="space-y-6">
               <GlowCard color="emerald" className="h-full">
                 <div className="mb-6 relative flex items-center gap-4 z-10">
-                  <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+                  <div className="flex items-center justify-center p-3 rounded-2xl bg-background/80 shadow-sm border border-border/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
                     <Mail
                       className="size-6 text-emerald-600"
                       strokeWidth={2.5}
                     />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold font-heading text-slate-900 tracking-tight">
+                    <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
                       {tCommon("otherInfo")}
                     </h3>
-                    <p className="text-sm font-semibold font-heading tracking-wide text-slate-500 uppercase">
+                    <p className="text-sm font-semibold font-heading tracking-wide text-muted-foreground uppercase">
                       {t("otherInfo.desc")}
                     </p>
                   </div>
@@ -285,10 +285,10 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   {/* Auth Provider — hidden during impersonation */}
                   {!initialData?.isImpersonating && (
                     <div className="flex items-center justify-between py-2 border-t border-border/10">
-                      <span className="text-sm font-medium text-slate-600 font-body">
+                      <span className="text-sm font-medium text-muted-foreground font-body">
                         {t("otherInfo.signedInVia")}
                       </span>
-                      <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
+                      <span className="text-sm font-semibold text-foreground capitalize font-heading">
                         {initialData?.authProvider ||
                           t("otherInfo.emailProvider")}
                       </span>
@@ -305,20 +305,20 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       </p>
                       {initialData?.experienceLevel && (
                         <div className="flex items-center justify-between py-1">
-                          <span className="text-sm font-medium text-slate-600 font-body">
+                          <span className="text-sm font-medium text-muted-foreground font-body">
                             {t("otherInfo.experience")}
                           </span>
-                          <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
+                          <span className="text-sm font-semibold text-foreground capitalize font-heading">
                             {initialData.experienceLevel}
                           </span>
                         </div>
                       )}
                       {initialData?.productUsage && (
                         <div className="flex items-center justify-between py-1">
-                          <span className="text-sm font-medium text-slate-600 font-body">
+                          <span className="text-sm font-medium text-muted-foreground font-body">
                             {t("otherInfo.usage")}
                           </span>
-                          <span className="text-sm font-semibold text-slate-900 capitalize font-heading">
+                          <span className="text-sm font-semibold text-foreground capitalize font-heading">
                             {initialData.productUsage}
                           </span>
                         </div>
@@ -349,22 +349,22 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         </form>
       </Form>
 
-      {/* DANGER ZONE — hidden during impersonation */}
       {!initialData?.isImpersonating && (
         <div
-          className="rounded-3xl border border-rose-500/30 bg-rose-50/50 p-6 backdrop-blur-xl transition-all hover:bg-rose-100/50 relative overflow-hidden group"
+          className="rounded-3xl border border-rose-500/30 bg-rose-500/5 p-6 backdrop-blur-xl transition-all hover:bg-rose-500/10 relative overflow-hidden group/danger"
           style={{
             boxShadow: `0 8px 32px -8px rgba(244, 63, 94, 0.15)`,
           }}
         >
-          <div className="absolute inset-0 bg-white/40 backdrop-blur-3xl -z-10" />
+          <div className="absolute -top-12 -right-12 h-32 w-32 bg-rose-500/10 rounded-full blur-3xl group-hover/danger:scale-150 transition-transform duration-700" />
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between relative z-10">
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-rose-700 font-heading tracking-tight">
+              <h3 className="text-xl font-bold text-rose-500 font-heading tracking-tight flex items-center gap-2">
+                <AlertTriangle className="size-5" />
                 {t("deleteAccount.dangerZoneTitle")}
               </h3>
-              <p className="text-sm font-semibold tracking-wide text-rose-500 uppercase font-heading">
+              <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase font-heading">
                 {t("deleteAccount.dangerZoneDesc")}
               </p>
             </div>
