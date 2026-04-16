@@ -45,7 +45,7 @@ user-invocable: false
 | Layer      | Technology              | Purpose                                          |
 | :--------- | :---------------------- | :----------------------------------------------- |
 | Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime                |
-| Language   | TypeScript 5 (Strict)   | Zero `any`, full type coverage                   |
+| Language   | Typescript 6+ (Strict)  | Zero `any`, full type coverage                   |
 | Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                          |
 | ORM        | Drizzle ORM             | Type-safe SQL, migrations                        |
 | Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA                 |

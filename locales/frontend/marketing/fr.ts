@@ -526,7 +526,7 @@ const messages = {
       "9": {
         question: "Dois-je connaître TypeScript ?",
         answer:
-          "Oui, le code applique strictement TypeScript 5 pour une sécurité de typage absolue. Si vous connaissez React/JavaScript, la transition vers TS est très intuitive.",
+          "Oui, le code applique strictement Typescript 6+ pour une sécurité de typage absolue. Si vous connaissez React/JavaScript, la transition vers TS est très intuitive.",
       },
     },
   },

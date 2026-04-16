@@ -35,5 +35,5 @@
     ".source/**/*.ts",
     "trigger.config.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "packages/setup-wizard"]
 }

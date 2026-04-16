@@ -528,7 +528,7 @@ const messages = {
       "9": {
         question: "¿Necesito saber TypeScript?",
         answer:
-          "Sí, el código impone estrictamente TypeScript 5 para una seguridad de tipos absoluta. Si conoces React/JavaScript, la transición a TS con este stack bien estructurado es altamente intuitiva.",
+          "Sí, el código impone estrictamente Typescript 6+ para una seguridad de tipos absoluta. Si conoces React/JavaScript, la transición a TS con este stack bien estructurado es altamente intuitiva.",
       },
     },
   },

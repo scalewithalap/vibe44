@@ -528,7 +528,7 @@ const messages = {
       "9": {
         question: "Do I need to know TypeScript?",
         answer:
-          "Yes, the codebase strictly enforces TypeScript 5 for absolute absolute type safety. If you know React/JavaScript, transitioning to TS with this well-structured stack is highly intuitive.",
+          "Yes, the codebase strictly enforces Typescript 6+ for absolute absolute type safety. If you know React/JavaScript, transitioning to TS with this well-structured stack is highly intuitive.",
       },
     },
   },

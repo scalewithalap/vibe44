@@ -344,7 +344,7 @@ Every technology choice is strategic:
 | :------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------- |
 | **Framework**  | Next.js 16 (App Router)                                 | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.            |
 | **Styling**    | Tailwind v4 + shadcn/ui                                 | Native CSS approach. Component ownership (no npm dependency).                                                           |
-| **Language**   | TypeScript 5 (Strict) + Zod                             | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                         |
+| **Language**   | Typescript 6+ (Strict) + Zod                            | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                         |
 | **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                            |
 | **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                      |
 | **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                                       |

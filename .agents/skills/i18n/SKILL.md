@@ -7,7 +7,7 @@ description: >-
   translation keys across en/es/fr. Use when creating any component, page, server action,
   or API route that requires user-facing strings.
 license: Proprietary
-compatibility: Requires next-intl, Next.js 16, TypeScript 5
+compatibility: Requires next-intl, Next.js 16, Typescript 6+
 metadata:
   author: scalewithalap
   version: "1.0"
@@ -33,14 +33,14 @@ user-invocable: false
 
 ## Core Stack
 
-| Layer        | Technology         | Purpose                                    |
-| :----------- | :----------------- | :----------------------------------------- |
-| Library      | `next-intl`        | React hooks, server utils, message loading |
-| Locale files | TypeScript (`.ts`) | Type-safe catalogs with `as const`         |
-| Strategy     | Cookie-based       | `NEXT_LOCALE` cookie, no URL prefix        |
-| Locales      | `en`, `es`, `fr`   | English, Spanish, French                   |
-| Default      | `en`               | Fallback when cookie missing               |
-| Feature flag | `config.i18n`      | Toggle via `isI18nEnabled()` helper        |
+| Layer        | Technology         | Purpose                                        |
+| :----------- | :----------------- | :--------------------------------------------- |
+| Library      | `next-intl`        | React hooks, server utils, message loading     |
+| Locale files | TypeScript (`.ts`) | Type-safe catalogs with `as const`             |
+| Strategy     | Cookie-based       | `NEXT_LOCALE` cookie, no URL prefix            |
+| Locales      | `en`, `es`, `fr`   | English, Spanish, French                       |
+| Default      | `en`               | Fallback when cookie missing                   |
+| Feature flag | `config.i18n`      | Toggle via `isI18nEnabled()` helper            |
 | Globals      | `i18n.ts` config   | `company`, `app_name` via `getRequestConfig()` |
 
 ---

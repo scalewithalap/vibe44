@@ -7,7 +7,7 @@
 | Layer          | Technology                              | Purpose                                            |
 | :------------- | :-------------------------------------- | :------------------------------------------------- |
 | Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware               |
-| Language       | TypeScript 5 (Strict)                   | Zero `any`, compile-time safety                    |
+| Language       | Typescript 6+ (Strict)                   | Zero `any`, compile-time safety                    |
 | Database       | PostgreSQL 15 (Supabase)                | 30 tables, RLS on every table                      |
 | ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                       |
 | Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                         |
