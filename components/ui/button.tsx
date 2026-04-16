@@ -38,7 +38,10 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
         /** Destructive action color (Error/Danger). Used for deletions or dangerous actions. */
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/80 focus-visible:ring-destructive/50",
+        /** Destructive action color in Outline variant (Error/Danger). Used for deletions or dangerous actions. */
+        destructiveOutline:
+          "border border-destructive text-destructive bg-background hover:bg-background focus-visible:ring-destructive/50",
         /** Outline style with border. Used for secondary actions that need less emphasis. */
         outline:
           "border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",

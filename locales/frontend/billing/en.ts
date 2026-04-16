@@ -22,16 +22,30 @@ export const messages = {
       cancel: "Keep Subscription",
     },
     status: {
-      canceling: "Canceling",
+      active: "Active",
+      canceled: "Canceled",
+      past_due: "Past Due",
       unpaid: "Unpaid",
+      incomplete: "Incomplete",
+      incomplete_expired: "Expired",
+      trialing: "Trialing",
+      pending: "Pending",
+      all: "All Statuses",
+      canceling: "Canceling",
       expiringBanner:
         "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
     },
     overview: {
       title: "Subscription Overview",
+      currentPlan: "Current Plan",
+      planPrefix: "You are on the ",
+      planSuffix: " Plan",
+      nextBillingDate: "Next billing date: ",
     },
     usage: {
       title: "Usage Limits",
+      apiCalls: "API Calls/day",
+      storage: "Storage",
     },
     history: {
       title: "Billing History",
@@ -69,6 +83,7 @@ export const messages = {
       amount: "Amount",
       status: "Status",
       digital: "Digital Product",
+      download: "Download",
     },
     paymentMethod: {
       title: "Payment Method",
@@ -80,10 +95,14 @@ export const messages = {
     empty: {
       title: "No billing data",
       description: "Please contact support if you believe this is an error.",
+      action: "Contact Support",
     },
     toasts: {
       cancelSuccess: "Subscription cancelled successfully",
       loadFailed: "Failed to load billing data",
+      openingPortal: "Opening Portal...",
+      downloadingInvoice: "Downloading invoice...",
+      unexpectedError: "An unexpected error occurred",
     },
     serverActions: {
       featureDisabled: "This billing feature is not available",

@@ -234,21 +234,22 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                           {tCommon("Labels.actions")}
                         </DropdownMenuLabel>
                         <DropdownMenuItem onClick={() => handleCopyId(org.id)}>
-                          <Copy className="mr-2 h-4 w-4" />
+                          <Copy className="mr-0.5 h-4 w-4" />
                           {t("table.copyId")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setSelectedOrgId(org.id)}
                         >
-                          <Eye className="mr-2 h-4 w-4" />
+                          <Eye className="mr-0.5 h-4 w-4" />
                           {t("table.viewDetails")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
+                          variant="destructive"
+                          className="cursor-pointer"
                           onClick={() => setOrgToDelete(org.id)}
-                          className="text-destructive focus:text-destructive"
                         >
-                          <Trash2 className="mr-2 h-4 w-4" />
-                          {tCommon("deleteOrganization")}
+                          <Trash2 className="mr-0.5 h-4 w-4" />
+                          <span>{tCommon("actions.delete")}</span>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

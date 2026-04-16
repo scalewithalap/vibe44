@@ -301,24 +301,27 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
               <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none group-hover:opacity-30 transition-opacity" />
 
               <div className="relative z-10">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <div className="flex items-center gap-2 justify-center">
-                    <div className="p-2 bg-primary/10 rounded-md">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 gap-4">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="p-2 bg-primary/10 rounded-md shrink-0">
                       <Folder className="h-4 w-4 text-primary" />
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <Link
                         href={`/dashboard/projects/${project.id}`}
-                        className="hover:underline"
+                        className="hover:underline min-w-0 flex-1"
                       >
-                        <CardTitle className="text-base font-heading">
+                        <CardTitle
+                          className="text-base font-heading truncate"
+                          title={project.title}
+                        >
                           {project.title}
                         </CardTitle>
                       </Link>
                       {project.status && (
                         <Badge
                           variant="outline"
-                          className={`text-[10px] uppercase font-semibold tracking-wider ${getStatusColor(project.status)}`}
+                          className={`text-[10px] uppercase font-semibold tracking-wider shrink-0 ${getStatusColor(project.status)}`}
                         >
                           {t(`status.${project.status}`)}
                         </Badge>
@@ -338,7 +341,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                           href={`/dashboard/projects/${project.id}`}
                           className="cursor-pointer"
                         >
-                          <Folder className="mr-1 h-4 w-4" />{" "}
+                          <Folder className="mr-0.5 h-4 w-4" />{" "}
                           {t("details.title")}
                         </Link>
                       </DropdownMenuItem>
@@ -346,20 +349,22 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                         onClick={() => handleEdit(project)}
                         className="cursor-pointer"
                       >
-                        <Pencil className="mr-1 h-4 w-4" /> {tCommon("edit")}
+                        <Pencil className="mr-0.5 h-4 w-4" /> {tCommon("edit")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
-                        className="text-destructive"
+                        variant="destructive"
+                        className="cursor-pointer"
                         onClick={() => handleDelete(project.id)}
                       >
-                        <Trash2 className="mr-1 h-4 w-4" /> {tCommon("delete")}
+                        <Trash2 className="mr-0.5 h-4 w-4" />{" "}
+                        {tCommon("delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </CardHeader>
                 <CardContent>
                   {project.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4 min-h-12">
+                    <p className="text-md text-muted-foreground line-clamp-2 mt-1 mb-4 min-h-10">
                       {project.description}
                     </p>
                   )}

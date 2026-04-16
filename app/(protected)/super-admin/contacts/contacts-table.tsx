@@ -193,9 +193,9 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
                       <Eye className="h-4 w-4" />
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="destructiveOutline"
                       size="icon"
-                      className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                      className="cursor-pointer"
                       onClick={(e) => handleDelete(entry.id, e)}
                       title={tCommon("delete")}
                     >

@@ -133,8 +133,6 @@ export function TeamMemberList({
     }
   };
 
-
-
   return (
     <div className="space-y-3">
       {members.map((member) => {
@@ -201,24 +199,25 @@ export function TeamMemberList({
                       onClick={() => handleRoleChange(member.id, "admin")}
                       disabled={member.role === "admin"}
                     >
-                      <Shield className="mr-2 h-4 w-4" />
+                      <Shield className="mr-0.5 h-4 w-4" />
                       {t("makeAdmin")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => handleRoleChange(member.id, "member")}
                       disabled={member.role === "member"}
                     >
-                      <User className="mr-2 h-4 w-4" />
+                      <User className="mr-0.5 h-4 w-4" />
                       {t("makeMember")}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem
+                      variant="destructive"
+                      className="cursor-pointer"
                       onClick={() =>
                         handleRemove(member.id, member.name || member.email)
                       }
-                      className="text-destructive focus:text-destructive"
                     >
-                      <UserX className="mr-2 h-4 w-4" />
+                      <UserX className="mr-0.5 h-4 w-4" />
                       {t("removeFromTeam")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>

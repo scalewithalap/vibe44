@@ -42,7 +42,6 @@ import {
   Rocket,
   Plus,
   Filter,
-  Check,
   AlertCircle,
   CreditCard,
   CornerDownLeft,
@@ -155,25 +154,31 @@ interface BillingData {
  * @description Renders invoice status with appropriate colors.
  */
 function StatusBadge({ status }: { status: string }) {
-  if (status === "Paid") {
+  const t = useTranslations("Billing");
+  const normalizedStatus = status.toLowerCase();
+
+  if (normalizedStatus === "paid") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 bg-emerald-100/50 px-2.5 py-0.5 rounded-full border border-emerald-200/60 backdrop-blur-sm">
-        <Check className="w-3 h-3" />
-        {status}
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/50 dark:bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-200/60 dark:border-emerald-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(16,185,129,0.1)] transition-all hover:scale-105 active:scale-95">
+        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_5px_rgba(16,185,129,1)]" />
+        {t("history.filter.paid")}
       </span>
     );
   }
-  if (status === "Failed") {
+  if (normalizedStatus === "failed") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-600 bg-rose-100/50 px-2.5 py-0.5 rounded-full border border-rose-200/60 backdrop-blur-sm">
-        <AlertCircle className="w-3 h-3" />
-        {status}
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-400 bg-red-100/50 dark:bg-red-500/10 px-3 py-1 rounded-full border border-red-200/60 dark:border-red-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(244,63,94,0.1)] transition-all hover:scale-105 active:scale-95">
+        <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_5px_rgba(244,63,94,1)]" />
+        {t("history.filter.failed")}
       </span>
     );
   }
   return (
-    <Badge variant="secondary" className="bg-slate-100/50 backdrop-blur-sm">
-      {status}
+    <Badge
+      variant="secondary"
+      className="bg-slate-100/50 dark:bg-white/5 border-black/5 dark:border-white/10 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-white/40 px-3 py-1 rounded-full transition-all hover:bg-slate-200/50 dark:hover:bg-white/10"
+    >
+      {t(`status.${normalizedStatus as any}`) || status}
     </Badge>
   );
 }
@@ -186,15 +191,15 @@ function BillingLoadingSkeleton() {
   return (
     <div className="relative min-h-screen">
       <div className="space-y-6 pb-20 py-4 px-2 md:space-y-10 md:py-6 md:px-8 relative z-10">
-        <div className="space-y-2">
-          <Skeleton className="h-10 w-32" />
-          <Skeleton className="h-5 w-96" />
+        <div className="space-y-3">
+          <Skeleton className="h-12 w-48 rounded-2xl" />
+          <Skeleton className="h-5 w-full max-w-lg rounded-full" />
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
-          <Skeleton className="h-64 rounded-3xl" />
-          <Skeleton className="h-64 rounded-3xl" />
+          <Skeleton className="h-80 rounded-[32px]" />
+          <Skeleton className="h-80 rounded-[32px]" />
         </div>
-        <Skeleton className="h-96 rounded-3xl" />
+        <Skeleton className="h-[400px] rounded-[32px]" />
       </div>
     </div>
   );
@@ -206,6 +211,7 @@ function BillingLoadingSkeleton() {
  * Only rendered when `config.billing.credits.enabled === true`.
  */
 function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
+  const t = useTranslations("Billing");
   const apiPercentage =
     usage.apiCalls.limit && usage.apiCalls.limit > 0
       ? Math.round((usage.apiCalls.current / usage.apiCalls.limit) * 100)
@@ -217,14 +223,16 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
       : 0;
 
   return (
-    <div
-      className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-blue-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
-      style={{ boxShadow: "0 8px 32px -8px rgba(59, 130, 246, 0.2)" }}
-    >
+    <div className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/5 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl p-4 md:p-8 transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:scale-[1.01] hover:-translate-y-1 shadow-2xl shadow-violet-500/5">
+      {/* Iridescent Shine Overlay - Violet/Cyan Theme */}
+      <div className="absolute inset-0 bg-linear-to-br from-violet-500/15 via-transparent to-cyan-500/10 opacity-40 dark:opacity-20 pointer-events-none" />
+
+      {/* Subtle Inner Glow */}
+      <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
 
       <div className="relative z-10 space-y-8">
-        <h3 className="font-heading text-lg font-semibold text-slate-700">
-          Usage Limits
+        <h3 className="font-heading text-lg font-semibold text-slate-800 dark:text-white">
+          {t("usage.title")}
         </h3>
 
         <div className="space-y-8">
@@ -232,22 +240,22 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
           {usage.apiCalls.limit && (
             <div className="space-y-3 group/bar">
               <div className="flex justify-between items-end">
-                <span className="text-sm font-medium text-slate-500 font-body">
-                  API Calls/day
+                <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
+                  {t("usage.apiCalls")}
                 </span>
-                <span className="text-sm font-bold text-slate-900 font-mono bg-white/50 dark:bg-black/50 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10">
+                <span className="text-sm font-bold text-slate-900 dark:text-white font-mono bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
                   {usage.apiCalls.current >= 1000
                     ? `${(usage.apiCalls.current / 1000).toFixed(1)}k`
                     : usage.apiCalls.current}{" "}
-                  <span className="text-slate-400">/</span>{" "}
+                  <span className="text-slate-400 dark:text-white/30">/</span>{" "}
                   {usage.apiCalls.limit >= 1000
                     ? `${(usage.apiCalls.limit / 1000).toFixed(0)}k`
                     : usage.apiCalls.limit}
                 </span>
               </div>
-              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden shadow-inner border border-black/5">
+              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden shadow-inner border border-black/5 dark:border-white/10 relative">
                 <div
-                  className="h-full bg-linear-to-r from-violet-500 to-indigo-500 rounded-full shadow-[0_0_12px_rgba(99,102,241,0.6)] transition-all duration-1000 ease-out"
+                  className="h-full bg-linear-to-r from-violet-500 to-indigo-500 rounded-full shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-1000 ease-out"
                   style={{ width: `${Math.min(apiPercentage, 100)}%` }}
                 />
               </div>
@@ -258,18 +266,18 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
           {usage.storage.limit && (
             <div className="space-y-3 group/bar">
               <div className="flex justify-between items-end">
-                <span className="text-sm font-medium text-slate-500 font-body">
-                  Storage
+                <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
+                  {t("usage.storage")}
                 </span>
-                <span className="text-sm font-bold text-slate-900 font-mono bg-white/50 dark:bg-black/50 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10">
+                <span className="text-sm font-bold text-slate-900 dark:text-white font-mono bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
                   {usage.storage.current}{" "}
-                  <span className="text-slate-400">/</span>{" "}
+                  <span className="text-slate-400 dark:text-white/30">/</span>{" "}
                   {usage.storage.limit} {usage.storage.unit || "GB"}
                 </span>
               </div>
-              <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden shadow-inner border border-black/5">
+              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden shadow-inner border border-black/5 dark:border-white/10 relative">
                 <div
-                  className="h-full bg-linear-to-r from-amber-400 to-orange-500 rounded-full shadow-[0_0_12px_rgba(249,115,22,0.6)] transition-all duration-1000 ease-out"
+                  className="h-full bg-linear-to-r from-amber-400 to-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] transition-all duration-1000 ease-out"
                   style={{ width: `${Math.min(storagePercentage, 100)}%` }}
                 />
               </div>
@@ -327,14 +335,14 @@ export function BillingContent() {
         }
       } catch (error) {
         console.error("[BillingContent] Failed to fetch billing data:", error);
-        toast.error("Failed to load billing data");
+        toast.error(t("toasts.loadFailed"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, []);
+  }, [t]);
 
   // ---------------------------------------------------------------------------
   // HANDLERS
@@ -342,7 +350,7 @@ export function BillingContent() {
   const handleUpgrade = () => router.push("/pricing");
 
   const handleDownloadInvoice = (id: string) => {
-    toast.success(`Downloading invoice...`);
+    toast.success(t("toasts.downloadingInvoice"));
     window.open(`/api/invoices/${id}/download`, "_blank");
   };
 
@@ -351,11 +359,11 @@ export function BillingContent() {
     try {
       const result = await openBillingPortal();
       if (!result.success) {
-        toast.error(result.error || "Failed to open billing portal");
+        toast.error(result.error || t("serverActions.portalError"));
       }
       // openBillingPortal redirects on success
     } catch {
-      toast.error("Failed to open billing portal");
+      toast.error(t("serverActions.portalError"));
     } finally {
       setActionLoading(false);
     }
@@ -377,11 +385,11 @@ export function BillingContent() {
           });
         }
       } else {
-        toast.error("Failed to cancel subscription");
+        toast.error(t("serverActions.subscriptionCancelError"));
       }
     } catch (error) {
       console.error(error);
-      toast.error("An unexpected error occurred");
+      toast.error(t("toasts.unexpectedError"));
     } finally {
       setActionLoading(false);
     }
@@ -399,15 +407,31 @@ export function BillingContent() {
   // ---------------------------------------------------------------------------
   if (!billingData) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center space-y-4">
-          <CreditCard className="w-16 h-16 text-slate-300 mx-auto" />
-          <h2 className="text-2xl font-heading font-bold text-slate-900">
-            No billing data
-          </h2>
-          <p className="text-slate-600 font-body">
-            Please contact support if you believe this is an error.
-          </p>
+      <div className="flex items-center justify-center min-h-[60vh] p-6">
+        <div className="relative group overflow-hidden rounded-[32px] border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-3xl p-12 text-center space-y-8 shadow-2xl transition-all hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 max-w-md w-full">
+          {/* Iridescent Shine Overlay */}
+          <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-20 pointer-events-none" />
+
+          <div className="relative mx-auto w-24 h-24">
+            <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full animate-pulse" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <CreditCard className="w-16 h-16 text-primary animate-bounce shadow-primary/20" />
+            </div>
+          </div>
+          <div className="space-y-3 relative z-10">
+            <h2 className="text-3xl font-heading font-black text-slate-900 dark:text-white tracking-tight">
+              {t("empty.title")}
+            </h2>
+            <p className="text-slate-600 dark:text-white/40 font-body leading-relaxed">
+              {t("empty.description")}
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="rounded-full px-8 h-12 font-bold transition-all hover:scale-105 active:scale-95 bg-white/80 dark:bg-white/5 border-white/20 dark:border-white/10 group-hover:border-primary/50"
+          >
+            {t("empty.action")}
+          </Button>
         </div>
       </div>
     );
@@ -423,69 +447,71 @@ export function BillingContent() {
             HEADER
         =================================================================== */}
         <div className="space-y-2">
-          <h1 className="text-2xl md:text-4xl font-bold font-heading tracking-tight text-slate-900">
-            Billing
+          <h1 className="text-2xl md:text-3xl font-bold font-heading tracking-tight text-slate-900 dark:text-white">
+            {t("title")}
           </h1>
-          <p className="text-slate-700 text-sm md:text-base font-body max-w-2xl">
-            Manage your subscription, view payment history, and update your
-            billing details.
+          <p className="text-slate-600 dark:text-slate-400 text-sm md:text-base font-body max-w-2xl">
+            {t("description")}
           </p>
         </div>
-
         {/* ===================================================================
             SUBSCRIPTION OVERVIEW
         =================================================================== */}
         <section className="space-y-6">
-          <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
-            Subscription Overview
+          <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
+            {t("overview.title")}
           </h2>
 
           <div
             className={`grid grid-cols-1 gap-4 md:gap-8 ${isUsageBasedEnabled ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}
           >
-            {/* CURRENT PLAN CARD - Glass 2.0 Surface */}
-            <div
-              className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-100/50 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:scale-[1.01] hover:-translate-y-1"
-              style={{ boxShadow: "0 8px 32px -8px rgba(16, 185, 129, 0.2)" }}
-            >
+            {/* CURRENT PLAN CARD - Glass 2.0 Surface (Obisidan Glass V2) */}
+            <div className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:scale-[1.01] hover:-translate-y-1 shadow-2xl shadow-emerald-500/5">
+              {/* Iridescent Shine Overlay - Emerald/Cyan Theme */}
+              <div className="absolute inset-0 bg-linear-to-br from-emerald-400/20 via-transparent to-cyan-400/10 opacity-30 dark:opacity-20 pointer-events-none" />
+
+              {/* Subtle Inner Glow */}
+              <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
 
               <div className="relative z-10 flex flex-col h-full justify-between space-y-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
-                    <h3 className="font-heading text-lg font-semibold text-slate-700">
-                      Current Plan
+                    <h3 className="font-heading text-lg font-semibold text-slate-800 dark:text-white">
+                      {t("overview.currentPlan")}
                     </h3>
                     <Badge
                       variant="outline"
-                      className={`backdrop-blur-md px-2.5 py-0.5 ${
+                      className={`backdrop-blur-md px-2.5 py-0.5 border-white/20 dark:border-white/10 transition-all ${
                         billingData.status.toLowerCase() === "active"
-                          ? "border-emerald-200 bg-emerald-50/50 text-emerald-700"
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                           : billingData.cancelAtPeriodEnd
-                            ? "border-amber-200 bg-amber-50/50 text-amber-700"
-                            : "border-rose-200 bg-rose-50/50 text-rose-700"
+                            ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                            : "bg-red-500/10 text-red-700 dark:text-red-400"
                       }`}
                     >
                       {billingData.cancelAtPeriodEnd
                         ? t("status.canceling")
-                        : billingData.status}
+                        : t(
+                            `status.${billingData.status.toLowerCase() as any}`,
+                          )}
                     </Badge>
                   </div>
                   <div className="flex items-center gap-3">
                     <Button
                       onClick={handleUpgrade}
-                      className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-40 h-10 font-medium text-sm shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98]"
+                      className="bg-linear-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:from-cyan-300 hover:via-blue-400 hover:to-indigo-500 text-white rounded-full w-44 h-11 font-bold text-sm shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 transition-all hover:-translate-y-1 hover:scale-[1.05] active:scale-[0.98] border-none"
                     >
-                      Upgrade Plan
-                      <Rocket className="w-3.5 h-3.5 ml-2" />
+                      {t("actions.upgrade")}
+                      <Rocket className="w-4 h-4 ml-2 animate-pulse" />
                     </Button>
                   </div>
                 </div>
 
                 {billingData.cancelAtPeriodEnd &&
                   billingData.nextBillingDate && (
-                    <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm flex items-start gap-2">
+                    <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-sm flex items-start gap-2 backdrop-blur-md">
                       <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                      <span>
+                      <span className="font-medium">
                         {t("status.expiringBanner", {
                           date: billingData.nextBillingDate,
                         })}
@@ -495,24 +521,25 @@ export function BillingContent() {
 
                 <div className="space-y-4">
                   <div className="flex items-baseline gap-1">
-                    <span className="font-heading text-3xl md:text-5xl font-bold text-slate-900 tracking-tight">
+                    <span className="font-heading text-4xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight">
                       {billingData.price}
                     </span>
-                    <span className="text-slate-400 font-medium text-lg font-body">
+                    <span className="text-slate-500 dark:text-white/40 font-medium text-lg font-body">
                       /{billingData.interval}
                     </span>
                   </div>
-                  <p className="text-slate-500 text-sm font-medium font-body">
-                    You are on the{" "}
-                    <span className="font-bold text-slate-700">
-                      {billingData.currentPlan} Plan
+                  <p className="text-slate-800 dark:text-slate-200 text-md font-medium font-body leading-relaxed max-w-md">
+                    {t("overview.planPrefix")}{" "}
+                    <span className="font-black text-primary">
+                      {billingData.currentPlan}
+                      {t("overview.planSuffix")}
                     </span>
                     .
                     {billingData.nextBillingDate && (
                       <>
                         {" "}
-                        Next billing date:{" "}
-                        <span className="text-slate-700 font-mono text-xs">
+                        {t("overview.nextBillingDate")}{" "}
+                        <span className="text-slate-800 dark:text-slate-200 font-body bg-white/40 dark:bg-white/10 px-2.5 py-1 rounded-lg border border-black/5 dark:border-white/10 mx-1 font-bold">
                           {billingData.nextBillingDate}
                         </span>
                         .
@@ -525,12 +552,12 @@ export function BillingContent() {
                     billingData.currentPlan.toLowerCase() !== "free" &&
                     billingData.price !== "$0" &&
                     billingData.price !== "Free" && (
-                      <div className="pt-2">
+                      <div className="pt-3">
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <button
                               disabled={actionLoading}
-                              className="text-xs text-rose-500 hover:text-rose-600 underline underline-offset-2 font-medium transition-colors cursor-pointer disabled:opacity-50"
+                              className="text-sm text-red-600 dark:text-red-500 font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
                             >
                               {t("actions.cancel")}
                             </button>
@@ -558,11 +585,10 @@ export function BillingContent() {
                               <AlertDialogAction
                                 onClick={handleCancelSubscription}
                                 disabled={actionLoading}
-                                className="bg-rose-600 hover:bg-rose-700 focus:ring-rose-600"
+                                className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900"
                               >
                                 {actionLoading ? (
                                   <>
-                                    {t("cancelModal.confirm")}
                                     <span className="ml-0.5 animate-spin">
                                       ⏳
                                     </span>
@@ -589,58 +615,70 @@ export function BillingContent() {
             )}
           </div>
         </section>
-
         {/* ===================================================================
             ACTIVE SUBSCRIPTIONS
         =================================================================== */}
         {billingData.subscriptions && billingData.subscriptions.length > 0 && (
           <section className="space-y-6">
-            <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
+            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
               {t("subscriptions.title")}
             </h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
               {billingData.subscriptions.map((sub) => (
                 <div
                   key={sub.id}
-                  className="group relative overflow-hidden rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-emerald-50/50 backdrop-blur-3xl p-4 md:p-6 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-0.5"
+                  className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-xl p-4 md:p-6 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.01] hover:-translate-y-1"
                 >
+                  {/* Iridescent Shine Overlay - Emerald Theme */}
+                  <div className="absolute inset-0 bg-linear-to-br from-emerald-400/10 via-transparent to-cyan-400/5 opacity-20 pointer-events-none" />
+
+                  {/* Subtle Inner Glow */}
+                  <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
+
                   <div className="relative z-10 flex flex-col justify-between h-full space-y-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
-                        <h3 className="font-heading text-lg font-semibold text-slate-700">
+                        <h3 className="font-heading text-lg font-semibold text-slate-800 dark:text-white">
                           {sub.provider.charAt(0).toUpperCase() +
                             sub.provider.slice(1)}{" "}
                           {t("subscriptions.plan")}
                         </h3>
                         <Badge
                           variant="outline"
-                          className={`backdrop-blur-md px-2.5 py-0.5 ${
+                          className={`backdrop-blur-md px-2.5 py-0.5 border-white/20 dark:border-white/10 transition-all ${
                             sub.status === "active"
-                              ? "border-emerald-200 bg-emerald-50/50 text-emerald-700"
+                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                               : sub.status === "canceled"
-                                ? "border-amber-200 bg-amber-50/50 text-amber-700"
-                                : "border-rose-200 bg-rose-50/50 text-rose-700"
+                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                                : "bg-red-500/10 text-red-700 dark:text-red-400"
                           }`}
                         >
-                          {sub.status}
+                          {t(`status.${sub.status.toLowerCase() as any}`)}
                         </Badge>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-sm text-slate-500 font-body">
-                        <span className="font-medium">
+                      <p className="text-sm text-slate-600 dark:text-white/60 font-body">
+                        <span className="font-semibold text-slate-800 dark:text-white/80">
                           {t("subscriptions.billingPeriod")}:
                         </span>{" "}
-                        {sub.currentPeriodStart} - {sub.currentPeriodEnd}
+                        <span className="font-mono text-xs bg-white/40 dark:bg-white/5 px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10">
+                          {sub.currentPeriodStart}
+                        </span>{" "}
+                        -{" "}
+                        <span className="font-mono text-xs bg-white/40 dark:bg-white/5 px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10">
+                          {sub.currentPeriodEnd}
+                        </span>
                       </p>
                       {sub.trialEnd && (
-                        <p className="text-sm text-amber-600 font-body">
+                        <p className="text-sm text-amber-600 dark:text-amber-400 font-bold font-body flex items-center gap-1.5">
+                          <Rocket className="w-3.5 h-3.5" />
                           {t("subscriptions.trialEnds", { date: sub.trialEnd })}
                         </p>
                       )}
                       {sub.cancelAtPeriodEnd && sub.currentPeriodEnd && (
-                        <p className="text-sm text-rose-600 font-body flex items-center gap-1.5">
+                        <p className="text-sm text-red-600 dark:text-red-400 font-bold font-body flex items-center gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5" />
                           {t("subscriptions.endsOn", {
                             date: sub.currentPeriodEnd,
@@ -654,68 +692,74 @@ export function BillingContent() {
             </div>
           </section>
         )}
-
         {/* ===================================================================
             PURCHASED PRODUCTS
         =================================================================== */}
         {billingData.purchases && billingData.purchases.length > 0 && (
           <section className="space-y-6">
-            <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
+            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
               {t("purchases.title")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
               {billingData.purchases.map((purchase) => (
                 <div
                   key={purchase.id}
-                  className="group relative rounded-2xl border border-white/60 bg-white/40 dark:bg-black/40 backdrop-blur-xl p-5 shadow-sm transition-all duration-300 hover:bg-white/60 dark:hover:bg-black/60 hover:-translate-y-1"
+                  className="group relative overflow-hidden rounded-2xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-xl p-5 shadow-sm transition-all duration-300 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:scale-[1.02] hover:-translate-y-1"
                 >
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="font-heading font-semibold text-slate-800 line-clamp-1">
-                      {purchase.productName || "Digital Product"}
-                    </h3>
-                    <StatusBadge
-                      status={
-                        purchase.status === "completed" ? "Paid" : "Failed"
-                      }
-                    />
-                  </div>
+                  {/* Iridescent Shine Overlay - Sky/Blue Theme */}
+                  <div className="absolute inset-0 bg-linear-to-br from-sky-400/15 via-transparent to-indigo-500/10 opacity-20 pointer-events-none" />
 
-                  <div className="space-y-1.5 mb-4">
-                    <div className="flex justify-between text-sm font-body text-slate-500">
-                      <span>{t("purchases.amount")}</span>
-                      <span className="font-mono text-slate-700 font-medium">
-                        {purchase.amount}
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm font-body text-slate-500">
-                      <span>{t("purchases.date")}</span>
-                      <span className="font-mono text-slate-700">
-                        {purchase.purchasedAt}
-                      </span>
-                    </div>
-                  </div>
+                  {/* Subtle Inner Glow */}
+                  <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
 
-                  {purchase.productId && (
-                    <Button
-                      variant="secondary"
-                      className="w-full h-8 text-xs font-medium rounded-full gap-2"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      Download
-                    </Button>
-                  )}
+                  <div className="relative z-10">
+                    <div className="flex justify-between items-start mb-4">
+                      <h3 className="font-heading font-semibold text-slate-800 dark:text-white line-clamp-1">
+                        {purchase.productName || t("purchases.digital")}
+                      </h3>
+                      <StatusBadge
+                        status={
+                          purchase.status === "completed" ? "Paid" : "Failed"
+                        }
+                      />
+                    </div>
+
+                    <div className="space-y-2 mb-6">
+                      <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
+                        <span>{t("purchases.amount")}</span>
+                        <span className="font-mono text-slate-900 dark:text-white font-black bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
+                          {purchase.amount}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
+                        <span>{t("purchases.date")}</span>
+                        <span className="font-mono text-slate-800 dark:text-white/80 font-bold bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
+                          {purchase.purchasedAt}
+                        </span>
+                      </div>
+                    </div>
+
+                    {purchase.productId && (
+                      <Button
+                        variant="secondary"
+                        className="w-full h-9 text-xs font-bold rounded-full gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md bg-white/80 dark:bg-white/5 dark:border-white/10"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {t("purchases.download")}
+                      </Button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           </section>
         )}
-
         {/* ===================================================================
             BILLING HISTORY - Glass Table
         =================================================================== */}
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-0">
-            <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
+            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
               {t("history.title")}
             </h2>
             <DropdownMenu>
@@ -723,7 +767,7 @@ export function BillingContent() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-full border-white/60 bg-white/40 dark:bg-black/40 hover:bg-white/60 dark:hover:bg-black/60 backdrop-blur-md gap-2 font-medium text-slate-600 h-8"
+                  className="rounded-full border-white/10 dark:border-white/5 bg-white/50 dark:bg-white/5 hover:bg-white/60 dark:hover:bg-white/10 backdrop-blur-md gap-2 font-bold text-slate-600 dark:text-slate-400 h-8 px-4 transition-all shadow-sm hover:shadow-md"
                 >
                   <Filter className="w-3.5 h-3.5" />
                   {invoiceFilter === "All"
@@ -731,12 +775,18 @@ export function BillingContent() {
                     : t(`history.filter.${invoiceFilter.toLowerCase()}`)}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuLabel>{t("history.filter.all")}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
+              <DropdownMenuContent
+                align="end"
+                className="w-48 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-white/10 rounded-2xl shadow-2xl"
+              >
+                <DropdownMenuLabel className="font-heading text-xs uppercase tracking-wider text-slate-400">
+                  {t("history.filter.all")}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="opacity-50" />
                 <DropdownMenuCheckboxItem
                   checked={invoiceFilter === "All"}
                   onCheckedChange={() => setInvoiceFilter("All")}
+                  className="rounded-lg focus:bg-primary/10"
                 >
                   {t("history.filter.all")}
                 </DropdownMenuCheckboxItem>
@@ -763,31 +813,37 @@ export function BillingContent() {
           </div>
 
           <div
-            className="rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-indigo-100/50 backdrop-blur-3xl overflow-hidden shadow-sm transition-all duration-500 hover:shadow-md"
-            style={{ boxShadow: "0 8px 32px -8px rgba(99, 102, 241, 0.1)" }}
+            className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 shadow-sm"
+            style={{ boxShadow: "0 8px 32px -8px rgba(99, 102, 241, 0.05)" }}
           >
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            {/* Iridescent Shine Overlay */}
+            <div className="absolute inset-0 bg-linear-to-br from-white/10 via-transparent to-transparent opacity-5 pointer-events-none" />
+
+            {/* Subtle Inner Glow */}
+            <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.02)] pointer-events-none" />
+
+            <div className="relative z-10 overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-black/5 bg-white/20">
-                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                  <tr className="border-b border-black/5 dark:border-white/5 bg-slate-50/50 dark:bg-white/5">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-bold text-slate-400 dark:text-slate-500 uppercase text-[10px] tracking-[0.15em] font-heading">
                       {t("history.date")}
                     </th>
-                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-bold text-slate-400 dark:text-slate-500 uppercase text-[10px] tracking-[0.15em] font-heading">
                       {t("history.description")}
                     </th>
-                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-bold text-slate-400 dark:text-slate-500 uppercase text-[10px] tracking-[0.15em] font-heading">
                       {t("history.amount")}
                     </th>
-                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-bold text-slate-400 dark:text-slate-500 uppercase text-[10px] tracking-[0.15em] font-heading">
                       {t("history.status")}
                     </th>
-                    <th className="px-3 py-3 md:px-8 md:py-4 font-semibold text-slate-400 uppercase text-xs tracking-wider font-heading text-center">
+                    <th className="px-3 py-3 md:px-8 md:py-4 font-bold text-slate-400 dark:text-slate-500 uppercase text-[10px] tracking-[0.15em] font-heading text-center">
                       {t("history.invoice")}
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-black/5">
+                <tbody className="divide-y divide-black/5 dark:divide-white/5">
                   {billingData.invoices.filter(
                     (inv) =>
                       invoiceFilter === "All" || inv.status === invoiceFilter,
@@ -795,7 +851,7 @@ export function BillingContent() {
                     <tr>
                       <td
                         colSpan={5}
-                        className="px-3 py-8 md:px-8 md:py-12 text-center text-slate-500 font-body"
+                        className="px-3 py-8 md:px-8 md:py-12 text-center text-slate-500 dark:text-slate-400 font-body"
                       >
                         {t("history.empty")}
                       </td>
@@ -810,15 +866,15 @@ export function BillingContent() {
                       .map((invoice) => (
                         <tr
                           key={invoice.id}
-                          className="hover:bg-white/40 dark:hover:bg-black/40 transition-colors cursor-default"
+                          className="hover:bg-white/40 dark:hover:bg-white/5 transition-colors cursor-default"
                         >
-                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-700 font-mono text-xs">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-mono text-xs whitespace-nowrap">
                             {invoice.date}
                           </td>
-                          <td className="px-3 py-3 md:px-8 md:py-5 text-slate-500 font-medium font-body">
-                            {invoice.description || "Invoice"}
+                          <td className="px-3 py-3 md:px-8 md:py-5 text-slate-600 dark:text-slate-400 font-medium font-body max-w-[200px] truncate">
+                            {invoice.description || t("history.invoice")}
                           </td>
-                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-700 font-mono">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-mono">
                             {invoice.amount}
                           </td>
                           <td className="px-3 py-3 md:px-8 md:py-5">
@@ -829,10 +885,10 @@ export function BillingContent() {
                               variant="ghost"
                               size="sm"
                               onClick={() => handleDownloadInvoice(invoice.id)}
-                              className="h-8 w-auto px-4 rounded-full hover:bg-white/60 dark:hover:bg-black/60 hover:text-slate-900 text-slate-400 gap-2 font-medium transition-all"
+                              className="h-8 w-auto px-4 rounded-full hover:bg-primary/10 hover:text-primary text-slate-400 dark:text-slate-500 gap-2 font-bold transition-all shadow-none hover:shadow-sm"
                             >
                               {t("history.download")}
-                              <Download className="w-4 h-4" />
+                              <Download className="w-3.5 h-3.5" />
                             </Button>
                           </td>
                         </tr>
@@ -843,12 +899,11 @@ export function BillingContent() {
             </div>
           </div>
         </section>
-
         {/* ===================================================================
             PAYMENT METHOD
         =================================================================== */}
         <section className="space-y-6">
-          <h2 className="font-heading text-xs font-bold text-slate-400 tracking-widest uppercase">
+          <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
             {t("paymentMethod.title")}
           </h2>
 
@@ -858,23 +913,31 @@ export function BillingContent() {
               billingData.paymentMethods.map((pm, idx) => (
                 <div
                   key={`${pm.brand}-${pm.last4}-${idx}`}
-                  className="relative rounded-3xl border border-white/80 bg-linear-to-br from-white/80 via-white/60 to-slate-100/50 backdrop-blur-3xl p-4 md:p-8 shadow-sm transition-all duration-500 hover:shadow-md hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[180px] md:min-h-[220px]"
+                  className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl p-4 md:p-8 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.01] hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[180px] md:min-h-[220px]"
                 >
-                  <div className="flex justify-between items-start">
-                    <CreditCard className="w-8 h-8 text-slate-700" />
-                    <span className="font-heading text-sm font-bold text-slate-500 uppercase tracking-widest">
+                  {/* Iridescent Shine Overlay - Indigo Theme */}
+                  <div className="absolute inset-0 bg-linear-to-br from-indigo-500/15 via-transparent to-blue-500/5 opacity-20 pointer-events-none" />
+
+                  {/* Subtle Inner Glow */}
+                  <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
+
+                  <div className="relative z-10 flex justify-between items-start">
+                    <CreditCard className="w-8 h-8 text-slate-800 dark:text-white/80" />
+                    <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-[0.2em] bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-lg border border-black/5 dark:border-white/10">
                       {pm.brand}
                     </span>
                   </div>
-                  <div className="space-y-1 mt-8">
-                    <div className="flex items-center gap-2 text-slate-800 font-mono text-xl">
-                      <span className="text-slate-400 tracking-widest">
+                  <div className="relative z-10 space-y-1 mt-8">
+                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-mono text-xl">
+                      <span className="text-slate-400 dark:text-white/20 tracking-widest">
                         •••• •••• ••••
                       </span>
-                      <span>{pm.last4}</span>
+                      <span className="font-black tracking-tight drop-shadow-sm">
+                        {pm.last4}
+                      </span>
                     </div>
                     {pm.expMonth > 0 && pm.expYear > 0 && (
-                      <p className="text-sm text-slate-500 font-body">
+                      <p className="text-xs text-slate-500 dark:text-white/60 font-bold font-body">
                         {t("paymentMethod.expires", {
                           date: `${pm.expMonth.toString().padStart(2, "0")}/${pm.expYear.toString().slice(-2)}`,
                         })}
@@ -884,9 +947,9 @@ export function BillingContent() {
                 </div>
               ))
             ) : (
-              <div className="relative rounded-3xl border border-white/80 bg-white/40 backdrop-blur-3xl p-4 md:p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[180px] md:min-h-[220px]">
-                <CreditCard className="w-8 h-8 text-slate-400 mb-2" />
-                <span className="font-heading text-sm font-bold text-slate-600">
+              <div className="relative rounded-3xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 backdrop-blur-sm p-4 md:p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[180px] md:min-h-[220px]">
+                <CreditCard className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" />
+                <span className="font-heading text-sm font-bold text-slate-500 dark:text-slate-400">
                   {t("paymentMethod.noPaymentMethod")}
                 </span>
               </div>
@@ -896,20 +959,20 @@ export function BillingContent() {
             <button
               onClick={handleManagePayment}
               disabled={actionLoading}
-              className="relative rounded-3xl border-2 border-dashed border-slate-300 hover:border-slate-400 bg-white/30 dark:bg-black/30 hover:bg-white/50 dark:hover:bg-black/50 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-sm min-h-[180px] md:min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1"
+              className="relative rounded-3xl border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 bg-white/30 dark:bg-[#0a0a0d]/20 hover:bg-primary/5 dark:hover:bg-primary/5 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-md min-h-[180px] md:min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5"
             >
-              <div className="w-14 h-14 rounded-full bg-background shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-white/80 dark:ring-white/10 dark:group-hover:ring-white/20">
+              <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-950 shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-primary/10 dark:ring-white/5 dark:group-hover:ring-primary/5">
                 {actionLoading ? (
                   <span className="w-6 h-6 text-slate-400 animate-spin flex items-center justify-center text-xl">
                     ⏳
                   </span>
                 ) : (
-                  <Plus className="w-6 h-6 text-slate-400 group-hover:text-slate-600" />
+                  <Plus className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
                 )}
               </div>
-              <span className="font-heading text-sm font-bold text-slate-500 group-hover:text-slate-700">
+              <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-widest group-hover:text-primary transition-colors">
                 {actionLoading
-                  ? "Opening Portal..."
+                  ? t("toasts.openingPortal")
                   : t("paymentMethod.manageViaPortal")}
               </span>
             </button>

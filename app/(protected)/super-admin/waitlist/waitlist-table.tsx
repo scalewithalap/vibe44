@@ -297,9 +297,9 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
                         <Copy className="h-4 w-4" />
                       </Button>
                       <Button
-                        variant="ghost"
+                        variant="destructiveOutline"
                         size="icon"
-                        className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8"
                         onClick={() => handleDelete(entry.id)}
                         disabled={loadingId === entry.id}
                         title={t("remove")}

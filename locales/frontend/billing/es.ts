@@ -22,16 +22,30 @@ export const messages = {
       cancel: "Mantener Suscripción",
     },
     status: {
-      canceling: "Cancelando",
+      active: "Activa",
+      canceled: "Cancelada",
+      past_due: "Vencida",
       unpaid: "Impago",
+      incomplete: "Incompleta",
+      incomplete_expired: "Expirada",
+      trialing: "De prueba",
+      pending: "Pendiente",
+      all: "Todos los Estados",
+      canceling: "Cancelando",
       expiringBanner:
         "Tu suscripción termina el {date}. Serás degradado al plan Gratuito después de esta fecha.",
     },
     overview: {
       title: "Resumen de Suscripción",
+      currentPlan: "Plan Actual",
+      planPrefix: "Estás en el plan ",
+      planSuffix: "",
+      nextBillingDate: "Próxima fecha de facturación: ",
     },
     usage: {
       title: "Límites de Uso",
+      apiCalls: "Llamadas API/día",
+      storage: "Almacenamiento",
     },
     history: {
       title: "Historial de Facturación",
@@ -69,6 +83,7 @@ export const messages = {
       amount: "Monto",
       status: "Estado",
       digital: "Producto Digital",
+      download: "Descargar",
     },
     paymentMethod: {
       title: "Método de Pago",
@@ -80,10 +95,14 @@ export const messages = {
     empty: {
       title: "Sin datos de facturación",
       description: "Por favor contacta soporte si crees que esto es un error.",
+      action: "Contactar Soporte",
     },
     toasts: {
       cancelSuccess: "Suscripción cancelada exitosamente",
       loadFailed: "Error al cargar datos de facturación",
+      openingPortal: "Abriendo Portal...",
+      downloadingInvoice: "Descargando factura...",
+      unexpectedError: "Ocurrió un error inesperado",
     },
     serverActions: {
       featureDisabled: "Esta función de facturación no está disponible",

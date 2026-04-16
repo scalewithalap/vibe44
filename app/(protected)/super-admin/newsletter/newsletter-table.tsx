@@ -94,7 +94,7 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
           className="h-8"
           onClick={copyAllEmails}
         >
-          <Copy className="h-4 w-4 mr-2" />
+          <Copy className="h-4 w-4 mr-0.5" />
           {t("copyAll")}
         </Button>
       </div>
@@ -152,12 +152,15 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
                             copyToClipboard(subscriber.email, t("emailCopied"))
                           }
                         >
-                          <Copy className="mr-2 h-4 w-4 text-slate-400" />
+                          <Copy className="mr-0.5 h-4 w-4 text-slate-400" />
                           <span>{tCommon("actions.copyEmail")}</span>
                         </DropdownMenuItem>
                         <AlertDialogTrigger asChild>
-                          <DropdownMenuItem className="text-red-600 dark:text-red-400">
-                            <Trash className="mr-2 h-4 w-4" />
+                          <DropdownMenuItem
+                            variant="destructive"
+                            className="cursor-pointer"
+                          >
+                            <Trash className="mr-0.5 h-4 w-4" />
                             <span>{tCommon("actions.delete")}</span>
                           </DropdownMenuItem>
                         </AlertDialogTrigger>
@@ -182,7 +185,7 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
                             e.preventDefault();
                             handleDelete(subscriber.id);
                           }}
-                          className="bg-red-600 hover:bg-red-700 text-white"
+                          className="border-red-600 text-red-600 dark:text-red-500 dark:border-red-500 hover:text-red-700 dark:hover:text-red-500 hover:bg-background dark:hover:bg-background hover:scale-105 cursor-pointer transition-all font-semibold font-heading rounded-xl"
                         >
                           {tCommon("actions.delete")}
                         </AlertDialogAction>

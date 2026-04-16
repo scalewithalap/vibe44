@@ -23,16 +23,30 @@ export const messages = {
       cancel: "Garder l'Abonnement",
     },
     status: {
-      canceling: "Annulation",
+      active: "Active",
+      canceled: "Annulée",
+      past_due: "En retard",
       unpaid: "Impayé",
+      incomplete: "Incomplète",
+      incomplete_expired: "Expirée",
+      trialing: "Essai",
+      pending: "En attente",
+      all: "Tous les statuts",
+      canceling: "Annulation",
       expiringBanner:
         "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
     },
     overview: {
       title: "Aperçu de l'Abonnement",
+      currentPlan: "Plan Actuel",
+      planPrefix: "Vous êtes sur le plan ",
+      planSuffix: "",
+      nextBillingDate: "Prochaine date de facturation : ",
     },
     usage: {
       title: "Limites d'Utilisation",
+      apiCalls: "Appels API/jour",
+      storage: "Stockage",
     },
     history: {
       title: "Historique de Facturation",
@@ -70,6 +84,7 @@ export const messages = {
       amount: "Montant",
       status: "Statut",
       digital: "Produit Numérique",
+      download: "Télécharger",
     },
     paymentMethod: {
       title: "Méthode de Paiement",
@@ -82,10 +97,14 @@ export const messages = {
       title: "Aucune donnée de facturation",
       description:
         "Veuillez contacter le support si vous pensez qu'il s'agit d'une erreur.",
+      action: "Contacter le Support",
     },
     toasts: {
       cancelSuccess: "Abonnement annulé avec succès",
       loadFailed: "Échec du chargement des données de facturation",
+      openingPortal: "Ouverture du portail...",
+      downloadingInvoice: "Téléchargement de la facture...",
+      unexpectedError: "Une erreur inattendue s'est produite",
     },
     serverActions: {
       featureDisabled:

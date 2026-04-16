@@ -198,7 +198,7 @@ export function ApiKeysCard() {
 
   return (
     <div
-      className="rounded-3xl border border-black/20 dark:border-white/20 p-6 backdrop-blur-2xl transition-all duration-500 hover:scale-[1.01] hover:bg-white/80 shadow-xl relative overflow-hidden group"
+      className="rounded-3xl border border-black/20 dark:border-white/20 p-6 backdrop-blur-2xl transition-all hover:bg-white/80 shadow-xl relative overflow-hidden group"
       style={{
         boxShadow: `0 8px 32px -8px var(--primary-shadow, rgba(var(--primary), 0.2))`,
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, var(--primary-glow, rgba(var(--primary), 0.1)) 100%)`,
@@ -373,8 +373,7 @@ export function ApiKeysCard() {
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
-                  variant="outline"
-                  className="h-9 border-red-500/50 text-red-500 hover:text-red-500 hover:bg-background"
+                  variant="destructiveOutline"
                   onClick={() => {
                     setKeyToRevoke(k);
                     setRevokeConfirmOpen(true);
@@ -457,7 +456,7 @@ export function ApiKeysCard() {
                 <Button
                   type="submit"
                   disabled={deleting !== null}
-                  className="flex-1 h-12 gap-2 shadow-lg shadow-destructive/20 bg-destructive hover:bg-destructive/90 text-destructive-foreground transition-all font-bold font-heading rounded-xl active:scale-95"
+                  className="flex-1 h-12 gap-2 border-red-600 text-red-600 dark:text-red-500 dark:border-red-500 hover:text-red-700 dark:hover:text-red-500 hover:bg-background dark:hover:bg-background hover:scale-105 cursor-pointer transition-all font-bold font-heading rounded-xl"
                   autoFocus
                 >
                   {deleting ? (

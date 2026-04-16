@@ -23,8 +23,8 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { User, Bell, Code, Activity, Shield } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SettingsForm } from "@/components/dashboard/settings/settings-form";
-import { SettingsNotifications } from "@/components/dashboard/settings/settings-notifications";
+import { SettingsForm } from "@/components/dashboard/settings/profile-settings";
+import { SettingsNotifications } from "@/components/dashboard/settings/notifications-settings";
 import { SecuritySettings } from "@/components/dashboard/settings/security-settings";
 import { ApiKeysCard } from "@/components/dashboard/settings/api-keys-card";
 import { ActivityLogsCard } from "@/components/dashboard/settings/activity-logs-card";
@@ -96,7 +96,7 @@ export default function SettingsPage() {
           <Skeleton className="h-5 w-96 mt-1 bg-white/10 dark:bg-white/5" />
         </div>
         <div className="sticky top-4 z-40 -mx-2 px-2 md:-mx-6 md:px-6 lg:mx-0 lg:px-1 py-2">
-           <Skeleton className="h-14 w-full rounded-full bg-white/10 dark:bg-white/5" />
+          <Skeleton className="h-14 w-full rounded-full bg-white/10 dark:bg-white/5" />
         </div>
         <SettingsSkeleton rows={4} />
       </div>
@@ -134,40 +134,39 @@ export default function SettingsPage() {
       <Tabs defaultValue="profile" className="space-y-4">
         {/* GLASS TAB LIST */}
         {/* GLASS TAB LIST - FLOATING CRYSTAL DOCK */}
-        <div className="sticky top-4 z-40 -mx-2 px-2 md:-mx-6 md:px-6 lg:mx-0 lg:px-1 py-2 overflow-x-auto scrollbar-none">
-          <TabsList className="h-auto w-auto gap-1 rounded-full border border-border/50 bg-muted/50 py-2.5 md:py-4 backdrop-blur-3xl shadow-2xl flex-nowrap inline-flex min-w-max">
+        <div className="sticky top-4 z-40 -mx-2 px-2 md:-mx-6 md:px-6 lg:mx-0 lg:px-1 py-4 overflow-x-auto scrollbar-none">
+          <TabsList className="h-auto w-auto gap-2 rounded-full px-0.5 border border-slate-200/60 dark:border-white/10 bg-slate-100/50 dark:bg-[#0d0d12]/60 py-2 md:py-2.5 backdrop-blur-3xl shadow-lg flex-nowrap inline-flex min-w-max transition-all duration-500">
             <TabsTrigger
               value="profile"
-              className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
+              className="gap-1 md:gap-2 rounded-full px-4 py-3 md:px-6 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:text-primary dark:data-[state=active]:text-white data-[state=active]:shadow-xl data-[state=active]:shadow-violet-500/8 dark:data-[state=active]:shadow-violet-500/20 data-[state=active]:ring-1 data-[state=active]:ring-slate-200/60 dark:data-[state=active]:ring-white/20 data-[state=active]:scale-105 hover:bg-black/3 dark:hover:bg-white/5 text-slate-500 dark:text-white/40 font-heading"
             >
               <User className="size-4" strokeWidth={2.5} />
               <span>{t("tabs.profile")}</span>
             </TabsTrigger>
-
             <TabsTrigger
               value="notifications"
-              className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
+              className="gap-1 md:gap-2 rounded-full px-4 py-3 md:px-6 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:text-primary dark:data-[state=active]:text-white data-[state=active]:shadow-xl data-[state=active]:shadow-violet-500/8 dark:data-[state=active]:shadow-violet-500/20 data-[state=active]:ring-1 data-[state=active]:ring-slate-200/60 dark:data-[state=active]:ring-white/20 data-[state=active]:scale-105 hover:bg-black/3 dark:hover:bg-white/5 text-slate-500 dark:text-white/40 font-heading"
             >
               <Bell className="size-4" strokeWidth={2.5} />
               <span>{t("tabs.notifications")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="security"
-              className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
+              className="gap-1 md:gap-2 rounded-full px-4 py-3 md:px-6 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:text-primary dark:data-[state=active]:text-white data-[state=active]:shadow-xl data-[state=active]:shadow-violet-500/8 dark:data-[state=active]:shadow-violet-500/20 data-[state=active]:ring-1 data-[state=active]:ring-slate-200/60 dark:data-[state=active]:ring-white/20 data-[state=active]:scale-105 hover:bg-black/3 dark:hover:bg-white/5 text-slate-500 dark:text-white/40 font-heading"
             >
               <Shield className="size-4" strokeWidth={2.5} />
               <span>{tCommon("nav.security")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="developer"
-              className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
+              className="gap-1 md:gap-2 rounded-full px-4 py-3 md:px-6 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:text-primary dark:data-[state=active]:text-white data-[state=active]:shadow-xl data-[state=active]:shadow-violet-500/8 dark:data-[state=active]:shadow-violet-500/20 data-[state=active]:ring-1 data-[state=active]:ring-slate-200/60 dark:data-[state=active]:ring-white/20 data-[state=active]:scale-105 hover:bg-black/3 dark:hover:bg-white/5 text-slate-500 dark:text-white/40 font-heading"
             >
               <Code className="size-4" strokeWidth={2.5} />
               <span>{t("tabs.developer")}</span>
             </TabsTrigger>
             <TabsTrigger
               value="activity"
-              className="gap-1.5 md:gap-2.5 rounded-full px-3 py-2 md:px-5 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-lg data-[state=active]:shadow-violet-500/10 data-[state=active]:ring-1 data-[state=active]:ring-border/50 data-[state=active]:scale-105 hover:bg-white/40 dark:hover:bg-white/10 text-muted-foreground font-heading"
+              className="gap-1 md:gap-2 rounded-full px-4 py-3 md:px-6 md:py-4 text-xs md:text-sm font-semibold transition-all duration-300 data-[state=active]:bg-white dark:data-[state=active]:bg-white/10 data-[state=active]:text-primary dark:data-[state=active]:text-white data-[state=active]:shadow-xl data-[state=active]:shadow-violet-500/8 dark:data-[state=active]:shadow-violet-500/20 data-[state=active]:ring-1 data-[state=active]:ring-slate-200/60 dark:data-[state=active]:ring-white/20 data-[state=active]:scale-105 hover:bg-black/3 dark:hover:bg-white/5 text-slate-500 dark:text-white/40 font-heading"
             >
               <Activity className="size-4" strokeWidth={2.5} />
               <span>{t("tabs.activity")}</span>

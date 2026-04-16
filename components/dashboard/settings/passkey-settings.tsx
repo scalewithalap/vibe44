@@ -349,7 +349,7 @@ export function PasskeySettings() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => startRename(passkey)}
-                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-slate-400/10 hover:text-slate-600"
+                    className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-slate-400/10 hover:text-slate-800 dark:hover:text-slate-200"
                     title={t("list.renameTitle")}
                   >
                     <Pencil className="size-4" />

@@ -372,7 +372,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               <DialogTrigger asChild>
                 <Button
                   variant="destructive"
-                  className="bg-red-600 hover:bg-red-700 text-white shadow-lg shadow-red-600/20 border-0 font-heading"
+                  className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900 shadow-lg shadow-red-600/20 border-0 font-heading font-semibold"
                 >
                   {t("deleteAccount.button")}
                 </Button>
@@ -417,7 +417,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       deletingAccount ||
                       deleteConfirmEmail !== initialData?.email
                     }
-                    className="w-full bg-red-600 hover:bg-red-700 text-md"
+                    className="w-full bg-red-700 hover:bg-red-600 text-white hover:text-slate-900 text-md"
                   >
                     {t("deleteAccount.button")}
                     {!deletingAccount && <CornerDownLeft strokeWidth={3} />}

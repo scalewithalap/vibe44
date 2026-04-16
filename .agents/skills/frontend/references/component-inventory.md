@@ -20,7 +20,7 @@
 | `common/dashboard-background.tsx`         | Background visual effects       |
 | `common/sidebar-main-nav.tsx`             | Primary navigation items        |
 | `common/siderbar-user-nav.tsx`            | User profile dropdown           |
-| `billing/billing-content.tsx`             | Billing & subscription UI       |
+| `billing/billing-page.tsx`                | Billing & subscription UI       |
 | `charts/overview-chart.tsx`               | Area chart (revenue)            |
 | `charts/activity-chart.tsx`               | Bar chart (daily activity)      |
 | `charts/analytics-cards.tsx`              | Analytics metric cards          |
@@ -28,14 +28,14 @@
 | `stats/overview-stats.tsx`                | Metric cards with trends        |
 | `tables/recent-sales.tsx`                 | Transaction table               |
 | `projects/projects-client.tsx`            | Projects CRUD                   |
-| `settings/settings-form.tsx`              | User settings                   |
+| `settings/profile-settings.tsx`           | User settings                   |
 | `settings/security-settings.tsx`          | MFA + Passkeys wrapper          |
 | `settings/mfa-settings.tsx`               | MFA enrollment/management       |
 | `settings/passkey-settings.tsx`           | Passkey registration/management |
 | `settings/avatar-upload.tsx`              | Profile avatar upload           |
 | `settings/api-keys-card.tsx`              | API key management              |
 | `settings/activity-logs-card.tsx`         | User activity history           |
-| `settings/settings-notifications.tsx`     | Notification preferences        |
+| `settings/notifications-settings.tsx`     | Notification preferences        |
 | `affiliate/application-card.tsx`          | Affiliate application form      |
 | `affiliate/payout-history.tsx`            | Affiliate payout records        |
 | `affiliate/referral-link.tsx`             | Referral link copy widget       |
