@@ -25,6 +25,7 @@ vi.stubEnv(
 // Mock cookies
 vi.mock("next/headers", () => ({
   cookies: vi.fn().mockResolvedValue({
+    get: vi.fn().mockReturnValue(undefined),
     getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
   }),
@@ -38,6 +39,11 @@ vi.mock("next-intl/server", () => ({
 // Mock Sentry
 vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
+}));
+
+// Mock Impersonation helper
+vi.mock("@/lib/admin/impersonation", () => ({
+  getEffectiveUserId: vi.fn().mockImplementation(async (uid) => uid),
 }));
 
 // Mock auth server — passkeys.ts imports requireUser/getUser directly

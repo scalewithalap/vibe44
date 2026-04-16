@@ -33,6 +33,7 @@ The CLI runs a **3-step interactive wizard** powered by [@clack/prompts](https:/
 | Email provider   | Resend · Postmark · SendGrid · Brevo              | `resend` |
 | Multi-tenancy    | Enable/disable organizations and team workspaces  | Enabled  |
 | Voice (TTS/STT)  | Enable ElevenLabs text-to-speech & speech-to-text | Disabled |
+| Analytics        | Analytics provider (DataFast, PostHog, etc.)      | Disabled |
 
 ### Step 3 — API Keys
 
@@ -44,7 +45,7 @@ The wizard dynamically prompts **only for the keys your selections require**:
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | AI provider key                              |
 | `SUPABASE_SECRET_KEY`                  | Email provider key                           |
 | `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (only if voice enabled) |
-| `UPSTASH_REDIS_REST_TOKEN`             |                                              |
+| `UPSTASH_REDIS_REST_TOKEN`             | Analytics provider keys (if enabled)         |
 
 > **Tip:** Press `Enter` to skip any key — you can always add it to `.env.local` later.
 

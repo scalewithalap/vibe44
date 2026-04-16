@@ -20,7 +20,7 @@ describe("injectGlobalValues", () => {
     const messages = {
       nav: {
         footer: {
-          copyright: "© 2025 {company}. All rights reserved.",
+          copyright: "© 2026 {company}. All rights reserved.",
         },
       },
     };

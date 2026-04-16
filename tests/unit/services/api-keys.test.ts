@@ -90,7 +90,7 @@ describe("API Keys Service", () => {
       const { generateApiKey } = await import("@/lib/api-keys");
       const { key, keyPrefix } = generateApiKey();
 
-      expect(keyPrefix).toBe(key.substring(0, 15));
+      expect(keyPrefix).toBe(`${key.substring(0, 13)}......${key.substring(key.length - 5)}`);
     });
 
     it("should generate deterministic hash from the key", async () => {

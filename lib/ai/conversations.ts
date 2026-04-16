@@ -241,7 +241,19 @@ export async function getAllConversations(options?: {
   // Build where clause
   const whereClause = status ? eq(aiConversations.status, status) : undefined;
 
-  // Get conversations with user info
+  // Subquery to get the last user message for each conversation
+  const lastMessagesSubquery = db
+    .select({
+      conversationId: aiMessages.conversationId,
+      content: aiMessages.content,
+    })
+    .from(aiMessages)
+    .distinctOn([aiMessages.conversationId])
+    .where(eq(aiMessages.role, "user"))
+    .orderBy(aiMessages.conversationId, desc(aiMessages.createdAt))
+    .as("last_messages");
+
+  // Get conversations with user info and last user message
   const conversations = await db
     .select({
       id: aiConversations.id,
@@ -256,9 +268,14 @@ export async function getAllConversations(options?: {
       userEmail: profiles.email,
       userFullName: profiles.fullName,
       userAvatarUrl: profiles.avatarUrl,
+      lastUserMessage: lastMessagesSubquery.content,
     })
     .from(aiConversations)
     .leftJoin(profiles, eq(aiConversations.userId, profiles.id))
+    .leftJoin(
+      lastMessagesSubquery,
+      eq(aiConversations.id, lastMessagesSubquery.conversationId),
+    )
     .where(whereClause)
     .orderBy(desc(aiConversations.lastMessageAt))
     .limit(limit)
@@ -269,28 +286,6 @@ export async function getAllConversations(options?: {
     .select({ count: sql<number>`count(*)::int` })
     .from(aiConversations)
     .where(whereClause);
-
-  // Get last user message for each conversation using DISTINCT ON (1 row per conversation)
-  const conversationIds = conversations.map((c) => c.id);
-  const lastUserMessages: Record<string, string> = {};
-
-  if (conversationIds.length > 0) {
-    const lastMessages = await db.execute<{
-      conversation_id: string;
-      content: string;
-    }>(sql`
-      SELECT DISTINCT ON (conversation_id)
-        conversation_id, content
-      FROM ai_messages
-      WHERE conversation_id = ANY(${conversationIds})
-        AND role = 'user'
-      ORDER BY conversation_id, created_at DESC
-    `);
-
-    for (const msg of lastMessages) {
-      lastUserMessages[msg.conversation_id] = msg.content;
-    }
-  }
 
   return {
     conversations: conversations.map((c) => ({
@@ -310,7 +305,7 @@ export async function getAllConversations(options?: {
             avatarUrl: c.userAvatarUrl,
           }
         : null,
-      lastUserMessage: lastUserMessages[c.id] || null,
+      lastUserMessage: c.lastUserMessage,
     })),
     total: countResult?.count || 0,
   };

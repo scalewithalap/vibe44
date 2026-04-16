@@ -195,6 +195,12 @@ Built-in referral tracking with full attribution:
 - 💳 **Payout Management** — `affiliate_payouts` with status tracking
 - 📈 **Dashboard** — Affiliates view their performance metrics
 
+### 📊 Dashboard Analytics
+
+- **Overview Dashboard** — KPI metric cards, revenue area charts, activity bar charts
+- **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
+- **Real-Time Sync** — Supabase Realtime subscriptions
+
 ### 🛡️ Admin Dashboard (Super Admin RBAC)
 
 Full-featured admin panel at `/super-admin` — no third-party tools:
@@ -570,6 +576,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **RLS**                     |    ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
 | **Multi-Tenancy / Orgs**    |      ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
 | **Affiliate System**        |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Dashboard Analytics**     |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |           ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
 | **E2E + Unit Tests + CI**   |    ✅ 684 tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |

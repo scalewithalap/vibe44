@@ -112,10 +112,10 @@ export async function getEmailContent(
   let messages: Record<string, Record<string, unknown>>;
 
   try {
-    messages = (await import(`../../locales/emails/${locale}`)).default;
+    messages = (await import(`../../locales/emails/${locale}.ts`)).default;
   } catch {
     // Fallback to English if locale catalog doesn't exist
-    messages = (await import("../../locales/emails/en")).default;
+    messages = (await import("../../locales/emails/en.ts")).default;
   }
 
   // CTA href mappings (locale-independent)

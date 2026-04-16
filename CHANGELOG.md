@@ -4,7 +4,13 @@
 
 ---
 
-## [1.0.0] - 1st April, 2026
+## [1.0.0] - 21st April, 2026
+
+### 🆕 New Features
+
+- **Dashboard Analytics** — Integrate Recharts for revenue and activity insights
+- **Affiliate Application** — Bento Grid UI for affiliate onboarding and metrics
+- **Billing Components** — Comprehensive checkout, subscription management, and portal UI
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -25,8 +31,8 @@
 - **Emoji Loader** — Spinning `⏳` replaces spinner icons across all interaction points
 - **Affiliate Card** — Bento Grid with `lucide-react` icons, `backdrop-blur-3xl`, iridescent shines, staggered springs, `rounded-4xl` panels
 - **Sidebar Polish** — Admin/Dashboard buttons match `NavMain` styling; Rocket icon centered when collapsed; invite card hides for admins
-- **Sidebar Hydration Safety** — Resolved Radix `useId` mismatches in tooltips/collapsible primitives (`sidebar-main-nav.tsx`, `sidebar-user-nav.tsx`)
-- **Server-Driven Feature Stripping** — Disabled features removed from virtual DOM via `if (!is[Feature]Enabled()) return null` — no hidden DOM, no bundle bloat
+- **Sidebar Hydration Safety** — Resolve Radix `useId` mismatches in tooltips/collapsible primitives (`sidebar-main-nav.tsx`, `sidebar-user-nav.tsx`)
+- **Server-Driven Feature Stripping** — Disable features remove from virtual DOM via `if (!is[Feature]Enabled()) return null` — no hidden DOM, no bundle bloat
 - **Search Icon Alignment** — Vertically centered across all searchbar instances
 - **Input Typography** — Global CSS: `font-heading` + `-tracking-[0.3px]` + `font-medium` on inputs/selects; `[type="file"]` inherits button tracking
 - **Collapsible Nested Navigation** — Primary navigation items (e.g., "Home") expand into sub-link dropdowns with animated chevrons on both desktop (hover) and mobile (tap), using `motion/react` for smooth height and opacity transitions
@@ -59,7 +65,7 @@
 - **Avatar Initials** — Two-letter fallback from full name ("Agent Native" → "AN")
 - **Avatar Sync** — `profiles.avatarUrl` is primary source; OAuth metadata fallback only without profile record
 - **Avatar Upload State** — Spinner with "Uploading..." during processing; `undefined` (not empty string) prevents React warnings
-- **Auth Branding** — Synchronized carousel/text widths; no overflow scrollbars; removed redundant "Remember Me" (Supabase uses persistent sessions)
+- **Auth Branding** — Synchronize carousel/text widths; no overflow scrollbars; remove redundant "Remember Me" (Supabase uses persistent sessions)
 - **Magic Link Enter Key** — Empty password triggers Magic Link submission
 - **Auth Callback Degradation** — Parses `error`, `error_code`, `error_description` from URL; displays localized toasts instead of raw errors
 - **Error Toast Duration** — Auth failure toasts display 5 seconds minimum
@@ -208,10 +214,10 @@
 - **Environment Logger** — `log.debug()` no-op in production; all providers use `lib/system/logger.ts`
 - **Upload Security** — 50MB server-side ceiling; generic error messages
 - **Sentry PII Opt-In** — `sendDefaultPii` gated behind env vars — GDPR-safe by default
-- **Guest Checkout Atomicity** — Orphaned auth users cleaned if checkout fails after user creation
+- **Guest Checkout Atomicity** — Orphaned auth users are cleaned if checkout fails after user creation
 - **Profile Resilience** — `user_metadata` fallback; JSONB `goals`; `referrerPolicy="no-referrer"` on avatars
 - **ESLint** — `react-hooks/exhaustive-deps` set to `"warn"` for stale closure detection
-- **Dependency Mitigation** — `minimatch`, `next-mdx-remote`, `rollup`, `serialize-javascript` vulnerabilities resolved
+- **Dependency Mitigation** — `minimatch`, `next-mdx-remote`, `rollup`, `serialize-javascript` vulnerabilities are resolved
 - **Analytics XSS Prevention** — All 9 provider tokens validated before DOM injection; NPM SDKs, not CDN scripts
 - **Analytics PII** — `trackSignup()` excludes email; `getRecentApiLogs()` excludes PII from frontend
 - **QStash Stream Protection** — `req.clone()` before body consumption
