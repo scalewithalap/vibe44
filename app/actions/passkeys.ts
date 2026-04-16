@@ -12,6 +12,9 @@
 
 import { captureError } from "@/lib/system/sentry";
 
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { logActivity } from "@/lib/activity";
+
 /**
  * =============================================================================
  * PASSKEY SERVER ACTIONS
@@ -63,6 +66,8 @@ export async function listPasskeys(): Promise<PasskeyInfo[]> {
 
     if (!user) return [];
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const userPasskeys = await db
       .select({
         id: passkeys.id,
@@ -73,7 +78,7 @@ export async function listPasskeys(): Promise<PasskeyInfo[]> {
         lastUsedAt: passkeys.lastUsedAt,
       })
       .from(passkeys)
-      .where(eq(passkeys.userId, user.id));
+      .where(eq(passkeys.userId, effectiveUserId));
 
     return userPasskeys.map((p) => ({
       id: p.id,
@@ -105,6 +110,8 @@ export async function renamePasskey(
   try {
     const user = await requireUser();
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length > 100) {
       return { success: false, error: t("passkeyNameLength") };
@@ -113,8 +120,32 @@ export async function renamePasskey(
     const result = await db
       .update(passkeys)
       .set({ friendlyName: trimmedName })
-      .where(and(eq(passkeys.id, passkeyId), eq(passkeys.userId, user.id)))
+      .where(
+        and(eq(passkeys.id, passkeyId), eq(passkeys.userId, effectiveUserId)),
+      )
       .returning({ id: passkeys.id });
+
+    if (result.length > 0) {
+      await logActivity({
+        userId: user.id,
+        action: "security_update",
+        description: `Renamed passkey: ${trimmedName}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+        metadata: {
+          passkeyId,
+          targetUserId: effectiveUserId,
+          isImpersonating: user.id !== effectiveUserId,
+        },
+      });
+
+      if (user.id !== effectiveUserId) {
+        await logActivity({
+          userId: effectiveUserId,
+          action: "security_update",
+          description: `Passkey renamed by administrator`,
+          metadata: { passkeyId },
+        });
+      }
+    }
 
     if (result.length === 0) {
       return { success: false, error: t("passkeyNotFound") };
@@ -140,10 +171,36 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
   try {
     const user = await requireUser();
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const result = await db
       .delete(passkeys)
-      .where(and(eq(passkeys.id, passkeyId), eq(passkeys.userId, user.id)))
+      .where(
+        and(eq(passkeys.id, passkeyId), eq(passkeys.userId, effectiveUserId)),
+      )
       .returning({ id: passkeys.id });
+
+    if (result.length > 0) {
+      await logActivity({
+        userId: user.id,
+        action: "security_update",
+        description: `Deleted passkey${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+        metadata: {
+          passkeyId,
+          targetUserId: effectiveUserId,
+          isImpersonating: user.id !== effectiveUserId,
+        },
+      });
+
+      if (user.id !== effectiveUserId) {
+        await logActivity({
+          userId: effectiveUserId,
+          action: "security_update",
+          description: `Passkey deleted by administrator`,
+          metadata: { passkeyId },
+        });
+      }
+    }
 
     if (result.length === 0) {
       return { success: false, error: t("passkeyNotFound") };

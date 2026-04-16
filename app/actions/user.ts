@@ -108,13 +108,35 @@ export async function updateProfile(values: UserProfileValues) {
   const { fullName } = validatedFields.data;
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     await db
       .update(profiles)
       .set({
         fullName,
         updatedAt: new Date(),
       })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
+
+    // Log activity
+    const { logActivity } = await import("@/lib/activity");
+    await logActivity({
+      userId: user.id,
+      action: "profile_update",
+      description: `Updated profile${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "profile_update",
+        description: `Profile updated by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/dashboard");
@@ -210,7 +232,22 @@ export async function deleteAccount(input: DeleteAccountInput): Promise<{
   // ---------------------------------------------------------------------------
   // Step 3: Perform deletion via shared service
   // ---------------------------------------------------------------------------
-  const result = await performAccountDeletion(user.id, user.email ?? "");
+  const effectiveUserId = await getEffectiveUserId(user.id);
+
+  // If impersonating, we need the target user's email for the audit log
+  let targetEmail = user.email ?? "";
+  if (user.id !== effectiveUserId) {
+    const [targetProfile] = await db
+      .select({ email: profiles.email })
+      .from(profiles)
+      .where(eq(profiles.id, effectiveUserId))
+      .limit(1);
+    if (targetProfile) {
+      targetEmail = targetProfile.email;
+    }
+  }
+
+  const result = await performAccountDeletion(effectiveUserId, targetEmail);
 
   if (!result.success) {
     return {

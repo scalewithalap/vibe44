@@ -16,6 +16,8 @@ import { eq, and, desc } from "drizzle-orm";
 import type { ActionResult } from "@/lib/types/action-result";
 import { updateMemberRoleSchema, type OrgRole } from "./_shared";
 import { isOrganizationsEnabled } from "@/lib/config/app";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { logActivity } from "@/lib/activity";
 
 // -----------------------------------------------------------------------------
 // GET ORG MEMBERS
@@ -56,7 +58,9 @@ export async function getOrgMembers(orgId: string): Promise<
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
-    if (!(await isOrgMember(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgMember(orgId, effectiveUserId))) {
       return { success: false, error: "Not a member of this organization" };
     }
 
@@ -128,7 +132,9 @@ export async function updateMemberRole(
   }
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -154,6 +160,28 @@ export async function updateMemberRole(
       .update(orgMembers)
       .set({ role: newRole })
       .where(eq(orgMembers.id, memberId));
+
+    await logActivity({
+      userId: user.id,
+      action: "profile_update",
+      description: `Updated member role to ${newRole}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId,
+        memberId,
+        newRole,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "profile_update",
+        description: `Member role updated by administrator to ${newRole}`,
+        metadata: { orgId, memberId, newRole },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true };
@@ -192,7 +220,9 @@ export async function removeMember(
   }
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -222,6 +252,27 @@ export async function removeMember(
       );
 
     await db.delete(orgMembers).where(eq(orgMembers.id, memberId));
+
+    await logActivity({
+      userId: user.id,
+      action: "profile_update",
+      description: `Removed member from organization${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId,
+        memberId,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "profile_update",
+        description: `Member removed from organization by administrator`,
+        metadata: { orgId, memberId },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true };
@@ -257,6 +308,8 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [org] = await db
       .select({ ownerId: organizations.ownerId })
       .from(organizations)
@@ -266,18 +319,45 @@ export async function leaveOrganization(orgId: string): Promise<ActionResult> {
       return { success: false, error: "Organization not found" };
     }
 
-    if (org.ownerId === user.id) {
+    if (org.ownerId === effectiveUserId) {
       return { success: false, error: tOrg("ownerCannotLeave") };
     }
 
     await db
       .update(profiles)
       .set({ activeOrgId: null, updatedAt: new Date() })
-      .where(and(eq(profiles.id, user.id), eq(profiles.activeOrgId, orgId)));
+      .where(
+        and(eq(profiles.id, effectiveUserId), eq(profiles.activeOrgId, orgId)),
+      );
 
     await db
       .delete(orgMembers)
-      .where(and(eq(orgMembers.orgId, orgId), eq(orgMembers.userId, user.id)));
+      .where(
+        and(
+          eq(orgMembers.orgId, orgId),
+          eq(orgMembers.userId, effectiveUserId),
+        ),
+      );
+
+    await logActivity({
+      userId: user.id,
+      action: "profile_update",
+      description: `Left organization${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "profile_update",
+        description: `Organization abandoned by administrator`,
+        metadata: { orgId },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true };

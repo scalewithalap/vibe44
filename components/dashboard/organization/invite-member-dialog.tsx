@@ -102,9 +102,9 @@ export function InviteMemberDialog({
   };
 
   const dialogContent = (
-    <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+    <DialogContent className="sm:max-w-[425px] border-border dark:border-white/5 bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
       <DialogHeader>
-        <DialogTitle>{t("title")}</DialogTitle>
+        <DialogTitle className="font-heading">{t("title")}</DialogTitle>
         <DialogDescription>{t("description")}</DialogDescription>
       </DialogHeader>
       <div className="grid gap-4 py-4">
@@ -116,17 +116,19 @@ export function InviteMemberDialog({
             placeholder={t("emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-white/5 border-white/10 h-12"
+            className="bg-background/50 border-border h-12"
             disabled={isLoading}
           />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="role">{t("roleLabel")}</Label>
+          <Label htmlFor="role" className="font-heading text-xs uppercase tracking-wider text-muted-foreground ml-1 mb-1">
+            {t("roleLabel")}
+          </Label>
           <Select value={role} onValueChange={setRole} disabled={isLoading}>
-            <SelectTrigger className="bg-white/5 border-white/10 w-full">
+            <SelectTrigger className="bg-background/50 border-border w-full h-11">
               <SelectValue placeholder={t("rolePlaceholder")} />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-background/95 backdrop-blur-xl border-border">
               <SelectItem value="member">{tCommon("Roles.member")}</SelectItem>
               <SelectItem value="admin">{tCommon("Roles.admin")}</SelectItem>
             </SelectContent>

@@ -85,32 +85,52 @@ export function ImpersonationBanner({
         initial={{ y: -50, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: -50, opacity: 0 }}
-        className="fixed top-0 left-0 right-0 z-100 flex items-center justify-center gap-4 bg-amber-500/10 border-b border-amber-500/20 backdrop-blur-xl px-4 py-2 text-sm font-medium text-amber-500 shadow-lg shadow-amber-500/5 key-impersonation-banner"
+        className="sticky top-0 w-full h-12 z-100 flex items-center justify-center gap-6 bg-amber-50/80 dark:bg-amber-950/20 backdrop-blur-2xl border-b border-amber-500/20 px-4 shadow-lg shadow-amber-500/5 transition-all duration-500 key-impersonation-banner"
       >
-        <div className="flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4" />
-          <span>{t("banner", { email: targetEmail })}</span>
-        </div>
+        {/* Crystal Shine Overlay */}
+        <div className="absolute inset-0 bg-linear-to-r from-amber-500/5 via-transparent to-amber-500/5 pointer-events-none" />
 
-        <div className="flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-mono">
-          <Clock className="h-3 w-3" />
-          <span>{formattedTime}</span>
-        </div>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleStop}
-          disabled={isPending}
-          className="h-7 px-3 text-xs hover:bg-amber-500/20 hover:text-amber-500"
-        >
-          {t("stop")}
-          {isPending ? (
-            <span className="ml-1 h-3 w-3 animate-spin inline-flex items-center justify-center">
-              ⏳
+        <div className="relative z-10 flex items-center gap-8">
+          <div className="flex items-center gap-2.5">
+            <m.div
+              animate={{
+                scale: [1, 1.1, 1],
+                opacity: [1, 0.8, 1],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            >
+              <AlertTriangle className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
+            </m.div>
+            <span className="font-heading text-sm font-semibold tracking-tight text-amber-900 dark:text-amber-100 uppercase">
+              {t("banner", { email: targetEmail })}
             </span>
-          ) : null}
-        </Button>
+          </div>
+
+          <div className="flex items-center gap-1.5 rounded-full bg-amber-500/10 dark:bg-amber-400/10 border border-amber-500/20 px-3 py-1 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400 shadow-inner">
+            <Clock className="h-3.5 w-3.5" />
+            <span>{formattedTime}</span>
+          </div>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleStop}
+            disabled={isPending}
+            className="group relative h-8 px-4 font-heading text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-400/10 border border-amber-500/20 rounded-lg transition-all duration-300"
+          >
+            <span className="relative z-10">{t("stop")}</span>
+            {isPending ? (
+              <span className="ml-2 h-3.5 w-3.5 animate-spin inline-flex items-center justify-center">
+                ⏳
+              </span>
+            ) : null}
+            <div className="absolute inset-0 rounded-lg bg-amber-500/0 group-hover:bg-amber-500/5 transition-colors" />
+          </Button>
+        </div>
       </m.div>
     </AnimatePresence>
   );

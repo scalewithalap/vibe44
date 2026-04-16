@@ -214,9 +214,9 @@ export function OrganizationDashboard({
       <Separator className="my-6" />
 
       {/* Team Members Card */}
-      <Card className="relative overflow-hidden rounded-2xl border-border bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
+      <Card className="relative overflow-hidden rounded-2xl border-border dark:border-white/5 bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
         {/* Iridescent Shine Overlay */}
-        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none dark:from-primary/20" />
 
         <div className="relative z-10">
           <CardHeader>
@@ -245,7 +245,7 @@ export function OrganizationDashboard({
                     <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder={t("searchPlaceholder")}
-                      className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
+                      className="pl-9 bg-background/50 border-border focus-visible:bg-primary/5 transition-colors focus-visible:ring-1 focus-visible:ring-primary/20"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -266,9 +266,9 @@ export function OrganizationDashboard({
       </Card>
 
       {/* Pending Invites Card */}
-      <Card className="relative overflow-hidden rounded-2xl border-border bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
+      <Card className="relative overflow-hidden rounded-2xl border-border dark:border-white/5 bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
         {/* Iridescent Shine Overlay */}
-        <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent opacity-20 pointer-events-none" />
+        <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none dark:from-primary/20" />
 
         <div className="relative z-10">
           <CardHeader>

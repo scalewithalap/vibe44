@@ -79,6 +79,8 @@ export async function createApiKey(input: CreateApiKeyInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Generate key via canonical service
     const { key, keyPrefix, keyHash } = generateApiKey();
 
@@ -93,7 +95,7 @@ export async function createApiKey(input: CreateApiKeyInput) {
     const [apiKey] = await db
       .insert(apiKeys)
       .values({
-        userId: user.id,
+        userId: effectiveUserId,
         name,
         keyHash,
         keyPrefix,
@@ -106,8 +108,20 @@ export async function createApiKey(input: CreateApiKeyInput) {
     await logActivity({
       userId: user.id,
       action: "api_key_created",
-      description: `Created API key "${name}"`,
+      description: `Created API key "${name}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "api_key_created",
+        description: `API key "${name}" created by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/dashboard/settings/api-keys");
@@ -163,11 +177,13 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Verify ownership
     const [existing] = await db
       .select()
       .from(apiKeys)
-      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)));
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, effectiveUserId)));
 
     if (!existing) {
       const tCommon = await getTranslations("Common.serverErrors");
@@ -181,8 +197,20 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
     await logActivity({
       userId: user.id,
       action: "api_key_revoked",
-      description: `Revoked API key "${existing.name}"`,
+      description: `Revoked API key "${existing.name}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "api_key_revoked",
+        description: `API key "${existing.name}" revoked by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/dashboard/settings/api-keys");
@@ -230,11 +258,13 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Verify ownership
     const [existing] = await db
       .select()
       .from(apiKeys)
-      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)));
+      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, effectiveUserId)));
 
     if (!existing) {
       const tCommon = await getTranslations("Common.serverErrors");
@@ -250,6 +280,25 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
       })
       .where(eq(apiKeys.id, id))
       .returning();
+
+    // Log activity
+    await logActivity({
+      userId: user.id,
+      action: "api_key_updated",
+      description: `Updated API key "${apiKey.name}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "api_key_updated",
+        description: `API key "${apiKey.name}" updated by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/settings");
     revalidatePath("/dashboard/settings/api-keys");

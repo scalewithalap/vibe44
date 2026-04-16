@@ -61,10 +61,12 @@ export async function createOrganization(
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [profile] = await db
       .select({ subscriptionTier: profiles.subscriptionTier })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     const tier = profile?.subscriptionTier || "free";
     const maxMembers = getMaxMembersForTier(tier);
@@ -82,7 +84,7 @@ export async function createOrganization(
       .values({
         name: parsed.data.name,
         slug: finalSlug,
-        ownerId: user.id,
+        ownerId: effectiveUserId,
         logoUrl: logoUrl || null,
         subscriptionTier: tier,
         maxMembers,
@@ -91,21 +93,34 @@ export async function createOrganization(
 
     await db.insert(orgMembers).values({
       orgId: org.id,
-      userId: user.id,
+      userId: effectiveUserId,
       role: "admin",
     });
 
     await db
       .update(profiles)
       .set({ activeOrgId: org.id, updatedAt: new Date() })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     await logActivity({
       userId: user.id,
       action: "organization_created",
-      description: `Created organization: ${name}`,
-      metadata: { orgId: org.id },
+      description: `Created organization: ${name}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId: org.id,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "organization_created",
+        description: `Organization created by administrator`,
+        metadata: { orgId: org.id },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true, data: { orgId: org.id, slug: org.slug } };
@@ -148,7 +163,9 @@ export async function updateOrganization(
   }
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -196,6 +213,8 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
   const tOrg = await getTranslations("Organization.errors");
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [org] = await db
       .select({ ownerId: organizations.ownerId, name: organizations.name })
       .from(organizations)
@@ -205,22 +224,34 @@ export async function deleteOrganization(orgId: string): Promise<ActionResult> {
       return { success: false, error: "Organization not found" };
     }
 
-    if (org.ownerId !== user.id) {
+    if (org.ownerId !== effectiveUserId) {
       return { success: false, error: tOrg("ownerOnly") };
     }
 
     await db
       .update(profiles)
       .set({ activeOrgId: null, updatedAt: new Date() })
-      .where(eq(profiles.activeOrgId, orgId));
+      .where(eq(profiles.id, effectiveUserId));
 
     await db.delete(organizations).where(eq(organizations.id, orgId));
 
     await logActivity({
       userId: user.id,
       action: "organization_deleted",
-      description: `Deleted organization: ${org.name}`,
+      description: `Deleted organization: ${org.name}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "organization_deleted",
+        description: `Organization deleted by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true };
@@ -257,7 +288,11 @@ export async function getOrganization(
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
-    if (!(await isOrgMember(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // Verify membership
+    const isMember = await isOrgMember(orgId, effectiveUserId);
+    if (!isMember) {
       return { success: false, error: "Not a member of this organization" };
     }
 
@@ -387,14 +422,16 @@ export async function switchActiveOrganization(
   const tOrg = await getTranslations("Organization.errors");
 
   try {
-    if (orgId && !(await isOrgMember(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (orgId && !(await isOrgMember(orgId, effectiveUserId))) {
       return { success: false, error: tOrg("notMember") };
     }
 
     await db
       .update(profiles)
       .set({ activeOrgId: orgId, updatedAt: new Date() })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     revalidatePath("/dashboard");
     return { success: true };

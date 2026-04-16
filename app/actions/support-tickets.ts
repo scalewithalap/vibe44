@@ -120,12 +120,17 @@ export async function createTicket(
     // Generate 10-digit ID
     const ticketId = generateTicketId();
 
+    // -------------------------------------------------------------------------
+    // Impersonation Support
+    // -------------------------------------------------------------------------
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Create ticket
     const [ticket] = await db
       .insert(supportTickets)
       .values({
         id: ticketId,
-        userId: user.id,
+        userId: effectiveUserId,
         subject,
         description,
         priority,
@@ -139,8 +144,20 @@ export async function createTicket(
     await logActivity({
       userId: user.id,
       action: "ticket_created",
-      description: `Created support ticket: ${subject}`,
+      description: `Created support ticket: ${subject}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "ticket_created",
+        description: `Support ticket created by administrator`,
+      });
+    }
 
     return { success: true, data: { id: ticket.id } };
   } catch (error) {
@@ -486,6 +503,8 @@ export async function updateTicket(
       return { success: false, error: t_support("unauthorized") };
     }
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Fetch ticket to verify ownership
     const [ticket] = await db
       .select({ userId: supportTickets.userId })
@@ -548,9 +567,21 @@ export async function updateTicket(
     await logActivity({
       userId: user.id,
       action: "ticket_updated",
-      description: `Updated ticket ${id}`,
-      metadata: updates as Record<string, unknown>,
+      description: `Updated ticket ${id}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        ...updates,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "ticket_updated",
+        description: `Ticket updated by administrator`,
+      });
+    }
 
     return { success: true, data: undefined };
   } catch (error) {
@@ -761,7 +792,9 @@ export async function replyToTicket(
       return { success: false, error: t_support("notFound") };
     }
 
-    if (!isAdmin && ticket.userId !== user.id) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
       return { success: false, error: t_support("accessDenied") };
     }
 
@@ -770,12 +803,23 @@ export async function replyToTicket(
       .insert(ticketReplies)
       .values({
         ticketId,
-        userId: user.id,
+        userId: effectiveUserId, // Associate reply with effective user
         content,
         isInternal: isInternal || false,
         attachments: attachments || [],
       })
       .returning({ id: ticketReplies.id });
+
+    // Log activity
+    await logActivity({
+      userId: user.id,
+      action: "ticket_created", // Or a more specific action if available
+      description: `Replied to ticket ${ticketId}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
 
     return { success: true, data: { id: reply.id } };
   } catch (error) {

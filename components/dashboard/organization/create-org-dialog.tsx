@@ -103,7 +103,7 @@ export function CreateOrgDialog() {
           {t("title")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-white/10 bg-white/60 dark:bg-black/80 backdrop-blur-xl">
+      <DialogContent className="sm:max-w-[425px] border-border dark:border-white/5 bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5">
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>{t("description")}</DialogDescription>
@@ -121,7 +121,7 @@ export function CreateOrgDialog() {
                       label={t("nameLabel")}
                       placeholder={t("namePlaceholder")}
                       {...field}
-                      className="bg-white/5 border-white/10 h-12"
+                      className="bg-background/50 border-border h-12"
                     />
                   </FormControl>
                   <FormMessage />
@@ -139,7 +139,7 @@ export function CreateOrgDialog() {
                       label={t("slugLabel")}
                       placeholder={t("slugPlaceholder")}
                       {...field}
-                      className="bg-white/5 border-white/10 h-12"
+                      className="bg-background/50 border-border h-12"
                     />
                   </FormControl>
                   <FormDescription className="text-sm mt-1.5 ml-0.5">

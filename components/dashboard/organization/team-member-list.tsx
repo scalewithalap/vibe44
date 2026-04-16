@@ -173,9 +173,9 @@ export function TeamMemberList({
                 variant={roleConfig.variant}
                 className={
                   member.role === "owner"
-                    ? "bg-primary/20 text-primary hover:bg-primary/30 border-primary/20"
+                    ? "bg-primary/20 text-primary dark:text-primary hover:bg-primary/30 border-primary/20"
                     : member.role === "admin"
-                      ? "bg-amber-500/20 text-amber-600 hover:bg-amber-500/30 border-amber-500/20"
+                      ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 hover:bg-amber-500/30 border-amber-500/20"
                       : "bg-muted/50 text-muted-foreground hover:bg-muted border-border/50"
                 }
               >

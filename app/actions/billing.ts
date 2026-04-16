@@ -98,6 +98,8 @@ export async function createCheckout(input: CheckoutInput) {
   let checkoutUrl: string | undefined;
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get user profile (select only needed fields)
     const [profile] = await db
       .select({
@@ -105,7 +107,7 @@ export async function createCheckout(input: CheckoutInput) {
         customerId: profiles.customerId,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile) {
       return { success: false, error: t("profileNotFound") };
@@ -145,7 +147,7 @@ export async function createCheckout(input: CheckoutInput) {
     const provider = await getPaymentProvider();
     const result = await provider.createCheckoutSession({
       priceId,
-      userId: user.id,
+      userId: effectiveUserId,
       email: user.email || profile.email,
       successUrl: finalSuccessUrl,
       cancelUrl: finalCancelUrl,
@@ -206,11 +208,13 @@ export async function openBillingPortal(input?: PortalSessionInput) {
   let portalUrl: string | undefined;
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get user profile (select only needed fields)
     const [profile] = await db
       .select({ customerId: profiles.customerId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.customerId) {
       return { success: false, error: t("noBillingAccount") };
@@ -271,11 +275,13 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get user profile (select only needed fields)
     const [profile] = await db
       .select({ subscriptionId: profiles.subscriptionId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.subscriptionId) {
       return { success: false, error: t("noActiveSubscription") };
@@ -295,14 +301,49 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
       })
       .where(eq(subscriptions.providerSubscriptionId, profile.subscriptionId));
 
+    // Log cancellation for audit/impersonation
+    await logActivity({
+      userId: user.id,
+      action: "subscription_cancelled",
+      description: `Cancelled subscription${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        subscriptionId: profile.subscriptionId,
+        immediate,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "subscription_cancelled",
+        description: `Subscription cancelled by administrator`,
+        metadata: { subscriptionId: profile.subscriptionId },
+      });
+    }
+
     // Log cancellation reason to activity_logs for churn analysis
     if (reason || feedback) {
       void logActivity({
         userId: user.id,
         action: "subscription_cancelled",
-        description: `Reason: ${reason || "none"} | Feedback: ${feedback || "none"}`,
-        metadata: { reason, feedback },
+        description: `Reason: ${reason || "none"} | Feedback: ${feedback || "none"}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+        metadata: {
+          reason,
+          feedback,
+          targetUserId: effectiveUserId,
+          isImpersonating: user.id !== effectiveUserId,
+        },
       });
+
+      if (user.id !== effectiveUserId) {
+        void logActivity({
+          userId: effectiveUserId,
+          action: "subscription_cancelled",
+          description: `Subscription cancelled by administrator`,
+        });
+      }
     }
 
     // Invalidate billing and dashboard caches
@@ -673,6 +714,8 @@ export async function updateSeats(input: UpdateSeatsInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get org + verify ownership
     const [org] = await db
       .select({
@@ -687,7 +730,8 @@ export async function updateSeats(input: UpdateSeatsInput) {
       return { success: false, error: t("orgNotFound") };
     }
 
-    if (org.ownerId !== user.id) {
+    // Verify ownership (or admin status implicit via effectiveUserId)
+    if (org.ownerId !== effectiveUserId) {
       return {
         success: false,
         error: t("onlyOwnerManageSeats"),
@@ -698,7 +742,7 @@ export async function updateSeats(input: UpdateSeatsInput) {
     const [profile] = await db
       .select({ subscriptionId: profiles.subscriptionId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.subscriptionId) {
       return { success: false, error: t("noActiveSubscription") };
@@ -717,6 +761,27 @@ export async function updateSeats(input: UpdateSeatsInput) {
     // Update local seat count
     const { updateOrgSeatCount } = await import("@/lib/payments/db-sync");
     await updateOrgSeatCount(organizationId, newSeatCount);
+
+    await logActivity({
+      userId: user.id,
+      action: "subscription_updated",
+      description: `Updated seats to ${newSeatCount}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId: organizationId,
+        newSeatCount,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "subscription_updated",
+        description: `Seat count updated by administrator to ${newSeatCount}`,
+        metadata: { orgId: organizationId, newSeatCount },
+      });
+    }
 
     return { success: true, seatCount: newSeatCount };
   } catch (error) {

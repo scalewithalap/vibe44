@@ -82,18 +82,18 @@ export default async function OrganizationPage() {
 
     return (
       <div className="flex h-[calc(100vh-200px)] w-full flex-col items-center justify-center text-center px-4 py-6 md:p-8">
-        <Card className="relative overflow-hidden p-6 rounded-2xl border-white/10 bg-white/50 backdrop-blur-2xl shadow-xl shadow-primary/5 max-w-md w-full">
+        <Card className="relative overflow-hidden p-6 rounded-2xl border-white/10 dark:border-white/5 bg-background/50 backdrop-blur-2xl shadow-xl shadow-primary/5 max-w-md w-full">
           {/* Iridescent Shine Overlay */}
-          <div className="absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent opacity-30 pointer-events-none" />
+          <div className="absolute inset-0 bg-linear-to-br from-white/20 via-transparent to-transparent opacity-30 pointer-events-none dark:from-white/10" />
 
           <CardContent className="relative z-10 flex flex-col items-center gap-4 p-0">
-            <div className="p-4 rounded-2xl bg-white/50 mb-2 ring-1 ring-white/10 shadow-lg shadow-primary/5">
-              <Building2 className="h-10 w-10 text-black" />
+            <div className="p-4 rounded-2xl bg-primary/10 mb-2 ring-1 ring-primary/20 shadow-lg shadow-primary/5">
+              <Building2 className="h-10 w-10 text-primary" />
             </div>
-            <h2 className="text-2xl font-bold font-heading tracking-tight">
+            <h2 className="text-2xl font-bold font-heading tracking-tight text-foreground">
               {t("title")}
             </h2>
-            <p className="text-black/70 text-sm">
+            <p className="text-muted-foreground text-sm">
               {canCreateOrg ? t("description") : t("descriptionPro")}
             </p>
             <div className="w-full">

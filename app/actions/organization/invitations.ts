@@ -21,6 +21,7 @@ import { eq, and, desc, count } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import { config } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import type { ActionResult } from "@/lib/types/action-result";
 import {
   createInvitationSchema,
@@ -67,7 +68,9 @@ export async function createInvitation(
   }
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -154,7 +157,7 @@ export async function createInvitation(
         email: email.toLowerCase(),
         role,
         token,
-        invitedBy: user.id,
+        invitedBy: effectiveUserId,
         expiresAt,
       })
       .returning();
@@ -162,7 +165,7 @@ export async function createInvitation(
     const [inviter] = await db
       .select()
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     const inviteUrl = `${config.app.url}/invite/${token}`;
 
@@ -189,9 +192,24 @@ export async function createInvitation(
     await logActivity({
       userId: user.id,
       action: "invitation_sent",
-      description: `Invited ${email} to ${org.name}`,
-      metadata: { orgId, email, role },
+      description: `Invited ${email} to ${org.name}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId,
+        email,
+        role,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "invitation_sent",
+        description: `Invitation sent by administrator`,
+        metadata: { orgId, email, role },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true, data: { invitationId: invitation.id } };
@@ -242,7 +260,9 @@ export async function getOrgInvitations(orgId: string): Promise<
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -308,7 +328,9 @@ export async function revokeInvitation(
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
-    if (!(await isOrgAdmin(orgId, user.id))) {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    if (!(await isOrgAdmin(orgId, effectiveUserId))) {
       return { success: false, error: "Admin access required" };
     }
 
@@ -429,6 +451,8 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
   const tCommon = await getTranslations("Common.serverErrors");
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [invitation] = await db
       .select({
         invitation: orgInvitations,
@@ -458,7 +482,14 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     }
 
     if (
-      user.email?.toLowerCase() !== invitation.invitation.email.toLowerCase()
+      effectiveUserId &&
+      invitation.invitation.email.toLowerCase() !==
+        (await db
+          .select({ email: profiles.email })
+          .from(profiles)
+          .where(eq(profiles.id, effectiveUserId))
+          .limit(1)
+          .then((res) => res[0]?.email?.toLowerCase()))
     ) {
       return {
         success: false,
@@ -497,7 +528,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
       .where(
         and(
           eq(orgMembers.orgId, invitation.org.id),
-          eq(orgMembers.userId, user.id),
+          eq(orgMembers.userId, effectiveUserId),
         ),
       );
 
@@ -512,7 +543,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
 
     await db.insert(orgMembers).values({
       orgId: invitation.org.id,
-      userId: user.id,
+      userId: effectiveUserId,
       role: invitation.invitation.role,
       invitedBy: invitation.invitation.invitedBy,
     });
@@ -520,7 +551,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     await db
       .update(profiles)
       .set({ activeOrgId: invitation.org.id, updatedAt: new Date() })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     await db
       .update(orgInvitations)
@@ -530,9 +561,22 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
     await logActivity({
       userId: user.id,
       action: "signup",
-      description: `Joined organization: ${invitation.org.name}`,
-      metadata: { orgId: invitation.org.id },
+      description: `Joined organization: ${invitation.org.name}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        orgId: invitation.org.id,
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "signup",
+        description: `Joined organization: ${invitation.org.name} (via administrator)`,
+        metadata: { orgId: invitation.org.id },
+      });
+    }
 
     revalidatePath("/dashboard");
     return { success: true };

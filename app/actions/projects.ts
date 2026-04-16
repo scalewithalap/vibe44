@@ -76,12 +76,17 @@ export async function createProject(input: CreateProjectInput) {
 
   try {
     // -------------------------------------------------------------------------
+    // Impersonation support
+    // -------------------------------------------------------------------------
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // -------------------------------------------------------------------------
     // Enforce tier-based project limit
     // -------------------------------------------------------------------------
     const [profile] = await db
       .select({ subscriptionTier: profiles.subscriptionTier })
       .from(profiles)
-      .where(eq(profiles.id, user.id))
+      .where(eq(profiles.id, effectiveUserId))
       .limit(1);
 
     const tier = profile?.subscriptionTier || getDefaultTierId();
@@ -93,7 +98,7 @@ export async function createProject(input: CreateProjectInput) {
       const [{ total }] = await db
         .select({ total: count() })
         .from(projects)
-        .where(eq(projects.userId, user.id));
+        .where(eq(projects.userId, effectiveUserId));
 
       if (total >= projectLimit) {
         return {
@@ -107,7 +112,7 @@ export async function createProject(input: CreateProjectInput) {
     const [project] = await db
       .insert(projects)
       .values({
-        userId: user.id,
+        userId: effectiveUserId,
         title,
         description: description || null,
         status,
@@ -116,10 +121,23 @@ export async function createProject(input: CreateProjectInput) {
 
     // Log activity
     await logActivity({
-      userId: user.id,
+      userId: user.id, // Always log to the REAL user doing the action
       action: "project_created",
-      description: `Created project "${title}"`,
+      description: `Created project "${title}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    // Also log to the target user's activity log if impersonating
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "project_created",
+        description: `Project "${title}" created by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/projects");
@@ -170,11 +188,13 @@ export async function updateProject(input: UpdateProjectInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Verify ownership
     const [existing] = await db
       .select()
       .from(projects)
-      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+      .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 
     if (!existing) {
       return { success: false, error: t_projects("notFound") };
@@ -194,8 +214,20 @@ export async function updateProject(input: UpdateProjectInput) {
     await logActivity({
       userId: user.id,
       action: "project_updated",
-      description: `Updated project "${project.title}"`,
+      description: `Updated project "${project.title}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "project_updated",
+        description: `Project "${project.title}" updated by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/projects");
@@ -244,11 +276,13 @@ export async function deleteProject(input: DeleteProjectInput) {
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Verify ownership
     const [existing] = await db
       .select()
       .from(projects)
-      .where(and(eq(projects.id, id), eq(projects.userId, user.id)));
+      .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 
     if (!existing) {
       return { success: false, error: t_projects("notFound") };
@@ -261,8 +295,20 @@ export async function deleteProject(input: DeleteProjectInput) {
     await logActivity({
       userId: user.id,
       action: "project_deleted",
-      description: `Deleted project "${existing.title}"`,
+      description: `Deleted project "${existing.title}"${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "project_deleted",
+        description: `Project "${existing.title}" deleted by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard");
     revalidatePath("/dashboard/projects");

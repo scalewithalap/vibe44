@@ -85,11 +85,16 @@ export async function applyForAffiliate(
   }
 
   try {
+    // -------------------------------------------------------------------------
+    // Impersonation Support
+    // -------------------------------------------------------------------------
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Check if already an affiliate (select only needed fields)
     const [existing] = await db
       .select({ id: affiliates.id, status: affiliates.status })
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     if (existing) {
       if (existing.status === "pending") {
@@ -127,7 +132,7 @@ export async function applyForAffiliate(
     const [affiliate] = await db
       .insert(affiliates)
       .values({
-        userId: user.id,
+        userId: effectiveUserId,
         code,
         status: "pending",
         applicationNote: parsed.data.applicationNote,
@@ -138,8 +143,20 @@ export async function applyForAffiliate(
     await logActivity({
       userId: user.id,
       action: "affiliate_application_submitted",
-      description: "User submitted affiliate application",
+      description: `Submitted affiliate application${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "affiliate_application_submitted",
+        description: `Affiliate application submitted by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/affiliate");
     return { success: true, data: { affiliateId: affiliate.id } };
@@ -349,10 +366,12 @@ export async function requestPayout(
   }
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [affiliate] = await db
       .select()
       .from(affiliates)
-      .where(eq(affiliates.userId, user.id));
+      .where(eq(affiliates.userId, effectiveUserId));
 
     if (!affiliate || affiliate.status !== "approved") {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");
@@ -403,8 +422,20 @@ export async function requestPayout(
     await logActivity({
       userId: user.id,
       action: "affiliate_payout_requested",
-      description: `Requested payout of $${(pendingAmount / 100).toFixed(2)}`,
+      description: `Requested payout of $${(pendingAmount / 100).toFixed(2)}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "affiliate_payout_requested",
+        description: `Affiliate payout requested by administrator`,
+      });
+    }
 
     revalidatePath("/dashboard/affiliate");
     return { success: true, data: { payoutId: payout.id } };

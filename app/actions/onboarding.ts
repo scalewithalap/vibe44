@@ -56,6 +56,8 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
   const user = await requireUser();
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Update onboarding step
     await db
       .update(profiles)
@@ -63,7 +65,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
         onboardingStep: step,
         updatedAt: new Date(),
       })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
@@ -89,6 +91,8 @@ export async function completeOnboarding() {
   const user = await requireUser();
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Mark onboarding complete
     await db
       .update(profiles)
@@ -96,7 +100,7 @@ export async function completeOnboarding() {
         onboardingCompleted: true,
         updatedAt: new Date(),
       })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     // Log activity
     await logActivity({
@@ -137,6 +141,8 @@ export async function skipOnboarding(reason?: string) {
   const user = await requireUser();
 
   try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Mark as complete (skipped)
     await db
       .update(profiles)
@@ -144,7 +150,7 @@ export async function skipOnboarding(reason?: string) {
         onboardingCompleted: true,
         updatedAt: new Date(),
       })
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     // Log activity
     await logActivity({
