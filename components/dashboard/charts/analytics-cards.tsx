@@ -73,7 +73,6 @@ export function TrafficSourcesCard({ data = [] }: { data?: TrafficSource[] }) {
           : undefined,
       }}
     >
-
       <div className="relative z-10">
         <div className="flex items-center gap-2 mb-6">
           <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-500">
@@ -89,7 +88,9 @@ export function TrafficSourcesCard({ data = [] }: { data?: TrafficSource[] }) {
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <PieChart className="h-8 w-8 text-muted-foreground/40" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground">No traffic data</h3>
+            <h3 className="text-lg font-semibold text-foreground">
+              No traffic data
+            </h3>
             <p className="max-w-xs text-sm text-muted-foreground">
               Traffic source analysis will appear here once data is available.
             </p>
@@ -168,7 +169,6 @@ export function UserGrowthCard({ data = [] }: { data?: UserGrowthData[] }) {
           : undefined,
       }}
     >
-
       <div className="relative z-10">
         <div className="flex items-center gap-2 mb-6">
           <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-500">
@@ -184,7 +184,9 @@ export function UserGrowthCard({ data = [] }: { data?: UserGrowthData[] }) {
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
               <BarChart3 className="h-8 w-8 text-muted-foreground/40" />
             </div>
-            <h3 className="text-lg font-semibold text-foreground">No growth data</h3>
+            <h3 className="text-lg font-semibold text-foreground">
+              No growth data
+            </h3>
             <p className="max-w-xs text-sm text-muted-foreground">
               User growth metrics will appear here once data is collected.
             </p>
@@ -197,7 +199,7 @@ export function UserGrowthCard({ data = [] }: { data?: UserGrowthData[] }) {
                 initial={{ opacity: 0, x: -10 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 * i }}
-                className="flex items-center justify-between py-3 border-b border-border/10 last:border-0 hover:bg-muted/40 px-3 rounded-xl transition-colors"
+                className="flex items-center justify-between p-3 border border-border/70 hover:bg-muted/40 rounded-xl transition-colors"
               >
                 <div className="flex items-center gap-4">
                   <span className="text-sm font-medium text-muted-foreground/60 w-16">

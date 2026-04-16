@@ -499,10 +499,10 @@ export function BillingContent() {
                   <div className="flex items-center gap-3">
                     <Button
                       onClick={handleUpgrade}
-                      className="bg-linear-to-r from-cyan-400 via-blue-500 to-indigo-600 hover:from-cyan-300 hover:via-blue-400 hover:to-indigo-500 text-white rounded-full w-44 h-11 font-bold text-sm shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 transition-all hover:-translate-y-1 hover:scale-[1.05] active:scale-[0.98] border-none"
+                      className="bg-linear-to-r from-chart-2 to-primary dark:from-primary dark:to-chart-2 text-white dark:text-black rounded-full w-44 h-10 font-black text-md shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/40 transition-all hover:scale-[1.05] font-heading"
                     >
                       {t("actions.upgrade")}
-                      <Rocket className="w-4 h-4 ml-2 animate-pulse" />
+                      <Rocket className="w-5 h-5 animate-pulse" />
                     </Button>
                   </div>
                 </div>

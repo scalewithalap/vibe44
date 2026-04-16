@@ -111,7 +111,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
-          className="lg:col-span-2 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/30 dark:bg-black/30 backdrop-blur-3xl shadow-2xl p-8 md:p-14 flex flex-col justify-center min-h-[400px] md:min-h-[480px]"
+          className="lg:col-span-2 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/30 dark:bg-black/30 backdrop-blur-3xl shadow-xl p-8 md:p-14 flex flex-col justify-center min-h-[400px] md:min-h-[480px]"
         >
           {/* Subtle top glare */}
           <div className="absolute top-0 inset-x-0 h-px w-full bg-linear-to-r from-transparent via-white/40 to-transparent opacity-50" />
@@ -158,7 +158,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               type: "spring",
               stiffness: 100,
             }}
-            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/40 dark:bg-white/5 backdrop-blur-xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
+            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/30 dark:bg-black/30 backdrop-blur-3xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
           >
             <div className="absolute right-0 top-0 w-32 h-32 bg-emerald-500/10 blur-2xl rounded-full -mr-10 -mt-10 transition-opacity group-hover:opacity-100 opacity-50" />
             <div className="flex items-center gap-5 relative z-10">
@@ -180,7 +180,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               type: "spring",
               stiffness: 100,
             }}
-            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/40 dark:bg-white/5 backdrop-blur-xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
+            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/30 dark:bg-black/30 backdrop-blur-3xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
           >
             <div className="absolute right-0 top-0 w-32 h-32 bg-violet-500/10 blur-2xl rounded-full -mr-10 -mt-10 transition-opacity group-hover:opacity-100 opacity-50" />
             <div className="flex items-center gap-5 relative z-10">
@@ -202,7 +202,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               type: "spring",
               stiffness: 100,
             }}
-            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/40 dark:bg-white/5 backdrop-blur-xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
+            className="flex-1 relative overflow-hidden rounded-4xl border border-white/10 dark:border-white/5 bg-white/30 dark:bg-black/30 backdrop-blur-3xl p-8 flex flex-col justify-center shadow-lg group hover:bg-white/50 dark:hover:bg-white/10 transition-colors duration-500 min-h-[140px]"
           >
             <div className="absolute right-0 top-0 w-32 h-32 bg-sky-500/10 blur-2xl rounded-full -mr-10 -mt-10 transition-opacity group-hover:opacity-100 opacity-50" />
             <div className="flex items-center gap-5 relative z-10">
