@@ -4,27 +4,27 @@
 
 ## ⚙️ Technology Stack
 
-| Layer          | Technology                              | Purpose                                            |
-| :------------- | :-------------------------------------- | :------------------------------------------------- |
-| Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware               |
-| Language       | Typescript 6+ (Strict)                   | Zero `any`, compile-time safety                    |
-| Database       | PostgreSQL 15 (Supabase)                | 30 tables, RLS on every table                      |
-| ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                       |
-| Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                         |
-| Payments       | Universal Adapter (5 providers)         | Strategy pattern, env var swap                     |
-| AI             | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek                |
-| Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                    |
-| Voice          | ElevenLabs                              | TTS (`eleven_multilingual_v2`) + STT (`scribe_v2`) |
-| Email          | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                  |
-| Analytics      | Universal Adapter (9 providers)         | Swap via env var                                   |
-| Rate Limiting  | Upstash Redis                           | Edge middleware, circuit breaker                   |
-| Background     | Trigger.dev / QStash                    | Scheduled tasks, email jobs                        |
-| Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                           |
-| Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                    |
-| i18n           | next-intl                               | 3 languages, 14 sub-modules                        |
-| Testing        | Vitest + Playwright                     | 684 unit + 6 E2E suites                            |
-| API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                    |
-| Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                      |
+| Layer          | Technology                              | Purpose                                           |
+| :------------- | :-------------------------------------- | :------------------------------------------------ |
+| Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware              |
+| Language       | TypeScript 6 (Strict)                   | Zero `any`, compile-time safety                   |
+| Database       | PostgreSQL 15 (Supabase)                | 30 tables, RLS on every table                     |
+| ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                      |
+| Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                        |
+| Payments       | Universal Adapter (5 providers)         | Strategy pattern, env var swap                    |
+| AI             | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek               |
+| Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                   |
+| Voice          | Universal Adapter (2 providers)         | ElevenLabs, Murf AI (TTS + STT via Web Audio API) |
+| Email          | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                 |
+| Analytics      | Universal Adapter (9 providers)         | Swap via env var                                  |
+| Rate Limiting  | Upstash Redis                           | Edge middleware, circuit breaker                  |
+| Background     | Trigger.dev / QStash                    | Scheduled tasks, email jobs                       |
+| Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                          |
+| Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                   |
+| i18n           | next-intl                               | 3 languages, 14 sub-modules                       |
+| Testing        | Vitest + Playwright                     | 684 unit + 6 E2E suites                           |
+| API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                   |
+| Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                     |
 
 ---
 
@@ -100,10 +100,15 @@ lib/
 ├── config/               # App config, pricing, feature flags (single source of truth)
 ├── db/                   # Drizzle client + schema/ (14 domain files)
 ├── email/                # Universal Email Adapter, templates, i18n content
+├── invoices/             # PDF Invoice generation service
 ├── payments/             # Universal Payment Adapter (5 providers), types, utils
+├── qstash/               # Background task handlers (QStash)
+├── trigger/              # Background task handlers (Trigger.dev)
+├── realtime/             # Supabase Realtime broadcasting utilities
 ├── security/             # SSRF (ssrf.ts), crypto (crypto.ts), security alerts
 ├── seo/                  # Metadata generators, JSON-LD schemas
-└── validations/          # Shared Zod schemas
+├── validations/          # Shared Zod schemas
+└── voice/                # Universal Voice Adapter (ElevenLabs, Murf AI)
 
 locales/
 ├── frontend/             # UI: en.ts, es.ts, fr.ts (14 sub-modules each)
@@ -166,7 +171,7 @@ Top-K context injected into AI provider prompt
     ↓
 getAIProvider().streamChat() responds (in detected language)
     ↓
-[Optional] ElevenLabs TTS → speech (29+ languages)
+[Optional] Voice Provider (ElevenLabs / Murf) TTS → speech (29+ languages)
     ↓
 Response → chat widget (Web Audio API)
 ```
@@ -182,13 +187,13 @@ Response → chat widget (Web Audio API)
 ```
 lib/email/
 ├── index.ts              # sendEmail() — reads EMAIL_PROVIDER env var
-├── types.ts              # EmailTemplateType (12 template names)
+├── types.ts              # EmailTemplateType (13 template names)
 ├── providers/
 │   ├── sendgrid.ts       # Native batch up to 1000
 │   ├── resend.ts         # Auto-chunks at 100
 │   ├── postmark.ts       # Auto-chunks at 500
 │   └── brevo.ts          # Sequential Promise.allSettled
-└── templates/            # 12 i18n-ready templates
+└── templates/            # 13 i18n-ready templates
 ```
 
 ### 📊 Analytics Adapter

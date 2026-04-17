@@ -34,7 +34,7 @@ The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PRO
 
 | Provider  | SDK                         | Models                                                       | Embeddings           |
 | :-------- | :-------------------------- | :----------------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` (default)              | ✅ Built-in          |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` (default)                   | ✅ Built-in          |
 | OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`       | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                         | ❌ Requires fallback |
 | DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning) | ❌ Requires fallback |

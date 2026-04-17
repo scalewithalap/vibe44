@@ -194,7 +194,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] Zod on all API/action boundaries
 - [x] Drizzle ORM — 30 tables, compile-time verified
 - [x] 4-layer comments — File → Section → Declaration → Inline
-- [x] Universal Adapters — Payments (5), Email (2), Analytics (9)
+- [x] Universal Adapters — Payments (5), Email (4), Analytics (9)
 - [x] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`
 - [x] Single source of truth — `lib/config.ts`
 - [x] i18n validation scripts — automated parity checks

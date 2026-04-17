@@ -4,13 +4,7 @@
 
 ---
 
-## [1.0.0] - 21st April, 2026
-
-### 🆕 New Features
-
-- **Dashboard Analytics** — Integrate Recharts for revenue and activity insights
-- **Affiliate Application** — Bento Grid UI for affiliate onboarding and metrics
-- **Billing Components** — Comprehensive checkout, subscription management, and portal UI
+## [1.0.0] - 20th April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -74,6 +68,9 @@
 
 ### 💳 Universal Payment Adapter
 
+- **Billing Components** — Comprehensive checkout, subscription management, and portal UI
+- **Digital Product Downloads** — Added backend processing for one-time digital purchases
+- **Invoices PDF Service** — Dynamically generate, store, and serve PDF invoices
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var
 - **5 Providers** — Stripe, Polar, Lemon Squeezy, Dodo, Creem
 - **Billing Models** — Subscriptions (monthly/yearly), one-time/lifetime, usage-based credits
@@ -108,6 +105,7 @@
 
 ### 🧠 AI & Intelligence
 
+- **Universal Voice Adapter** — Abstracted TTS and STT with ElevenLabs and Murf AI providers
 - **Universal AI Provider Adapter** — `getAIProvider()` factory reads `AI_PROVIDER` env var; ships with 4 providers: Gemini (`@google/genai` v1.43.0), OpenAI (`openai` v6.27.0), Anthropic (`@anthropic-ai/sdk` v0.78.0), DeepSeek (via OpenAI SDK, zero additional dependencies)
 - **100+ Language Chat** — AI Support Agent detects input language, responds in kind
 - **Intent Classification** — `getAIProvider().classifyIntent()` detects escalation, confirmation, priority in any language across all 4 providers
@@ -137,6 +135,7 @@
 
 ### 💻 Dashboard & Analytics
 
+- **Dashboard Analytics** — Integrate Recharts for revenue and activity insights
 - **Overview Dashboard** — KPI metric cards, revenue area charts, activity bar charts
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
 - **Real-Time Sync** — Supabase Realtime subscriptions
@@ -290,7 +289,7 @@
 
 - **4 Providers** — SendGrid (`@sendgrid/mail` v8.1.6, default), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v4.0.1) via `EMAIL_PROVIDER` env var
 - **Automatic Fallback** — Sequential fallback order: SendGrid → Resend → Postmark → Brevo
-- **12 Templates** — Welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, magic-link, org-invite, ticket-notification, subscription-reminder, email-digest, purchase-confirmation
+- **13 Templates** — Welcome, Password Reset, Receipt, Trial Expiring, Purchase Confirmation, Waitlist Approved, Onboarding Day 3, Org Joined, Credits Low, Payment Failed, Weekly Digest, and more.
 - **Strict Types** — `EmailTemplateType` union of template names
 - **i18n Content** — `getEmailContent(locale)` with per-locale catalogs
 - **Provider-Specific Batch Limits** — SendGrid: 1000/batch (native parallel), Resend: 100/batch (auto-chunked), Postmark: 500/batch (auto-chunked), Brevo: sequential via `Promise.allSettled`
@@ -306,6 +305,7 @@
 
 ### 🤝 Affiliate & Referral
 
+- **Affiliate Application** — Bento Grid UI for affiliate onboarding and metrics
 - **Click Tracking** — `affiliates` table with unique codes
 - **Conversion Attribution** — `referrals` links clicks to signups/purchases
 - **Payout Management** — `affiliate_payouts` with status tracking
@@ -321,7 +321,7 @@
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
 - **System Prompt** — `.agents/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
-- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); Typescript 6+ strict, `tsup` ESM bundle, 16 Vitest unit tests
+- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); TypeScript 6+ strict, `tsup` ESM bundle, 16 Vitest unit tests
 
 ### 📢 Marketing Pages
 
@@ -405,6 +405,8 @@
 
 ### 🔧 Infrastructure
 
+- **oRPC Type-Safe API** — Replaced conventional route handlers with fully typed RPC routers
+- **Background Jobs** — Implemented Trigger.dev and QStash event scheduling and processing
 - **WebAuthn Cleanup** — QStash + Trigger.dev handlers; hourly `cleanup_expired_webauthn_challenges()`
 - **Blog Schema** — `blog_categories` + `posts` with full RLS (admin CRUD + public read)
 - **CI Build Gating** — `quality` job (lint + type-check) gates builds; `unit-tests` parallel
@@ -438,7 +440,7 @@
 | Payments        | Stripe / Polar / LS / Dodo / Creem                      | Latest  |
 | Analytics       | Universal Adapter (9 providers)                         | Latest  |
 | AI              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | Latest  |
-| Voice           | ElevenLabs (TTS/STT)                                    | Latest  |
+| Voice           | Universal Adapter (ElevenLabs, Murf AI)                 | Latest  |
 | Vector Search   | pgvector                                                | 0.7.x   |
 | Embeddings      | `gemini-embedding-2-preview`                            | Latest  |
 | Docs            | Fumadocs                                                | Latest  |

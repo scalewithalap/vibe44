@@ -69,6 +69,9 @@ Use `getAIProvider()` and `getEmbeddingProvider()` factories — never import `@
 **Email Operations:**
 Use `getEmailProvider()` factory — never import `@sendgrid/mail`, `resend`, or `@getbrevo/brevo` directly. Reference `lib/email/types.ts` for the `EmailProvider` interface.
 
+**Voice Operations:**
+Use `getVoiceProvider()` factory — never import `elevenlabs` or other voice SDKs directly. Reference `lib/voice/types.ts` for the `VoiceProvider` interface.
+
 ## Verification
 
 After completing implementation, verify your work:

@@ -91,18 +91,18 @@ Typos caught at compile time.
 | Template                 | File                         | Trigger                 | Content                       |
 | :----------------------- | :--------------------------- | :---------------------- | :---------------------------- |
 | `welcome`                | `welcome.tsx`                | Post-signup             | Welcome + getting started CTA |
-| `password-reset`         | `password-reset.tsx`         | Forgot password         | Reset link                    |
-| `subscription-confirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
-| `payment-receipt`        | `payment-receipt.tsx`        | Payment processed       | Receipt + invoice link        |
-| `trial-expiring`         | `trial-expiring.tsx`         | Trial nearing end       | Upgrade CTA                   |
-| `contact-notification`   | `contact-notification.tsx`   | Contact form submitted  | Admin notification            |
-| `credits-low`            | `credits-low.tsx`            | Credits below threshold | Top-up CTA                    |
-| `onboarding-day3`        | `onboarding-day3.tsx`        | Day 3 post-signup       | Engagement nudge              |
-| `org-member-joined`      | `org-member-joined.tsx`      | Team member joins       | Join notification             |
-| `payment-failed`         | `payment-failed.tsx`         | Payment fails           | Update payment method CTA     |
-| `purchase-confirmation`  | `purchase-confirmation.tsx`  | One-time purchase       | Purchase confirmation         |
-| `waitlist-approved`      | `waitlist-approved.tsx`      | Waitlist approval       | Access granted CTA            |
-| `weekly-digest`          | `weekly-digest.tsx`          | Weekly summary          | Activity digest               |
+| `passwordReset`          | `password-reset.tsx`         | Forgot password         | Reset link                    |
+| `subscriptionConfirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
+| `paymentReceipt`        | `payment-receipt.tsx`        | Payment processed       | Receipt + invoice link        |
+| `trialExpiring`         | `trial-expiring.tsx`         | Trial nearing end       | Upgrade CTA                   |
+| `contactNotification`   | `contact-notification.tsx`   | Contact form submitted  | Admin notification            |
+| `creditsLow`            | `credits-low.tsx`            | Credits below threshold | Top-up CTA                    |
+| `onboardingDay3`        | `onboarding-day3.tsx`        | Day 3 post-signup       | Engagement nudge              |
+| `orgMemberJoined`      | `org-member-joined.tsx`      | Team member joins       | Join notification             |
+| `paymentFailed`         | `payment-failed.tsx`         | Payment fails           | Update payment method CTA     |
+| `purchaseConfirmation`  | `purchase-confirmation.tsx`  | One-time purchase       | Purchase confirmation         |
+| `waitlistApproved`      | `waitlist-approved.tsx`      | Waitlist approval       | Access granted CTA            |
+| `weeklyDigest`          | `weekly-digest.tsx`          | Weekly summary          | Activity digest               |
 
 ---
 

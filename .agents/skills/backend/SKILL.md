@@ -52,7 +52,7 @@ user-invocable: false
 | Payments   | Universal Adapter       | 5 providers (strategy pattern)                   |
 | Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
 | AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
-| Voice      | ElevenLabs              | TTS (eleven_multilingual_v2), STT (scribe_v2)    |
+| Voice      | Universal Adapter       | TTS (29+ langs), STT (ElevenLabs/Murf)          |
 | Queue      | Upstash QStash          | Background jobs, scheduled tasks                 |
 | Tasks      | Trigger.dev v4          | Cron jobs, retries, observability                |
 | Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
@@ -126,10 +126,11 @@ lib/
 ├── admin/                # verifyAdmin() (returns {userId,email,role}|null), impersonation.ts
 ├── types/                # action-result.ts — shared ActionResult<T> type
 ├── affiliate/            # Affiliate system helpers
-├── ai/                   # client.ts (shared singleton), providers/ (4 adapters), legal.ts, context.ts, conversations.ts, embeddings.ts, elevenlabs.ts, index.ts, types.ts
+├── ai/                   # client.ts (shared singleton), providers/ (4 adapters), legal.ts, context.ts, conversations.ts, embeddings.ts, index.ts, types.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
 ├── api-keys/             # API key generation & validation
+├── voice/                # Universal Voice Adapter (ElevenLabs, Murf AI), index.ts, types.ts, providers/
 ├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified)
 ├── billing/              # Billing logic, credit helpers
 ├── blog/                 # Blog data fetching (index.ts)
@@ -348,14 +349,14 @@ const TIER_LIMITS = {
 | Intent     | Provider-specific                | All 4         | `getAIProvider().classifyIntent()`           |
 | Legal      | Provider-specific                | All 4         | `getAIProvider().generateStructuredOutput()` |
 | Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
-| TTS        | `eleven_multilingual_v2`         | ElevenLabs    | 29+ languages                                |
-| STT        | `scribe_v2`                      | ElevenLabs    | No auth (guests), diarization, event tagging |
+| TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf| Unified adapter pattern                      |
+| STT        | Multi-provider                   | ElevenLabs/Murf| No auth (guests), diarization, event tagging |
 
 **Providers:**
 
 | Provider  | SDK                         | Default Model                         | Embeddings           |
 | :-------- | :-------------------------- | :------------------------------------ | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-2.5-flash-lite-preview-06-17` | ✅ Built-in          |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview`       | ✅ Built-in          |
 | OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                        | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`            | ❌ Requires fallback |
 | DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)                | ❌ Requires fallback |
@@ -390,7 +391,7 @@ const TIER_LIMITS = {
 
 **4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v4.0.1)
 
-**12 Templates:** welcome, password-reset, subscription-confirmed, payment-receipt, trial-expiring, contact-notification, magic-link, org-invite, ticket-notification, subscription-reminder, email-digest, purchase-confirmation
+**13 Templates:** welcome, passwordReset, subscriptionConfirmed, paymentReceipt, trialExpiring, contactNotification, purchaseConfirmation, waitlistApproved, onboardingDay3, orgMemberJoined, creditsLow, paymentFailed, weeklyDigest
 
 **i18n:** `getEmailContent(locale)` falls back to English.
 

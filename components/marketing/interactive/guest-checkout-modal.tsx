@@ -15,7 +15,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -95,6 +95,9 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
   const [isLoading, setIsLoading] = useState(false);
   const t = useTranslations("Checkout.guest");
   const tCommon = useTranslations("Common");
+  const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState<string | null>(
+    null,
+  );
 
   const form = useForm<GuestCheckoutFormValues>({
     resolver: zodResolver(guestCheckoutSchema),
@@ -112,6 +115,13 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
       onClose();
     }
   };
+
+  // Handle hard redirects in an effect to satisfy React Compiler's immutability rules.
+  useEffect(() => {
+    if (pendingCheckoutUrl) {
+      window.location.href = pendingCheckoutUrl;
+    }
+  }, [pendingCheckoutUrl]);
 
   const onSubmit = async (values: GuestCheckoutFormValues) => {
     setIsLoading(true);
@@ -151,7 +161,7 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
       }
 
       if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+        setPendingCheckoutUrl(data.checkoutUrl);
       } else {
         throw new Error("No checkout URL returned");
       }

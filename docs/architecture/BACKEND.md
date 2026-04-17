@@ -94,9 +94,12 @@ lib/api/
 ├── middleware.ts         # Auth, rate limiting
 ├── contract.ts          # OpenAPI spec generation
 └── routers/
+    ├── admin.ts         # Admin operations
     ├── billing.ts       # Credits, usage
+    ├── developer.ts     # Developer API key management
     ├── health.ts        # Service health
-    └── [feature].ts     # Feature-specific
+    ├── support.ts       # AI chat, tickets
+    └── user.ts          # User profile operations
 ```
 
 | Procedure         | Auth        | Use Case       |
@@ -160,7 +163,7 @@ Runs on every request before App Router:
 | `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                  |
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                |
 | `/api/chat`                    | POST   | AI chat (SSE streaming)                                |
-| `/api/voice/*`                 | POST   | TTS/STT (ElevenLabs)                                   |
+| `/api/voice/*`                 | POST   | TTS/STT (Universal Voice Adapter - ElevenLabs, Murf)   |
 
 ---
 

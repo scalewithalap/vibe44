@@ -32,7 +32,7 @@ The CLI runs a **3-step interactive wizard** powered by [@clack/prompts](https:/
 | AI provider      | Gemini · OpenAI · Anthropic · DeepSeek            | `gemini` |
 | Email provider   | Resend · Postmark · SendGrid · Brevo              | `resend` |
 | Multi-tenancy    | Enable/disable organizations and team workspaces  | Enabled  |
-| Voice (TTS/STT)  | Enable ElevenLabs text-to-speech & speech-to-text | Disabled |
+| Voice (TTS/STT)  | Enable ElevenLabs/Murf text-to-speech & STT          | Disabled |
 | Analytics        | Analytics provider (DataFast, PostHog, etc.)      | Disabled |
 
 ### Step 3 — API Keys

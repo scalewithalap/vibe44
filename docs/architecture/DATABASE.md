@@ -86,15 +86,20 @@ lib/db/
 ├── index.ts              # Drizzle client
 └── schema/
     ├── index.ts           # Barrel re-export
-    ├── users.ts           # profiles, activity_logs, notification_preferences
-    ├── billing.ts         # subscriptions, purchases, invoices, webhook_logs
-    ├── content.ts         # posts, blog_categories, contact_submissions, waitlist, newsletter_subscribers
-    ├── ai-support.ts      # ai_conversations, ai_messages, knowledge_base, tickets, replies, legal
+    ├── activity.ts        # activity_logs
+    ├── affiliates.ts      # affiliates, referrals, affiliate_payouts
+    ├── auth.ts            # auth_events
+    ├── billing.ts         # subscriptions, purchases, invoices
+    ├── blog.ts            # posts, blog_categories
+    ├── legal.ts           # generated_legal_docs, user_legal_consents
+    ├── marketing.ts       # contact_submissions, waitlist, newsletter_subscribers
+    ├── notifications.ts   # notification_preferences
     ├── organizations.ts   # organizations, org_members, org_invitations
-    ├── api-keys.ts        # api_keys, api_usage_logs, projects
+    ├── projects.ts        # projects
     ├── security.ts        # passkeys, webauthn_challenges
-    ├── legal.ts           # user_legal_consents (GDPR consent tracking)
-    └── affiliates.ts      # affiliates, referrals, affiliate_payouts
+    ├── support.ts         # ai_conversations, ai_messages, knowledge_base, tickets, replies
+    ├── users.ts           # profiles
+    └── webhooks.ts        # webhook_logs
 ```
 
 ### Usage

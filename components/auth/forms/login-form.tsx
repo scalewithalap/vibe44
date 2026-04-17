@@ -85,6 +85,11 @@ export function LoginForm() {
   const [showMfaChallenge, setShowMfaChallenge] = React.useState(false);
   const [mfaFactorId, setMfaFactorId] = React.useState<string | null>(null);
 
+  // Hard redirect state to satisfy React Compiler purity rules
+  const [pendingRedirect, setPendingRedirect] = React.useState<string | null>(
+    null,
+  );
+
   const formSchema = z.object({
     email: z.email({
       message: t("validEmail"),
@@ -158,6 +163,14 @@ export function LoginForm() {
     checkPendingMfa();
   }, []);
 
+  // Handle hard redirects in an effect to satisfy React Compiler's immutability rules.
+  // Full page refreshes are necessary for auth cookie synchronization.
+  React.useEffect(() => {
+    if (pendingRedirect) {
+      window.location.href = pendingRedirect;
+    }
+  }, [pendingRedirect]);
+
   async function onSubmit(values: FormData) {
     setIsLoading(true);
     try {
@@ -186,7 +199,7 @@ export function LoginForm() {
           setIsLoading(false);
           // Wait 5 seconds so the user can read the toast, then redirect
           setTimeout(() => {
-            window.location.href = "/signup";
+            setPendingRedirect("/signup");
           }, 5000);
           return;
         }
@@ -227,7 +240,7 @@ export function LoginForm() {
       toast.success(t("welcomeBack"));
       // Hard navigation ensures middleware runs with fresh auth cookies.
       // router.push() does client-side nav which can cause stale cookie issues.
-      window.location.href = "/dashboard";
+      setPendingRedirect("/dashboard");
     } catch {
       toast.error(t("error"));
     } finally {
@@ -264,7 +277,7 @@ export function LoginForm() {
           setIsMagicLinkLoading(false);
           // Wait 5 seconds so the user can read the toast, then redirect
           setTimeout(() => {
-            window.location.href = "/signup";
+            setPendingRedirect("/signup");
           }, 5000);
           return;
         }
@@ -384,7 +397,7 @@ export function LoginForm() {
           setIsPasskeyLoading(false);
           // Wait 5 seconds so the user can read the toast, then redirect
           setTimeout(() => {
-            window.location.href = "/signup";
+            setPendingRedirect("/signup");
           }, 5000);
           return;
         }
