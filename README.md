@@ -5,7 +5,7 @@
 
 [![License: Commercial](https://img.shields.io/badge/License-Commercial-blue.svg)](LICENSE.md)
 [![Next.js](https://img.shields.io/badge/Next.js-16.1-black)](https://nextjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
 
 ---
 
@@ -572,7 +572,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | :-------------------------- | :---------------------: | :------------: | :------------: | :------------: | :-------: |
 | **Multi-Payment Provider**  |     ✅ 5, swappable     | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
 | **AI Chat + RAG**           |  ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
-| **Voice Chat (TTS/STT)**    |      ✅ ElevenLabs      |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Voice Chat (TTS/STT)**    |      ✅ ElevenLabs/Murf AI      |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **Glassmorphism Design**    |       ✅ Complete       |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
 | **AI Agent Architecture**   |  ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
 | **RLS**                     |    ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |

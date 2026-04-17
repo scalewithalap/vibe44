@@ -27,6 +27,8 @@ import {
   ORGS_MSG,
   ORGS_DISABLED_NOTE,
   VOICE_MSG,
+  VOICE_PROVIDER_MSG,
+  VOICE_PROVIDERS,
   VOICE_ENABLED_NOTE,
   API_KEY_SKIP_HINT,
   apiKeyLabel,
@@ -36,9 +38,15 @@ import {
 // TYPES
 // =============================================================================
 
-export type PaymentProvider = "stripe" | "polar" | "lemon-squeezy" | "dodo" | "creem";
+export type PaymentProvider =
+  | "stripe"
+  | "polar"
+  | "lemon-squeezy"
+  | "dodo"
+  | "creem";
 export type AiProvider = "gemini" | "openai" | "anthropic" | "deepseek";
 export type EmailProvider = "resend" | "postmark" | "sendgrid" | "brevo";
+export type VoiceProvider = "elevenlabs" | "murf";
 
 export interface SetupAnswers {
   projectName: string;
@@ -49,6 +57,7 @@ export interface SetupAnswers {
   emailProvider: EmailProvider;
   orgsEnabled: boolean;
   voiceEnabled: boolean;
+  voiceProvider: VoiceProvider;
   apiKeys: Record<string, string>;
 }
 
@@ -65,6 +74,7 @@ const DEFAULTS: SetupAnswers = {
   emailProvider: "resend",
   orgsEnabled: true,
   voiceEnabled: false,
+  voiceProvider: "elevenlabs",
   apiKeys: {},
 };
 
@@ -74,16 +84,17 @@ const DEFAULTS: SetupAnswers = {
 
 const PROJECT_NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
 
-function validateProjectName(value: string): string | undefined {
+function validateProjectName(value: string | undefined): string | undefined {
   if (!value) return PROJECT_NAME_VALIDATION_ERROR;
   if (value.length > 50) return PROJECT_NAME_VALIDATION_ERROR;
   if (!PROJECT_NAME_RE.test(value)) return PROJECT_NAME_VALIDATION_ERROR;
   return undefined;
 }
 
-function validateEmail(value: string): string | undefined {
+function validateEmail(value: string | undefined): string | undefined {
   if (!value) return SUPPORT_EMAIL_VALIDATION_ERROR;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return SUPPORT_EMAIL_VALIDATION_ERROR;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+    return SUPPORT_EMAIL_VALIDATION_ERROR;
   return undefined;
 }
 
@@ -108,13 +119,20 @@ function getRequiredApiKeys(
   ai: AiProvider,
   email: EmailProvider,
   voice: boolean,
+  voiceProvider: VoiceProvider,
 ): ApiKeyField[] {
   const fields: ApiKeyField[] = [];
 
   // Always: Supabase
   fields.push(
-    { key: "NEXT_PUBLIC_SUPABASE_URL", label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_URL") },
-    { key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY") },
+    {
+      key: "NEXT_PUBLIC_SUPABASE_URL",
+      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_URL"),
+    },
+    {
+      key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+    },
     { key: "SUPABASE_SECRET_KEY", label: apiKeyLabel("SUPABASE_SECRET_KEY") },
   );
 
@@ -123,73 +141,122 @@ function getRequiredApiKeys(
     case "stripe":
       fields.push(
         { key: "STRIPE_SECRET_KEY", label: apiKeyLabel("STRIPE_SECRET_KEY") },
-        { key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", label: apiKeyLabel("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY") },
+        {
+          key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+          label: apiKeyLabel("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"),
+        },
       );
       break;
     case "polar":
-      fields.push(
-        { key: "POLAR_ACCESS_TOKEN", label: apiKeyLabel("POLAR_ACCESS_TOKEN") },
-      );
+      fields.push({
+        key: "POLAR_ACCESS_TOKEN",
+        label: apiKeyLabel("POLAR_ACCESS_TOKEN"),
+      });
       break;
     case "lemon-squeezy":
       fields.push(
-        { key: "LEMONSQUEEZY_API_KEY", label: apiKeyLabel("LEMONSQUEEZY_API_KEY") },
-        { key: "LEMONSQUEEZY_STORE_ID", label: apiKeyLabel("LEMONSQUEEZY_STORE_ID") },
+        {
+          key: "LEMONSQUEEZY_API_KEY",
+          label: apiKeyLabel("LEMONSQUEEZY_API_KEY"),
+        },
+        {
+          key: "LEMONSQUEEZY_STORE_ID",
+          label: apiKeyLabel("LEMONSQUEEZY_STORE_ID"),
+        },
       );
       break;
     case "dodo":
-      fields.push(
-        { key: "DODO_API_KEY", label: apiKeyLabel("DODO_API_KEY") },
-      );
+      fields.push({ key: "DODO_API_KEY", label: apiKeyLabel("DODO_API_KEY") });
       break;
     case "creem":
-      fields.push(
-        { key: "CREEM_API_KEY", label: apiKeyLabel("CREEM_API_KEY") },
-      );
+      fields.push({
+        key: "CREEM_API_KEY",
+        label: apiKeyLabel("CREEM_API_KEY"),
+      });
       break;
   }
 
   // Conditional: AI
   switch (ai) {
     case "gemini":
-      fields.push({ key: "GEMINI_API_KEY", label: apiKeyLabel("GEMINI_API_KEY") });
+      fields.push({
+        key: "GEMINI_API_KEY",
+        label: apiKeyLabel("GEMINI_API_KEY"),
+      });
       break;
     case "openai":
-      fields.push({ key: "OPENAI_API_KEY", label: apiKeyLabel("OPENAI_API_KEY") });
+      fields.push({
+        key: "OPENAI_API_KEY",
+        label: apiKeyLabel("OPENAI_API_KEY"),
+      });
       break;
     case "anthropic":
-      fields.push({ key: "ANTHROPIC_API_KEY", label: apiKeyLabel("ANTHROPIC_API_KEY") });
+      fields.push({
+        key: "ANTHROPIC_API_KEY",
+        label: apiKeyLabel("ANTHROPIC_API_KEY"),
+      });
       break;
     case "deepseek":
-      fields.push({ key: "DEEPSEEK_API_KEY", label: apiKeyLabel("DEEPSEEK_API_KEY") });
+      fields.push({
+        key: "DEEPSEEK_API_KEY",
+        label: apiKeyLabel("DEEPSEEK_API_KEY"),
+      });
       break;
   }
 
   // Conditional: Email
   switch (email) {
     case "resend":
-      fields.push({ key: "RESEND_API_KEY", label: apiKeyLabel("RESEND_API_KEY") });
+      fields.push({
+        key: "RESEND_API_KEY",
+        label: apiKeyLabel("RESEND_API_KEY"),
+      });
       break;
     case "postmark":
-      fields.push({ key: "POSTMARK_API_KEY", label: apiKeyLabel("POSTMARK_API_KEY") });
+      fields.push({
+        key: "POSTMARK_API_KEY",
+        label: apiKeyLabel("POSTMARK_API_KEY"),
+      });
       break;
     case "sendgrid":
-      fields.push({ key: "SENDGRID_API_KEY", label: apiKeyLabel("SENDGRID_API_KEY") });
+      fields.push({
+        key: "SENDGRID_API_KEY",
+        label: apiKeyLabel("SENDGRID_API_KEY"),
+      });
       break;
     case "brevo":
-      fields.push({ key: "BREVO_API_KEY", label: apiKeyLabel("BREVO_API_KEY") });
+      fields.push({
+        key: "BREVO_API_KEY",
+        label: apiKeyLabel("BREVO_API_KEY"),
+      });
       break;
   }
 
   // Conditional: Voice
   if (voice) {
-    fields.push({ key: "ELEVENLABS_API_KEY", label: apiKeyLabel("ELEVENLABS_API_KEY") });
+    if (voiceProvider === "elevenlabs") {
+      fields.push({
+        key: "ELEVENLABS_API_KEY",
+        label: apiKeyLabel("ELEVENLABS_API_KEY"),
+      });
+    } else if (voiceProvider === "murf") {
+      fields.push({
+        key: "MURF_API_KEY",
+        label: apiKeyLabel("MURF_API_KEY"),
+      });
+    }
   }
 
   // Always: Upstash
   fields.push(
-    { key: "UPSTASH_REDIS_REST_URL", label: apiKeyLabel("UPSTASH_REDIS_REST_URL") },
-    { key: "UPSTASH_REDIS_REST_TOKEN", label: apiKeyLabel("UPSTASH_REDIS_REST_TOKEN") },
+    {
+      key: "UPSTASH_REDIS_REST_URL",
+      label: apiKeyLabel("UPSTASH_REDIS_REST_URL"),
+    },
+    {
+      key: "UPSTASH_REDIS_REST_TOKEN",
+      label: apiKeyLabel("UPSTASH_REDIS_REST_TOKEN"),
+    },
   );
 
   return fields;
@@ -212,11 +279,11 @@ export async function runPrompts(
       ...DEFAULTS,
       projectName: projectNameArg ?? DEFAULTS.projectName,
       displayName: toDisplayName(projectNameArg ?? DEFAULTS.projectName),
+      voiceProvider: "elevenlabs",
     };
   }
 
   // ─── GROUP 1: PROJECT IDENTITY ────────────────────────────────────────
-
   const identity = await p.group(
     {
       projectName: () =>
@@ -281,6 +348,14 @@ export async function runPrompts(
           message: VOICE_MSG,
           initialValue: false,
         }),
+      voiceProvider: ({ results }) =>
+        results.voiceEnabled
+          ? p.select({
+              message: VOICE_PROVIDER_MSG,
+              options: [...VOICE_PROVIDERS],
+              initialValue: "elevenlabs" as VoiceProvider,
+            })
+          : Promise.resolve("elevenlabs" as VoiceProvider),
     },
     {
       onCancel: () => {
@@ -305,6 +380,7 @@ export async function runPrompts(
     infra.aiProvider as AiProvider,
     infra.emailProvider as EmailProvider,
     infra.voiceEnabled as boolean,
+    infra.voiceProvider as VoiceProvider,
   );
 
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
@@ -323,7 +399,7 @@ export async function runPrompts(
     }
 
     // Accept empty string — never block on missing keys
-    apiKeys[field.key] = value ?? "";
+    apiKeys[field.key] = value as string;
   }
 
   return {
@@ -335,6 +411,7 @@ export async function runPrompts(
     emailProvider: infra.emailProvider as EmailProvider,
     orgsEnabled: infra.orgsEnabled as boolean,
     voiceEnabled: infra.voiceEnabled as boolean,
+    voiceProvider: infra.voiceProvider as VoiceProvider,
     apiKeys,
   };
 }

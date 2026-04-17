@@ -77,7 +77,7 @@ app/
 │       ├── organizations/# Multi-tenant teams
 │       ├── projects/     # Project CRUD
 │       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│       └── super-admin/  # 14-module admin panel
+│       └── super-admin/  # 16-module admin panel
 └── api/
     ├── auth/callback/    # OAuth + magic link code exchange
     ├── health/           # Service health endpoint
@@ -89,7 +89,7 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 14 admin modules
+├── super-admin/          # 16 admin modules
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
@@ -284,6 +284,7 @@ Standalone:
                     │  RLS on all 30 tables                │
                     │  Drizzle parameterized queries       │
                     │  FOR UPDATE row locks (credits)      │
+                    │  API Key SHA-256 hashing             │
                     │  Composite indexes (20+)             │
                     │  auth_events append-only logging     │
                     └─────────────────────────────────────┘
@@ -314,7 +315,7 @@ Feature flags gate UI + server-side logic:
 if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 ```
 
-16 helpers: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, plus more.
+19 helpers: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`.
 
 ---
 

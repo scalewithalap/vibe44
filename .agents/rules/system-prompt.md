@@ -26,10 +26,10 @@ Before implementing any feature, check `.agents/workflows/` for an existing play
 
 Never speculate about code you have not opened. Read relevant files BEFORE answering.
 
-- NEVER invent table names, columns, or types. Reference `lib/db/schema/` domain files.
+- NEVER invent table names, columns, or types. Reference `lib/db/schema/` domain files (14 files total).
 - NEVER guess pricing tier IDs. Use: `"free" | "starter" | "pro"` from `lib/config/pricing.ts`.
 - NEVER assume environment variables exist. Check `.env.example`.
-- NEVER use the `any` type. TypeScript strict mode is enforced.
+- NEVER use the `any` type. TypeScript 6 strict mode is enforced.
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
 - NEVER pass `defaultTranslationValues` as a prop to `NextIntlClientProvider`. Use `i18n.ts` `getRequestConfig()` instead (next-intl v4).

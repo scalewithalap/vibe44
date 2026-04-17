@@ -143,9 +143,23 @@ export const ORGS_MSG = "Enable multi-tenancy / organizations?";
 export const ORGS_DISABLED_NOTE =
   "You can enable this later via lib/config/app.ts";
 
-export const VOICE_MSG = "Enable ElevenLabs voice (TTS/STT)?";
+export const VOICE_MSG = "Enable voice features (TTS/STT)?";
+export const VOICE_PROVIDER_MSG = "Voice provider";
+export const VOICE_PROVIDERS = [
+  {
+    value: "elevenlabs" as const,
+    label: "ElevenLabs",
+    hint: "Premium TTS + STT (Diarization, Event Tagging)",
+  },
+  {
+    value: "murf" as const,
+    label: "Murf AI",
+    hint: "High-quality realistic voices",
+  },
+] as const;
+
 export const VOICE_ENABLED_NOTE =
-  "Requires ELEVENLABS_API_KEY — add it after setup";
+  "Requires API keys — add them after setup or enter now";
 
 // =============================================================================
 // API KEY PROMPTS
@@ -191,6 +205,7 @@ export const API_KEY_URLS: Record<string, string> = {
 
   // Voice
   ELEVENLABS_API_KEY: "https://elevenlabs.io/app/settings/api-keys",
+  MURF_API_KEY: "https://murf.ai/dashboard",
 
   // Upstash
   UPSTASH_REDIS_REST_URL: "https://console.upstash.com/redis",

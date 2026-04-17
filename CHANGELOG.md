@@ -176,7 +176,7 @@
 
 ### 🛡️ Admin Panel (Super Admin)
 
-- **15 Modules** — Users, Orgs, Contacts, Knowledge Base, Tickets, AI Conversations, System Health, Blog CMS, Legal Generator, Affiliate Manager, Webhook Logs, Activity Logs, Security Dashboard, Waitlist Management, Newsletter Management
+- **16 Modules** — Users, Organizations, Analytics, Affiliates, Blog, Blog Categories, Contacts, Conversations, Knowledge Base, Legal, Newsletter, Security, System Health, Support Tickets, Waitlist, and Webhooks.
 - **Dynamic Sidebar** — `filteredAdminItems` respects feature flags; disabled modules stripped entirely
 - **Iconography** — High-fidelity `lucide-react` icons per module
 - **User Impersonation** — Cookie-based with 1-hour auto-expiry and audit trail
@@ -430,7 +430,7 @@
 | Category        | Technology                                              | Version |
 | :-------------- | :------------------------------------------------------ | :------ |
 | Framework       | Next.js (App Router, RSC)                               | 16.1.x  |
-| Language        | TypeScript (Strict Mode)                                | 5.x     |
+| Language        | TypeScript (Strict Mode)                                | 6.x     |
 | Styling         | Tailwind CSS                                            | v4      |
 | Components      | shadcn/ui                                               | Latest  |
 | Animation       | motion/react (LazyMotion)                               | Latest  |

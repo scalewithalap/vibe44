@@ -16,7 +16,7 @@
 | Server Actions      | 25                                       |
 | API Routes          | 14                                       |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 684 across 59 files                      |
+| Unit Tests          | 770+ across 69 files                     |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 

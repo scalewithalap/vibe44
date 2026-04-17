@@ -77,7 +77,7 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 59 files
+### Unit Tests (`tests/unit/`) — 69 files
 
 | Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
 | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
@@ -304,7 +304,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (59 files)
+- [ ] All unit tests pass (69 files)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Env vars use `vi.stubEnv()` — NEVER `process.env.X = ...`

@@ -65,7 +65,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 | :------------ | :--------------------------------- | :--------------------------------------------------------------- |
 | Payments      | `PAYMENT_PROVIDER` + keys          | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
 | AI Chat       | `AI_PROVIDER` + provider key       | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Voice         | `ELEVENLABS_API_KEY`               | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)     |
+| Voice         | `VOICE_PROVIDER` + provider key    | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
 | Email         | `EMAIL_PROVIDER` + provider key    | [EMAIL.md](../architecture/EMAIL.md)                             |
 | Rate Limiting | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)         |
 | Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |

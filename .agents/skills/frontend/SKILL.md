@@ -159,6 +159,7 @@ const itemVariants = {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 
 const schema = z.object({ email: z.email(), password: z.string().min(8) });
 type FormData = z.infer<typeof schema>;
@@ -168,7 +169,17 @@ function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <FormField name="email" render={...} />
+        <FormField
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormControl>
+                <FloatingLabelInput label="Email Address" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button type="submit">Login</Button>
       </form>
     </Form>

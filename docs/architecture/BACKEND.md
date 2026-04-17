@@ -54,7 +54,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `organization.ts`             | Org CRUD, invite/remove/role change, deletion cascade                                                                                 |
 | `project.ts`                  | Project CRUD with org or user ownership                                                                                               |
 | `admin.ts`                    | User management, impersonation, role changes                                                                                          |
-| `support.ts`                  | Ticket CRUD, replies, status transitions                                                                                              |
+| `support-tickets.ts`       | Ticket CRUD, replies, status transitions                                                                                              |
 | `knowledge-base.ts`           | KB CRUD, embedding generation, re-embedding                                                                                           |
 | `ai-conversation.ts`          | Conversation CRUD, message creation, context injection                                                                                |
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |

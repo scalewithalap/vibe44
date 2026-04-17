@@ -1,6 +1,6 @@
 # 🧠 AI & Voice
 
-> Universal AI Provider Adapter with 4 providers (Gemini, OpenAI, Anthropic, DeepSeek), RAG pipeline, intent classification, AI legal document generation, ElevenLabs voice, and embedded chat widget.
+> Universal AI Provider Adapter with 4 providers (Gemini, OpenAI, Anthropic, DeepSeek), RAG pipeline, intent classification, AI legal document generation, Universal Voice Adapter (ElevenLabs, Murf AI), and embedded chat widget.
 
 ## 🏗️ Architecture
 
@@ -19,7 +19,7 @@ Top-K context injected into system prompt
     ↓
 getAIProvider().streamChat() responds (streaming SSE)
     ↓
-TTS (ElevenLabs eleven_multilingual_v2, if voice mode)
+TTS (getVoiceProvider() → ElevenLabs eleven_multilingual_v2 or Murf AI, if voice mode)
     ↓
 Response → chat widget (Web Audio API)
 ```
@@ -34,7 +34,7 @@ The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PRO
 
 | Provider  | SDK                         | Models                                                       | Embeddings           |
 | :-------- | :-------------------------- | :----------------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` (default)                   | ✅ Built-in          |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` (default)                    | ✅ Built-in          |
 | OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`       | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                         | ❌ Requires fallback |
 | DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning) | ❌ Requires fallback |
@@ -149,14 +149,14 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 
 ### TTS (Text-to-Speech)
 
-| Property  | Value                    |
-| :-------- | :----------------------- |
-| Provider  | ElevenLabs               |
-| Model     | `eleven_multilingual_v2` |
-| Languages | 29+                      |
-| Voices    | Configurable per-app     |
-| Streaming | Chunked audio            |
-| Playback  | Web Audio API            |
+| Property  | Value                                           |
+| :-------- | :---------------------------------------------- |
+| Providers | ElevenLabs, Murf AI (Universal Voice Adapter)   |
+| Models    | `eleven_multilingual_v2` (ElevenLabs), Murf API |
+| Languages | 29+ (ElevenLabs), 20+ (Murf)                    |
+| Voices    | Configurable per-app                            |
+| Streaming | Chunked audio                                   |
+| Playback  | Web Audio API                                   |
 
 ### STT (Speech-to-Text)
 
@@ -224,10 +224,12 @@ DEEPSEEK_API_KEY=...            # Required if AI_PROVIDER=deepseek
 EMBEDDING_PROVIDER=gemini       # "gemini" | "openai" — required for Anthropic/DeepSeek
 
 # Voice (optional)
-ELEVENLABS_API_KEY=...          # Optional — voice features
+VOICE_PROVIDER=elevenlabs       # "elevenlabs" | "murf"
+ELEVENLABS_API_KEY=...          # Required if VOICE_PROVIDER=elevenlabs
+MURF_API_KEY=...                # Required if VOICE_PROVIDER=murf
 ```
 
-No AI provider API key → widget hidden. No `ELEVENLABS_API_KEY` → text-only mode.
+No AI provider API key → widget hidden. No API key for any voice providers → text-only mode.
 
 ---
 

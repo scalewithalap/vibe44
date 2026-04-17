@@ -72,11 +72,18 @@ app/
 │   ├── admin/            # Admin-only server actions (8 files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
 │   │   ├── affiliates.ts # Admin affiliate management
+│   │   ├── analytics.ts  # Admin analytics management
+│   │   ├── blog.ts       # Admin blog & categories
+│   │   ├── conversations.ts # Admin conversation management
+│   │   ├── knowledge-base.ts # Admin knowledge base management
 │   │   ├── legal.ts      # AI legal doc generation, publish, list
+│   │   ├── newsletter.ts # Admin newsletter management
 │   │   ├── organizations.ts # Admin org management
 │   │   ├── security.ts   # Admin security operations
 │   │   ├── system.ts     # System admin operations
+│   │   ├── tickets.ts    # Admin ticket management
 │   │   ├── users.ts      # Admin user management
+│   │   ├── waitlist.ts   # Admin waitlist management
 │   │   └── webhooks.ts   # Admin webhook operations
 │   ├── affiliate.ts      # Affiliate system
 │   ├── api-keys.ts       # API key CRUD
@@ -98,7 +105,7 @@ app/
 │   ├── user.ts           # Profile operations
 │   ├── waitlist.ts       # Waitlist signup
 │   └── newsletter.ts     # Newsletter subscription, admin CRUD
-└── api/                  # API Routes (22 groups)
+└── api/                  # API Routes (21 groups)
     ├── admin/            # Admin endpoints
     ├── affiliate/        # Affiliate tracking
     ├── analytics/        # Dashboard data
@@ -129,7 +136,7 @@ lib/
 ├── ai/                   # client.ts (shared singleton), providers/ (4 adapters), legal.ts, context.ts, conversations.ts, embeddings.ts, index.ts, types.ts
 ├── analytics/            # index.ts (factory), providers/ (9 adapters)
 ├── api/                  # API middleware utilities
-├── api-keys/             # API key generation & validation
+├── api-keys/             # API key generation & validation (SHA-256 hashing)
 ├── voice/                # Universal Voice Adapter (ElevenLabs, Murf AI), index.ts, types.ts, providers/
 ├── auth/                 # Auth helpers: requireUser(), getUser() (JWT-verified)
 ├── billing/              # Billing logic, credit helpers
@@ -349,8 +356,8 @@ const TIER_LIMITS = {
 | Intent     | Provider-specific                | All 4         | `getAIProvider().classifyIntent()`           |
 | Legal      | Provider-specific                | All 4         | `getAIProvider().generateStructuredOutput()` |
 | Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
-| TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf| Unified adapter pattern                      |
-| STT        | Multi-provider                   | ElevenLabs/Murf| No auth (guests), diarization, event tagging |
+| TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf AI| Unified adapter pattern                      |
+| STT        | Multi-provider                   | ElevenLabs/Murf AI| No auth (guests), diarization, event tagging |
 
 **Providers:**
 
@@ -500,7 +507,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **59 files, 684 tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 770+ tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

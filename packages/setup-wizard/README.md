@@ -44,8 +44,9 @@ The wizard dynamically prompts **only for the keys your selections require**:
 | `NEXT_PUBLIC_SUPABASE_URL`             | Payment provider key(s)                      |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | AI provider key                              |
 | `SUPABASE_SECRET_KEY`                  | Email provider key                           |
-| `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (only if voice enabled) |
-| `UPSTASH_REDIS_REST_TOKEN`             | Analytics provider keys (if enabled)         |
+| `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (if ElevenLabs)         |
+| `UPSTASH_REDIS_REST_TOKEN`             | `MURF_API_KEY` (if Murf AI)                  |
+| —                                      | Analytics provider keys (if enabled)         |
 
 > **Tip:** Press `Enter` to skip any key — you can always add it to `.env.local` later.
 
