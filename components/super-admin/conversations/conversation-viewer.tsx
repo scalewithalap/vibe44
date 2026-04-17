@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { useTranslations } from "next-intl";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -209,14 +211,16 @@ export function ConversationViewer({
         );
 
         if (!res.ok) {
-          console.error("Failed to send message");
+          log.error("Failed to send message");
+          captureError(new Error("Failed to send message"), "conversation_message_send_failed");
           // Remove optimistic message on failure
           setLocalMessages((prev) => prev.filter((m) => m.id !== tempId));
           setInputValue(message);
         }
       }
     } catch (error) {
-      console.error("Error sending message:", error);
+      log.error("Error sending message:", error);
+      captureError(error, "conversation_message_send_error");
       // Remove optimistic message on error
       setLocalMessages((prev) => prev.filter((m) => m.id !== tempId));
       setInputValue(message);

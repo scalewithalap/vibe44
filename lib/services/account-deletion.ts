@@ -23,6 +23,7 @@ import { db } from "@/lib/db";
 import { profiles, activityLogs, subscriptions } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
 
@@ -76,8 +77,8 @@ export async function performAccountDeletion(
           true, // Immediate cancellation
         );
       } catch (subError) {
+        log.error("Failed to cancel subscription:", subError);
         captureError(subError, "accountDeletion:cancelSubscription");
-        console.error("Failed to cancel subscription:", subError);
         // Continue — the webhook will eventually mark it as canceled
       }
     }
@@ -126,7 +127,8 @@ export async function performAccountDeletion(
         await adminClient.auth.admin.deleteUser(userId);
 
       if (deleteError) {
-        console.error("Failed to delete auth user:", deleteError);
+        log.error("Failed to delete auth user:", deleteError);
+        captureError(deleteError, "accountDeletion:authDeleteError");
         // Profile is already deleted — the auth user will be orphaned
       }
     } catch (adminError) {
@@ -136,8 +138,8 @@ export async function performAccountDeletion(
 
     return { success: true };
   } catch (error) {
+    log.error("Account deletion failed:", error);
     captureError(error, "accountDeletion");
-    console.error("Account deletion failed:", error);
     return {
       success: false,
       error: error instanceof Error ? error.message : "Account deletion failed",

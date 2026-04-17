@@ -38,6 +38,8 @@ import {
 } from "@/app/actions/organization";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 type Org = {
   id: string;
@@ -98,7 +100,8 @@ export function OrgSwitcher({
           setActiveOrgId(contextResult.data.activeOrg.id);
         }
       } catch (error) {
-        console.error("Failed to fetch organizations:", error);
+        log.error("Failed to fetch organizations:", error);
+        captureError(error, "orgs_fetch_failed");
       } finally {
         setLoading(false);
       }

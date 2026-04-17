@@ -54,6 +54,8 @@ import {
 } from "@/app/actions/billing";
 import { config } from "@/lib/config";
 import { useTranslations } from "next-intl";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -334,7 +336,8 @@ export function BillingContent() {
           });
         }
       } catch (error) {
-        console.error("[BillingContent] Failed to fetch billing data:", error);
+        log.error("[BillingContent] Failed to fetch billing data:", error);
+        captureError(error, "billing_data_fetch_failed");
         toast.error(t("toasts.loadFailed"));
       } finally {
         setLoading(false);
@@ -388,7 +391,8 @@ export function BillingContent() {
         toast.error(t("serverActions.subscriptionCancelError"));
       }
     } catch (error) {
-      console.error(error);
+      log.error("Subscription cancel error:", error);
+      captureError(error, "subscription_cancel_failed");
       toast.error(t("toasts.unexpectedError"));
     } finally {
       setActionLoading(false);

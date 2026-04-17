@@ -8,6 +8,7 @@
  */
 
 import { createServerClient } from "@/lib/supabase/server";
+import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -47,7 +48,7 @@ export async function getUserContext(
       .single();
 
     if (userError || !user) {
-      console.error("[Context] Failed to fetch user:", userError);
+      log.error("[Context] Failed to fetch user:", userError);
       return null;
     }
 
@@ -72,7 +73,7 @@ export async function getUserContext(
       subscriptionStatus,
     };
   } catch (error) {
-    console.error("[Context] Error fetching user context:", error);
+    log.error("[Context] Error fetching user context:", error);
     return null;
   }
 }

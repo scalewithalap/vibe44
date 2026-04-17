@@ -24,6 +24,7 @@ import type {
   IntentResult,
   EmbeddingResult,
 } from "../types";
+import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -195,7 +196,7 @@ export class GeminiProvider implements AIProvider {
         language: typeof parsed.language === "string" ? parsed.language : "en",
       };
     } catch (error) {
-      console.error("[GeminiProvider] Intent classification error:", error);
+      log.error("[GeminiProvider] Intent classification error:", error);
       return defaultResult;
     }
   }
@@ -223,7 +224,7 @@ export class GeminiProvider implements AIProvider {
     // Truncate if too long, zero-pad if too short to prevent pgvector dimension mismatch errors.
     let finalEmbedding = embedding;
     if (embedding.length !== EMBEDDING_DIMENSIONS) {
-      console.warn(
+      log.warn(
         `[GeminiProvider] Embedding dimension mismatch: got ${embedding.length}, expected ${EMBEDDING_DIMENSIONS}. Adjusting to match DB schema.`,
       );
       if (embedding.length > EMBEDDING_DIMENSIONS) {

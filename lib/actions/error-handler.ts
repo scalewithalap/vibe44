@@ -11,6 +11,7 @@
  */
 
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 
 /**
  * Result shape returned by server actions.
@@ -42,6 +43,6 @@ export function handleActionError(
   fallbackMessage: string,
 ): ActionErrorResult {
   captureError(error, context);
-  console.error(`[${context}] Error:`, error);
+  log.error(`[${context}] Error:`, error);
   return { success: false, error: fallbackMessage };
 }

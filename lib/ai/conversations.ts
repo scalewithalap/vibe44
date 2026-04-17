@@ -241,19 +241,7 @@ export async function getAllConversations(options?: {
   // Build where clause
   const whereClause = status ? eq(aiConversations.status, status) : undefined;
 
-  // Subquery to get the last user message for each conversation
-  const lastMessagesSubquery = db
-    .select({
-      conversationId: aiMessages.conversationId,
-      content: aiMessages.content,
-    })
-    .from(aiMessages)
-    .distinctOn([aiMessages.conversationId])
-    .where(eq(aiMessages.role, "user"))
-    .orderBy(aiMessages.conversationId, desc(aiMessages.createdAt))
-    .as("last_messages");
-
-  // Get conversations with user info and last user message
+  // Get conversations with user info and last message
   const conversations = await db
     .select({
       id: aiConversations.id,
@@ -268,14 +256,17 @@ export async function getAllConversations(options?: {
       userEmail: profiles.email,
       userFullName: profiles.fullName,
       userAvatarUrl: profiles.avatarUrl,
-      lastUserMessage: lastMessagesSubquery.content,
+      lastUserMessage: sql<string>`(
+        SELECT content 
+        FROM ${aiMessages} 
+        WHERE ${aiMessages.conversationId} = ${aiConversations.id} 
+          AND ${aiMessages.role} = 'user' 
+        ORDER BY ${aiMessages.createdAt} DESC 
+        LIMIT 1
+      )`,
     })
     .from(aiConversations)
     .leftJoin(profiles, eq(aiConversations.userId, profiles.id))
-    .leftJoin(
-      lastMessagesSubquery,
-      eq(aiConversations.id, lastMessagesSubquery.conversationId),
-    )
     .where(whereClause)
     .orderBy(desc(aiConversations.lastMessageAt))
     .limit(limit)
@@ -305,7 +296,7 @@ export async function getAllConversations(options?: {
             avatarUrl: c.userAvatarUrl,
           }
         : null,
-      lastUserMessage: c.lastUserMessage,
+      lastUserMessage: c.lastUserMessage || null,
     })),
     total: countResult?.count || 0,
   };

@@ -20,6 +20,8 @@ import { Upload, X } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 interface AvatarUploadProps {
   url?: string | null;
@@ -120,7 +122,8 @@ export function AvatarUpload({
         onUpdate?.(avatarUrl);
         toast.success(t("toasts.updated"));
       } catch (error) {
-        console.error("Avatar upload error:", error);
+        log.error("Avatar upload error:", error);
+        captureError(error, "avatar_upload_failed");
         toast.error(t("toasts.uploadFailed"));
         // Revert preview on error
         setPreview(url || null);
@@ -141,7 +144,8 @@ export function AvatarUpload({
       onUpdate?.("");
       toast.success(t("toasts.removed"));
     } catch (error) {
-      console.error("Avatar delete error:", error);
+      log.error("Avatar delete error:", error);
+      captureError(error, "avatar_delete_failed");
       toast.error(t("toasts.removeFailed"));
     } finally {
       setUploading(false);

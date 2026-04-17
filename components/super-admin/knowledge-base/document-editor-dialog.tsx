@@ -48,6 +48,8 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslations } from "next-intl";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // -----------------------------------------------------------------------------
 // TYPES & SCHEMA
@@ -126,7 +128,8 @@ export function DocumentEditorDialog({
       await onSave(data);
       onOpenChange(false);
     } catch (error) {
-      console.error("Failed to save document:", error);
+      log.error("Failed to save document:", error);
+      captureError(error, "kb_document_save_failed");
     } finally {
       setIsSaving(false);
     }

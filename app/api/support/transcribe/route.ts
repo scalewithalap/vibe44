@@ -17,6 +17,8 @@ import { getSTTProvider, isSTTEnabled } from "@/lib/voice";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -110,7 +112,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ text: result.text });
   } catch (error) {
-    console.error("[Transcribe] Error:", error);
+    log.error("[Transcribe] Error:", error);
+    captureError(error, "transcription");
     return NextResponse.json(
       { error: tSupport("serverActions.transcriptionFailed") },
       { status: 500 },

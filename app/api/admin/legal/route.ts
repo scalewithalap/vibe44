@@ -18,6 +18,8 @@ import {
 import type { LegalDocType } from "@/lib/db/schema";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +83,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json(documents);
   } catch (error) {
-    console.error("[Admin Legal GET] Error:", error);
+    log.error("[Admin Legal GET] Error:", error);
+    captureError(error, "admin_legal_list_failed");
     return NextResponse.json(
       { error: "Failed to fetch legal documents" }, // Fallback: tAdmin("fetchLegalDocsError")
       { status: 500 },
@@ -127,7 +130,8 @@ export async function POST(request: Request) {
       document,
     });
   } catch (error) {
-    console.error("[Admin Legal POST] Generation error:", error);
+    log.error("[Admin Legal POST] Generation error:", error);
+    captureError(error, "admin_legal_generate_failed");
     return NextResponse.json(
       {
         error: "Failed to generate document",

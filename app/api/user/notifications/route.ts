@@ -15,6 +15,8 @@ import { notificationPreferences } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 const updateNotificationsSchema = z.object({
   marketingEmails: z.boolean().optional(),
@@ -69,7 +71,8 @@ export async function GET() {
     });
   } catch (error) {
     const t = await getTranslations("Common.serverErrors");
-    console.error("Notification prefs GET error:", error);
+    log.error("Notification prefs GET error:", error);
+    captureError(error, "get_notification_prefs");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -122,7 +125,8 @@ export async function PATCH(request: Request) {
     });
   } catch (error) {
     const t = await getTranslations("Common.serverErrors");
-    console.error("Notification prefs PATCH error:", error);
+    log.error("Notification prefs PATCH error:", error);
+    captureError(error, "update_notification_prefs");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

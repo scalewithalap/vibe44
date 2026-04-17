@@ -40,6 +40,8 @@ import {
   listMfaFactors,
   unenrollMfa,
 } from "@/app/actions/mfa";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import {
   InputOTP,
   InputOTPGroup,
@@ -106,9 +108,10 @@ export function MfaSettings() {
         setMfaEnabled(status.hasTotpFactor);
         setFactorId(status.factorId ?? null);
       }
-    } catch {
+    } catch (error) {
       toast.error(tActions("mfaStatusError"));
-      console.error("Failed to load MFA status");
+      log.error("Failed to load MFA status:", error);
+      captureError(error, "mfa_status_load_failed");
     } finally {
       setLoading(false);
     }
@@ -202,9 +205,10 @@ export function MfaSettings() {
         setMfaEnabled(false);
         setFactorId(null);
       }
-    } catch {
+    } catch (error) {
       toast.error(tActions("mfaListError"));
-      console.error("MFA disable error");
+      log.error("MFA disable error:", error);
+      captureError(error, "mfa_disable_failed");
     } finally {
       setDisabling(false);
       setShowDisableDialog(false);

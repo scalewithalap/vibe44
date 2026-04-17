@@ -12,6 +12,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -73,7 +75,8 @@ export async function GET(request: NextRequest) {
       .range(offset, offset + limit - 1);
 
     if (error) {
-      console.error("[Conversations] Error:", error);
+      log.error("[Conversations] Error:", error);
+      captureError(error, "get_conversations_list");
       return NextResponse.json(
         { error: tServerErrors("fetchConversationsFailed") },
         { status: 500 },
@@ -105,7 +108,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ conversations: formatted });
   } catch (error) {
-    console.error("[Conversations] Error:", error);
+    log.error("[Conversations] Error:", error);
+    captureError(error, "get_conversations_list_fatal");
     return NextResponse.json(
       { error: tServerErrors("fetchConversationsFailed") },
       { status: 500 },
@@ -155,7 +159,8 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-      console.error("[Conversations] Error:", error);
+      log.error("[Conversations] Error:", error);
+      captureError(error, "create_conversation");
       return NextResponse.json(
         { error: tSupport("serverActions.createConversationError") },
         { status: 500 },
@@ -164,7 +169,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ conversation }, { status: 201 });
   } catch (error) {
-    console.error("[Conversations] Error:", error);
+    log.error("[Conversations] Error:", error);
+    captureError(error, "create_conversation_fatal");
     return NextResponse.json(
       { error: tSupport("serverActions.createConversationError") },
       { status: 500 },

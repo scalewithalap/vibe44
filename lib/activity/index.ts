@@ -6,6 +6,7 @@
 
 import { db } from "@/lib/db";
 import { activityLogs } from "@/lib/db/schema";
+import { log } from "@/lib/system/logger";
 import { desc, eq } from "drizzle-orm";
 
 /**
@@ -77,7 +78,7 @@ export async function logActivity(params: LogActivityParams) {
     });
   } catch (error) {
     // Don't throw - logging should not break main flow
-    console.error("[ActivityLog] Failed to log activity:", error);
+    log.error("[ActivityLog] Failed to log activity:", error);
   }
 }
 

@@ -31,6 +31,8 @@ import { useTranslations } from "next-intl";
 import { m } from "motion/react";
 import { useTransition } from "react";
 import { Send } from "lucide-react";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * Contact Form component.
@@ -101,7 +103,8 @@ export function ContactForm() {
         form.reset();
       } catch (error) {
         toast.error(t("errorGeneric"));
-        console.error(error);
+        log.error("Contact form submission error:", error);
+        captureError(error, "contact_form_submit_failed");
       }
     });
   }

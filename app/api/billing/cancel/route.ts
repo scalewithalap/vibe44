@@ -18,6 +18,8 @@ import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -80,7 +82,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Cancel subscription error:", error);
+    log.error("Cancel subscription error:", error);
+    captureError(error, "billing_subscription_cancel_failed");
     return NextResponse.json(
       { error: tBilling("subscriptionCancelError") },
       { status: 500 },

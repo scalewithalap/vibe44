@@ -11,6 +11,7 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { logActivity } from "@/lib/activity";
@@ -90,7 +91,7 @@ export async function listPasskeys(): Promise<PasskeyInfo[]> {
     }));
   } catch (error) {
     captureError(error, "listPasskeys");
-    console.error("List passkeys error:", error);
+    log.error("List passkeys error:", error);
     return [];
   }
 }
@@ -154,7 +155,7 @@ export async function renamePasskey(
     return { success: true };
   } catch (error) {
     captureError(error, "renamePasskey");
-    console.error("Rename passkey error:", error);
+    log.error("Rename passkey error:", error);
     return { success: false, error: t("passkeyRenameError") };
   }
 }
@@ -209,7 +210,7 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
     return { success: true };
   } catch (error) {
     captureError(error, "deletePasskey");
-    console.error("Delete passkey error:", error);
+    log.error("Delete passkey error:", error);
     return { success: false, error: t("passkeyDeleteError") };
   }
 }

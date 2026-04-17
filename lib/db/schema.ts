@@ -110,6 +110,7 @@ export type {
   KnowledgeBaseDoc,
   NewKnowledgeBaseDoc,
   KnowledgeCategory,
+  SupportAttachment,
 } from "./schema/support";
 
 // Affiliates

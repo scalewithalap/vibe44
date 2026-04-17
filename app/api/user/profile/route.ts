@@ -16,6 +16,8 @@ import { eq } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -103,7 +105,8 @@ export async function GET() {
 
     return NextResponse.json(enrichedProfile);
   } catch (error) {
-    console.error("Profile GET error:", error);
+    log.error("Profile GET error:", error);
+    captureError(error, "get_profile");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -146,7 +149,8 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json(updated);
   } catch (error) {
-    console.error("Profile PATCH error:", error);
+    log.error("Profile PATCH error:", error);
+    captureError(error, "update_profile");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

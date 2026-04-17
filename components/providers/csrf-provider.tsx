@@ -35,6 +35,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // CONTEXT
@@ -120,7 +121,7 @@ export function CSRFProvider({ token, children }: CSRFProviderProps) {
 export function useCSRF(): CSRFContextValue {
   const ctx = useContext(CSRFContext);
   if (!ctx.token) {
-    console.warn(
+    log.warn(
       "[CSRF] useCSRF() called outside CSRFProvider or before token is available.",
     );
   }

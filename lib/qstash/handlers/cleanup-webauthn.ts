@@ -19,6 +19,8 @@
 
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -41,14 +43,15 @@ export async function handleCleanupWebauthn(
   try {
     await db.execute(sql`SELECT cleanup_expired_webauthn_challenges()`);
 
-    console.log(`[CleanupWebauthn] Task ${payload.type} completed`);
+    log.debug(`[CleanupWebauthn] Task ${payload.type} completed`);
 
     return {
       success: true,
       message: "Expired WebAuthn challenges cleaned up",
     };
   } catch (error) {
-    console.error("[CleanupWebauthn] Cleanup failed:", error);
+    log.error("[CleanupWebauthn] Cleanup failed:", error);
+    captureError(error, "qstash_cleanup_webauthn_failed");
     throw error;
   }
 }

@@ -11,6 +11,7 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 
 /**
  * =============================================================================
@@ -129,7 +130,7 @@ export async function enrollMfa(
     };
   } catch (error) {
     captureError(error, "mfaEnrollment");
-    console.error("MFA enrollment error:", error);
+    log.error("MFA enrollment error:", error);
     return { success: false, error: t("mfaEnrollError") };
   }
 }
@@ -183,7 +184,7 @@ export async function verifyMfaEnrollment(
     return { success: true };
   } catch (error) {
     captureError(error, "mfaVerification");
-    console.error("MFA verification error:", error);
+    log.error("MFA verification error:", error);
     return { success: false, error: t("mfaVerifyError") };
   }
 }
@@ -219,7 +220,7 @@ export async function challengeAndVerifyMfa(
     return { success: true };
   } catch (error) {
     captureError(error, "mfaChallenge/verify");
-    console.error("MFA challenge/verify error:", error);
+    log.error("MFA challenge/verify error:", error);
     return { success: false, error: t("mfaVerifyError") };
   }
 }
@@ -252,7 +253,7 @@ export async function getMfaStatus(): Promise<MfaStatusResult | null> {
 
     if (error) {
       captureError(error, "mfaStatus");
-      console.error("MFA status error:", error);
+      log.error("MFA status error:", error);
       return null;
     }
 
@@ -275,7 +276,7 @@ export async function getMfaStatus(): Promise<MfaStatusResult | null> {
     };
   } catch (error) {
     captureError(error, "mfaStatus");
-    console.error("MFA status error:", error);
+    log.error("MFA status error:", error);
     return null;
   }
 }
@@ -301,7 +302,7 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
 
     if (error) {
       captureError(error, "mfaList");
-      console.error("MFA list error:", error);
+      log.error("MFA list error:", error);
       return [];
     }
 
@@ -324,7 +325,7 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
     );
   } catch (error) {
     captureError(error, "mfaList");
-    console.error("MFA list error:", error);
+    log.error("MFA list error:", error);
     return [];
   }
 }
@@ -361,7 +362,7 @@ export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
     return { success: true };
   } catch (error) {
     captureError(error, "mfaUnenroll");
-    console.error("MFA unenroll error:", error);
+    log.error("MFA unenroll error:", error);
     return { success: false, error: t("mfaUnenrollError") };
   }
 }

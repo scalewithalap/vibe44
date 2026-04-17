@@ -19,6 +19,8 @@ import { z } from "zod";
 import { generateApiKey } from "@/lib/api-keys";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +78,8 @@ export async function GET() {
 
     return NextResponse.json(formatted);
   } catch (error) {
-    console.error("API keys GET error:", error);
+    log.error("API keys GET error:", error);
+    captureError(error, "get_api_keys");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -183,7 +186,8 @@ export async function POST(request: Request) {
       { status: 201 },
     );
   } catch (error) {
-    console.error("API keys POST error:", error);
+    log.error("API keys POST error:", error);
+    captureError(error, "create_api_key");
     return NextResponse.json({ error: t("createFailed") }, { status: 500 });
   }
 }

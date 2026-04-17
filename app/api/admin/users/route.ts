@@ -16,6 +16,8 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { ilike, or, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +76,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(users);
   } catch (error) {
-    console.error("[Admin Users] Error:", error);
+    log.error("[Admin Users] Error:", error);
+    captureError(error, "admin_users_fetch_failed");
     return NextResponse.json(
       { error: "Failed to fetch users" }, // Fallback, simpler to keep hardcoded for generic catch-all if tAdmin fails? No, use tAdmin if possible.
       { status: 500 },

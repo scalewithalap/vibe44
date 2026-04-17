@@ -17,6 +17,8 @@ import {
 } from "@/lib/ai/conversations";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +62,8 @@ export async function GET(
 
     return NextResponse.json(conversation);
   } catch (error) {
-    console.error("[Admin Conversation Detail] Error:", error);
+    log.error("[Admin Conversation Detail] Error:", error);
+    captureError(error, "admin_conversation_detail_fetch_failed");
     return NextResponse.json(
       { error: "Failed to fetch conversation" }, // Use tAdmin("fetchConversationError") if possible, but fallback fine. I will use tAdmin.
       { status: 500 },
@@ -107,7 +110,8 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, status: parsed.data.status });
   } catch (error) {
-    console.error("[Admin Conversation Update] Error:", error);
+    log.error("[Admin Conversation Update] Error:", error);
+    captureError(error, "admin_conversation_update_failed");
     return NextResponse.json(
       { error: "Failed to update conversation" }, // Fallback can use localized: tAdmin("updateConversationError")
       { status: 500 },

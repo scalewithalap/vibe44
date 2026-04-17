@@ -10,12 +10,15 @@
 
 import sgMail, { type MailDataRequired } from "@sendgrid/mail";
 import { render } from "@react-email/components";
+import { mapConcurrent } from "@/lib/utils";
 import type {
   EmailProvider,
   EmailResult,
   SendEmailOptions,
   EmailConfig,
 } from "../types";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // ---------------------------------------------------------------------------
 // CONFIGURATION
@@ -147,7 +150,8 @@ export class SendGridProvider implements EmailProvider {
       };
     } catch (error: unknown) {
       const message = extractSendGridError(error);
-      console.error("[SendGridProvider] Send error:", message);
+      log.error("[SendGridProvider] Send error:", message);
+      captureError(error, "sendgrid_send_error");
       throw new Error(`SendGrid error: ${message}`);
     }
   }
@@ -171,25 +175,20 @@ export class SendGridProvider implements EmailProvider {
         const chunk = emails.slice(i, i + SENDGRID_BATCH_LIMIT);
 
         // Build messages with controlled concurrency
-        const batchMessages: MailDataRequired[] = [];
-
-        for (let j = 0; j < chunk.length; j += RENDER_CONCURRENCY) {
-          const renderSlice = chunk.slice(j, j + RENDER_CONCURRENCY);
-          const rendered = await Promise.all(
-            renderSlice.map((opts) => this.buildMessage(opts, config)),
-          );
-          batchMessages.push(...rendered);
-        }
+        const batchMessages = await mapConcurrent(
+          chunk,
+          RENDER_CONCURRENCY,
+          (opts) => this.buildMessage(opts, config),
+        );
 
         // Send all messages in this chunk
         try {
           await sgMail.send(batchMessages);
-          allResults.push(
-            ...chunk.map(() => ({ success: true as const })),
-          );
+          allResults.push(...chunk.map(() => ({ success: true as const })));
         } catch (error: unknown) {
           const message = extractSendGridError(error);
-          console.error("[SendGridProvider] Batch send error:", message);
+          log.error("[SendGridProvider] Batch send error:", message);
+          captureError(error, "sendgrid_batch_send_error");
           allResults.push(
             ...chunk.map(() => ({
               success: false as const,
@@ -201,11 +200,11 @@ export class SendGridProvider implements EmailProvider {
 
       return allResults;
     } catch (error: unknown) {
-      console.error("[SendGridProvider] Batch unexpected error:", error);
+      log.error("[SendGridProvider] Batch unexpected error:", error);
+      captureError(error, "sendgrid_batch_unexpected_error");
       return emails.map(() => ({
         success: false as const,
-        error:
-          error instanceof Error ? error.message : "Batch send failed",
+        error: error instanceof Error ? error.message : "Batch send failed",
       }));
     }
   }

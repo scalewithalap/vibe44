@@ -39,6 +39,7 @@ import {
   aiConversations,
   aiMessages,
   profiles,
+  SupportAttachment,
 } from "@/lib/db/schema";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { logActivity } from "@/lib/activity";
@@ -47,6 +48,7 @@ import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import type {
   CreateTicketInput,
   UpdateTicketInput,
@@ -162,6 +164,7 @@ export async function createTicket(
     return { success: true, data: { id: ticket.id } };
   } catch (error) {
     captureError(error, "createTicket");
+    log.error("[createTicket] Error:", error);
     return { success: false, error: t_support("createError") };
   }
 }
@@ -288,6 +291,7 @@ export async function getTickets(filters?: {
     };
   } catch (error) {
     captureError(error, "getTickets");
+    log.error("[getTickets] Error:", error);
     return { success: false, error: t_support("fetchError") };
   }
 }
@@ -315,12 +319,7 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
-      attachments: Array<{
-        name: string;
-        url: string;
-        size: number;
-        type: string;
-      }> | null;
+      attachments: Array<SupportAttachment> | null;
     };
     replies: Array<{
       id: string;
@@ -333,12 +332,7 @@ export async function getTicketById(ticketId: string): Promise<
         role: string;
         avatarUrl?: string | null;
       };
-      attachments: Array<{
-        name: string;
-        url: string;
-        size: number;
-        type: string;
-      }> | null;
+      attachments: Array<SupportAttachment> | null;
     }>;
   }>
 > {
@@ -447,7 +441,7 @@ export async function getTicketById(ticketId: string): Promise<
             role: ticket.userRole || "user",
             avatarUrl: ticket.userAvatarUrl,
           },
-          attachments: (ticket.attachments as any) || [],
+          attachments: (ticket.attachments as Array<SupportAttachment>) || [],
         },
         replies: replies.map((r) => ({
           id: r.id,
@@ -460,12 +454,13 @@ export async function getTicketById(ticketId: string): Promise<
             role: r.userRole || "user",
             avatarUrl: r.userAvatarUrl,
           },
-          attachments: (r.attachments as any) || [],
+          attachments: (r.attachments as Array<SupportAttachment>) || [],
         })),
       },
     };
   } catch (error) {
     captureError(error, "getTicketById");
+    log.error("[getTicketById] Error:", error);
     return { success: false, error: t_support("fetchSingleError") };
   }
 }
@@ -586,6 +581,7 @@ export async function updateTicket(
     return { success: true, data: undefined };
   } catch (error) {
     captureError(error, "updateTicket");
+    log.error("[updateTicket] Error:", error);
     return { success: false, error: t_support("updateError") };
   }
 }
@@ -656,6 +652,7 @@ export async function closeTicket(
     return { success: true, data: undefined };
   } catch (error) {
     captureError(error, "closeTicket");
+    log.error("[closeTicket] Error:", error);
     return { success: false, error: t_support("updateError") };
   }
 }
@@ -726,6 +723,7 @@ export async function archiveTicket(
     return { success: true, data: undefined };
   } catch (error) {
     captureError(error, "archiveTicket");
+    log.error("[archiveTicket] Error:", error);
     return { success: false, error: t_support("deleteError") };
   }
 }
@@ -1113,6 +1111,7 @@ export async function getOrCreateWidgetConversation(): Promise<
     };
   } catch (error) {
     captureError(error, "getOrCreateWidgetConversation");
+    log.error("[getOrCreateWidgetConversation] Error:", error);
     return { success: false, error: t_support("loadConversationError") };
   }
 }
@@ -1178,27 +1177,18 @@ export async function getAttachmentSignedUrl(
     // The URL is valid for 60 seconds
     const admin = getSupabaseAdmin();
 
-    // Debug: List buckets if dev
-    if (process.env.NODE_ENV === "development") {
-      const { data: buckets } = await admin.storage.listBuckets();
-      console.log(
-        "[Support] Available buckets:",
-        buckets?.map((b) => b.id),
-      );
-    }
-
     const { data, error } = await admin.storage
       .from("support-attachments")
       .createSignedUrl(sanitizedPath, 60);
 
     if (error || !data?.signedUrl) {
-      console.error("[getAttachmentSignedUrl] Storage error:", error);
+      log.error("[getAttachmentSignedUrl] Storage error:", error);
       // Fallback: Check if bucket exists
       const { data: bucketData } = await admin.storage.getBucket(
         "support-attachments",
       );
       if (!bucketData) {
-        console.error(
+        log.error(
           "[getAttachmentSignedUrl] Bucket 'support-attachments' missing or inaccessible",
         );
       }
@@ -1208,6 +1198,7 @@ export async function getAttachmentSignedUrl(
     return { success: true, data: { url: data.signedUrl } };
   } catch (error) {
     captureError(error, "getAttachmentSignedUrl");
+    log.error("[getAttachmentSignedUrl] Error:", error);
     return { success: false, error: t_support("fetchError") };
   }
 }

@@ -23,6 +23,8 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 /** Escape HTML entities to prevent XSS in email templates. */
 function escapeHtml(str: string): string {
@@ -110,17 +112,18 @@ export async function handleSubscriptionReminder(
     });
 
     if (!emailResult.success) {
-      console.error(
+      log.error(
         `[SubscriptionReminder] Email send failed for ${user.email}:`,
         emailResult.error,
       );
+      captureError(emailResult.error, "qstash_subscription_reminder_send_failed");
       return {
         success: false,
         message: `Failed to send ${action} reminder to ${user.email}: ${emailResult.error}`,
       };
     }
 
-    console.log(
+    log.debug(
       `[SubscriptionReminder] Sent ${action} reminder to ${user.email}`,
     );
 
@@ -129,7 +132,8 @@ export async function handleSubscriptionReminder(
       message: `Subscription ${action} reminder sent to ${user.email}`,
     };
   } catch (error) {
-    console.error("[SubscriptionReminder] Failed to send email:", error);
+    log.error("[SubscriptionReminder] Failed to send email:", error);
+    captureError(error, "qstash_subscription_reminder_failed");
     throw error;
   }
 }

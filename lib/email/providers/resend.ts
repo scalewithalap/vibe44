@@ -15,6 +15,8 @@ import type {
   SendEmailOptions,
   EmailConfig,
 } from "../types";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // ---------------------------------------------------------------------------
 // CONFIGURATION
@@ -120,7 +122,8 @@ export class ResendProvider implements EmailProvider {
       });
 
       if (error) {
-        console.error("[ResendProvider] Send error:", error);
+        log.error("[ResendProvider] Send error:", error);
+        captureError(error, "resend_send_error");
         return {
           success: false,
           error: error.message,
@@ -132,7 +135,8 @@ export class ResendProvider implements EmailProvider {
         id: data?.id,
       };
     } catch (error) {
-      console.error("[ResendProvider] Unexpected error:", error);
+      log.error("[ResendProvider] Unexpected error:", error);
+      captureError(error, "resend_unexpected_error");
       return {
         success: false,
         error: error instanceof Error ? error.message : "Failed to send email",
@@ -177,7 +181,8 @@ export class ResendProvider implements EmailProvider {
         const { data, error } = await resend.batch.send(batchEmails);
 
         if (error) {
-          console.error("[ResendProvider] Batch send error:", error);
+          log.error("[ResendProvider] Batch send error:", error);
+          captureError(error, "resend_batch_send_error");
           allResults.push(
             ...chunk.map(() => ({
               success: false as const,
@@ -202,7 +207,8 @@ export class ResendProvider implements EmailProvider {
 
       return allResults;
     } catch (error) {
-      console.error("[ResendProvider] Batch unexpected error:", error);
+      log.error("[ResendProvider] Batch unexpected error:", error);
+      captureError(error, "resend_batch_unexpected_error");
       // Return failure for all emails
       return emails.map(() => ({
         success: false as const,

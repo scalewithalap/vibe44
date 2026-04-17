@@ -46,6 +46,7 @@ import {
  */
 function TypewriterCode({ code }: { code: string }) {
   const [displayed, setDisplayed] = useState("");
+  const [showCursor, setShowCursor] = useState(true);
 
   useEffect(() => {
     let idx = 0;
@@ -69,14 +70,18 @@ function TypewriterCode({ code }: { code: string }) {
     return () => clearTimeout(timer);
   }, [code]);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setShowCursor((prev) => !prev);
+    }, 500);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <CodeBlock
       code={
         displayed +
-        (displayed.length < code.length ||
-        Math.floor(Date.now() / 500) % 2 === 0
-          ? "▋"
-          : "")
+        (displayed.length < code.length || showCursor ? "▋" : "")
       }
     />
   );

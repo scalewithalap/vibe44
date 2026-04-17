@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 import { isDevMode, config } from "@/lib/config";
 import { AlertTriangle, RefreshCw, Home, Bug } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { log } from "@/lib/system/logger";
 import {
   Card,
   CardContent,
@@ -45,7 +46,7 @@ export default function GlobalError({ error, reset }: ErrorProps) {
     Sentry.captureException(error);
 
     // Log error to console in development
-    console.error("[GlobalError]", error);
+    log.error("[GlobalError]", error);
 
     // Track error for analytics (if available)
     if (typeof window !== "undefined" && window.datafast) {

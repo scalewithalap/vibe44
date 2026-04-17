@@ -37,6 +37,8 @@ import {
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
 import { useTranslations, useFormatter } from "next-intl";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // -----------------------------------------------------------------------------
 // TYPES
@@ -102,7 +104,8 @@ export function ApiKeysCard() {
         setKeys(data);
       }
     } catch (error) {
-      console.error("Failed to fetch API keys:", error);
+      log.error("Failed to fetch API keys:", error);
+      captureError(error, "api_keys_fetch_failed");
     } finally {
       setLoading(false);
     }

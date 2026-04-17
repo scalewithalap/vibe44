@@ -20,6 +20,8 @@ import { Separator } from "@/components/ui/separator";
 import { GlowCard } from "@/components/ui/glow-card";
 import { useTranslations } from "next-intl";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { SettingsSkeleton } from "./settings-skeleton";
 
 interface NotificationPreferences {
@@ -60,7 +62,8 @@ export function SettingsNotifications() {
           setNotifications(data);
         }
       } catch (error) {
-        console.error("Failed to fetch notifications:", error);
+        log.error("Failed to fetch notifications:", error);
+        captureError(error, "notifications_fetch_failed");
       } finally {
         setLoading(false);
       }

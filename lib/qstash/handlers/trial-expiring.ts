@@ -24,6 +24,8 @@ import { sendTrialExpiringEmail } from "@/lib/email";
 import type { TaskPayload } from "@/lib/qstash";
 import { config } from "@/lib/config";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // HANDLER
@@ -77,7 +79,7 @@ export async function handleTrialExpiring(
       features,
     });
 
-    console.log(
+    log.debug(
       `[TrialExpiring] Sent email to ${user.email} - ${daysLeft} days left`,
     );
 
@@ -86,7 +88,8 @@ export async function handleTrialExpiring(
       message: `Trial expiration email sent to ${user.email}`,
     };
   } catch (error) {
-    console.error("[TrialExpiring] Failed to send email:", error);
+    log.error("[TrialExpiring] Failed to send email:", error);
+    captureError(error, "qstash_trial_expiring_failed");
     throw error;
   }
 }

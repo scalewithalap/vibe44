@@ -17,6 +17,8 @@ import { db } from "@/lib/db";
 import { generatedLegalDocs } from "@/lib/db/schema/legal";
 import { eq, and } from "drizzle-orm";
 import { edgeRateLimit } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // -----------------------------------------------------------------------------
 // GET — Fetch published legal document
@@ -92,7 +94,8 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("[GET /api/legal] Error:", error);
+    log.error("[GET /api/legal] Error:", error);
+    captureError(error, "get_legal_list");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

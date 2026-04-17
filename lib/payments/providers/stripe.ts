@@ -49,6 +49,7 @@ import {
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // STRIPE CLIENT
@@ -178,7 +179,8 @@ export class StripeProvider implements PaymentProvider {
         sessionId: session.id,
       };
     } catch (error) {
-      console.error("[StripeProvider] createCheckoutSession error:", error);
+      log.error("[StripeProvider] createCheckoutSession error:", error);
+      captureError(error, "stripe_checkout_error");
       return {
         success: false,
         error:
@@ -216,10 +218,11 @@ export class StripeProvider implements PaymentProvider {
         portalUrl: session.url,
       };
     } catch (error) {
-      console.error(
+      log.error(
         "[StripeProvider] createBillingPortalSession error:",
         error,
       );
+      captureError(error, "stripe_portal_error");
       return {
         success: false,
         error:
@@ -340,7 +343,8 @@ export class StripeProvider implements PaymentProvider {
       );
       return result;
     } catch (error) {
-      console.error("[StripeProvider] handleWebhook error:", error);
+      log.error("[StripeProvider] handleWebhook error:", error);
+      captureError(error, "stripe_webhook_unexpected");
 
       // Log failure if we started tracking
       if (logId) {
@@ -528,10 +532,11 @@ export class StripeProvider implements PaymentProvider {
           providerCustomerId: customerId,
         });
       } catch (invoiceError) {
-        console.error(
+        log.error(
           "[StripeProvider] Failed to create invoice for one-time payment:",
           invoiceError,
         );
+        captureError(invoiceError, "stripe_invoice_creation_error");
       }
     }
   }
@@ -654,10 +659,11 @@ export class StripeProvider implements PaymentProvider {
           providerCustomerId: customerId,
         });
       } catch (error) {
-        console.error(
+        log.error(
           "[StripeProvider] Failed to create invoice record:",
           error,
         );
+        captureError(error, "stripe_invoice_creation_error");
         // Don't fail the webhook - invoice creation is non-critical
       }
     }
@@ -759,7 +765,7 @@ export class StripeProvider implements PaymentProvider {
           : undefined,
       };
     } catch (error) {
-      console.error("[StripeProvider] getSubscription error:", error);
+      log.error("[StripeProvider] getSubscription error:", error);
       return null;
     }
   }
@@ -785,7 +791,8 @@ export class StripeProvider implements PaymentProvider {
         });
       }
     } catch (error) {
-      console.error("[StripeProvider] cancelSubscription error:", error);
+      log.error("[StripeProvider] cancelSubscription error:", error);
+      captureError(error, "stripe_cancel_subscription_error");
       throw error;
     }
   }
@@ -851,7 +858,8 @@ export class StripeProvider implements PaymentProvider {
           expYear: pm.card!.exp_year ?? 0,
         }));
     } catch (error) {
-      console.error("[StripeProvider] getPaymentMethods error:", error);
+      log.error("[StripeProvider] getPaymentMethods error:", error);
+      captureError(error, "stripe_get_payment_methods_error");
       return [];
     }
   }
@@ -933,7 +941,8 @@ export class StripeProvider implements PaymentProvider {
           `for subscription ${params.subscriptionId}`,
       );
     } catch (error) {
-      console.error("[StripeProvider] updateSeatCount error:", error);
+      log.error("[StripeProvider] updateSeatCount error:", error);
+      captureError(error, "stripe_update_seat_count_error");
       throw error;
     }
   }

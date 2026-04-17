@@ -35,6 +35,8 @@ import {
   type DeleteProjectInput,
 } from "@/lib/validations";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // -----------------------------------------------------------------------------
 // CREATE PROJECT
@@ -144,7 +146,8 @@ export async function createProject(input: CreateProjectInput) {
 
     return { success: true, project };
   } catch (error) {
-    console.error("[createProject] Error:", error);
+    log.error("[createProject] Error:", error);
+    captureError(error, "create_project");
     return { success: false, error: t_projects("createError") };
   }
 }
@@ -235,7 +238,8 @@ export async function updateProject(input: UpdateProjectInput) {
 
     return { success: true, project };
   } catch (error) {
-    console.error("[updateProject] Error:", error);
+    log.error("[updateProject] Error:", error);
+    captureError(error, "update_project");
     return { success: false, error: t_projects("updateError") };
   }
 }
@@ -315,7 +319,8 @@ export async function deleteProject(input: DeleteProjectInput) {
 
     return { success: true };
   } catch (error) {
-    console.error("[deleteProject] Error:", error);
+    log.error("[deleteProject] Error:", error);
+    captureError(error, "delete_project");
     return { success: false, error: t_projects("deleteError") };
   }
 }
@@ -412,7 +417,8 @@ export async function getProjects(cursor?: string, limit: number = 20) {
       hasMore,
     };
   } catch (error) {
-    console.error("[getProjects] Error:", error);
+    log.error("[getProjects] Error:", error);
+    captureError(error, "get_projects");
     return {
       success: false,
       error: t_projects("fetchError"),
@@ -466,7 +472,8 @@ export async function getProject(id: string) {
 
     return { success: true, project };
   } catch (error) {
-    console.error("[getProject] Error:", error);
+    log.error("[getProject] Error:", error);
+    captureError(error, "get_project");
     return {
       success: false,
       error: t_projects("fetchSingleError"),

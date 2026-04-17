@@ -14,6 +14,8 @@
 
 import { db } from "@/lib/db";
 import { affiliates, referrals } from "@/lib/db/schema";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { eq, and, sql } from "drizzle-orm";
 import { createHash } from "crypto";
 
@@ -91,7 +93,8 @@ export async function trackReferralClick(
 
     return { success: true, data: { referralId: referral.id } };
   } catch (error) {
-    console.error("[trackReferralClick] Error:", error);
+    log.error("[trackReferralClick] Error:", error);
+    captureError(error, "track_referral_click");
     return { success: false, error: "Failed to track click" };
   }
 }
@@ -170,7 +173,8 @@ export async function convertReferral(
       return { success: true };
     });
   } catch (error) {
-    console.error("[convertReferral] Error:", error);
+    log.error("[convertReferral] Error:", error);
+    captureError(error, "convert_referral");
     return { success: false, error: "Failed to convert referral" };
   }
 }

@@ -29,6 +29,8 @@ import type {
   TTSBase64Result,
   VoiceInfo,
 } from "../types";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // CONFIGURATION
@@ -174,7 +176,8 @@ export class MurfVoiceProvider implements VoiceProvider {
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "Unknown error");
-      console.error("[Murf] Generate error:", response.status, errorBody);
+      log.error("[Murf] Generate error:", response.status, errorBody);
+      captureError(new Error(`Murf Generate error: ${response.status}`), "murf_generate_error");
       throw new Error(`[Murf] TTS generation failed (${response.status})`);
     }
 
@@ -235,7 +238,8 @@ export class MurfVoiceProvider implements VoiceProvider {
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "Unknown error");
-      console.error("[Murf] Generate base64 error:", response.status, errorBody);
+      log.error("[Murf] Generate base64 error:", response.status, errorBody);
+      captureError(new Error(`Murf Generate base64 error: ${response.status}`), "murf_generate_base64_error");
       throw new Error(`[Murf] TTS base64 generation failed (${response.status})`);
     }
 
@@ -285,7 +289,8 @@ export class MurfVoiceProvider implements VoiceProvider {
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => "Unknown error");
-      console.error("[Murf] Stream error:", response.status, errorBody);
+      log.error("[Murf] Stream error:", response.status, errorBody);
+      captureError(new Error(`Murf Stream error: ${response.status}`), "murf_stream_error");
       throw new Error(`[Murf] TTS streaming failed (${response.status})`);
     }
 

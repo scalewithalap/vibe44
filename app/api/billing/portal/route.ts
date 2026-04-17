@@ -19,6 +19,8 @@ import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +97,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ url: result.portalUrl });
   } catch (error) {
-    console.error("Billing portal error:", error);
+    log.error("Billing portal error:", error);
+    captureError(error, "billing_portal_creation_failed");
     return NextResponse.json(
       { error: "Failed to create billing portal" },
       { status: 500 },

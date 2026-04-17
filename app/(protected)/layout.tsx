@@ -114,10 +114,8 @@ export default async function DashboardLayout({
     const { getImpersonationContext } =
       await import("@/lib/admin/impersonation");
     const context = await getImpersonationContext();
-
     if (context.targetEmail && context.startedAt) {
-      const elapsed = Date.now() - new Date(context.startedAt).getTime();
-      const remaining = Math.max(0, 3600000 - elapsed);
+      const remaining = context.remainingMs ?? 0;
 
       const { ImpersonationBanner } =
         await import("@/components/super-admin/common/impersonation-banner");

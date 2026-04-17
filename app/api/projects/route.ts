@@ -17,6 +17,8 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { isProjectsEnabled } from "@/lib/config/app";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +63,8 @@ export async function GET() {
 
     return NextResponse.json(userProjects);
   } catch (error) {
-    console.error("Projects GET error:", error);
+    log.error("Projects GET error:", error);
+    captureError(error, "get_projects");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -136,7 +139,8 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
-    console.error("Projects POST error:", error);
+    log.error("Projects POST error:", error);
+    captureError(error, "create_project");
     return NextResponse.json({ error: t("createFailed") }, { status: 500 });
   }
 }

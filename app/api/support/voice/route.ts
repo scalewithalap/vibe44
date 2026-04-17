@@ -18,6 +18,8 @@ import { getVoiceProvider } from "@/lib/voice";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -118,7 +120,8 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error("[Voice] Error:", error);
+    log.error("[Voice] Error:", error);
+    captureError(error, "voice_generation");
     return NextResponse.json(
       { error: tSupport("serverActions.voiceGenerationError") },
       { status: 500 },

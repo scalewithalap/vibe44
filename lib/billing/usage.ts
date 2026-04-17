@@ -39,6 +39,8 @@
 import { isCreditsEnabled, getTierCredits } from "@/lib/config";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
 
@@ -173,7 +175,8 @@ export async function deductCredits(
     });
 
     if (error) {
-      console.error("[BILLING] RPC error:", error);
+      log.error("[BILLING] RPC error:", error);
+      captureError(error, "billing_rpc_error");
       return {
         success: false,
         error: "RPC_ERROR",
@@ -211,7 +214,8 @@ export async function deductCredits(
       amountDeducted: result.amount_deducted,
     };
   } catch (err) {
-    console.error("[BILLING] Unexpected error in deductCredits:", err);
+    log.error("[BILLING] Unexpected error in deductCredits:", err);
+    captureError(err, "billing_deduct_credits_unexpected");
     return {
       success: false,
       error: "RPC_ERROR",

@@ -33,6 +33,8 @@ import {
   deletePasskey,
   renamePasskey,
 } from "@/app/actions/passkeys";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -91,8 +93,9 @@ export function PasskeySettings() {
     try {
       const data = await listPasskeys();
       setPasskeyList(data);
-    } catch {
-      console.error("Failed to load passkeys");
+    } catch (error) {
+      log.error("Failed to load passkeys:", error);
+      captureError(error, "passkey_list_load_failed");
     } finally {
       setLoading(false);
     }

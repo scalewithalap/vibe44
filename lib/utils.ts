@@ -166,3 +166,42 @@ export function getClientIp(
 
   return fallback;
 }
+
+/**
+ * Executes an async mapping function over an array with a concurrency limit using a worker pool.
+ * This is more efficient than chunked Promise.all for avoiding unnecessary idle time.
+ * @param items The items to process
+ * @param limit Maximum number of concurrent executions
+ * @param mapper The async function to apply to each item
+ * @returns Array of results mapped to the input items
+ */
+export async function mapConcurrent<T, R>(
+  items: T[],
+  limit: number,
+  mapper: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let currentIndex = 0;
+  let hasError = false;
+
+  const worker = async () => {
+    while (currentIndex < items.length && !hasError) {
+      const index = currentIndex++;
+      try {
+        results[index] = await mapper(items[index], index);
+      } catch (err) {
+        hasError = true;
+        throw err;
+      }
+    }
+  };
+
+  const workers = Array.from(
+    { length: Math.min(limit, items.length) },
+    () => worker()
+  );
+
+  await Promise.all(workers);
+  return results;
+}
+

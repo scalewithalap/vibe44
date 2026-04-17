@@ -20,6 +20,8 @@ import { getSTTProvider, isSTTEnabled } from "@/lib/voice";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +158,8 @@ export async function POST(request: NextRequest) {
       words: result.words,
     });
   } catch (error) {
-    console.error("[Voice STT] Error:", error);
+    log.error("[Voice STT] Error:", error);
+    captureError(error, "voice_stt");
     return NextResponse.json(
       { error: tSupport("serverActions.voiceGenerationError") },
       { status: 500 },

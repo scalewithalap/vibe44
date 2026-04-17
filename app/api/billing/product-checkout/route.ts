@@ -22,6 +22,8 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -152,9 +154,13 @@ export async function POST(request: NextRequest) {
             userEmail = guestEmail;
           } else {
             // Edge case: user was reported as existing but can't be found
-            console.error(
+            log.error(
               "[ProductCheckout] User reported as existing but not found:",
               guestEmail,
+            );
+            captureError(
+              new Error("User reported as existing but not found"),
+              "product_checkout_guest_lookup",
             );
             return NextResponse.json(
               { error: tBilling("accountCreateError") },
@@ -162,10 +168,8 @@ export async function POST(request: NextRequest) {
             );
           }
         } else {
-          console.error(
-            "[ProductCheckout] Failed to create user:",
-            createError,
-          );
+          log.error("[ProductCheckout] Failed to create user:", createError);
+          captureError(createError, "product_checkout_guest_create");
           return NextResponse.json(
             { error: tBilling("accountCreateError") },
             { status: 500 },
@@ -220,9 +224,6 @@ export async function POST(request: NextRequest) {
           { status: 500 },
         );
       }
-
-      // Suppress unused variable warning — kept for future logging
-      void isNewAccount;
     } else {
       return NextResponse.json(
         {
@@ -286,7 +287,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success || !result.checkoutUrl) {
-      console.error("[ProductCheckout] Checkout failed:", result.error);
+      log.error("[ProductCheckout] Checkout failed:", result.error);
+      captureError(result.error, "product_checkout_session");
       return NextResponse.json(
         { error: tBilling("checkoutSessionError") },
         { status: 500 },
@@ -306,7 +308,8 @@ export async function POST(request: NextRequest) {
       checkoutUrl: result.checkoutUrl,
     });
   } catch (error) {
-    console.error("[ProductCheckout] Unexpected error:", error);
+    log.error("[ProductCheckout] Unexpected error:", error);
+    captureError(error, "product_checkout_fatal");
 
     // Clean up orphaned auth user
     if (createdUserId) {

@@ -41,6 +41,8 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -102,7 +104,6 @@ export async function POST(request: NextRequest) {
     // 2. Create user via Supabase Admin API (atomic — handles duplicates)
     // -------------------------------------------------------------------------
     const supabaseAdmin = getSupabaseAdmin();
-    let isNewAccount = false;
 
     const { data: newUser, error: createError } =
       await supabaseAdmin.auth.admin.createUser({
@@ -131,17 +132,19 @@ export async function POST(request: NextRequest) {
           userId = existingUser.id;
         } else {
           // Edge case: user was reported as existing but can't be found
-          console.error(
+          log.error(
             "[GuestCheckout] User reported as existing but not found:",
             email,
           );
+          captureError(new Error("User reported as existing but not found"), "guest_checkout_user_missing");
           return NextResponse.json(
             { error: tBilling("accountCreateError") },
             { status: 500 },
           );
         }
       } else {
-        console.error("[GuestCheckout] Failed to create user:", createError);
+        log.error("[GuestCheckout] Failed to create user:", createError);
+        captureError(createError, "guest_checkout_user_create_failed");
         return NextResponse.json(
           { error: tBilling("accountCreateError") },
           { status: 500 },
@@ -151,7 +154,6 @@ export async function POST(request: NextRequest) {
       // Brand-new user created successfully
       userId = newUser.user.id;
       createdUserId = userId;
-      isNewAccount = true;
 
       // Insert profile for new user
       try {
@@ -164,7 +166,7 @@ export async function POST(request: NextRequest) {
         });
       } catch (profileError) {
         // Profile may already exist if trigger created it — that's fine
-        console.warn(
+        log.warn(
           "[GuestCheckout] Profile insert skipped (may already exist via trigger):",
           profileError,
         );
@@ -182,7 +184,7 @@ export async function POST(request: NextRequest) {
           });
 
         if (linkError || !linkData?.properties?.action_link) {
-          console.warn(
+          log.warn(
             "[GuestCheckout] Failed to generate password reset link:",
             linkError,
           );
@@ -197,7 +199,7 @@ export async function POST(request: NextRequest) {
         }
       } catch (emailError) {
         // Non-critical — user can still use "Forgot Password" flow
-        console.warn(
+        log.warn(
           "[GuestCheckout] Failed to send password reset email:",
           emailError,
         );
@@ -208,9 +210,6 @@ export async function POST(request: NextRequest) {
         { status: 500 },
       );
     }
-
-    // Suppress unused variable warning — kept for future logging
-    void isNewAccount;
 
     // -------------------------------------------------------------------------
     // 5. Get price ID for the selected tier and interval
@@ -237,7 +236,7 @@ export async function POST(request: NextRequest) {
     // -------------------------------------------------------------------------
     // 6. Build success/cancel URLs
     // -------------------------------------------------------------------------
-    const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true${isNewAccount ? "&new=true" : ""}`;
+    const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true`;
     const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
 
     // -------------------------------------------------------------------------
@@ -266,7 +265,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success || !result.checkoutUrl) {
-      console.error("[GuestCheckout] Checkout session failed:", result.error);
+      log.error("[GuestCheckout] Checkout session failed:", result.error);
+      captureError(new Error(result.error || "Checkout session failed"), "guest_checkout_session_failed");
       return NextResponse.json(
         { error: tBilling("checkoutSessionError") },
         { status: 500 },
@@ -290,21 +290,23 @@ export async function POST(request: NextRequest) {
       checkoutUrl: result.checkoutUrl,
     });
   } catch (error) {
-    console.error("[GuestCheckout] Unexpected error:", error);
+    log.error("[GuestCheckout] Unexpected error:", error);
+    captureError(error, "guest_checkout_unexpected_error");
 
     // Clean up orphaned auth user if checkout failed after user creation
     if (createdUserId) {
       try {
         const supabaseAdmin = getSupabaseAdmin();
         await supabaseAdmin.auth.admin.deleteUser(createdUserId);
-        console.warn(
+        log.warn(
           `[GuestCheckout] Cleaned up orphaned user: ${createdUserId}`,
         );
       } catch (cleanupError) {
-        console.error(
+        log.error(
           "[GuestCheckout] Failed to clean up orphaned user:",
           cleanupError,
         );
+        captureError(cleanupError, "guest_checkout_cleanup_failed");
       }
     }
 

@@ -23,6 +23,8 @@ import { validateAndResolveDownloadToken } from "@/lib/downloads";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { isDigitalProductsEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +74,8 @@ export async function GET(
     // The signed URL handles the actual file delivery
     return NextResponse.redirect(resolution.downloadUrl!, 302);
   } catch (error) {
-    console.error("[Downloads] Unexpected error:", error);
+    log.error("[Downloads] Unexpected error:", error);
+    captureError(error, "download_file");
     return NextResponse.json(
       { error: "Download failed. Please try again." },
       { status: 500 },

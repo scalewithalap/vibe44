@@ -86,11 +86,13 @@ describe("API Keys Service", () => {
       expect(key).toHaveLength(72);
     });
 
-    it("should generate prefix as first 15 chars of key", async () => {
+    it("should generate prefix as first 13 chars of key and last 5 chars", async () => {
       const { generateApiKey } = await import("@/lib/api-keys");
       const { key, keyPrefix } = generateApiKey();
 
-      expect(keyPrefix).toBe(`${key.substring(0, 13)}......${key.substring(key.length - 5)}`);
+      expect(keyPrefix).toBe(
+        `${key.substring(0, 13)}......${key.substring(key.length - 5)}`,
+      );
     });
 
     it("should generate deterministic hash from the key", async () => {

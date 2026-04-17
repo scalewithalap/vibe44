@@ -31,6 +31,7 @@ import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { sendContactNotificationEmail } from "@/lib/email";
 import { getContactSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import { getTranslations } from "next-intl/server";
 import { verifyAdmin } from "@/lib/admin";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -131,14 +132,14 @@ export async function submitContactForm(input: {
         submittedAt: new Date().toISOString(),
         locale,
       }).catch((err) => {
-        console.error("[submitContactForm] Email notification failed:", err);
+        log.error("[submitContactForm] Email notification failed:", err);
       });
     }
 
     return { success: true, data: { id: submission.id } };
   } catch (error) {
     captureError(error, "submitContactForm");
-    console.error("[submitContactForm] Error:", error);
+    log.error("[submitContactForm] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -180,7 +181,7 @@ export async function getContactSubmissions(): Promise<
     };
   } catch (error) {
     captureError(error, "getContactSubmissions");
-    console.error("[getContactSubmissions] Error:", error);
+    log.error("[getContactSubmissions] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -228,7 +229,7 @@ export async function getContactSubmissionById(
     return { success: true, data: submission };
   } catch (error) {
     captureError(error, "getContactSubmissionById");
-    console.error("[getContactSubmissionById] Error:", error);
+    log.error("[getContactSubmissionById] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -281,7 +282,7 @@ export async function updateContactSubmission(input: {
     return { success: true };
   } catch (error) {
     captureError(error, "updateContactSubmission");
-    console.error("[updateContactSubmission] Error:", error);
+    log.error("[updateContactSubmission] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -318,7 +319,7 @@ export async function deleteContactSubmission(
     return { success: true };
   } catch (error) {
     captureError(error, "deleteContactSubmission");
-    console.error("[deleteContactSubmission] Error:", error);
+    log.error("[deleteContactSubmission] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -347,7 +348,7 @@ export async function getNewContactCount(): Promise<ActionResult<number>> {
     return { success: true, data: result[0]?.count || 0 };
   } catch (error) {
     captureError(error, "getNewContactCount");
-    console.error("[getNewContactCount] Error:", error);
+    log.error("[getNewContactCount] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }

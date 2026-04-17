@@ -18,6 +18,8 @@ import { eq, desc, and } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 const statusSchema = z
   .enum(["open", "in_progress", "waiting", "resolved", "closed"])
@@ -133,7 +135,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(enrichedTickets);
   } catch (error) {
-    console.error("[Admin Support Tickets] Error:", error);
+    log.error("[Admin Support Tickets] Error:", error);
+    captureError(error, "admin_support_tickets_fetch_failed");
     return NextResponse.json(
       { error: tAdmin("fetchTicketsError") }, // Fallback to avoid breaking catch. Use tAdmin("fetchTicketsError") if available.
       { status: 500 },

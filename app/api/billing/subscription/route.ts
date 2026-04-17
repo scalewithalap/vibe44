@@ -14,6 +14,8 @@ import { db } from "@/lib/db";
 import { profiles, subscriptions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +83,8 @@ export async function GET() {
       subscription,
     });
   } catch (error) {
-    console.error("Subscription GET error:", error);
+    log.error("Subscription GET error:", error);
+    captureError(error, "get_subscription");
     return NextResponse.json(
       { error: "Failed to fetch subscription" }, // Fallback to avoid exposing explicit error key failure? tBilling("billingDataFetchError")
       { status: 500 },

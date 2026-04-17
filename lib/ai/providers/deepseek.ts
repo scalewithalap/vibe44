@@ -27,6 +27,7 @@ import type {
   IntentResult,
   EmbeddingResult,
 } from "../types";
+import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -217,7 +218,7 @@ export class DeepSeekProvider implements AIProvider {
         language: typeof parsed.language === "string" ? parsed.language : "en",
       };
     } catch (error) {
-      console.error("[DeepSeekProvider] Intent classification error:", error);
+      log.error("[DeepSeekProvider] Intent classification error:", error);
       return defaultResult;
     }
   }

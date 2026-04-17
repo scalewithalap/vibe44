@@ -55,6 +55,7 @@ import {
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // POLAR CLIENT
@@ -154,7 +155,8 @@ export class PolarProvider implements PaymentProvider {
         sessionId: checkout.id,
       };
     } catch (error) {
-      console.error("[PolarProvider] createCheckoutSession error:", error);
+      log.error("[PolarProvider] createCheckoutSession error:", error);
+      captureError(error, "polar_checkout_error");
       return {
         success: false,
         error:
@@ -196,7 +198,8 @@ export class PolarProvider implements PaymentProvider {
         portalUrl: portalUrl.toString(),
       };
     } catch (error) {
-      console.error("[PolarProvider] createBillingPortalSession error:", error);
+      log.error("[PolarProvider] createBillingPortalSession error:", error);
+      captureError(error, "polar_portal_error");
       return {
         success: false,
         error:
@@ -332,7 +335,8 @@ export class PolarProvider implements PaymentProvider {
       );
       return result;
     } catch (error) {
-      console.error("[PolarProvider] handleWebhook error:", error);
+      log.error("[PolarProvider] handleWebhook error:", error);
+      captureError(error, "polar_webhook_unexpected");
 
       // Log failure if we started tracking
       if (logId) {
@@ -446,7 +450,8 @@ export class PolarProvider implements PaymentProvider {
           await convertAffiliateReferral(referralId, amount);
         }
       } catch (error) {
-        console.error("[PolarProvider] Failed to grant tier access:", error);
+        log.error("[PolarProvider] Failed to grant tier access:", error);
+        captureError(error, "polar_tier_grant_error");
         // Non-critical - continue to invoice creation
       }
     }
@@ -469,7 +474,8 @@ export class PolarProvider implements PaymentProvider {
           `[PolarProvider] Created invoice for user ${userId} (amount: ${amount})`,
         );
       } catch (error) {
-        console.error("[PolarProvider] Failed to create invoice:", error);
+        log.error("[PolarProvider] Failed to create invoice:", error);
+        captureError(error, "polar_invoice_creation_error");
       }
     }
 
@@ -646,7 +652,7 @@ export class PolarProvider implements PaymentProvider {
         cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
       };
     } catch (error) {
-      console.error("[PolarProvider] getSubscription error:", error);
+      log.error("[PolarProvider] getSubscription error:", error);
       return null;
     }
   }
@@ -681,7 +687,8 @@ export class PolarProvider implements PaymentProvider {
         });
       }
     } catch (error) {
-      console.error("[PolarProvider] cancelSubscription error:", error);
+      log.error("[PolarProvider] cancelSubscription error:", error);
+      captureError(error, "polar_cancel_subscription_error");
       throw error;
     }
   }
@@ -710,14 +717,14 @@ export class PolarProvider implements PaymentProvider {
       // Check if customer exists by email (server-side filtered, limit 1)
       // customers.list() returns Promise<PageIterator> — await first, then iterate
       const customerPages = await polar.customers.list({ email, limit: 1 });
-      for await (const page of customerPages) {
-        const items = page.result?.items;
+      const firstPage = await customerPages[Symbol.asyncIterator]().next();
+      if (!firstPage.done) {
+        const items = firstPage.value.result?.items;
         if (items && items.length > 0) {
           const customer = items[0];
           await saveCustomerId(userId, customer.id);
           return customer.id;
         }
-        break; // Server-side filtered with limit:1; only one page expected
       }
 
       // Create new customer if not found
@@ -732,7 +739,8 @@ export class PolarProvider implements PaymentProvider {
       await saveCustomerId(userId, newCustomer.id);
       return newCustomer.id;
     } catch (error) {
-      console.error("[PolarProvider] getOrCreateCustomer error:", error);
+      log.error("[PolarProvider] getOrCreateCustomer error:", error);
+      captureError(error, "polar_get_or_create_customer_error");
       throw error;
     }
   }
@@ -759,7 +767,7 @@ export class PolarProvider implements PaymentProvider {
       // Polar handles payments as MoR and does not expose card details
       return [];
     } catch (error) {
-      console.error("[PolarProvider] getPaymentMethods error:", error);
+      log.error("[PolarProvider] getPaymentMethods error:", error);
       return [];
     }
   }

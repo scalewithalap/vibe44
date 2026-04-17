@@ -15,6 +15,8 @@
 import { RPCHandler } from "@orpc/server/fetch";
 import { onError } from "@orpc/server";
 import { router } from "@/lib/rpc/router";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +24,8 @@ export const dynamic = "force-dynamic";
 const handler = new RPCHandler(router, {
   interceptors: [
     onError((error) => {
-      console.error("[oRPC Error]", error);
+      log.error("[oRPC Error]", error);
+      captureError(error, "orpc_handler");
     }),
   ],
 });

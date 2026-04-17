@@ -98,41 +98,6 @@ export default function OnboardingPage() {
     checkStatus();
   }, []);
 
-  // Handle "Enter" key to advance steps seamlessly
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if modifier keys are pressed
-      if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey)
-        return;
-
-      // Ignore if loading, initially loading, or already completed
-      if (loading || initialLoading || step > 5) return;
-
-      if (step === 1 && fullName.trim()) {
-        updateStep(2);
-      } else if (step === 2) {
-        updateStep(3);
-      } else if (step === 3 && goals.length > 0) {
-        updateStep(4);
-      } else if (step === 4) {
-        updateStep(5);
-      } else if (step === 5) {
-        updateStep(5, true);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [step, fullName, goals, loading, initialLoading]);
-
-  const toggleGoal = (goalId: string) => {
-    setGoals((prev) =>
-      prev.includes(goalId)
-        ? prev.filter((g) => g !== goalId)
-        : [...prev, goalId],
-    );
-  };
-
   const updateStep = useCallback(
     async (newStep: number, completed = false) => {
       setLoading(true);
@@ -219,6 +184,41 @@ export default function OnboardingPage() {
       tCommon,
     ],
   );
+
+  const toggleGoal = (goalId: string) => {
+    setGoals((prev) =>
+      prev.includes(goalId)
+        ? prev.filter((g) => g !== goalId)
+        : [...prev, goalId],
+    );
+  };
+
+  // Handle "Enter" key to advance steps seamlessly
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if modifier keys are pressed
+      if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey)
+        return;
+
+      // Ignore if loading, initially loading, or already completed
+      if (loading || initialLoading || step > 5) return;
+
+      if (step === 1 && fullName.trim()) {
+        updateStep(2);
+      } else if (step === 2) {
+        updateStep(3);
+      } else if (step === 3 && goals.length > 0) {
+        updateStep(4);
+      } else if (step === 4) {
+        updateStep(5);
+      } else if (step === 5) {
+        updateStep(5, true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [step, fullName, goals, loading, initialLoading, updateStep]);
 
   const stepVariants: Variants = {
     hidden: { opacity: 0, x: 20 },

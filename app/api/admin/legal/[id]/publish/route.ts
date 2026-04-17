@@ -15,6 +15,8 @@ import {
   unpublishLegalDocument,
 } from "@/lib/legal-generator";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +45,8 @@ export async function POST(
       document,
     });
   } catch (error) {
-    console.error("Legal document publish error:", error);
+    log.error("Legal document publish error:", error);
+    captureError(error, "admin_legal_publish_failed");
     return NextResponse.json(
       {
         error: t("publishFailed"),
@@ -78,7 +81,8 @@ export async function DELETE(
       document,
     });
   } catch (error) {
-    console.error("Legal document unpublish error:", error);
+    log.error("Legal document unpublish error:", error);
+    captureError(error, "admin_legal_unpublish_failed");
     return NextResponse.json({ error: t("unpublishFailed") }, { status: 500 });
   }
 }

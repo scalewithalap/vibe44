@@ -31,6 +31,8 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -163,7 +165,8 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success) {
-      console.error("[Checkout] Failed:", result.error);
+      log.error("[Checkout] Failed:", result.error);
+      captureError(new Error(result.error || "Checkout failed"), "billing_checkout_failed");
       return NextResponse.json(
         { error: result.error || tBilling("checkoutSessionError") },
         { status: 500 },
@@ -176,7 +179,8 @@ export async function POST(request: NextRequest) {
       sessionId: result.sessionId,
     });
   } catch (error) {
-    console.error("[Checkout] Unexpected error:", error);
+    log.error("[Checkout] Unexpected error:", error);
+    captureError(error, "billing_checkout_unexpected_error");
     return NextResponse.json(
       { error: "Failed to create checkout session" }, // Fallback string if tBilling fails
       { status: 500 },

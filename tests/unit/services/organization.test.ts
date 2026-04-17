@@ -28,6 +28,7 @@ vi.mock("next/headers", () => ({
     get: vi.fn().mockReturnValue(undefined),
     getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
+    delete: vi.fn(),
   }),
 }));
 
@@ -46,11 +47,6 @@ vi.mock("next-intl/server", () => ({
 // Mock Sentry
 vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
-}));
-
-// Mock Impersonation helper
-vi.mock("@/lib/admin/impersonation", () => ({
-  getEffectiveUserId: vi.fn().mockImplementation(async (uid) => uid),
 }));
 
 // Mock activity logger
@@ -127,7 +123,7 @@ vi.mock("@/lib/db/schema", () => ({
   profiles: {
     id: "id",
     subscriptionTier: "subscriptionTier",
-    activeOrgId: "activeOrgId",
+    activeOrganizationId: "activeOrganizationId",
   },
 }));
 

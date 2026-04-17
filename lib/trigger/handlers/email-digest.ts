@@ -19,7 +19,7 @@ import {
   subscriptions,
 } from "@/lib/db/schema";
 import { eq, gte, and, count, isNotNull, inArray } from "drizzle-orm";
-import { sendEmail } from "@/lib/email";
+import { sendBatchEmails } from "@/lib/email";
 import { config, isCreditsEnabled } from "@/lib/config";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 
@@ -195,29 +195,23 @@ export const emailDigestTask = schedules.task({
     for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
       const batch = payloads.slice(i, i + BATCH_SIZE);
 
-      const results = await Promise.allSettled(
-        batch.map((payload) =>
-          sendEmail({
-            to: payload.email,
-            subject: payload.subject,
-            html: payload.html,
-          }),
-        ),
+      const results = await sendBatchEmails(
+        batch.map((payload) => ({
+          to: payload.email,
+          subject: payload.subject,
+          html: payload.html,
+        })),
       );
 
       for (let j = 0; j < results.length; j++) {
         const result = results[j];
-        if (result.status === "fulfilled" && result.value.success) {
+        if (result.success) {
           stats.sent++;
         } else {
           stats.errors++;
-          const reason =
-            result.status === "rejected"
-              ? (result as PromiseRejectedResult).reason
-              : (result.value.error ?? "Unknown send failure");
           logger.error("Failed to send digest", {
             userId: batch[j].userId,
-            error: String(reason),
+            error: String(result.error ?? "Unknown send failure"),
           });
         }
       }

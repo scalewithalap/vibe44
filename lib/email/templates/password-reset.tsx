@@ -9,7 +9,6 @@
  */
 
 import { Button, Heading, Hr, Section, Text } from "@react-email/components";
-import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { PasswordResetEmailProps } from "../types";
 import { interpolate } from "@/lib/email/content";

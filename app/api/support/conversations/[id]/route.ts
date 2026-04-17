@@ -13,6 +13,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -85,7 +87,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
           { status: 404 },
         );
       }
-      console.error("[Conversation] Error:", error);
+      log.error("[Conversation] Error:", error);
+      captureError(error, "get_conversation_detail");
       return NextResponse.json(
         { error: tServerErrors("loadConversationFailed") },
         { status: 500 },
@@ -117,7 +120,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       },
     });
   } catch (error) {
-    console.error("[Conversation] Error:", error);
+    log.error("[Conversation] Error:", error);
+    captureError(error, "get_conversation_detail_fatal");
     return NextResponse.json(
       { error: tServerErrors("loadConversationFailed") },
       { status: 500 },
@@ -173,7 +177,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
           { status: 404 },
         );
       }
-      console.error("[Conversation] Error:", error);
+      log.error("[Conversation] Error:", error);
+      captureError(error, "update_conversation");
       return NextResponse.json(
         { error: tServerErrors("updateConversationFailed") },
         { status: 500 },
@@ -182,7 +187,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({ conversation });
   } catch (error) {
-    console.error("[Conversation] Error:", error);
+    log.error("[Conversation] Error:", error);
+    captureError(error, "update_conversation_fatal");
     return NextResponse.json(
       { error: tServerErrors("updateConversationFailed") },
       { status: 500 },
@@ -217,7 +223,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       .eq("user_id", user.id);
 
     if (error) {
-      console.error("[Conversation] Error:", error);
+      log.error("[Conversation] Error:", error);
+      captureError(error, "delete_conversation");
       return NextResponse.json(
         { error: tSupport("serverActions.deleteConversationError") },
         { status: 500 },
@@ -226,7 +233,8 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
 
     return new Response(null, { status: 204 });
   } catch (error) {
-    console.error("[Conversation] Error:", error);
+    log.error("[Conversation] Error:", error);
+    captureError(error, "delete_conversation_fatal");
     return NextResponse.json(
       { error: tSupport("serverActions.deleteConversationError") },
       { status: 500 },

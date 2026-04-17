@@ -23,6 +23,8 @@
  */
 
 import { Receiver } from "@upstash/qstash";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // RECEIVER INSTANCE
@@ -80,7 +82,7 @@ export async function verifyQStashSignature(
     const signature = request.headers.get("upstash-signature");
 
     if (!signature) {
-      console.error("[QStash] Missing upstash-signature header");
+      log.error("[QStash] Missing upstash-signature header");
       return false;
     }
 
@@ -95,7 +97,8 @@ export async function verifyQStashSignature(
 
     return isValid;
   } catch (error) {
-    console.error("[QStash] Signature verification failed:", error);
+    log.error("[QStash] Signature verification failed:", error);
+    captureError(error, "qstash_signature_verification_failed");
     return false;
   }
 }
@@ -120,7 +123,7 @@ export async function parseVerifiedBody<T = unknown>(
     const signature = request.headers.get("upstash-signature");
 
     if (!signature) {
-      console.error("[QStash] Missing upstash-signature header");
+      log.error("[QStash] Missing upstash-signature header");
       return null;
     }
 
@@ -138,7 +141,8 @@ export async function parseVerifiedBody<T = unknown>(
     const body = JSON.parse(raw) as T;
     return { body, raw };
   } catch (error) {
-    console.error("[QStash] Failed to parse verified body:", error);
+    log.error("[QStash] Failed to parse verified body:", error);
+    captureError(error, "qstash_parse_verified_body_failed");
     return null;
   }
 }

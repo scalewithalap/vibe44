@@ -16,6 +16,8 @@ import { eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { isProjectsEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +73,8 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Projects DELETE error:", error);
+    log.error("Projects DELETE error:", error);
+    captureError(error, "delete_project");
     return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }
@@ -130,7 +133,8 @@ export async function PATCH(
         { status: 400 },
       );
     }
-    console.error("Projects PATCH error:", error);
+    log.error("Projects PATCH error:", error);
+    captureError(error, "update_project");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

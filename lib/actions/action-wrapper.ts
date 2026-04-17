@@ -25,6 +25,7 @@
 
 import { createClient } from "@/lib/auth/server";
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import { getTranslations } from "next-intl/server";
 import type { User } from "@supabase/supabase-js";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -70,7 +71,7 @@ export interface WithAuthOptions {
  * 1. Authenticates via Supabase Auth
  * 2. Loads translations for the given namespace
  * 3. Executes the handler
- * 4. Catches errors → captureError + console.error + ActionResult
+ * 4. Catches errors → captureError + log.error + ActionResult
  */
 export async function withAuth<T>(
   handler: (ctx: AuthContext) => Promise<ActionResult<T>>,
@@ -98,7 +99,7 @@ export async function withAuth<T>(
     return await handler({ userId: user.id, user, t });
   } catch (error) {
     captureError(error, context);
-    console.error(`[${context}] Error:`, error);
+    log.error(`[${context}] Error:`, error);
     return { success: false, error: t("serverError") };
   }
 }

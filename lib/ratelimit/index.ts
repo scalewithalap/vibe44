@@ -43,6 +43,8 @@ import {
   getTierRateLimit,
   getDefaultTierId,
 } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -198,7 +200,8 @@ export async function isIPBanned(ip: string): Promise<boolean> {
     const banned = await redis.get(`${KEYS.bannedIP}${ip}`);
     return banned === "1";
   } catch (error) {
-    console.error("[RATELIMIT] Error checking ban status:", error);
+    log.error("[RATELIMIT] Error checking ban status:", error);
+    captureError(error, "ratelimit_check_ban_status_error");
     return false; // Fail open to not block legitimate traffic
   }
 }
@@ -214,9 +217,10 @@ export async function banIP(ip: string): Promise<void> {
   try {
     const redis = getRedis();
     await redis.setex(`${KEYS.bannedIP}${ip}`, BAN_DURATION, "1");
-    console.warn(`[RATELIMIT] Banned IP ${ip} for ${BAN_DURATION} seconds`);
+    log.warn(`[RATELIMIT] Banned IP ${ip} for ${BAN_DURATION} seconds`);
   } catch (error) {
-    console.error("[RATELIMIT] Error banning IP:", error);
+    log.error("[RATELIMIT] Error banning IP:", error);
+    captureError(error, "ratelimit_ban_ip_error");
   }
 }
 
@@ -251,7 +255,8 @@ export async function recordViolation(ip: string): Promise<boolean> {
 
     return false;
   } catch (error) {
-    console.error("[RATELIMIT] Error recording violation:", error);
+    log.error("[RATELIMIT] Error recording violation:", error);
+    captureError(error, "ratelimit_record_violation_error");
     return false;
   }
 }
@@ -298,7 +303,7 @@ export async function rateLimit(
   } catch (error) {
     // Fail open: allow request when Redis is unavailable for tier-based limiting.
     // Edge rate limiting (edgeRateLimit) already runs fail-closed as the first defense.
-    console.warn(
+    log.warn(
       "[RATELIMIT] Redis unavailable for tier rate limit, failing open:",
       error,
     );
@@ -341,7 +346,8 @@ export async function edgeRateLimit(ip: string): Promise<RateLimitResult> {
     };
   } catch (error) {
     // Fail closed: deny request when Redis is unavailable
-    console.error("[RATELIMIT] Redis unavailable, failing closed:", error);
+    log.error("[RATELIMIT] Redis unavailable, failing closed:", error);
+    captureError(error, "ratelimit_edge_failed_closed");
     return { success: false, limit: 0, remaining: 0, reset: 0, retryAfter: 60 };
   }
 }

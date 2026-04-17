@@ -26,6 +26,7 @@
  */
 
 import { getEmbeddingProvider } from "./index";
+import { log } from "@/lib/system/logger";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
 // -----------------------------------------------------------------------------
@@ -67,7 +68,7 @@ export async function generateEmbedding(text: string): Promise<number[]> {
     const result = await provider.generateEmbedding(text);
     return result.embedding;
   } catch (error) {
-    console.error("[Embeddings] Generation failed:", error);
+    log.error("[Embeddings] Generation failed:", error);
     throw error;
   }
 }
@@ -105,7 +106,7 @@ export async function searchKnowledgeBase(
     const REQUIRED_DIMS = 3072;
     let safeEmbedding = queryEmbedding;
     if (queryEmbedding.length !== REQUIRED_DIMS) {
-      console.warn(
+      log.warn(
         `[Embeddings] Dimension mismatch at RPC boundary: got ${queryEmbedding.length}, need ${REQUIRED_DIMS}. Adjusting.`,
       );
       if (queryEmbedding.length > REQUIRED_DIMS) {
@@ -127,13 +128,13 @@ export async function searchKnowledgeBase(
     });
 
     if (error) {
-      console.error("[Embeddings] Search error:", error);
+      log.error("[Embeddings] Search error:", error);
       return [];
     }
 
     return (data as KnowledgeDoc[]) || [];
   } catch (error) {
-    console.error("[Embeddings] Search failed:", error);
+    log.error("[Embeddings] Search failed:", error);
     return [];
   }
 }

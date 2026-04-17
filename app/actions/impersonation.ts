@@ -28,6 +28,8 @@
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
@@ -162,7 +164,8 @@ export async function startImpersonationAction(
       data: { targetEmail: targetProfile.email },
     };
   } catch (error) {
-    console.error("[startImpersonationAction] Error:", error);
+    log.error("[startImpersonationAction] Error:", error);
+    captureError(error, "start_impersonation");
     return { success: false, error: t("startError") };
   }
 }
@@ -229,7 +232,8 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
 
     return { success: true, data: undefined };
   } catch (error) {
-    console.error("[stopImpersonationAction] Error:", error);
+    log.error("[stopImpersonationAction] Error:", error);
+    captureError(error, "stop_impersonation");
     // Always try to clear cookie on error
     await clearImpersonationCookie();
     return { success: false, error: t("stopError") };
@@ -288,7 +292,8 @@ export async function getImpersonatedUserProfile(): Promise<
 
     return { success: true, data: targetProfile };
   } catch (error) {
-    console.error("[getImpersonatedUserProfile] Error:", error);
+    log.error("[getImpersonatedUserProfile] Error:", error);
+    captureError(error, "get_impersonated_user_profile");
     return {
       success: false,
       error: t("fetchProfileError"),
@@ -313,7 +318,8 @@ export async function getImpersonationStatusAction(): Promise<
     const context = await getImpersonationContext();
     return { success: true, data: context };
   } catch (error) {
-    console.error("[getImpersonationStatusAction] Error:", error);
+    log.error("[getImpersonationStatusAction] Error:", error);
+    captureError(error, "get_impersonation_status");
     return {
       success: true,
       data: { isImpersonating: false },
@@ -385,7 +391,8 @@ export async function getImpersonatedAuthUser(): Promise<
       },
     };
   } catch (error) {
-    console.error("[getImpersonatedAuthUser] Error:", error);
+    log.error("[getImpersonatedAuthUser] Error:", error);
+    captureError(error, "get_impersonated_auth_user");
     return { success: false, error: t("fetchAuthUserError") };
   }
 }

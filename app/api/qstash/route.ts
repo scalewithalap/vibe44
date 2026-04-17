@@ -13,6 +13,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { isDevMode } from "@/lib/config";
 import { parseVerifiedBody, isReceiverConfigured } from "@/lib/qstash/receiver";
 import { handleTrialExpiring } from "@/lib/qstash/handlers/trial-expiring";
@@ -68,10 +69,10 @@ export async function POST(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   // Check if QStash is configured
   if (!isReceiverConfigured()) {
-    console.warn("[QStash] Receiver not configured - skipping verification");
+    log.warn("[QStash] Receiver not configured - skipping verification");
     // In development, allow unverified requests ONLY if explicitly opted in
     if (isDevMode() && process.env.QSTASH_ALLOW_DEV_BYPASS === "true") {
-      console.warn(
+      log.warn(
         "[QStash] ⚠️ DEV BYPASS ACTIVE — signature verification skipped. " +
           "Disable by removing QSTASH_ALLOW_DEV_BYPASS from .env",
       );
@@ -132,6 +133,7 @@ async function processTask(payload: TaskPayload): Promise<NextResponse> {
     });
   } catch (error) {
     log.error(`[QStash] Task ${type} failed:`, error);
+    captureError(error, "qstash_task_failed");
 
     return NextResponse.json(
       {

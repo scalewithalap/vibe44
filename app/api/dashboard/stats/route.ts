@@ -14,6 +14,8 @@ import { db } from "@/lib/db";
 import { profiles, projects, subscriptions } from "@/lib/db/schema";
 import { eq, count } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +83,8 @@ export async function GET() {
       profile: profile || null,
     });
   } catch (error) {
-    console.error("Dashboard stats error:", error);
+    log.error("Dashboard stats error:", error);
+    captureError(error, "get_dashboard_stats");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

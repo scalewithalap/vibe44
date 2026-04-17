@@ -20,6 +20,8 @@ import { verifyAdmin } from "@/lib/admin";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { generateEmbedding } from "@/lib/ai/embeddings";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -93,7 +95,8 @@ export async function GET(request: NextRequest) {
     const { data, count, error } = await query;
 
     if (error) {
-      console.error("[KnowledgeBase API] List error:", error);
+      log.error("[KnowledgeBase API] List error:", error);
+      captureError(error, "admin_kb_list_failed");
       return NextResponse.json(
         { error: "Failed to fetch documents" },
         { status: 500 },
@@ -107,7 +110,8 @@ export async function GET(request: NextRequest) {
       offset,
     });
   } catch (error) {
-    console.error("[KnowledgeBase API] Error:", error);
+    log.error("[KnowledgeBase API] Error:", error);
+    captureError(error, "admin_kb_unexpected_error");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -157,7 +161,8 @@ export async function POST(request: NextRequest) {
       const textToEmbed = `${title}\n\n${content}`;
       embedding = await generateEmbedding(textToEmbed);
     } catch (embeddingError) {
-      console.error("[KnowledgeBase API] Embedding error:", embeddingError);
+      log.error("[KnowledgeBase API] Embedding error:", embeddingError);
+      captureError(embeddingError, "admin_kb_embedding_failed");
       // Continue without embedding - can be regenerated later
     }
 
@@ -179,7 +184,8 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-      console.error("[KnowledgeBase API] Insert error:", error);
+      log.error("[KnowledgeBase API] Insert error:", error);
+      captureError(error, "admin_kb_insert_failed");
       return NextResponse.json(
         { error: "Failed to create document" },
         { status: 500 },
@@ -249,7 +255,8 @@ export async function DELETE(request: NextRequest) {
       .eq("id", id);
 
     if (error) {
-      console.error("[KnowledgeBase API] Delete error:", error);
+      log.error("[KnowledgeBase API] Delete error:", error);
+      captureError(error, "admin_kb_delete_failed");
       return NextResponse.json(
         { error: "Failed to delete document" },
         { status: 500 },
@@ -357,10 +364,11 @@ export async function PATCH(request: NextRequest) {
           updates.embedding_status = "ready";
         }
       } catch (embeddingError) {
-        console.error(
+        log.error(
           "[KnowledgeBase API] Embedding update error:",
           embeddingError,
         );
+        captureError(embeddingError, "admin_kb_embedding_update_failed");
         // Mark as failed so admin can retry later
         updates.embedding_status = "failed";
       }
@@ -375,7 +383,8 @@ export async function PATCH(request: NextRequest) {
       .single();
 
     if (error) {
-      console.error("[KnowledgeBase API] Update error:", error);
+      log.error("[KnowledgeBase API] Update error:", error);
+      captureError(error, "admin_kb_update_failed");
       return NextResponse.json(
         { error: "Failed to update document" },
         { status: 500 },

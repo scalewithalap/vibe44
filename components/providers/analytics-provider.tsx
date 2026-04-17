@@ -18,6 +18,7 @@ import {
   isAnalyticsProviderActive,
   type AnalyticsScriptConfig,
 } from "@/lib/analytics";
+import { isValidInlineScript } from "@/lib/security/xss";
 import { Analytics as VercelAnalyticsComponent } from "@vercel/analytics/next";
 
 // =============================================================================
@@ -51,7 +52,7 @@ function AnalyticsScript({ nonce }: { nonce?: string }) {
       {/* Inline init script (GA4, Mixpanel, PostHog) */}
       {/* SECURITY: Reject scripts containing HTML tags to prevent XSS injection */}
       {scriptConfig.inlineScript &&
-        !/<\/?script/i.test(scriptConfig.inlineScript) && (
+        isValidInlineScript(scriptConfig.inlineScript) && (
           <Script
             id={`analytics-init-${adapter.name}`}
             strategy="afterInteractive"

@@ -41,6 +41,7 @@ import type { AnalyticsAdapter, AnalyticsProvider, EventParams } from "./types";
 import { DEFAULT_ANALYTICS_PROVIDER } from "./types";
 import { isDevMode } from "@/lib/config";
 import { isAnalyticsEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // PROVIDER IMPORT MAP
@@ -170,7 +171,7 @@ export function getAnalyticsAdapter(): AnalyticsAdapter {
     const factory = PROVIDER_FACTORIES[providerType];
     if (!factory) {
       if (isDevMode()) {
-        console.error(`[Analytics] Unknown provider: ${providerType}`);
+        log.error(`[Analytics] Unknown provider: ${providerType}`);
       }
       return SSR_NOOP_ADAPTER;
     }
@@ -183,7 +184,7 @@ export function getAnalyticsAdapter(): AnalyticsAdapter {
       })
       .catch((error) => {
         if (isDevMode()) {
-          console.error("[Analytics] Failed to load adapter:", error);
+          log.error("[Analytics] Failed to load adapter:", error);
         }
         return SSR_NOOP_ADAPTER;
       });
@@ -238,7 +239,7 @@ export function trackEvent(eventName: string, params?: EventParams): void {
     getAnalyticsAdapter().trackEvent(eventName, params);
   } catch (error) {
     if (isDevMode()) {
-      console.error("[Analytics] Failed to track event:", error);
+      log.error("[Analytics] Failed to track event:", error);
     }
   }
 }
@@ -361,7 +362,7 @@ export function identifyUser(
     getAnalyticsAdapter().identify(userId, traits);
   } catch (error) {
     if (isDevMode()) {
-      console.error("[Analytics] Failed to identify user:", error);
+      log.error("[Analytics] Failed to identify user:", error);
     }
   }
 }
@@ -376,7 +377,7 @@ export function resetAnalytics(): void {
     getAnalyticsAdapter().reset();
   } catch (error) {
     if (isDevMode()) {
-      console.error("[Analytics] Failed to reset:", error);
+      log.error("[Analytics] Failed to reset:", error);
     }
   }
 }

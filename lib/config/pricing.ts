@@ -180,9 +180,7 @@ export interface PricingTierConfig {
      *  actual server-side enforcement via Upstash, while this field is used
      *  for UI display on the billing page. */
     apiRequestsPerDay: number;
-    /** Max storage in MB (-1 for unlimited).
-     *  TODO: Wire dynamic enforcement into `app/api/upload/route.ts`.
-     *  Currently deferred — per-file limits provide baseline protection. */
+    /** Max storage in MB (-1 for unlimited). */
     storageMB: number;
   };
 

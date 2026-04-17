@@ -18,6 +18,8 @@ import {
 } from "@/lib/legal-generator";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +56,8 @@ export async function GET(
 
     return NextResponse.json(document);
   } catch (error) {
-    console.error("Legal document GET error:", error);
+    log.error("Legal document GET error:", error);
+    captureError(error, "admin_legal_get_failed");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -101,7 +104,8 @@ export async function PUT(
       document,
     });
   } catch (error) {
-    console.error("Legal document PUT error:", error);
+    log.error("Legal document PUT error:", error);
+    captureError(error, "admin_legal_put_failed");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
@@ -128,7 +132,8 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Legal document DELETE error:", error);
+    log.error("Legal document DELETE error:", error);
+    captureError(error, "admin_legal_delete_failed");
     return NextResponse.json(
       {
         error: t("deleteFailed"),

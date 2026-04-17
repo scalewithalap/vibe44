@@ -16,6 +16,8 @@ import { supportTickets, ticketReplies, profiles } from "@/lib/db/schema";
 import { eq, asc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -122,7 +124,8 @@ export async function GET(
       replies: enrichedReplies,
     });
   } catch (error) {
-    console.error("[Admin Ticket Detail] Error:", error);
+    log.error("[Admin Ticket Detail] Error:", error);
+    captureError(error, "admin_ticket_detail_fetch_failed");
     return NextResponse.json(
       { error: tCommon("fetchTicketFailed") },
       { status: 500 },

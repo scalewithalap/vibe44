@@ -30,6 +30,7 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getDigitalProduct, DEFAULT_DOWNLOAD_EXPIRY_HOURS } from "@/lib/config";
 import type { DigitalProduct } from "@/lib/config/products";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -216,19 +217,21 @@ async function getSignedDownloadUrl(
       .createSignedUrl(filePath, 3600); // 1 hour in seconds
 
     if (error || !data?.signedUrl) {
-      console.error(
+      log.error(
         `[downloads] Failed to create signed URL for ${product.id}:`,
         error,
       );
+      captureError(error, "download_signed_url_error");
       return null;
     }
 
     return data.signedUrl;
   } catch (error) {
-    console.error(
+    log.error(
       `[downloads] Error generating signed URL for ${product.id}:`,
       error,
     );
+    captureError(error, "download_signed_url_unexpected");
     return null;
   }
 }

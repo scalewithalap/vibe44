@@ -39,6 +39,8 @@ import {
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { Button } from "@/components/ui/button";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import type { BillingInterval } from "@/lib/config";
 
 // =============================================================================
@@ -154,7 +156,8 @@ export function GuestCheckoutModal(props: GuestCheckoutModalProps) {
         throw new Error("No checkout URL returned");
       }
     } catch (error) {
-      console.error(`[GuestCheckout:${mode}] Error:`, error);
+      log.error(`[GuestCheckout:${mode}] Error:`, error);
+      captureError(error, `guest_checkout_${mode}_failed`);
       toast.error(error instanceof Error ? error.message : t("errors.error"));
     } finally {
       setIsLoading(false);

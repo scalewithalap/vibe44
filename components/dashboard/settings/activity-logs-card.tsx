@@ -12,6 +12,8 @@
 
 import { useTranslations, useFormatter } from "next-intl";
 import { useEffect, useState, useCallback } from "react";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Activity } from "lucide-react";
@@ -59,7 +61,8 @@ export function ActivityLogsCard() {
         setLogs(data);
       }
     } catch (error) {
-      console.error("Failed to fetch activity logs:", error);
+      log.error("Failed to fetch activity logs:", error);
+      captureError(error, "activity_logs_fetch_failed");
     } finally {
       setLoading(false);
     }

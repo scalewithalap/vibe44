@@ -25,6 +25,7 @@ import type {
   IntentResult,
   EmbeddingResult,
 } from "../types";
+import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -197,7 +198,7 @@ export class AnthropicProvider implements AIProvider {
         language: typeof parsed.language === "string" ? parsed.language : "en",
       };
     } catch (error) {
-      console.error("[AnthropicProvider] Intent classification error:", error);
+      log.error("[AnthropicProvider] Intent classification error:", error);
       return defaultResult;
     }
   }

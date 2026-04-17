@@ -16,6 +16,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +62,8 @@ export async function GET() {
       currentStep: profile?.onboardingStep ?? 0,
     });
   } catch (error) {
-    console.error("Onboarding GET error:", error);
+    log.error("Onboarding GET error:", error);
+    captureError(error, "get_onboarding");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }
@@ -121,7 +124,8 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Onboarding PATCH error:", error);
+    log.error("Onboarding PATCH error:", error);
+    captureError(error, "update_onboarding");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }

@@ -23,6 +23,8 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { isDevMode } from "@/lib/config";
 import { isWaitlistEnabled } from "@/lib/config/app";
 import { checkWaitlistApproval } from "@/app/actions/waitlist";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * G E T.
@@ -61,86 +63,89 @@ export async function GET(request: Request) {
     const { error: exchangeError } =
       await supabase.auth.exchangeCodeForSession(code);
 
-    if (!exchangeError) {
-      // ─── OAuth email verification ────────────────────────────────────
-      // OAuth providers (Google, GitHub, Discord, etc.) verify the user's
-      // email on their end. However, Supabase may not always set
-      // email_confirmed_at for OAuth signups. We mark it explicitly here
-      // so the user is treated as fully verified from the start.
-      try {
-        const {
-          data: { user: oauthUser },
-        } = await supabase.auth.getUser();
+    if (exchangeError) {
+      log.error("[auth/callback] Error exchanging code for session");
+      captureError(exchangeError, "auth_callback_exchange");
 
-        if (oauthUser) {
-          const provider = oauthUser.app_metadata?.provider;
-          const isOAuth = provider && provider !== "email";
+      return NextResponse.redirect(
+        new URL("/login?error=auth_code_error", request.url),
+      );
+    }
 
-          if (isOAuth && !oauthUser.email_confirmed_at) {
-            const admin = createServiceRoleClient();
-            await admin.auth.admin.updateUserById(oauthUser.id, {
-              email_confirm: true,
-            });
-          }
+    // ─── OAuth email verification ────────────────────────────────────
+    // OAuth providers (Google, GitHub, Discord, etc.) verify the user's
+    // email on their end. However, Supabase may not always set
+    // email_confirmed_at for OAuth signups. We mark it explicitly here
+    // so the user is treated as fully verified from the start.
+    try {
+      const {
+        data: { user: oauthUser },
+      } = await supabase.auth.getUser();
+
+      if (oauthUser) {
+        const provider = oauthUser.app_metadata?.provider;
+        const isOAuth = provider && provider !== "email";
+
+        if (isOAuth && !oauthUser.email_confirmed_at) {
+          const admin = createServiceRoleClient();
+          await admin.auth.admin.updateUserById(oauthUser.id, {
+            email_confirm: true,
+          });
         }
-      } catch (verifyError) {
-        // Non-fatal — log and continue. The user can still use the app;
-        // email confirmation is a metadata concern, not a blocker.
-        console.error(
-          "[auth/callback] Failed to mark OAuth email as verified:",
-          verifyError,
-        );
       }
+    } catch (verifyError) {
+      // Non-fatal — log and continue. The user can still use the app;
+      // email confirmation is a metadata concern, not a blocker.
+      log.error("[auth/callback] Failed to mark OAuth email as verified");
+      captureError(verifyError, "auth_callback_verify_oauth");
+    }
 
-      // ─── Waitlist gating ────────────────────────────────────────────
-      // When waitlist is enabled, check if this user's email is approved.
-      // If NOT approved, delete the auth user and redirect with error.
-      if (isWaitlistEnabled()) {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
+    // ─── Waitlist gating ────────────────────────────────────────────
+    // When waitlist is enabled, check if this user's email is approved.
+    // If NOT approved, delete the auth user and redirect with error.
+    if (isWaitlistEnabled()) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
 
-        if (user?.email) {
-          const { approved } = await checkWaitlistApproval(user.email);
+      if (user?.email) {
+        const { approved } = await checkWaitlistApproval(user.email);
 
-          if (!approved) {
-            // Delete the newly-created user via service_role client
-            // (Supabase creates the auth.user BEFORE our callback runs)
-            try {
-              const { createClient: createAdminClient } =
-                await import("@supabase/supabase-js");
-              const adminClient = createAdminClient(
-                process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                process.env.SUPABASE_SECRET_KEY!,
-              );
-              await adminClient.auth.admin.deleteUser(user.id);
-            } catch (deleteError) {
-              console.error(
-                "[auth/callback] Failed to delete unapproved user:",
-                deleteError,
-              );
-            }
-
-            // Sign out the current session so no stale session remains
-            await supabase.auth.signOut();
-
-            return NextResponse.redirect(
-              `${origin}/signup?error=waitlist_not_approved`,
+        if (!approved) {
+          // Delete the newly-created user via service_role client
+          // (Supabase creates the auth.user BEFORE our callback runs)
+          try {
+            const { createClient: createAdminClient } =
+              await import("@supabase/supabase-js");
+            const adminClient = createAdminClient(
+              process.env.NEXT_PUBLIC_SUPABASE_URL!,
+              process.env.SUPABASE_SECRET_KEY!,
             );
+            await adminClient.auth.admin.deleteUser(user.id);
+          } catch (deleteError) {
+            log.error("[auth/callback] Failed to delete unapproved user");
+            captureError(deleteError, "auth_callback_delete_user");
           }
+
+          // Sign out the current session so no stale session remains
+          await supabase.auth.signOut();
+
+          return NextResponse.redirect(
+            `${origin}/signup?error=waitlist_not_approved`,
+          );
         }
       }
+    }
 
-      const forwardedHost = request.headers.get("x-forwarded-host");
-      const isLocalEnv = isDevMode();
+    const forwardedHost = request.headers.get("x-forwarded-host");
+    const isLocalEnv = isDevMode();
 
-      if (isLocalEnv) {
-        return NextResponse.redirect(`${origin}${next}`);
-      } else if (forwardedHost) {
-        return NextResponse.redirect(`https://${forwardedHost}${next}`);
-      } else {
-        return NextResponse.redirect(`${origin}${next}`);
-      }
+    if (isLocalEnv) {
+      return NextResponse.redirect(`${origin}${next}`);
+    } else if (forwardedHost) {
+      return NextResponse.redirect(`https://${forwardedHost}${next}`);
+    } else {
+      return NextResponse.redirect(`${origin}${next}`);
     }
   }
 

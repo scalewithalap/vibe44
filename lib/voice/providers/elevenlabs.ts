@@ -24,6 +24,8 @@ import type {
   STTResult,
   VoiceInfo,
 } from "../types";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // CONFIGURATION
@@ -185,13 +187,14 @@ export class ElevenLabsVoiceProvider implements VoiceProvider {
 
       const audioBuffer = await collectStreamToBuffer(audioStream);
 
-      console.log("[ElevenLabs] Generated audio:", {
+      log.debug("[ElevenLabs] Generated audio:", {
         bytes: audioBuffer.byteLength,
       });
 
       return { audioBuffer, contentType: "audio/mpeg" };
     } catch (error) {
-      console.error("[ElevenLabs] generateVoice error:", error);
+      log.error("[ElevenLabs] generateVoice error:", error);
+      captureError(error, "elevenlabs_generate_voice_error");
       throw error;
     }
   }

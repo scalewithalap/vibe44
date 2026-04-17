@@ -26,6 +26,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import {
   getOnboardingSchemas,
@@ -73,7 +74,7 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
     return { success: true, step };
   } catch (error) {
     captureError(error, "completeOnboardingStep");
-    console.error("[completeOnboardingStep] Error:", error);
+    log.error("[completeOnboardingStep] Error:", error);
     return { success: false, error: t("onboardingUpdateError") };
   }
 }
@@ -115,7 +116,7 @@ export async function completeOnboarding() {
     return { success: true };
   } catch (error) {
     captureError(error, "completeOnboarding");
-    console.error("[completeOnboarding] Error:", error);
+    log.error("[completeOnboarding] Error:", error);
     return { success: false, error: t("onboardingCompleteError") };
   }
 }
@@ -165,7 +166,7 @@ export async function skipOnboarding(reason?: string) {
     return { success: true };
   } catch (error) {
     captureError(error, "skipOnboarding");
-    console.error("[skipOnboarding] Error:", error);
+    log.error("[skipOnboarding] Error:", error);
     return { success: false, error: t("onboardingSkipError") };
   }
 }
@@ -202,7 +203,7 @@ export async function saveOnboardingPreferences(
     return { success: true };
   } catch (error) {
     captureError(error, "saveOnboardingPreferences");
-    console.error("[saveOnboardingPreferences] Error:", error);
+    log.error("[saveOnboardingPreferences] Error:", error);
     return { success: false, error: t("preferencesSaveError") };
   }
 }
@@ -237,7 +238,7 @@ export async function getOnboardingStatus() {
     return profile || { step: 0, completed: false };
   } catch (error) {
     captureError(error, "getOnboardingStatus");
-    console.error("[getOnboardingStatus] Error:", error);
+    log.error("[getOnboardingStatus] Error:", error);
     return null;
   }
 }

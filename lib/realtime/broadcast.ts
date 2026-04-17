@@ -17,6 +17,9 @@
  * ```
  * =============================================================================
  */
+ 
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 /**
  * Send a broadcast message to a Supabase Realtime channel via REST API.
@@ -35,7 +38,7 @@ export async function broadcastToChannel(
   const supabaseServiceKey = process.env.SUPABASE_SECRET_KEY;
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    console.error("[Broadcast] Missing Supabase credentials");
+    log.error("[Broadcast] Missing Supabase credentials");
     return;
   }
 
@@ -59,9 +62,11 @@ export async function broadcastToChannel(
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error("[Broadcast] Failed:", response.status, errorText);
+      log.error("[Broadcast] Failed:", response.status, errorText);
+      captureError(new Error(`Broadcast failed: ${response.status} ${errorText}`), "broadcast_failed");
     }
   } catch (error) {
-    console.error("[Broadcast] Error:", error);
+    log.error("[Broadcast] Error:", error);
+    captureError(error, "broadcast_error");
   }
 }

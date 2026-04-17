@@ -22,7 +22,7 @@
  * @example
  * ```ts
  * if (isDevMode()) {
- *   console.log('Development mode - skipping rate limit');
+ *   log.debug('Development mode - skipping rate limit');
  *   return;
  * }
  * ```

@@ -17,6 +17,8 @@ import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -121,30 +123,39 @@ export async function POST(request: Request) {
           );
         }
 
-        // Estimate current storage usage from the user's folder in this bucket
-        const { data: files } = await supabase.storage
-          .from(bucket)
-          .list(user.id, { limit: 1000 });
+        // Estimate current storage usage from the user's folders across ALL allowed buckets
+        const bucketUsages = await Promise.all(
+          config.storage.allowedBuckets.map(async (b) => {
+            const { data: files } = await supabase.storage
+              .from(b)
+              .list(user.id, { limit: 1000 });
 
-        if (files) {
-          const currentUsageMB = files.reduce(
-            (sum, f) => sum + (f.metadata?.size ?? 0) / (1024 * 1024),
-            0,
-          );
-
-          if (currentUsageMB + fileSizeMB > storageLimitMB) {
-            return NextResponse.json(
-              {
-                error: `Storage limit exceeded. Used: ${Math.round(currentUsageMB)} MB / ${storageLimitMB} MB.`,
-              },
-              { status: 403 },
+            if (!files) return 0;
+            return files.reduce(
+              (sum, f) => sum + (f.metadata?.size ?? 0) / (1024 * 1024),
+              0,
             );
-          }
+          }),
+        );
+
+        const currentUsageMB = bucketUsages.reduce(
+          (total, usage) => total + usage,
+          0,
+        );
+
+        if (currentUsageMB + fileSizeMB > storageLimitMB) {
+          return NextResponse.json(
+            {
+              error: `Storage limit exceeded. Used: ${Math.round(currentUsageMB)} MB / ${storageLimitMB} MB.`,
+            },
+            { status: 403 },
+          );
         }
       }
     } catch (quotaError) {
       // Non-blocking: log but don't reject the upload on quota-check failure
-      console.error("[upload] Storage quota check failed:", quotaError);
+      log.error("[upload] Storage quota check failed:", quotaError);
+      captureError(quotaError, "upload_quota_check");
     }
 
     // Validate content type
@@ -201,7 +212,8 @@ export async function POST(request: Request) {
       .createSignedUploadUrl(path);
 
     if (error || !data) {
-      console.error("Presigned URL error:", error);
+      log.error("Presigned URL error:", error);
+      captureError(error, "upload_presigned_url");
       return NextResponse.json(
         { error: "Failed to generate upload URL" },
         { status: 500 },
@@ -220,7 +232,8 @@ export async function POST(request: Request) {
       publicUrl,
     });
   } catch (error) {
-    console.error("Upload API error:", error);
+    log.error("Upload API error:", error);
+    captureError(error, "upload_api");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

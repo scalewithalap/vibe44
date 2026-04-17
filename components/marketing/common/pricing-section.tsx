@@ -45,6 +45,8 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { GuestCheckoutModal } from "@/components/marketing/interactive/guest-checkout-modal";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 interface PricingSectionProps {
   title?: string;
@@ -207,7 +209,8 @@ export function PricingSection({
         if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
           return;
         }
-        console.error("[PricingSection] Checkout error:", error);
+        log.error("[PricingSection] Checkout error:", error);
+        captureError(error, "pricing_checkout_failed");
         toast.error(tCommon("errorGeneric"));
         setLoadingTier(null);
       }

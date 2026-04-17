@@ -15,6 +15,8 @@ import { db } from "@/lib/db";
 import { invoices } from "@/lib/db/schema";
 import { and, eq, gte, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -102,7 +104,8 @@ export async function GET() {
       data: chartData,
     });
   } catch (error) {
-    console.error("[Analytics Revenue] Error:", error);
+    log.error("[Analytics Revenue] Error:", error);
+    captureError(error, "analytics_revenue_fetch_failed");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

@@ -12,6 +12,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getUserInvoices } from "@/lib/invoices";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +55,8 @@ export async function GET() {
 
     return NextResponse.json(formatted);
   } catch (error) {
-    console.error("Invoices GET error:", error);
+    log.error("Invoices GET error:", error);
+    captureError(error, "get_invoices");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

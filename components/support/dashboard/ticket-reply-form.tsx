@@ -11,6 +11,8 @@ import { useRouter } from "next/navigation";
 import { m, AnimatePresence } from "motion/react";
 import { uploadFile } from "@/lib/storage/upload";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 interface TicketReplyFormProps {
   ticketId: string;
@@ -71,7 +73,8 @@ export function TicketReplyForm({ ticketId }: TicketReplyFormProps) {
         setAttachments((prev) => [...prev, newAttachment]);
         toast.success(t("detail.uploadSuccess"));
       } catch (error) {
-        console.error("Upload error:", error);
+        log.error("Upload error:", error);
+        captureError(error, "ticket_attachment_upload_failed");
         toast.error(t("detail.uploadError"));
       } finally {
         setIsUploading(false);

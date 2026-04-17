@@ -22,6 +22,7 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -145,7 +146,7 @@ export async function updateProfile(values: UserProfileValues) {
     return { success: true };
   } catch (error) {
     captureError(error, "updateProfile");
-    console.error("Failed to update profile:", error);
+    log.error("Failed to update profile:", error);
     return { success: false, error: tAuth("updateProfileError") };
   }
 }

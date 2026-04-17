@@ -29,6 +29,8 @@ import { sendEmail } from "@/lib/email";
 import type { TaskPayload } from "@/lib/qstash";
 import { config, isCreditsEnabled } from "@/lib/config";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 /** Escape HTML entities to prevent XSS in email templates. */
 function escapeHtml(str: string): string {
@@ -223,24 +225,26 @@ export async function handleEmailDigest(
             result.status === "rejected"
               ? (result as PromiseRejectedResult).reason
               : (result.value.error ?? "Unknown send failure");
-          console.error(
+          log.error(
             `[EmailDigest] Failed for user ${batch[j].userId}:`,
             reason,
           );
+          captureError(reason, "qstash_email_digest_send_failed");
         }
       }
     }
 
     const hasMore = activeUsers.length === batchSize;
 
-    console.log("[EmailDigest] Digest complete:", stats);
+    log.debug("[EmailDigest] Digest complete:", stats);
 
     return {
       success: true,
       message: `Sent ${stats.sent}/${stats.checked} digests (${stats.skipped} skipped)${hasMore ? " (more pending)" : ""}`,
     };
   } catch (error) {
-    console.error("[EmailDigest] Digest failed:", error);
+    log.error("[EmailDigest] Digest failed:", error);
+    captureError(error, "qstash_email_digest_failed");
     throw error;
   }
 }

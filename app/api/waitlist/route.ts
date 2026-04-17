@@ -22,6 +22,8 @@ import {
 import { getClientIp } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import { isWaitlistEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +76,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.error("Waitlist error:", error);
+    log.error("Waitlist error:", error);
+    captureError(error, "waitlist_signup");
     return NextResponse.json({ error: t("generic") }, { status: 500 });
   }
 }

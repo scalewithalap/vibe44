@@ -18,7 +18,7 @@ import {
   supportTickets,
   invoices,
 } from "@/lib/db/schema";
-import { eq, sum, count } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "@/app/actions/admin/_shared";
 import { redirect } from "next/navigation";
@@ -37,28 +37,26 @@ export default async function SuperAdminDashboardPage() {
     redirect("/dashboard");
   }
 
-  // 2. Fetch real global metrics from the database concurrently
-  const [[usersRes], [orgsRes], [ticketsRes], [revenueRes]] = await Promise.all(
-    [
-      db.select({ value: count() }).from(profiles),
-      db.select({ value: count() }).from(organizations),
-      db
-        .select({ value: count() })
-        .from(supportTickets)
-        .where(eq(supportTickets.status, "open")),
-      db
-        .select({ value: sum(invoices.amount) })
-        .from(invoices)
-        .where(eq(invoices.status, "paid")),
-    ],
-  );
+  // 2. Fetch real global metrics from the database in a single roundtrip
+  const [metricsRes] = await db.execute<{
+    total_users: number;
+    total_orgs: number;
+    open_tickets: number;
+    total_revenue: string | number | null;
+  }>(sql`
+    SELECT
+      (SELECT count(*)::int FROM ${profiles}) as total_users,
+      (SELECT count(*)::int FROM ${organizations}) as total_orgs,
+      (SELECT count(*)::int FROM ${supportTickets} WHERE ${supportTickets.status} = 'open') as open_tickets,
+      (SELECT sum(${invoices.amount}) FROM ${invoices} WHERE ${invoices.status} = 'paid') as total_revenue
+  `);
 
-  const totalUsers = usersRes?.value ?? 0;
-  const totalOrgs = orgsRes?.value ?? 0;
-  const openTickets = ticketsRes?.value ?? 0;
+  const totalUsers = metricsRes?.total_users ?? 0;
+  const totalOrgs = metricsRes?.total_orgs ?? 0;
+  const openTickets = metricsRes?.open_tickets ?? 0;
   // Fallback to 0 if null, and convert from cents if stored in cents (assuming standard format)
   // Usually revenue is stored in cents, so we divide by 100 for display
-  const totalRevenueCents = Number(revenueRes?.value ?? 0);
+  const totalRevenueCents = Number(metricsRes?.total_revenue ?? 0);
   const totalRevenueFormatted = formatCompactCurrency(totalRevenueCents / 100);
 
   // 3. Map to the MetricCardProps format required by DynamicOverviewStats

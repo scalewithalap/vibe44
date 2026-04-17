@@ -84,17 +84,19 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteConfirmEmail, setDeleteConfirmEmail] = useState("");
 
+  const fullName = initialData?.fullName;
+
   // Memoize avatar fallback to avoid re-computing on every render
   const avatarFallback = useMemo(() => {
-    if (!initialData?.fullName) return "AP";
-    return initialData.fullName
+    if (!fullName) return "AP";
+    return fullName
       .split(" ")
       .filter(Boolean)
       .map((w) => w[0])
       .slice(0, 2)
       .join("")
       .toUpperCase();
-  }, [initialData?.fullName]);
+  }, [fullName]);
 
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(schemas.profile),

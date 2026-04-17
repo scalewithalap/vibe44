@@ -17,6 +17,8 @@ import { logActivity } from "@/lib/activity";
 import { config } from "@/lib/config";
 import { isStorageEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +108,8 @@ export async function POST(request: Request) {
       .createSignedUploadUrl(path, { upsert: true });
 
     if (error || !data) {
-      console.error("Avatar presigned URL error:", error);
+      log.error("Avatar presigned URL error:", error);
+      captureError(error, "avatar_presigned_url");
       return NextResponse.json(
         { error: t("generateUrlFailed") },
         { status: 500 },
@@ -124,7 +127,8 @@ export async function POST(request: Request) {
       publicUrl,
     });
   } catch (error) {
-    console.error("Avatar POST error:", error);
+    log.error("Avatar POST error:", error);
+    captureError(error, "avatar_upload_init");
     return NextResponse.json({ error: t("uploadFailed") }, { status: 500 });
   }
 }
@@ -173,7 +177,8 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ avatarUrl });
   } catch (error) {
-    console.error("Avatar PATCH error:", error);
+    log.error("Avatar PATCH error:", error);
+    captureError(error, "avatar_upload_confirm");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
@@ -213,7 +218,8 @@ export async function DELETE() {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Avatar delete error:", error);
+    log.error("Avatar delete error:", error);
+    captureError(error, "avatar_delete");
     return NextResponse.json({ error: t("deleteFailed") }, { status: 500 });
   }
 }

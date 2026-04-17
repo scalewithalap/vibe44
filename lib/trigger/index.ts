@@ -20,6 +20,7 @@
  */
 
 import { configure } from "@trigger.dev/sdk";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // CONFIGURATION
@@ -33,7 +34,7 @@ export function initTrigger(): void {
   const secretKey = process.env.TRIGGER_SECRET_KEY;
 
   if (!secretKey) {
-    console.warn("[Trigger] TRIGGER_SECRET_KEY not set — tasks will not run");
+    log.warn("[Trigger] TRIGGER_SECRET_KEY not set — tasks will not run");
     return;
   }
 

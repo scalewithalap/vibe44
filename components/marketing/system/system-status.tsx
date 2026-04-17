@@ -30,6 +30,8 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // -----------------------------------------------------------------------------
 // Types
@@ -81,7 +83,8 @@ export function SystemStatus() {
       setData(healthData);
       setLastUpdated(new Date());
     } catch (error) {
-      console.error("Failed to fetch health status", error);
+      log.error("Failed to fetch health status", error);
+      captureError(error, "health_status_fetch_failed");
     } finally {
       setLoading(false);
     }

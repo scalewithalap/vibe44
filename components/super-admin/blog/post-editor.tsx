@@ -51,6 +51,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
 import { LazyMotion, domAnimation, m } from "motion/react";
@@ -230,7 +232,8 @@ export function AdminPostEditor({
         router.refresh();
       }
     } catch (error) {
-      console.error(error);
+      log.error("Post save error:", error);
+      captureError(error, "blog_post_save_failed");
       toast.error(t("saveError"));
     } finally {
       setLoading(false);
@@ -250,7 +253,8 @@ export function AdminPostEditor({
       setCoverImage(result.publicUrl);
       toast.success(t("uploadSuccess"));
     } catch (error) {
-      console.error("Upload error:", error);
+      log.error("Upload error:", error);
+      captureError(error, "blog_post_image_upload_failed");
       toast.error(t("uploadError"));
     } finally {
       setIsUploading(false);

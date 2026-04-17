@@ -20,6 +20,8 @@
 import { db } from "@/lib/db";
 import { activityLogs, apiKeys } from "@/lib/db/schema";
 import { lt, and, eq } from "drizzle-orm";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -70,14 +72,15 @@ export async function handleCleanupSessions(
 
     stats.keysRevoked = revokedKeys.length;
 
-    console.log("[CleanupSessions] Cleanup complete:", stats);
+    log.debug("[CleanupSessions] Cleanup complete:", stats);
 
     return {
       success: true,
       message: `Deleted ${stats.logsDeleted} logs, revoked ${stats.keysRevoked} expired keys`,
     };
   } catch (error) {
-    console.error("[CleanupSessions] Cleanup failed:", error);
+    log.error("[CleanupSessions] Cleanup failed:", error);
+    captureError(error, "qstash_cleanup_sessions_failed");
     throw error;
   }
 }

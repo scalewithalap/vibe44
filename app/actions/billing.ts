@@ -11,6 +11,7 @@
 "use server";
 
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import { getTranslations } from "next-intl/server";
 import { logActivity } from "@/lib/activity";
 import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
@@ -167,7 +168,7 @@ export async function createCheckout(input: CheckoutInput) {
     checkoutUrl = result.checkoutUrl;
   } catch (error) {
     captureError(error, "createCheckout");
-    console.error("[createCheckout] Error:", error);
+    log.error("[createCheckout] Error:", error);
     return { success: false, error: t("checkoutSessionError") };
   }
 
@@ -238,7 +239,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     portalUrl = result.portalUrl;
   } catch (error) {
     captureError(error, "openBillingPortal");
-    console.error("[openBillingPortal] Error:", error);
+    log.error("[openBillingPortal] Error:", error);
     return { success: false, error: t("portalError") };
   }
 
@@ -353,7 +354,7 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
     return { success: true };
   } catch (error) {
     captureError(error, "cancelSubscription");
-    console.error("[cancelSubscription] Error:", error);
+    log.error("[cancelSubscription] Error:", error);
     return { success: false, error: t("subscriptionCancelError") };
   }
 }
@@ -402,7 +403,7 @@ export async function getSubscriptionStatus() {
     return getCachedStatus();
   } catch (error) {
     captureError(error, "getSubscriptionStatus");
-    console.error("[getSubscriptionStatus] Error:", error);
+    log.error("[getSubscriptionStatus] Error:", error);
     return null;
   }
 }
@@ -530,7 +531,7 @@ export async function getBillingData() {
         paymentMethodsData =
           (await provider.getPaymentMethods?.(profile.customerId)) ?? [];
       } catch (pmError) {
-        console.error("[getBillingData] getPaymentMethods error:", pmError);
+        log.error("[getBillingData] getPaymentMethods error:", pmError);
         // Non-critical — continue without payment methods
       }
     }
@@ -670,7 +671,7 @@ export async function getBillingData() {
     return { success: true, data: billingData };
   } catch (error) {
     captureError(error, "getBillingData");
-    console.error("[getBillingData] Error:", error);
+    log.error("[getBillingData] Error:", error);
     return {
       success: false,
       error: t("billingDataFetchError"),
@@ -786,7 +787,7 @@ export async function updateSeats(input: UpdateSeatsInput) {
     return { success: true, seatCount: newSeatCount };
   } catch (error) {
     captureError(error, "updateSeats");
-    console.error("[updateSeats] Error:", error);
+    log.error("[updateSeats] Error:", error);
     return { success: false, error: t("seatUpdateError") };
   }
 }

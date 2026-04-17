@@ -12,6 +12,8 @@
 import { NextResponse } from "next/server";
 import { getPublishedLegalDocument } from "@/lib/legal-generator";
 import type { LegalDocType } from "@/lib/db/schema";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +68,8 @@ export async function GET(
       publishedAt: document.publishedAt,
     });
   } catch (error) {
-    console.error("Legal document GET error:", error);
+    log.error("Legal document GET error:", error);
+    captureError(error, "get_legal_document");
     return NextResponse.json(
       { error: "Failed to fetch document" },
       { status: 500 },

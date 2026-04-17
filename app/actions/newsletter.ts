@@ -36,6 +36,7 @@ import { verifyAdmin } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { captureError } from "@/lib/system/sentry";
+import { log } from "@/lib/system/logger";
 import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
@@ -125,7 +126,7 @@ export async function subscribeToNewsletter(
     return { success: true };
   } catch (error) {
     captureError(error, "subscribeToNewsletter");
-    console.error("[subscribeToNewsletter] Error:", error);
+    log.error("[subscribeToNewsletter] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -169,7 +170,7 @@ export async function getNewsletterSubscribers(): Promise<
     };
   } catch (error) {
     captureError(error, "getNewsletterSubscribers");
-    console.error("[getNewsletterSubscribers] Error:", error);
+    log.error("[getNewsletterSubscribers] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -207,7 +208,7 @@ export async function deleteNewsletterSubscriber(
     return { success: true };
   } catch (error) {
     captureError(error, "deleteNewsletterSubscriber");
-    console.error("[deleteNewsletterSubscriber] Error:", error);
+    log.error("[deleteNewsletterSubscriber] Error:", error);
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }

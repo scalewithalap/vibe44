@@ -20,6 +20,8 @@ import { purchases } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { isDigitalProductsEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +98,8 @@ export async function GET(request: NextRequest) {
       expired: isExpired,
     });
   } catch (error) {
-    console.error("[ProductPurchaseStatus] Error:", error);
+    log.error("[ProductPurchaseStatus] Error:", error);
+    captureError(error, "get_purchase_status");
     // Best effort since we are in catch block and cannot await tBilling again if unassigned, but it's assigned above.
     // If it fails before assignment it's a 500 anyway, but we just return a string literal fallback if needed.
     return NextResponse.json(

@@ -24,7 +24,7 @@ import {
   purchases,
   organizations,
 } from "@/lib/db/schema";
-import { eq, and } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 import type {
   PaymentProviderType,
   SubscriptionStatus,
@@ -38,6 +38,7 @@ import {
   isOrganizationsEnabled,
 } from "@/lib/config";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // TYPES
@@ -163,9 +164,28 @@ export async function syncSubscriptionToDb(
       columns: { id: true },
     });
 
-    await Promise.all(
+    /* await Promise.all(
       userOrgs.map((org) => updateOrgSeatCount(org.id, quantity)),
-    );
+    ); */
+
+    // Suggested by Jules by Google
+    if (userOrgs.length > 0) {
+      const orgIds = userOrgs.map((org) => org.id);
+
+      await db
+        .update(organizations)
+        .set({
+          seatCount: quantity,
+          updatedAt: new Date(),
+        })
+        .where(inArray(organizations.id, orgIds));
+
+      if (isDevMode()) {
+        log.debug(
+          `[db-sync] Updated ${orgIds.length} org(s) seat count to ${quantity}`,
+        );
+      }
+    }
   }
 }
 
@@ -552,19 +572,21 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
             );
           } catch (emailError) {
             // Non-fatal: email failure should never block purchase processing
-            console.error(
+            log.error(
               `[db-sync] Failed to send purchase confirmation email for purchase ${purchase.id}:`,
               emailError,
             );
+            captureError(emailError, "db_sync_email_error");
           }
         }
       }
     } catch (error) {
       // Non-fatal: download token failure should never block purchase processing
-      console.error(
+      log.error(
         `[db-sync] Failed to generate download token for purchase ${purchase.id}:`,
         error,
       );
+      captureError(error, "db_sync_download_token_error");
     }
   }
 
@@ -603,10 +625,11 @@ export async function convertAffiliateReferral(
     }
   } catch (error) {
     // Non-fatal: affiliate conversion failure should never block payment processing
-    console.error(
+    log.error(
       `[db-sync] Error converting affiliate referral ${referralId}:`,
       error,
     );
+    captureError(error, "db_sync_affiliate_error");
   }
 }
 

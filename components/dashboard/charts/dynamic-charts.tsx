@@ -35,9 +35,14 @@ const ChartSkeleton = () => {
 // Loading skeleton for stats grid
 const StatsSkeleton = () => (
   <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+    {/*
     {Array.from({ length: 4 }).map((_, i) => (
       <Skeleton key={i} className="h-32 rounded-xl" />
-    ))}
+    ))}*/}
+    <Skeleton className="h-32 rounded-xl" />
+    <Skeleton className="h-32 rounded-xl" />
+    <Skeleton className="h-32 rounded-xl" />
+    <Skeleton className="h-32 rounded-xl" />
   </div>
 );
 

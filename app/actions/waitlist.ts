@@ -36,6 +36,8 @@ import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { verifyAdmin } from "@/lib/admin";
 import { isWaitlistEnabled } from "@/lib/config/app";
 import { revalidatePath } from "next/cache";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import type { ActionResult } from "@/lib/types/action-result";
 
 // -----------------------------------------------------------------------------
@@ -139,7 +141,8 @@ export async function addToWaitlist(
 
     return { success: true };
   } catch (error) {
-    console.error("[addToWaitlist] Error:", error);
+    log.error("[addToWaitlist] Error:", error);
+    captureError(error, "add_to_waitlist");
     const tWaitlist = await getTranslations("Marketing.Waitlist");
     return { success: false, error: tWaitlist("error") };
   }
@@ -214,7 +217,8 @@ export async function getWaitlist(
       data: { entries: resultEntries, nextCursor, hasMore },
     };
   } catch (error) {
-    console.error("[getWaitlist] Error:", error);
+    log.error("[getWaitlist] Error:", error);
+    captureError(error, "get_waitlist");
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -245,7 +249,8 @@ export async function getWaitlistCount(): Promise<ActionResult<number>> {
 
     return { success: true, data: result[0]?.count || 0 };
   } catch (error) {
-    console.error("[getWaitlistCount] Error:", error);
+    log.error("[getWaitlistCount] Error:", error);
+    captureError(error, "get_waitlist_count");
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -312,13 +317,15 @@ export async function approveWaitlistEntry(id: string): Promise<ActionResult> {
       });
     } catch (emailError) {
       // Log but don't fail the approval — the status is already updated
-      console.error("[approveWaitlistEntry] Email send failed:", emailError);
+      log.error("[approveWaitlistEntry] Email send failed:", emailError);
+      captureError(emailError, "approve_waitlist_email");
     }
 
     revalidatePath("/super-admin/waitlist");
     return { success: true };
   } catch (error) {
-    console.error("[approveWaitlistEntry] Error:", error);
+    log.error("[approveWaitlistEntry] Error:", error);
+    captureError(error, "approve_waitlist_entry");
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -358,7 +365,8 @@ export async function rejectWaitlistEntry(id: string): Promise<ActionResult> {
     revalidatePath("/super-admin/waitlist");
     return { success: true };
   } catch (error) {
-    console.error("[rejectWaitlistEntry] Error:", error);
+    log.error("[rejectWaitlistEntry] Error:", error);
+    captureError(error, "reject_waitlist_entry");
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -399,7 +407,8 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
     revalidatePath("/super-admin/waitlist");
     return { success: true };
   } catch (error) {
-    console.error("[removeFromWaitlist] Error:", error);
+    log.error("[removeFromWaitlist] Error:", error);
+    captureError(error, "remove_from_waitlist");
     const t = await getTranslations("Common.serverErrors");
     return { success: false, error: t("generic") };
   }
@@ -435,7 +444,8 @@ export async function checkWaitlistApproval(
 
     return { approved: entry?.status === "approved" };
   } catch (error) {
-    console.error("[checkWaitlistApproval] Error:", error);
+    log.error("[checkWaitlistApproval] Error:", error);
+    captureError(error, "check_waitlist_approval");
     // Fail-open: if we can't check, don't block login
     return { approved: true };
   }

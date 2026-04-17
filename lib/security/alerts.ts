@@ -29,6 +29,8 @@ import { authEvents } from "@/lib/db/schema/security";
 import type { NewAuthEvent } from "@/lib/db/schema/security";
 import { sendEmail } from "@/lib/email";
 import { and, eq, gte, count } from "drizzle-orm";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // CONSTANTS
@@ -70,7 +72,8 @@ export async function logAuthEvent(
     await db.insert(authEvents).values(event);
   } catch (error) {
     // Never fail the parent operation — security logging is best-effort
-    console.error("[security/alerts] Failed to log auth event:", error);
+    log.error("[security/alerts] Failed to log auth event:", error);
+    captureError(error, "security_log_auth_event_failed");
   }
 }
 
@@ -112,7 +115,8 @@ export async function checkAndAlertBruteForce(
       });
     }
   } catch (error) {
-    console.error("[security/alerts] Brute force check failed:", error);
+    log.error("[security/alerts] Brute force check failed:", error);
+    captureError(error, "security_brute_force_check_failed");
   }
 }
 
@@ -136,12 +140,13 @@ export async function sendSecurityAlert(alert: {
       });
     } catch (error) {
       // Email failed — fall through to console
-      console.error("[security/alerts] Email alert failed:", error);
-      console.error(`[SECURITY ALERT] ${alert.subject}\n${alert.body}`);
+      log.error("[security/alerts] Email alert failed:", error);
+      captureError(error, "security_email_alert_failed");
+      log.error(`[SECURITY ALERT] ${alert.subject}\n${alert.body}`);
     }
   } else {
     // No recipient configured — log to console
-    console.error(`[SECURITY ALERT] ${alert.subject}\n${alert.body}`);
+    log.error(`[SECURITY ALERT] ${alert.subject}\n${alert.body}`);
   }
 }
 

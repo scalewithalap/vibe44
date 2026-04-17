@@ -17,17 +17,21 @@ import { eq, desc } from "drizzle-orm";
 
 import { config } from "@/lib/config";
 import { isBlogEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 const BASE_URL = config.app.url;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+
   // Static pages (exclude /blog if blog is disabled)
   const staticRoutes = ["", "/pricing", "/contact", "/privacy", "/terms"];
   if (isBlogEnabled()) staticRoutes.push("/blog");
 
   const staticPages = staticRoutes.map((route) => ({
     url: `${BASE_URL}${route}`,
-    lastModified: new Date(),
+    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: route === "" ? 1 : 0.8,
   }));
@@ -47,12 +51,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
       blogPages = publishedPosts.map((post) => ({
         url: `${BASE_URL}/blog/${post.slug}`,
-        lastModified: post.updatedAt || new Date(),
+        lastModified: post.updatedAt || now,
         changeFrequency: "weekly" as const,
         priority: 0.6,
       }));
     } catch (error) {
-      console.error("[Sitemap] Failed to fetch blog posts:", error);
+      captureError(error, "sitemap");
+      log.error("[Sitemap] Failed to fetch blog posts:", error);
       // Continue with static pages only
     }
   }

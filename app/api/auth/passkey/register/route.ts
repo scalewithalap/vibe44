@@ -28,6 +28,8 @@ import { db } from "@/lib/db";
 import { passkeys, webauthnChallenges } from "@/lib/db/schema";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +84,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
   } catch (error) {
-    console.error("Passkey registration error:", error);
+    log.error("Passkey registration error:", error);
+    captureError(error, "auth_passkey_register_failed");
     return NextResponse.json(
       { error: tAuth("internalServerError") },
       { status: 500 },
@@ -190,7 +193,8 @@ async function handleVerify(
       expectedRPID: rpID,
     });
   } catch (error) {
-    console.error("Verification error:", error);
+    log.error("Verification error:", error);
+    captureError(error, "auth_passkey_verify_failed");
     return NextResponse.json(
       { error: tAuth("regVerificationFailed") },
       { status: 400 },

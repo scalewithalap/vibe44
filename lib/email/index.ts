@@ -27,6 +27,7 @@
  */
 
 import { createElement } from "react";
+import { mapConcurrent } from "@/lib/utils";
 import type {
   EmailProvider,
   EmailResult,
@@ -47,6 +48,8 @@ import type {
 } from "./types";
 import { getEmailContent, interpolate } from "@/lib/email/content";
 import { isEmailEnabled } from "@/lib/config/app";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 import { config } from "@/lib/config";
 
 // Import templates
@@ -144,7 +147,7 @@ async function getEmailProvider(): Promise<EmailProvider> {
       );
 
       if (fallback) {
-        console.warn(
+        log.warn(
           `[Email] ${requestedProvider} not configured, falling back to ${fallback}`,
         );
         switch (fallback) {
@@ -212,7 +215,8 @@ export async function sendEmail(
     const provider = await getEmailProvider();
     return await provider.send(options);
   } catch (error) {
-    console.error("[Email] Failed to send email:", error);
+    log.error("[Email] Failed to send email:", error);
+    captureError(error, "email_send_error");
     return {
       success: false,
       error: error instanceof Error ? error.message : "Failed to send email",
@@ -248,20 +252,13 @@ export async function sendBatchEmails(
       return await provider.sendBatch(emails);
     }
 
-    // Fallback: send in chunks to prevent rate limiting
-    const results: EmailResult[] = [];
-
-    for (let i = 0; i < emails.length; i += BATCH_CONCURRENCY_LIMIT) {
-      const chunk = emails.slice(i, i + BATCH_CONCURRENCY_LIMIT);
-      const chunkResults = await Promise.all(
-        chunk.map((email) => provider.send(email)),
-      );
-      results.push(...chunkResults);
-    }
-
-    return results;
+    // Fallback: send concurrently to prevent rate limiting
+    return await mapConcurrent(emails, BATCH_CONCURRENCY_LIMIT, (email) =>
+      provider.send(email),
+    );
   } catch (error) {
-    console.error("[Email] Failed to send batch emails:", error);
+    log.error("[Email] Failed to send batch emails:", error);
+    captureError(error, "email_batch_send_error");
     return emails.map(() => ({
       success: false,
       error: error instanceof Error ? error.message : "Batch send failed",

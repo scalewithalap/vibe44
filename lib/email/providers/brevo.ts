@@ -10,6 +10,7 @@
 
 import { render } from "@react-email/components";
 import { BrevoClient } from "@getbrevo/brevo";
+import { log } from "@/lib/system/logger";
 import type {
   EmailProvider,
   EmailResult,
@@ -106,9 +107,7 @@ export class BrevoProvider implements EmailProvider {
       const htmlContent =
         options.html || (await this.renderReactToHtml(options.react));
 
-      const toAddresses = Array.isArray(options.to)
-        ? options.to
-        : [options.to];
+      const toAddresses = Array.isArray(options.to) ? options.to : [options.to];
 
       const result = await client.transactionalEmails.sendTransacEmail({
         sender: {
@@ -119,9 +118,10 @@ export class BrevoProvider implements EmailProvider {
         subject: options.subject,
         htmlContent: htmlContent || undefined,
         textContent: options.text,
-        replyTo: (options.replyTo || config.replyToEmail)
-          ? { email: options.replyTo || config.replyToEmail! }
-          : undefined,
+        replyTo:
+          options.replyTo || config.replyToEmail
+            ? { email: options.replyTo || config.replyToEmail! }
+            : undefined,
         cc: options.cc
           ? (Array.isArray(options.cc) ? options.cc : [options.cc]).map(
               (email) => ({ email }),
@@ -145,7 +145,7 @@ export class BrevoProvider implements EmailProvider {
       };
     } catch (error: unknown) {
       const message = extractBrevoError(error);
-      console.error("[BrevoProvider] Send error:", message);
+      log.error("[BrevoProvider] Send error:", message);
       throw new Error(`Brevo error: ${message}`);
     }
   }
@@ -181,7 +181,7 @@ export class BrevoProvider implements EmailProvider {
             ? result.reason.message
             : "Send failed";
 
-        console.error(
+        log.error(
           `[BrevoProvider] Failed to send to ${recipient}: ${errorMsg}`,
         );
 
@@ -191,17 +191,16 @@ export class BrevoProvider implements EmailProvider {
         };
       });
 
-      console.log(
+      log.debug(
         `[BrevoProvider] Batch complete: ${successCount} succeeded, ${failureCount} failed`,
       );
 
       return mapped;
     } catch (error) {
-      console.error("[BrevoProvider] Batch unexpected error:", error);
+      log.error("[BrevoProvider] Batch unexpected error:", error);
       return emails.map(() => ({
         success: false as const,
-        error:
-          error instanceof Error ? error.message : "Batch send failed",
+        error: error instanceof Error ? error.message : "Batch send failed",
       }));
     }
   }

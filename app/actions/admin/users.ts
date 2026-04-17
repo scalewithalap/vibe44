@@ -7,7 +7,7 @@
 
 import { db } from "@/lib/db";
 import { profiles, orgMembers, organizations } from "@/lib/db/schema";
-import { eq, and, gt, lt, or, desc, inArray } from "drizzle-orm";
+import { eq, and, gt, lt, or, desc, inArray, sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { requireAdmin } from "./_shared";
@@ -161,7 +161,7 @@ export async function getUsers(
  * Enriches user records with their highest organization role.
  * Priority: owner > admin > member > null (solo user).
  */
-async function enrichUsersWithOrgRoles<
+export async function enrichUsersWithOrgRoles<
   T extends { id: string; role: string | null },
 >(users: T[]): Promise<(T & { orgRole: string | null })[]> {
   const userIds = users.map((u) => u.id);
@@ -171,10 +171,17 @@ async function enrichUsersWithOrgRoles<
   const memberships = await db
     .select({
       userId: orgMembers.userId,
-      role: orgMembers.role,
+      role: sql<string>`
+        CASE MAX(CASE WHEN ${orgMembers.role} = 'admin' THEN 2 WHEN ${orgMembers.role} = 'member' THEN 1 ELSE 0 END)
+          WHEN 2 THEN 'admin'
+          WHEN 1 THEN 'member'
+          ELSE NULL
+        END
+      `.as("role"),
     })
     .from(orgMembers)
-    .where(inArray(orgMembers.userId, userIds));
+    .where(inArray(orgMembers.userId, userIds))
+    .groupBy(orgMembers.userId);
 
   // 2. Fetch org ownership for these users
   const ownerships = await db
@@ -188,8 +195,7 @@ async function enrichUsersWithOrgRoles<
   const orgRoleMap = new Map<string, string>();
 
   for (const m of memberships) {
-    const current = orgRoleMap.get(m.userId);
-    if (!current || roleRank(m.role) > roleRank(current)) {
+    if (m.role) {
       orgRoleMap.set(m.userId, m.role);
     }
   }
@@ -203,19 +209,6 @@ async function enrichUsersWithOrgRoles<
     ...u,
     orgRole: u.role === "super-admin" ? null : (orgRoleMap.get(u.id) ?? null),
   }));
-}
-
-function roleRank(role: string): number {
-  switch (role) {
-    case "owner":
-      return 3;
-    case "admin":
-      return 2;
-    case "member":
-      return 1;
-    default:
-      return 0;
-  }
 }
 
 // =============================================================================

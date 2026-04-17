@@ -22,6 +22,14 @@ import { profiles } from "./users";
  * Tracks all user conversations with the AI support agent.
  * Admin can view these to monitor quality and assist users.
  */
+export type SupportAttachment = {
+  name: string;
+  url: string;
+  size: number;
+  type: string;
+  path?: string;
+};
+
 export const aiConversations = pgTable(
   "ai_conversations",
   {
@@ -114,8 +122,8 @@ export const supportTickets = pgTable(
   "support_tickets",
   {
     id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
     userId: uuid("user_id")
       .notNull()
       .references(() => profiles.id, { onDelete: "cascade" }),
@@ -140,7 +148,7 @@ export const supportTickets = pgTable(
 
     // Attachments
     attachments: jsonb("attachments")
-      .$type<Array<{ name: string; url: string; size: number; type: string }>>()
+      .$type<Array<SupportAttachment>>()
       .default([]),
 
     // Timestamps
@@ -215,7 +223,7 @@ export const ticketReplies = pgTable(
 
     // Attachments
     attachments: jsonb("attachments")
-      .$type<Array<{ name: string; url: string; size: number; type: string }>>()
+      .$type<Array<SupportAttachment>>()
       .default([]),
 
     // Timestamp

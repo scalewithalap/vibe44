@@ -15,6 +15,7 @@
 
 import { db } from "@/lib/db";
 import { apiUsageLogs, type NewApiUsageLog } from "@/lib/db/schema";
+import { log } from "@/lib/system/logger";
 import { eq, sql, desc, and, gte, lte, count } from "drizzle-orm";
 
 // =============================================================================
@@ -77,7 +78,7 @@ export async function logApiUsage(params: UsageLogParams): Promise<void> {
 
     await db.insert(apiUsageLogs).values(logEntry);
   } catch (error) {
-    console.error("[ApiUsage] Failed to log usage:", error);
+    log.error("[ApiUsage] Failed to log usage:", error);
     // Non-critical - don't throw
   }
 }

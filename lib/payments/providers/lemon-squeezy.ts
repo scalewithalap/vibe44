@@ -60,6 +60,7 @@ import {
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // =============================================================================
 // LEMON SQUEEZY SETUP
@@ -86,7 +87,8 @@ function initLemonSqueezy(): void {
   lemonSqueezySetup({
     apiKey,
     onError: (error) => {
-      console.error("[LemonSqueezy SDK Error]", error);
+      log.error("[LemonSqueezy SDK Error]", error);
+      captureError(error, "lemon_squeezy_sdk_error");
     },
     fetch: ((input: RequestInfo | URL, init?: RequestInit) => {
       const controller = new AbortController();
@@ -212,10 +214,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
         sessionId: data.data.id,
       };
     } catch (error) {
-      console.error(
+      log.error(
         "[LemonSqueezyProvider] createCheckoutSession error:",
         error,
       );
+      captureError(error, "lemon_squeezy_checkout_error");
       return {
         success: false,
         error:
@@ -271,10 +274,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
         portalUrl: url.toString(),
       };
     } catch (error) {
-      console.error(
+      log.error(
         "[LemonSqueezyProvider] createBillingPortalSession error:",
         error,
       );
+      captureError(error, "lemon_squeezy_portal_error");
       return {
         success: false,
         error:
@@ -428,7 +432,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
       );
       return result;
     } catch (error) {
-      console.error("[LemonSqueezyProvider] handleWebhook error:", error);
+      log.error("[LemonSqueezyProvider] handleWebhook error:", error);
+      captureError(error, "lemon_squeezy_webhook_unexpected");
 
       // Log failure if we started tracking
       if (logId) {
@@ -651,10 +656,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
           });
         }
       } catch (error) {
-        console.error(
+        log.error(
           "[LemonSqueezyProvider] Failed to create invoice:",
           error,
         );
+        captureError(error, "lemon_squeezy_invoice_creation_error");
       }
     }
 
@@ -806,10 +812,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
             providerCustomerId: customerId,
           });
         } catch (invoiceError) {
-          console.error(
+          log.error(
             "[LemonSqueezyProvider] Failed to create invoice for order:",
             invoiceError,
           );
+          captureError(invoiceError, "lemon_squeezy_order_invoice_error");
           // Non-critical - don't fail the webhook
         }
       }
@@ -823,10 +830,11 @@ export class LemonSqueezyProvider implements PaymentProvider {
         paymentAmount: amount > 0 ? amount : undefined,
       };
     } catch (error) {
-      console.error(
+      log.error(
         "[LemonSqueezyProvider] Failed to grant access for order:",
         error,
       );
+      captureError(error, "lemon_squeezy_order_access_error");
       return {
         success: false,
         error:
@@ -877,7 +885,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
           : undefined,
       };
     } catch (error) {
-      console.error("[LemonSqueezyProvider] getSubscription error:", error);
+      log.error("[LemonSqueezyProvider] getSubscription error:", error);
+      captureError(error, "lemon_squeezy_get_subscription_error");
       return null;
     }
   }
@@ -915,7 +924,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
         );
       }
     } catch (error) {
-      console.error("[LemonSqueezyProvider] cancelSubscription error:", error);
+      log.error("[LemonSqueezyProvider] cancelSubscription error:", error);
+      captureError(error, "lemon_squeezy_cancel_subscription_error");
       throw error;
     }
   }
@@ -972,7 +982,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
       // Return empty string - will be populated after first checkout
       return "";
     } catch (error) {
-      console.error("[LemonSqueezyProvider] getOrCreateCustomer error:", error);
+      log.error("[LemonSqueezyProvider] getOrCreateCustomer error:", error);
+      captureError(error, "lemon_squeezy_get_or_create_customer_error");
       throw error;
     }
   }
@@ -1048,7 +1059,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       return methods;
     } catch (error) {
-      console.error("[LemonSqueezyProvider] getPaymentMethods error:", error);
+      log.error("[LemonSqueezyProvider] getPaymentMethods error:", error);
+      captureError(error, "lemon_squeezy_get_payment_methods_error");
       return [];
     }
   }

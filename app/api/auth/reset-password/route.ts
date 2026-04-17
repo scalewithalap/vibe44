@@ -15,6 +15,8 @@ import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { getAuthSchemas } from "@/lib/validations";
 import { getClientIp } from "@/lib/utils";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 import {
   edgeRateLimit,
@@ -129,7 +131,8 @@ export async function POST(request: NextRequest) {
         );
 
         if (adminError) {
-          console.error("Admin password reset error:", adminError);
+          log.error("Admin password reset error:", adminError);
+          captureError(adminError, "auth_admin_reset_password_failed");
           await supabase.auth.signOut();
           return NextResponse.json(
             { error: tAuth("resetFailed") },
@@ -137,7 +140,8 @@ export async function POST(request: NextRequest) {
           );
         }
       } else {
-        console.error("Password reset error:", error);
+        log.error("Password reset error:", error);
+        captureError(error, "auth_reset_password_failed");
         await supabase.auth.signOut();
         return NextResponse.json(
           { error: tAuth("resetFailed") },
@@ -160,12 +164,14 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Reset password error:", error);
+    log.error("Reset password error:", error);
+    captureError(error, "auth_reset_password_unexpected");
     try {
       const supabase = await createClient();
       await supabase.auth.signOut();
     } catch (e) {
-      console.error("Failed to sign out after reset error:", e);
+      log.error("Failed to sign out after reset error:", e);
+      captureError(e, "auth_reset_password_signout_failed");
     }
     return NextResponse.json(
       { error: tAuth("resetPasswordFailed") },

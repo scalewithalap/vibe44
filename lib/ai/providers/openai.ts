@@ -22,6 +22,7 @@ import type {
   IntentResult,
   EmbeddingResult,
 } from "../types";
+import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
 // CONFIGURATION
@@ -200,7 +201,7 @@ export class OpenAIProvider implements AIProvider {
         language: typeof parsed.language === "string" ? parsed.language : "en",
       };
     } catch (error) {
-      console.error("[OpenAIProvider] Intent classification error:", error);
+      log.error("[OpenAIProvider] Intent classification error:", error);
       return defaultResult;
     }
   }

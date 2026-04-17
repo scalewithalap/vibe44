@@ -28,6 +28,7 @@ vi.mock("next/headers", () => ({
     get: vi.fn().mockReturnValue(undefined),
     getAll: vi.fn().mockReturnValue([]),
     set: vi.fn(),
+    delete: vi.fn(),
   }),
 }));
 
@@ -39,11 +40,6 @@ vi.mock("next-intl/server", () => ({
 // Mock Sentry
 vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
-}));
-
-// Mock Impersonation helper
-vi.mock("@/lib/admin/impersonation", () => ({
-  getEffectiveUserId: vi.fn().mockImplementation(async (uid) => uid),
 }));
 
 // Mock auth server — passkeys.ts imports requireUser/getUser directly
@@ -63,14 +59,20 @@ vi.mock("@/lib/auth/server", () => ({
 const mockDbSelect = vi.fn();
 const mockDbUpdate = vi.fn();
 const mockDbDelete = vi.fn();
+const mockDbInsert = vi.fn();
 
 vi.mock("@/lib/db", () => ({
   db: {
     select: (...args: unknown[]) => mockDbSelect(...args),
     update: (...args: unknown[]) => mockDbUpdate(...args),
     delete: (...args: unknown[]) => mockDbDelete(...args),
+    insert: (...args: unknown[]) => mockDbInsert(...args),
   },
 }));
+
+mockDbInsert.mockReturnValue({
+  values: vi.fn().mockResolvedValue([{ id: "pk_1" }]),
+});
 
 // Mock schema
 vi.mock("@/lib/db/schema", () => ({
@@ -82,6 +84,16 @@ vi.mock("@/lib/db/schema", () => ({
     backedUp: "backedUp",
     createdAt: "createdAt",
     lastUsedAt: "lastUsedAt",
+  },
+  activityLogs: {
+    id: "id",
+    userId: "userId",
+    action: "action",
+    description: "description",
+    metadata: "metadata",
+    createdAt: "createdAt",
+    ipAddress: "ipAddress",
+    userAgent: "userAgent",
   },
 }));
 

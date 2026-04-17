@@ -12,6 +12,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { getUserActivityLogs } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -68,7 +70,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json(formatted);
   } catch (error) {
-    console.error("Activity logs GET error:", error);
+    log.error("Activity logs GET error:", error);
+    captureError(error, "get_activity_logs");
     return NextResponse.json({ error: t("fetchFailed") }, { status: 500 });
   }
 }

@@ -9,12 +9,15 @@
  */
 
 import { render } from "@react-email/components";
+import { mapConcurrent } from "@/lib/utils";
 import type {
   EmailProvider,
   EmailResult,
   SendEmailOptions,
   EmailConfig,
 } from "../types";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 // ---------------------------------------------------------------------------
 // CONFIGURATION
@@ -122,7 +125,7 @@ export class PostmarkProvider implements EmailProvider {
         // Log a warning if multiple tags were provided so callers know data is lost.
         ...(options.tags && options.tags.length > 1
           ? (() => {
-              console.warn(
+              log.warn(
                 `[PostmarkProvider] Only 1 tag supported per message, but ${options.tags.length} provided. Using first tag: "${options.tags[0]?.value}"`,
               );
               return {};
@@ -144,7 +147,8 @@ export class PostmarkProvider implements EmailProvider {
       const data = await response.json();
 
       if (!response.ok) {
-        console.error("[PostmarkProvider] Send error:", data);
+        log.error("[PostmarkProvider] Send error:", data);
+        captureError(data, "postmark_send_error");
         return {
           success: false,
           error: data.Message || "Failed to send email",
@@ -156,7 +160,8 @@ export class PostmarkProvider implements EmailProvider {
         id: data.MessageID,
       };
     } catch (error) {
-      console.error("[PostmarkProvider] Unexpected error:", error);
+      log.error("[PostmarkProvider] Unexpected error:", error);
+      captureError(error, "postmark_unexpected_error");
       return {
         success: false,
         error: error instanceof Error ? error.message : "Failed to send email",
@@ -183,44 +188,29 @@ export class PostmarkProvider implements EmailProvider {
         const chunk = emails.slice(i, i + POSTMARK_BATCH_LIMIT);
 
         // Render React templates with controlled concurrency
-        const batchEmails: Array<{
-          From: string;
-          To: string;
-          Subject: string;
-          HtmlBody: string;
-          TextBody?: string;
-          ReplyTo?: string;
-          Tag?: string;
-          MessageStream: string;
-        }> = [];
+        const batchEmails = await mapConcurrent(
+          chunk,
+          RENDER_CONCURRENCY,
+          async (options) => {
+            const htmlContent =
+              options.html ||
+              (await this.renderReactToHtml(options.react)) ||
+              "";
+            const from =
+              options.from || `${config.fromName} <${config.fromEmail}>`;
 
-        for (let j = 0; j < chunk.length; j += RENDER_CONCURRENCY) {
-          const renderSlice = chunk.slice(j, j + RENDER_CONCURRENCY);
-          const rendered = await Promise.all(
-            renderSlice.map(async (options) => {
-              const htmlContent =
-                options.html ||
-                (await this.renderReactToHtml(options.react)) ||
-                "";
-              const from =
-                options.from || `${config.fromName} <${config.fromEmail}>`;
-
-              return {
-                From: from,
-                To: Array.isArray(options.to)
-                  ? options.to.join(",")
-                  : options.to,
-                Subject: options.subject,
-                HtmlBody: htmlContent,
-                TextBody: options.text,
-                ReplyTo: options.replyTo || config.replyToEmail,
-                Tag: options.tags?.[0]?.value,
-                MessageStream: "outbound",
-              };
-            }),
-          );
-          batchEmails.push(...rendered);
-        }
+            return {
+              From: from,
+              To: Array.isArray(options.to) ? options.to.join(",") : options.to,
+              Subject: options.subject,
+              HtmlBody: htmlContent,
+              TextBody: options.text,
+              ReplyTo: options.replyTo || config.replyToEmail,
+              Tag: options.tags?.[0]?.value,
+              MessageStream: "outbound",
+            };
+          },
+        );
 
         const response = await fetch(this.batchApiUrl, {
           method: "POST",
@@ -235,7 +225,8 @@ export class PostmarkProvider implements EmailProvider {
         const data = await response.json();
 
         if (!response.ok) {
-          console.error("[PostmarkProvider] Batch send error:", data);
+          log.error("[PostmarkProvider] Batch send error:", data);
+          captureError(data, "postmark_batch_send_error");
           allResults.push(
             ...chunk.map(() => ({
               success: false as const,
@@ -264,7 +255,8 @@ export class PostmarkProvider implements EmailProvider {
 
       return allResults;
     } catch (error) {
-      console.error("[PostmarkProvider] Batch unexpected error:", error);
+      log.error("[PostmarkProvider] Batch unexpected error:", error);
+      captureError(error, "postmark_batch_unexpected_error");
       return emails.map(() => ({
         success: false as const,
         error: error instanceof Error ? error.message : "Batch send failed",

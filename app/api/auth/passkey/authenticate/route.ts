@@ -28,6 +28,8 @@ import { passkeys, webauthnChallenges, profiles } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +69,8 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
   } catch (error) {
-    console.error("Passkey authentication error:", error);
+    log.error("Passkey authentication error:", error);
+    captureError(error, "auth_passkey_authenticate_failed");
     return NextResponse.json({ error: tCommon("generic") }, { status: 500 });
   }
 }
@@ -116,7 +119,7 @@ async function handleVerify(
     .limit(1);
 
   if (!storedPasskey) {
-    console.warn(
+    log.warn(
       `[Passkey Auth] Credential ID not found in DB: ${response.id}`,
     );
     return NextResponse.json(
@@ -226,7 +229,8 @@ async function handleVerify(
     });
 
   if (linkError || !linkData) {
-    console.error("Session creation error:", linkError);
+    log.error("Session creation error:", linkError);
+    captureError(linkError || new Error("Session creation error"), "auth_passkey_session_creation_failed");
     return NextResponse.json(
       { error: tAuth("sessionCreateError") },
       { status: 500 },
@@ -237,7 +241,8 @@ async function handleVerify(
   const tokenHash = linkData.properties?.hashed_token;
 
   if (!tokenHash) {
-    console.error("No hashed_token in generateLink response");
+    log.error("No hashed_token in generateLink response");
+    captureError(new Error("No hashed_token in generateLink response"), "auth_passkey_token_missing");
     return NextResponse.json(
       { error: tAuth("tokenCreateError") },
       { status: 500 },

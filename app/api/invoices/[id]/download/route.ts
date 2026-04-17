@@ -18,6 +18,8 @@ import {
   buildInvoiceData,
 } from "@/lib/invoices";
 import { getTranslations } from "next-intl/server";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
 
 export const dynamic = "force-dynamic";
 
@@ -78,7 +80,8 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error("Invoice download error:", error);
+    log.error("Invoice download error:", error);
+    captureError(error, "download_invoice");
     return NextResponse.json(
       { error: t("generatePdfFailed") },
       { status: 500 },
