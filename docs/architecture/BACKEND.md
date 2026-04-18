@@ -51,26 +51,22 @@ export async function createResource(input: z.infer<typeof schema>) {
 | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
 | `user.ts`                     | Profile CRUD, avatar upload, account deletion with cascade                                                                            |
 | `billing.ts`                  | Checkout, portal, credit deduction, subscription sync                                                                                 |
-| `organization.ts`             | Org CRUD, invite/remove/role change, deletion cascade                                                                                 |
-| `project.ts`                  | Project CRUD with org or user ownership                                                                                               |
-| `admin.ts`                    | User management, impersonation, role changes                                                                                          |
-| `support-tickets.ts`       | Ticket CRUD, replies, status transitions                                                                                              |
-| `knowledge-base.ts`           | KB CRUD, embedding generation, re-embedding                                                                                           |
-| `ai-conversation.ts`          | Conversation CRUD, message creation, context injection                                                                                |
+| `organization.ts`             | Org CRUD, invite/remove/role change (barrel export)                                                                                   |
+| `projects.ts`                 | Project CRUD with org or user ownership                                                                                               |
+| `admin.ts`                    | Super-admin user management, impersonation, system health (barrel export)                                                             |
+| `support-tickets.ts`          | Ticket CRUD, replies, status transitions, AI canned responses                                                                         |
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |
-| `blog.ts`                     | Post CRUD, publish/unpublish, categories                                                                                              |
-| `admin/legal.ts`              | `generateLegalDocAction`, `publishLegalDocAction`, `getLegalDocsAction` — AI legal doc generation, version control, publish/unpublish |
+| `dashboard.ts`                | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                                                       |
+| `admin/legal.ts`              | AI legal doc generation, version control, publish/unpublish                                                                           |
 | `contact.ts`                  | Contact form submission                                                                                                               |
 | `affiliate.ts`                | Registration, referral tracking, payouts                                                                                              |
 | `waitlist.ts`                 | Pre-launch signup                                                                                                                     |
 | `newsletter.ts`               | Newsletter subscription, admin CRUD, source tracking                                                                                  |
-| `notification-preferences.ts` | Email preference toggles                                                                                                              |
-| `analytics.ts`                | Usage data for dashboard charts                                                                                                       |
 | `onboarding.ts`               | Goal selection, profile completion tracking                                                                                           |
-| `activity-log.ts`             | Activity history (36 typed actions)                                                                                                   |
-| `storage.ts`                  | File upload/download, per-tier limits                                                                                                 |
 | `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                                                                                              |
 | `passkeys.ts`                 | WebAuthn registration + login                                                                                                         |
+| `impersonation.ts`            | Super-admin user impersonation session management                                                                                      |
+| `admin/_shared.ts`            | Internal `requireAdmin()` wrapper forActionResult pattern                                                                             |
 
 ### Return Pattern
 
@@ -162,8 +158,9 @@ Runs on every request before App Router:
 | `/api/webhooks/creem`          | POST   | Creem webhooks                                         |
 | `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                  |
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                |
-| `/api/chat`                    | POST   | AI chat (SSE streaming)                                |
-| `/api/voice/*`                 | POST   | TTS/STT (Universal Voice Adapter - ElevenLabs, Murf)   |
+| `/api/chat`                    | POST   | AI chat (SSE streaming)                                                                |
+| `/api/voice/*`                 | POST   | TTS/STT (Universal Voice Adapter - ElevenLabs, Murf)                    |
+| `/api/admin/*`                 | ALL    | Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)         |
 
 ---
 

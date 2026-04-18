@@ -85,7 +85,7 @@ Every directory = one domain. No file serves two masters. Average file: <200 lin
 | `components/ui/`          |   57+ |       ~80 | UI primitives             |
 | `components/marketing/`   |    20 |      ~100 | Landing sections          |
 | `components/dashboard/`   |    31 |      ~120 | Dashboard UI              |
-| `components/super-admin/` |    16 |      ~150 | Admin modules             |
+| `components/super-admin/` |    17 |      ~150 | Admin modules             |
 | `components/auth/`        |    10 |      ~100 | Auth UI                   |
 | `components/support/`     |    11 |      ~120 | Support widgets           |
 | `lib/payments/`           |    10 |      ~150 | Payment adapters          |

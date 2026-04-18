@@ -54,7 +54,7 @@ Product idea + limited time. Need production infra on Day 1 to focus on core bus
 
 Skip the "infrastructure sprint." Go straight to feature development. Need a codebase everyone can onboard to fast.
 
-**You get:** AI-readable architecture docs, 14 workflow playbooks, typed everything, admin dashboard your non-technical co-founder uses from Day 1.
+**You get:** AI-readable architecture docs, 16 workflow playbooks, typed everything, admin dashboard your non-technical co-founder uses from Day 1.
 
 ### 🏢 Agencies & Consultancies (5+ Devs)
 
@@ -582,7 +582,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |           ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |    ✅ 684 tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   |    ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis     |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB  |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

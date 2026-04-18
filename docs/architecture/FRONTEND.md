@@ -552,7 +552,7 @@ app/
         ├── organizations/
         ├── projects/
         ├── settings/
-        └── super-admin/  # 16 admin modules
+        └── super-admin/  # 17 admin modules
 ```
 
 ---

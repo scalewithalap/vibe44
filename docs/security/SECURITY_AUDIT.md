@@ -13,7 +13,7 @@
 | Medium Issues       | 0                                        |
 | Low / Informational | 0 actionable                             |
 | Tables Audited      | 30                                       |
-| Server Actions      | 25                                       |
+| Server Actions      | 27                                       |
 | API Routes          | 14                                       |
 | Webhook Endpoints   | 5 (one per payment provider)             |
 | Unit Tests          | 770+ across 69 files                     |
@@ -344,7 +344,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |    59 |   684 | Actions, utilities, config, payments, auth, security, services |
+| Unit          | Vitest     |    69 |  770+ | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |

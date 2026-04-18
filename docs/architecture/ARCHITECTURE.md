@@ -22,7 +22,7 @@
 | Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                          |
 | Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                   |
 | i18n           | next-intl                               | 3 languages, 14 sub-modules                       |
-| Testing        | Vitest + Playwright                     | 684 unit + 6 E2E suites                           |
+| Testing        | Vitest + Playwright                     | 770+ tests across 69 files                       |
 | API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                   |
 | Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                     |
 
@@ -77,7 +77,7 @@ app/
 │       ├── organizations/# Multi-tenant teams
 │       ├── projects/     # Project CRUD
 │       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│       └── super-admin/  # 16-module admin panel
+│       └── super-admin/  # 17-module admin panel
 └── api/
     ├── auth/callback/    # OAuth + magic link code exchange
     ├── health/           # Service health endpoint
@@ -89,7 +89,7 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 16 admin modules
+├── super-admin/          # 17 admin modules
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
@@ -315,7 +315,7 @@ Feature flags gate UI + server-side logic:
 if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 ```
 
-19 helpers: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`.
+21 helpers: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isVoiceEnabled()`, `isSTTEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`.
 
 ---
 

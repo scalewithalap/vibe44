@@ -1,0 +1,78 @@
+# 🎫 Support Ticket System
+
+Vibe44 includes a built-in, multi-tenant support ticket system that allows users to communicate with support staff directly from their dashboard.
+
+## 🏗️ Architecture
+
+The system is built with a clear separation between the user-facing dashboard and the administrative management panel.
+
+### 🗄️ Database Schema (`lib/db/schema/support.ts`)
+
+- **`supportTickets`**: Stores the main ticket metadata.
+  - `id`, `userId`, `organizationId` (optional, for team tickets)
+  - `subject`, `status` (`open`, `in_progress`, `resolved`, `closed`)
+  - `priority` (`low`, `medium`, `high`, `urgent`)
+  - `category` (`technical`, `billing`, `feature_request`, `other`)
+  - `lastRepliedAt`, `createdAt`, `updatedAt`
+- **`ticketReplies`**: Stores the conversation thread.
+  - `id`, `ticketId`, `userId` (sender)
+  - `content` (Markdown supported)
+  - `isAdmin` (boolean, to distinguish support staff replies)
+  - `attachments` (JSON array of storage URLs)
+
+### ⚡ Server Actions (`app/actions/support-tickets.ts`)
+
+- `createTicketAction`: Initialize a new ticket with initial message.
+- `replyToTicketAction`: Add a new reply to an existing ticket.
+- `updateTicketStatusAction`: Transition ticket state.
+- `updateTicketPriorityAction`: Adjust urgency level.
+- `getTicketThreadAction`: Fetch all replies for a ticket with sender profiles.
+
+### 🔌 API Routes (`app/api/admin/support-tickets/`)
+
+- `GET /api/admin/support-tickets`: List all tickets with advanced filtering for staff.
+- `PATCH /api/admin/support-tickets/[id]`: Admin-only updates (assignment, status).
+
+---
+
+## 👥 User Experience
+
+### Ticket Creation
+Users can create tickets from the **Support** section of their dashboard. They select a category and priority, which helps route the ticket to the correct staff member.
+
+### Conversations
+The ticket view features a real-time-like chat interface with:
+- **Markdown Support**: Rich text for better problem description.
+- **Attachments**: Secure file uploads via Supabase Storage.
+- **Status Tracking**: Visual indicators of whether the ticket is seen or replied to.
+
+---
+
+## 🛠️ Administrative Management
+
+Super-admins manage tickets through the **17-module admin panel** under the "Support Tickets" module.
+
+### Features
+- **Queue Management**: Filter by status, priority, and category.
+- **Canned Responses**: (Coming soon) Templated replies for common issues.
+- **User Impersonation**: Admins can impersonate users to see exactly what they see in the ticket.
+- **Internal Notes**: (In development) Private notes on tickets only visible to staff.
+
+### Workflows
+1. **Triage**: New tickets arrive with `open` status.
+2. **Assignment**: A staff member sets the status to `in_progress`.
+3. **Resolution**: Once solved, the ticket is moved to `resolved`.
+4. **Archive**: Tickets can be `closed` to remove them from active queues.
+
+---
+
+## 🔒 Security & RLS
+
+- **Users**: Can only see tickets they created or those belonging to their active organization.
+- **Admins**: Have full read/write access to all tickets and replies.
+- **Rate Limiting**: Ticket creation is rate-limited to prevent spam (defined in `lib/config/pricing.ts`).
+
+---
+
+**_Built with_ ❤️ _by Scale with Alap._**
+© 2026 Scale with Alap. All rights reserved.

@@ -98,6 +98,7 @@
 - **Creem Customer Persistence** — `getOrCreateCustomer()` checks DB before API; persists new IDs
 - **Dodo Safety Guard** — `if (userId)` check prevents orphaned records; singleton SDK client
 - **Dodo Immediate Cancel** — `immediate` parameter for instant cancellation
+- **Support Ticket System** — Comprehensive help desk with `support_tickets` and `ticket_replies` schema; server actions for status transitions (`open`, `in-progress`, `resolved`, `closed`); localized UI for both users and admins; Zod-validated reply forms; admin dashboard filtering and assignment
 - **Dodo Customer Persistence** — DB-persisted customer IDs reduce API lookups
 - **Polar Event Routing** — `mapPolarEventType()` handles `checkout.updated`, `order.created`, `order.paid`
 - **Sentry Integration** — `captureError()` replaces `console.error` across all providers
@@ -321,7 +322,7 @@
 - **Destructive Workflow Safety** — `disable-model-invocation: true` on deploy, database-migration, remove-mock-data, remove-org-feature — prevents accidental agent auto-invocation
 - **System Prompt** — `.agents/rules/system-prompt.md` with `description` frontmatter, CTO-level role definition, progressive disclosure skill pointers, `<investigate_before_answering>` XML-tagged anti-hallucination rules, and mandatory verification section (`tsc --noEmit`, test suite, build check)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard routes
-- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); TypeScript 6+ strict, `tsup` ESM bundle, 16 Vitest unit tests
+- **CLI Setup Wizard** — `setup-wizard` (`packages/setup-wizard/`); interactive 10-question terminal setup powered by `@clack/prompts` v0.10.1, `picocolors` v1.1.1, `commander` v14.0.3; generates `.env.local` and `.env.local.example` with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders; auto-installs `supabase@latest` as a devDependency before `db push`; supports `--yes` and `--skip-install` flags for CI; runs in-place (no `cd` required); Universal Voice Adapter integration (ElevenLabs/Murf AI); TypeScript 6+ strict, `tsup` ESM bundle, 16 Vitest unit tests
 
 ### 📢 Marketing Pages
 
@@ -385,7 +386,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — 59 files, 684 tests, all passing; real code, mocked boundaries
+- **Unit Tests (Vitest)** — 69 files, 770+ tests, all passing; real code, mocked boundaries
 - **Coverage** — Utilities, services, API, validation, actions (auth, billing, MFA, passkeys, projects)
 - **Security Tests** — SSRF protection (25+ tests covering internal IPs, obfuscated formats, cloud metadata), cryptographic security (`secureRandomString`, `secureRandomHex`), CSP headers
 - **Service Tests** — Downloads (JWT tokens, expiry, signed URLs), billing-usage (atomic credit deduction, usage limits), legal-generator (AI doc synthesis, versioning), blog (3-way SQL joins, i18n fallback), account-deletion (multi-step orchestration with failure recovery)
