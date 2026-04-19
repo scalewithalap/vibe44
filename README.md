@@ -133,6 +133,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 - ✅ Guest Checkout — friction-free payments without account creation
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
 - ✅ Atomic credit deduction with PostgreSQL `FOR UPDATE` row locking
+- ✅ Token-Based Fulfillment — Secure signed download links for digital products
 - ✅ Independent billing toggles — credits and seats independently enabled; seat billing auto-disables when orgs disabled
 
 ### 🎨 Glassmorphism 2.0 — Crystal UI Design System
@@ -201,7 +202,7 @@ Built-in referral tracking with full attribution:
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
 - **Real-Time Sync** — Supabase Realtime subscriptions
 
-### 🛡️ Admin Dashboard (Super Admin RBAC)
+### 🛡️ Admin Dashboard (16 Modules / Super Admin RBAC)
 
 Full-featured admin panel at `/super-admin` — no third-party tools:
 
@@ -237,8 +238,9 @@ Security isn't a feature you add later. It's in every layer:
 | **Input Validation**     | Zod i18n-aware factory +`FloatingLabelInput`                   | SQLi, XSS, malformed data                 |
 | **Session Management**   | Supabase Auth with auto-refresh                                | Session hijacking, token expiry           |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                                |
-| **CSRF Protection**      | Double-submit cookie (SameSite=Strict, 1-hour TTL)             | Cross-site request forgery                |
+| **CSRF Protection**      | Double-submit cookie with SSR `generateCSRFToken()` seeding    | Cross-site request forgery                |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata            | Server-Side Request Forgery               |
+| **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces          | Cross-site scripting (XSS)                |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code | Predictable token generation              |
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                     | Credit inflation via negatives            |
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                  | Privilege escalation                      |

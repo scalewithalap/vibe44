@@ -50,7 +50,7 @@ The ticket view features a real-time-like chat interface with:
 
 ## 🛠️ Administrative Management
 
-Super-admins manage tickets through the **17-module admin panel** under the "Support Tickets" module.
+Super-admins manage tickets through the **16-module admin panel** under the "Support Tickets" module.
 
 ### Features
 - **Queue Management**: Filter by status, priority, and category.

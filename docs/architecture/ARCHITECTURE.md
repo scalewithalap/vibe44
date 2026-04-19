@@ -80,7 +80,7 @@ app/
 │       ├── organizations/# Multi-tenant teams
 │       ├── projects/     # Project CRUD
 │       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│       └── super-admin/  # 17-module admin panel
+│       └── super-admin/  # 16-module admin panel
 └── api/
     ├── auth/callback/    # OAuth + magic link code exchange
     ├── health/           # Service health endpoint
@@ -92,7 +92,7 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 17 admin modules
+├── super-admin/          # 16 admin modules
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
@@ -158,6 +158,9 @@ webhook_logs event_id dedup(eventId, provider, handler) — idempotency via webh
     ↓
 syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```
+
+**Features:**
+- **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
 
 ### 🧠 AI & RAG Pipeline
 

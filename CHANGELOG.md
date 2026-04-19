@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 21st April, 2026
+## [1.0.0] - 22nd April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -47,6 +47,7 @@
 - **Split-Screen Auth UI** — 50/50 layout with `AuthBranding` + testimonial carousel
 - **Passkeys / WebAuthn** — Passwordless login via platform authenticators and security keys
 - **MFA (TOTP)** — QR code enrollment; browser-client `mfa.challengeAndVerify()` for session integrity; stale factors auto-cleaned
+- **MFA AAL Enforcement** — Middleware block `/dashboard` until TOTP verification
 - **Supabase Key Architecture** — `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client) + `SUPABASE_SECRET_KEY` (server) — independent rotation
 - **Email Verification** — `/verified` page with `signOut()` + redirect to `/login`; GlowCard (emerald) + spring animations
 - **Signup Validation** — Real-time password match feedback, auto error cleanup, duplicate email detection via `identities` array
@@ -70,6 +71,7 @@
 
 - **Billing Components** — Comprehensive checkout, subscription management, and portal UI
 - **Digital Product Downloads** — Added backend processing for one-time digital purchases
+- **Token-Based Fulfillment** — Secure signed download links for digital products
 - **Invoices PDF Service** — Dynamically generate, store, and serve PDF invoices
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var
 - **5 Providers** — Stripe, Polar, Lemon Squeezy, Dodo, Creem
@@ -193,6 +195,7 @@
 > Audit: [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) (33 findings, all resolved) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md) (STRIDE)
 
 - **CSRF** — Double-submit cookie; future-timestamp guard; 1-hour token expiry enforcement; `CSRFProvider` auto-injects `X-CSRF-Token`; guest checkout uses `X-Requested-With`; middleware appends CSRF cookies to cloned headers; `httpOnly: true` cookie; `generateCSRFToken()` for SSR delivery
+- **XSS Protection** — `lib/security/xss.ts` input sanitization + per-request CSP nonces
 - **CSP** — Nonce-based via `proxy.ts` with `'strict-dynamic'`; `'unsafe-eval'` in dev only
 - **HSTS** — 2-year `max-age`, `includeSubDomains`, `preload`
 - **Rate Limiting** — Upstash Redis, tier-based limits, circuit breaker (auto IP ban), `x-real-ip` preference; graceful degradation (tier-based fails open, edge fails closed when Redis unavailable)
@@ -423,6 +426,7 @@
 - **oRPC Lazy i18n** — `getTranslations()` deferred until after `isCreditsEnabled()` check
 - **Blog Imports** — `@/lib/db` barrel instead of `@/lib/db/drizzle` internal path
 - **`lib/` Audit** — 42 files, 22 fixes: security, performance, correctness, standards
+- **Concurrency Utilities** — Added `mapConcurrent` to `lib/utils.ts` for controlled parallel execution
 
 ---
 

@@ -69,7 +69,7 @@ user-invocable: false
 app/
 ├── actions/              # Server Actions (28 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
-│   ├── admin/            # Admin-only server actions (7 modules)
+│   ├── admin/            # Admin-only server actions (16 UI modules backed by core action files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
 │   │   ├── affiliates.ts # Admin affiliate management
 │   │   ├── legal.ts      # AI legal doc generation, publish, list
@@ -149,7 +149,7 @@ lib/
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
 ├── rpc/                  # oRPC server, router, client, routers/
-├── security/             # ssrf.ts, crypto.ts
+├── security/             # ssrf.ts, crypto.ts, xss.ts (input sanitization)
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
 ├── services/             # Service layer helpers (account-deletion.ts)
 ├── storage/              # File upload presigned URLs
@@ -158,7 +158,7 @@ lib/
 ├── validations/          # Shared Zod schemas
 ├── webhooks/             # Webhook utilities
 ├── config.ts             # Barrel re-export from config/ (pricing, app, environment, feature gates)
-└── utils.ts              # General utilities
+└── utils.ts              # General utilities (mapConcurrent)
 
 proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ```
@@ -507,7 +507,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 773 tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 770+ tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
