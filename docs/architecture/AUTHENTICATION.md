@@ -42,18 +42,21 @@ Protected page renders
 
 ### Universal Enforcement
 
-Handled in `proxy.ts` — applies to **every auth method**, not just email/password:
+The root middleware (`proxy.ts`) implements a sophisticated security gate that detects the user's **Authenticator Assurance Level (AAL)**. This gate applies to **every auth method**, not just email/password:
 
 ```typescript
 const {
   data: { currentLevel, nextLevel },
 } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 
+// Sophisticated gate: Detects if user is at aal1 but has aal2 enrolled
 if (nextLevel === "aal2" && currentLevel !== nextLevel) {
   // Fail-closed: errors (e.g. Supabase API down) redirect to /login?mfa=error
   return NextResponse.redirect(new URL("/login?mfa=pending", request.url));
 }
 ```
+
+This ensures multi-layered enforcement: if a user has MFA enrolled, they **cannot** bypass it by using a magic link or OAuth provider that would normally only provide an `aal1` session.
 
 Covers:
 

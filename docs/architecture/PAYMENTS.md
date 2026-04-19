@@ -176,6 +176,24 @@ If `config.features.guestCheckout` is `true`, unauthenticated purchases work. We
 
 ---
 
+## 📦 Digital Product Fulfillment
+
+Vibe44 includes a robust **Token-based Download System** for digital product delivery, tracked via the `purchases` table.
+
+### Fulfillment Logic
+
+1. **Purchase Completion**: When a one-time purchase for a digital product (`productId` not null) is synced via webhook, the system generates a unique `download_token`.
+2. **Token Security**: The token is stored alongside a `download_expires_at` timestamp (configurable, defaults to 72 hours from purchase).
+3. **Secure Delivery**: Files are served via `app/api/downloads/[token]`. This route:
+   - Verifies the token existence in the `purchases` table.
+   - Checks that the current time is before `download_expires_at`.
+   - Verifies the authenticated `userId` matches the purchase (unless it's a guest-checkout with a valid token).
+   - Generates a presigned URL from Supabase Storage to serve the actual file.
+
+This architecture ensures that digital assets are never exposed via public URLs and remain accessible only to verified buyers for a limited window.
+
+---
+
 ## 🔗 Webhook Setup
 
 | Provider      | URL                           | Required Events                                                                                                 |

@@ -202,7 +202,7 @@ Double-submit cookie + future-timestamp guard + 1-hour token expiry:
 3. Server validates cookie ↔ header match
 4. Future-timestamp guard rejects clock skew attacks
 5. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
-6. Cookie Seeding — `proxy.ts` automatically seeds `__csrf_token` for authenticated users on page requests, enabling immediate Server Component access.
+6. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` implements a specialized workaround. It dynamically seeds the `__csrf_token` cookie for authenticated users during the initial document request (page request) by appending a `Set-Cookie` header to the response. This ensures that client-side forms and mutations (using `csrfFetch`) have immediate access to a valid token without requiring a secondary client-side mount or page reload.
 
 **Verified:** All state-mutating requests CSRF-protected. Token TTL enforced in `proxy.ts` middleware.
 

@@ -4,7 +4,7 @@
 > The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize. Built on Next.js 16, Supabase, and a Universal Payment Core.
 
 [![License: Commercial](https://img.shields.io/badge/License-Commercial-blue.svg)](LICENSE.md)
-[![Next.js](https://img.shields.io/badge/Next.js-16.1-black)](https://nextjs.org)
+[![Next.js](https://img.shields.io/badge/Next.js-16+-black)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-blue)](https://www.typescriptlang.org/)
 
 ---
@@ -207,15 +207,20 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 
 - 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion, super-admin shielding
 - 🏢 **Organization Management** — List, search, members, deletion
-- 📬 **Contact Submissions** — View and manage form submissions
-- 🎫 **Support Queue** — Ticketing with AI conversation monitoring
+- 📈 **Affiliate System** — Referral code tracking, click metrics, payout status management
+- 📬 **Contact Submissions** — View and manage form submissions with status tracking
+- 🎫 **Support Tickets** — Escalated human support queue with priority management
+- 💬 **Conversation Monitoring** — AI chat history oversight and sentiment analysis
 - 📚 **Knowledge Base** — CRUD for RAG documents with Markdown editor + embedding management
-- 📊 **System Health** — Real-time service status, database metrics, uptime monitoring
-- 📋 **Audit Trail** — `activity_logs` records all admin actions
-- 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry
-- 📝 **Blog CMS** — Full CRUD with SEO fields, tags, publishing workflow
+- 📊 **Analytics Dashboard** — KPI cards, revenue area charts, and geographic distribution
+- 📝 **Blog & CMS** — Full CRUD for articles and categories with SEO fields and publishing workflow
 - 🛡️ **Security Dashboard** — `auth_events` stat cards, event table, severity badges, brute-force alerts
-- 📰 **Newsletter Management** — Subscriber CRUD, source tracking, dedicated `/super-admin/newsletter` interface
+- 📜 **Legal Document Generator** — AI-powered generation and versioning of compliance docs
+- 📰 **Newsletter Management** — Subscriber CRUD, source tracking, and list export
+- ⏱️ **Waitlist Management** — Early-access queue management and bulk approval
+- 🔗 **Webhook Operations** — Real-time event logging, status monitoring, and replay history
+- 📊 **System Health** — Real-time service status, database metrics, uptime monitoring
+- 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry
 
 ### 🔒 Enterprise Security (Baked In, Not Bolted On)
 
@@ -572,7 +577,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | :-------------------------- | :---------------------: | :------------: | :------------: | :------------: | :-------: |
 | **Multi-Payment Provider**  |     ✅ 5, swappable     | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
 | **AI Chat + RAG**           |  ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
-| **Voice Chat (TTS/STT)**    |      ✅ ElevenLabs/Murf AI      |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Voice Chat (TTS/STT)**    |  ✅ ElevenLabs/Murf AI  |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **Glassmorphism Design**    |       ✅ Complete       |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
 | **AI Agent Architecture**   |  ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
 | **RLS**                     |    ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
@@ -582,7 +587,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |           ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |    ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   |   ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis     |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB  |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

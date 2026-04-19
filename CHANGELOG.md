@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 20th April, 2026
+## [1.0.0] - 21st April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -430,12 +430,12 @@
 
 | Category        | Technology                                              | Version |
 | :-------------- | :------------------------------------------------------ | :------ |
-| Framework       | Next.js (App Router, RSC)                               | 16.1.x  |
-| Language        | TypeScript (Strict Mode)                                | 6.x     |
-| Styling         | Tailwind CSS                                            | v4      |
+| Framework       | Next.js (App Router, RSC)                               | 16+     |
+| Language        | TypeScript (Strict Mode)                                | 6+      |
+| Styling         | Tailwind CSS                                            | 4+      |
 | Components      | shadcn/ui                                               | Latest  |
 | Animation       | motion/react (LazyMotion)                               | Latest  |
-| Database        | PostgreSQL (Supabase)                                   | 15.x    |
+| Database        | PostgreSQL (Supabase)                                   | Latest  |
 | ORM             | Drizzle ORM                                             | Latest  |
 | Auth            | Supabase Auth                                           | Latest  |
 | Payments        | Stripe / Polar / LS / Dodo / Creem                      | Latest  |

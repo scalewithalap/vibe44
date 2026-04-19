@@ -52,7 +52,7 @@ user-invocable: false
 | Payments   | Universal Adapter       | 5 providers (strategy pattern)                   |
 | Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
 | AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
-| Voice      | Universal Adapter       | TTS (29+ langs), STT (ElevenLabs/Murf)          |
+| Voice      | Universal Adapter       | TTS (29+ langs), STT (ElevenLabs/Murf)           |
 | Queue      | Upstash QStash          | Background jobs, scheduled tasks                 |
 | Tasks      | Trigger.dev v4          | Cron jobs, retries, observability                |
 | Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
@@ -69,12 +69,13 @@ user-invocable: false
 app/
 ├── actions/              # Server Actions (28 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
-│   ├── admin/            # Admin-only server actions (8 files)
+│   ├── admin/            # Admin-only server actions (16 modules)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
 │   │   ├── affiliates.ts # Admin affiliate management
 │   │   ├── analytics.ts  # Admin analytics management
 │   │   ├── blog.ts       # Admin blog & categories
-│   │   ├── conversations.ts # Admin conversation management
+│   │   ├── contacts.ts   # Admin contact management
+│   │   ├── conversations.ts # Admin conversation monitoring
 │   │   ├── knowledge-base.ts # Admin knowledge base management
 │   │   ├── legal.ts      # AI legal doc generation, publish, list
 │   │   ├── newsletter.ts # Admin newsletter management
@@ -307,11 +308,17 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
+**Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`.
+
 ---
 
 ## Authentication & Middleware
 
 **Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
+
+**MFA AAL Enforcement:** The root middleware implements a sophisticated security gate that detects if a user is at `aal1` but has `aal2` (MFA) enrolled. It forces a redirection to the login challenge (`/login?mfa=pending`), ensuring multi-layered enforcement regardless of the initial authentication vector.
+
+**CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` includes a specialized workaround that dynamically seeds the `__csrf_token` cookie for authenticated users during the initial page request. This enables immediate access to state-mutating features without requiring a secondary client-side reload.
 
 **Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
 **Admin Routes:** `/super-admin/*`, `/api/admin/*` → require `role === 'super-admin'`
@@ -350,23 +357,23 @@ const TIER_LIMITS = {
 
 > **CRITICAL:** ALWAYS use `getAIProvider()` and `getEmbeddingProvider()` factory functions. NEVER import provider SDKs directly.
 
-| Service    | Model                            | Provider      | Access                                       |
-| :--------- | :------------------------------- | :------------ | :------------------------------------------- |
-| Chat       | Provider-specific (configurable) | All 4         | `getAIProvider().streamChat()`               |
-| Intent     | Provider-specific                | All 4         | `getAIProvider().classifyIntent()`           |
-| Legal      | Provider-specific                | All 4         | `getAIProvider().generateStructuredOutput()` |
-| Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI | `getEmbeddingProvider().generateEmbedding()` |
-| TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf AI| Unified adapter pattern                      |
-| STT        | Multi-provider                   | ElevenLabs/Murf AI| No auth (guests), diarization, event tagging |
+| Service    | Model                            | Provider           | Access                                       |
+| :--------- | :------------------------------- | :----------------- | :------------------------------------------- |
+| Chat       | Provider-specific (configurable) | All 4              | `getAIProvider().streamChat()`               |
+| Intent     | Provider-specific                | All 4              | `getAIProvider().classifyIntent()`           |
+| Legal      | Provider-specific                | All 4              | `getAIProvider().generateStructuredOutput()` |
+| Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI      | `getEmbeddingProvider().generateEmbedding()` |
+| TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf AI | Unified adapter pattern                      |
+| STT        | Multi-provider                   | ElevenLabs/Murf AI | No auth (guests), diarization, event tagging |
 
 **Providers:**
 
-| Provider  | SDK                         | Default Model                         | Embeddings           |
-| :-------- | :-------------------------- | :------------------------------------ | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview`       | ✅ Built-in          |
-| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                        | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`            | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)                | ❌ Requires fallback |
+| Provider  | SDK                         | Default Model                   | Embeddings           |
+| :-------- | :-------------------------- | :------------------------------ | :------------------- |
+| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
+| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                  | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`      | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)          | ❌ Requires fallback |
 
 **Factory:** `getAIProvider()` reads `AI_PROVIDER` env var. `getEmbeddingProvider()` reads `EMBEDDING_PROVIDER` (defaults to `AI_PROVIDER` if supported). `isAIEnabled()` checks all provider API keys.
 

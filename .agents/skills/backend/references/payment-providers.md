@@ -35,6 +35,10 @@ Stripe, Polar, Lemon Squeezy, Dodo, Creem
 
 All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion.
 
+## Digital Product Fulfillment
+
+Purchases for digital products generate a secure `download_token` in the `purchases` table with a configurable `download_expires_at` (72h default). Serving logic: `app/api/downloads/[token]`.
+
 ## Webhook Idempotency (`lib/payments/db-sync.ts`)
 
 - `isWebhookEventProcessed(provider, eventId)` — entity-ID-only keys (NOT `${eventType}_${entity.id}`)
