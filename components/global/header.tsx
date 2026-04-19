@@ -108,6 +108,7 @@ export function Header() {
               priority
               loading="eager"
               className="object-contain dark:hidden"
+              style={{ width: "auto", height: "auto" }}
             />
             <Image
               src="/logo-light.png"
@@ -117,6 +118,7 @@ export function Header() {
               priority
               loading="eager"
               className="object-contain hidden dark:block"
+              style={{ width: "auto", height: "auto" }}
             />
           </Link>
         </div>

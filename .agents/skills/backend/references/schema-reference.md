@@ -1,4 +1,4 @@
-# Database Schema Reference (30 Tables)
+# Database Schema Reference (31 Tables)
 
 > **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
 
@@ -16,6 +16,7 @@
 | `blog_categories`          | Post categorization           | `name`, `slug`                                                        |
 | `waitlist`                 | Pre-launch signups            | `email`, `source`                                                     |
 | `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
+| `newsletter_subscribers`   | Email newsletter signups      | `email`, `source`, `status`, `unsubscribed_at`                        |
 | `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
 | `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`                                  |
 | `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |

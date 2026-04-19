@@ -1,5 +1,5 @@
 /**
- * Marketing tables: waitlistSubscribers, contactSubmissions.
+ * Marketing tables: waitlistSubscribers, contactSubmissions, newsletterSubscribers.
  */
 import { pgTable, uuid, text, timestamp } from "./_drizzle";
 

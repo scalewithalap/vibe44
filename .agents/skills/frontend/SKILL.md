@@ -400,7 +400,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] i18n: Translation keys, not hardcoded strings?
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
-- [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-Requested-With`?
+- [ ] CSRF: Client `fetch()` to mutating endpoints sends `X-CSRF-Token`?
 - [ ] Keyboard: Enter key support on dialogs/modals? `CornerDownLeft` indicator?
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering?
 - [ ] Overlay Scrollability: Mobile overlays (menus, modals) use `max-h-[calc(100vh-*)]` + `overflow-y-auto` to prevent viewport overflow?

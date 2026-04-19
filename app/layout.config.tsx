@@ -14,7 +14,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
           priority
           loading="eager"
           className="h-6 w-auto object-contain dark:hidden mb-2"
-          style={{ width: "auto" }}
+          style={{ width: "auto", height: "auto" }}
         />
         <Image
           src="/logo-light.png"
@@ -24,7 +24,7 @@ export const docsLayoutOptions: BaseLayoutProps = {
           priority
           loading="eager"
           className="h-6 w-auto object-contain hidden dark:block mb-2"
-          style={{ width: "auto" }}
+          style={{ width: "auto", height: "auto" }}
         />
       </>
     ),

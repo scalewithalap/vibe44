@@ -86,6 +86,7 @@ export function AppSidebar({
                     priority
                     loading="eager"
                     className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden dark:hidden object-contain"
+                    style={{ width: "auto", height: "auto" }}
                   />
                   <Image
                     src="/logo-light.png"
@@ -95,6 +96,7 @@ export function AppSidebar({
                     priority
                     loading="eager"
                     className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain"
+                    style={{ width: "auto", height: "auto" }}
                   />
                   {/* Collapsed Sidebar Icons */}
                   <Image
@@ -103,6 +105,7 @@ export function AppSidebar({
                     width={50}
                     height={25}
                     className="h-5 w-auto hidden group-data-[collapsible=icon]:block dark:hidden"
+                    style={{ width: "auto", height: "auto" }}
                   />
                   <Image
                     src="/sidebar-icon-light.png"
@@ -110,6 +113,7 @@ export function AppSidebar({
                     width={50}
                     height={25}
                     className="h-5 w-auto hidden dark:group-data-[collapsible=icon]:block"
+                    style={{ width: "auto", height: "auto" }}
                   />
                 </Link>
               </div>

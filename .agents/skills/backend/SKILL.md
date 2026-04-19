@@ -2,7 +2,7 @@
 name: backend
 description: >-
   Backend architecture, schema, patterns, and security for AI agent code generation.
-  Covers Server Actions, API routes, Drizzle schema (30 tables), Universal Payment Adapter
+  Covers Server Actions, API routes, Drizzle schema (31 tables), Universal Payment Adapter
   (5 providers), Supabase Auth with RBAC, RAG pipeline, AI legal document generation, voice,
   rate limiting, email adapter, analytics adapter (9 providers), and oRPC. Use when implementing
   server actions, API routes, database operations, payment integrations, authentication flows,
@@ -69,22 +69,14 @@ user-invocable: false
 app/
 ├── actions/              # Server Actions (28 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
-│   ├── admin/            # Admin-only server actions (16 modules)
+│   ├── admin/            # Admin-only server actions (7 modules)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
 │   │   ├── affiliates.ts # Admin affiliate management
-│   │   ├── analytics.ts  # Admin analytics management
-│   │   ├── blog.ts       # Admin blog & categories
-│   │   ├── contacts.ts   # Admin contact management
-│   │   ├── conversations.ts # Admin conversation monitoring
-│   │   ├── knowledge-base.ts # Admin knowledge base management
 │   │   ├── legal.ts      # AI legal doc generation, publish, list
-│   │   ├── newsletter.ts # Admin newsletter management
 │   │   ├── organizations.ts # Admin org management
 │   │   ├── security.ts   # Admin security operations
 │   │   ├── system.ts     # System admin operations
-│   │   ├── tickets.ts    # Admin ticket management
 │   │   ├── users.ts      # Admin user management
-│   │   ├── waitlist.ts   # Admin waitlist management
 │   │   └── webhooks.ts   # Admin webhook operations
 │   ├── affiliate.ts      # Affiliate system
 │   ├── api-keys.ts       # API key CRUD
@@ -114,6 +106,7 @@ app/
     ├── billing/          # Checkout, portal, cancel, guest-checkout
     ├── dashboard/        # Dashboard stats
     ├── developer/        # API key management
+    ├── docs-search/      # Documentation full-text search
     ├── downloads/        # Digital product downloads
     ├── health/           # System health check
     ├── invitations/      # Org invite acceptance
@@ -294,9 +287,9 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ---
 
-## Database Schema (30 Tables)
+## Database Schema (31 Tables)
 
-> 📖 **Full reference:** See [references/schema-reference.md](references/schema-reference.md) for the complete 30-table schema with key columns, SQL functions, role values, and indexing strategy.
+> 📖 **Full reference:** See [references/schema-reference.md](references/schema-reference.md) for the complete 31-table schema with key columns, SQL functions, role values, and indexing strategy.
 
 **Role Values:** `'user'` (default), `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
 
@@ -370,9 +363,9 @@ const TIER_LIMITS = {
 
 | Provider  | SDK                         | Default Model                   | Embeddings           |
 | :-------- | :-------------------------- | :------------------------------ | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
-| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano`                  | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514`      | ❌ Requires fallback |
+| Gemini    | `@google/genai` v1.38.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
+| OpenAI    | `openai` v6.27.0            | `gpt-5-nano-2025-08-07`        | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.90.0 | `claude-sonnet-4-5`             | ❌ Requires fallback |
 | DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)          | ❌ Requires fallback |
 
 **Factory:** `getAIProvider()` reads `AI_PROVIDER` env var. `getEmbeddingProvider()` reads `EMBEDDING_PROVIDER` (defaults to `AI_PROVIDER` if supported). `isAIEnabled()` checks all provider API keys.
@@ -403,7 +396,7 @@ const TIER_LIMITS = {
 
 **Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (`sendgrid` | `resend` | `postmark` | `brevo`). Automatic fallback: SendGrid → Resend → Postmark → Brevo.
 
-**4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v4.0.1)
+**4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v5.0.4)
 
 **13 Templates:** welcome, passwordReset, subscriptionConfirmed, paymentReceipt, trialExpiring, contactNotification, purchaseConfirmation, waitlistApproved, onboardingDay3, orgMemberJoined, creditsLow, paymentFailed, weeklyDigest
 
@@ -514,7 +507,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 770+ tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 773 tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
