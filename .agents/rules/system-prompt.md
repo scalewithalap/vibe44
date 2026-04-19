@@ -50,6 +50,8 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 | Loading | Spinning ⏳ emoji, not spinner icons                                               |
 | Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                            |
 | Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations  |
+| Images  | Explicit `style={{ width: "auto", height: "auto" }}` for all `next/image` logos   |
+| Charts  | `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}` + `mounted` guard        |
 
 ## Code Pattern Rules
 
@@ -59,6 +61,9 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 2. Zod validation → `schema.safeParse(input)`
 3. Drizzle operation → `db.select/insert/update/delete`
 4. Cache invalidation → `revalidatePath()`
+
+**Storage Operations (Avatar):**
+Use `service_role` client in `api/user/avatar` to resolve RLS `403` errors. Auth check (session) MUST occur before using the privileged client.
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.

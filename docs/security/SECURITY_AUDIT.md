@@ -72,6 +72,7 @@ All 30 tables have RLS enabled with data isolation policies.
 | User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                |
 | Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`            |
 | Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = auth.uid())` |
+| Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
 **Verified:** Every table uses `(select auth.uid())` subquery form for per-query caching.
 

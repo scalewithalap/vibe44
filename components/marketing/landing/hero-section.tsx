@@ -6,6 +6,7 @@ import Link from "next/link";
 import { m } from "motion/react";
 import { ArrowRight, ChevronRight, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 
 /**
  * @component Hero
@@ -51,7 +52,18 @@ export function Hero({ children }: HeroProps) {
   const primaryCta = { text: tHero("primaryCta"), href: "/signup" };
   const trustedBy = tHero("trustedBy");
   const showMockup = true;
-  const mockupImage = "/dashboard-mockup.png";
+
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const mockupImage =
+    mounted && resolvedTheme === "light"
+      ? "/dashboard-mockup-light.png"
+      : "/dashboard-mockup.png";
 
   return (
     <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-32 sm:pt-42 pb-12">
@@ -161,6 +173,7 @@ export function Hero({ children }: HeroProps) {
                   height={1080}
                   className="w-full h-auto"
                   priority
+                  style={{ width: "100%", height: "auto" }}
                 />
               </div>
             </div>

@@ -10,6 +10,7 @@
 
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
@@ -103,7 +104,13 @@ export async function POST(request: Request) {
     const fileExt = contentType.split("/")[1]?.replace("jpeg", "jpg") || "jpg";
     const path = `${user.id}/avatar.${fileExt}`;
 
-    const { data, error } = await supabase.storage
+    // Use service role client for storage operations to bypass RLS.
+    // Auth is already validated above via the anon-key client.
+    // createSignedUploadUrl triggers an internal INSERT on storage.objects
+    // that fails RLS with the anon-key client because the owner column
+    // isn't set during presigned URL generation.
+    const adminClient = createServiceRoleClient();
+    const { data, error } = await adminClient.storage
       .from("avatars")
       .createSignedUploadUrl(path, { upsert: true });
 
@@ -118,7 +125,7 @@ export async function POST(request: Request) {
 
     const {
       data: { publicUrl },
-    } = supabase.storage.from("avatars").getPublicUrl(path);
+    } = adminClient.storage.from("avatars").getPublicUrl(path);
 
     return NextResponse.json({
       signedUrl: data.signedUrl,
@@ -202,7 +209,9 @@ export async function DELETE() {
     }
 
     // Remove from storage (ignore errors if file doesn't exist)
-    await supabase.storage
+    // Use service role client to bypass RLS for deletion
+    const adminClient = createServiceRoleClient();
+    await adminClient.storage
       .from("avatars")
       .remove([
         `${user.id}/avatar.jpg`,

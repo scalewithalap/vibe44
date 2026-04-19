@@ -97,7 +97,8 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
         </div>
 
         <div className="flex-1 w-full min-h-[200px]">
-          <ResponsiveContainer width="100%" height="100%">
+          {mounted && (
+            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
             <BarChart data={data} margin={{ bottom: 18 }}>
               <Tooltip
                 cursor={{
@@ -139,7 +140,8 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
                 className="fill-sky-500 transition-all duration-300 hover:opacity-80"
               />
             </BarChart>
-          </ResponsiveContainer>
+            </ResponsiveContainer>
+          )}
         </div>
       </div>
     </m.div>

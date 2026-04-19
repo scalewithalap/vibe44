@@ -52,7 +52,7 @@
 
 | Subdirectory   | Purpose                                                                                                       |
 | :------------- | :------------------------------------------------------------------------------------------------------------ |
-| `landing/`     | Landing page sections (hero, faq, features, ROI, etc)                                                         |
+| `landing/`     | Landing page sections (hero with theme-aware mockups, faq, features, ROI, etc)                                                         |
 | `blog/`        | Blog discovery UI (`blog-hero`, `blog-search`, `blog-card`)                                                   |
 | `common/`      | Reusable marketing elements (`section-header`, `pricing-section`, `digital-products-section`, `code-browser`) |
 | `contact/`     | Contact form (`contact-form.tsx`)                                                                             |

@@ -144,7 +144,7 @@ export function Footer() {
                 alt={`${config.app.shortName} logo`}
                 width={100}
                 height={100}
-                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden"
+                className="h-10 w-auto transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden"
                 style={{ width: "auto", height: "auto" }}
               />
               <Image
@@ -152,7 +152,7 @@ export function Footer() {
                 alt={`${config.app.shortName} logo`}
                 width={100}
                 height={100}
-                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block"
+                className="h-10 w-auto transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block"
                 style={{ width: "auto", height: "auto" }}
               />
             </Link>

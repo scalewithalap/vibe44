@@ -31,6 +31,8 @@ user-invocable: false
 > 6. Adding `"use client"` to data-fetch-only components — keep as RSC
 > 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
 > 8. **Using bare `group` classes in the sidebar** — use scoped `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside `dashboard-sidebar.tsx`. Bare `group` causes cascading hover conflicts.
+> 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
+> 10. **Recharts Hydration Errors** — All charts MUST use `ResponsiveContainer` with `minWidth={0}` and `minHeight={0}` plus a `mounted` state guard to prevent SSR dimension mismatch (`-1`) warnings.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
@@ -392,6 +394,9 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Data Containers: Contains `overflow-x-auto` around wide content (Tables, Charts)?
 - [ ] Dark Mode: Scanned for hardcoded `bg-white`, `bg-slate-50`, `border-slate-200` — each has a `dark:` sibling (`dark:bg-slate-950`, `dark:border-white/5`, etc.)?
 - [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-light.png" className="hidden dark:block" />`?
+- [ ] Theme-Aware Mockups: Do complex visuals (like dashboard mockups) use `resolvedTheme` from `next-themes` with a hydration guard to switch between light/dark assets?
+- [ ] Image Compliance: Do logos/assets use `style={{ width: "auto", height: "auto" }}` to prevent aspect ratio warnings?
+- [ ] Chart Stability: Do Recharts instances use `minWidth={0}` + `minHeight={0}` + `mounted` guard?
 - [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
 - [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
 - [ ] Responsive Spacing: Padding/margins scale down on mobile (`p-3 md:p-6` or `p-4 md:p-12`) — see per-route-group table above?

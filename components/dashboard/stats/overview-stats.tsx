@@ -174,7 +174,8 @@ function CrystalCard({
 
           {/* Chart */}
           <div className="h-14 w-28 -mr-2">
-            <ResponsiveContainer width="100%" height="100%">
+            {mounted && (
+              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
               <AreaChart data={sparklineData}>
                 <defs>
                   <linearGradient
@@ -205,7 +206,8 @@ function CrystalCard({
                   isAnimationActive={true}
                 />
               </AreaChart>
-            </ResponsiveContainer>
+              </ResponsiveContainer>
+            )}
           </div>
         </div>
       </div>

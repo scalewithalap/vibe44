@@ -194,6 +194,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 8. **Use centralized `logActivity()`** — NEVER use raw `db.insert(activityLogs)`
 > 9. **Rate-limit ALL public endpoints** — IP-based for waitlist, affiliate, guest checkout, contact, voice
 > 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`
+> 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >

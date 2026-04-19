@@ -189,7 +189,7 @@ export function SignupForm() {
                 priority
                 loading="eager"
                 className="h-9 w-auto dark:hidden"
-                style={{ width: "auto" }}
+                style={{ width: "auto", height: "auto" }}
               />
               <Image
                 src="/logo-light.png"
@@ -199,7 +199,7 @@ export function SignupForm() {
                 priority
                 loading="eager"
                 className="h-9 w-auto hidden dark:block"
-                style={{ width: "auto" }}
+                style={{ width: "auto", height: "auto" }}
               />
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">

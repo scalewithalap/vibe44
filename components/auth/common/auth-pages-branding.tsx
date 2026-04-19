@@ -108,6 +108,7 @@ export function AuthBranding({
                 priority
                 loading="eager"
                 className="h-9 w-auto object-contain"
+                style={{ width: "auto", height: "auto" }}
               />
             </Link>
             <h1 className="font-heading text-4xl font-bold sm:text-5xl lg:text-7xl mb-6 leading-18 tracking-tighter">

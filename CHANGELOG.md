@@ -36,6 +36,7 @@
 - **Sidebar Hover Isolation** — Scoped `group/name` namespaces (`group/text`, `group/theme`) prevent parent container hover states from triggering child component animations in `LocaleSwitcher` and `ThemeToggle`
 - **Collapsed Sidebar Branding** — Theme-aware compact icons (`sidebar-icon.png` / `sidebar-icon-light.png`) replace the full logo when sidebar enters `collapsible=icon` mode; pixel-perfect icon centering via symmetric flex context
 - **Adaptive Sidebar Visibility** — `LocaleSwitcher` hides via `group-data-[collapsible=icon]:hidden` in collapsed sidebar to maintain aesthetic density
+- **Next.js Image Compliance** — Enforce explicit `style={{ width: "auto", height: "auto" }}` on all `next/image` instances (Header, Footer, Sidebar, Hero) to resolve aspect ratio and layout shift warnings
 
 ### 🔐 Authentication & Authorization
 
@@ -66,6 +67,7 @@
 - **Error Toast Duration** — Auth failure toasts display 5 seconds minimum
 - **Waitlist Auth Toast** — Non-waitlisted OAuth/magic-link users get descriptive access messages
 - **Sidebar i18n Context** — `AppSidebar` resolves `NextIntlClientProvider` correctly
+- **Avatar Upload RLS Resolution** — Use `service_role` client for storage operations in `api/user/avatar` to bypass RLS `403` violations while maintaining session-based identity validation
 
 ### 💳 Universal Payment Adapter
 
@@ -142,6 +144,7 @@
 - **Overview Dashboard** — KPI metric cards, revenue area charts, activity bar charts
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
 - **Real-Time Sync** — Supabase Realtime subscriptions
+- **Recharts Hydration Stabilization** — Standardize `ResponsiveContainer` with `minWidth={0}` and `minHeight={0}` plus `mounted` state guards to eliminate SSR dimension mismatch warnings
 
 ### 📊 Universal Analytics Adapter
 
@@ -330,6 +333,7 @@
 ### 📢 Marketing Pages
 
 - **Hero** — Animated mockups, gradient backgrounds, CTAs
+- **Hero Theme-Awareness** — Implement dynamic dashboard mockup switching based on `resolvedTheme` (`dashboard-mockup-light.png` / `dashboard-mockup.png`) with hydration guards to prevent visual flickering
 - **Bento Grid** — Interactive hover states
 - **Pricing** — Annual/monthly toggle with savings badge
 - **Testimonials** — Marquee animation from `lib/testimonials.ts`
