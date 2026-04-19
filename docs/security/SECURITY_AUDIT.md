@@ -13,8 +13,8 @@
 | Medium Issues       | 0                                        |
 | Low / Informational | 0 actionable                             |
 | Tables Audited      | 30                                       |
-| Server Actions      | 27                                       |
-| API Routes          | 14                                       |
+| Server Actions      | 28                                       |
+| API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
 | Unit Tests          | 770+ across 69 files                     |
 | E2E Tests           | 9 suites (Playwright)                    |
@@ -35,7 +35,7 @@ Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (
 | Session management    | ✅     | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                            |
 | Password requirements | ✅     | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                     |
 | OAuth callback        | ✅     | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                 |
-| MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Covers OAuth, magic link, passkey, email/password. |
+| MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Fail-closed: errors redirect to `/login?mfa=error`. |
 | Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.       |
 | Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                     |
 | Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                  |
@@ -92,6 +92,7 @@ Every mutation includes ownership gates:
 
 - Self-shielding — super-admin accounts cannot be deleted via admin UI
 - Impersonation — cookie-based tokens, 1-hour auto-expiry, audit trail
+- Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
 - `getEffectiveUserId()` — read/write isolation during impersonation
 - Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
 
@@ -201,6 +202,7 @@ Double-submit cookie + future-timestamp guard + 1-hour token expiry:
 3. Server validates cookie ↔ header match
 4. Future-timestamp guard rejects clock skew attacks
 5. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
+6. Cookie Seeding — `proxy.ts` automatically seeds `__csrf_token` for authenticated users on page requests, enabling immediate Server Component access.
 
 **Verified:** All state-mutating requests CSRF-protected. Token TTL enforced in `proxy.ts` middleware.
 

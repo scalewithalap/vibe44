@@ -29,7 +29,7 @@ proxy.ts middleware on every subsequent request:
     ├── Refreshes session token if needed
     ├── Checks MFA (AAL2 required)
     │   ├── AAL2 met → continue
-    │   └── AAL2 NOT met → redirect /login?mfa=pending
+    │   └── AAL2 NOT met → redirect /login?mfa=pending (fail-closed on error → /login?mfa=error)
     ├── Feature flag redirects (disabled → /dashboard)
     └── Rate limiting (per-tier)
     ↓
@@ -50,6 +50,7 @@ const {
 } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
 
 if (nextLevel === "aal2" && currentLevel !== nextLevel) {
+  // Fail-closed: errors (e.g. Supabase API down) redirect to /login?mfa=error
   return NextResponse.redirect(new URL("/login?mfa=pending", request.url));
 }
 ```
@@ -199,7 +200,7 @@ Stored in `org_members.role`. Independent of platform roles.
 ### Super-Admin Protections
 
 - Self-shielding — cannot be deleted via admin UI
-- Impersonation — cookie-based, 1h auto-expiry, `getEffectiveUserId()` isolation
+- Impersonation — cookie-based, 1h auto-expiry, context propagation via `x-impersonating-*` headers, `getEffectiveUserId()` isolation
 - All actions → `activity_logs` (36 typed categories)
 - Every admin page checks `role === 'super-admin'`
 

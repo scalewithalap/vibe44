@@ -312,7 +312,7 @@ export async function rateLimit(
 }
 
 /**
- * Edge-first rate limiting for middleware.
+ * Edge-first rate limiting for proxy (middleware).
  * Uses IP-based limiting with more restrictive quotas.
  * Designed to run BEFORE auth to protect backend resources.
  *
@@ -321,7 +321,7 @@ export async function rateLimit(
  *
  * @example
  * ```ts
- * // In middleware.ts
+ * // In proxy.ts
  * const ip = request.headers.get('x-forwarded-for')?.split(',')[0] ?? '127.0.0.1';
  * const result = await edgeRateLimit(ip);
  * if (!result.success) {

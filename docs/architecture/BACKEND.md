@@ -85,10 +85,10 @@ No action throws to client. Error messages use i18n via `getTranslations()`.
 Type-safe RPC at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3. Interactive docs via Scalar at `/api-references`.
 
 ```
-lib/api/
-├── procedures.ts        # baseProcedure, authedProcedure, adminProcedure
-├── middleware.ts         # Auth, rate limiting
-├── contract.ts          # OpenAPI spec generation
+lib/rpc/
+├── server.ts            # publicProcedure, protectedProcedure, adminProcedure
+├── router.ts            # Root router & OpenAPI contract definition
+├── client.ts            # Type-safe client (shared)
 └── routers/
     ├── admin.ts         # Admin operations
     ├── billing.ts       # Credits, usage
@@ -98,11 +98,11 @@ lib/api/
     └── user.ts          # User profile operations
 ```
 
-| Procedure         | Auth        | Use Case       |
-| :---------------- | :---------- | :------------- |
-| `baseProcedure`   | No          | Public, health |
-| `authedProcedure` | Yes         | User data      |
-| `adminProcedure`  | Yes + Admin | Admin ops      |
+| Procedure            | Auth        | Use Case       |
+| :------------------- | :---------- | :------------- |
+| `publicProcedure`    | No          | Public, health |
+| `protectedProcedure` | Yes         | User data      |
+| `adminProcedure`     | Yes + Admin | Admin ops      |
 
 **Error handling:**
 
@@ -128,8 +128,11 @@ Runs on every request before App Router:
 4. **CSP nonce** — per-request, `strict-dynamic`
 5. **CSRF** — double-submit cookie + future-timestamp guard
 6. **Session refresh** — Supabase token rotation
-7. **MFA enforcement** — AAL2 check, redirect if not met
+7. **MFA enforcement** — AAL2 check, redirect if not met (fail-closed on error)
 8. **Feature flags** — disabled modules → `/dashboard`
+9. **Header injection** — `x-pathname`, `x-org-id`, `x-nonce`, `x-impersonating-*`
+10. **Impersonation context** — parses cookie, 1-hour auto-expiry tracking
+11. **Locale negotiation** — Accept-Language detection + `NEXT_LOCALE` cookie persistence
 
 ### Route Classification
 
@@ -139,11 +142,19 @@ Runs on every request before App Router:
 | Auth      | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
 | Protected | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
 | Admin     | `/super-admin/*`                 | Require `super-admin` role         |
-| API       | `/api/*`                         | Rate limiting, CORS                |
+| API       | `/api/*`                         | Rate limiting, Same-origin only    |
 
 ---
 
 ## 🔗 API Routes
+
+### CORS & Origin Security
+
+The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no global CORS implementation in `proxy.ts` or `next.config.ts`.
+
+- **Internal Requests:** All frontend-to-backend communication (Server Actions, oRPC, and internal `fetch`) works seamlessly as they share the same origin.
+- **External Requests:** Cross-origin requests are blocked at the browser level, providing a secure "fail-closed" default against unauthorized third-party access.
+- **Exceptions:** Webhook endpoints (`/api/webhooks/*`) are exempt from CSRF but still follow same-origin rules for standard browser access.
 
 | Route                          | Method | Purpose                                                |
 | :----------------------------- | :----- | :----------------------------------------------------- |

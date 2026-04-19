@@ -621,12 +621,12 @@ Correct:
 
 ### Option A: oRPC (Preferred)
 
-// lib/api/routers/[feature].ts
+// lib/rpc/routers/[feature].ts
 import { z } from "zod";
-import { authedProcedure } from "@/lib/api/procedures";
+import { protectedProcedure } from "@/lib/rpc/server";
 
 export const featureRouter = {
-  list: authedProcedure
+  list: protectedProcedure
     .input(z.object({
       limit: z.number().min(1).max(100).default(20),
       cursor: z.uuid().optional(),

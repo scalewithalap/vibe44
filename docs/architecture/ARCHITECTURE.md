@@ -42,8 +42,11 @@ proxy.ts (Edge Middleware)
     ├── CSP nonce generation (per-request, strict-dynamic)
     ├── CSRF validation (double-submit cookie + future-timestamp guard)
     ├── Auth session refresh (Supabase token rotation)
-    ├── MFA enforcement (AAL2 check via getAuthenticatorAssuranceLevel())
-    └── Feature flag redirects (disabled modules → /dashboard)
+    ├── MFA enforcement (AAL2 check via getAuthenticatorAssuranceLevel(), fail-closed)
+    ├── Feature flag redirects (disabled modules → /dashboard)
+    ├── Header injection (x-pathname, x-org-id, x-nonce, x-impersonating-*)
+    ├── Impersonation context propagation (1hr auto-expiry tracking)
+    └── CSRF cookie seeding (immediate Server Component access)
     ↓
 Next.js App Router
     ├── Layout (fonts, ThemeProvider, MotionProvider, NextIntlClientProvider)
@@ -95,7 +98,7 @@ components/
 
 lib/
 ├── ai/                   # Universal AI Adapter, providers/, RAG, intent, embeddings
-├── api/                  # oRPC routers, procedures, middleware
+├── rpc/                  # oRPC routers, procedures, middleware
 ├── auth/                 # Supabase client factory (server, client, admin), RBAC
 ├── config/               # App config, pricing, feature flags (single source of truth)
 ├── db/                   # Drizzle client + schema/ (14 domain files)

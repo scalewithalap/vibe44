@@ -365,7 +365,7 @@ USING (
             <div className="lg:col-span-7 bg-black/30 relative lg:border-l border-white/5 p-6 lg:p-10 flex items-center justify-center min-h-[400px]">
               <div className="absolute inset-0 bg-violet-500/5 blur-3xl opacity-50" />
               <CodeBrowser
-                title="middleware.ts"
+                title="proxy.ts"
                 className="relative z-10 w-full shadow-2xl border-white/10 min-h-[220px]"
               >
                 <div className="relative overflow-hidden">
