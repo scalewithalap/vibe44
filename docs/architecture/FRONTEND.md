@@ -228,6 +228,23 @@ const itemVariants = {
 | Hover        | `{ scale: 1.02, transition: { duration: 0.2 } }`  |
 | Toggle Hover | `{ scale: 1.1 }` with contextual glow shadow      |
 | Toggle Tap   | `{ scale: 0.9 }` with snap-back spring            |
+| Smart Header | `{ type: "spring", stiffness: 300, damping: 30 }` |
+
+### Smart Sticky Header Pattern
+
+The global header implements an intelligent visibility strategy to optimize vertical space on both mobile and desktop.
+
+**Key Logic:**
+1. **Initial State:** Visible and transparent.
+2. **Scroll-Down Hide:** When scrolling down past 50px, the header slides up (`y: -100%`) immediately to clear the viewport.
+3. **Scroll-Up Reveal:** To prevent jitter from accidental micro-scrolls, the header only reveals itself after the user has scrolled up by an **accumulated 150px**. This provides a deliberate "intention-based" reveal.
+4. **Top-of-Page Reveal:** The header automatically slides down if the user scrolls back to the top 50px of the page.
+5. **Glass Transformation:** When the page is scrolled > 20px, the header background switches from transparent to a `backdrop-blur-xl bg-white/50` glass surface.
+
+**Implementation Details:**
+- Uses `useScroll()` and `useMotionValueEvent()` for low-overhead scroll tracking.
+- Uses `useRef` as a high-performance accumulator for upward scroll distance.
+- Animations use **Spring Physics** (`stiffness: 300, damping: 30`) for a premium feel.
 
 ---
 

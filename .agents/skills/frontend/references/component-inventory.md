@@ -95,7 +95,7 @@
 | :-------------------- | :------------------------------------------------------------------ |
 | `locale-switcher.tsx` | Glass dropdown, cookie persistence. Gated by `config.features.i18n` |
 | `json-ld.tsx`         | SEO and structured data utilities                                   |
-| `header.tsx`          | Main site navigation and layout header                              |
+| `header.tsx`          | Smart sticky site navigation with scroll-up reveal and glass effects |
 | `footer.tsx`          | Main site navigation and layout footer                              |
 | `theme-toggle.tsx`    | Dark/light mode toggle                                              |
 

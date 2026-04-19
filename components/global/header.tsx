@@ -6,8 +6,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
-import { useState, useEffect } from "react";
-import { m, AnimatePresence } from "motion/react";
+import { useState, useEffect, useRef } from "react";
+import { m, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import Image from "next/image";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
@@ -61,8 +61,40 @@ export function Header() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileHomeOpen, setIsMobileHomeOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [isHidden, setIsHidden] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const upScrollRef = useRef(0);
   const pathname = usePathname();
   const router = useRouter();
+
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() ?? 0;
+    const diff = latest - previous;
+    
+    if (latest > 20) {
+      setIsScrolled(true);
+    } else {
+      setIsScrolled(false);
+    }
+
+    if (diff > 0) {
+      // Scrolling down: reset accumulator and hide if past threshold
+      upScrollRef.current = 0;
+      if (latest > 50) {
+        setIsHidden(true);
+      }
+    } else if (diff < 0) {
+      // Scrolling up: accumulate distance
+      upScrollRef.current += Math.abs(diff);
+      
+      // Reveal if accumulated > 150px or back near the top
+      if (upScrollRef.current > 150 || latest <= 50) {
+        setIsHidden(false);
+      }
+    }
+  });
 
   // Check auth state on mount
   useEffect(() => {
@@ -95,7 +127,19 @@ export function Header() {
   }
 
   return (
-    <header className="absolute top-0 left-0 right-0 z-50 py-3 w-full px-4 md:px-6">
+    <m.header
+      variants={{
+        visible: { y: 0 },
+        hidden: { y: "-100%" },
+      }}
+      animate={isHidden ? "hidden" : "visible"}
+      transition={{ type: "spring", stiffness: 300, damping: 30, mass: 1 }}
+      className={`fixed top-0 left-0 right-0 z-50 py-3 w-full px-4 md:px-6 transition-colors duration-300 ${
+        isScrolled
+          ? "bg-background/80 backdrop-blur-md border-b border-border/40 shadow-sm"
+          : "bg-transparent border-transparent"
+      }`}
+    >
       <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
         {/* 1. Left: Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
@@ -349,6 +393,6 @@ export function Header() {
           </m.div>
         )}
       </AnimatePresence>
-    </header>
+    </m.header>
   );
 }

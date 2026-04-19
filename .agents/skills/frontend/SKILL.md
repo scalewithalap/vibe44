@@ -150,8 +150,21 @@ const itemVariants = {
 | Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow        |
 | Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                     |
 | Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
+| Smart Header   | Slide: `y: -100%` (hide) / `y: 0` (show) via scroll-direction detection      |
 
 ---
+
+## Smart Navigation (Sticky Header)
+
+The global header (`components/global/header.tsx`) uses a "Smart Sticky" pattern to maximize screen real-estate while maintaining accessibility.
+
+| Action             | Trigger                                                                 | Animation Physics                    |
+| :----------------- | :---------------------------------------------------------------------- | :----------------------------------- |
+| **Hide Header**    | Scroll Down > 50px                                                      | `y: -100%`, `easeIn`                 |
+| **Reveal Header**  | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px)               | `y: 0`, `spring: { stiffness: 300 }` |
+| **Glass/Blur Toggle** | Scroll > 20px (Applied to background)                                | `backdrop-blur-xl`, `bg-white/50`    |
+
+> **Rule:** Any modification to the header's scroll logic must maintain the 150px scroll-up "accumulator" to prevent accidental triggers (jitter) on small upward movements.
 
 ## Form Patterns
 
