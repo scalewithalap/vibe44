@@ -10,7 +10,14 @@
 
 "use client";
 
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { m } from "motion/react";
 import { CHART_COLORS } from "@/lib/constants/chart-colors";
 import { useTheme } from "next-themes";
@@ -68,7 +75,6 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
           : undefined,
       }}
     >
-
       <div className="relative z-10 flex flex-col h-full">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-4">
@@ -98,48 +104,51 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
 
         <div className="flex-1 w-full min-h-[200px]">
           {mounted && (
-            <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={data} margin={{ bottom: 18 }}>
-              <Tooltip
-                cursor={{
-                  fill: isDark
-                    ? "rgba(255,255,255,0.05)"
-                    : CHART_COLORS.slate[100],
-                  radius: 4,
-                }}
-                content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    return (
-                      <div className="rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl p-3 shadow-xl">
-                        <span className="text-[0.65rem] uppercase text-muted-foreground font-semibold">
-                          Activity
-                        </span>
-                        <span className="font-bold text-foreground block font-heading text-lg">
-                          {payload[0].value}
-                        </span>
-                      </div>
-                    );
-                  }
-                  return null;
-                }}
-              />
-              <XAxis
-                dataKey="name"
-                stroke={isDark ? "#475569" : "#94a3b8"}
-                fontSize={12}
-                tickLine={false}
-                axisLine={false}
-                tickMargin={10}
-                dy={-10}
-              />
-              <Bar
-                dataKey="total"
-                fill={chartColor}
-                radius={[4, 4, 0, 0]}
-                barSize={32}
-                className="fill-sky-500 transition-all duration-300 hover:opacity-80"
-              />
-            </BarChart>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={data}
+                margin={{ top: 20, right: 0, left: 0, bottom: 28 }}
+              >
+                <Tooltip
+                  cursor={{
+                    fill: isDark
+                      ? "rgba(255,255,255,0.05)"
+                      : CHART_COLORS.slate[100],
+                    radius: 4,
+                  }}
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl p-3 shadow-xl">
+                          <span className="text-[0.65rem] uppercase text-muted-foreground font-semibold">
+                            Activity
+                          </span>
+                          <span className="font-bold text-foreground block font-heading text-lg">
+                            {payload[0].value}
+                          </span>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <XAxis
+                  dataKey="name"
+                  stroke={isDark ? "#475569" : "#94a3b8"}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <YAxis hide={true} />
+                <Bar
+                  dataKey="total"
+                  fill={chartColor}
+                  radius={[4, 4, 0, 0]}
+                  barSize={32}
+                  className="fill-sky-500 transition-all duration-300 hover:opacity-80"
+                />
+              </BarChart>
             </ResponsiveContainer>
           )}
         </div>

@@ -305,7 +305,7 @@ const messages = {
       yearly: "Anual",
       mostPopular: "Más Popular",
       lifetime: "Obtén oferta de por vida por solo {price}.",
-      ctaFree: "Comenzar Gratis",
+      ctaFree: "Comenzar para Gratis",
       processing: "Procesando...",
       unavailable: "No disponible",
       buyLifetime: "Comprar de por vida",

@@ -624,6 +624,11 @@ const messages = {
         daysAgo: "hace {count} días",
       },
     },
+    Password: {
+      title: "Gestión de Contraseña",
+      description: "Actualiza la contraseña de tu cuenta para mantener tus datos seguros.",
+      button: "Restablecer Contraseña",
+    },
   },
   Affiliate: {
     dashboard: {

@@ -619,6 +619,11 @@ const messages = {
         daysAgo: "{count} days ago",
       },
     },
+    Password: {
+      title: "Password Management",
+      description: "Update your account password to keep your data secure.",
+      button: "Reset Password",
+    },
   },
   Affiliate: {
     dashboard: {

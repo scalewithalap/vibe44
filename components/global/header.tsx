@@ -152,8 +152,8 @@ export function Header() {
             <Image
               src="/logo.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={135}
-              height={32}
+              width={125}
+              height={30}
               priority
               loading="eager"
               className="object-contain dark:hidden"
@@ -162,8 +162,8 @@ export function Header() {
             <Image
               src="/logo-light.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={135}
-              height={32}
+              width={125}
+              height={30}
               priority
               loading="eager"
               className="object-contain hidden dark:block"

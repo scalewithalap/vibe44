@@ -418,7 +418,7 @@ export function PricingSection({
                         : "backdrop-blur-xl bg-white/60 dark:bg-white/5 border-[1.5px] border-slate-200/80 dark:border-white/10 text-slate-800 dark:text-slate-200 hover:bg-white/90 dark:hover:bg-white/10 hover:border-slate-300 dark:hover:border-white/20 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all",
                     )}
                   >
-                    <span className="relative z-20 flex items-center justify-center gap-2 font-heading tracking-wide">
+                    <span className="relative z-20 flex items-center justify-center gap-2 font-heading">
                       {isLoading ? (
                         <>
                           {t("Section.processing")}

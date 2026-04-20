@@ -210,7 +210,7 @@ export function Footer() {
               {tCommon("nav.company")}
             </h4>
             <ul className="space-y-4 text-sm font-medium">
-              <FooterLink href="/about">{t("about")}</FooterLink>
+              <FooterLink href="/#dx">{t("about")}</FooterLink>
               <FooterLink href="/contact">{t("contact")}</FooterLink>
               {isBlogEnabled() && (
                 <FooterLink href="/blog">{tCommon("blog")}</FooterLink>

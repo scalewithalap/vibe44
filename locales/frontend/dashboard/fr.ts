@@ -633,6 +633,11 @@ const messages = {
         daysAgo: "il y a {count} j",
       },
     },
+    Password: {
+      title: "Gestion du mot de passe",
+      description: "Mettez à jour le mot de passe de votre compte pour sécuriser vos données.",
+      button: "Réinitialiser le mot de passe",
+    },
   },
   Affiliate: {
     dashboard: {

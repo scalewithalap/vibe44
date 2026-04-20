@@ -22,6 +22,7 @@
 
 import { MfaSettings } from "@/components/dashboard/settings/mfa-settings";
 import { PasskeySettings } from "@/components/dashboard/settings/passkey-settings";
+import { PasswordSettings } from "@/components/dashboard/settings/password-settings";
 
 /**
  * Security Settings component.
@@ -29,6 +30,7 @@ import { PasskeySettings } from "@/components/dashboard/settings/passkey-setting
 export function SecuritySettings() {
   return (
     <div className="space-y-4">
+      <PasswordSettings />
       <MfaSettings />
       <PasskeySettings />
     </div>

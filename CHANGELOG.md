@@ -45,6 +45,8 @@
 - **Avatar System** — Two-letter initials fallback, `profiles.avatarUrl` as primary source, OAuth metadata fallback, presigned upload via `service_role` client to bypass RLS
 - **Auth Callback Degradation** — Parses URL error params and displays localized toasts instead of raw errors
 - **Supabase Key Architecture** — `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client) + `SUPABASE_SECRET_KEY` (server) with independent rotation
+- **Password Management UI** — Integrate dedicated `/reset-password` navigation within the dashboard security settings for improved accessibility
+- **Premium 404 Experience** — Immersive Glassmorphism 2.0 design with animated background blobs and high-fidelity motion physics
 
 ### 💳 Universal Payment Adapter
 
@@ -114,7 +116,6 @@
 - **Effective User ID** — `getEffectiveUserId()` for read context-switching; writes remain on super-admin's ID
 - **Route Protection** — `proxy.ts` uses `SUPABASE_SECRET_KEY` (bypasses RLS) for `super-admin` verification
 - **Impersonation Safety** — `PATCH /api/user/profile` uses `getEffectiveUserId()` to ensure updates target the correct user context
-
 
 ### 🔒 Security
 
@@ -205,7 +206,6 @@
 - **Atomic Payouts** — Wrap payout deduction in serializable transactions to eliminate TOCTOU race conditions and prevent data loss
 - **Resilient Code Generation** — Implement 3-attempt retry loop with fresh random suffixes for referral code generation on unique constraint collisions
 - **Feature Flag** — `isAffiliatesEnabled()` guards sidebar, routes, actions, API
-
 
 ### 📚 Documentation
 
