@@ -129,6 +129,22 @@ Whenever the primary brand logo is displayed (Header, Footer, Sidebar, Auth), yo
 
 > **Rule (Non-Logo Assets):** Any visual asset (illustration, icon, decorative graphic) that is designed for a light background MUST have a dark-mode counterpart or use CSS `filter`/`invert` — never display a light-only graphic on a dark background unchecked.
 
+### Image Compliance (Aspect Ratio Safety)
+
+To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute. 
+
+```tsx
+<Image
+  src="/logo.png"
+  alt="Logo"
+  width={135}
+  height={32}
+  className="object-contain shrink-0"
+  style={{ width: "auto", height: "auto" }} // Required for compliance
+/>
+```
+
+> **Rule:** If you use CSS (like Flexbox or grid) that might constrain the image layout, you must use `style={{ width: "auto", height: "auto" }}`. Ensure the `width` and `height` props precisely match the intrinsic ratio of the source asset (e.g., `1364x256` scales to `135x25`).
 ### Theme Toggle & Locale Switcher Integration
 
 The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distributed in the application:
@@ -175,6 +191,33 @@ The `<ThemeToggle />` features premium micro-interactions:
 | Icon-only | Must have `aria-label`                                     |
 | Classes   | Always use `cn()` from `@/lib/utils`                       |
 
+### Recharts Hydration Stability
+
+Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted. 
+
+**Required Implementation:**
+1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
+2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
+
+```tsx
+"use client";
+import { useState, useEffect } from "react";
+import { ResponsiveContainer, AreaChart } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export function StableChart({ data }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return <Skeleton className="h-[300px] w-full" />;
+
+  return (
+    <ResponsiveContainer width="100%" height={300} minWidth={0} minHeight={0}>
+      <AreaChart data={data}>{/* Chart internals */}</AreaChart>
+    </ResponsiveContainer>
+  );
+}
+```
 ---
 
 ## 🎬 Motion & Animation

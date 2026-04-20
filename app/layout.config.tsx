@@ -9,21 +9,21 @@ export const docsLayoutOptions: BaseLayoutProps = {
         <Image
           src="/logo.png"
           alt={config.app.name}
-          width={150}
-          height={50}
+          width={120}
+          height={32}
           priority
           loading="eager"
-          className="h-6 w-auto object-contain dark:hidden mb-2"
+          className="dark:hidden object-contain mb-2"
           style={{ width: "auto", height: "auto" }}
         />
         <Image
           src="/logo-light.png"
           alt={config.app.name}
-          width={150}
-          height={50}
+          width={120}
+          height={32}
           priority
           loading="eager"
-          className="h-6 w-auto object-contain hidden dark:block mb-2"
+          className="hidden dark:block object-contain mb-2"
           style={{ width: "auto", height: "auto" }}
         />
       </>

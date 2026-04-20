@@ -28,7 +28,7 @@ import {
   CreditCard,
   LucideIcon,
 } from "lucide-react";
-import { Area, AreaChart, ResponsiveContainer } from "recharts";
+import { Area, AreaChart } from "recharts";
 import { cn } from "@/lib/utils";
 
 const sparklineData = [
@@ -175,8 +175,7 @@ function CrystalCard({
           {/* Chart */}
           <div className="h-14 w-28 -mr-2">
             {mounted && (
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-              <AreaChart data={sparklineData}>
+              <AreaChart width={112} height={56} data={sparklineData}>
                 <defs>
                   <linearGradient
                     id={`gradient-crystal-${index}`}
@@ -206,7 +205,6 @@ function CrystalCard({
                   isAnimationActive={true}
                 />
               </AreaChart>
-              </ResponsiveContainer>
             )}
           </div>
         </div>

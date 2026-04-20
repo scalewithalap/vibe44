@@ -101,6 +101,23 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 <div className="bg-white text-black" />
 ```
 
+### Image Compliance (Aspect Ratio Safety)
+
+To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute. 
+
+```tsx
+<Image
+  src="/logo.png"
+  alt="Logo"
+  width={135}
+  height={32}
+  className="object-contain shrink-0"
+  style={{ width: "auto", height: "auto" }} // Required for compliance
+/>
+```
+
+> **Rule:** If you use CSS (like Flexbox or grid) that might constrain the image layout, you must use `style={{ width: "auto", height: "auto" }}`. Ensure the `width` and `height` props precisely match the intrinsic ratio of the source asset (e.g., `1364x256` scales to `135x25`).
+
 ---
 
 ## Component Inventory & Routing
@@ -108,6 +125,34 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 > 📖 **Full component listing:** See [references/component-inventory.md](references/component-inventory.md) for all 57 UI primitives, dashboard, marketing, auth, provider, and global components.
 
 > 📖 **Full route structure:** See [references/routing.md](references/routing.md) for complete route → layout mapping and page descriptions.
+
+### Recharts Hydration Stability
+
+Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted. 
+
+**Required Implementation:**
+1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
+2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
+
+```tsx
+"use client";
+import { useState, useEffect } from "react";
+import { ResponsiveContainer, AreaChart } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export function StableChart({ data }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  if (!mounted) return <Skeleton className="h-[300px] w-full" />;
+
+  return (
+    <ResponsiveContainer width="100%" height={300} minWidth={0} minHeight={0}>
+      <AreaChart data={data}>{/* Chart internals */}</AreaChart>
+    </ResponsiveContainer>
+  );
+}
+```
 
 ---
 
@@ -412,6 +457,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Chart Stability: Do Recharts instances use `minWidth={0}` + `minHeight={0}` + `mounted` guard?
 - [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
 - [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
+
 - [ ] Responsive Spacing: Padding/margins scale down on mobile (`p-3 md:p-6` or `p-4 md:p-12`) — see per-route-group table above?
 - [ ] Responsive Typography: Titles scale down on mobile (`text-2xl md:text-4xl`) without affecting desktop size?
 - [ ] Auth UI Controls: Auth pages include `<ThemeToggle />` and `<LocaleSwitcher />` at top-right (`absolute top-2 right-2`)?

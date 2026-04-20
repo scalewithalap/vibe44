@@ -142,17 +142,17 @@ export function Footer() {
               <Image
                 src="/logo.png"
                 alt={`${config.app.shortName} logo`}
-                width={100}
-                height={100}
-                className="h-10 w-auto transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden"
+                width={185}
+                height={40}
+                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 dark:hidden object-contain"
                 style={{ width: "auto", height: "auto" }}
               />
               <Image
                 src="/logo-light.png"
                 alt={`${config.app.shortName} logo`}
-                width={100}
-                height={100}
-                className="h-10 w-auto transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block"
+                width={185}
+                height={40}
+                className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 hidden dark:block object-contain"
                 style={{ width: "auto", height: "auto" }}
               />
             </Link>

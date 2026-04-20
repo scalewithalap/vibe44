@@ -167,18 +167,18 @@ export function WaitlistSignupForm() {
                       src="/logo.png"
                       alt="Logo"
                       width={150}
-                      height={40}
+                      height={25}
                       priority
-                      className="h-10 w-auto dark:hidden"
+                      className="dark:hidden object-contain"
                       style={{ width: "auto", height: "auto" }}
                     />
                     <Image
                       src="/logo-light.png"
                       alt="Logo"
                       width={150}
-                      height={40}
+                      height={25}
                       priority
-                      className="h-10 w-auto hidden dark:block"
+                      className="hidden dark:block object-contain"
                       style={{ width: "auto", height: "auto" }}
                     />
                   </div>

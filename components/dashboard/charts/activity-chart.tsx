@@ -98,7 +98,7 @@ export function ActivityChart({ data = defaultData }: ActivityChartProps) {
 
         <div className="flex-1 w-full min-h-[200px]">
           {mounted && (
-            <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+            <ResponsiveContainer width="100%" height={200}>
             <BarChart data={data} margin={{ bottom: 18 }}>
               <Tooltip
                 cursor={{

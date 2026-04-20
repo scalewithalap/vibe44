@@ -7,7 +7,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, ArrowRight, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { m, AnimatePresence, useScroll, useMotionValueEvent } from "motion/react";
+import {
+  m,
+  AnimatePresence,
+  useScroll,
+  useMotionValueEvent,
+} from "motion/react";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import Image from "next/image";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
@@ -72,7 +77,7 @@ export function Header() {
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
     const diff = latest - previous;
-    
+
     if (latest > 20) {
       setIsScrolled(true);
     } else {
@@ -88,7 +93,7 @@ export function Header() {
     } else if (diff < 0) {
       // Scrolling up: accumulate distance
       upScrollRef.current += Math.abs(diff);
-      
+
       // Reveal if accumulated > 150px or back near the top
       if (upScrollRef.current > 150 || latest <= 50) {
         setIsHidden(false);
@@ -147,21 +152,21 @@ export function Header() {
             <Image
               src="/logo.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={150}
-              height={50}
+              width={135}
+              height={32}
               priority
               loading="eager"
-              className="h-9 w-auto object-contain dark:hidden"
+              className="object-contain dark:hidden"
               style={{ width: "auto", height: "auto" }}
             />
             <Image
               src="/logo-light.png"
               alt={t("logoAlt", { company: config.app.shortName })}
-              width={150}
-              height={50}
+              width={135}
+              height={32}
               priority
               loading="eager"
-              className="h-9 w-auto object-contain hidden dark:block"
+              className="object-contain hidden dark:block"
               style={{ width: "auto", height: "auto" }}
             />
           </Link>

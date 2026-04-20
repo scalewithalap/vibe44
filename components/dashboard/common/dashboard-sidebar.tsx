@@ -81,38 +81,38 @@ export function AppSidebar({
                   <Image
                     src="/logo.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={100}
-                    height={50}
+                    width={115}
+                    height={32}
                     priority
                     loading="eager"
-                    className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden dark:hidden object-contain"
+                    className="group-data-[collapsible=icon]:hidden dark:hidden object-contain shrink-0"
                     style={{ width: "auto", height: "auto" }}
                   />
                   <Image
                     src="/logo-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={100}
-                    height={50}
+                    width={115}
+                    height={32}
                     priority
                     loading="eager"
-                    className="h-10 w-auto max-w-[100px] group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain"
+                    className="group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain shrink-0"
                     style={{ width: "auto", height: "auto" }}
                   />
                   {/* Collapsed Sidebar Icons */}
                   <Image
                     src="/sidebar-icon.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={50}
-                    height={25}
-                    className="h-5 w-auto hidden group-data-[collapsible=icon]:block dark:hidden"
+                    width={26}
+                    height={20}
+                    className="hidden group-data-[collapsible=icon]:block dark:hidden object-contain"
                     style={{ width: "auto", height: "auto" }}
                   />
                   <Image
                     src="/sidebar-icon-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={50}
-                    height={25}
-                    className="h-5 w-auto hidden dark:group-data-[collapsible=icon]:block"
+                    width={26}
+                    height={20}
+                    className="hidden dark:group-data-[collapsible=icon]:block object-contain"
                     style={{ width: "auto", height: "auto" }}
                   />
                 </Link>

@@ -139,20 +139,18 @@ export function MfaChallenge({
         <Image
           src="/logo.png"
           alt="Logo"
-          width={150}
-          height={40}
+          width={170}
+          height={32}
           priority
-          className="h-10 w-auto dark:hidden"
-          style={{ width: "auto", height: "auto" }}
+          className="dark:hidden object-contain"
         />
         <Image
           src="/logo-light.png"
           alt="Logo"
-          width={150}
-          height={40}
+          width={170}
+          height={32}
           priority
-          className="h-10 w-auto hidden dark:block"
-          style={{ width: "auto", height: "auto" }}
+          className="hidden dark:block object-contain"
         />
       </div>
 

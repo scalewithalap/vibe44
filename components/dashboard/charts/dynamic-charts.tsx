@@ -58,7 +58,7 @@ export const DynamicOverviewChart = dynamic(
   () => import("./overview-chart").then((mod) => mod.OverviewChart),
   {
     loading: () => <ChartSkeleton />,
-    ssr: true,
+    ssr: false,
   },
 );
 
@@ -69,7 +69,7 @@ export const DynamicActivityChart = dynamic(
   () => import("./activity-chart").then((mod) => mod.ActivityChart),
   {
     loading: () => <ChartSkeleton />,
-    ssr: true,
+    ssr: false,
   },
 );
 
@@ -80,7 +80,7 @@ export const DynamicOverviewStats = dynamic(
   () => import("../stats/overview-stats").then((mod) => mod.OverviewStats),
   {
     loading: () => <StatsSkeleton />,
-    ssr: true,
+    ssr: false,
   },
 );
 
@@ -91,7 +91,7 @@ export const DynamicRecentSales = dynamic(
   () => import("../tables/recent-sales").then((mod) => mod.RecentSales),
   {
     loading: () => <SalesSkeleton />,
-    ssr: true,
+    ssr: false,
   },
 );
 // Analytics Cards
@@ -102,7 +102,7 @@ export const DynamicRecentSales = dynamic(
 export const DynamicTrafficSources = dynamic(
   () => import("./analytics-cards").then((mod) => mod.TrafficSourcesCard),
   {
-    ssr: true,
+    ssr: false,
   },
 );
 
@@ -112,6 +112,6 @@ export const DynamicTrafficSources = dynamic(
 export const DynamicUserGrowth = dynamic(
   () => import("./analytics-cards").then((mod) => mod.UserGrowthCard),
   {
-    ssr: true,
+    ssr: false,
   },
 );
