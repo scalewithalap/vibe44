@@ -19,6 +19,7 @@
 | Analytics      | Universal Adapter (9 providers)         | Swap via env var                                  |
 | Rate Limiting  | Upstash Redis                           | Edge middleware, circuit breaker                  |
 | Background     | Trigger.dev / QStash                    | Scheduled tasks, email jobs                       |
+| Knowledge Graph| Graphify                                | AST parsed, 71.5x token reduction for AI Assistants|
 | Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                          |
 | Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                   |
 | i18n           | next-intl                               | 3 languages, 14 sub-modules                       |
@@ -120,6 +121,8 @@ locales/
 .agents/
 ├── skills/               # 3 SKILL.md (backend, frontend, i18n)
 └── workflows/            # 16 step-by-step playbooks
+
+graphify-out/             # 🧠 Auto-generated AST knowledge graph for AI
 ```
 
 ---

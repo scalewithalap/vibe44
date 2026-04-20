@@ -21,6 +21,8 @@ user-invocable: false
 
 ## Critical Rules (Read First)
 
+> **Knowledge Graph Context:** Use the Graphify MCP server to query database models, server actions, and API routes to map their dependencies before modifying backend logic.
+
 > [!CAUTION]
 > **Top 5 Mistakes That Cause Bugs:**
 >
@@ -365,7 +367,7 @@ const TIER_LIMITS = {
 | Provider  | SDK                         | Default Model                   | Embeddings           |
 | :-------- | :-------------------------- | :------------------------------ | :------------------- |
 | Gemini    | `@google/genai` v1.38.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
-| OpenAI    | `openai` v6.27.0            | `gpt-5-nano-2025-08-07`        | ✅ Built-in          |
+| OpenAI    | `openai` v6.27.0            | `gpt-5-nano-2025-08-07`         | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.90.0 | `claude-sonnet-4-5`             | ❌ Requires fallback |
 | DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)          | ❌ Requires fallback |
 
@@ -448,10 +450,13 @@ const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 | Operation         | User ID Source                | Why                                                          |
 | :---------------- | :---------------------------- | :----------------------------------------------------------- |
 | Read (data fetch) | `getEffectiveUserId(user.id)` | Shows impersonated user's data                               |
-| Write (mutation)  | `user.id` (raw auth)          | Prevents accidental modification of impersonated user's data |
+| Write (Profile)   | `getEffectiveUserId(user.id)` | Allows admin to edit the impersonated user's profile         |
+| Write (General)   | `user.id` (raw auth)          | Prevents accidental attribution of admin actions to the user |
 
 > [!CAUTION]
 > EVERY data-fetching Server Action and API route MUST call `getEffectiveUserId()`. Forgetting this shows the super-admin's own data during impersonation.
+>
+> **Impersonation Writing:** While most writes (e.g. logging activity) should use the admin's `user.id`, profile updates in `PATCH /api/user/profile` MUST use `getEffectiveUserId()` to avoid the "Admin Overwrite" bug.
 
 ---
 

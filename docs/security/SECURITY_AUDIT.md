@@ -94,7 +94,8 @@ Every mutation includes ownership gates:
 - Self-shielding — super-admin accounts cannot be deleted via admin UI
 - Impersonation — cookie-based tokens, 1-hour auto-expiry, audit trail
 - Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
-- `getEffectiveUserId()` — read/write isolation during impersonation
+- `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
+
 - Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
 
 ### 🛡️ SSRF Protection (A01 / A05)
@@ -278,6 +279,8 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 ### Atomic Operations
 
 `deduct_credits()` uses `FOR UPDATE` row locking — prevents race conditions in concurrent AI usage.
+`requestPayout()` uses **serializable transactions** — eliminates TOCTOU race conditions between payout eligibility checks and deduction, ensuring zero data loss during concurrent credit events.
+
 
 ### 📋 Security Logging (A09)
 

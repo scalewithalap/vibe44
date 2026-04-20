@@ -62,6 +62,7 @@
 
 ### 🧠 AI & Intelligence
 
+- **Graphify Knowledge Graph** — Integrate AST-level codebase mapping via Graphify to eliminate AI agent hallucination and provide up to 71.5x token usage reduction
 - **Universal AI Provider Adapter** — `getAIProvider()` factory with 4 providers: Gemini, OpenAI, Anthropic, DeepSeek
 - **Core Capabilities** — `streamChat()` (SSE), `classifyIntent()` (multilingual), `generateStructuredOutput()` (typed JSON) — all across 4 providers
 - **RAG Pipeline** — `gemini-embedding-2-preview` + pgvector (3072 dimensions) with admin-managed knowledge base
@@ -112,6 +113,8 @@
 - **User Impersonation** — Cookie-based with 1-hour auto-expiry, audit trail, and super-admin shielding
 - **Effective User ID** — `getEffectiveUserId()` for read context-switching; writes remain on super-admin's ID
 - **Route Protection** — `proxy.ts` uses `SUPABASE_SECRET_KEY` (bypasses RLS) for `super-admin` verification
+- **Impersonation Safety** — `PATCH /api/user/profile` uses `getEffectiveUserId()` to ensure updates target the correct user context
+
 
 ### 🔒 Security
 
@@ -199,7 +202,10 @@
 - **Affiliate Application** — Bento Grid UI for onboarding and metrics
 - **Click Tracking** — `affiliates` table with unique codes and conversion attribution via `referrals`
 - **Payout Management** — `affiliate_payouts` with status tracking
+- **Atomic Payouts** — Wrap payout deduction in serializable transactions to eliminate TOCTOU race conditions and prevent data loss
+- **Resilient Code Generation** — Implement 3-attempt retry loop with fresh random suffixes for referral code generation on unique constraint collisions
 - **Feature Flag** — `isAffiliatesEnabled()` guards sidebar, routes, actions, API
+
 
 ### 📚 Documentation
 

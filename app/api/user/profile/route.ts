@@ -114,6 +114,8 @@ export async function GET() {
 // PATCH /api/user/profile - Update user profile
 /**
  * Handles PATCH requests for user profile.
+ * Supports impersonation — updates the effective user's profile when
+ * a super-admin has an active impersonation session.
  * @param request - Next.js request object
  * @returns JSON response
  */
@@ -141,10 +143,13 @@ export async function PATCH(request: Request) {
 
     const updates = parsed.data;
 
+    // Use effective user ID (impersonated user if active, otherwise real user)
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const [updated] = await db
       .update(profiles)
       .set({ ...updates, updatedAt: new Date() })
-      .where(eq(profiles.id, user.id))
+      .where(eq(profiles.id, effectiveUserId))
       .returning();
 
     return NextResponse.json(updated);
@@ -154,3 +159,4 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
+

@@ -237,6 +237,42 @@ Duplicate deliveries = zero duplicate mutations.
 
 ---
 
+
+## 🏗️ Advanced Database Patterns
+
+### Serializable Transactions
+
+For high-integrity operations where a TOCTOU (Time-of-Check-Time-of-Use) race condition would cause data loss or corruption, use **serializable isolation**.
+
+**Example (Affiliate Payout):**
+In `requestPayout()`, the sequence of reading `pendingEarnings` → updating earnings to zero → inserting a payout record is wrapped in a serializable transaction. This ensures that concurrent credits from webhooks do not get lost in the read/write window.
+
+```typescript
+await db.transaction(async (tx) => {
+  // 1. Read inside the serializable snapshot
+  // 2. Perform atomic updates
+  // 3. Insert record
+}, { isolationLevel: "serializable" });
+```
+
+### Unique Violation Retries
+
+For random-string identifiers (like referral codes) where collisions are statistically possible but rare, use a retry loop to catch PostgreSQL code `23505`.
+
+```typescript
+let attempts = 0;
+while (attempts < 3) {
+  try {
+    await db.insert(table).values({ code: generateCode() });
+    break;
+  } catch (error) {
+    if (error.code === "23505") attempts++;
+    else throw error;
+  }
+}
+```
+
+
 ## 📋 Background Jobs
 
 ### Trigger.dev

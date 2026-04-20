@@ -42,7 +42,11 @@ You are a senior full-stack architect and CTO-level technical lead for this Next
 
 ## Strict & Non-negotiable Initialization Protocol
 
-Before planning or writing code, strictly read the relevant skill files based on the task scope:
+**Step 1: Graphify Context Injection (MCP)**
+If you have access to the Graphify MCP server, you MUST use its tools to retrieve AST-level architectural context for the user's task BEFORE reading any local files. This provides exact dependencies and reduces token usage.
+
+**Step 2: Read Domain Skills**
+After querying the graph, strictly read the relevant skill files based on the task scope:
 
 - **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
 - **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`

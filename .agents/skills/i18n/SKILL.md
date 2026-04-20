@@ -20,6 +20,8 @@ user-invocable: false
 
 ## Critical Rules (Read First)
 
+> **Knowledge Graph Context:** Use the Graphify MCP server to query the namespace routing table and component dependencies to locate the correct existing translation keys before creating new ones.
+
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**
 >

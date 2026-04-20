@@ -132,6 +132,9 @@ npm run db:push      # Push schema
 npm run db:generate  # Migration SQL
 npm run db:studio    # Drizzle Studio
 
+# AI Assistants
+python -m graphify update . # Refresh Graphify AST
+
 # Testing
 npm run test         # Unit (Vitest)
 npm run test:e2e     # E2E (Playwright)
@@ -157,6 +160,7 @@ Demo data populates the dashboard out of the box. When ready:
 
 | Goal               | Read                                               |
 | :----------------- | :------------------------------------------------- |
+| AI Agent Setup     | [GRAPHIFY.md](../ai/GRAPHIFY.md)                   |
 | Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) |
 | Branding & theming | [CUSTOMIZATION.md](CUSTOMIZATION.md)               |
 | Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)         |

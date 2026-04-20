@@ -121,23 +121,48 @@ export async function applyForAffiliate(
       }
     }
 
-    // Generate unique referral code from email
+    // Generate unique referral code from email with collision retry
     const emailPrefix = user.email?.split("@")[0] || "user";
-    const randomSuffix = secureRandomString(4);
-    const code = `${emailPrefix}${randomSuffix}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, "");
+    let affiliate: typeof affiliates.$inferSelect | undefined;
+    const MAX_CODE_RETRIES = 3;
 
-    // Create affiliate application
-    const [affiliate] = await db
-      .insert(affiliates)
-      .values({
-        userId: effectiveUserId,
-        code,
-        status: "pending",
-        applicationNote: parsed.data.applicationNote,
-      })
-      .returning();
+    for (let attempt = 0; attempt < MAX_CODE_RETRIES; attempt++) {
+      const randomSuffix = secureRandomString(4);
+      const code = `${emailPrefix}${randomSuffix}`
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+
+      try {
+        const [result] = await db
+          .insert(affiliates)
+          .values({
+            userId: effectiveUserId,
+            code,
+            status: "pending",
+            applicationNote: parsed.data.applicationNote,
+          })
+          .returning();
+        affiliate = result;
+        break; // Success — exit retry loop
+      } catch (insertError: unknown) {
+        // Check for unique constraint violation (PostgreSQL error code 23505)
+        const isUniqueViolation =
+          insertError instanceof Error &&
+          "code" in insertError &&
+          (insertError as Error & { code: string }).code === "23505";
+
+        if (isUniqueViolation && attempt < MAX_CODE_RETRIES - 1) {
+          // Retry with a new random suffix
+          continue;
+        }
+        // Final attempt failed or non-unique error — rethrow
+        throw insertError;
+      }
+    }
+
+    if (!affiliate) {
+      return { success: false, error: t("generic") };
+    }
 
     // Log activity
     await logActivity({
@@ -378,45 +403,79 @@ export async function requestPayout(
       return { success: false, error: tDash("notApproved") };
     }
 
-    const pendingAmount = affiliate.pendingEarnings ?? 0;
-    if (pendingAmount < 5000) {
-      const tDash = await getTranslations("Dashboard.Affiliate.errors");
-      // Minimum $50 payout
-      return { success: false, error: tDash("minPayout") };
-    }
-
-    // Atomic: deduct pending earnings only if still >= 5000 (prevents double payouts)
-    const [deducted] = await db
-      .update(affiliates)
-      .set({
-        pendingEarnings: 0,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(affiliates.id, affiliate.id),
-          gte(affiliates.pendingEarnings, 5000),
-        ),
-      )
-      .returning({ amount: affiliates.pendingEarnings });
-
-    // If no row was updated, a concurrent request already claimed the payout
-    if (!deducted) {
+    // Quick pre-check (non-transactional — avoids opening a transaction for
+    // requests that are clearly below the threshold)
+    if ((affiliate.pendingEarnings ?? 0) < 5000) {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");
       return { success: false, error: tDash("minPayout") };
     }
 
-    // Create payout request with the amount that was atomically deducted
-    const [payout] = await db
-      .insert(affiliatePayouts)
-      .values({
-        affiliateId: affiliate.id,
-        amount: pendingAmount,
-        status: "pending",
-        paymentMethod: parsed.data.paymentMethod,
-        paymentDetails: parsed.data.paymentDetails,
-      })
-      .returning();
+    // Serializable transaction: atomically read the current balance,
+    // zero it out, and record the payout with the exact deducted amount.
+    // This eliminates the race window where concurrent webhook conversions
+    // could credit earnings between a SELECT and UPDATE.
+    const txResult = await db.transaction(
+      async (tx) => {
+        // Re-read inside transaction to get a consistent snapshot
+        const [current] = await tx
+          .select({
+            id: affiliates.id,
+            pendingEarnings: affiliates.pendingEarnings,
+          })
+          .from(affiliates)
+          .where(
+            and(
+              eq(affiliates.id, affiliate.id),
+              gte(affiliates.pendingEarnings, 5000),
+            ),
+          );
+
+        if (!current) {
+          // Balance dropped below threshold (concurrent payout or adjustment)
+          return { success: false as const };
+        }
+
+        const deductedAmount = current.pendingEarnings ?? 0;
+
+        // Zero out pending earnings atomically
+        await tx
+          .update(affiliates)
+          .set({
+            pendingEarnings: 0,
+            updatedAt: new Date(),
+          })
+          .where(eq(affiliates.id, affiliate.id));
+
+        // Record the payout with the exact amount that was deducted
+        const [payout] = await tx
+          .insert(affiliatePayouts)
+          .values({
+            affiliateId: affiliate.id,
+            amount: deductedAmount,
+            status: "pending",
+            paymentMethod: parsed.data.paymentMethod,
+            paymentDetails: parsed.data.paymentDetails,
+          })
+          .returning();
+
+        return {
+          success: true as const,
+          payout,
+          deductedAmount,
+        };
+      },
+      {
+        isolationLevel: "serializable",
+        accessMode: "read write",
+      },
+    );
+
+    if (!txResult.success) {
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("minPayout") };
+    }
+
+    const { payout, deductedAmount: pendingAmount } = txResult;
 
     // Log activity
     await logActivity({

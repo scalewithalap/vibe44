@@ -212,6 +212,11 @@ BEGIN
 END;
 $$;
 
+### Serializable Application Logic
+
+While SQL functions like `deduct_credits` handle atomicity for single records, multi-table flows (like **Affiliate Payouts**) use Drizzle's `db.transaction(..., { isolationLevel: 'serializable' })`. This guarantees that the read snapshot used for payout calculation remains consistent throughout the update and insertion phase, even under high concurrency from external webhooks.
+
+
 -- Restrict to service_role only
 REVOKE ALL ON FUNCTION public.deduct_credits(UUID, INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.deduct_credits(UUID, INTEGER) FROM anon;

@@ -178,6 +178,7 @@ SKILL.md declares it. Every existing action reinforces it.
 | RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity, admin-managed                  |
 | Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`     | 29+ languages, Web Audio API                                |
 | Voice (STT)        | ElevenLabs `scribe_v2`                  | Multilingual, MediaRecorder API, diarization, event tagging |
+| Knowledge Graph    | [Graphify](./GRAPHIFY.md) + tree-sitter | 1,721 nodes, 382 communities, MCP server, 25 languages      |
 | Credits            | PostgreSQL `FOR UPDATE`                 | Atomic deduction, monthly reset, tier-based                 |
 | Legal Generator    | Universal AI Provider                   | Privacy, ToS, Refund — version-controlled                   |
 
@@ -201,6 +202,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
 - [x] 514 unit + 9 E2E suites — AI output validated
+- [x] Graphify knowledge graph — 1,721 nodes, 2,803 edges, 382 communities ([setup guide](./GRAPHIFY.md))
 
 ---
 
@@ -213,6 +215,7 @@ Each property reinforces the others:
 - **SKILL.md** → AI knows intent, not just implementation
 - **Workflows** → multi-step tasks follow verified sequences
 - **Single source of truth** → one canonical location per value
+- **Knowledge graph** → AI navigates architecture by structure, not keyword matching (71.5× fewer tokens)
 - **CI gating** → type/lint violations rejected before deploy
 
 The result: AI assistants are _structurally prevented_ from producing incorrect output. Not by hope. By architecture.

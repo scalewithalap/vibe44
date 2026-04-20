@@ -20,6 +20,8 @@ user-invocable: false
 
 ## Critical Rules (Read First)
 
+> **Knowledge Graph Context:** Use the Graphify MCP server to discover existing UI components and their props to ensure high reuse and consistent design implementation before writing new React components.
+
 > [!CAUTION]
 > **Top 7 Frontend Mistakes:**
 >
@@ -103,7 +105,7 @@ Defined in `app/layout.tsx`. `app/globals.css` auto-applies `font-body` to inter
 
 ### Image Compliance (Aspect Ratio Safety)
 
-To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute. 
+To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute.
 
 ```tsx
 <Image
@@ -128,9 +130,10 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 
 ### Recharts Hydration Stability
 
-Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted. 
+Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted.
 
 **Required Implementation:**
+
 1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
 2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
 
@@ -186,16 +189,16 @@ const itemVariants = {
 
 ### Micro-Interactions
 
-| Interaction    | Animation                                                             |
-| :------------- | :-------------------------------------------------------------------- |
-| Button Click   | `scale: 0.98` → `scale: 1`                                            |
-| Card Hover     | `scale: 1.02`, `bg-white/10`                                          |
-| Modal Open     | `spring` with `stiffness: 50`                                         |
-| Loading State  | Spinning `⏳` emoji (`animate-spin`)                                  |
-| Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow        |
-| Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                     |
-| Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
-| Smart Header   | Slide: `y: -100%` (hide) / `y: 0` (show) via scroll-direction detection      |
+| Interaction    | Animation                                                               |
+| :------------- | :---------------------------------------------------------------------- |
+| Button Click   | `scale: 0.98` → `scale: 1`                                              |
+| Card Hover     | `scale: 1.02`, `bg-white/10`                                            |
+| Modal Open     | `spring` with `stiffness: 50`                                           |
+| Loading State  | Spinning `⏳` emoji (`animate-spin`)                                    |
+| Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow          |
+| Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                       |
+| Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions   |
+| Smart Header   | Slide: `y: -100%` (hide) / `y: 0` (show) via scroll-direction detection |
 
 ---
 
@@ -203,11 +206,11 @@ const itemVariants = {
 
 The global header (`components/global/header.tsx`) uses a "Smart Sticky" pattern to maximize screen real-estate while maintaining accessibility.
 
-| Action             | Trigger                                                                 | Animation Physics                    |
-| :----------------- | :---------------------------------------------------------------------- | :----------------------------------- |
-| **Hide Header**    | Scroll Down > 50px                                                      | `y: -100%`, `easeIn`                 |
-| **Reveal Header**  | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px)               | `y: 0`, `spring: { stiffness: 300 }` |
-| **Glass/Blur Toggle** | Scroll > 20px (Applied to background)                                | `backdrop-blur-xl`, `bg-white/50`    |
+| Action                | Trigger                                                   | Animation Physics                    |
+| :-------------------- | :-------------------------------------------------------- | :----------------------------------- |
+| **Hide Header**       | Scroll Down > 50px                                        | `y: -100%`, `easeIn`                 |
+| **Reveal Header**     | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px) | `y: 0`, `spring: { stiffness: 300 }` |
+| **Glass/Blur Toggle** | Scroll > 20px (Applied to background)                     | `backdrop-blur-xl`, `bg-white/50`    |
 
 > **Rule:** Any modification to the header's scroll logic must maintain the 150px scroll-up "accumulator" to prevent accidental triggers (jitter) on small upward movements.
 

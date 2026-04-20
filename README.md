@@ -34,6 +34,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | Problem                      | Real-World Cost                                                   | Vibe44 Solution                                                                                                                                                           |
 | :--------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 💸**Payment vendor lock-in** | Migrations cost 50+ engineering hours                             | **Universal Payment Adapter** — swap 5 providers with one env var. Zero code changes.                                                                                     |
+| 🌐**Expensive AI Tokens**    | AI burns massive tokens analyzing large codebases                 | **Graphify Knowledge Graph** — Built-in AST mapping cuts AI token usage by up to 71.5x.                                                                                   |
 | 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography, collapsible nested navigation, and fully localized marketing forms. Premium from pixel #1. |
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs/Murf Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                               |
@@ -70,7 +71,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────────┐
-│                              VIBE44 ARCHITECTURE                                │
+│                              VIBE44 ARCHITECTURE                                     │
 ├──────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                      │
 │   ┌──────────────┐     ┌──────────────────┐     ┌──────────────────┐                 │
@@ -304,6 +305,7 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 ```
 
 - 🎯 **Zero hallucination** — AI reads your actual schema, not guessed table names; `<investigate_before_answering>` XML tags enforce read-before-answering
+- 🎯 **Knowledge Graph Navigation** — Built-in Graphify MCP integration maps your entire AST, allowing AI to query codebase relationships directly.
 - 🎯 **Pattern consistency** — Every new feature follows established conventions
 - 🎯 **Token efficiency** — Modular files + progressive disclosure = AI reads only what's relevant
 - 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 16 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
@@ -575,23 +577,24 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ## ⚖️ How Vibe44 Compares
 
-| Feature                     |         Vibe44          |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
-| :-------------------------- | :---------------------: | :------------: | :------------: | :------------: | :-------: |
-| **Multi-Payment Provider**  |     ✅ 5, swappable     | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
-| **AI Chat + RAG**           |  ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
-| **Voice Chat (TTS/STT)**    |  ✅ ElevenLabs/Murf AI  |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Glassmorphism Design**    |       ✅ Complete       |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
-| **AI Agent Architecture**   |  ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
-| **RLS**                     |    ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
-| **Multi-Tenancy / Orgs**    |      ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
-| **Affiliate System**        |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Dashboard Analytics**     |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **oRPC Type-Safe API**      |       ✅ Built-in       |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **AI Legal Generator**      |           ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
-| **Admin Dashboard**         | ✅ Full + Impersonation |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |   ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
-| **Rate Limiting + Breaker** |     ✅ Edge + Redis     |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
-| **Seat-Based Billing**      |  ✅ Stripe-native + DB  |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
+| Feature                     |          Vibe44          |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
+| :-------------------------- | :----------------------: | :------------: | :------------: | :------------: | :-------: |
+| **Multi-Payment Provider**  |     ✅ 5, swappable      | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
+| **Knowledge Graph (AI)**    | ✅ Graphify (71.5x save) |       ❌       |       ❌       |       ❌       | ⏳ Months |
+| **AI Chat + RAG**           |   ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
+| **Voice Chat (TTS/STT)**    |  ✅ ElevenLabs/Murf AI   |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Glassmorphism Design**    |       ✅ Complete        |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
+| **AI Agent Architecture**   |   ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
+| **RLS**                     |     ✅ All 30 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
+| **Multi-Tenancy / Orgs**    |       ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
+| **Affiliate System**        |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Dashboard Analytics**     |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
+| **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
+| **E2E + Unit Tests + CI**   |    ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
+| **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 
 > 💡 We respect Supastarter — solid kit. The difference is depth: AI infrastructure (RAG, voice, legal gen), premium design system, affiliate engine, 9-provider analytics, and 15+ features they don't ship. Compare: [supastarter.dev](https://supastarter.dev)
 
