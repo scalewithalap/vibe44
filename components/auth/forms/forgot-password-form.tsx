@@ -132,7 +132,7 @@ export function ForgotPasswordForm() {
         className="relative flex w-[calc(100%-2rem)] sm:w-[calc(100%-4rem)] max-w-lg lg:max-w-none lg:w-1/2 flex-col justify-center bg-white/50 dark:bg-white/5 lg:bg-background lg:dark:bg-background backdrop-blur-2xl lg:backdrop-blur-none px-6 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 overflow-hidden rounded-3xl lg:rounded-none border border-white/20 dark:border-white/10 lg:border-none shadow-2xl lg:shadow-none my-8 lg:my-0 z-10"
       >
         {/* Absolute Toggles */}
-        <div className="absolute top-2 right-2 flex items-center z-50">
+        <div className="absolute top-2 right-2 flex items-center z-50 gap-2">
           {config.features.i18n && <LocaleSwitcher />}
           <ThemeToggle />
         </div>

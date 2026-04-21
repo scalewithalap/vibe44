@@ -119,8 +119,8 @@ export function AppSidebar({
               </div>
 
               {/* Sidebar Trigger */}
-              <div className="flex items-center ml-auto group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
-                <div className="group-data-[collapsible=icon]:hidden">
+              <div className="flex items-center justify-between ml-auto group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:pl-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center">
+                <div className="group-data-[collapsible=icon]:hidden mr-1.5">
                   <LocaleSwitcher />
                 </div>
                 <ThemeToggle />

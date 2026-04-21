@@ -234,15 +234,15 @@ export function Header() {
                 />
               </Link>
             ))}
-            <div className="hidden md:flex items-center pl-1 gap-2">
-              {isI18nEnabled() && <LocaleSwitcher />}
-              <ThemeToggle />
-            </div>
           </nav>
         </div>
 
         {/* 3. Right: Actions */}
-        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-4 lg:gap-5 z-20">
+        <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3 z-20">
+          <div className="hidden md:flex items-center bg-white dark:bg-white/5 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full px-3 py-1 shadow-sm gap-2">
+            {isI18nEnabled() && <LocaleSwitcher />}
+            <ThemeToggle />
+          </div>
           {user ? (
             /* Authenticated: Show "Go to Dashboard" */
             <Button

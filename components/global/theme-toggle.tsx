@@ -49,7 +49,7 @@ export function ThemeToggle() {
       variant="ghost"
       size="icon"
       asChild
-      className="relative w-8 h-8 ml-1.5 rounded-full dark:bg-indigo-400/10 bg-amber-500/10 transition-all group/theme"
+      className="relative w-8 h-8 rounded-full dark:bg-indigo-400/10 bg-amber-500/10 transition-all group/theme"
     >
       <m.button
         onClick={() => setTheme(isDark ? "light" : "dark")}

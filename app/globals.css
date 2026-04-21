@@ -167,12 +167,9 @@
 }
 
 /* =============================================================================
-   DARK MODE - DISABLED (Uncomment to re-enable)
+   DARK MODE
    =============================================================================
-   To re-enable dark mode:
-   1. Uncomment this entire .dark { ... } block.
-   2. In app/layout.tsx, change forcedTheme="light" to enableSystem and defaultTheme="system".
-   3. Re-add <ThemeToggle /> to components/dashboard/layout/app-sidebar.tsx.
+   Add <ThemeToggle /> to components/dashboard/layout/app-sidebar.tsx.
    =============================================================================
 */
 
