@@ -60,7 +60,8 @@ const messages = {
     acceptTerms: "⚠️ You must accept the terms & privacy policy.",
 
     /** Login form */
-    welcomeBack: "Welcome back",
+    welcomeBack: "Welcome back to {app_name}",
+    welcomeBackUser: "Welcome back, {name}!",
     enterCredentials: "Enter your credentials to access your workspace.",
     signInEmail: "Sign-in with Email & Password",
     signInMagic: "Sign-in with Magic Link",
@@ -227,12 +228,12 @@ const messages = {
 
     /** Callback error messages (shown as banner on /login after redirect) */
     callbackErrors: {
-      otp_expired: "Your link has expired. Please request a new one.",
-      access_denied:
-        "Access was denied. The link may have expired or already been used.",
-      auth_code_error: "Authentication failed. Please try signing in again.",
+      otp_expired:
+        "Your verification link has expired! Please request a new one.",
+      access_denied: "Access was denied! Please try logging in again.",
+      auth_code_error: "Authentication failed! Please try logging in again.",
       waitlist_not_approved:
-        "Please join the waitlist first to get early access. If you've already joined, we'll notify you when you're approved!",
+        "You're on the waitlist! We'll notify once you're approved.",
     },
 
     /** Client-side error for Auth page */

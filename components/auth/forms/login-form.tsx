@@ -42,6 +42,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isWaitlistEnabled } from "@/lib/config/app";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/button";
 import {
@@ -175,7 +176,7 @@ export function LoginForm() {
     setIsLoading(true);
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email: values.email,
         password: values.password,
       });
@@ -237,7 +238,9 @@ export function LoginForm() {
         // MFA will be enforced on next request via middleware/RLS.
       }
 
-      toast.success(t("welcomeBack"));
+      const userName =
+        data.user?.user_metadata?.full_name || data.user?.email || "";
+      toast.success(t("welcomeBackUser", { name: userName }));
       // Hard navigation ensures middleware runs with fresh auth cookies.
       // router.push() does client-side nav which can cause stale cookie issues.
       setPendingRedirect("/dashboard");
@@ -403,7 +406,10 @@ export function LoginForm() {
         }
       }
 
-      toast.success(t("welcomeBack"));
+      const { data: userData } = await supabase.auth.getUser();
+      const userName =
+        userData.user?.user_metadata?.full_name || userData.user?.email || "";
+      toast.success(t("welcomeBackUser", { name: userName }));
       router.push("/dashboard");
       router.refresh();
     } catch (error) {
@@ -444,8 +450,14 @@ export function LoginForm() {
           <div className="w-full max-w-md mx-auto">
             <MfaChallenge
               factorId={mfaFactorId}
-              onVerified={() => {
-                toast.success(t("welcomeBack"));
+              onVerified={async () => {
+                const supabase = createClient();
+                const { data: userData } = await supabase.auth.getUser();
+                const userName =
+                  userData.user?.user_metadata?.full_name ||
+                  userData.user?.email ||
+                  "";
+                toast.success(t("welcomeBackUser", { name: userName }));
                 router.push("/dashboard");
                 router.refresh();
               }}
@@ -499,9 +511,9 @@ export function LoginForm() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="mb-6 flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              className="mb-6 flex items-center rounded-lg border-2 border-red-500/30 bg-red-500/5 px-4 py-2 text-sm dark:text-red-500 text-red-600 font-semibold"
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle className="mr-2 h-4 w-4 shrink-0" />
               <p className="flex-1">
                 {(() => {
                   const knownCodes = [
@@ -510,18 +522,26 @@ export function LoginForm() {
                     "auth_code_error",
                     "waitlist_not_approved",
                   ] as const;
-                  const key = knownCodes.includes(
-                    callbackError as (typeof knownCodes)[number],
-                  )
-                    ? callbackError
-                    : "auth_code_error";
+                  type KnownCode = (typeof knownCodes)[number];
+                  const isKnown = knownCodes.includes(
+                    callbackError as KnownCode,
+                  );
+                  // If waitlist is off, suppress the waitlist-specific message
+                  const key: KnownCode =
+                    isKnown &&
+                    !(
+                      callbackError === "waitlist_not_approved" &&
+                      !isWaitlistEnabled()
+                    )
+                      ? (callbackError as KnownCode)
+                      : "auth_code_error";
                   return t(`callbackErrors.${key}` as Parameters<typeof t>[0]);
                 })()}
               </p>
               <button
                 type="button"
                 onClick={() => setCallbackError(null)}
-                className="shrink-0 rounded-md p-0.5 hover:bg-destructive/10 transition-colors"
+                className="ml-2 shrink-0 rounded-md p-0.5 hover:bg-destructive/10 transition-colors"
                 aria-label="Dismiss"
               >
                 <X className="h-4 w-4" />
@@ -554,9 +574,9 @@ export function LoginForm() {
               />
             </div>
             <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">
-              {t("welcomeBack", { company: config.app.shortName })}
+              {t("welcomeBack")}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-md text-muted-foreground">
               {t("enterCredentials")}
             </p>
           </div>

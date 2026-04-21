@@ -635,8 +635,24 @@ const messages = {
     },
     Password: {
       title: "Gestion du mot de passe",
-      description: "Mettez à jour le mot de passe de votre compte pour sécuriser vos données.",
+      description:
+        "Mettez à jour le mot de passe de votre compte pour sécuriser vos données.",
       button: "Réinitialiser le mot de passe",
+    },
+    Verification: {
+      title: "Vérifiez votre identité",
+      description:
+        "Pour des raisons de sécurité, veuillez entrer votre mot de passe actuel pour continuer.",
+      passwordLabel: "Mot de passe actuel",
+      passwordPlaceholder: "Entrez votre mot de passe actuel",
+      cancel: "Annuler",
+      verify: "Vérifier",
+      verifying: "Vérification...",
+      successMessage: "Identité vérifiée avec succès !",
+      errors: {
+        incorrectPassword: "Le mot de passe que vous avez entré est incorrect!",
+        tooManyAttempts: "Trop de tentatives! Veuillez réessayer plus tard.",
+      },
     },
   },
   Affiliate: {

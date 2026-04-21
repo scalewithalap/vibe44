@@ -52,21 +52,15 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import { AlertCircle } from "lucide-react";
+import { createBrowserClient } from "@/lib/auth/client";
 
 // =============================================================================
 // COMPONENT
@@ -96,6 +90,9 @@ export function MfaSettings() {
   // Disable state
   const [showDisableDialog, setShowDisableDialog] = useState(false);
   const [disabling, setDisabling] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const tVerify = useTranslations("Security.Verification");
 
   // ───────────────────────────────────────────────────────────────────────────
   // Load MFA status
@@ -178,10 +175,35 @@ export function MfaSettings() {
   // ───────────────────────────────────────────────────────────────────────────
 
   const handleDisableMfa = async () => {
-    if (!factorId) return;
+    if (!factorId || !password) return;
     setDisabling(true);
+    setError(null);
 
     try {
+      const supabase = createBrowserClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user?.email) {
+        throw new Error("User not found");
+      }
+
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password,
+      });
+
+      if (signInError) {
+        if (signInError.message.includes("rate_limit")) {
+          setError(tVerify("errors.tooManyAttempts"));
+        } else {
+          setError(tVerify("errors.incorrectPassword"));
+        }
+        setDisabling(false);
+        return;
+      }
+
       // Get the currently enrolled factors to unenroll concurrently
       const factors = await listMfaFactors();
       const results = await Promise.allSettled(
@@ -204,6 +226,8 @@ export function MfaSettings() {
         toast.success(t("toasts.disabled"));
         setMfaEnabled(false);
         setFactorId(null);
+        setPassword("");
+        setShowDisableDialog(false);
       }
     } catch (error) {
       toast.error(tActions("mfaListError"));
@@ -211,7 +235,6 @@ export function MfaSettings() {
       captureError(error, "mfa_disable_failed");
     } finally {
       setDisabling(false);
-      setShowDisableDialog(false);
     }
   };
 
@@ -419,48 +442,77 @@ export function MfaSettings() {
       </Dialog>
 
       {/* DISABLE CONFIRMATION DIALOG */}
-      <AlertDialog open={showDisableDialog} onOpenChange={setShowDisableDialog}>
-        <AlertDialogContent
-          className="border-border/50 bg-background/80 backdrop-blur-2xl"
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !disabling) {
-              e.preventDefault();
-              handleDisableMfa();
-            }
-          }}
-        >
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-heading">
-              {t("disableDialog.title")}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t("disableDialog.description")}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel className="border-white/10">
-              {t("buttons.cancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDisableMfa}
-              disabled={disabling}
-              className="bg-red-600 hover:bg-red-500 text-white"
-            >
-              {disabling ? (
-                <>
-                  {t("buttons.disabling")}
-                  <span className="ml-0.5 animate-spin">⏳</span>
-                </>
-              ) : (
-                <>
-                  {t("buttons.disable")}
-                  <CornerDownLeft strokeWidth={3} />
-                </>
+      <Dialog 
+        open={showDisableDialog} 
+        onOpenChange={(open) => {
+          setShowDisableDialog(open);
+          if (!open) {
+            setPassword("");
+            setError(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[425px]">
+          <form onSubmit={(e) => { e.preventDefault(); handleDisableMfa(); }}>
+            <DialogHeader>
+              <DialogTitle className="font-heading">
+                {t("disableDialog.title")}
+              </DialogTitle>
+              <DialogDescription>
+                {t("disableDialog.description")}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-6">
+              <FloatingLabelInput
+                id="disable-mfa-password"
+                type="password"
+                label={tVerify("passwordLabel")}
+                placeholder={tVerify("passwordPlaceholder")}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError(null);
+                }}
+                autoFocus
+                required
+              />
+              {error && (
+                <div className="flex items-center gap-2 text-sm font-medium text-destructive">
+                  <AlertCircle className="size-4" />
+                  <p>{error}</p>
+                </div>
               )}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setShowDisableDialog(false)}
+                disabled={disabling}
+              >
+                {tVerify("cancel")}
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={disabling || !password}
+                className="bg-red-600 hover:bg-red-500 text-white"
+              >
+                {disabling ? (
+                  <>
+                    {tVerify("verifying")}
+                    <span className="ml-0.5 animate-spin">⏳</span>
+                  </>
+                ) : (
+                  <>
+                    {t("buttons.disable")}
+                    <CornerDownLeft strokeWidth={3} className="ml-2 size-4" />
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

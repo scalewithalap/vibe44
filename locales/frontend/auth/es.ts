@@ -75,7 +75,8 @@ const messages = {
     sessionExpired:
       "Tu sesión ha expirado. Por favor solicita un nuevo enlace.",
 
-    welcomeBack: "Bienvenido de nuevo",
+    welcomeBack: "Bienvenido de nuevo a {app_name}",
+    welcomeBackUser: "¡Bienvenido de nuevo, {name}!",
     enterCredentials:
       "Introduce tus credenciales para acceder a tu espacio de trabajo.",
     signInEmail: "Iniciar sesión con Email y Contraseña",
@@ -226,14 +227,10 @@ const messages = {
 
     /** Callback error messages (shown as banner on /login after redirect) */
     callbackErrors: {
-      otp_expired:
-        "Tu enlace mágico ha expirado. Por favor solicita uno nuevo a continuación.",
-      access_denied:
-        "Acceso denegado. El enlace puede haber expirado o ya fue utilizado.",
-      auth_code_error:
-        "La autenticación falló. Por favor intenta iniciar sesión de nuevo.",
-      waitlist_not_approved:
-        "Por favor, únete a la lista de espera primero para obtener acceso anticipado. Si ya te uniste, te notificaremos cuando seas aprobado.",
+      otp_expired: "¡Tu enlace de verificación ha expirado! Por favor solicita uno nuevo.",
+      access_denied: "¡El acceso fue denegado! Por favor intenta iniciar sesión de nuevo.",
+      auth_code_error: "¡La autenticación falló! Por favor intenta iniciar sesión de nuevo.",
+      waitlist_not_approved: "¡Estás en la lista de espera! Te notificaremos cuando seas aprobado.",
     },
 
     /** Client-side error for Auth page */

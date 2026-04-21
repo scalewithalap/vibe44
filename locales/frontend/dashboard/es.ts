@@ -147,7 +147,8 @@ const messages = {
         identityDescription: "Gestiona el logo y nombre de tu organización.",
         nameLabel: "Nombre de la Organización",
         slugLabel: "Organización URL",
-        slugHelp: "La URL de la organización no se puede cambiar después de la creación.",
+        slugHelp:
+          "La URL de la organización no se puede cambiar después de la creación.",
         dangerZone: "Zona de Peligro",
         deleteWarning:
           "Eliminar esta organización es irreversible. Todos los proyectos y datos se perderán.",
@@ -155,7 +156,8 @@ const messages = {
         deleteConfirmDescription:
           "Esta acción no se puede deshacer. Esto eliminará permanentemente tu organización, todos los miembros perderán acceso y todos los datos asociados serán eliminados de nuestros servidores.",
         deleteConfirm: "Sí, eliminar organización",
-        deleteConfirmTypeToConfirm: 'Por favor, escribe "<bold>{name}</bold>" para confirmar.',
+        deleteConfirmTypeToConfirm:
+          'Por favor, escribe "<bold>{name}</bold>" para confirmar.',
         deleting: "Eliminando...",
         toasts: {
           updated: "Organización actualizada exitosamente",
@@ -626,8 +628,25 @@ const messages = {
     },
     Password: {
       title: "Gestión de Contraseña",
-      description: "Actualiza la contraseña de tu cuenta para mantener tus datos seguros.",
+      description:
+        "Actualiza la contraseña de tu cuenta para mantener tus datos seguros.",
       button: "Restablecer Contraseña",
+    },
+    Verification: {
+      title: "Verifica tu identidad",
+      description:
+        "Por razones de seguridad, por favor ingresa tu contraseña actual para continuar.",
+      passwordLabel: "Contraseña Actual",
+      passwordPlaceholder: "Ingresa tu contraseña actual",
+      cancel: "Cancelar",
+      verify: "Verificar",
+      verifying: "Verificando...",
+      successMessage: "¡Identidad verificada con éxito!",
+      errors: {
+        incorrectPassword: "La contraseña que ingresaste es incorrecta!",
+        tooManyAttempts:
+          "Demasiados intentos! Por favor, inténtalo de nuevo más tarde.",
+      },
     },
   },
   Affiliate: {

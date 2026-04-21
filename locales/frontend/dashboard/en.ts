@@ -151,7 +151,8 @@ const messages = {
         deleteConfirmDescription:
           "This action cannot be undone. This will permanently delete your organization, all members will lose access, and all associated data will be removed from our servers.",
         deleteConfirm: "Yes, delete organization",
-        deleteConfirmTypeToConfirm: 'Please type "<bold>{name}</bold>" to confirm.',
+        deleteConfirmTypeToConfirm:
+          'Please type "<bold>{name}</bold>" to confirm.',
         deleting: "Deleting...",
         toasts: {
           updated: "Organization updated successfully",
@@ -623,6 +624,21 @@ const messages = {
       title: "Password Management",
       description: "Update your account password to keep your data secure.",
       button: "Reset Password",
+    },
+    Verification: {
+      title: "Verify your identity",
+      description:
+        "For security reasons, please enter your current password to continue.",
+      passwordLabel: "Current Password",
+      passwordPlaceholder: "Enter your current password",
+      cancel: "Cancel",
+      verify: "Verify",
+      verifying: "Verifying...",
+      successMessage: "Identity verified successfully!",
+      errors: {
+        incorrectPassword: "The password you entered is incorrect!",
+        tooManyAttempts: "Too many attempts! Please try again later.",
+      },
     },
   },
   Affiliate: {

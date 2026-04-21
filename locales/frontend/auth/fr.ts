@@ -51,7 +51,8 @@ const messages = {
     twoPasswordsNotMatch: "Les deux mots de passe ne correspondent pas",
     acceptTerms:
       "⚠️ Vous devez accepter les termes & politique de confidentialité.",
-    welcomeBack: "Bon retour",
+    welcomeBack: "Bon retour sur {app_name}",
+    welcomeBackUser: "Bon retour, {name} !",
     enterCredentials:
       "Entrez vos identifiants pour accéder à votre espace de travail.",
     signInEmail: "Se connecter avec Email et Mot de passe",
@@ -213,13 +214,13 @@ const messages = {
     /** Callback error messages (shown as banner on /login after redirect) */
     callbackErrors: {
       otp_expired:
-        "Votre lien magique a expiré. Veuillez en demander un nouveau ci-dessous.",
+        "Votre lien de vérification a expiré ! Veuillez en demander un nouveau.",
       access_denied:
-        "Accès refusé. Le lien a peut-être expiré ou a déjà été utilisé.",
+        "L'accès a été refusé ! Veuillez essayer de vous connecter à nouveau.",
       auth_code_error:
-        "L'authentification a échoué. Veuillez réessayer de vous connecter.",
+        "L'authentification a échoué ! Veuillez essayer de vous connecter à nouveau.",
       waitlist_not_approved:
-        "Veuillez d'abord rejoindre la liste d'attente pour obtenir un accès anticipé. Si vous l'avez déjà rejointe, nous vous informerons dès que vous serez approuvé !",
+        "Vous êtes sur la liste d'attente ! Nous vous informerons dès que vous serez approuvé.",
     },
 
     /** Client-side error for Auth page */
