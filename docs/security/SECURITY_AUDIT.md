@@ -38,6 +38,7 @@ Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (
 | MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Fail-closed: errors redirect to `/login?mfa=error`. |
 | Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.       |
 | Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                     |
+| Step-Up Auth          | ✅     | High-risk actions (password changes, MFA disablement) require current password re-verification to prevent hijacking.     |
 | Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                  |
 | Callback errors       | ✅     | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                     |
 

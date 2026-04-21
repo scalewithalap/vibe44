@@ -81,6 +81,13 @@ Settings → Security:
 - Success → `window.location.href = "/dashboard"` (hard nav for layout refresh)
 - Brute force protection via Supabase Auth rate limits
 
+### Disablement (Step-Up Authentication)
+
+To prevent unauthorized MFA disablement on an active session, users must pass **identity re-verification** (Step-Up Authentication) by providing their current password.
+- Verification UI uses `supabase.auth.signInWithPassword()` client-side
+- Protects against session hijacking and unauthorized security downgrades
+- Concurrent unenrollment of all factors upon successful verification
+
 ---
 
 ## 🔑 Passkeys (WebAuthn)
@@ -149,6 +156,7 @@ All flows share `/auth/callback` — handles code exchange + redirect (or MFA ch
 
 ## 🔄 Password Reset
 
+### Unauthenticated (Forgot Password)
 ```
 "Forgot Password" → submit email
     ↓
@@ -160,6 +168,13 @@ Email link → /auth/callback exchanges code
     ↓
 updateUser({ password }) → signOut() → /login with success toast
 ```
+
+### Authenticated (Change Password)
+When changing passwords from `Dashboard → Settings`:
+1. User clicks "Reset Password"
+2. **Step-Up Authentication**: Identity verification dialog requires current password
+3. Success → Redirects to `/reset-password`
+4. `updateUser({ password })` → `signOut()` → `/login`
 
 > `/reset-password` must NOT be in `AUTH_ROUTES` in `proxy.ts` — otherwise middleware redirects before password set.
 

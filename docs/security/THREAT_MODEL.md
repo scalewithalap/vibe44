@@ -50,6 +50,7 @@ graph TB
 | :------------------- | :------------------ | :--------------------------------------------------------------------------- | :----- |
 | Credential stuffing  | Spoofing            | Edge rate limiting (60 req/min/IP), circuit breaker (5 violations → 24h ban) | ✅     |
 | Session hijacking    | Spoofing            | httpOnly + Secure + SameSite=Lax cookies, CSRF double-submit                 | ✅     |
+| Account takeover     | Spoofing            | Step-up authentication (re-verification) for high-risk actions (password, MFA) | ✅     |
 | MFA bypass via OAuth | Spoofing            | Universal MFA in middleware — AAL1→AAL2 on all auth methods                  | ✅     |
 | Password brute force | Spoofing            | Argon2id (Supabase), failed attempts →`auth_events`                          | ✅     |
 | Token replay         | Tampering           | Short-expiry JWT, auto-refresh in middleware, PKCE for OAuth                 | ✅     |

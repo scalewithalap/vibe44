@@ -238,6 +238,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Webhook Verification** | HMAC-SHA256 signature validation                               | Forged webhook attacks                    |
 | **Input Validation**     | Zod i18n-aware factory +`FloatingLabelInput`                   | SQLi, XSS, malformed data                 |
 | **Session Management**   | Supabase Auth with auto-refresh                                | Session hijacking, token expiry           |
+| **Step-Up Auth**         | Password re-verification for high-risk actions                 | Account takeover, unauthorized downgrades |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                                |
 | **CSRF Protection**      | Double-submit cookie with SSR `generateCSRFToken()` seeding    | Cross-site request forgery                |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata            | Server-Side Request Forgery               |
@@ -262,7 +263,7 @@ Security isn't a feature you add later. It's in every layer:
 | **A04** Cryptographic Failures    | `lib/security/crypto.ts` replaces all `Math.random()` in server code; 12-secret key rotation                   |
 | **A05** SSRF                      | LLM prompt injection audit; SSRF defense-in-depth via `ssrf.ts`                                                |
 | **A06** Insecure Design           | STRIDE threat model with 6 abuse case scenarios                                                                |
-| **A07** Auth Failures             | Password strength meter; universal MFA across all auth vectors                                                 |
+| **A07** Auth Failures             | Password strength meter; universal MFA; step-up auth for high-risk actions                                     |
 | **A08** Data Integrity            | SRI hashes on CDN scripts; 11 `JSON.parse()` calls verified safe                                               |
 | **A09** Logging & Alerting        | `auth_events` append-only table; `logAuthEvent()` + brute-force detection; Security Dashboard                  |
 | **A10** Exceptional Conditions    | Fail-closed MFA, fail-open/fail-closed rate limiter degradation, payment timeout handling, graceful shutdown   |

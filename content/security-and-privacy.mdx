@@ -35,6 +35,7 @@ We use industry-standard authentication to keep your account safe:
 - **Webhook Verification** — All payment webhooks are verified with HMAC-SHA256 signatures to prevent forged requests.
 - **Input Validation** — All user inputs are validated server-side before processing. Invalid or malformed data is rejected before reaching the database.
 - **SSRF Protection** — Server-side request forgery defense blocks access to private IPs, cloud metadata endpoints, and non-HTTP schemes.
+- **Step-Up Authentication** — High-risk actions (such as password changes or MFA disablement) require identity re-verification using your current password to prevent unauthorized account takeover.
 
 ## Access Control
 

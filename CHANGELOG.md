@@ -46,6 +46,7 @@
 - **Auth Callback Degradation** — Parses URL error params and displays localized toasts instead of raw errors
 - **Supabase Key Architecture** — `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client) + `SUPABASE_SECRET_KEY` (server) with independent rotation
 - **Password Management UI** — Integrate dedicated `/reset-password` navigation within the dashboard security settings for improved accessibility
+- **Step-Up Authentication** — Enforce mandatory identity re-verification (current password check) for high-risk actions such as accessing the password reset flow or disabling MFA
 - **Premium 404 Experience** — Immersive Glassmorphism 2.0 design with animated background blobs and high-fidelity motion physics
 
 ### 💳 Universal Payment Adapter
