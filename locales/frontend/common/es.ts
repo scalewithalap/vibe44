@@ -96,6 +96,7 @@ const messages = {
     subscribe: "Suscribirse",
     goToDashboard: "Ir al Panel",
     enterEmail: "Ingresa tu correo",
+    confirmDelete: "Confirmar Eliminación",
     na: "N/A",
     otherInfo: "Otra Info",
     refresh: "Actualizar",
@@ -246,15 +247,22 @@ const messages = {
       unknown: "Desconocido",
     },
   },
-  Error: {
+  GlobalError: {
+    title: "Algo Salió Mal",
+    description: "Encontramos un error inesperado al cargar esta página.",
+    fallback: "Ocurrió un error inesperado.",
+    home: "Volver al Inicio",
+    report: "Reportar Problema",
+  },
+  DashboardError: {
     title: "Error en el Panel",
-    description: "No pudimos cargar esta sección de tu panel.",
+    description: "No pudimos cargar esta sección de tu panel. Nuestro equipo ha sido notificado.",
     fallback: "Ocurrió un error inesperado.",
     summary: "Resumen",
     tryAgain: "Intentar de Nuevo",
     errorId: "ID de Error: {digest}",
     message: "Si este problema persiste, por favor contacta a soporte.",
-    home: "Volver al Inicio",
+    home: "Inicio del Panel",
     report: "Reportar Problema",
   },
   Pagination: {

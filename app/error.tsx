@@ -1,15 +1,3 @@
-/**
- * =============================================================================
- * GLOBAL ERROR BOUNDARY
- * =============================================================================
- *
- * Catches unhandled errors in the application and displays a user-friendly
- * error message with recovery options.
- *
- * @see https://nextjs.org/docs/app/building-your-application/routing/error-handling
- * =============================================================================
- */
-
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
@@ -18,16 +6,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { isDevMode, config } from "@/lib/config";
 import { AlertTriangle, RefreshCw, Home, Bug } from "lucide-react";
+import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { GlowCard } from "@/components/ui/glow-card";
 import { log } from "@/lib/system/logger";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -35,10 +17,11 @@ interface ErrorProps {
 }
 
 /**
- * Global Error component.
+ * Premium Global Error component.
+ * Implements "Glassmorphism 2.0" with immersive backgrounds and motion.
  */
 export default function GlobalError({ error, reset }: ErrorProps) {
-  const t = useTranslations("Error");
+  const t = useTranslations("GlobalError");
   const tCommon = useTranslations("Common");
 
   useEffect(() => {
@@ -49,8 +32,8 @@ export default function GlobalError({ error, reset }: ErrorProps) {
     log.error("[GlobalError]", error);
 
     // Track error for analytics (if available)
-    if (typeof window !== "undefined" && window.datafast) {
-      window.datafast("error", {
+    if (typeof window !== "undefined" && (window as any).datafast) {
+      (window as any).datafast("error", {
         error_type: error.name,
         message: error.message?.slice(0, 255),
         digest: error.digest || "unknown",
@@ -59,58 +42,179 @@ export default function GlobalError({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <Card className="w-full max-w-md border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/20">
-            <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
-          </div>
-          <CardTitle className="text-2xl font-heading">{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
+    <div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-background px-4">
+      {/* Animated Blob 1 (Top-Right) */}
+      <m.div
+        animate={{
+          scale: [1, 1.2, 1],
+          rotate: [0, -90, 0],
+          x: [0, -50, 0],
+          y: [0, 50, 0],
+        }}
+        transition={{
+          duration: 20,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        className="absolute -top-40 -right-40 size-[500px] rounded-full bg-red-500/10 blur-[120px]"
+      />
 
-        <CardContent className="space-y-4">
-          {/* Error details (development only) */}
-          {isDevMode() && (
-            <div className="rounded-lg bg-muted/50 p-4 border border-white/10">
-              <p className="text-sm font-medium text-foreground">
-                {error.name}: {error.message}
-              </p>
-              {error.digest && (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("errorId", { digest: error.digest })}
-                </p>
-              )}
+      {/* Animated Blob 2 (Bottom-Left) */}
+      <m.div
+        animate={{
+          scale: [1, 1.1, 1],
+          rotate: [0, 90, 0],
+          x: [0, 30, 0],
+          y: [0, -60, 0],
+        }}
+        transition={{
+          duration: 15,
+          repeat: Infinity,
+          ease: "linear",
+        }}
+        className="absolute -bottom-40 -left-40 size-[500px] rounded-full bg-violet-500/10 blur-[120px]"
+      />
+
+      {/* Animated Blob 3 (Center) */}
+      <m.div
+        animate={{
+          scale: [1, 1.3, 1],
+          opacity: [0.05, 0.15, 0.05],
+        }}
+        transition={{
+          duration: 12,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-rose-500/5 blur-[140px]"
+      />
+
+      <div className="relative z-10 w-full max-w-lg">
+        <GlowCard
+          color="rose"
+          className="text-center shadow-2xl backdrop-blur-3xl border-white/10 p-8 md:p-12"
+        >
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {/* Massive Integrated 500 Display */}
+            <div className="relative mb-2 flex flex-col items-center">
+              <m.div
+                initial={{ scale: 0.8, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
+                className="relative"
+              >
+                <span className="font-heading text-8xl md:text-9xl font-black tracking-tighter text-transparent bg-clip-text bg-linear-to-br from-red-500 via-rose-500 to-red-500/20 drop-shadow-[0_10px_40px_rgba(244,63,94,0.2)]">
+                  500
+                </span>
+
+                {/* Floating Icon Badge */}
+                <m.div
+                  animate={{ y: [0, -8, 0], rotate: [0, 5, -5, 0] }}
+                  transition={{
+                    duration: 4,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="absolute -top-6 -right-6 md:-right-8 size-14 md:size-16 flex items-center justify-center rounded-2xl bg-background/60 border border-white/10 backdrop-blur-md shadow-2xl text-rose-500"
+                >
+                  <AlertTriangle className="size-7 md:size-8" />
+                </m.div>
+              </m.div>
             </div>
-          )}
 
-          {/* User-friendly message */}
-          <p className="text-center text-sm text-muted-foreground">
-            {t("message")}
-          </p>
-        </CardContent>
+            {/* Typography */}
+            <m.h1
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 }}
+              className="font-heading text-3xl md:text-4xl font-bold tracking-tight text-foreground mb-2"
+            >
+              {t("title")}
+            </m.h1>
 
-        <CardFooter className="flex flex-col gap-3">
-          <Button onClick={reset} className="w-full">
-            <RefreshCw className="mr-2 h-4 w-4" />
-            {tCommon("tryAgain")}
-          </Button>
-          <div className="flex w-full gap-3">
-            <Button variant="outline" className="flex-1" asChild>
-              <Link href="/">
-                <Home className="mr-2 h-4 w-4" />
-                {t("home")}
-              </Link>
-            </Button>
-            <Button variant="outline" className="flex-1" asChild>
-              <Link href={`mailto:${config.app.supportEmail}`}>
-                <Bug className="mr-2 h-4 w-4" />
-                {t("report")}
-              </Link>
-            </Button>
-          </div>
-        </CardFooter>
-      </Card>
+            <m.p
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="mx-auto mb-6 max-w-sm text-base md:text-lg leading-relaxed text-muted-foreground font-body"
+            >
+              {t("description")}
+            </m.p>
+
+            {/* Error Details (Dev Mode Only) */}
+            {isDevMode() && (
+              <m.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.45 }}
+                className="mb-8 rounded-2xl bg-black/5 dark:bg-white/5 border border-white/5 p-4 text-left overflow-hidden"
+              >
+                <div className="flex items-center gap-2 mb-2 text-rose-500">
+                  <Bug className="size-4" />
+                  <span className="text-xs font-bold font-heading uppercase tracking-widest">
+                    Debug Information
+                  </span>
+                </div>
+                <p className="text-sm font-medium font-mono text-foreground wrap-break-word">
+                  {error.name}: {error.message}
+                </p>
+                {error.digest && (
+                  <p className="mt-2 text-[10px] font-mono text-muted-foreground opacity-60">
+                    ID: {error.digest}
+                  </p>
+                )}
+              </m.div>
+            )}
+
+            {/* Actions */}
+            <m.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-col gap-4"
+            >
+              <Button
+                onClick={reset}
+                size="lg"
+                className="group relative h-14 w-full overflow-hidden rounded-2xl bg-rose-600 text-lg font-bold text-white shadow-lg transition-all hover:scale-[1.02] hover:bg-rose-500 hover:shadow-rose-500/25 active:scale-[0.98]"
+              >
+                <RefreshCw className="size-5 transition-transform group-hover:rotate-180 duration-500" />
+                {tCommon("tryAgain")}
+              </Button>
+
+              <div className="grid grid-cols-2 gap-4">
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="h-14 rounded-2xl border-border/50 bg-background/50 text-base font-semibold backdrop-blur-sm transition-all hover:bg-accent hover:text-accent-foreground"
+                >
+                  <Link href="/">
+                    <Home className="size-4" />
+                    {t("home")}
+                  </Link>
+                </Button>
+
+                <Button
+                  asChild
+                  variant="outline"
+                  size="lg"
+                  className="h-14 rounded-2xl border-border/50 bg-background/50 text-base font-semibold backdrop-blur-sm transition-all hover:bg-accent hover:text-accent-foreground"
+                >
+                  <Link href={`mailto:${config.app.supportEmail}`}>
+                    <Bug className="size-4" />
+                    {t("report")}
+                  </Link>
+                </Button>
+              </div>
+            </m.div>
+          </m.div>
+        </GlowCard>
+      </div>
     </div>
   );
 }

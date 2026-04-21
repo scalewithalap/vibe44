@@ -32,6 +32,7 @@ import {
   Trash2,
   Pencil,
   CornerDownLeft,
+  AlertCircle,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -48,6 +49,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import {
   createProject,
@@ -59,12 +70,18 @@ import { useTranslations } from "next-intl";
 
 interface ProjectsClientProps {
   initialProjects: Project[];
+  projectLimit: number;
+  currentCount: number;
 }
 
 /**
  * Projects Client component.
  */
-export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
+export function ProjectsClient({
+  initialProjects,
+  projectLimit,
+  currentCount: initialCount,
+}: ProjectsClientProps) {
   const t = useTranslations("Dashboard.Projects");
   const tCommon = useTranslations("Common");
   const [projects, setProjects] = useState<Project[]>(initialProjects);
@@ -73,6 +90,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const [newTitle, setNewTitle] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [creating, setCreating] = useState(false);
+  const [currentCount, setCurrentCount] = useState(initialCount);
 
   // Edit state
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -81,7 +99,18 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
   const [editStatus, setEditStatus] = useState<Project["status"]>("active");
   const [updating, setUpdating] = useState(false);
 
+  // Delete state
+  const [projectToDelete, setProjectToDelete] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const isLimitReached = projectLimit !== -1 && currentCount >= projectLimit;
+
   const handleCreate = async () => {
+    if (isLimitReached) {
+      toast.error(t("toasts.projectLimitReached"));
+      return;
+    }
+
     if (!newTitle.trim()) {
       toast.error(t("toasts.titleRequired"));
       return;
@@ -97,6 +126,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
       if (res.success && res.project) {
         toast.success(t("toasts.created"));
         setProjects([res.project, ...projects]);
+        setCurrentCount((prev) => prev + 1);
         setNewTitle("");
         setNewDescription("");
         setIsCreateOpen(false);
@@ -110,17 +140,24 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async () => {
+    if (!projectToDelete) return;
+
+    setIsDeleting(true);
     try {
-      const res = await deleteProject({ id });
+      const res = await deleteProject({ id: projectToDelete });
       if (res.success) {
         toast.success(t("toasts.deleted"));
-        setProjects(projects.filter((p) => p.id !== id));
+        setProjects(projects.filter((p) => p.id !== projectToDelete));
+        setCurrentCount((prev) => prev - 1);
+        setProjectToDelete(null);
       } else {
         toast.error(res.error || t("toasts.deleteFailed"));
       }
     } catch {
       toast.error(t("toasts.deleteFailed"));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -214,9 +251,22 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          {isLimitReached && (
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+              className="flex gap-1.5 py-1.5 px-3 border-amber-500/20 bg-amber-500/5 text-amber-500 hover:bg-amber-500/10 hover:text-amber-600 hover:border-amber-500/30 font-semibold animate-in fade-in slide-in-from-right-2 duration-500 cursor-pointer"
+            >
+              <Link href="/pricing">
+                <AlertCircle className="size-3.5" />
+                {t("limitReached")}
+              </Link>
+            </Button>
+          )}
           <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <DialogTrigger asChild>
-              <Button className="ml-2">
+              <Button className="ml-2" disabled={isLimitReached}>
                 <Plus className="h-4 w-4" /> {t("newProject")}
               </Button>
             </DialogTrigger>
@@ -354,7 +404,7 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
                       <DropdownMenuItem
                         variant="destructive"
                         className="cursor-pointer"
-                        onClick={() => handleDelete(project.id)}
+                        onClick={() => setProjectToDelete(project.id)}
                       >
                         <Trash2 className="mr-0.5 h-4 w-4" />{" "}
                         {tCommon("delete")}
@@ -392,6 +442,43 @@ export function ProjectsClient({ initialProjects }: ProjectsClientProps) {
           ))}
         </div>
       )}
+
+      {/* Delete Confirmation */}
+      <AlertDialog
+        open={!!projectToDelete}
+        onOpenChange={(open) => !open && setProjectToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tCommon("confirmDelete")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("deleteConfirmation")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>
+              {tCommon("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(e) => {
+                e.preventDefault();
+                handleDelete();
+              }}
+              disabled={isDeleting}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {isDeleting ? (
+                <>
+                  {tCommon("deleting")}
+                  <span className="ml-0.5 animate-spin">⏳</span>
+                </>
+              ) : (
+                tCommon("delete")
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog
         open={!!editingProject}

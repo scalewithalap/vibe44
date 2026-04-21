@@ -17,6 +17,12 @@ import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth/server";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+import { getDefaultTierId, getPricingTier } from "@/lib/config/pricing";
 
 /**
  * Metadata.
@@ -44,5 +50,24 @@ export default async function ProjectsPage() {
   const result = await getProjects();
   const projects = result.success && result.projects ? result.projects : [];
 
-  return <ProjectsClient initialProjects={projects} />;
+  // Fetch tier-based project limit
+  const { id: userId } = await requireUser();
+  const effectiveUserId = await getEffectiveUserId(userId);
+  const [profile] = await db
+    .select({ subscriptionTier: profiles.subscriptionTier })
+    .from(profiles)
+    .where(eq(profiles.id, effectiveUserId))
+    .limit(1);
+
+  const tier = profile?.subscriptionTier || getDefaultTierId();
+  const tierConfig = getPricingTier(tier);
+  const projectLimit = tierConfig?.limits?.projects ?? 3;
+
+  return (
+    <ProjectsClient
+      initialProjects={projects}
+      projectLimit={projectLimit}
+      currentCount={projects.length}
+    />
+  );
 }

@@ -99,6 +99,7 @@ const messages = {
     subscribe: "S'abonner",
     goToDashboard: "Aller au Tableau de Bord",
     enterEmail: "Entrez votre e-mail",
+    confirmDelete: "Confirmer la Suppression",
     na: "N/A",
     otherInfo: "Autre Info",
     refresh: "Actualiser",
@@ -248,16 +249,22 @@ const messages = {
       unknown: "Inconnu",
     },
   },
-  Error: {
+  GlobalError: {
+    title: "Une Erreur est Survenue",
+    description: "Nous avons rencontré une erreur inattendue lors du chargement de cette page.",
+    fallback: "Une erreur inattendue s'est produite.",
+    home: "Retour à l'Accueil",
+    report: "Signaler un Problème",
+  },
+  DashboardError: {
     title: "Erreur du Tableau de Bord",
-    description:
-      "Nous n'avons pas pu charger cette section de votre tableau de bord.",
+    description: "Nous n'avons pas pu charger cette section de votre tableau de bord. Notre équipe a été notifiée.",
     fallback: "Une erreur inattendue s'est produite.",
     summary: "Résumé",
     tryAgain: "Réessayer",
     errorId: "ID d'Erreur: {digest}",
     message: "Si ce problème persiste, veuillez contacter le support.",
-    home: "Retourner à l'Accueil",
+    home: "Accueil du Tableau de Bord",
     report: "Signaler un Problème",
   },
   Pagination: {

@@ -190,6 +190,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                   <AvatarUpload
                     url={initialData?.avatarUrl}
                     fallback={avatarFallback}
+                    onUpdate={() => router.refresh()}
                   />
                   <FormField
                     control={form.control}

@@ -89,6 +89,7 @@ const messages = {
     you: "You",
     we: "We",
     confirm: "Confirm",
+    confirmDelete: "Confirm Deletion",
     select: "Select",
     emailPlaceholder: "Email Address",
     subscribe: "Subscribe",
@@ -243,15 +244,23 @@ const messages = {
       justNow: "Just now",
     },
   },
-  Error: {
+  GlobalError: {
+    title: "Something Went Wrong",
+    description: "We encountered an unexpected error while loading this page.",
+    fallback: "An unexpected error occurred.",
+    home: "Return Home",
+    report: "Report Issue",
+  },
+  DashboardError: {
     title: "Dashboard Error",
-    description: "We couldn't load this section of your dashboard.",
+    description:
+      "We couldn't load this section of your dashboard. Our team has been notified.",
     fallback: "An unexpected error occurred.",
     summary: "Digest",
     tryAgain: "Try Again",
     errorId: "Error ID: {digest}",
     message: "If this issue persists, please contact support.",
-    home: "Return Home",
+    home: "Dashboard Home",
     report: "Report Issue",
   },
   Pagination: {
