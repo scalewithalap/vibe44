@@ -247,6 +247,8 @@ if (!parsed.success)
 - [ ] Atomic counter updates (`COALESCE + 1`)
 - [ ] Multi-step DB mutations in `db.transaction()`
 - [ ] Paginated admin queries — no unbounded `SELECT`
+- [ ] Resource Capping: Tier-based limits enforced server-side via `PRICING_TIERS` and UI-disabled
+- [ ] Deletion Safety: Mandatory `AlertDialog` confirmation for irreversible actions (Delete Project, Clear Data)
 - [ ] Server-side upload size validation
 
 ### Supply Chain (OWASP A03)

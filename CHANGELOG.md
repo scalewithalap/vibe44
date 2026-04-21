@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 22nd April, 2026
+## [1.0.0] - 23rd April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -13,6 +13,7 @@
 - **OKLCH Color System** — Perceptually uniform tokens for consistent cross-theme rendering
 - **Touch-First Ergonomics** — Strict 44px minimum tap targets on all interactive elements
 - **Fluid Layout** — Seamless padding/margin scaling, dynamic typography, and Bento Grid column collapse on `< 768px`
+- **Safety UI Enhancement** — Apply Glassmorphism 2.0 to all error boundaries (`app/error.tsx`, `app/(protected)/error.tsx`) with animated mesh gradients and backdrop-blur-2xl
 - **Standardized Container Padding** — All marketing sections use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper
 - **Mobile-First Content Alignment** — Split-layout sections center on mobile, left-align on desktop
 - **Dynamic Theme-Aware Logos** — Header, Footer, and Sidebar conditionally render light/dark logo variants via `dark:hidden` / `hidden dark:block`
@@ -48,6 +49,7 @@
 - **Password Management UI** — Integrate dedicated `/reset-password` navigation within the dashboard security settings for improved accessibility
 - **Step-Up Authentication** — Enforce mandatory identity re-verification (current password check) for high-risk actions such as accessing the password reset flow or disabling MFA
 - **Premium 404 Experience** — Immersive Glassmorphism 2.0 design with animated background blobs and high-fidelity motion physics
+- **Avatar Cache-Busting** — Implement mandatory path and tag revalidation for avatar updates to ensure sidebar synchronization without page refresh
 
 ### 💳 Universal Payment Adapter
 
@@ -105,7 +107,9 @@
 
 ### 📁 Project Management
 
-- **Tier-Based Limits** — Free: 3, Starter: 10, Pro: unlimited; enforced at creation
+- **Tier-Based Limits** — Free: 3, Starter: 10, Pro: unlimited; enforced at creation with disabled UI states
+- **Upgrade-Path Redirection** — "Limit Reached" indicators act as direct navigation triggers to `/pricing` for streamlined conversion
+- **Deletion Protection** — Mandatory `AlertDialog` confirmation for all project deletions to mitigate accidental data loss
 - **Full Feature Gating** — `isProjectsEnabled()` guards server actions, API routes, sidebar, and pages
 - **Independence** — Projects and Orgs are fully decoupled — disabling one has zero effect on the other
 
@@ -184,6 +188,7 @@
 - **Full Coverage** — Marketing, auth, dashboard, admin, sidebar, email, onboarding
 - **Global Translation Values** — `company` and `app_name` injected via `i18n.ts` `getRequestConfig()` — no per-component prop drilling
 - **100% Key Parity** — ES/FR maintain full structural sync with EN, verified by `find-missing-locale-keys.ts` + `find-missing-translations.ts`
+- **Error Contextualization** — Bifurcate `Error` namespace into `GlobalError` and `DashboardError` for precise localized messaging across EN, ES, and FR
 - **Feature Flag** — `config.features.i18n` toggle
 
 ### 📧 Universal Email Adapter

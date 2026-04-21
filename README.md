@@ -41,6 +41,20 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | 🔒**Security afterthought**  | 43% of cyberattacks target small businesses (Verizon DBIR)        | **Enterprise security from Day 1** — RLS on 30 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant.                                                |
 | 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agents/skills/` + `.agents/workflows/` = zero hallucination.                                                                            |
 
+## 💎 Stack Value Breakdown
+
+Built this yourself? Here's what you'd pay for each module separately:
+
+| Component                     | Market Value | Why                                                           |     |
+| :---------------------------- | :----------- | :------------------------------------------------------------ | --- |
+| **Enterprise Auth (RBAC)**    | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |
+| **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |     |
+| **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |
+| **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |     |
+| **Admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |
+| **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |     |
+| **Total Value**               | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |
+
 ---
 
 ## 🎯 Who Is This For?
@@ -158,6 +172,7 @@ Looks like you had a dedicated design team. You didn't.
 | **Localized Forms**            | Newsletter inputs use `next-intl` translation keys           | End-to-end i18n across all marketing surfaces    |
 | **Sidebar Hover Isolation**    | Scoped `group/name` namespaces (`group/text`, `group/theme`) | CSS-safe child animations without parent leakage |
 | **Collapsed Sidebar Branding** | Theme-aware compact icons in `collapsible=icon` mode         | Professional brand identity at every density     |
+| **Bifurcated Errors**          | `GlobalError` (Public) vs `DashboardError` (Protected)       | Context-aware recovery paths for better UX       |
 
 > 💡 Built on Tailwind v4 CSS custom properties. Override any design token in global CSS — no component files touched.
 
@@ -250,6 +265,8 @@ Security isn't a feature you add later. It's in every layer:
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK       | User-fabricated or negative invoices      |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder                     | Cross-user file uploads                   |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first            | Deploying broken code                     |
+| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards                   | Prevents accidental data loss             |
+| **Resource Gating**      | Tier-based limits enforced in UI + server-side                | Prevents resource exhaustion              |
 
 > 🔒 **Zero critical vulnerabilities.** Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)
 

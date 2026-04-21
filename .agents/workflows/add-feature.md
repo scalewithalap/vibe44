@@ -166,6 +166,8 @@ npm run lint
 - [ ] Feature gate helper added to `lib/config/app.ts` (if toggleable)
 - [ ] Feature gate enforced in server actions AND API routes (not just UI)
 - [ ] Tier-based limits enforced if applicable (`getPricingTier().limits.*`)
+- [ ] Resource Gating: UI elements (e.g. "Create" button) disabled and redirect to `/pricing` when limits hit
+- [ ] Deletion Safety: Irreversible actions (e.g. Delete Resource) use `AlertDialog` confirmation
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)

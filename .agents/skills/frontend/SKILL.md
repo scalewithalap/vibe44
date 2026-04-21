@@ -206,7 +206,10 @@ const itemVariants = {
 
 The global header (`components/global/header.tsx`) uses a "Smart Sticky" pattern to maximize screen real-estate while maintaining accessibility.
 
-| Action                | Trigger                                                   | Animation Physics                    |
+| Icon-only | Must have `aria-label`                                     |
+| Classes   | Always use `cn()` from `@/lib/utils`                       |
+| Deletion  | Irreversible actions (Delete Project, Clear Data) MUST use `AlertDialog` confirmation. No exceptions. |
+| Errors    | Use `GlobalError` for public pages and `DashboardError` for protected dashboard pages for relevant context. |
 | :-------------------- | :-------------------------------------------------------- | :----------------------------------- |
 | **Hide Header**       | Scroll Down > 50px                                        | `y: -100%`, `easeIn`                 |
 | **Reveal Header**     | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px) | `y: 0`, `spring: { stiffness: 300 }` |
@@ -354,7 +357,8 @@ This application MUST be 100% functional and visually polished down to 320px mob
 
 All responsive adjustments are mobile-first — desktop layouts remain untouched.
 
-| Route Group                              | Container                     | Title                              | Extras                                                    |
+| Route Group                        | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
+| Safety     | `alert-dialog` (mandatory for deletions)                                                                                                          |
 | :--------------------------------------- | :---------------------------- | :--------------------------------- | :-------------------------------------------------------- |
 | Dashboard                                | `p-3 md:p-6`                  | `text-2xl md:text-3xl`             | Content gap `space-y-4 md:space-y-6`                      |
 | Super-Admin (`AdminPageShell`)           | `p-3 md:p-6`                  | `text-xl md:text-2xl`              | `StatsCard` value `text-xl md:text-2xl`                   |

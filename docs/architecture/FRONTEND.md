@@ -587,6 +587,17 @@ The dashboard sidebar (`components/dashboard/common/dashboard-sidebar.tsx`) impl
 
 ---
 
+### 🚨 Error Boundaries & Resilience
+
+Vibe44 uses a **bifurcated error boundary strategy** to ensure users receive contextually relevant recovery paths:
+
+1.  **Global Boundaries (`app/error.tsx`)**: Captured for public/marketing pages. Uses the `GlobalError` translation namespace and provides a link back to the homepage.
+2.  **Dashboard Boundaries (`app/(protected)/error.tsx`)**: Captured for authenticated dashboard pages. Uses the `DashboardError` translation namespace and provides a primary "Return to Dashboard" action to keep the user within the protected session.
+
+Both boundaries utilize the **Glassmorphism 2.0** visual language with mesh gradients and iridescent cards to maintain a premium feel even during failure states.
+
+---
+
 ## 🗺️ Route Structure
 
 ```

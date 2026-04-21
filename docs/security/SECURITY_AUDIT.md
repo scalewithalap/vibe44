@@ -98,6 +98,8 @@ Every mutation includes ownership gates:
 - `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
 
 - Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
+- **Resource Safety & Deletion Guards** — Irreversible operations (e.g., deleting projects) require mandatory `AlertDialog` confirmation to prevent accidental data loss.
+- **Resource Capping** — Tier-based limits (defined in `lib/config/pricing.ts`) are enforced server-side and UI-disabled to prevent resource exhaustion and drive conversions.
 
 ### 🛡️ SSRF Protection (A01 / A05)
 

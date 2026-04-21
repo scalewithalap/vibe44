@@ -182,6 +182,13 @@ export async function PATCH(request: Request) {
       description: "Profile avatar updated",
     });
 
+    const { revalidatePath, revalidateTag } = await import("next/cache");
+    const { CACHE_TAGS } = await import("@/lib/config/cache");
+
+    revalidatePath("/dashboard/settings");
+    revalidatePath("/dashboard");
+    revalidateTag(CACHE_TAGS.user, "max");
+
     return NextResponse.json({ avatarUrl });
   } catch (error) {
     log.error("Avatar PATCH error:", error);
@@ -224,6 +231,13 @@ export async function DELETE() {
       .update(profiles)
       .set({ avatarUrl: null, updatedAt: new Date() })
       .where(eq(profiles.id, user.id));
+
+    const { revalidatePath, revalidateTag } = await import("next/cache");
+    const { CACHE_TAGS } = await import("@/lib/config/cache");
+
+    revalidatePath("/dashboard/settings");
+    revalidatePath("/dashboard");
+    revalidateTag(CACHE_TAGS.user, "max");
 
     return NextResponse.json({ success: true });
   } catch (error) {

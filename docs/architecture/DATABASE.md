@@ -57,6 +57,7 @@
 | `api_keys`       | API key management   | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`     |
 | `api_usage_logs` | API request tracking | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms` |
 | `projects`       | User/org projects    | `user_id`, `org_id`, `name`, `description`, `status`                  |
+| `profiles`       | (Subscription)       | `subscription_tier` drives project limits (Free: 3, Starter: 10, Pro: ∞) |
 
 ### Security Domain
 

@@ -60,13 +60,13 @@ locales/
 │   ├── auth/                            ← Login, signup, MFA, password reset, OAuth
 │   │   ├── en.ts / es.ts / fr.ts       Namespaces: Auth
 │   │   └── header/                      ← Auth page titles & descriptions
-│   │       └── en.ts / es.ts / fr.ts   Namespaces: AuthHeader
+│   │       └── en.ts / es.ts / fr.ts       Namespaces: AuthHeader
 │   │
 │   ├── billing/                         ← Subscription, checkout, portal errors
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Billing
 │   │
 │   ├── common/                          ← Shared UI strings, server errors
-│   │   └── en.ts / es.ts / fr.ts       Namespaces: serverErrors, serverActions, Common, Error, Pagination
+│   │   └── en.ts / es.ts / fr.ts       Namespaces: GlobalError, DashboardError, serverErrors, serverActions, Common, Error, Pagination
 │   │
 │   ├── dashboard/                       ← Dashboard, Org, Settings, Analytics
 │   │   └── en.ts / es.ts / fr.ts       Namespaces: Organization, Dashboard, Checkout, Settings, ApiKeys, Affiliate, Components, RecentSales

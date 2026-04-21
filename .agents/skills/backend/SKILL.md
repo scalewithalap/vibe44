@@ -4,9 +4,11 @@ description: >-
   Backend architecture, schema, patterns, and security for AI agent code generation.
   Covers Server Actions, API routes, Drizzle schema (31 tables), Universal Payment Adapter
   (5 providers), Supabase Auth with RBAC, RAG pipeline, AI legal document generation, voice,
-  rate limiting, email adapter, analytics adapter (9 providers), and oRPC. Use when implementing
-  server actions, API routes, database operations, payment integrations, authentication flows,
-  or any backend feature.
+  rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
+  **Resource Gating** — Always check tier-based limits (e.g., `projects`) before creating resources. 
+  Use `getPricingTier(user.subscriptionTier).limits.projects`.
+  **Deletion Safety** — Server-side verification is mandatory, but UI must implement `AlertDialog` guards.
+  **Cache Strategy** — `revalidateTag` requires the `"max"` argument (e.g., `revalidateTag(CACHE_TAGS.user, "max")`) for atomic sync.
 license: Proprietary
 compatibility: Requires Node.js 22+, Next.js 16, Drizzle ORM, Supabase, PostgreSQL
 metadata:
@@ -31,6 +33,13 @@ user-invocable: false
 > 3. Trusting client-provided `userId` instead of deriving from `supabase.auth.getUser()`
 > 4. Using `createClient()` in webhooks — webhooks have no user context, use `createServiceRoleClient()`
 > 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys via `.agents/skills/i18n/SKILL.md`
+>
+> **Action Lifecycle Pattern:**
+> 1. Auth check → `supabase.auth.getUser()`
+> 2. Resource check → Verify tier limits (if applicable, e.g. `countProjects() >= tier.limits.projects`)
+> 3. Zod validation → `schema.safeParse(input)`
+> 4. Drizzle operation → `db.select/insert/update/delete`
+> 5. Cache invalidation → `revalidatePath()` and `revalidateTag(TAG, "max")`
 >
 > **Supabase Client Matrix:**
 >
