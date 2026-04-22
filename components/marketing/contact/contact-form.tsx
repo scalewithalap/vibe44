@@ -33,6 +33,7 @@ import { useTransition } from "react";
 import { Send } from "lucide-react";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import Link from "next/link";
 
 /**
  * Contact Form component.
@@ -266,12 +267,19 @@ export function ContactForm() {
                       onCheckedChange={field.onChange}
                     />
                   </FormControl>
-                  <div className="space-y-1 leading-none">
-                    <FormLabel className="text-xs text-muted-foreground font-normal cursor-pointer">
+                  <div className="space-y-1">
+                    <FormLabel className="text-sm text-muted-foreground font-medium">
                       {t("agreeToTermsLabel")}{" "}
-                      <span className="underline cursor-pointer">
+                      <Link href="/terms" className="underline cursor-pointer">
                         {t("termsAndConditions")}
-                      </span>
+                      </Link>
+                      &{" "}
+                      <Link
+                        href="/privacy"
+                        className="underline cursor-pointer"
+                      >
+                        {t("privacyPolicy")}.
+                      </Link>
                     </FormLabel>
                     <FormMessage />
                   </div>

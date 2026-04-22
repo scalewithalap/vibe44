@@ -27,22 +27,36 @@ export function PaymentReceiptEmail({
   invoiceNumber,
   receiptUrl,
   previewText,
+  appName,
   content: contentProp,
 }: PaymentReceiptEmailProps) {
   const content = contentProp!;
 
+  const vars = {
+    name: name ?? "there",
+    amount: amount ?? "",
+    date: date ?? "",
+    description: description ?? "",
+    invoiceNumber: invoiceNumber ?? "",
+    appName: appName ?? "",
+  };
+
   // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
-      {content.body.length > 0 && (
-        <Text style={emailStyles.text}>{content.body[0]}</Text>
-      )}
+      {content.body.map((paragraph, index) => (
+        <Text key={index} style={emailStyles.text}>
+          {interpolate(paragraph, vars)}
+        </Text>
+      ))}
 
       {/* Receipt Details */}
       <Section
@@ -57,7 +71,9 @@ export function PaymentReceiptEmail({
           <tbody>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Amount Paid</Text>
+                <Text style={receiptLabel}>
+                  {content.amountPaidLabel ?? "Amount Paid"}
+                </Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{amount}</Text>
@@ -65,7 +81,7 @@ export function PaymentReceiptEmail({
             </tr>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Date</Text>
+                <Text style={receiptLabel}>{content.dateLabel ?? "Date"}</Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{date}</Text>
@@ -73,7 +89,9 @@ export function PaymentReceiptEmail({
             </tr>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Description</Text>
+                <Text style={receiptLabel}>
+                  {content.descriptionLabel ?? "Description"}
+                </Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{description}</Text>
@@ -82,7 +100,9 @@ export function PaymentReceiptEmail({
             {invoiceNumber && (
               <tr>
                 <td style={receiptRow}>
-                  <Text style={receiptLabel}>Invoice #</Text>
+                  <Text style={receiptLabel}>
+                    {content.invoiceNumberLabel ?? "Invoice #"}
+                  </Text>
                 </td>
                 <td style={{ ...receiptRow, textAlign: "right" }}>
                   <Text style={receiptValue}>{invoiceNumber}</Text>
@@ -105,19 +125,28 @@ export function PaymentReceiptEmail({
         </>
       )}
 
-      {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
-      )}
-
       <Text style={emailStyles.mutedText}>
-        If you have any questions about this charge, please reply to this email
-        or contact our support team.
+        {content.supportInstructions
+          ? interpolate(content.supportInstructions, vars)
+          : "If you have any questions about this charge, please reply to this email or contact our support team."}
       </Text>
+
+      {content.footer && (
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
+      )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          Thank you for your business!
-          <br />— {content.signOff}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

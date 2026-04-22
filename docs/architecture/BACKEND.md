@@ -54,7 +54,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `organization.ts`             | Org CRUD, invite/remove/role change (barrel export)                                                                                   |
 | `projects.ts`                 | Project CRUD with org or user ownership                                                                                               |
 | `admin.ts`                    | Super-admin user management, impersonation, system health (barrel export)                                                             |
-| `support-tickets.ts`          | Ticket CRUD, replies, status transitions, AI canned responses                                                                         |
+| `support-tickets.ts`          | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses                      |
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |
 | `dashboard.ts`                | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                                                       |
 | `admin/legal.ts`              | AI legal doc generation, version control, publish/unpublish                                                                           |
@@ -234,6 +234,32 @@ export async function POST(request: NextRequest) {
 3. Record success/failure with attempt count
 
 Duplicate deliveries = zero duplicate mutations.
+
+---
+
+## 📊 Data Export Patterns
+
+### CSV Stream Export
+
+Administrative modules requiring data export (e.g., `ContactsTable`, `NewsletterTable`) must implement the following pattern:
+
+1. **Header Generation**: Define columns with a mapping function.
+2. **Streaming**: Use a Blob-based stream with `data:text/csv;charset=utf-8`.
+3. **Escaping**: Surround all string values with double quotes and escape internal quotes to prevent CSV injection.
+4. **BOM**: Include a Byte Order Mark (`\uFEFF`) for Excel compatibility.
+
+```typescript
+const handleExportCSV = (data: T[]) => {
+  const headers = ["Header 1", "Header 2"].join(",");
+  const rows = data.map(item => [
+    `"${item.field1.replace(/"/g, '""')}"`,
+    `"${item.field2}"`
+  ].join(","));
+  const csvContent = "\uFEFF" + [headers, ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  // trigger download...
+};
+```
 
 ---
 

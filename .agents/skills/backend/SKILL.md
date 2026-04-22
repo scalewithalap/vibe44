@@ -228,6 +228,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | `CACHE_TAGS`       | `@/lib/cache`               | Type-safe cache tag constants for `revalidateTag()` invalidation |
 | `CACHE_TTL`        | `@/lib/cache`               | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)    |
 | `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID    |
+| **Defensive Deletion** | `@/app/actions/support-tickets` | Tickets MUST be archived before permanent deletion is allowed   |
+| **CSV Data Export**   | Frontend-driven Blob stream      | Standardized pattern for admin data extraction with quote escaping |
 
 ### Server Action Template
 
@@ -279,7 +281,7 @@ All schemas with user-facing messages are **factory functions** accepting a tran
 | `getProjectSchemas(t)`    | `create`, `update`, `delete`               | `actions/projects.ts`        |
 | `getApiKeySchemas(t)`     | `create`, `revoke`, `update`               | `actions/api-keys.ts`        |
 | `getContactSchemas(t)`    | `submit`, `updateStatus`                   | `actions/contact.ts`         |
-| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`    | `actions/support-tickets.ts` |
+| `getTicketSchemas(t)`     | `create`, `update`, `reply`, `escalate`, `archive`, `unarchive`, `delete` | `actions/support-tickets.ts` |
 | `getWaitlistSchemas(t)`   | `join`                                     | `actions/waitlist.ts`        |
 | `getAuthSchemas(t)`       | auth form schemas                          | `actions/auth.ts`            |
 | `getSettingsSchemas(t)`   | settings form schemas                      | `actions/user.ts`            |

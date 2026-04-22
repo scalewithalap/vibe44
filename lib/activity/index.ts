@@ -45,6 +45,8 @@ export type ActivityAction =
   | "ticket_updated"
   | "ticket_closed"
   | "ticket_archived"
+  | "ticket_unarchived"
+  | "ticket_deleted_permanent"
   | "ticket_escalated"
   | "widget_chat_started"
   | "impersonation_start"

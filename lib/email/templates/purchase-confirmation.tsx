@@ -31,21 +31,35 @@ export function PurchaseConfirmationEmail({
   fileName,
   downloadExpiryHours,
   previewText,
+  appName,
   content: contentProp,
 }: PurchaseConfirmationEmailProps) {
   const content = contentProp!;
 
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
+  const vars = {
+    name: name ?? "there",
+    productName: productName ?? "the product",
+    amount: amount ?? "",
+    date: date ?? "",
+    invoiceNumber: invoiceNumber ?? "",
+    fileName: fileName ?? "your file",
+    hours: String(downloadExpiryHours),
+    appName: appName ?? "",
+  };
+
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
       {content.body.length > 0 && (
         <Text style={emailStyles.text}>
-          {interpolate(content.body[0], { productName })}
+          {interpolate(content.body[0], vars)}
         </Text>
       )}
 
@@ -62,7 +76,7 @@ export function PurchaseConfirmationEmail({
           <tbody>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Product</Text>
+                <Text style={receiptLabel}>{content.productLabel ?? "Product"}</Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{productName}</Text>
@@ -70,7 +84,9 @@ export function PurchaseConfirmationEmail({
             </tr>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Amount Paid</Text>
+                <Text style={receiptLabel}>
+                  {content.amountPaidLabel ?? "Amount Paid"}
+                </Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{amount}</Text>
@@ -78,7 +94,7 @@ export function PurchaseConfirmationEmail({
             </tr>
             <tr>
               <td style={receiptRow}>
-                <Text style={receiptLabel}>Date</Text>
+                <Text style={receiptLabel}>{content.dateLabel ?? "Date"}</Text>
               </td>
               <td style={{ ...receiptRow, textAlign: "right" }}>
                 <Text style={receiptValue}>{date}</Text>
@@ -87,7 +103,9 @@ export function PurchaseConfirmationEmail({
             {invoiceNumber && (
               <tr>
                 <td style={receiptRow}>
-                  <Text style={receiptLabel}>Invoice #</Text>
+                  <Text style={receiptLabel}>
+                    {content.invoiceNumberLabel ?? "Invoice #"}
+                  </Text>
                 </td>
                 <td style={{ ...receiptRow, textAlign: "right" }}>
                   <Text style={receiptValue}>{invoiceNumber}</Text>
@@ -109,7 +127,9 @@ export function PurchaseConfirmationEmail({
             padding: "14px 32px",
           }}
         >
-          {content.primaryCta?.text ?? `Download ${fileName} →`}
+          {content.primaryCta
+            ? interpolate(content.primaryCta.text, vars)
+            : `Download ${fileName} →`}
         </Button>
       </Section>
 
@@ -122,27 +142,28 @@ export function PurchaseConfirmationEmail({
         }}
       >
         {content.body.length > 1
-          ? interpolate(content.body[1], {
-              hours: String(downloadExpiryHours),
-            })
+          ? interpolate(content.body[1], vars)
           : `This download link expires in ${downloadExpiryHours} hours. After that, you can request a new link from your purchase confirmation page.`}
       </Text>
 
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
-
-      <Text style={emailStyles.mutedText}>
-        If you have any questions about this purchase, please reply to this
-        email or contact our support team.
-      </Text>
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          Thank you for your purchase!
-          <br />— {content.signOff}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

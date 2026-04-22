@@ -198,11 +198,11 @@ This architecture ensures that digital assets are never exposed via public URLs 
 
 | Provider      | URL                           | Required Events                                                                                                 |
 | :------------ | :---------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed`    |
-| Polar         | `/api/webhooks/polar`         | `checkout.created/updated`, `order.created`, `subscription.created/updated/canceled/active`                     |
-| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/payment_success/payment_failed`        |
-| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/expired/on_hold` |
-| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/expired/paused/update/past_due/unpaid`        |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed/overdue` |
+| Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                       |
+| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered`      |
+| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed/processing`, `subscription.active/renewed/plan_changed/updated/cancelled/on_hold/expired`, `abandoned_checkout.detected` |
+| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                              |
 
 ### Local Testing
 
@@ -227,7 +227,7 @@ ngrok http 3000
 | Polar         | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
 | Lemon Squeezy | `x-signature`                                            |
 | Dodo          | `webhook-id` + `webhook-timestamp` + `webhook-signature` |
-| Creem         | `x-creem-signature`                                      |
+| Creem         | `creem-signature`                                        |
 
 `crypto.timingSafeEqual()` for constant-time comparison.
 

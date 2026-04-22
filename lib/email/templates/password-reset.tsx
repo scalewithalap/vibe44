@@ -23,46 +23,60 @@ export function PasswordResetEmail({
   resetUrl,
   expiresInMinutes = 60,
   previewText,
+  appName,
   content: contentProp,
 }: PasswordResetEmailProps) {
   const content = contentProp!;
 
-  // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
-  const bodyText = content.body.map((p) =>
-    interpolate(p, { expiresIn: expiresInMinutes }),
-  );
+  const vars = {
+    name: name ?? "there",
+    expiresIn: String(expiresInMinutes),
+    appName: appName ?? "",
+    resetUrl: resetUrl ?? "",
+  };
+
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
-      {bodyText.map((paragraph, index) => (
+      {content.body.map((paragraph, index) => (
         <Text key={index} style={emailStyles.text}>
-          {paragraph}
+          {interpolate(paragraph, vars)}
         </Text>
       ))}
 
       <Section style={{ textAlign: "center", margin: "32px 0" }}>
         <Button href={resetUrl} style={emailStyles.button}>
-          {content.primaryCta?.text ?? "Reset Password →"}
+          {content.primaryCta
+            ? interpolate(content.primaryCta.text, vars)
+            : "Reset Password →"}
         </Button>
       </Section>
 
-      <Section style={emailStyles.warningBox}>
-        <Text style={{ ...emailStyles.mutedText, margin: 0, color: "#8a6d3b" }}>
-          ⏱️ This link expires in <strong>{expiresInMinutes} minutes</strong>.
-          <br />
-          If you didn't request this, you can safely ignore this email.
-        </Text>
-      </Section>
+      {content.warning && (
+        <Section style={emailStyles.warningBox}>
+          <Text
+            style={{ ...emailStyles.mutedText, margin: 0, color: "#8a6d3b" }}
+          >
+            {interpolate(content.warning, vars)}
+          </Text>
+        </Section>
+      )}
 
       <Hr style={emailStyles.hr} />
 
       <Text style={emailStyles.mutedText}>
-        If the button doesn't work, copy and paste this link into your browser:
+        {interpolate(
+          content.linkHelp ??
+            "If the button doesn't work, copy and paste this link into your browser:",
+          vars
+        )}
       </Text>
 
       <Text
@@ -78,11 +92,15 @@ export function PasswordResetEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
-        <Text style={emailStyles.text}>— {content.signOff}</Text>
+        <Text style={emailStyles.text}>
+          — {interpolate(content.signOff, vars)}
+        </Text>
       )}
     </BaseLayout>
   );

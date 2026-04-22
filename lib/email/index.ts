@@ -293,7 +293,7 @@ export async function sendWelcomeEmail(
   params: SendWelcomeEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.welcome;
   const subject = content
@@ -303,7 +303,7 @@ export async function sendWelcomeEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(WelcomeEmail, { ...templateProps, content }),
+    react: createElement(WelcomeEmail, { ...templateProps, content, appName }),
   });
 }
 
@@ -333,7 +333,7 @@ export async function sendPasswordResetEmail(
   params: SendPasswordResetEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.passwordReset;
   const subject = content
@@ -343,7 +343,11 @@ export async function sendPasswordResetEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(PasswordResetEmail, { ...templateProps, content }),
+    react: createElement(PasswordResetEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -376,7 +380,7 @@ export async function sendSubscriptionConfirmedEmail(
   params: SendSubscriptionConfirmedEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.subscriptionConfirmed;
   const subject = content
@@ -392,6 +396,7 @@ export async function sendSubscriptionConfirmedEmail(
     react: createElement(SubscriptionConfirmedEmail, {
       ...templateProps,
       content,
+      appName,
     }),
   });
 }
@@ -425,7 +430,7 @@ export async function sendPaymentReceiptEmail(
   params: SendPaymentReceiptEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.paymentReceipt;
   const subject = content
@@ -435,7 +440,11 @@ export async function sendPaymentReceiptEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(PaymentReceiptEmail, { ...templateProps, content }),
+    react: createElement(PaymentReceiptEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -467,7 +476,7 @@ export async function sendTrialExpiringEmail(
   params: SendTrialExpiringEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.trialExpiring;
   const subject = content
@@ -482,7 +491,11 @@ export async function sendTrialExpiringEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(TrialExpiringEmail, { ...templateProps, content }),
+    react: createElement(TrialExpiringEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -514,7 +527,7 @@ export async function sendContactNotificationEmail(
   params: SendContactNotificationEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.contactNotification;
   const subject = content
@@ -527,6 +540,7 @@ export async function sendContactNotificationEmail(
     react: createElement(ContactNotificationEmail, {
       ...templateProps,
       content,
+      appName,
     }),
     replyTo: templateProps.senderEmail,
   });
@@ -562,7 +576,7 @@ export async function sendPurchaseConfirmationEmail(
   params: SendPurchaseConfirmationEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.purchaseConfirmation;
   const subject = content
@@ -578,6 +592,7 @@ export async function sendPurchaseConfirmationEmail(
     react: createElement(PurchaseConfirmationEmail, {
       ...templateProps,
       content,
+      appName,
     }),
   });
 }
@@ -607,7 +622,7 @@ export async function sendWaitlistApprovedEmail(
   params: SendWaitlistApprovedEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
-  const appName = process.env.NEXT_PUBLIC_APP_NAME || "Your App";
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.waitlistApproved;
   const subject = content
@@ -617,7 +632,11 @@ export async function sendWaitlistApprovedEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(WaitlistApprovedEmail, { ...templateProps, content }),
+    react: createElement(WaitlistApprovedEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -639,6 +658,7 @@ export async function sendOnboardingDay3Email(
   params: SendOnboardingDay3EmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.onboardingDay3;
   const subject = content
@@ -648,7 +668,11 @@ export async function sendOnboardingDay3Email(
   return sendEmail({
     to,
     subject,
-    react: createElement(OnboardingDay3Email, { ...templateProps, content }),
+    react: createElement(OnboardingDay3Email, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -668,6 +692,7 @@ export async function sendOrgMemberJoinedEmail(
   params: SendOrgMemberJoinedEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.orgMemberJoined;
   const subject = content
@@ -680,7 +705,11 @@ export async function sendOrgMemberJoinedEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(OrgMemberJoinedEmail, { ...templateProps, content }),
+    react: createElement(OrgMemberJoinedEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -700,6 +729,7 @@ export async function sendCreditsLowEmail(
   params: SendCreditsLowEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.creditsLow;
   const subject = content
@@ -711,7 +741,11 @@ export async function sendCreditsLowEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(CreditsLowEmail, { ...templateProps, content }),
+    react: createElement(CreditsLowEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -733,6 +767,7 @@ export async function sendPaymentFailedEmail(
   params: SendPaymentFailedEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.paymentFailed;
   const subject = content
@@ -742,7 +777,11 @@ export async function sendPaymentFailedEmail(
   return sendEmail({
     to,
     subject,
-    react: createElement(PaymentFailedEmail, { ...templateProps, content }),
+    react: createElement(PaymentFailedEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 
@@ -764,6 +803,7 @@ export async function sendWeeklyDigestEmail(
   params: SendWeeklyDigestEmailParams,
 ): Promise<EmailResult> {
   const { to, locale, ...templateProps } = params;
+  const appName = config.app.shortName;
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.weeklyDigest;
   const subject = content
@@ -771,12 +811,16 @@ export async function sendWeeklyDigestEmail(
         weekStart: templateProps.weekStart,
         weekEnd: templateProps.weekEnd,
       })
-    : `Your week with ${config.app.shortName}: ${templateProps.weekStart} – ${templateProps.weekEnd}`;
+    : `Your week with ${appName}: ${templateProps.weekStart} – ${templateProps.weekEnd}`;
 
   return sendEmail({
     to,
     subject,
-    react: createElement(WeeklyDigestEmail, { ...templateProps, content }),
+    react: createElement(WeeklyDigestEmail, {
+      ...templateProps,
+      content,
+      appName,
+    }),
   });
 }
 

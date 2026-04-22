@@ -43,6 +43,9 @@ const messages = {
       "Cliquez sur le bouton ci-dessous pour définir un nouveau mot de passe. Ce lien expirera dans {{expiresIn}} minutes.",
     ],
     primaryCta: "Réinitialiser le mot de passe →",
+    warning:
+      "⏱️ Ce lien expire dans {{expiresIn}} minutes.\nSi vous n'avez pas demandé cela, vous pouvez ignorer cet e-mail en toute sécurité.",
+    linkHelp: "Si le bouton ne fonctionne pas, copiez et collez ce lien dans votre navigateur :",
     footer:
       "Si vous n'avez pas demandé de réinitialisation de mot de passe, ignorez cet e-mail ou contactez le support si vous avez des inquiétudes.",
     signOff: "L'équipe sécurité de {{appName}}",
@@ -65,6 +68,8 @@ const messages = {
       { number: 4, text: "Et bien plus encore..." },
     ],
     primaryCta: "Gérer l'abonnement →",
+    detailsHeading: "Détails de l'abonnement",
+    featuresIntroduction: "Vous avez maintenant accès à toutes les fonctionnalités {{planName}}. Voici ce qui est inclus :",
     footer:
       "Vous pouvez gérer votre abonnement, mettre à jour vos moyens de paiement ou annuler à tout moment depuis les paramètres de votre compte.",
     signOff: "Merci pour votre soutien !\nL'équipe {{appName}}",
@@ -81,6 +86,11 @@ const messages = {
       "Montant : {{amount}}\nDate : {{date}}\nDescription : {{description}}\nFacture n° : {{invoiceNumber}}",
     ],
     primaryCta: "Voir le reçu →",
+    amountPaidLabel: "Montant payé",
+    dateLabel: "Date",
+    descriptionLabel: "Description",
+    invoiceNumberLabel: "Facture #",
+    supportInstructions: "Si vous avez des questions concernant cette facturation, veuillez répondre à cet e-mail ou contacter notre équipe d'assistance.",
     footer: "Conservez cet e-mail pour vos archives.",
     signOff: "L'équipe facturation de {{appName}}",
   },
@@ -106,6 +116,10 @@ const messages = {
     ],
     primaryCta: "Passer au supérieur →",
     secondaryCta: "Comparer les plans",
+    headingTomorrow: "⚠️ Votre essai se termine demain",
+    headingDays: "Votre essai se termine dans {{daysLeft}} jours",
+    daysRemainingLabel: "Il reste {{daysLeft}} jours à votre essai {{planName}}",
+    featuresIntroduction: "Voici ce que vous conserverez avec {{planName}} :",
     footer:
       "Des questions sur la mise à niveau ? Répondez simplement à cet e-mail — nous sommes ravis de vous aider !",
     signOff: "L'équipe {{appName}}",
@@ -118,6 +132,12 @@ const messages = {
     heading: "Nouveau message de contact",
     greeting: "Bonjour,",
     body: ["Un nouveau message a été soumis via le formulaire de contact."],
+    fromLabel: "De",
+    phoneLabel: "Téléphone",
+    subjectLabel: "Sujet",
+    dateLabel: "Date",
+    messageLabel: "Message",
+    replyInstructions: "Répondez directement à {{senderEmail}} pour répondre.",
     footer:
       "Ceci est une notification automatique de votre formulaire de contact.",
     signOff: "Notifications {{appName}}",
@@ -135,6 +155,7 @@ const messages = {
       "Ce lien de téléchargement expire dans {{hours}} heures. Après cela, vous pouvez demander un nouveau lien depuis votre page de confirmation d'achat.",
     ],
     primaryCta: "Télécharger {{fileName}} →",
+    productLabel: "Produit",
     footer:
       "Si vous avez des questions sur cet achat, répondez à cet e-mail ou contactez notre équipe de support.",
     signOff: "L'équipe {{appName}}",
@@ -158,10 +179,10 @@ const messages = {
 
   /** Suivi jour 3 d'onboarding pour les utilisateurs qui n'ont pas déployé */
   onboardingDay3: {
-    subject: "Avez-vous déployé votre premier projet, {{userName}} ?",
+    subject: "Avez-vous déployé votre premier projet, {{name}} ?",
     previewText: "Lancez votre premier déploiement en moins de 5 minutes.",
     heading: "Prêt à lancer ? 🚀",
-    greeting: "Bonjour {{userName}},",
+    greeting: "Bonjour {{name}},",
     body: [
       "Cela fait quelques jours que vous vous êtes inscrit et nous avons remarqué que vous n'avez pas encore déployé votre premier projet.",
       "Notre guide de démarrage rapide vous accompagne dans votre premier déploiement en moins de 5 minutes — aucune expérience DevOps requise.",
@@ -173,8 +194,7 @@ const messages = {
     ],
     primaryCta: "Démarrer le guide rapide →",
     secondaryCta: "Rejoindre la communauté",
-    footer:
-      "Déjà déployé ? Ignorez cet e-mail — et bravo ! 🎉",
+    footer: "Déjà déployé ? Ignorez cet e-mail — et bravo ! 🎉",
     signOff: "Bon développement !\nL'équipe {{appName}}",
   },
 
@@ -189,6 +209,10 @@ const messages = {
       "Vous pouvez gérer ses permissions depuis les paramètres de l'équipe.",
     ],
     primaryCta: "Voir l'équipe →",
+    memberLabel: "Nom",
+    emailLabel: "E-mail",
+    roleLabel: "Rôle",
+    organizationLabel: "Organisation",
     footer:
       "Vous avez reçu cet e-mail car vous êtes le propriétaire de {{orgName}}.",
   },
@@ -198,12 +222,14 @@ const messages = {
     subject: "Vos crédits IA s'épuisent ({{creditsRemaining}} restants)",
     previewText: "Rechargez vos crédits pour éviter une interruption de service.",
     heading: "Crédits bientôt épuisés ⚠️",
-    greeting: "Bonjour {{userName}},",
+    greeting: "Bonjour {{name}},",
     body: [
       "Votre solde de crédits IA sur {{planName}} est descendu à {{creditsRemaining}} sur {{creditsLimit}}.",
       "Pour éviter toute interruption de service, envisagez de mettre à niveau votre plan ou d'acheter des crédits supplémentaires.",
     ],
     primaryCta: "Mettre à niveau →",
+    creditsRemainingLabel: "Crédits restants :",
+    currentPlanLabel: "Plan actuel :",
     footer:
       "Les crédits sont réinitialisés au début de chaque cycle de facturation.",
     signOff: "L'équipe {{appName}}",
@@ -214,12 +240,15 @@ const messages = {
     subject: "Action requise : Échec de paiement pour {{planName}}",
     previewText: "Nous n'avons pas pu traiter votre dernier paiement.",
     heading: "Échec de paiement ❌",
-    greeting: "Bonjour {{userName}},",
+    greeting: "Bonjour {{name}},",
     body: [
       "Nous n'avons pas pu traiter le paiement de {{amount}} pour votre plan {{planName}}.",
       "Veuillez mettre à jour votre moyen de paiement pour maintenir votre abonnement actif. Nous réessaierons automatiquement le {{nextRetryDate}}.",
     ],
     primaryCta: "Mettre à jour le moyen de paiement →",
+    planLabel: "Plan :",
+    amountLabel: "Montant :",
+    nextRetryLabel: "Prochain essai :",
     footer:
       "Si vous pensez qu'il s'agit d'une erreur, veuillez contacter le support.",
     signOff: "L'équipe facturation de {{appName}}",
@@ -230,11 +259,15 @@ const messages = {
     subject: "Votre résumé hebdomadaire : {{weekStart}} – {{weekEnd}}",
     previewText: "Voici ce que vous avez accompli cette semaine.",
     heading: "Votre semaine en revue 📊",
-    greeting: "Bonjour {{userName}},",
+    greeting: "Bonjour {{name}},",
     body: [
       "Voici un résumé de votre activité du {{weekStart}} au {{weekEnd}}.",
     ],
     primaryCta: "Voir le tableau de bord complet →",
+    projectsCreatedLabel: "Projets créés",
+    apiRequestsLabel: "Requêtes API",
+    creditsUsedLabel: "Crédits utilisés",
+    creditsRemainingLabel: "Crédits restants",
     footer:
       "Vous recevez ce résumé chaque semaine. Gérez vos préférences dans les paramètres.",
     signOff: "Continuez à construire !\nL'équipe {{appName}}",

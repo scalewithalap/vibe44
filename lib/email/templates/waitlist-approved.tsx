@@ -30,22 +30,30 @@ export function WaitlistApprovedEmail({
   name,
   loginUrl,
   previewText,
+  appName,
   content: contentProp,
 }: WaitlistApprovedEmailProps) {
   const content = contentProp!;
 
-  // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
+  const vars = {
+    name: name ?? "there",
+    loginUrl: loginUrl ?? "",
+    appName: appName ?? "",
+  };
+
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
       {content.body.map((paragraph, index) => (
         <Text key={index} style={emailStyles.text}>
-          {paragraph}
+          {interpolate(paragraph, vars)}
         </Text>
       ))}
 
@@ -53,24 +61,28 @@ export function WaitlistApprovedEmail({
 
       {content.primaryCta && (
         <Button href={loginUrl} style={emailStyles.button}>
-          {content.primaryCta.text}
+          {interpolate(content.primaryCta.text, vars)}
         </Button>
       )}
 
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

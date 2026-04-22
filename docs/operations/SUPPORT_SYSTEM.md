@@ -10,7 +10,7 @@ The system is built with a clear separation between the user-facing dashboard an
 
 - **`supportTickets`**: Stores the main ticket metadata.
   - `id`, `userId`, `organizationId` (optional, for team tickets)
-  - `subject`, `status` (`open`, `in_progress`, `resolved`, `closed`)
+  - `subject`, `status` (`open`, `in_progress`, `resolved`, `closed`, `archived`)
   - `priority` (`low`, `medium`, `high`, `urgent`)
   - `category` (`technical`, `billing`, `feature_request`, `other`)
   - `lastRepliedAt`, `createdAt`, `updatedAt`
@@ -27,6 +27,9 @@ The system is built with a clear separation between the user-facing dashboard an
 - `updateTicketStatusAction`: Transition ticket state.
 - `updateTicketPriorityAction`: Adjust urgency level.
 - `getTicketThreadAction`: Fetch all replies for a ticket with sender profiles.
+- `archiveTicketAction`: Move resolved/closed tickets to archival storage.
+- `unarchiveTicketAction`: Restore archived tickets to active queue.
+- `permanentDeleteTicketAction`: Defensively delete archived records (requires archival).
 
 ### 🔌 API Routes (`app/api/admin/support-tickets/`)
 
@@ -62,7 +65,9 @@ Super-admins manage tickets through the **16-module admin panel** under the "Sup
 1. **Triage**: New tickets arrive with `open` status.
 2. **Assignment**: A staff member sets the status to `in_progress`.
 3. **Resolution**: Once solved, the ticket is moved to `resolved`.
-4. **Archive**: Tickets can be `closed` to remove them from active queues.
+4. **Archive**: Resolved/closed tickets are moved to `archived` to declutter queues.
+5. **Unarchive**: Archived tickets can be restored if the user follows up.
+6. **Permanent Delete**: Admins can defensively delete `archived` tickets; archival is a strict prerequisite for deletion.
 
 ---
 

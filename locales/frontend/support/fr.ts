@@ -174,6 +174,8 @@ const messages = {
         actions: "Actions",
         closeTicket: "Fermer le Ticket",
         archiveTicket: "Archiver le Ticket",
+        unarchiveTicket: "Désarchiver le Ticket",
+        deleteTicket: "Supprimer le Ticket",
         markResolved: "Marquer comme Résolu",
         updateStatus: "Mettre à jour le Statut",
         updatePriority: "Mettre à jour la Priorité",
@@ -184,14 +186,24 @@ const messages = {
         confirmArchiveTitle: "Archiver le Ticket",
         confirmArchive:
           "Ce ticket sera archivé et masqué de la liste des tickets. Cette action peut être annulée par un administrateur de base de données.",
+        confirmUnarchiveTitle: "Désarchiver le Ticket",
+        confirmUnarchive:
+          "Ce ticket sera replacé dans la liste des tickets actifs.",
+        confirmDeleteTitle: "Supprimer le Ticket",
+        confirmDelete:
+          "Cette action est permanente et ne peut pas être annulée. Tous les messages et pièces jointes seront supprimés.",
         // Success messages
         ticketClosed: "Ticket fermé avec succès",
         ticketArchived: "Ticket archivé avec succès",
+        ticketUnarchived: "Ticket désarchivé avec succès",
+        ticketDeleted: "Ticket supprimé définitivement",
         statusUpdated: "Statut mis à jour avec succès",
         priorityUpdated: "Priorité mise à jour avec succès",
         // Error messages
         closeError: "Échec de la fermeture du ticket",
         archiveError: "Échec de l'archivage du ticket",
+        unarchiveError: "Échec du désarchivage du ticket",
+        deleteError: "Échec de la suppression du ticket",
         updateError: "Échec de la mise à jour du ticket",
         // Closed state
         ticketClosedMessage:

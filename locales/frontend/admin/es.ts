@@ -218,6 +218,10 @@ const messages = {
         deleteError: "Error al eliminar",
         copiedEmails: "Copiados recientemente",
         emailCopied: "Correo copiado",
+        exportCSV: "Exportar a CSV",
+        exportSuccess: "Exportación a CSV iniciada",
+        deleteConfirmTitle: "Eliminar Envío",
+        deleteConfirmDescription: "¿Estás seguro de que quieres eliminar permanentemente este envío de contacto? Esta acción no se puede deshacer.",
       },
       sheet: {
         sender: "Remitente",
@@ -229,6 +233,9 @@ const messages = {
           replied: "Respondido",
           archived: "Archivado",
         },
+        copyContent: "Copiar Mensaje",
+        copyContentSuccess: "¡Mensaje copiado al portapapeles!",
+        replyToSender: "Responder al Remitente",
       },
     },
     affiliates: {

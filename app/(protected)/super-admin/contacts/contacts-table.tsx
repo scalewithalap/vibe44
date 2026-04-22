@@ -27,9 +27,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 import { ContactDetailSheet } from "./contact-detail-sheet";
-import { Copy, Eye, Trash2, Mail } from "lucide-react";
+import { Copy, Eye, Trash2, Mail, Download } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { useTranslations } from "next-intl";
 
@@ -42,10 +52,12 @@ interface ContactsTableProps {
  */
 export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const t = useTranslations("SuperAdmin.contacts.table");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const [entries, setEntries] = useState(initialEntries);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const formatDate = (date: Date | null) => {
     if (!date) return "-";
@@ -63,28 +75,63 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
     toast.success(t("emailCopied"));
   };
 
-  const handleCopyAll = () => {
-    const emails = entries.map((e) => e.email).join("\n");
-    navigator.clipboard.writeText(emails);
-    toast.success(t("copiedEmails", { count: entries.length }));
+  const handleExportCSV = () => {
+    try {
+      // CSV Header
+      const headers = ["Name", "Email", "Subject", "Message", "Status", "Date"];
+
+      // CSV Content
+      const rows = entries.map((entry) => [
+        entry.name,
+        entry.email,
+        entry.subject,
+        entry.message.replace(/"/g, '""'), // Escape quotes for CSV
+        entry.status,
+        entry.createdAt ? new Date(entry.createdAt).toISOString() : "",
+      ]);
+
+      const csvContent = [
+        headers.join(","),
+        ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+      ].join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      link.setAttribute(
+        "download",
+        `contacts-export-${new Date().toISOString().split("T")[0]}.csv`,
+      );
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast.success(t("exportSuccess"));
+    } catch (error) {
+      console.error("Export failed:", error);
+      toast.error("Export failed");
+    }
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!confirm(t("deleteConfirm"))) return;
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    setIsDeleting(true);
 
     try {
-      const result = await deleteContactSubmission(id);
+      const result = await deleteContactSubmission(deleteId);
       if (result.success) {
-        setEntries((prev) => prev.filter((item) => item.id !== id));
+        setEntries((prev) => prev.filter((item) => item.id !== deleteId));
         toast.success(t("deleteSuccess"));
-        // In a real app we'd revalidate or update local state
-        window.location.reload();
+        setDeleteId(null);
       } else {
         toast.error(t("deleteError"));
       }
     } catch {
       toast.error(t("deleteError"));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -127,9 +174,9 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   return (
     <>
       <div className="mb-4 flex justify-end">
-        <Button variant="outline" size="sm" onClick={handleCopyAll}>
-          <Copy className="mr-2 h-4 w-4" />
-          {t("copyAll")}
+        <Button variant="outline" size="sm" onClick={handleExportCSV}>
+          <Download className="mr-2 h-4 w-4" />
+          {t("exportCSV")}
         </Button>
       </div>
 
@@ -137,11 +184,15 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
-              <TableHead className="w-[100px]">{tCommon("Labels.status")}</TableHead>
+              <TableHead className="w-[100px]">
+                {tCommon("Labels.status")}
+              </TableHead>
               <TableHead>{t("sender")}</TableHead>
               <TableHead>{tCommon("Labels.subject")}</TableHead>
               <TableHead>{tCommon("Labels.date")}</TableHead>
-              <TableHead className="text-right">{tCommon("Labels.actions")}</TableHead>
+              <TableHead className="text-right">
+                {tCommon("Labels.actions")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -196,7 +247,10 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
                       variant="destructiveOutline"
                       size="icon"
                       className="cursor-pointer"
-                      onClick={(e) => handleDelete(entry.id, e)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteId(entry.id);
+                      }}
                       title={tCommon("delete")}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -215,6 +269,32 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
         onOpenChange={(open) => !open && setSelectedId(null)}
         onUpdate={handleUpdateLocal}
       />
+
+      <AlertDialog
+        open={!!deleteId}
+        onOpenChange={(open) => !open && !isDeleting && setDeleteId(null)}
+      >
+        <AlertDialogContent className="bg-background/80 backdrop-blur-2xl border-border/50">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("deleteConfirmDescription")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>
+              {tCommon("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "..." : tCommon("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

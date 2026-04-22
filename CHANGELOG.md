@@ -30,6 +30,8 @@
 - **Server-Driven Feature Stripping** — Disabled features are removed from the virtual DOM entirely — no hidden DOM, no bundle bloat
 - **Next.js Image Compliance** — All `next/image` instances use `style={{ width: "auto", height: "auto" }}` for aspect ratio safety
 - **Mobile Overlay Scroll Safety** — Navigation overlays use `max-h-[calc(100vh-6rem)]` + `overflow-y-auto`; CTAs hide when mobile menu is open
+- **Granular Loading States** — Implement per-ticket `pendingTicketId` tracking in `TicketList` to isolate UI feedback during server operations, preventing universal UI blocking
+- **Conditional Admin UI** — Dynamically render `Unarchive` and `Delete` actions only for archived tickets; remove redundant separators in the super-admin support panel
 
 ### 🔐 Authentication & Authorization
 
@@ -64,6 +66,8 @@
 - **Feature Gates** — 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts` guard all revenue models
 - **Credits** — `deduct_credits()` with `FOR UPDATE` row locking for atomic deduction
 - **Checkout Pipeline Security** — Rate limiting on checkout/cancel/portal routes; data minimization on all queries
+- **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect the latest platform infrastructure costs
+- **Webhook Documentation Audit** — Comprehensive synchronization of `WEBHOOKS_SETUP.md` and `PAYMENTS.md` with latest official API specifications for all 5 providers; updated 30+ event triggers and signature verification protocols
 
 ### 🧠 AI & Intelligence
 
@@ -82,6 +86,9 @@
 - **Ticket System** — Full CRUD with status, priority, category, and admin assignment
 - **Human Escalation** — AI-to-ticket with conversation context and multilingual intent detection
 - **Feature Flag** — `isSupportTicketsEnabled()` guards sidebar, routes, actions, and API
+- **Advanced Lifecycle Management** — Support `archive`, `unarchive`, and `permanent delete` operations for comprehensive ticket oversight
+- **Defensive Deletion** — Enforce archival as a prerequisite for permanent ticket deletion to prevent accidental data loss
+- **Activity Audit Trail** — Integrate `ticket_unarchived` and `ticket_deleted_permanent` events into the platform's activity logging system
 
 ### 💻 Dashboard & Analytics
 
@@ -121,6 +128,8 @@
 - **Effective User ID** — `getEffectiveUserId()` for read context-switching; writes remain on super-admin's ID
 - **Route Protection** — `proxy.ts` uses `SUPABASE_SECRET_KEY` (bypasses RLS) for `super-admin` verification
 - **Impersonation Safety** — `PATCH /api/user/profile` uses `getEffectiveUserId()` to ensure updates target the correct user context
+- **Premium Contact Management** — Transition to Glassmorphism 2.0 interface for contact submissions; implement CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
+- **Enhanced Submission Details** — High-fidelity detail sheet with staggered animations, iridescent surfaces, and improved typography for a top-tier administrative experience
 
 ### 🔒 Security
 

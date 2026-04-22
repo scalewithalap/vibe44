@@ -19,28 +19,34 @@ import { interpolate } from "@/lib/email/content";
  * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  */
 export function CreditsLowEmail({
-  userName,
+  name,
   creditsRemaining,
   creditsLimit,
   planName,
   upgradeUrl,
   previewText,
+  appName,
   content: contentProp,
 }: CreditsLowEmailProps) {
   const content = contentProp!;
 
   const vars = {
-    userName: userName ?? "there",
+    name: name ?? "there",
     creditsRemaining: creditsRemaining ?? 0,
     creditsLimit: creditsLimit ?? 0,
     planName: planName ?? "your plan",
+    appName: appName ?? "",
   };
 
   const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout
+      previewText={previewText ?? interpolate(content.previewText, vars)}
+    >
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
@@ -53,10 +59,11 @@ export function CreditsLowEmail({
       {/* Credits Summary */}
       <Section style={emailStyles.warningBox}>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Credits remaining:</strong> {creditsRemaining} / {creditsLimit}
+          <strong>{content.creditsRemainingLabel ?? "Credits remaining:"}</strong>{" "}
+          {creditsRemaining} / {creditsLimit}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0" }}>
-          <strong>Current plan:</strong> {planName}
+          <strong>{content.currentPlanLabel ?? "Current plan:"}</strong> {planName}
         </Text>
       </Section>
 
@@ -71,17 +78,21 @@ export function CreditsLowEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

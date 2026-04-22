@@ -27,51 +27,66 @@ export function SubscriptionConfirmedEmail({
   nextBillingDate,
   manageUrl,
   previewText,
+  appName,
   content: contentProp,
 }: SubscriptionConfirmedEmailProps) {
   const content = contentProp!;
 
+  const vars = {
+    name: name ?? "there",
+    planName: planName ?? "your plan",
+    amount: amount,
+    interval: interval,
+    nextBillingDate: nextBillingDate,
+    appName: appName ?? "",
+  };
+
   // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
-      <Text style={emailStyles.text}>
-        Great news! Your <strong>{planName}</strong> subscription is now active.
-        Thank you for your support!
-      </Text>
+      {content.body.map((paragraph, index) => (
+        <Text key={index} style={emailStyles.text}>
+          {interpolate(paragraph, vars)}
+        </Text>
+      ))}
 
       {/* Subscription Details Box */}
       <Section style={emailStyles.infoBox}>
         <Text
           style={{ ...emailStyles.text, margin: "0 0 8px", fontWeight: "600" }}
         >
-          Subscription Details
+          {content.detailsHeading ?? "Subscription Details"}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0" }}>
-          <strong>Plan:</strong> {planName}
+          <strong>{content.planLabel ?? "Plan:"}</strong> {planName}
           <br />
-          <strong>Amount:</strong> {amount}/{interval}
+          <strong>{content.amountLabel ?? "Amount:"}</strong> {amount}/{interval}
           <br />
-          <strong>Next billing:</strong> {nextBillingDate}
+          <strong>{content.nextRetryLabel ?? "Next billing:"}</strong>{" "}
+          {nextBillingDate}
         </Text>
       </Section>
 
       {content.steps && content.steps.length > 0 && (
         <>
           <Text style={emailStyles.text}>
-            You now have access to all {planName} features. Here's what's
-            included:
+            {content.featuresIntroduction
+              ? interpolate(content.featuresIntroduction, vars)
+              : `You now have access to all ${planName} features. Here's what's included:`}
           </Text>
 
           <Text style={{ ...emailStyles.text, marginLeft: "16px" }}>
             {content.steps.map((step, index) => (
               <React.Fragment key={step.number}>
-                ✓ {step.text}
+                ✓ {interpolate(step.text, vars)}
                 {index < content.steps!.length - 1 && <br />}
               </React.Fragment>
             ))}
@@ -90,17 +105,21 @@ export function SubscriptionConfirmedEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

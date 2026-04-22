@@ -26,21 +26,23 @@ const paymentWarningBox: React.CSSProperties = {
  * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  */
 export function PaymentFailedEmail({
-  userName,
+  name,
   planName,
   amount,
   nextRetryDate,
   updatePaymentUrl,
   previewText,
+  appName,
   content: contentProp,
 }: PaymentFailedEmailProps) {
   const content = contentProp!;
 
   const vars = {
-    userName: userName ?? "there",
+    name: name ?? "there",
     planName: planName ?? "your plan",
     amount: amount,
     nextRetryDate: nextRetryDate ?? "soon",
+    appName: appName ?? "",
   };
 
   const greeting = interpolate(content.greeting, vars);
@@ -49,7 +51,9 @@ export function PaymentFailedEmail({
     <BaseLayout
       previewText={previewText ?? interpolate(content.previewText, vars)}
     >
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
@@ -62,13 +66,13 @@ export function PaymentFailedEmail({
       {/* Payment Details */}
       <Section style={paymentWarningBox}>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Plan:</strong> {planName}
+          <strong>{content.planLabel ?? "Plan:"}</strong> {planName}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Amount:</strong> {amount}
+          <strong>{content.amountLabel ?? "Amount:"}</strong> {amount}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0" }}>
-          <strong>Next retry:</strong> {nextRetryDate}
+          <strong>{content.nextRetryLabel ?? "Next retry:"}</strong> {nextRetryDate}
         </Text>
       </Section>
 
@@ -83,17 +87,21 @@ export function PaymentFailedEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

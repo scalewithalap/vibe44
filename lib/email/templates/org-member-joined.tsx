@@ -25,23 +25,28 @@ export function OrgMemberJoinedEmail({
   role,
   teamUrl,
   previewText,
+  appName,
   content: contentProp,
 }: OrgMemberJoinedEmailProps) {
   const content = contentProp!;
 
   const vars = {
+    name: ownerName ?? "there",
     ownerName: ownerName ?? "there",
     newMemberName: newMemberName ?? "A new member",
     newMemberEmail: newMemberEmail ?? "",
     orgName: orgName ?? "your organization",
     role: role ?? "member",
+    appName: appName ?? "",
   };
 
   const greeting = interpolate(content.greeting, vars);
 
   return (
     <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
@@ -54,16 +59,16 @@ export function OrgMemberJoinedEmail({
       {/* Member Details Card */}
       <Section style={emailStyles.infoBox}>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Name:</strong> {newMemberName}
+          <strong>{content.memberLabel ?? "Name"}:</strong> {newMemberName}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Email:</strong> {newMemberEmail}
+          <strong>{content.emailLabel ?? "Email"}:</strong> {newMemberEmail}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0 0 4px" }}>
-          <strong>Role:</strong> {role}
+          <strong>{content.roleLabel ?? "Role"}:</strong> {role}
         </Text>
         <Text style={{ ...emailStyles.mutedText, margin: "0" }}>
-          <strong>Organization:</strong> {orgName}
+          <strong>{content.organizationLabel ?? "Organization"}:</strong> {orgName}
         </Text>
       </Section>
 
@@ -71,14 +76,29 @@ export function OrgMemberJoinedEmail({
 
       {content.primaryCta && (
         <Button href={teamUrl} style={emailStyles.button}>
-          {content.primaryCta.text}
+          {interpolate(content.primaryCta.text, vars)}
         </Button>
       )}
 
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
+      )}
+
+      {content.signOff && (
+        <Text style={emailStyles.text}>
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
+        </Text>
       )}
     </BaseLayout>
   );

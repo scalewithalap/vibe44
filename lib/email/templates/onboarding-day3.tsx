@@ -19,27 +19,33 @@ import { interpolate } from "@/lib/email/content";
  * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  */
 export function OnboardingDay3Email({
-  userName,
+  name,
   quickStartUrl,
   communityUrl,
   previewText,
+  appName,
   content: contentProp,
 }: OnboardingDay3EmailProps) {
   const content = contentProp!;
 
-  const greeting = interpolate(content.greeting, {
-    userName: userName ?? "there",
-  });
+  const vars = {
+    name: name ?? "there",
+    appName: appName ?? "",
+  };
+
+  const greeting = interpolate(content.greeting, vars);
 
   return (
     <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
       {content.body.map((paragraph, index) => (
         <Text key={index} style={emailStyles.text}>
-          {interpolate(paragraph, { userName: userName ?? "there" })}
+          {interpolate(paragraph, vars)}
         </Text>
       ))}
 
@@ -74,17 +80,21 @@ export function OnboardingDay3Email({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

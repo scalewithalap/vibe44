@@ -191,6 +191,7 @@ export async function getTickets(filters?: {
       priority: string | null;
       category: string | null;
       createdAt: Date | null;
+      archivedAt: Date | null;
       user?: { email: string; fullName: string | null };
     }>
   >
@@ -228,6 +229,7 @@ export async function getTickets(filters?: {
         priority: supportTickets.priority,
         category: supportTickets.category,
         createdAt: supportTickets.createdAt,
+        archivedAt: supportTickets.archivedAt,
         userEmail: profiles.email,
         userFullName: profiles.fullName,
       })
@@ -284,6 +286,7 @@ export async function getTickets(filters?: {
         priority: t.priority,
         category: t.category,
         createdAt: t.createdAt,
+        archivedAt: t.archivedAt,
         ...(isAdmin && {
           user: { email: t.userEmail || "", fullName: t.userFullName },
         }),
@@ -724,6 +727,153 @@ export async function archiveTicket(
   } catch (error) {
     captureError(error, "archiveTicket");
     log.error("[archiveTicket] Error:", error);
+    return { success: false, error: t_support("deleteError") };
+  }
+}
+
+// =============================================================================
+// UNARCHIVE TICKET
+// =============================================================================
+
+/**
+ * Unarchive a ticket. Users can unarchive their own; admins can unarchive any.
+ */
+export async function unarchiveTicket(
+  ticketId: string,
+): Promise<ActionResult<void>> {
+  const t_support = await getTranslations("Support.serverActions");
+  try {
+    const idResult = z.string().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: t_support("unauthorized") };
+    }
+
+    // Check role
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // Verify access
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
+      return { success: false, error: t_support("accessDenied") };
+    }
+
+    await db
+      .update(supportTickets)
+      .set({ archivedAt: null, updatedAt: new Date() })
+      .where(eq(supportTickets.id, ticketId));
+
+    await logActivity({
+      userId: user.id,
+      action: "ticket_unarchived",
+      description: `Unarchived ticket ${ticketId}`,
+    });
+
+    return { success: true, data: undefined };
+  } catch (error) {
+    captureError(error, "unarchiveTicket");
+    log.error("[unarchiveTicket] Error:", error);
+    return { success: false, error: t_support("updateError") };
+  }
+}
+
+// =============================================================================
+// DELETE TICKET (PERMANENT)
+// =============================================================================
+
+/**
+ * Permanently delete a ticket. Admins only? Or users too?
+ * Usually, permanent deletion is restricted to admins or only allowed for archived tickets.
+ * Based on request, we'll allow it for archived tickets.
+ */
+export async function deleteTicket(
+  ticketId: string,
+): Promise<ActionResult<void>> {
+  const t_support = await getTranslations("Support.serverActions");
+  try {
+    const idResult = z.string().safeParse(ticketId);
+    if (!idResult.success) {
+      return { success: false, error: t_support("invalidInput") };
+    }
+
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return { success: false, error: t_support("unauthorized") };
+    }
+
+    // Check role
+    const [profile] = await db
+      .select({ role: profiles.role })
+      .from(profiles)
+      .where(eq(profiles.id, user.id))
+      .limit(1);
+
+    const isAdmin = profile?.role === "super-admin";
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    // Verify access and archived status
+    const [ticket] = await db
+      .select({ userId: supportTickets.userId, archivedAt: supportTickets.archivedAt })
+      .from(supportTickets)
+      .where(eq(supportTickets.id, ticketId))
+      .limit(1);
+
+    if (!ticket) {
+      return { success: false, error: t_support("notFound") };
+    }
+
+    // Security: Only allow deleting if it's archived (as per request)
+    if (!ticket.archivedAt) {
+      return { success: false, error: t_support("archiveRequiredForDelete") || "Ticket must be archived before deletion." };
+    }
+
+    if (!isAdmin && ticket.userId !== effectiveUserId) {
+      return { success: false, error: t_support("accessDenied") };
+    }
+
+    // Hard delete
+    await db.delete(supportTickets).where(eq(supportTickets.id, ticketId));
+
+    await logActivity({
+      userId: user.id,
+      action: "ticket_deleted_permanent",
+      description: `Permanently deleted ticket ${ticketId}`,
+    });
+
+    return { success: true, data: undefined };
+  } catch (error) {
+    captureError(error, "deleteTicket");
+    log.error("[deleteTicket] Error:", error);
     return { success: false, error: t_support("deleteError") };
   }
 }

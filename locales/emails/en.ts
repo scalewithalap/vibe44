@@ -83,6 +83,9 @@ const messages = {
       "Click the button below to set a new password. This link will expire in {{expiresIn}} minutes.",
     ],
     primaryCta: "Reset Password →",
+    warning:
+      "⏱️ This link expires in {{expiresIn}} minutes.\nIf you didn't request this, you can safely ignore this email.",
+    linkHelp: "If the button doesn't work, copy and paste this link into your browser:",
     footer:
       "If you didn't request a password reset, please ignore this email or contact support if you have concerns.",
     signOff: "The {{appName}} Security Team",
@@ -105,6 +108,8 @@ const messages = {
       { number: 4, text: "And much more..." },
     ],
     primaryCta: "Manage Subscription →",
+    detailsHeading: "Subscription Details",
+    featuresIntroduction: "You now have access to all {{planName}} features. Here's what's included:",
     footer:
       "You can manage your subscription, update payment methods, or cancel anytime from your account settings.",
     signOff: "Thanks for your support!\nThe {{appName}} Team",
@@ -121,6 +126,11 @@ const messages = {
       "Amount: {{amount}}\nDate: {{date}}\nDescription: {{description}}\nInvoice #: {{invoiceNumber}}",
     ],
     primaryCta: "View Receipt →",
+    amountPaidLabel: "Amount Paid",
+    dateLabel: "Date",
+    descriptionLabel: "Description",
+    invoiceNumberLabel: "Invoice #",
+    supportInstructions: "If you have any questions about this charge, please reply to this email or contact our support team.",
     footer: "Keep this email for your records.",
     signOff: "The {{appName}} Billing Team",
   },
@@ -142,6 +152,10 @@ const messages = {
     ],
     primaryCta: "Upgrade Now →",
     secondaryCta: "Compare Plans",
+    headingTomorrow: "⚠️ Your Trial Ends Tomorrow",
+    headingDays: "Your Trial Ends in {{daysLeft}} Days",
+    daysRemainingLabel: "{{daysLeft}} days remaining on your {{planName}} trial",
+    featuresIntroduction: "Here's what you'll keep with {{planName}}:",
     footer:
       "Questions about upgrading? Just reply to this email — we're happy to help!",
     signOff: "The {{appName}} Team",
@@ -154,6 +168,12 @@ const messages = {
     heading: "New Contact Message",
     greeting: "Hello,",
     body: ["A new message has been submitted through the contact form."],
+    fromLabel: "From",
+    phoneLabel: "Phone",
+    subjectLabel: "Subject",
+    dateLabel: "Date",
+    messageLabel: "Message",
+    replyInstructions: "Reply directly to {{senderEmail}} to respond.",
     footer: "This is an automated notification from your contact form.",
     signOff: "{{appName}} Notifications",
   },
@@ -169,6 +189,7 @@ const messages = {
       "This download link expires in {{hours}} hours. After that, you can request a new link from your purchase confirmation page.",
     ],
     primaryCta: "Download {{fileName}} →",
+    productLabel: "Product",
     footer:
       "If you have any questions about this purchase, please reply to this email or contact our support team.",
     signOff: "The {{appName}} Team",
@@ -192,10 +213,10 @@ const messages = {
 
   /** Day-3 onboarding follow-up for users who haven't deployed */
   onboardingDay3: {
-    subject: "Have you deployed your first project yet, {{userName}}?",
+    subject: "Have you deployed your first project yet, {{name}}?",
     previewText: "Quick-start your first deployment in under 5 minutes.",
     heading: "Ready to Launch? 🚀",
-    greeting: "Hi {{userName}},",
+    greeting: "Hi {{name}},",
     body: [
       "It's been a few days since you signed up, and we noticed you haven't deployed your first project yet.",
       "Our quick-start guide walks you through your first deployment in under 5 minutes — no DevOps experience required.",
@@ -207,8 +228,7 @@ const messages = {
     ],
     primaryCta: "Start Quick-Start Guide →",
     secondaryCta: "Join the Community",
-    footer:
-      "Already deployed? Just ignore this email — and congrats! 🎉",
+    footer: "Already deployed? Just ignore this email — and congrats! 🎉",
     signOff: "Happy building!\nThe {{appName}} Team",
   },
 
@@ -223,8 +243,11 @@ const messages = {
       "You can manage their permissions from your team settings.",
     ],
     primaryCta: "View Team →",
-    footer:
-      "You received this because you're the owner of {{orgName}}.",
+    memberLabel: "Name",
+    emailLabel: "Email",
+    roleLabel: "Role",
+    organizationLabel: "Organization",
+    footer: "You received this because you're the owner of {{orgName}}.",
   },
 
   /** Warning when AI credits drop below threshold */
@@ -232,14 +255,15 @@ const messages = {
     subject: "Your AI credits are running low ({{creditsRemaining}} left)",
     previewText: "Top up your credits to avoid service interruption.",
     heading: "Credits Running Low ⚠️",
-    greeting: "Hi {{userName}},",
+    greeting: "Hi {{name}},",
     body: [
       "Your AI credit balance on {{planName}} has dropped to {{creditsRemaining}} out of {{creditsLimit}}.",
       "To avoid any interruption in service, consider upgrading your plan or purchasing additional credits.",
     ],
     primaryCta: "Upgrade Plan →",
-    footer:
-      "Credits reset at the start of each billing cycle.",
+    creditsRemainingLabel: "Credits remaining:",
+    currentPlanLabel: "Current plan:",
+    footer: "Credits reset at the start of each billing cycle.",
     signOff: "The {{appName}} Team",
   },
 
@@ -248,14 +272,16 @@ const messages = {
     subject: "Action required: Payment failed for {{planName}}",
     previewText: "We couldn't process your latest payment.",
     heading: "Payment Failed ❌",
-    greeting: "Hi {{userName}},",
+    greeting: "Hi {{name}},",
     body: [
       "We were unable to process the {{amount}} payment for your {{planName}} plan.",
       "Please update your payment method to keep your subscription active. We'll retry automatically on {{nextRetryDate}}.",
     ],
     primaryCta: "Update Payment Method →",
-    footer:
-      "If you believe this is an error, please contact support.",
+    planLabel: "Plan:",
+    amountLabel: "Amount:",
+    nextRetryLabel: "Next retry:",
+    footer: "If you believe this is an error, please contact support.",
     signOff: "The {{appName}} Billing Team",
   },
 
@@ -264,11 +290,15 @@ const messages = {
     subject: "Your weekly digest: {{weekStart}} – {{weekEnd}}",
     previewText: "Here's what you accomplished this week.",
     heading: "Your Week in Review 📊",
-    greeting: "Hi {{userName}},",
+    greeting: "Hi {{name}},",
     body: [
       "Here's a summary of your activity from {{weekStart}} to {{weekEnd}}.",
     ],
     primaryCta: "View Full Dashboard →",
+    projectsCreatedLabel: "Projects Created",
+    apiRequestsLabel: "API Requests",
+    creditsUsedLabel: "Credits Used",
+    creditsRemainingLabel: "Credits Remaining",
     footer:
       "You receive this digest weekly. Manage preferences in your settings.",
     signOff: "Keep building!\nThe {{appName}} Team",

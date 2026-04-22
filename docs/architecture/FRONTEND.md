@@ -179,6 +179,24 @@ The `<ThemeToggle />` features premium micro-interactions:
 | Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
 | Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
 | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
+| **Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable` (CSV Export + Alert Dialog)                                                                     |
+
+### Premium Administrative Interfaces (Glassmorphism 2.0)
+
+Administrative detail sheets (e.g., `ContactDetailSheet`) must implement the "High-Fidelity Detail" pattern:
+
+1. **Surface**: `backdrop-blur-2xl bg-white/5 border-white/10` with iridescent overlays.
+2. **Motion**: Staggered entrance animations for content blocks using `itemVariants`.
+3. **Typography**: Space Grotesk for section headers, Fragment Mono for metadata/timestamps.
+4. **Interactive Actions**: Integrated 'Copy' and 'Reply' actions with spring feedback.
+
+### Defensive Deletion Workflow
+
+All administrative deletion operations (e.g., in `ContactsTable`, `UserManagement`) MUST follow the "Defensive Deletion" pattern:
+
+1. **Trigger**: Secondary-style delete button with `pendingId` state tracking.
+2. **Confirmation**: Mandatory `AlertDialog` (not `confirm()`) with destructive styling.
+3. **Execution**: Server Action with optimistic UI update or localized toast feedback.
 
 ### Rules
 

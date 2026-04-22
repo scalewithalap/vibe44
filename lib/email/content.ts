@@ -70,6 +70,66 @@ export interface EmailTemplateContent {
   footer?: string;
   /** Sign-off text */
   signOff?: string;
+  /** Optional warning message (e.g. for password reset expiration) */
+  warning?: string;
+  /** Optional text for fallback link help (e.g. "If the button doesn't work...") */
+  linkHelp?: string;
+  /** Credits remaining label */
+  creditsRemainingLabel?: string;
+  /** Current plan label */
+  currentPlanLabel?: string;
+  /** Plan label */
+  planLabel?: string;
+  /** Amount label */
+  amountLabel?: string;
+  /** Next retry label */
+  nextRetryLabel?: string;
+  /** Projects created label */
+  projectsCreatedLabel?: string;
+  /** API requests label */
+  apiRequestsLabel?: string;
+  /** Credits used label */
+  creditsUsedLabel?: string;
+  /** Details heading */
+  detailsHeading?: string;
+  /** Features introduction text */
+  featuresIntroduction?: string;
+  /** Amount paid label */
+  amountPaidLabel?: string;
+  /** Date label */
+  dateLabel?: string;
+  /** Description label */
+  descriptionLabel?: string;
+  /** Invoice number label */
+  invoiceNumberLabel?: string;
+  /** Support instructions text */
+  supportInstructions?: string;
+  /** Product label */
+  productLabel?: string;
+  /** Member label */
+  memberLabel?: string;
+  /** Email label */
+  emailLabel?: string;
+  /** Role label */
+  roleLabel?: string;
+  /** Organization label */
+  organizationLabel?: string;
+  /** From label */
+  fromLabel?: string;
+  /** Phone label */
+  phoneLabel?: string;
+  /** Subject label */
+  subjectLabel?: string;
+  /** Message label */
+  messageLabel?: string;
+  /** Reply instructions */
+  replyInstructions?: string;
+  /** Heading for trial ending tomorrow */
+  headingTomorrow?: string;
+  /** Heading for trial ending in X days */
+  headingDays?: string;
+  /** Days remaining label */
+  daysRemainingLabel?: string;
 }
 
 // =============================================================================
@@ -155,6 +215,99 @@ export async function getEmailContent(
 
     if (value.steps) {
       template.steps = value.steps as EmailStep[];
+    }
+    if (value.warning) {
+      template.warning = value.warning as string;
+    }
+    if (value.linkHelp) {
+      template.linkHelp = value.linkHelp as string;
+    }
+    if (value.creditsRemainingLabel) {
+      template.creditsRemainingLabel = value.creditsRemainingLabel as string;
+    }
+    if (value.currentPlanLabel) {
+      template.currentPlanLabel = value.currentPlanLabel as string;
+    }
+    if (value.planLabel) {
+      template.planLabel = value.planLabel as string;
+    }
+    if (value.amountLabel) {
+      template.amountLabel = value.amountLabel as string;
+    }
+    if (value.nextRetryLabel) {
+      template.nextRetryLabel = value.nextRetryLabel as string;
+    }
+    if (value.projectsCreatedLabel) {
+      template.projectsCreatedLabel = value.projectsCreatedLabel as string;
+    }
+    if (value.apiRequestsLabel) {
+      template.apiRequestsLabel = value.apiRequestsLabel as string;
+    }
+    if (value.creditsUsedLabel) {
+      template.creditsUsedLabel = value.creditsUsedLabel as string;
+    }
+    if (value.detailsHeading) {
+      template.detailsHeading = value.detailsHeading as string;
+    }
+    if (value.featuresIntroduction) {
+      template.featuresIntroduction = value.featuresIntroduction as string;
+    }
+    if (value.amountPaidLabel) {
+      template.amountPaidLabel = value.amountPaidLabel as string;
+    }
+    if (value.dateLabel) {
+      template.dateLabel = value.dateLabel as string;
+    }
+    if (value.descriptionLabel) {
+      template.descriptionLabel = value.descriptionLabel as string;
+    }
+    if (value.invoiceNumberLabel) {
+      template.invoiceNumberLabel = value.invoiceNumberLabel as string;
+    }
+    if (value.supportInstructions) {
+      template.supportInstructions = value.supportInstructions as string;
+    }
+    if (value.productLabel) {
+      template.productLabel = value.productLabel as string;
+    }
+    if (value.memberLabel) {
+      template.memberLabel = value.memberLabel as string;
+    }
+    if (value.emailLabel) {
+      template.emailLabel = value.emailLabel as string;
+    }
+    if (value.roleLabel) {
+      template.roleLabel = value.roleLabel as string;
+    }
+    if (value.organizationLabel) {
+      template.organizationLabel = value.organizationLabel as string;
+    }
+    if (value.fromLabel) {
+      template.fromLabel = value.fromLabel as string;
+    }
+    if (value.phoneLabel) {
+      template.phoneLabel = value.phoneLabel as string;
+    }
+    if (value.subjectLabel) {
+      template.subjectLabel = value.subjectLabel as string;
+    }
+    if (value.dateLabel) {
+      template.dateLabel = value.dateLabel as string;
+    }
+    if (value.messageLabel) {
+      template.messageLabel = value.messageLabel as string;
+    }
+    if (value.replyInstructions) {
+      template.replyInstructions = value.replyInstructions as string;
+    }
+    if (value.headingTomorrow) {
+      template.headingTomorrow = value.headingTomorrow as string;
+    }
+    if (value.headingDays) {
+      template.headingDays = value.headingDays as string;
+    }
+    if (value.daysRemainingLabel) {
+      template.daysRemainingLabel = value.daysRemainingLabel as string;
     }
     if (value.secondaryCta && hrefs.secondary) {
       template.secondaryCta = {

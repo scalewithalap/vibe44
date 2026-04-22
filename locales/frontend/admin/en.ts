@@ -269,6 +269,10 @@ const messages = {
         deleteError: "Failed to delete",
         copiedEmails: "Copied recently",
         emailCopied: "Email copied",
+        exportCSV: "Export to CSV",
+        exportSuccess: "CSV export started",
+        deleteConfirmTitle: "Delete Submission",
+        deleteConfirmDescription: "Are you sure you want to permanently delete this contact submission? This action cannot be undone.",
       },
       sheet: {
         sender: "Sender",
@@ -280,6 +284,9 @@ const messages = {
           replied: "Replied",
           archived: "Archived",
         },
+        copyContent: "Copy Message",
+        copyContentSuccess: "Message copied to clipboard!",
+        replyToSender: "Reply to Sender",
       },
     },
 

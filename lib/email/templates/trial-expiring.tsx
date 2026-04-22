@@ -27,19 +27,21 @@ export function TrialExpiringEmail({
   expirationDate,
   features = [],
   previewText,
+  appName,
   content: contentProp,
 }: TrialExpiringEmailProps) {
   const content = contentProp!;
 
+  const vars = {
+    name: name ?? "there",
+    planName: planName ?? "your plan",
+    daysLeft: daysRemaining,
+    expirationDate: expirationDate ?? "",
+    appName: appName ?? "",
+  };
+
   // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
-  const bodyText = content.body.map((p) =>
-    interpolate(p, {
-      planName,
-      daysLeft: daysRemaining,
-      expirationDate: expirationDate ?? "",
-    }),
-  );
+  const greeting = interpolate(content.greeting, vars);
 
   // Urgency styling based on days remaining
   const isUrgent = daysRemaining <= 2;
@@ -47,18 +49,22 @@ export function TrialExpiringEmail({
   // Dynamic heading based on days remaining
   const headingText =
     daysRemaining === 1
-      ? "⚠️ Your Trial Ends Tomorrow"
+      ? content.headingTomorrow
+        ? interpolate(content.headingTomorrow, vars)
+        : "⚠️ Your Trial Ends Tomorrow"
+      : content.headingDays
+      ? interpolate(content.headingDays, vars)
       : `${isUrgent ? "⚠️ " : ""}Your Trial Ends in ${daysRemaining} Days`;
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
       <Heading style={emailStyles.h1}>{headingText}</Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
-      {bodyText.map((paragraph, index) => (
+      {content.body.map((paragraph, index) => (
         <Text key={index} style={emailStyles.text}>
-          {paragraph}
+          {interpolate(paragraph, vars)}
         </Text>
       ))}
 
@@ -73,9 +79,10 @@ export function TrialExpiringEmail({
         >
           {isUrgent ? "⏰ " : "📅 "}
           <strong>
-            {daysRemaining} day{daysRemaining !== 1 ? "s" : ""} remaining
-          </strong>{" "}
-          on your {planName} trial
+            {content.daysRemainingLabel
+              ? interpolate(content.daysRemainingLabel, vars)
+              : `${daysRemaining} day${daysRemaining !== 1 ? "s" : ""} remaining on your ${planName} trial`}
+          </strong>
         </Text>
       </Section>
 
@@ -83,13 +90,15 @@ export function TrialExpiringEmail({
       {content.steps && content.steps.length > 0 && (
         <>
           <Text style={emailStyles.text}>
-            Here's what you'll keep with {planName}:
+            {content.featuresIntroduction
+              ? interpolate(content.featuresIntroduction, vars)
+              : `Here's what you'll keep with ${planName}:`}
           </Text>
 
           <Text style={{ ...emailStyles.text, marginLeft: "16px" }}>
             {content.steps.map((step, index) => (
               <React.Fragment key={step.number}>
-                ✓ {step.text}
+                ✓ {interpolate(step.text, vars)}
                 {index < content.steps!.length - 1 && <br />}
               </React.Fragment>
             ))}
@@ -102,13 +111,15 @@ export function TrialExpiringEmail({
         features.length > 0 && (
           <>
             <Text style={emailStyles.text}>
-              Here's what you'll keep with {planName}:
+              {content.featuresIntroduction
+                ? interpolate(content.featuresIntroduction, vars)
+                : `Here's what you'll keep with ${planName}:`}
             </Text>
 
             <Text style={{ ...emailStyles.text, marginLeft: "16px" }}>
               {features.map((feature, index) => (
                 <React.Fragment key={index}>
-                  ✓ {feature}
+                  ✓ {interpolate(feature, vars)}
                   {index < features.length - 1 && <br />}
                 </React.Fragment>
               ))}
@@ -133,11 +144,22 @@ export function TrialExpiringEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
-        <Text style={emailStyles.text}>— {content.signOff}</Text>
+        <Text style={emailStyles.text}>
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
+        </Text>
       )}
     </BaseLayout>
   );

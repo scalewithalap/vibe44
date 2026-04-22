@@ -274,6 +274,10 @@ const messages = {
         deleteError: "Échec de la suppression",
         copiedEmails: "Copiés récemment",
         emailCopied: "Email copié",
+        exportCSV: "Exporter en CSV",
+        exportSuccess: "Exportation CSV lancée",
+        deleteConfirmTitle: "Supprimer la Soumission",
+        deleteConfirmDescription: "Êtes-vous sûr de vouloir supprimer définitivement cette soumission de contact ? Cette action est irréversible.",
       },
       sheet: {
         sender: "Expéditeur",
@@ -285,6 +289,9 @@ const messages = {
           replied: "Répondu",
           archived: "Archivé",
         },
+        copyContent: "Copier le Message",
+        copyContentSuccess: "Message copié dans le presse-papiers !",
+        replyToSender: "Répondre à l'Expéditeur",
       },
     },
 

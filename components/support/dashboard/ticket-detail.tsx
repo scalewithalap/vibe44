@@ -57,6 +57,8 @@ import {
 import {
   closeTicket,
   archiveTicket,
+  unarchiveTicket,
+  deleteTicket,
   updateTicket,
 } from "@/app/actions/support-tickets";
 
@@ -69,6 +71,7 @@ interface TicketDetailProps {
     priority: string | null;
     category: string | null;
     createdAt: Date | null | string;
+    archivedAt?: Date | null | string;
     user?: {
       email: string;
       fullName: string | null;
@@ -127,6 +130,8 @@ export function TicketDetail({
   // Confirmation dialogs
   const [showCloseDialog, setShowCloseDialog] = useState(false);
   const [showArchiveDialog, setShowArchiveDialog] = useState(false);
+  const [showUnarchiveDialog, setShowUnarchiveDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [downloadingPath, setDownloadingPath] = useState<string | null>(null);
 
   const ticketStatus = ticket.status?.toLowerCase() ?? "open";
@@ -202,6 +207,32 @@ export function TicketDetail({
         toast.error(result.error || t("detail.archiveError"));
       }
       setShowArchiveDialog(false);
+    });
+  };
+
+  const handleUnarchive = () => {
+    startTransition(async () => {
+      const result = await unarchiveTicket(ticket.id);
+      if (result.success) {
+        toast.success(t("detail.ticketUnarchived"));
+        router.refresh();
+      } else {
+        toast.error(result.error || t("detail.unarchiveError"));
+      }
+      setShowUnarchiveDialog(false);
+    });
+  };
+
+  const handleDelete = () => {
+    startTransition(async () => {
+      const result = await deleteTicket(ticket.id);
+      if (result.success) {
+        toast.success(t("detail.ticketDeleted"));
+        router.push(basePath);
+      } else {
+        toast.error(result.error || t("detail.deleteError"));
+      }
+      setShowDeleteDialog(false);
     });
   };
 
@@ -307,92 +338,118 @@ export function TicketDetail({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-52">
-              {/* Admin: Status submenu */}
-              {isAdmin && !isClosed && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="cursor-pointer">
-                    <Info className="mr-1 h-4 w-4" />
-                    {t("detail.updateStatus")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {allStatuses.map((s) => (
-                      <DropdownMenuItem
-                        className="cursor-pointer"
-                        key={s}
-                        disabled={s === ticketStatus}
-                        onClick={() => handleStatusChange(s as TicketStatus)}
-                      >
-                        {s === ticketStatus && (
-                          <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
-                        )}
-                        {t(`statusLabel.${s}`)}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
+              {ticket.archivedAt ? (
+                <>
+                  {/* Actions for ARCHIVED tickets */}
+                  <DropdownMenuItem
+                    className="cursor-pointer"
+                    onClick={() => setShowUnarchiveDialog(true)}
+                  >
+                    <Archive className="mr-1 h-4 w-4" />
+                    {t("detail.unarchiveTicket")}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive cursor-pointer"
+                    onClick={() => setShowDeleteDialog(true)}
+                  >
+                    <XCircle className="mr-1 focus:text-destructive text-destructive h-4 w-4" />
+                    {t("detail.deleteTicket")}
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <>
+                  {/* Actions for ACTIVE tickets */}
+                  {/* Admin: Status submenu */}
+                  {isAdmin && !isClosed && (
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="cursor-pointer">
+                        <Info className="mr-1 h-4 w-4" />
+                        {t("detail.updateStatus")}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        {allStatuses.map((s) => (
+                          <DropdownMenuItem
+                            className="cursor-pointer"
+                            key={s}
+                            disabled={s === ticketStatus}
+                            onClick={() => handleStatusChange(s as TicketStatus)}
+                          >
+                            {s === ticketStatus && (
+                              <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
+                            )}
+                            {t(`statusLabel.${s}`)}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  )}
+
+                  {/* Admin: Priority submenu */}
+                  {isAdmin && !isClosed && (
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger className="cursor-pointer">
+                        <ShieldAlert className="mr-1 h-4 w-4" />
+                        {t("detail.updatePriority")}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent>
+                        {allPriorities.map((p) => (
+                          <DropdownMenuItem
+                            className="cursor-pointer"
+                            key={p}
+                            disabled={p === ticket.priority?.toLowerCase()}
+                            onClick={() =>
+                              handlePriorityChange(p as TicketPriority)
+                            }
+                          >
+                            {p === ticket.priority?.toLowerCase() && (
+                              <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
+                            )}
+                            {t(`priorityLabel.${p}`)}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  )}
+
+                  {/* User: Mark Resolved (only if not already resolved/closed) */}
+                  {!isAdmin && !isClosed && (
+                    <DropdownMenuItem
+                      className="cursor-pointer"
+                      onClick={() => handleStatusChange("resolved")}
+                    >
+                      <CheckCircle2 className="mr-1 h-4 w-4" />
+                      {t("detail.markResolved")}
+                    </DropdownMenuItem>
+                  )}
+
+                  {isAdmin && !isClosed && <DropdownMenuSeparator />}
+
+                  {/* Close (both roles, if not already closed) */}
+                  {!isClosed && (
+                    <DropdownMenuItem
+                      className="cursor-pointer"
+                      onClick={() => setShowCloseDialog(true)}
+                    >
+                      <XCircle className="mr-1 h-4 w-4" />
+                      {t("detail.closeTicket")}
+                    </DropdownMenuItem>
+                  )}
+
+                  {!isClosed && <DropdownMenuSeparator />}
+
+                  {/* Archive (both roles) */}
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive cursor-pointer"
+                    onClick={() => setShowArchiveDialog(true)}
+                  >
+                    <Archive className="mr-1 focus:text-destructive text-destructive h-4 w-4" />
+                    {t("detail.archiveTicket")}
+                  </DropdownMenuItem>
+                </>
               )}
-
-              {/* Admin: Priority submenu */}
-              {isAdmin && !isClosed && (
-                <DropdownMenuSub>
-                  <DropdownMenuSubTrigger className="cursor-pointer">
-                    <ShieldAlert className="mr-1 h-4 w-4" />
-                    {t("detail.updatePriority")}
-                  </DropdownMenuSubTrigger>
-                  <DropdownMenuSubContent>
-                    {allPriorities.map((p) => (
-                      <DropdownMenuItem
-                        className="cursor-pointer"
-                        key={p}
-                        disabled={p === ticket.priority?.toLowerCase()}
-                        onClick={() =>
-                          handlePriorityChange(p as TicketPriority)
-                        }
-                      >
-                        {p === ticket.priority?.toLowerCase() && (
-                          <CheckCircle2 className="mr-1 h-4 w-4 text-green-500" />
-                        )}
-                        {t(`priorityLabel.${p}`)}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuSubContent>
-                </DropdownMenuSub>
-              )}
-
-              {/* User: Mark Resolved (only if not already resolved/closed) */}
-              {!isAdmin && !isClosed && (
-                <DropdownMenuItem
-                  className="cursor-pointer"
-                  onClick={() => handleStatusChange("resolved")}
-                >
-                  <CheckCircle2 className="mr-1 h-4 w-4" />
-                  {t("detail.markResolved")}
-                </DropdownMenuItem>
-              )}
-
-              {isAdmin && !isClosed && <DropdownMenuSeparator />}
-
-              {/* Close (both roles, if not already closed) */}
-              {!isClosed && (
-                <DropdownMenuItem
-                  className="cursor-pointer"
-                  onClick={() => setShowCloseDialog(true)}
-                >
-                  <XCircle className="mr-1 h-4 w-4" />
-                  {t("detail.closeTicket")}
-                </DropdownMenuItem>
-              )}
-
-              {!isClosed && <DropdownMenuSeparator />}
-
-              {/* Archive (both roles) */}
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive cursor-pointer"
-                onClick={() => setShowArchiveDialog(true)}
-              >
-                <Archive className="mr-1 focus:text-destructive text-destructive h-4 w-4" />
-                {t("detail.archiveTicket")}
-              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
@@ -704,6 +761,65 @@ export function TicketDetail({
                 <Archive className="mr-2 h-4 w-4" />
               )}
               {t("detail.archiveTicket")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={showUnarchiveDialog}
+        onOpenChange={setShowUnarchiveDialog}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("detail.confirmUnarchiveTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("detail.confirmUnarchive")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>
+              {tCommon("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleUnarchive} disabled={isPending}>
+              {isPending ? (
+                <span className="animate-spin mr-2">⏳</span>
+              ) : (
+                <Archive className="mr-2 h-4 w-4" />
+              )}
+              {t("detail.unarchiveTicket")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {t("detail.confirmDeleteTitle")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("detail.confirmDelete")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>
+              {tCommon("cancel")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              disabled={isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isPending ? (
+                <span className="animate-spin mr-2">⏳</span>
+              ) : (
+                <XCircle className="mr-2 h-4 w-4" />
+              )}
+              {t("detail.deleteTicket")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

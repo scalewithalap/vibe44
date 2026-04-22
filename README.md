@@ -201,6 +201,8 @@ Complete AI support infrastructure — chat to knowledge base:
 | **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and admin                     |
 | **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records |
 | **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                  |
+| **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards     |
+| **UX Polish**           | Granular Loading States                 | Per-ticket UI feedback prevents universal dashboard blocking |
 | **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                  |
 
 ### 🤝 Affiliate & Referral System
@@ -225,8 +227,8 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 - 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion, super-admin shielding
 - 🏢 **Organization Management** — List, search, members, deletion
 - 📈 **Affiliate System** — Referral code tracking, click metrics, payout status management
-- 📬 **Contact Submissions** — View and manage form submissions with status tracking
-- 🎫 **Support Tickets** — Escalated human support queue with priority management
+- 📬 **Contact Submissions** — Premium Glassmorphism 2.0 interface with status tracking, CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
+- 🎫 **Support Tickets** — Human support queue with priority management, advanced lifecycle (Archive/Delete), and granular loading states
 - 💬 **Conversation Monitoring** — AI chat history oversight and sentiment analysis
 - 📚 **Knowledge Base** — CRUD for RAG documents with Markdown editor + embedding management
 - 📊 **Analytics Dashboard** — KPI cards, revenue area charts, and geographic distribution
@@ -289,7 +291,7 @@ Security isn't a feature you add later. It's in every layer:
 
 One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever, deploy unlimited projects.
 
-👉 Check our **[Pricing page](https://vibe44.com/pricing "https://vibe44.com/pricing")** for detailed tier breakdowns (Starter, Growth, Agency), return-on-investment calculations, and exactly how much time and money you save compared to building these modules yourself.
+👉 Check our **[Pricing page](https://vibe44.com/pricing "https://vibe44.com/pricing")** for detailed tier breakdowns (Starter, Growth, Agency), ROI calculations, and latest infrastructure cost-benefit analysis in `PRICING.md`.
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 

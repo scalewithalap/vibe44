@@ -133,8 +133,10 @@ const messages = {
       message: "Mensaje",
     },
     agreeToTermsLabel: "Estoy de acuerdo con",
-    termsAndConditions: "Términos y Condiciones",
-    agreeToTermsRequired: "Debes aceptar los Términos y Condiciones",
+    termsAndConditions: "Términos de servicio",
+    privacyPolicy: "Política de Privacidad",
+    agreeToTermsRequired:
+      "Debes aceptar los Términos de servicio y la Política de Privacidad",
     servicesTitle: "Con nuestros servicios puedes",
     services: {
       "0": "Mejorar la usabilidad de tu producto",

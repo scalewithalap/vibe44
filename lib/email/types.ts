@@ -119,6 +119,9 @@ import type { EmailTemplateContent } from "@/lib/email/content";
  * Base props for all email templates.
  */
 export interface BaseEmailProps {
+  /** Application name for global branding */
+  appName?: string;
+
   /** Preview text shown in email clients */
   previewText?: string;
 
@@ -292,7 +295,7 @@ export interface WaitlistApprovedEmailProps extends BaseEmailProps {
  */
 export interface OnboardingDay3EmailProps extends BaseEmailProps {
   /** User's name */
-  userName: string;
+  name: string;
 
   /** Quick-start guide URL */
   quickStartUrl: string;
@@ -331,7 +334,7 @@ export interface OrgMemberJoinedEmailProps extends BaseEmailProps {
  */
 export interface CreditsLowEmailProps extends BaseEmailProps {
   /** User's name */
-  userName: string;
+  name: string;
 
   /** Number of remaining credits */
   creditsRemaining: number;
@@ -352,7 +355,7 @@ export interface CreditsLowEmailProps extends BaseEmailProps {
  */
 export interface PaymentFailedEmailProps extends BaseEmailProps {
   /** User's name */
-  userName: string;
+  name: string;
 
   /** Plan that failed to renew */
   planName: string;
@@ -373,7 +376,7 @@ export interface PaymentFailedEmailProps extends BaseEmailProps {
  */
 export interface WeeklyDigestEmailProps extends BaseEmailProps {
   /** User's name */
-  userName: string;
+  name: string;
 
   /** Formatted start of the reporting week (e.g., "Mar 3") */
   weekStart: string;

@@ -36,7 +36,7 @@ const statValue: React.CSSProperties = {
  * Content is driven by locale-resolved TypeScript catalogs via the sender function.
  */
 export function WeeklyDigestEmail({
-  userName,
+  name,
   weekStart,
   weekEnd,
   projectsCreated,
@@ -45,18 +45,20 @@ export function WeeklyDigestEmail({
   creditsRemaining,
   dashboardUrl,
   previewText,
+  appName,
   content: contentProp,
 }: WeeklyDigestEmailProps) {
   const content = contentProp!;
 
   const vars = {
-    userName: userName ?? "there",
+    name: name ?? "there",
     weekStart: weekStart ?? "",
     weekEnd: weekEnd ?? "",
     projectsCreated: projectsCreated ?? 0,
     apiRequests: apiRequests ?? 0,
     creditsUsed: creditsUsed ?? 0,
     creditsRemaining: creditsRemaining ?? 0,
+    appName: appName ?? "",
   };
 
   const greeting = interpolate(content.greeting, vars);
@@ -79,20 +81,24 @@ export function WeeklyDigestEmail({
 
       {/* Stats Summary */}
       <Section style={emailStyles.infoBox}>
-        <Text style={statLabel}>Projects Created</Text>
+        <Text style={statLabel}>
+          {content.projectsCreatedLabel ?? "Projects Created"}
+        </Text>
         <Text style={statValue}>{projectsCreated}</Text>
 
-        <Text style={statLabel}>API Requests</Text>
+        <Text style={statLabel}>{content.apiRequestsLabel ?? "API Requests"}</Text>
         <Text style={statValue}>
           {apiRequests >= 1000
             ? `${(apiRequests / 1000).toFixed(1)}k`
             : apiRequests}
         </Text>
 
-        <Text style={statLabel}>Credits Used</Text>
+        <Text style={statLabel}>{content.creditsUsedLabel ?? "Credits Used"}</Text>
         <Text style={statValue}>{creditsUsed}</Text>
 
-        <Text style={statLabel}>Credits Remaining</Text>
+        <Text style={statLabel}>
+          {content.creditsRemainingLabel ?? "Credits Remaining"}
+        </Text>
         <Text style={statValue}>{creditsRemaining}</Text>
       </Section>
 
@@ -107,17 +113,21 @@ export function WeeklyDigestEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

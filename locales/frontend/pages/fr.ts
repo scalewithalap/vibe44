@@ -133,8 +133,10 @@ const messages = {
       message: "Message",
     },
     agreeToTermsLabel: "J'accepte les",
-    termsAndConditions: "Conditions Générales",
-    agreeToTermsRequired: "Vous devez accepter les Conditions Générales",
+    termsAndConditions: "Conditions d'utilisation",
+    privacyPolicy: "Politique de Confidentialité",
+    agreeToTermsRequired:
+      "Vous devez accepter les Conditions d'utilisation et la Politique de Confidentialité",
     servicesTitle: "Avec nos services, vous pouvez",
     services: {
       "0": "Améliorer l'utilisabilité de votre produit",
@@ -203,7 +205,8 @@ const messages = {
     searchLabel: "Rechercher",
     contentsTitle: "Sommaire",
     newsletterTitle: "Abonnez-vous à notre newsletter",
-    newsletterDesc: "Recevez les dernières nouvelles dans votre boîte de réception.",
+    newsletterDesc:
+      "Recevez les dernières nouvelles dans votre boîte de réception.",
     allArticles: "Tous les articles",
     noPostsFound: "Aucun article trouvé correspondant à votre recherche.",
     tocIntro: "Introduction",

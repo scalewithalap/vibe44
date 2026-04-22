@@ -81,22 +81,22 @@ export function AppSidebar({
                   <Image
                     src="/logo.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={115}
-                    height={32}
+                    width={100}
+                    height={25}
                     priority
                     loading="eager"
-                    className="group-data-[collapsible=icon]:hidden dark:hidden object-contain shrink-0"
-                    style={{ width: "auto", height: "auto" }}
+                    className="group-data-[collapsible=icon]:hidden dark:hidden object-contain shrink-0 w-20 h-auto"
+                    style={{ width: "110px", height: "auto" }}
                   />
                   <Image
                     src="/logo-light.png"
                     alt={tCommon("logoAlt", { app_name: config.app.name })}
-                    width={115}
-                    height={32}
+                    width={100}
+                    height={25}
                     priority
                     loading="eager"
-                    className="group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain shrink-0"
-                    style={{ width: "auto", height: "auto" }}
+                    className="group-data-[collapsible=icon]:hidden hidden dark:group-data-[collapsible=icon]:hidden dark:block object-contain shrink-0 w-20 h-auto"
+                    style={{ width: "110px", height: "auto" }}
                   />
                   {/* Collapsed Sidebar Icons */}
                   <Image

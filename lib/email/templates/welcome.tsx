@@ -32,22 +32,30 @@ export function WelcomeEmail({
   name,
   dashboardUrl,
   previewText,
+  appName,
   content: contentProp,
 }: WelcomeEmailProps) {
   const content = contentProp!;
 
+  const vars = {
+    name: name ?? "there",
+    appName: appName ?? "",
+  };
+
   // Interpolate variables into content strings
-  const greeting = interpolate(content.greeting, { name: name ?? "there" });
+  const greeting = interpolate(content.greeting, vars);
 
   return (
-    <BaseLayout previewText={previewText ?? content.previewText}>
-      <Heading style={emailStyles.h1}>{content.heading}</Heading>
+    <BaseLayout previewText={previewText ?? interpolate(content.previewText, vars)}>
+      <Heading style={emailStyles.h1}>
+        {interpolate(content.heading, vars)}
+      </Heading>
 
       <Text style={emailStyles.text}>{greeting}</Text>
 
       {content.body.map((paragraph, index) => (
         <Text key={index} style={emailStyles.text}>
-          {paragraph}
+          {interpolate(paragraph, vars)}
         </Text>
       ))}
 
@@ -55,7 +63,7 @@ export function WelcomeEmail({
         <Text style={{ ...emailStyles.text, marginLeft: "16px" }}>
           {content.steps.map((step) => (
             <React.Fragment key={step.number}>
-              <strong>{step.number}.</strong> {step.text}
+              <strong>{step.number}.</strong> {interpolate(step.text, vars)}
               <br />
             </React.Fragment>
           ))}
@@ -73,17 +81,21 @@ export function WelcomeEmail({
       <Hr style={emailStyles.hr} />
 
       {content.footer && (
-        <Text style={emailStyles.mutedText}>{content.footer}</Text>
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
       )}
 
       {content.signOff && (
         <Text style={emailStyles.text}>
-          {content.signOff.split("\n").map((line, i) => (
-            <React.Fragment key={i}>
-              {line}
-              {i < content.signOff!.split("\n").length - 1 && <br />}
-            </React.Fragment>
-          ))}
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
         </Text>
       )}
     </BaseLayout>

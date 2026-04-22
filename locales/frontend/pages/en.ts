@@ -128,8 +128,10 @@ const messages = {
       message: "Message",
     },
     agreeToTermsLabel: "I agree with",
-    termsAndConditions: "Terms and Conditions",
-    agreeToTermsRequired: "You must agree to the Terms and Conditions",
+    termsAndConditions: "Terms of Service",
+    privacyPolicy: "Privacy Policy",
+    agreeToTermsRequired:
+      "You must agree to the Terms of Service & Privacy Policy.",
     servicesTitle: "With our services you can",
     services: {
       "0": "Improve usability of your product",

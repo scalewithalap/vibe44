@@ -21,11 +21,13 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 **Events:**
 
 - `checkout.session.completed`
+- `checkout.session.expired`
 - `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
 - `invoice.paid`
 - `invoice.payment_failed`
+- `invoice.overdue`
 
 **After setup:** Copy Webhook Signing Secret (`whsec_...`) → `STRIPE_WEBHOOK_SECRET`
 
@@ -39,11 +41,15 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 - `checkout.created`
 - `checkout.updated`
+- `checkout.expired`
 - `order.created`
+- `order.paid`
 - `subscription.created`
+- `subscription.active`
 - `subscription.updated`
 - `subscription.canceled`
-- `subscription.active`
+- `subscription.past_due`
+- `subscription.revoked`
 
 **After setup:** Copy Webhook Secret → `POLAR_WEBHOOK_SECRET`
 
@@ -59,8 +65,11 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 - `subscription_cancelled`
 - `subscription_resumed`
 - `subscription_expired`
+- `subscription_paused`
+- `subscription_unpaused`
 - `subscription_payment_success`
 - `subscription_payment_failed`
+- `subscription_payment_recovered`
 
 **After setup:** Copy Webhook Secret → `LEMON_SQUEEZY_WEBHOOK_SECRET`
 
@@ -72,14 +81,15 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 - `payment.succeeded`
 - `payment.failed`
+- `payment.processing`
 - `subscription.active`
 - `subscription.renewed`
 - `subscription.plan_changed`
 - `subscription.updated`
 - `subscription.cancelled`
-- `subscription.failed`
-- `subscription.expired`
 - `subscription.on_hold`
+- `subscription.expired`
+- `abandoned_checkout.detected`
 
 **After setup:** Copy Webhook Secret → `DODO_PAYMENTS_WEBHOOK_KEY`
 
@@ -94,15 +104,31 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 - `subscription.trialing`
 - `subscription.paid`
 - `subscription.canceled`
+- `subscription.scheduled_cancel`
 - `subscription.expired`
 - `subscription.paused`
 - `subscription.update`
 - `subscription.past_due`
-- `subscription.unpaid`
 
 **After setup:** Copy Webhook Secret → `CREEM_WEBHOOK_SECRET`
 
----
+## 🔒 Signature Verification
+
+| Provider      | Signature Header(s)                                      | Algorithm    |
+| :------------ | :------------------------------------------------------- | :----------- |
+| Stripe        | `stripe-signature`                                       | HMAC-SHA256 |
+| Polar         | `webhook-id`, `webhook-timestamp`, `webhook-signature`   | HMAC-SHA256 |
+| Lemon Squeezy | `x-signature`                                            | HMAC-SHA256 |
+| Dodo          | `webhook-id`, `webhook-timestamp`, `webhook-signature`   | HMAC-SHA256 |
+| Creem         | `creem-signature`                                        | HMAC-SHA256 |
+
+> [!TIP]
+> Always use `crypto.timingSafeEqual()` when comparing signatures to prevent timing attacks.
+
+## 🔄 Local Testing
+
+1. **Stripe:** Use the Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
+2. **Others:** Use a tunnel like ngrok: `ngrok http 3000`. Register the HTTPS URL (e.g., `https://xyz.ngrok.io/api/webhooks/[provider]`) in the provider's dashboard.
 
 ## ✅ Universal Checklist
 

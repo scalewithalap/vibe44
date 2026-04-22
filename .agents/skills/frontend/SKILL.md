@@ -36,6 +36,9 @@ user-invocable: false
 > 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
 > 10. **Recharts Hydration Errors** — All charts MUST use `ResponsiveContainer` with `minWidth={0}` and `minHeight={0}` plus a `mounted` state guard to prevent SSR dimension mismatch (`-1`) warnings.
 >
+> 11. **Administrative Interface Upgrades** — Administrative detail sheets MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces).
+> 12. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
+>
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
 ---
@@ -198,7 +201,9 @@ const itemVariants = {
 | Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow          |
 | Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                       |
 | Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions   |
-| Smart Header   | Slide: `y: -100%` (hide) / `y: 0` (show) via scroll-direction detection |
+| **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking)      | Isolates feedback to single items in lists; prevents universal UI blocking |
+| **Defensive Delete** | `AlertDialog` with `pendingId` state tracking                     | Mandatory for administrative deletions; replaces browser-native alerts      |
+| **CSV Export**       | Streamed Blob with BOM and double-quote escaping                  | Standardized pattern for administrative data extraction                     |
 
 ---
 

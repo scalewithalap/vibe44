@@ -39,8 +39,6 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-// ... (skipping to phone part in a separate chunk to avoid massive context match)
-
 // =============================================================================
 // PAGE COMPONENT
 // =============================================================================
@@ -84,7 +82,7 @@ export default async function ContactPage() {
                   <div className="rounded-full bg-primary/10 p-1 text-primary">
                     <Check className="h-4 w-4" />
                   </div>
-                  <span className="text-md text-slate-300">
+                  <span className="text-md text-slate-900 dark:text-slate-100">
                     {(t as (key: string) => string)(`services.${i}`)}
                   </span>
                 </li>

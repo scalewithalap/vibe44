@@ -13,6 +13,7 @@ import { Heading, Hr, Text, Section } from "@react-email/components";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { ContactNotificationEmailProps } from "../types";
+import { interpolate } from "@/lib/email/content";
 
 /**
  * Admin notification email for new contact form submissions.
@@ -27,46 +28,63 @@ export function ContactNotificationEmail({
   message,
   submittedAt,
   previewText,
-  content,
+  appName,
+  content: contentProp,
 }: ContactNotificationEmailProps) {
+  const content = contentProp!;
+
+  const vars = {
+    senderName: senderName ?? "Someone",
+    senderEmail: senderEmail ?? "",
+    phone: phone ?? "",
+    subject: subject ?? "No Subject",
+    submittedAt: submittedAt ?? "",
+    appName: appName ?? "",
+  };
+
   return (
     <BaseLayout
       previewText={
-        previewText ?? content?.previewText ?? `New contact: ${subject}`
+        previewText ??
+        interpolate(content?.previewText ?? "New contact: {{subject}}", vars)
       }
     >
       <Heading style={emailStyles.h1}>
-        {content?.heading ?? "New Contact Form Submission"}
+        {interpolate(content?.heading ?? "New Contact Form Submission", vars)}
       </Heading>
 
       <Text style={emailStyles.text}>
-        {content?.body?.[0] ??
-          "A new contact form submission has been received."}
+        {interpolate(
+          content?.body?.[0] ??
+            "A new contact form submission has been received.",
+          vars
+        )}
       </Text>
 
       <Hr style={emailStyles.hr} />
 
       <Section>
         <Text style={emailStyles.text}>
-          <strong>From:</strong> {senderName} ({senderEmail})
+          <strong>{content?.fromLabel ?? "From"}:</strong> {senderName} (
+          {senderEmail})
         </Text>
         {phone && (
           <Text style={emailStyles.text}>
-            <strong>Phone:</strong> {phone}
+            <strong>{content?.phoneLabel ?? "Phone"}:</strong> {phone}
           </Text>
         )}
         <Text style={emailStyles.text}>
-          <strong>Subject:</strong> {subject}
+          <strong>{content?.subjectLabel ?? "Subject"}:</strong> {subject}
         </Text>
         <Text style={emailStyles.text}>
-          <strong>Date:</strong> {submittedAt}
+          <strong>{content?.dateLabel ?? "Date"}:</strong> {submittedAt}
         </Text>
       </Section>
 
       <Hr style={emailStyles.hr} />
 
       <Text style={emailStyles.text}>
-        <strong>Message:</strong>
+        <strong>{content?.messageLabel ?? "Message"}:</strong>
       </Text>
       <Text
         style={{
@@ -83,8 +101,30 @@ export function ContactNotificationEmail({
       <Hr style={emailStyles.hr} />
 
       <Text style={emailStyles.mutedText}>
-        {content?.footer ?? `Reply directly to ${senderEmail} to respond.`}
+        {interpolate(
+          content?.replyInstructions ?? "Reply directly to {{senderEmail}} to respond.",
+          vars
+        )}
       </Text>
+
+      {content?.footer && (
+        <Text style={emailStyles.mutedText}>
+          {interpolate(content.footer, vars)}
+        </Text>
+      )}
+
+      {content?.signOff && (
+        <Text style={emailStyles.text}>
+          {interpolate(content.signOff, vars)
+            .split("\n")
+            .map((line: string, i: number) => (
+              <React.Fragment key={i}>
+                {line}
+                {i < content.signOff!.split("\n").length - 1 && <br />}
+              </React.Fragment>
+            ))}
+        </Text>
+      )}
     </BaseLayout>
   );
 }

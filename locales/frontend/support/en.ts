@@ -176,6 +176,8 @@ const messages = {
         actions: "Actions",
         closeTicket: "Close Ticket",
         archiveTicket: "Archive Ticket",
+        unarchiveTicket: "Unarchive Ticket",
+        deleteTicket: "Delete Ticket",
         markResolved: "Mark as Resolved",
         updateStatus: "Update Status",
         updatePriority: "Update Priority",
@@ -186,14 +188,24 @@ const messages = {
         confirmArchiveTitle: "Archive Ticket",
         confirmArchive:
           "This ticket will be archived and hidden from the ticket list. This action can be reversed by a database admin.",
+        confirmUnarchiveTitle: "Unarchive Ticket",
+        confirmUnarchive:
+          "This ticket will be moved back to the active ticket list.",
+        confirmDeleteTitle: "Delete Ticket",
+        confirmDelete:
+          "This action is permanent and cannot be undone. All messages and attachments will be deleted.",
         // Success messages
         ticketClosed: "Ticket closed successfully",
         ticketArchived: "Ticket archived successfully",
+        ticketUnarchived: "Ticket unarchived successfully",
+        ticketDeleted: "Ticket permanently deleted",
         statusUpdated: "Status updated successfully",
         priorityUpdated: "Priority updated successfully",
         // Error messages
         closeError: "Failed to close ticket",
         archiveError: "Failed to archive ticket",
+        unarchiveError: "Failed to unarchive ticket",
+        deleteError: "Failed to delete ticket",
         updateError: "Failed to update ticket",
         // Closed state
         ticketClosedMessage:
