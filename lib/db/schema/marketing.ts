@@ -47,6 +47,8 @@ export const contactSubmissions = pgTable("contact_submissions", {
   message: text("message").notNull(),
   status: text("status").default("new").notNull(), // 'new' | 'read' | 'replied' | 'archived'
   adminNotes: text("admin_notes"),
+  browser: text("browser"),
+  os: text("os"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

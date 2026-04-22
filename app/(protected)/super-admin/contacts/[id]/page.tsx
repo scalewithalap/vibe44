@@ -12,7 +12,7 @@
 
 import { getContactSubmissionById } from "@/app/actions/contact";
 import { notFound } from "next/navigation";
-import { ContactDetailView } from "@/app/(protected)/super-admin/contacts/contact-detail-view";
+import { ContactDetailView } from "@/components/super-admin/contacts/contact-detail-view";
 
 interface ContactPageProps {
   params: Promise<{ id: string }>;
@@ -32,7 +32,7 @@ export default async function ContactSubmissionPage({
   const submission = result.data;
 
   return (
-    <div className="px-4 pt-3 md:px-6 md:pt-6">
+    <div className="px-4 py-3 md:px-6 md:py-6">
       <ContactDetailView contact={submission} />
     </div>
   );

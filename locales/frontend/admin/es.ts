@@ -232,7 +232,6 @@ const messages = {
       sheet: {
         details: "Detalles del Envío",
         sender: "Remitente",
-        adminControls: "Controles de Admin",
         updateError: "Error al actualizar",
         statuses: {
           new: "Nuevo",
@@ -240,9 +239,13 @@ const messages = {
           replied: "Respondido",
           archived: "Archivado",
         },
-        copyContent: "Copiar Mensaje",
         copyContentSuccess: "¡Mensaje copiado al portapapeles!",
         replyToSender: "Responder al Remitente",
+        browserOs: "Navegador / SO",
+      },
+      detail: {
+        opened: "Abierto el {date}",
+        updateStatus: "Actualizar Estado",
       },
     },
     affiliates: {

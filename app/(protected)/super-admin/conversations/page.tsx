@@ -17,7 +17,7 @@ import {
   CheckCircle,
   AlertTriangle,
 } from "lucide-react";
-import { ConversationsPanel } from "./conversations-panel";
+import { ConversationsPanel } from "@/components/super-admin/conversations/conversations-panel";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { AdminStatsCard } from "@/components/super-admin/common/stats-card";
 import { createClient } from "@/lib/supabase/client";

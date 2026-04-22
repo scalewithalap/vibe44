@@ -192,18 +192,18 @@ Traditional cost: $2,000–5,000+ in legal fees. Vibe44 includes AI-powered gene
 
 Complete AI support infrastructure — chat to knowledge base:
 
-| Feature                 | Technology                              | Description                                                 |
-| :---------------------- | :-------------------------------------- | :---------------------------------------------------------- |
-| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview           | Detects input language, responds in kind                    |
-| **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language          |
-| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                    |
-| **Multilingual Voice**  | ElevenLabs/Murf TTS + Web Audio API     | Voice conversations in 29+ languages                        |
-| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and admin                     |
-| **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records |
-| **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                  |
-| **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards     |
+| Feature                 | Technology                              | Description                                                  |
+| :---------------------- | :-------------------------------------- | :----------------------------------------------------------- |
+| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview           | Detects input language, responds in kind                     |
+| **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language           |
+| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                     |
+| **Multilingual Voice**  | ElevenLabs/Murf TTS + Web Audio API     | Voice conversations in 29+ languages                         |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and admin                      |
+| **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records  |
+| **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                   |
+| **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards      |
 | **UX Polish**           | Granular Loading States                 | Per-ticket UI feedback prevents universal dashboard blocking |
-| **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                  |
+| **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                   |
 
 ### 🤝 Affiliate & Referral System
 
@@ -267,8 +267,8 @@ Security isn't a feature you add later. It's in every layer:
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK       | User-fabricated or negative invoices      |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder                     | Cross-user file uploads                   |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first            | Deploying broken code                     |
-| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards                   | Prevents accidental data loss             |
-| **Resource Gating**      | Tier-based limits enforced in UI + server-side                | Prevents resource exhaustion              |
+| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards                    | Prevents accidental data loss             |
+| **Resource Gating**      | Tier-based limits enforced in UI + server-side                 | Prevents resource exhaustion              |
 
 > 🔒 **Zero critical vulnerabilities.** Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)
 
@@ -507,7 +507,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /(marketing)             # 📢 Public Pages (landing, pricing, blog, legal)
   /(protected)             # 🛡️ Authenticated Routes
     /dashboard             #    Home, settings, projects, support, admin
-    /admin                 #    Admin panel (users, orgs, contacts, tickets)
+    /super-admin           # 🛡️ Admin Panel Pages
     /billing               #    Subscription management
     /onboarding            #    Multi-step setup wizard
 
@@ -521,7 +521,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /marketing               # 📢 Landing Page Components
   /providers               # 🔌 Global Context Providers
   /seo                     # 🔍 Metadata & JSON-LD Scripts
-  /super-admin             # 🛡️ Admin Panel UIs
+  /super-admin             # 🛡️ Admin Panel UI Modules
   /support                 # 💬 Live Chat Widget & Tickets
   /ui                      # 🎨 shadcn/ui Design System (57 components)
 

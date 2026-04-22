@@ -75,13 +75,13 @@ app/
 ├── (marketing)/          # Public: landing, pricing, blog, contact, docs, API ref
 ├── (auth)/               # Login, signup, forgot/reset password, invite, verified
 ├── (protected)/          # Dashboard, billing, settings, super-admin, onboarding
-│   └── dashboard/
-│       ├── analytics/    # Usage analytics (Recharts)
-│       ├── billing/      # Subscriptions, invoices
-│       ├── organizations/# Multi-tenant teams
-│       ├── projects/     # Project CRUD
-│       ├── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│       └── super-admin/  # 16-module admin panel
+│   ├── dashboard/
+│   │   ├── analytics/    # Usage analytics (Recharts)
+│   │   ├── billing/      # Subscriptions, invoices
+│   │   ├── organizations/# Multi-tenant teams
+│   │   ├── projects/     # Project CRUD
+│   │   └── settings/     # Profile, security (MFA/passkeys), notifications, activity
+│   └── super-admin/      # 16 admin module routes
 └── api/
     ├── auth/callback/    # OAuth + magic link code exchange
     ├── health/           # Service health endpoint
@@ -93,7 +93,7 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 16 admin modules
+├── super-admin/          # 16 admin modules (Glassmorphism 2.0 logic)
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 

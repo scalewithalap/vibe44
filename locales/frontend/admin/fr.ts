@@ -288,7 +288,6 @@ const messages = {
       sheet: {
         details: "Détails de la Soumission",
         sender: "Expéditeur",
-        adminControls: "Contrôles Admin",
         updateError: "Échec de la mise à jour",
         statuses: {
           new: "Nouveau",
@@ -296,9 +295,13 @@ const messages = {
           replied: "Répondu",
           archived: "Archivé",
         },
-        copyContent: "Copier le Message",
         copyContentSuccess: "Message copié dans le presse-papiers !",
         replyToSender: "Répondre à l'Expéditeur",
+        browserOs: "Navigateur / OS",
+      },
+      detail: {
+        opened: "Ouvert le {date}",
+        updateStatus: "Mettre à jour le statut",
       },
     },
 

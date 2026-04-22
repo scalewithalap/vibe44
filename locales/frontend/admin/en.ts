@@ -283,7 +283,6 @@ const messages = {
       sheet: {
         details: "Submission Details",
         sender: "Sender",
-        adminControls: "Admin Controls",
         updateError: "Failed to update",
         statuses: {
           new: "New",
@@ -291,9 +290,13 @@ const messages = {
           replied: "Replied",
           archived: "Archived",
         },
-        copyContent: "Copy Message",
         copyContentSuccess: "Message copied to clipboard!",
         replyToSender: "Reply to Sender",
+        browserOs: "Browser / OS",
+      },
+      detail: {
+        opened: "Opened {date}",
+        updateStatus: "Update Status",
       },
     },
 

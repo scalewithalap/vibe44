@@ -9,7 +9,7 @@
 
 import { getWaitlist } from "@/app/actions/waitlist";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
-import { WaitlistTable } from "./waitlist-table";
+import { WaitlistTable } from "@/components/super-admin/waitlist/waitlist-table";
 import { getTranslations } from "next-intl/server";
 
 /**

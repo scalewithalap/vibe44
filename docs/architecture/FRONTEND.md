@@ -672,7 +672,7 @@ app/
         ├── organizations/
         ├── projects/
         ├── settings/
-        └── super-admin/  # 16 admin modules
+        └── super-admin/  # 16 modular admin components (Glassmorphism 2.0)
 ```
 
 ---

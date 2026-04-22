@@ -140,10 +140,8 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
       case "new":
         return "default";
       case "replied":
-        return "outline";
+        return "destructive";
       case "read":
-        return "secondary";
-      case "archived":
         return "outline";
       default:
         return "secondary";

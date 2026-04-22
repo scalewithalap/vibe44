@@ -53,6 +53,8 @@ export interface ContactSubmissionEntry {
   message: string;
   status: string;
   adminNotes: string | null;
+  browser: string | null;
+  os: string | null;
   createdAt: Date | null;
   user?: {
     fullName: string | null;
@@ -88,14 +90,31 @@ export async function submitContactForm(input: {
       };
     }
 
-    // 2. Rate limit by IP
-    if (isRateLimitingEnabled()) {
-      const headersList = await headers();
-      const ip =
-        headersList.get("x-real-ip") ||
-        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        "unknown";
+    // 2. Extract Metadata (IP, Browser, OS)
+    const headersList = await headers();
+    const userAgent = headersList.get("user-agent") || "unknown";
+    const ip =
+      headersList.get("x-real-ip") ||
+      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      "unknown";
+ 
+    // Simple UA parsing (no dependencies)
+    let browser = "Other";
+    if (userAgent.includes("Firefox")) browser = "Firefox";
+    else if (userAgent.includes("Edg")) browser = "Edge";
+    else if (userAgent.includes("Chrome")) browser = "Chrome";
+    else if (userAgent.includes("Safari")) browser = "Safari";
+ 
+    let os = "Other";
+    if (userAgent.includes("Windows")) os = "Windows";
+    else if (userAgent.includes("Mac OS X")) os = "macOS";
+    else if (userAgent.includes("Android")) os = "Android";
+    else if (userAgent.includes("iPhone") || userAgent.includes("iPad"))
+      os = "iOS";
+    else if (userAgent.includes("Linux")) os = "Linux";
 
+    // 3. Rate limit by IP
+    if (isRateLimitingEnabled()) {
       const rateLimitResult = await rateLimit(`contact:${ip}`, "free");
 
       if (!rateLimitResult.success) {
@@ -116,6 +135,8 @@ export async function submitContactForm(input: {
         phone: parsed.data.phone || null,
         subject: parsed.data.subject,
         message: parsed.data.message,
+        browser,
+        os,
       })
       .returning({ id: contactSubmissions.id });
 

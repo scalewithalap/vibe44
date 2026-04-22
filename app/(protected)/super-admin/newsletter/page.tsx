@@ -1,7 +1,7 @@
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { getTranslations } from "next-intl/server";
 import { getNewsletterSubscribers } from "@/app/actions/newsletter";
-import { NewsletterTable } from "./newsletter-table";
+import { NewsletterTable } from "@/components/super-admin/newsletter/newsletter-table";
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Suspense } from "react";
@@ -29,7 +29,8 @@ async function NewsletterContent() {
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>Error Loading Subscribers</AlertTitle>
           <AlertDescription>
-            {result.error || "An unknown error occurred while fetching subscribers."}
+            {result.error ||
+              "An unknown error occurred while fetching subscribers."}
           </AlertDescription>
         </Alert>
       </AdminPageShell>
