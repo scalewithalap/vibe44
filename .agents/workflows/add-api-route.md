@@ -173,6 +173,6 @@ logApiUsage({
 - [ ] Rate limiting (if public)
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
-- [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes
+- [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes to ensure correct data isolation
 - [ ] JSDoc documentation
 - [ ] Tested locally

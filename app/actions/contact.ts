@@ -54,6 +54,10 @@ export interface ContactSubmissionEntry {
   status: string;
   adminNotes: string | null;
   createdAt: Date | null;
+  user?: {
+    fullName: string | null;
+    avatarUrl: string | null;
+  } | null;
 }
 
 // -----------------------------------------------------------------------------
@@ -216,6 +220,22 @@ export async function getContactSubmissionById(
       return { success: false, error: t("notFound") };
     }
 
+    // Lookup user profile by email
+    const { profiles } = await import("@/lib/db/schema");
+    const [profile] = await db
+      .select({
+        fullName: profiles.fullName,
+        avatarUrl: profiles.avatarUrl,
+      })
+      .from(profiles)
+      .where(eq(profiles.email, submission.email))
+      .limit(1);
+
+    const submissionWithUser: ContactSubmissionEntry = {
+      ...submission,
+      user: profile || null,
+    };
+
     // Auto-mark as read
     if (submission.status === "new") {
       await db
@@ -223,10 +243,10 @@ export async function getContactSubmissionById(
         .set({ status: "read" })
         .where(eq(contactSubmissions.id, id));
 
-      submission.status = "read";
+      submissionWithUser.status = "read";
     }
 
-    return { success: true, data: submission };
+    return { success: true, data: submissionWithUser };
   } catch (error) {
     captureError(error, "getContactSubmissionById");
     log.error("[getContactSubmissionById] Error:", error);

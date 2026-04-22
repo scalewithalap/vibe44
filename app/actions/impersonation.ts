@@ -192,7 +192,8 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
     // 2. Read current impersonation context
     const context = await getImpersonationContext();
     if (!context.isImpersonating) {
-      return { success: false, error: t("noActiveSession") };
+      // If already stopped (e.g. expired), consider it a success
+      return { success: true, data: undefined };
     }
 
     // 3. Get request metadata for audit

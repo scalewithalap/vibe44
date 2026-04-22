@@ -254,6 +254,7 @@ const messages = {
       metaTitle: "Contact Submissions | Admin",
       metaDescription: "Manage incoming contact form messages",
       table: {
+        searchPlaceholder: "Search contact submissions...",
         sender: "Sender",
         copyAll: "Copy All Emails",
         empty: {
@@ -272,9 +273,15 @@ const messages = {
         exportCSV: "Export to CSV",
         exportSuccess: "CSV export started",
         deleteConfirmTitle: "Delete Submission",
-        deleteConfirmDescription: "Are you sure you want to permanently delete this contact submission? This action cannot be undone.",
+        deleteConfirmDescription:
+          "Are you sure you want to permanently delete this contact submission? This action cannot be undone.",
+        date: "Date",
+        name: "Name",
+        email: "Email",
+        phone: "Phone",
       },
       sheet: {
+        details: "Submission Details",
         sender: "Sender",
         adminControls: "Admin Controls",
         updateError: "Failed to update",

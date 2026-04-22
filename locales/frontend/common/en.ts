@@ -46,6 +46,7 @@ const messages = {
     next: "Next",
     yes: "Yes",
     no: "No",
+    copy: "Copy",
     copyCode: "Copy code",
     loading: "Loading...",
     error: "Something went wrong",
@@ -90,6 +91,7 @@ const messages = {
     we: "We",
     confirm: "Confirm",
     confirmDelete: "Confirm Deletion",
+    confirmAction: "Confirm Action",
     select: "Select",
     emailPlaceholder: "Email Address",
     subscribe: "Subscribe",
@@ -159,7 +161,11 @@ const messages = {
       otherInfo: "Other Info",
       title: "Title",
       description: "Description",
+      adminNotes: "Admin Notes",
       filters: "Filters",
+    },
+    Placeholders: {
+      adminNotes: "Add internal notes here...",
     },
     Status: {
       success: "Success",

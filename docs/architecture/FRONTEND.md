@@ -145,6 +145,15 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 ```
 
 > **Rule:** If you use CSS (like Flexbox or grid) that might constrain the image layout, you must use `style={{ width: "auto", height: "auto" }}`. Ensure the `width` and `height` props precisely match the intrinsic ratio of the source asset (e.g., `1364x256` scales to `135x25`).
+|
+| ### Layout Synchronization (CSS Variables)
+|
+| For decoupled components that affect global layout (e.g., the Impersonation Banner), the application uses reactive CSS variables to ensure zero-jitter transitions.
+|
+| 1. **Variable**: `--topbar-height` (defaults to `0px`).
+| 2. **Management**: Handled via `useLayoutEffect` in the banner component to update the DOM *before* the paint cycle.
+| 3. **Consumption**: Components like `AppSidebar` and `AdminPageShell` use `var(--topbar-height, 0px)` for their top offset.
+| 4. **SSR Safety**: The banner injects a `<style>` tag during server rendering to prevent layout shift on the initial page load.
 ### Theme Toggle & Locale Switcher Integration
 
 The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distributed in the application:
@@ -280,6 +289,28 @@ const itemVariants = {
 ```
 
 ### Physics
+
+| Transition    | Animation                                           |
+| :------------ | :-------------------------------------------------- |
+| Page Entrance | `staggerChildren: 0.1` + `y: 20` to `y: 0` fade-in  |
+| List Item     | `whileHover: { scale: 1.01 }` + `backdrop-blur-lg`  |
+| Status Change | `spring` with `stiffness: 300` for color transition |
+
+---
+
+## 🛠️ Administrative Interface Patterns
+
+### High-Fidelity Detail View
+The administrative dashboard uses a "Premium Detail" pattern for complex entities (Tickets, Contacts, Users):
+
+- **Visual Surface**: Uses the **Crystal Detail** pattern — `backdrop-blur-3xl bg-white/40 dark:bg-white/5` with iridescent overlays.
+- **Identity Awareness**: Integrates the **Identity Resolution** module to display real-time Supabase profile data (avatars, names) for matching email addresses.
+- **Admin Controls**: Floating administrative panels with theme-aware surfaces (e.g., `bg-white/80 dark:bg-slate-900/80`) to ensure legibility of staff-only fields.
+- **Interactive Actions**: Integrated clipboard actions and mailto triggers with iridescent hover states.
+
+---
+
+## 🏗️ Component Architecture
 
 | Type         | Config                                            |
 | :----------- | :------------------------------------------------ |

@@ -128,8 +128,16 @@
 - **Effective User ID** — `getEffectiveUserId()` for read context-switching; writes remain on super-admin's ID
 - **Route Protection** — `proxy.ts` uses `SUPABASE_SECRET_KEY` (bypasses RLS) for `super-admin` verification
 - **Impersonation Safety** — `PATCH /api/user/profile` uses `getEffectiveUserId()` to ensure updates target the correct user context
-- **Premium Contact Management** — Transition to Glassmorphism 2.0 interface for contact submissions; implement CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
-- **Enhanced Submission Details** — High-fidelity detail sheet with staggered animations, iridescent surfaces, and improved typography for a top-tier administrative experience
+- **Administrative UI/UX Overhaul** — Transition contact management to high-fidelity Glassmorphism 2.0 detail views with staggered animations and improved typography
+- **Identity-Aware Contact Resolution** — Automatically resolve registered user profiles (avatars, names) for contact submissions via email lookup
+- **Unified Administrative Search** — Implement debounced global search and CSV data extraction across Support and Contact modules
+- **Premium Admin Controls** — Integrated theme-aware status management and internal staff notes for administrative modules
+- **Ticket List Consolidation** — Merges `TicketFilters` directly into `TicketList` for zero-bloat state management via URL parameters and debounced search
+- **Admin UI Theme Parity** — Resolves accessibility and contrast issues in Light mode for administrative controls, ensuring a consistent premium experience across all dashboard themes
+- **Registered User Identity System** — Automatically associates incoming contact submissions with registered user profiles via email lookup, displaying official Supabase avatars in the admin view
+- **Impersonation UI Synchronization** — Synchronize sidebar and main content layout reflow with impersonation banner exit transitions using reactive CSS variables
+- **Instantaneous Layout Transitions** — Eliminate UI jitter during session exits via `useLayoutEffect` variable management and SSR-safe style injection
+- **Automated Session Lifecycle** — Synchronize manual stop actions and auto-expiry countdowns to trigger identical, high-performance UI transitions
 
 ### 🔒 Security
 

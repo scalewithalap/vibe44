@@ -58,7 +58,7 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |
 | `dashboard.ts`                | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                                                       |
 | `admin/legal.ts`              | AI legal doc generation, version control, publish/unpublish                                                                           |
-| `contact.ts`                  | Contact form submission                                                                                                               |
+| `contact.ts`                  | Contact form submission, admin status management, internal notes                                                                      |
 | `affiliate.ts`                | Registration, referral tracking, payouts                                                                                              |
 | `waitlist.ts`                 | Pre-launch signup                                                                                                                     |
 | `newsletter.ts`               | Newsletter subscription, admin CRUD, source tracking                                                                                  |
@@ -67,6 +67,25 @@ export async function createResource(input: z.infer<typeof schema>) {
 | `passkeys.ts`                 | WebAuthn registration + login                                                                                                         |
 | `impersonation.ts`            | Super-admin user impersonation session management                                                                                      |
 | `admin/_shared.ts`            | Internal `requireAdmin()` wrapper forActionResult pattern                                                                             |
+
+### 🏗️ Administrative Patterns
+
+#### Identity-Aware Resolution
+Administrative modules (Contacts, Waitlist, Newsletter) must implement the **Profile Resolution** pattern to link incoming data with registered user accounts.
+
+- **Trigger**: Incoming email address matches a record in the `profiles` table.
+- **Implementation**: Admin views perform a relational lookup to fetch the user's `avatar_url`, `full_name`, and `username`.
+- **UI Benefit**: Displays official identity markers (avatars) instead of anonymous initials, improving staff oversight.
+
+#### Standardized CSV Data Extraction
+Exporting administrative data (Support Tickets, Contacts, Newsletter) is standardized via a frontend-driven streaming pattern:
+
+1.  **Selection**: Filtered data is retrieved based on the current dashboard state (search/sort).
+2.  **Transformation**: JSON records are converted to CSV strings with double-quote escaping for all fields.
+3.  **Encoding**: Prepend `\uFEFF` (Byte Order Mark) to ensure proper UTF-8 character handling in Excel/Numbers.
+4.  **Delivery**: Blob-based download using the `application/csv` MIME type.
+
+---
 
 ### Return Pattern
 

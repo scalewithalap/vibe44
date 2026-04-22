@@ -240,6 +240,8 @@ const messages = {
       showArchived: "Ver Archivados",
       hideArchived: "Ocultar Archivados",
       searchPlaceholder: "Buscar por asunto, ID o nombre...",
+      exportCSV: "Exportar a CSV",
+      exportSuccess: "Exportación a CSV iniciada",
     },
     serverActions: {
       unauthorized: "Autenticación requerida",

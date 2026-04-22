@@ -171,7 +171,7 @@ npm run lint
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
-- [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes
+- [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes, and `--topbar-height` CSS variable for layout reflow
 - [ ] UI components follow Glassmorphism 2.0 design system
 - [ ] Loading states use spinning `⏳` emoji (not spinner icons)
 - [ ] Enter key support on dialogs/modals with `CornerDownLeft` indicator

@@ -96,6 +96,7 @@ Every mutation includes ownership gates:
 - Impersonation — cookie-based tokens, 1-hour auto-expiry, audit trail
 - Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
 - `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
+- Layout Synchronization — Reactive CSS variables (`--topbar-height`) manage real-time UI reflow across decoupled components (Sidebar, Banner) to eliminate jitter during session transitions
 
 - Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
 - **Resource Safety & Deletion Guards** — Irreversible operations (e.g., deleting projects) require mandatory `AlertDialog` confirmation to prevent accidental data loss.

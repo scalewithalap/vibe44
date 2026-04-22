@@ -269,7 +269,10 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                         <DropdownMenuLabel>
                           {tCommon("Labels.actions")}
                         </DropdownMenuLabel>
-                        <DropdownMenuItem onClick={() => handleCopyId(user.id)}>
+                        <DropdownMenuItem
+                          onClick={() => handleCopyId(user.id)}
+                          className="cursor-pointer"
+                        >
                           <Copy className="mr-0.5 h-4 w-4" />
                           {t("table.copyId")}
                         </DropdownMenuItem>
@@ -278,6 +281,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               onClick={() => setImpersonatingUserId(user.id)}
+                              className="cursor-pointer"
                             >
                               <UserCog className="mr-0.5 h-4 w-4" />
                               {t("table.impersonate")}

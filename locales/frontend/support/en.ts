@@ -242,6 +242,8 @@ const messages = {
       showArchived: "Show Archived",
       hideArchived: "Hide Archived",
       searchPlaceholder: "Search by subject, ID, or name...",
+      exportCSV: "Export to CSV",
+      exportSuccess: "CSV export started",
     },
     chatResponses: {
       escalationSuccess:

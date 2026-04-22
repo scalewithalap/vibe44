@@ -227,7 +227,7 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 - 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion, super-admin shielding
 - 🏢 **Organization Management** — List, search, members, deletion
 - 📈 **Affiliate System** — Referral code tracking, click metrics, payout status management
-- 📬 **Contact Submissions** — Premium Glassmorphism 2.0 interface with status tracking, CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
+- 📬 **Contact Submissions** — Premium Glassmorphism 2.0 interface with status tracking, identity-aware avatar resolution for registered users, CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
 - 🎫 **Support Tickets** — Human support queue with priority management, advanced lifecycle (Archive/Delete), and granular loading states
 - 💬 **Conversation Monitoring** — AI chat history oversight and sentiment analysis
 - 📚 **Knowledge Base** — CRUD for RAG documents with Markdown editor + embedding management
@@ -239,7 +239,7 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 - ⏱️ **Waitlist Management** — Early-access queue management and bulk approval
 - 🔗 **Webhook Operations** — Real-time event logging, status monitoring, and replay history
 - 📊 **System Health** — Real-time service status, database metrics, uptime monitoring
-- 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry
+- 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry, and instantaneous layout synchronization via reactive CSS variables to eliminate UI jitter during transitions
 
 ### 🔒 Enterprise Security (Baked In, Not Bolted On)
 

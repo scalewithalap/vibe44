@@ -48,6 +48,7 @@ const messages = {
     next: "Siguiente",
     yes: "Sí",
     no: "No",
+    copy: "Copiar",
     copyCode: "Copiar código",
     loading: "Cargando...",
     error: "Algo salió mal",
@@ -91,6 +92,7 @@ const messages = {
     you: "Tú",
     we: "Nosotros",
     confirm: "Confirmar",
+    confirmAction: "Confirmar Acción",
     select: "Seleccionar",
     emailPlaceholder: "Dirección de correo",
     subscribe: "Suscribirse",
@@ -153,7 +155,11 @@ const messages = {
       otherInfo: "Otra Información",
       title: "Título",
       description: "Descripción",
+      adminNotes: "Notas de Administrador",
       filters: "Filtros",
+    },
+    Placeholders: {
+      adminNotes: "Añade notas internas aquí...",
     },
     Status: {
       success: "Éxito",

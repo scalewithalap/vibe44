@@ -36,7 +36,8 @@ user-invocable: false
 > 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
 > 10. **Recharts Hydration Errors** — All charts MUST use `ResponsiveContainer` with `minWidth={0}` and `minHeight={0}` plus a `mounted` state guard to prevent SSR dimension mismatch (`-1`) warnings.
 >
-> 11. **Administrative Interface Upgrades** — Administrative detail sheets MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces).
+> 11. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
+> 12. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
 > 12. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
@@ -204,6 +205,21 @@ const itemVariants = {
 | **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking)      | Isolates feedback to single items in lists; prevents universal UI blocking |
 | **Defensive Delete** | `AlertDialog` with `pendingId` state tracking                     | Mandatory for administrative deletions; replaces browser-native alerts      |
 | **CSV Export**       | Streamed Blob with BOM and double-quote escaping                  | Standardized pattern for administrative data extraction                     |
+| **Identity Lookup**  | Identity-aware profile resolution (Avatar/Name) via email lookup | Enhances administrative oversight with real-world user identification       |
+
+---
+
+## 🛠️ Administrative Interface Upgrades
+
+All administrative detail views (e.g., `ContactDetailView`, `TicketDetail`) must adhere to the **Glassmorphism 2.0 High-Fidelity** standard:
+
+| Feature              | Requirement                                                                 | Purpose                                       |
+| :------------------- | :-------------------------------------------------------------------------- | :-------------------------------------------- |
+| **Surface**          | `backdrop-blur-2xl bg-white/40 dark:bg-white/5 border-white/10`             | Premium glass feel with depth                 |
+| **Animations**       | `containerVariants` + `itemVariants` staggered fade-in                      | Smooth, non-jarring entrance                  |
+| **Identity Profile** | Display official Supabase profile (Avatar/Name) if email matches a user     | Links anonymous submissions to actual users   |
+| **Admin Controls**   | Theme-aware status dropdowns and internal notes with contrast-safe surfaces | Ensures staff functionality is always legible |
+| **Actions**          | Unified 'Copy to Clipboard' and 'Mailto' integration                        | Streamlines staff response workflows          |
 
 ---
 
@@ -221,6 +237,11 @@ The global header (`components/global/header.tsx`) uses a "Smart Sticky" pattern
 | **Glass/Blur Toggle** | Scroll > 20px (Applied to background)                     | `backdrop-blur-xl`, `bg-white/50`    |
 
 > **Rule:** Any modification to the header's scroll logic must maintain the 150px scroll-up "accumulator" to prevent accidental triggers (jitter) on small upward movements.
+>
+> **Layout Synchronization (CSS Variables):** To ensure instantaneous layout reflow across decoupled components (e.g., Sidebar and Banner), the application uses global CSS variables managed via `useLayoutEffect`.
+> - Use `--topbar-height` to manage the vertical space of the impersonation banner.
+> - Components like `AppSidebar` and main layout wrappers MUST use `var(--topbar-height, 0px)` for positioning.
+> - The `ImpersonationBanner` is the Single Source of Truth for this variable, updating it *before* paint to ensure zero jitter.
 
 ## Form Patterns
 

@@ -230,6 +230,20 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | `getPricingTier()` | `@/lib/config/pricing`      | Returns tier config (limits, rate limits) for a given tier ID    |
 | **Defensive Deletion** | `@/app/actions/support-tickets` | Tickets MUST be archived before permanent deletion is allowed   |
 | **CSV Data Export**   | Frontend-driven Blob stream      | Standardized pattern for admin data extraction with quote escaping |
+| **Identity Lookup**   | `db.select().from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles |
+
+---
+
+## 🏗️ Identity-Aware Administrative Patterns
+
+When building administrative modules that handle contact info (Contact Submissions, Newsletter, Waitlist), use the **Profile Resolution** pattern:
+
+1.  **Backend Data**: Ensure the table contains an `email` field.
+2.  **Lookup Logic**: Implement a helper or inline query to fetch the `profiles` record matching the email.
+3.  **UI Integration**: In the administrative view, display the `avatar_url` and `full_name` from the resolved profile if available, falling back to anonymous placeholders if not.
+4.  **Purpose**: Provides administrative staff with immediate context on whether a submission came from an existing customer/user.
+
+---
 
 ### Server Action Template
 
@@ -467,7 +481,9 @@ const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 > [!CAUTION]
 > EVERY data-fetching Server Action and API route MUST call `getEffectiveUserId()`. Forgetting this shows the super-admin's own data during impersonation.
 >
-> **Impersonation Writing:** While most writes (e.g. logging activity) should use the admin's `user.id`, profile updates in `PATCH /api/user/profile` MUST use `getEffectiveUserId()` to avoid the "Admin Overwrite" bug.
+> **Impersonation Writing:** While most writes (e.g. logging activity) should use the admin's `user.id`, profile updates in `PATCH /api/user/profile` MUST use `getEffectiveUserId()` to ensure updates target the correct user context.
+>
+> **Layout Management:** The impersonation system manages a global `--topbar-height` CSS variable. Read paths in the UI must respect this variable to ensure instantaneous layout reflow when sessions start or expire.
 
 ---
 

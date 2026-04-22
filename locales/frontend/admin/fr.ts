@@ -259,6 +259,7 @@ const messages = {
       metaTitle: "Soumissions de Contact | Admin",
       metaDescription: "Gérer les messages du formulaire de contact entrant",
       table: {
+        searchPlaceholder: "Rechercher des demandes de contact...",
         sender: "Expéditeur",
         copyAll: "Copier Tous les Emails",
         empty: {
@@ -277,9 +278,15 @@ const messages = {
         exportCSV: "Exporter en CSV",
         exportSuccess: "Exportation CSV lancée",
         deleteConfirmTitle: "Supprimer la Soumission",
-        deleteConfirmDescription: "Êtes-vous sûr de vouloir supprimer définitivement cette soumission de contact ? Cette action est irréversible.",
+        deleteConfirmDescription:
+          "Êtes-vous sûr de vouloir supprimer définitivement cette soumission de contact ? Cette action est irréversible.",
+        date: "Date",
+        name: "Nom",
+        email: "Email",
+        phone: "Téléphone",
       },
       sheet: {
+        details: "Détails de la Soumission",
         sender: "Expéditeur",
         adminControls: "Contrôles Admin",
         updateError: "Échec de la mise à jour",

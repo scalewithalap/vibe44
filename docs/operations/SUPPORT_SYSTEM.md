@@ -56,10 +56,11 @@ The ticket view features a real-time-like chat interface with:
 Super-admins manage tickets through the **16-module admin panel** under the "Support Tickets" module.
 
 ### Features
-- **Queue Management**: Filter by status, priority, and category.
-- **Canned Responses**: (Coming soon) Templated replies for common issues.
+- **Consolidated Queue Management**: Integrated filtering directly within the `TicketList` component, utilizing URL state management and debounced search for high-performance navigation.
+- **Search & Export**: Unified administrative headers across Support and Contact modules featuring debounced global search and CSV data extraction.
+- **Identity Awareness**: Automated registered user identification in contact submissions, pulling profile data (avatars/names) from Supabase.
 - **User Impersonation**: Admins can impersonate users to see exactly what they see in the ticket.
-- **Internal Notes**: (In development) Private notes on tickets only visible to staff.
+- **Internal Notes**: Private notes on tickets and contact submissions only visible to staff, featuring theme-aware Glassmorphism 2.0 controls.
 
 ### Workflows
 1. **Triage**: New tickets arrive with `open` status.

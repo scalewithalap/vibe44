@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   ContactSubmissionEntry,
   deleteContactSubmission,
@@ -26,10 +26,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-import { ContactDetailSheet } from "./contact-detail-sheet";
-import { Copy, Eye, Trash2, Mail, Download } from "lucide-react";
+import { Copy, Eye, Trash2, Mail, Download, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { Input } from "@/components/ui/input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,9 +55,9 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const tCommon = useTranslations("Common");
   const router = useRouter();
   const [entries, setEntries] = useState(initialEntries);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [searchValue, setSearchValue] = useState("");
 
   const formatDate = (date: Date | null) => {
     if (!date) return "-";
@@ -135,15 +135,6 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
     }
   };
 
-  const handleUpdateLocal = (id: string, newStatus: string) => {
-    setEntries((prev) =>
-      prev.map((entry) =>
-        entry.id === id ? { ...entry, status: newStatus } : entry,
-      ),
-    );
-    router.refresh();
-  };
-
   const getStatusVariant = (status: string) => {
     switch (status) {
       case "new":
@@ -159,6 +150,16 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
     }
   };
 
+  const filteredEntries = entries.filter((entry) => {
+    const search = searchValue.toLowerCase();
+    return (
+      entry.name.toLowerCase().includes(search) ||
+      entry.email.toLowerCase().includes(search) ||
+      entry.subject.toLowerCase().includes(search) ||
+      entry.message.toLowerCase().includes(search)
+    );
+  });
+
   if (entries.length === 0) {
     return (
       <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-border bg-background/50 backdrop-blur-xl p-12 text-center animate-in fade-in-50">
@@ -173,11 +174,29 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   return (
     <>
-      <div className="mb-4 flex justify-end">
-        <Button variant="outline" size="sm" onClick={handleExportCSV}>
-          <Download className="mr-2 h-4 w-4" />
-          {t("exportCSV")}
-        </Button>
+      <div className="mb-4 flex flex-col md:flex-row justify-end items-center gap-4">
+        <Suspense fallback={null}>
+          {/* Search Bar */}
+          <div className="relative md:w-[300px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder={t("searchPlaceholder")}
+              value={searchValue}
+              onChange={(e) => setSearchValue(e.target.value)}
+              className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+            />
+          </div>
+
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg"
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+          >
+            <Download className="h-4 w-4" />
+            {t("exportCSV")}
+          </Button>
+        </Suspense>
       </div>
 
       <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
@@ -196,11 +215,11 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {entries.map((entry) => (
+            {filteredEntries.map((entry) => (
               <TableRow
                 key={entry.id}
                 className="cursor-pointer hover:bg-muted/50 border-border/50 transition-colors"
-                onClick={() => setSelectedId(entry.id)}
+                onClick={() => router.push(`/super-admin/contacts/${entry.id}`)}
               >
                 <TableCell>
                   <Badge variant={getStatusVariant(entry.status)}>
@@ -237,7 +256,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
                       size="icon"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setSelectedId(entry.id);
+                        router.push(`/super-admin/contacts/${entry.id}`);
                       }}
                       title={t("viewDetails")}
                     >
@@ -262,13 +281,6 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
           </TableBody>
         </Table>
       </div>
-
-      <ContactDetailSheet
-        contact={entries.find((e) => e.id === selectedId) || null}
-        open={!!selectedId}
-        onOpenChange={(open) => !open && setSelectedId(null)}
-        onUpdate={handleUpdateLocal}
-      />
 
       <AlertDialog
         open={!!deleteId}

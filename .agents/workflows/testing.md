@@ -307,6 +307,7 @@ npm test -- --coverage
 - [ ] All unit tests pass (69 files)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
+- [ ] Impersonation layout synchronization: Verify `--topbar-height` updates correctly and layout reflows without jitter during banner transitions
 - [ ] Env vars use `vi.stubEnv()` — NEVER `process.env.X = ...`
 - [ ] `requiresAuth()` checks `TEST_USER_EMAIL`
 - [ ] No E2E specs hit external domains

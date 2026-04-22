@@ -15,6 +15,7 @@ import { AppSidebar } from "@/components/dashboard/common/dashboard-sidebar";
 import { DashboardBackground } from "@/components/dashboard/common/dashboard-background";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AdminSupportNotifications } from "@/components/super-admin/common/support-notification-toast";
+import { ImpersonationBanner } from "@/components/super-admin/common/impersonation-banner";
 import { CSRFProvider } from "@/components/providers/csrf-provider";
 import { getCSRFToken } from "@/lib/auth/csrf";
 import { createClient } from "@/lib/auth/server";
@@ -117,8 +118,6 @@ export default async function DashboardLayout({
     if (context.targetEmail && context.startedAt) {
       const remaining = context.remainingMs ?? 0;
 
-      const { ImpersonationBanner } =
-        await import("@/components/super-admin/common/impersonation-banner");
       impersonationBanner = (
         <ImpersonationBanner
           targetEmail={context.targetEmail}
@@ -180,14 +179,7 @@ export default async function DashboardLayout({
 
   return (
     <CSRFProvider token={csrfToken}>
-      <div
-        className="relative flex min-h-screen flex-col"
-        style={
-          {
-            "--topbar-height": impersonationBanner ? "32px" : "0px",
-          } as React.CSSProperties
-        }
-      >
+      <div className="relative flex min-h-screen flex-col">
         {impersonationBanner}
         <SidebarProvider>
           <AppSidebar userProp={userData} isAdmin={effectiveIsAdmin} />

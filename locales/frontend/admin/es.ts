@@ -203,6 +203,7 @@ const messages = {
       metaTitle: "Envíos de Contacto | Admin",
       metaDescription: "Gestionar mensajes del formulario de contacto",
       table: {
+        searchPlaceholder: "Buscar consultas de contacto...",
         sender: "Remitente",
         copyAll: "Copiar Todos los Correos",
         empty: {
@@ -221,9 +222,15 @@ const messages = {
         exportCSV: "Exportar a CSV",
         exportSuccess: "Exportación a CSV iniciada",
         deleteConfirmTitle: "Eliminar Envío",
-        deleteConfirmDescription: "¿Estás seguro de que quieres eliminar permanentemente este envío de contacto? Esta acción no se puede deshacer.",
+        deleteConfirmDescription:
+          "¿Estás seguro de que quieres eliminar permanentemente este envío de contacto? Esta acción no se puede deshacer.",
+        date: "Fecha",
+        name: "Nombre",
+        email: "Correo",
+        phone: "Teléfono",
       },
       sheet: {
+        details: "Detalles del Envío",
         sender: "Remitente",
         adminControls: "Controles de Admin",
         updateError: "Error al actualizar",
