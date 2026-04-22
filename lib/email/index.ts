@@ -662,8 +662,8 @@ export async function sendOnboardingDay3Email(
   const allContent = await getEmailContent(locale ?? "en");
   const content = allContent.onboardingDay3;
   const subject = content
-    ? interpolate(content.subject, { userName: templateProps.userName })
-    : `Have you deployed your first project yet, ${templateProps.userName}?`;
+    ? interpolate(content.subject, { name: templateProps.name })
+    : `Have you deployed your first project yet, ${templateProps.name}?`;
 
   return sendEmail({
     to,

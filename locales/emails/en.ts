@@ -23,8 +23,7 @@
  *
  * VARIABLES (use {{variableName}} syntax):
  * - {{appName}}:          Application name from NEXT_PUBLIC_APP_NAME env var
- * - {{name}}:             Recipient's display name
- * - {{userName}}:         User's display name (onboardingDay3, creditsLow, paymentFailed, weeklyDigest)
+ * - {{name}}:             Recipient's display name (used in most templates)
  * - {{expiresIn}}:        Minutes until link expiration (passwordReset)
  * - {{planName}}:         Subscription plan name (subscriptionConfirmed, trialExpiring, creditsLow, paymentFailed)
  * - {{amount}}:           Payment amount string (subscriptionConfirmed, paymentReceipt, paymentFailed)
