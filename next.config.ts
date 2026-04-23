@@ -9,6 +9,9 @@ const withMDX = createMDX();
 const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
+  allowedDevOrigins: process.env.NEXT_PUBLIC_APP_URL
+    ? [new URL(process.env.NEXT_PUBLIC_APP_URL).hostname]
+    : [],
   experimental: {
     clientTraceMetadata: undefined,
     optimizePackageImports: [],
