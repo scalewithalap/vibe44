@@ -59,9 +59,18 @@ const NAV_KEYS = [
  * @returns {JSX.Element | null} The header or null if on dashboard/auth routes.
  */
 export function Header() {
+  // ===========================================================================
+  // 1. HOOKS & TRANSLATIONS
+  // ===========================================================================
   const t = useTranslations("Nav");
   const tCommon = useTranslations("Common");
   const tWaitlist = useTranslations("Waitlist");
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // ===========================================================================
+  // 2. STATE MANAGEMENT
+  // ===========================================================================
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileHomeOpen, setIsMobileHomeOpen] = useState(false);
@@ -69,9 +78,10 @@ export function Header() {
   const [isHidden, setIsHidden] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const upScrollRef = useRef(0);
-  const pathname = usePathname();
-  const router = useRouter();
 
+  // ===========================================================================
+  // 3. SCROLL & ANIMATION LOGIC
+  // ===========================================================================
   const { scrollY } = useScroll();
 
   useMotionValueEvent(scrollY, "change", (latest) => {
@@ -101,6 +111,9 @@ export function Header() {
     }
   });
 
+  // ===========================================================================
+  // 4. SIDE EFFECTS
+  // ===========================================================================
   // Check auth state on mount
   useEffect(() => {
     const supabase = createClient();
@@ -127,10 +140,16 @@ export function Header() {
     setIsOpen(false);
   }, [pathname]);
 
+  // ===========================================================================
+  // 5. GUARDS / EARLY RETURNS
+  // ===========================================================================
   if (pathname.startsWith("/dashboard") || pathname.startsWith("/auth")) {
     return null;
   }
 
+  // ===========================================================================
+  // 6. RENDER
+  // ===========================================================================
   return (
     <m.header
       variants={{
@@ -146,7 +165,7 @@ export function Header() {
       }`}
     >
       <div className="flex flex-row items-center justify-between max-w-7xl mx-auto w-full">
-        {/* 1. Left: Logo */}
+        {/* SECTION: Left Logo */}
         <div className="flex flex-1 items-center justify-start z-20">
           <Link href="/" className="flex items-center justify-center">
             <Image
@@ -172,9 +191,10 @@ export function Header() {
           </Link>
         </div>
 
-        {/* 2. Center: Floating Nav Pill (Desktop Only) */}
+        {/* SECTION: Center Floating Nav Pill (Desktop Only) */}
         <div className="hidden lg:flex items-center justify-center z-20">
           <nav className="flex items-center justify-center bg-white dark:bg-white/5 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full px-4 py-1.5 shadow-sm">
+            {/* SUBSECTION: Home Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => setIsDropdownOpen(true)}
@@ -219,6 +239,7 @@ export function Header() {
               </AnimatePresence>
             </div>
 
+            {/* SUBSECTION: Static Nav Links */}
             {NAV_KEYS.filter(
               (item) =>
                 (item.key !== "blog" || isBlogEnabled()) &&
@@ -237,12 +258,15 @@ export function Header() {
           </nav>
         </div>
 
-        {/* 3. Right: Actions */}
+        {/* SECTION: Right Actions */}
         <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3 z-20">
-          <div className="hidden md:flex items-center bg-white dark:bg-white/5 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full px-3 py-1 shadow-sm gap-2">
+          {/* SUBSECTION: Theme & Locale Pill */}
+          <div className="hidden md:flex items-center bg-white dark:bg-white/5 backdrop-blur-xl border border-slate-200/50 dark:border-white/10 rounded-full px-2 py-1 shadow-sm gap-2">
             {isI18nEnabled() && <LocaleSwitcher />}
             <ThemeToggle />
           </div>
+
+          {/* SUBSECTION: Auth Actions */}
           {user ? (
             /* Authenticated: Show "Go to Dashboard" */
             <Button
@@ -294,7 +318,7 @@ export function Header() {
         </div>
       </div>
 
-      {/* Mobile Menu Overlay */}
+      {/* SECTION: Mobile Menu Overlay */}
       <AnimatePresence>
         {isOpen && (
           <m.div
@@ -303,13 +327,15 @@ export function Header() {
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className="absolute top-20 left-4 right-4 md:hidden rounded-3xl border border-border bg-background/95 backdrop-blur-xl shadow-2xl p-6 z-40 overflow-y-auto max-h-[calc(100vh-6rem)] custom-scrollbar"
           >
-            {/* Mobile Theme Toggle */}
+            {/* Mobile SUBSECTION: Theme & Locale */}
             <div className="flex justify-end items-center mb-4 gap-2">
               {isI18nEnabled() && <LocaleSwitcher />}
               <ThemeToggle />
             </div>
 
+            {/* Mobile SUBSECTION: Navigation */}
             <div className="flex flex-col gap-1">
+              {/* Home Dropdown (Mobile) */}
               <button
                 onClick={() => setIsMobileHomeOpen(!isMobileHomeOpen)}
                 className="flex items-center justify-between px-4 py-3 text-lg font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-xl transition-colors w-full text-left"
@@ -347,7 +373,10 @@ export function Header() {
                   </m.div>
                 )}
               </AnimatePresence>
+              
               <div className="h-px bg-border/50 my-1" />
+              
+              {/* Static Links (Mobile) */}
               {NAV_KEYS.filter(
                 (item) =>
                   (item.key !== "blog" || isBlogEnabled()) &&
@@ -362,8 +391,10 @@ export function Header() {
                   {item.key === "blog" ? tCommon("blog") : t(item.key)}
                 </Link>
               ))}
+              
               <div className="h-px bg-border/50 my-2" />
 
+              {/* Auth CTA (Mobile) */}
               {user ? (
                 <Button
                   asChild
