@@ -85,6 +85,18 @@ Exporting administrative data (Support Tickets, Contacts, Newsletter) is standar
 3.  **Encoding**: Prepend `\uFEFF` (Byte Order Mark) to ensure proper UTF-8 character handling in Excel/Numbers.
 4.  **Delivery**: Blob-based download using the `application/csv` MIME type.
 
+#### Centralized Account Deletion
+The system implements a mandatory single-entry-point for permanent account destruction via `performAccountDeletion(userId, email)` in `lib/services/account-deletion.ts`.
+
+- **Atomicity**: The service ensures all linked resources are cleared before final auth deletion.
+- **Cleanup Chain**:
+    1.  **Billing**: Cancels active subscriptions at the payment provider.
+    2.  **Storage**: Deletes all user-owned files (avatars, etc.) from Supabase buckets.
+    3.  **Logs**: Purges activity audit logs.
+    4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
+    5.  **Profile**: Deletes the `profiles` record.
+    6.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
+
 ---
 
 ### Return Pattern

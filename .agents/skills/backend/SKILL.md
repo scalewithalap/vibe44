@@ -163,7 +163,7 @@ lib/
 ├── rpc/                  # oRPC server, router, client, routers/
 ├── security/             # ssrf.ts, crypto.ts, xss.ts (input sanitization)
 ├── seo/                  # generatePageMetadata(), JSON-LD schemas
-├── services/             # Service layer helpers (account-deletion.ts)
+├── services/             # Service layer helpers (account-deletion.ts — centralized logic)
 ├── storage/              # File upload presigned URLs
 ├── supabase/             # client.ts (browser), server.ts (SSR + service role), admin.ts
 ├── system/               # sentry.ts, logger.ts (env-aware — debug is no-op in prod)
@@ -232,6 +232,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | **Defensive Deletion** | `@/app/actions/support-tickets`                                    | Tickets MUST be archived before permanent deletion is allowed      |
 | **CSV Data Export**    | Frontend-driven Blob stream                                        | Standardized pattern for admin data extraction with quote escaping |
 | **Identity Lookup**    | `db.select().from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles   |
+| **Account Deletion**   | `performAccountDeletion(userId, email)`                            | Centralized service for atomic cleanup (subs, storage, logs, waitlist) |
+| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                     | Returns approval status and fullName for auth-callback sync        |
 
 ---
 
@@ -339,6 +341,10 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 **Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
 
 **MFA AAL Enforcement:** The root middleware implements a sophisticated security gate that detects if a user is at `aal1` but has `aal2` (MFA) enrolled. It forces a redirection to the login challenge (`/login?mfa=pending`), ensuring multi-layered enforcement regardless of the initial authentication vector.
+
+**Waitlist Authentication Gating:** When the waitlist is enabled, the authentication callback (`app/auth/callback/route.ts`) performs a real-time check against the `waitlist_subscribers` table. Unapproved users are automatically deleted from Supabase Auth and redirected to the signup page with a `waitlist_not_approved` error to prevent unauthorized account creation.
+
+**Onboarding Metadata Sync:** During the first successful authentication, the system automatically retrieves the `fullName` from the waitlist and updates the `profiles` table. This ensures that users see their correct name immediately on the onboarding screen without manual entry.
 
 **CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` includes a specialized workaround that dynamically seeds the `__csrf_token` cookie for authenticated users during the initial page request. This enables immediate access to state-mutating features without requiring a secondary client-side reload.
 

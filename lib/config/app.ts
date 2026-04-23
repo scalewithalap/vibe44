@@ -17,7 +17,7 @@ export const config = {
   /** Application metadata */
   app: {
     /** Full application name */
-    name: "Vibe44 SaaS Starter",
+    name: "Vibe44 Next.js Boilerplate",
     /** Short name for UI elements */
     shortName: "Vibe44",
     /** Application description for SEO */
@@ -170,7 +170,7 @@ export const config = {
      */
     credits: {
       /** Master toggle — set to false to disable the entire credit system. */
-      enabled: true,
+      enabled: false,
       /**
        * Overage rate in cents per credit over the tier limit.
        * Example: 1 = $0.01 per credit over the limit.
@@ -224,7 +224,7 @@ export const config = {
   /** Trial configuration */
   trial: {
     /** Trial period in days (0 to disable) */
-    durationDays: 7,
+    durationDays: 0,
     /** Tier to grant during trial */
     trialTier: "pro",
   },

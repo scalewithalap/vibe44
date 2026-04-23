@@ -16,6 +16,7 @@ export const waitlistSubscribers = pgTable("waitlist_subscribers", {
   fullName: text("full_name"),
   source: text("source").default("landing"), // Where signup came from
   status: text("status").default("pending").notNull(), // 'pending' | 'approved' | 'rejected'
+  locale: text("locale").default("en").notNull(), // Preferred language for emails
   approvedAt: timestamp("approved_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });

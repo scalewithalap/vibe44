@@ -290,7 +290,7 @@ export function LoginForm() {
       const { error } = await supabase.auth.signInWithOtp({
         email,
         options: {
-          shouldCreateUser: false,
+          shouldCreateUser: isWaitlistEnabled(),
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });

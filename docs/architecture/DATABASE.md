@@ -28,7 +28,7 @@
 | `posts`               | Blog articles            | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
 | `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                         |
 | `contact_submissions`    | Contact form entries           | `name`, `email`, `message`, `status`                                   |
-| `waitlist`               | Pre-launch email capture       | `email`, `referral_source`                                             |
+| `waitlist_subscribers`  | Pre-launch email capture       | `email`, `full_name`, `locale` (for i18n emails), `referral_source`    |
 | `newsletter_subscribers` | Newsletter subscription domain | `email`, `source`, `subscribed_at`, `unsubscribed_at`                  |
 
 ### AI & Support Domain

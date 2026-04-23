@@ -54,6 +54,8 @@
 - **Step-Up Authentication** — Enforce mandatory identity re-verification (current password check) for high-risk actions such as accessing password reset or disabling MFA
 - **Premium 404 Experience** — Deliver immersive Glassmorphism 2.0 design with animated background blobs and high-fidelity motion physics
 - **Avatar Cache-Busting** — Implement mandatory path and tag revalidation for avatar updates to ensure sidebar synchronization without page refresh
+- **Onboarding Metadata Sync** — Synchronize waitlist metadata (fullName) directly to user profiles during the authentication callback to ensure immediate onboarding parity
+- **Waitlist Auth Gating** — Enforce waitlist approval checks during the auth callback; automatically delete unapproved auth users and redirect to signup with localized error states when the waitlist is enabled
 
 ### 💳 Universal Payment Adapter
 
@@ -140,6 +142,7 @@
 - **Impersonation UI Synchronization** — Synchronize sidebar and content layout reflow with impersonation banner exit transitions
 - **Instantaneous Layout Transitions** — Eliminate UI jitter during session exits via `useLayoutEffect` variable management
 - **Automated Session Lifecycle** — Synchronize manual stop actions and auto-expiry countdowns for identical UI transitions
+- **Centralized Account Deletion** — Consolidate user deletion logic into a shared service to ensure atomic cleanup of subscriptions, storage, audit logs, and waitlist records across both admin and user-initiated paths
 
 ### 🔒 Security
 
@@ -215,6 +218,7 @@
 - **i18n Content** — Use `getEmailContent(locale)` with per-locale catalogs
 - **Batch Optimization** — Chunk email sends automatically for SendGrid, Resend, and Postmark
 - **XSS-Safe** — Sanitize user names in HTML templates via `escapeHtml()`
+- **Localized Transactional Emails** — Deliver waitlist approval and other transactional emails in the user's preferred language by persisting locale metadata during signup
 
 ### 📡 Real-Time
 
@@ -248,7 +252,7 @@
 - **FAQ** — Provide expandable accordion for common questions
 - **System Status** — Deliver public health check for service transparency
 - **Contact Form** — Support server action submission with Zod validation
-- **Waitlist** — Facilitate pre-launch email capture
+- **Waitlist System** — Facilitate pre-launch email capture with automatic locale persistence and approval-based authentication gating
 
 ### ♿ Accessibility
 

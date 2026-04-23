@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/form";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { addToWaitlist } from "@/app/actions/waitlist";
 import { config } from "@/lib/config";
 import { ThemeToggle } from "@/components/global/theme-toggle";
@@ -56,6 +56,7 @@ import { LocaleSwitcher } from "@/components/global/locale-switcher";
 export function WaitlistSignupForm() {
   const t = useTranslations("Waitlist");
   const tAuth = useTranslations("Auth");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSuccess, setIsSuccess] = React.useState(false);
@@ -97,11 +98,13 @@ export function WaitlistSignupForm() {
 
   async function onSubmit(values: FormData) {
     setIsLoading(true);
+
     try {
       const result = await addToWaitlist(
         values.email,
         values.fullName,
         "waitlist_page",
+        locale,
       );
 
       if (!result.success && result.error) {
@@ -204,6 +207,7 @@ export function WaitlistSignupForm() {
                           <FormControl>
                             <FloatingLabelInput
                               id="fullName"
+                              required
                               label={t("namePlaceholder")}
                               className="h-12 border-input rounded-lg"
                               {...field}
@@ -222,6 +226,7 @@ export function WaitlistSignupForm() {
                           <FormControl>
                             <FloatingLabelInput
                               id="email"
+                              required
                               type="email"
                               label={tAuth("yourEmail")}
                               className="h-12 border-input rounded-lg"
@@ -276,7 +281,7 @@ export function WaitlistSignupForm() {
                 animate={{ opacity: 1, scale: 1 }}
                 className="flex flex-col items-center justify-center text-center py-12"
               >
-                <div className="rounded-full bg-green-500/20 p-4 mb-6">
+                <div className="rounded-full bg-green-500/10 p-4 mb-6">
                   <CheckCircle2 className="h-12 w-12 text-green-500" />
                 </div>
                 <h2 className="font-heading text-2xl font-bold tracking-tight text-foreground mb-2">

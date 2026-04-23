@@ -30,6 +30,9 @@ proxy.ts middleware on every subsequent request:
     ├── Checks MFA (AAL2 required)
     │   ├── AAL2 met → continue
     │   └── AAL2 NOT met → redirect /login?mfa=pending (fail-closed on error → /login?mfa=error)
+    ├── Waitlist Gating (if enabled)
+    │   ├── Approved → sync metadata → continue
+    │   └── NOT Approved → delete auth user → redirect /signup?error=waitlist_not_approved
     ├── Feature flag redirects (disabled → /dashboard)
     └── Rate limiting (per-tier)
     ↓
@@ -260,6 +263,26 @@ CREATE POLICY "Admins can view all"
 ## 🚨 Callback Error Handling
 
 `/auth/callback` parses `error`, `error_code`, `error_description` from URL. Redirects to `/login` with toast instead of crash.
+
+---
+
+## ⏱️ Waitlist Gating & Metadata Sync
+
+### Authentication Gating
+
+When `config.app.waitlist.enabled` is `true`, the system enforces a "Waitlist Only" mode:
+
+1. **Auth Callback Enforcement**: The callback route (`app/auth/callback/route.ts`) queries the `waitlist_subscribers` table for the authenticating user's email.
+2. **Real-time Deletion**: If the user is **not approved**, their Supabase Auth account is immediately deleted via the `service_role` admin client to prevent ghost account accumulation.
+3. **User Feedback**: The user is redirected to the signup page with a localized `waitlist_not_approved` error toast.
+
+### Profile Metadata Synchronization
+
+During the first successful login of an approved waitlist subscriber:
+
+- The system retrieves the `fullName` stored in the waitlist record.
+- It automatically updates the `profiles` table for that user.
+- This ensures that the **Onboarding Wizard** displays the user's correct name immediately, even if they signed up via a passwordless "Magic Link" which typically lacks metadata.
 
 ---
 

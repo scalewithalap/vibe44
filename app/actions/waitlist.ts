@@ -48,6 +48,7 @@ const addToWaitlistSchema = z.object({
   email: z.email().max(255),
   fullName: z.string().max(200).optional(),
   source: z.string().max(100).default("website"),
+  locale: z.string().max(10).default("en"),
 });
 
 const entryIdSchema = z.object({
@@ -72,6 +73,7 @@ export interface WaitlistEntry {
   fullName: string | null;
   source: string | null;
   status: string;
+  locale: string;
   approvedAt: Date | null;
   createdAt: Date | null;
 }
@@ -88,13 +90,19 @@ export async function addToWaitlist(
   email: string,
   fullName?: string,
   source: string = "website",
+  locale: string = "en",
 ): Promise<ActionResult> {
   if (!isWaitlistEnabled()) {
     return { success: false, error: "Feature disabled" };
   }
 
   try {
-    const parsed = addToWaitlistSchema.safeParse({ email, fullName, source });
+    const parsed = addToWaitlistSchema.safeParse({
+      email,
+      fullName,
+      source,
+      locale,
+    });
     if (!parsed.success) {
       const tCommon = await getTranslations("Common.serverErrors");
       return {
@@ -137,6 +145,7 @@ export async function addToWaitlist(
       email: normalizedEmail,
       fullName: parsed.data.fullName?.trim() || null,
       source: parsed.data.source,
+      locale: parsed.data.locale,
     });
 
     return { success: true };
@@ -309,11 +318,12 @@ export async function approveWaitlistEntry(id: string): Promise<ActionResult> {
     // Send approval email (fire-and-forget to not block the response)
     try {
       const { sendWaitlistApprovedEmail } = await import("@/lib/email");
-      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const { config } = await import("@/lib/config/app");
       await sendWaitlistApprovedEmail({
         to: entry.email,
         name: entry.fullName || entry.email.split("@")[0],
-        loginUrl: `${appUrl}/login`,
+        loginUrl: `${config.app.url}/login`,
+        locale: entry.locale,
       });
     } catch (emailError) {
       // Log but don't fail the approval — the status is already updated
@@ -428,7 +438,7 @@ export async function removeFromWaitlist(id: string): Promise<ActionResult> {
  */
 export async function checkWaitlistApproval(
   email: string,
-): Promise<{ approved: boolean }> {
+): Promise<{ approved: boolean; fullName?: string | null }> {
   if (!isWaitlistEnabled()) {
     return { approved: true }; // Waitlist is off — everyone is allowed
   }
@@ -437,16 +447,22 @@ export async function checkWaitlistApproval(
     const normalizedEmail = email.toLowerCase().trim();
 
     const [entry] = await db
-      .select({ status: waitlistSubscribers.status })
+      .select({
+        status: waitlistSubscribers.status,
+        fullName: waitlistSubscribers.fullName,
+      })
       .from(waitlistSubscribers)
       .where(eq(waitlistSubscribers.email, normalizedEmail))
       .limit(1);
 
-    return { approved: entry?.status === "approved" };
+    return {
+      approved: entry?.status === "approved",
+      fullName: entry?.fullName,
+    };
   } catch (error) {
     log.error("[checkWaitlistApproval] Error:", error);
     captureError(error, "check_waitlist_approval");
     // Fail-open: if we can't check, don't block login
-    return { approved: true };
+    return { approved: true, fullName: null };
   }
 }

@@ -181,6 +181,7 @@ npm run lint
 - [ ] Analytics tracking added for key user actions
 - [ ] Expensive reads cached with `cachedQuery()` from `@/lib/cache` (if applicable)
 - [ ] Mutation actions call `revalidateTag()` to invalidate cached data (if applicable)
+- [ ] Deletion Logic: If the feature adds user-owned data, register its cleanup in `lib/services/account-deletion.ts`
 - [ ] Navigation updated
 - [ ] TypeScript compiles (`npx tsc --noEmit`)
 - [ ] Lint passes (`npm run lint`)

@@ -47,6 +47,8 @@ proxy.ts (Edge Middleware)
     ├── Feature flag redirects (disabled modules → /dashboard)
     ├── Header injection (x-pathname, x-org-id, x-nonce, x-impersonating-*)
     ├── Impersonation context propagation (1hr auto-expiry tracking)
+    ├── Waitlist Gating: unapproved users deleted via admin client
+    ├── Waitlist Metadata Sync: fullName → profile (first login)
     └── CSRF cookie seeding (immediate Server Component access)
     ↓
 Next.js App Router

@@ -25,6 +25,9 @@ import { isWaitlistEnabled } from "@/lib/config/app";
 import { checkWaitlistApproval } from "@/app/actions/waitlist";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { db } from "@/lib/db";
+import { profiles } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 
 /**
  * G E T.
@@ -109,7 +112,7 @@ export async function GET(request: Request) {
       } = await supabase.auth.getUser();
 
       if (user?.email) {
-        const { approved } = await checkWaitlistApproval(user.email);
+        const { approved, fullName } = await checkWaitlistApproval(user.email);
 
         if (!approved) {
           // Delete the newly-created user via service_role client
@@ -133,6 +136,33 @@ export async function GET(request: Request) {
           return NextResponse.redirect(
             `${origin}/signup?error=waitlist_not_approved`,
           );
+        }
+
+        // ─── Sync Name from Waitlist ────────────────────────────────────
+        // If approved and the profile is missing a full name, sync it.
+        // This handles cases where the user metadata was updated but the
+        // profiles table wasn't (e.g. Magic Link signups).
+        if (fullName) {
+          try {
+            await db
+              .update(profiles)
+              .set({ fullName, updatedAt: new Date() })
+              .where(eq(profiles.id, user.id));
+            
+            // Also sync to auth.user metadata for consistency
+            if (!user.user_metadata?.full_name) {
+              const admin = createServiceRoleClient();
+              await admin.auth.admin.updateUserById(user.id, {
+                user_metadata: {
+                  ...user.user_metadata,
+                  full_name: fullName,
+                },
+              });
+            }
+          } catch (syncError) {
+            log.error("[auth/callback] Failed to sync name from waitlist");
+            captureError(syncError, "auth_callback_sync_name");
+          }
         }
       }
     }

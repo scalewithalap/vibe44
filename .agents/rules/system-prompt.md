@@ -66,8 +66,16 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 3. Drizzle operation → `db.select/insert/update/delete`
 4. Cache invalidation → `revalidatePath()`
 
-**Storage Operations (Avatar):**
-Use `service_role` client in `api/user/avatar` to resolve RLS `403` errors. Auth check (session) MUST occur before using the privileged client.
+**Account Deletion (Cleanup):**
+Use the centralized `performAccountDeletion` service in `@/lib/services/account-deletion` for all permanent user deletions (admin or user-initiated). This service guarantees atomic cleanup of:
+1. Active subscriptions (Payment Provider)
+2. Storage files (Avatars)
+3. Audit logs (Activity)
+4. Waitlist entries (Marketing)
+5. Auth user and Profile record
+
+**Waitlist Sync:**
+During authentication (`auth/callback`), the system MUST automatically synchronize the user's `fullName` from the `waitlist_subscribers` table to the `profiles` table to ensure immediate onboarding parity.
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.

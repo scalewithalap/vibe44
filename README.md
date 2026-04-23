@@ -224,7 +224,7 @@ Built-in referral tracking with full attribution:
 
 Full-featured admin panel at `/super-admin` — no third-party tools:
 
-- 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion, super-admin shielding
+- 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion (via centralized `account-deletion` service), super-admin shielding, and automatic waitlist-to-profile metadata synchronization.
 - 🏢 **Organization Management** — List, search, members, deletion
 - 📈 **Affiliate System** — Referral code tracking, click metrics, payout status management
 - 📬 **Contact Submissions** — Premium Glassmorphism 2.0 interface with status tracking, identity-aware avatar resolution for registered users, CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
@@ -236,7 +236,7 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 - 🛡️ **Security Dashboard** — `auth_events` stat cards, event table, severity badges, brute-force alerts
 - 📜 **Legal Document Generator** — AI-powered generation and versioning of compliance docs
 - 📰 **Newsletter Management** — Subscriber CRUD, source tracking, and list export
-- ⏱️ **Waitlist Management** — Early-access queue management and bulk approval
+- ⏱️ **Waitlist Management** — Early-access queue management, bulk approval, and localized transactional emails (persisted via `locale` metadata).
 - 🔗 **Webhook Operations** — Real-time event logging, status monitoring, and replay history
 - 📊 **System Health** — Real-time service status, database metrics, uptime monitoring
 - 🔄 **User Impersonation** — Cookie-based "view as user" with read/write isolation, UI safeguards, 1-hour auto-expiry, and instantaneous layout synchronization via reactive CSS variables to eliminate UI jitter during transitions

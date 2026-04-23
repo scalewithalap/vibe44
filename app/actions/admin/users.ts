@@ -12,6 +12,7 @@ import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { requireAdmin } from "./_shared";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { performAccountDeletion } from "@/lib/services/account-deletion";
 
 // =============================================================================
 // LIST USERS (ADMIN)
@@ -232,18 +233,26 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
       return { success: false, error: t("cannotDeleteSelf") };
     }
 
-    const supabaseAdmin = getSupabaseAdmin();
+    // Get user profile to get email before deletion (required for deletion service)
+    const [userProfile] = await db
+      .select({ email: profiles.email })
+      .from(profiles)
+      .where(eq(profiles.id, userId))
+      .limit(1);
 
-    // Delete from Supabase Auth (cascades to profiles via trigger/FK)
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) {
-      console.error("[deleteUserAction] Auth delete error:", error);
+    if (!userProfile) {
       const t = await getTranslations("SuperAdmin.serverActions");
       return { success: false, error: t("deleteUserError") };
     }
 
-    // Also explicitly delete from profiles (in case no cascade trigger)
-    await db.delete(profiles).where(eq(profiles.id, userId));
+    // Use the shared deletion service to ensure all related data is cleaned up
+    // (subscriptions, avatars, audit logs, waitlist, auth user, profile)
+    const result = await performAccountDeletion(userId, userProfile.email);
+
+    if (!result.success) {
+      const t = await getTranslations("SuperAdmin.serverActions");
+      return { success: false, error: t("deleteUserError") };
+    }
 
     return { success: true };
   } catch (error) {

@@ -20,7 +20,7 @@
  */
 
 import { db } from "@/lib/db";
-import { profiles, activityLogs, subscriptions } from "@/lib/db/schema";
+import { profiles, activityLogs, subscriptions, waitlistSubscribers } from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { log } from "@/lib/system/logger";
@@ -134,6 +134,18 @@ export async function performAccountDeletion(
     } catch (adminError) {
       captureError(adminError, "accountDeletion:authDelete");
       // Continue — data is deleted, auth user is orphaned but harmless
+    }
+
+    // -------------------------------------------------------------------------
+    // Step 6: Remove from waitlist (PII cleanup)
+    // -------------------------------------------------------------------------
+    try {
+      await db
+        .delete(waitlistSubscribers)
+        .where(eq(waitlistSubscribers.email, email));
+    } catch (waitlistError) {
+      captureError(waitlistError, "accountDeletion:waitlistCleanup");
+      // Non-critical — continue
     }
 
     return { success: true };

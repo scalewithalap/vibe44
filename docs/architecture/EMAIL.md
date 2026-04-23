@@ -120,6 +120,14 @@ import { getEmailContent } from "@/locales/emails";
 const content = getEmailContent("welcome", "es");
 ```
 
+### Waitlist Localization
+
+The waitlist system captures the user's active locale (from the `NEXT_LOCALE` cookie) during the `joinWaitlist` submission.
+
+1. **Persistence**: The locale is stored in the `waitlist_subscribers.locale` column.
+2. **Trigger**: When an administrator approves a subscriber, the system retrieves this locale and passes it to the `sendEmail` function.
+3. **Result**: The `waitlistApproved` template is automatically rendered in the user's preferred language (English, Spanish, or French).
+
 ---
 
 ## 💻 Usage
