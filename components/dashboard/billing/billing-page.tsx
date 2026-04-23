@@ -479,7 +479,7 @@ export function BillingContent() {
               {/* Subtle Inner Glow */}
               <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
 
-              <div className="relative z-10 flex flex-col h-full justify-between space-y-8">
+              <div className="relative z-10 flex flex-col h-full justify-between space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-3">
                     <h3 className="font-heading text-lg font-semibold text-slate-800 dark:text-white">
@@ -502,21 +502,23 @@ export function BillingContent() {
                           )}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Button
-                      onClick={handleUpgrade}
-                      className="bg-linear-to-r from-chart-2 to-primary dark:from-primary dark:to-chart-2 text-white dark:text-black rounded-full w-44 h-10 font-black text-md shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/40 transition-all hover:scale-[1.05] font-heading"
-                    >
-                      {t("actions.upgrade")}
-                      <Rocket className="w-5 h-5 animate-pulse" />
-                    </Button>
-                  </div>
+                  {billingData.currentPlan?.toLowerCase() === "free" && (
+                    <div className="flex items-center gap-3">
+                      <Button
+                        onClick={handleUpgrade}
+                        className="bg-linear-to-r from-chart-2 to-primary dark:from-primary dark:to-chart-2 text-white dark:text-black rounded-full w-44 h-10 font-black text-md shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/40 transition-all hover:scale-[1.05] font-heading"
+                      >
+                        {t("actions.upgrade")}
+                        <Rocket className="w-5 h-5 animate-pulse" />
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 {billingData.cancelAtPeriodEnd &&
                   billingData.nextBillingDate && (
                     <div className="mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-sm flex items-start gap-2 backdrop-blur-md">
-                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                      <AlertCircle className="w-4.5 h-4.5 mt-0.5 shrink-0" />
                       <span className="font-medium">
                         {t("status.expiringBanner", {
                           date: billingData.nextBillingDate,
@@ -709,19 +711,24 @@ export function BillingContent() {
 
                       <div className="flex flex-col items-end justify-center gap-3 min-w-fit ml-auto">
                         <div className="text-right">
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                          <p className="text-[10px] font-bold text-black/80 dark:text-white/80 uppercase tracking-widest mb-2">
                             {t("subscriptions.billingPeriod")}
                           </p>
                           <div className="flex items-center gap-2">
-                            <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
-                              {sub.currentPeriodStart}
-                            </span>
-                            <span className="text-slate-300 dark:text-white/10">
+                            <div className="flex flex-col items-end">
+                              <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
+                                {t("subscriptions.from")}{" "}
+                                {sub.currentPeriodStart}
+                              </span>
+                            </div>
+                            <span className="text-black/80 dark:text-white/80">
                               -
                             </span>
-                            <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
-                              {sub.currentPeriodEnd}
-                            </span>
+                            <div className="flex flex-col items-start">
+                              <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
+                                {t("subscriptions.to")} {sub.currentPeriodEnd}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
@@ -772,8 +779,8 @@ export function BillingContent() {
 
                   <div className="relative z-10">
                     <div className="flex justify-between items-start mb-4">
-                      <h3 className="font-heading font-semibold text-slate-800 dark:text-white line-clamp-1">
-                        {purchase.productName || t("purchases.digital")}
+                      <h3 className="font-heading font-bold text-md text-slate-800 dark:text-white line-clamp-1">
+                        {purchase.productName}
                       </h3>
                       <StatusBadge
                         status={
@@ -783,13 +790,13 @@ export function BillingContent() {
                     </div>
 
                     <div className="space-y-2 mb-6">
-                      <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
+                      <div className="flex justify-between text-sm font-body text-slate-600 dark:text-white/20">
                         <span>{t("purchases.amount")}</span>
                         <span className="font-body text-slate-900 dark:text-white font-black bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
                           {purchase.amount}
                         </span>
                       </div>
-                      <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
+                      <div className="flex justify-between text-sm font-body text-slate-600 dark:text-white/20">
                         <span>{t("purchases.date")}</span>
                         <span className="font-body text-slate-800 dark:text-white/80 font-bold bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
                           {purchase.purchasedAt}
@@ -803,7 +810,7 @@ export function BillingContent() {
                         className={`w-full h-10 text-sm font-bold rounded-xl gap-2 transition-all shadow-sm ${
                           purchase.isExpired
                             ? "opacity-50 cursor-not-allowed"
-                            : "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md bg-primary hover:border-primary hover:border text-white dark:text-slate-900 dark:hover:text-primary hover:bg-primary/5 hover:text-primary"
+                            : "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md bg-primary hover:bg-white dark:hover:bg-black hover:border-primary hover:border text-white dark:text-slate-900 dark:hover:text-primary hover:text-primary"
                         }`}
                         disabled={purchase.isExpired}
                         asChild={!purchase.isExpired}

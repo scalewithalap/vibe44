@@ -81,6 +81,8 @@ export const messages = {
       endsOn: "Ends on {date}",
       trialEnds: "Trial ends {date}",
       paidWithPolar: "Paid with Polar",
+      from: "From",
+      to: "To",
     },
     purchases: {
       title: "Purchased Products",
