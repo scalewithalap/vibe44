@@ -581,6 +581,7 @@ export async function getBillingData() {
       price: priceDisplay,
       interval,
       status: profile.subscriptionStatus || "active",
+      tierId: tierData.id,
       nextBillingDate: subscription?.currentPeriodEnd
         ? new Date(subscription.currentPeriodEnd).toLocaleDateString("en-US", {
             month: "short",
@@ -687,6 +688,7 @@ export async function getBillingData() {
           : false,
       })),
       paymentMethods: paymentMethodsData,
+      provider: getPaymentProviderType(),
       user: {
         name: profile.fullName || "User",
         email: profile.email,

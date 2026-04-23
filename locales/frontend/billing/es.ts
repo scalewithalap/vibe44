@@ -98,6 +98,7 @@ export const messages = {
       title: "Método de Pago",
       cardOnFile: "Tarjeta registrada",
       manageViaPortal: "Gestionar Métodos de Pago",
+      openCustomerPortal: "Abrir Portal de Cliente",
       noPaymentMethod: "Sin método de pago",
       expires: "Expira en {date}",
     },

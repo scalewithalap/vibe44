@@ -50,22 +50,34 @@ import { config } from "@/lib/config";
 export function AppSidebar({
   userProp,
   isAdmin,
-  ...props
+  isPaidPlan,
+  ...sidebarProps
 }: React.ComponentProps<typeof Sidebar> & {
   userProp: { name: string; email: string; avatar: string };
   isAdmin?: boolean;
+  isPaidPlan?: boolean;
 }) {
+  const [mounted, setMounted] = React.useState(false);
   const t = useTranslations("Sidebar");
   const tCommon = useTranslations("Common");
   const router = useRouter();
   const pathname = usePathname();
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const isOnAdminRoute = pathname?.startsWith("/super-admin");
+
+  if (!mounted) {
+    return null; // Or a skeleton if preferred
+  }
 
   return (
     <Sidebar
       collapsible="icon"
       className="border-r-0 [&>div[data-sidebar=sidebar]]:bg-transparent! [&>div[data-sidebar=sidebar]]:bg-linear-to-b [&>div[data-sidebar=sidebar]]:from-white/80 [&>div[data-sidebar=sidebar]]:via-violet-100/20 [&>div[data-sidebar=sidebar]]:to-transparent [&>div[data-sidebar=sidebar]]:shadow-none [&>div[data-sidebar=sidebar]]:border-r [&>div[data-sidebar=sidebar]]:border-white/50 dark:[&>div[data-sidebar=sidebar]]:bg-[#111827]! dark:[&>div[data-sidebar=sidebar]]:bg-none dark:[&>div[data-sidebar=sidebar]]:border-[#1f2937]"
-      {...props}
+      {...sidebarProps}
     >
       <SidebarHeader className="pt-6 pb-2 px-4 group-data-[collapsible=icon]:px-0 relative z-50">
         <SidebarMenu>
@@ -180,7 +192,7 @@ export function AppSidebar({
       </SidebarContent>
 
       <SidebarFooter className="pb-6 px-3 group-data-[collapsible=icon]:pb-2 group-data-[collapsible=icon]:px-2">
-        {!isOnAdminRoute && !isAdmin && (
+        {!isOnAdminRoute && !isAdmin && !isPaidPlan && (
           <div className="p-2 group-data-[collapsible=icon]:hidden">
             <div className="relative overflow-hidden rounded-2xl border border-white/20 bg-white/10 p-5 shadow-xl">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-violet-500/10 pointer-events-none" />

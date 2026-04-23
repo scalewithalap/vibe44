@@ -66,6 +66,7 @@ export default async function DashboardLayout({
       role: profiles.role,
       fullName: profiles.fullName,
       avatarUrl: profiles.avatarUrl,
+      subscriptionTier: profiles.subscriptionTier,
     })
     .from(profiles)
     .where(eq(profiles.id, user.id));
@@ -133,6 +134,7 @@ export default async function DashboardLayout({
             role: profiles.role,
             fullName: profiles.fullName,
             avatarUrl: profiles.avatarUrl,
+            subscriptionTier: profiles.subscriptionTier,
           })
           .from(profiles)
           .where(eq(profiles.id, context.targetUserId))
@@ -177,12 +179,18 @@ export default async function DashboardLayout({
     );
   }
 
+  const isPaidPlan = effectiveProfile?.subscriptionTier !== "free";
+  
   return (
     <CSRFProvider token={csrfToken}>
       <div className="relative flex min-h-screen flex-col">
         {impersonationBanner}
         <SidebarProvider>
-          <AppSidebar userProp={userData} isAdmin={effectiveIsAdmin} />
+          <AppSidebar 
+            userProp={userData} 
+            isAdmin={effectiveIsAdmin} 
+            isPaidPlan={isPaidPlan}
+          />
           <SidebarInset className="bg-transparent">
             <DashboardBackground />
             <div className="flex h-[calc(100svh-var(--topbar-height,0))] w-full flex-col overflow-x-hidden">

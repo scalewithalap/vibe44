@@ -45,8 +45,9 @@ import {
   AlertCircle,
   CreditCard,
   CornerDownLeft,
-  CheckCircle2,
   ShieldCheck,
+  ExternalLink,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -129,6 +130,7 @@ interface BillingData {
   nextBillingDate: string | null;
   cancelAtPeriodEnd: boolean;
   hasActiveSubscription: boolean;
+  tierId: string;
   usage: {
     apiCalls: UsageMetric;
     storage: UsageMetric;
@@ -143,6 +145,7 @@ interface BillingData {
     expMonth: number;
     expYear: number;
   }>;
+  provider: string;
   user: {
     name: string;
     email: string;
@@ -163,7 +166,7 @@ function StatusBadge({ status }: { status: string }) {
 
   if (normalizedStatus === "paid") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/50 dark:bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-200/60 dark:border-emerald-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(16,185,129,0.1)] transition-all hover:scale-105 active:scale-95">
+      <span className="inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-100/50 dark:bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-200/60 dark:border-emerald-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(16,185,129,0.1)] transition-all hover:scale-105 active:scale-95">
         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_5px_rgba(16,185,129,1)]" />
         {t("history.filter.paid")}
       </span>
@@ -171,7 +174,7 @@ function StatusBadge({ status }: { status: string }) {
   }
   if (normalizedStatus === "failed") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-red-600 dark:text-red-400 bg-red-100/50 dark:bg-red-500/10 px-3 py-1 rounded-full border border-red-200/60 dark:border-red-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(244,63,94,0.1)] transition-all hover:scale-105 active:scale-95">
+      <span className="inline-flex items-center gap-2 text-[12px] font-black uppercase tracking-wider text-red-600 dark:text-red-400 bg-red-100/50 dark:bg-red-500/10 px-3 py-1 rounded-full border border-red-200/60 dark:border-red-500/20 backdrop-blur-md shadow-[0_0_15px_rgba(244,63,94,0.1)] transition-all hover:scale-105 active:scale-95">
         <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_5px_rgba(244,63,94,1)]" />
         {t("history.filter.failed")}
       </span>
@@ -180,7 +183,7 @@ function StatusBadge({ status }: { status: string }) {
   return (
     <Badge
       variant="secondary"
-      className="bg-slate-100/50 dark:bg-white/5 border-black/5 dark:border-white/10 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-white/40 px-3 py-1 rounded-full transition-all hover:bg-slate-200/50 dark:hover:bg-white/10"
+      className="bg-slate-100/50 dark:bg-white/5 border-black/5 dark:border-white/10 backdrop-blur-sm text-[12px] font-bold uppercase tracking-wider text-slate-600 dark:text-white/40 px-3 py-1 rounded-full transition-all hover:bg-slate-200/50 dark:hover:bg-white/10"
     >
       {t(`status.${normalizedStatus as any}`) || status}
     </Badge>
@@ -329,11 +332,13 @@ export function BillingContent() {
             nextBillingDate: result.data.nextBillingDate,
             cancelAtPeriodEnd: result.data.cancelAtPeriodEnd,
             hasActiveSubscription: result.data.hasActiveSubscription,
+            tierId: result.data.tierId,
             usage: result.data.usage,
             invoices: result.data.invoices,
             subscriptions: result.data.subscriptions,
             purchases: result.data.purchases,
             paymentMethods: result.data.paymentMethods,
+            provider: result.data.provider,
             user: result.data.user,
           });
         }
@@ -358,7 +363,6 @@ export function BillingContent() {
     toast.success(t("toasts.downloadingInvoice"));
     window.open(`/api/invoices/${id}/download`, "_blank");
   };
-
   const handleManagePayment = async () => {
     setActionLoading(true);
     try {
@@ -366,8 +370,10 @@ export function BillingContent() {
       if (!result.success) {
         toast.error(result.error || t("serverActions.portalError"));
       }
-      // openBillingPortal redirects on success
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.message === "NEXT_REDIRECT") {
+        return;
+      }
       toast.error(t("serverActions.portalError"));
     } finally {
       setActionLoading(false);
@@ -387,6 +393,7 @@ export function BillingContent() {
             ...billingData!,
             status: refreshed.data.status,
             cancelAtPeriodEnd: refreshed.data.cancelAtPeriodEnd,
+            tierId: refreshed.data.tierId,
           });
         }
       } else {
@@ -502,7 +509,8 @@ export function BillingContent() {
                           )}
                     </Badge>
                   </div>
-                  {billingData.currentPlan?.toLowerCase() === "free" && (
+                  {(!billingData.hasActiveSubscription ||
+                    billingData.tierId?.toLowerCase() === "free") && (
                     <div className="flex items-center gap-3">
                       <Button
                         onClick={handleUpgrade}
@@ -555,62 +563,71 @@ export function BillingContent() {
                     )}
                   </p>
 
-                  {!billingData.cancelAtPeriodEnd &&
-                    billingData.status.toLowerCase() === "active" &&
-                    billingData.currentPlan.toLowerCase() !== "free" &&
+                  {billingData.currentPlan.toLowerCase() !== "free" &&
                     billingData.price !== "$0" &&
                     billingData.price !== "Free" && (
-                      <div className="pt-3">
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <button
-                              disabled={actionLoading}
-                              className="text-sm text-red-600 dark:text-red-500 font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
-                            >
-                              {t("actions.cancel")}
-                            </button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !actionLoading) {
-                                e.preventDefault();
-                                handleCancelSubscription();
-                              }
-                            }}
-                          >
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                {t("cancelModal.title")}
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                {t("cancelModal.description")}
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>
-                                {t("cancelModal.cancel")}
-                              </AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={handleCancelSubscription}
+                      <div className="pt-3 flex flex-wrap items-center gap-4">
+                        <button
+                          onClick={handleManagePayment}
+                          disabled={actionLoading}
+                          className="text-sm text-primary font-bold transition-all cursor-pointer disabled:opacity-50 font-heading flex items-center gap-1.5 hover:opacity-80"
+                        >
+                          {t("paymentMethod.openCustomerPortal")}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </button>
+
+                        {!billingData.cancelAtPeriodEnd && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <button
                                 disabled={actionLoading}
-                                className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900"
+                                className="text-sm text-red-600 dark:text-red-500 font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
                               >
-                                {actionLoading ? (
-                                  <>
-                                    <span className="ml-0.5 animate-spin">
-                                      ⏳
-                                    </span>
-                                  </>
-                                ) : (
-                                  <>
-                                    {t("cancelModal.confirm")}
-                                    <CornerDownLeft strokeWidth={3} />
-                                  </>
-                                )}
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                                {t("actions.cancel")}
+                              </button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && !actionLoading) {
+                                  e.preventDefault();
+                                  handleCancelSubscription();
+                                }
+                              }}
+                            >
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>
+                                  {t("cancelModal.title")}
+                                </AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  {t("cancelModal.description")}
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>
+                                  {t("cancelModal.cancel")}
+                                </AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={handleCancelSubscription}
+                                  disabled={actionLoading}
+                                  className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900"
+                                >
+                                  {actionLoading ? (
+                                    <>
+                                      <span className="ml-0.5 animate-spin">
+                                        ⏳
+                                      </span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      {t("cancelModal.confirm")}
+                                      <CornerDownLeft strokeWidth={3} />
+                                    </>
+                                  )}
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
                       </div>
                     )}
                 </div>
@@ -985,82 +1002,87 @@ export function BillingContent() {
         {/* ===================================================================
             PAYMENT METHOD
         =================================================================== */}
-        <section className="space-y-3">
-          <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
-            {t("paymentMethod.title")}
-          </h2>
+        {["stripe", "lemon squeezy", "dodo"].includes(
+          billingData.provider?.toLowerCase() || "",
+        ) && (
+          <section className="space-y-3">
+            <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
+              {t("paymentMethod.title")}
+            </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-4 md:gap-8">
-            {billingData.paymentMethods &&
-            billingData.paymentMethods.length > 0 ? (
-              billingData.paymentMethods.map((pm, idx) => (
-                <div
-                  key={`${pm.brand}-${pm.last4}-${idx}`}
-                  className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl p-4 md:p-8 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.01] hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[180px] md:min-h-[220px]"
-                >
-                  {/* Iridescent Shine Overlay - Indigo Theme */}
-                  <div className="absolute inset-0 bg-linear-to-br from-indigo-500/15 via-transparent to-blue-500/5 opacity-20 pointer-events-none" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-4 md:gap-8">
+              {billingData.paymentMethods &&
+              billingData.paymentMethods.length > 0 ? (
+                billingData.paymentMethods.map((pm, idx) => (
+                  <div
+                    key={`${pm.brand}-${pm.last4}-${idx}`}
+                    className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl p-4 md:p-8 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.01] hover:-translate-y-1 flex-1 flex flex-col justify-between min-h-[180px] md:min-h-[220px]"
+                  >
+                    {/* Iridescent Shine Overlay - Indigo Theme */}
+                    <div className="absolute inset-0 bg-linear-to-br from-indigo-500/15 via-transparent to-blue-500/5 opacity-20 pointer-events-none" />
 
-                  {/* Subtle Inner Glow */}
-                  <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
+                    {/* Subtle Inner Glow */}
+                    <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
 
-                  <div className="relative z-10 flex justify-between items-start">
-                    <CreditCard className="w-8 h-8 text-slate-800 dark:text-white/80" />
-                    <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-[0.2em] bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-lg border border-black/5 dark:border-white/10">
-                      {pm.brand}
-                    </span>
-                  </div>
-                  <div className="relative z-10 space-y-1 mt-8">
-                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-body text-xl">
-                      <span className="text-slate-400 dark:text-white/20 tracking-widest">
-                        •••• •••• ••••
-                      </span>
-                      <span className="font-black tracking-tight drop-shadow-sm">
-                        {pm.last4}
+                    <div className="relative z-10 flex justify-between items-start">
+                      <CreditCard className="w-8 h-8 text-slate-800 dark:text-white/80" />
+                      <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-[0.2em] bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-lg border border-black/5 dark:border-white/10">
+                        {pm.brand}
                       </span>
                     </div>
-                    {pm.expMonth > 0 && pm.expYear > 0 && (
-                      <p className="text-xs text-slate-500 dark:text-white/60 font-bold font-body">
-                        {t("paymentMethod.expires", {
-                          date: `${pm.expMonth.toString().padStart(2, "0")}/${pm.expYear.toString().slice(-2)}`,
-                        })}
-                      </p>
-                    )}
+                    <div className="relative z-10 space-y-1 mt-8">
+                      <div className="flex items-center gap-2 text-slate-900 dark:text-white font-body text-xl">
+                        <span className="text-slate-400 dark:text-white/20 tracking-widest">
+                          •••• •••• ••••
+                        </span>
+                        <span className="font-black tracking-tight drop-shadow-sm">
+                          {pm.last4}
+                        </span>
+                      </div>
+                      {pm.expMonth > 0 && pm.expYear > 0 && (
+                        <p className="text-xs text-slate-500 dark:text-white/60 font-bold font-body">
+                          {t("paymentMethod.expires", {
+                            date: `${pm.expMonth.toString().padStart(2, "0")}/${pm.expYear.toString().slice(-2)}`,
+                          }) ||
+                            `Expires ${pm.expMonth.toString().padStart(2, "0")}/${pm.expYear.toString().slice(-2)}`}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
-            ) : (
-              <div className="relative rounded-3xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 backdrop-blur-sm p-4 md:p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[180px] md:min-h-[220px]">
-                <CreditCard className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" />
-                <span className="font-heading text-sm font-bold text-slate-500 dark:text-slate-400">
-                  {t("paymentMethod.noPaymentMethod")}
-                </span>
-              </div>
-            )}
-
-            {/* Add/Manage Payment - Glass Dashed Card */}
-            <button
-              onClick={handleManagePayment}
-              disabled={actionLoading}
-              className="relative rounded-3xl border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 bg-white/30 dark:bg-[#0a0a0d]/20 hover:bg-primary/5 dark:hover:bg-primary/5 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-md min-h-[180px] md:min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5"
-            >
-              <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-950 shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-primary/10 dark:ring-white/5 dark:group-hover:ring-primary/5">
-                {actionLoading ? (
-                  <span className="w-6 h-6 text-slate-400 animate-spin flex items-center justify-center text-xl">
-                    ⏳
+                ))
+              ) : (
+                <div className="relative rounded-3xl border border-dashed border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-white/5 backdrop-blur-sm p-4 md:p-8 flex flex-col items-center justify-center text-center gap-2 min-h-[180px] md:min-h-[220px]">
+                  <CreditCard className="w-8 h-8 text-slate-300 dark:text-slate-600 mb-2" />
+                  <span className="font-heading text-sm font-bold text-slate-500 dark:text-slate-400">
+                    {t("paymentMethod.noPaymentMethod")}
                   </span>
-                ) : (
-                  <Plus className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
-                )}
-              </div>
-              <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-widest group-hover:text-primary transition-colors">
-                {actionLoading
-                  ? t("toasts.openingPortal")
-                  : t("paymentMethod.manageViaPortal")}
-              </span>
-            </button>
-          </div>
-        </section>
+                </div>
+              )}
+
+              {/* Add/Manage Payment - Glass Dashed Card */}
+              <button
+                onClick={handleManagePayment}
+                disabled={actionLoading}
+                className="relative rounded-3xl border-2 border-dashed border-slate-200 dark:border-white/10 hover:border-primary/50 dark:hover:border-primary/50 bg-white/30 dark:bg-[#0a0a0d]/20 hover:bg-primary/5 dark:hover:bg-primary/5 transition-all duration-300 flex flex-col items-center justify-center gap-4 group cursor-pointer backdrop-blur-md min-h-[180px] md:min-h-[220px] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/5"
+              >
+                <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-950 shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform duration-300 ring-4 ring-white/50 group-hover:ring-primary/10 dark:ring-white/5 dark:group-hover:ring-primary/5">
+                  {actionLoading ? (
+                    <span className="w-6 h-6 text-slate-400 animate-spin flex items-center justify-center text-xl">
+                      ⏳
+                    </span>
+                  ) : (
+                    <Plus className="w-6 h-6 text-slate-400 group-hover:text-primary transition-colors" />
+                  )}
+                </div>
+                <span className="font-heading text-[10px] font-bold text-slate-400 dark:text-white/40 uppercase tracking-widest group-hover:text-primary transition-colors">
+                  {actionLoading
+                    ? t("toasts.openingPortal")
+                    : t("paymentMethod.manageViaPortal")}
+                </span>
+              </button>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
