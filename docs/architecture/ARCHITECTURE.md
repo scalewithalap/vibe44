@@ -72,7 +72,7 @@ PostgreSQL (Supabase)
 
 ```
 app/
-├── (marketing)/          # Public: landing, pricing, blog, contact, docs, API ref
+├── (marketing)/          # Public: landing, pricing, blog, contact, system, docs, API ref
 ├── (auth)/               # Login, signup, forgot/reset password, invite, verified
 ├── (protected)/          # Dashboard, billing, settings, super-admin, onboarding
 │   ├── dashboard/

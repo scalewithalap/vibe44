@@ -115,6 +115,7 @@ npm run dev
 | `/dashboard`      | Dashboard              |
 | `/billing`        | Subscriptions          |
 | `/super-admin`    | Admin panel            |
+| `/system`         | System status          |
 | `/docs`           | Docs (Fumadocs)        |
 | `/api-references` | API reference (Scalar) |
 

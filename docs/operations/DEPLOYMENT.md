@@ -108,7 +108,7 @@ Same env vars as above.
 | AI chat   | Send test message                    |
 | Webhooks  | Configure URLs in provider dashboard |
 | Email     | Contact form → verify delivery       |
-| Health    | `GET /api/health` → `200`            |
+| Health    | Visit /system and GET /api/health → 200 |
 
 ### Webhook URLs
 

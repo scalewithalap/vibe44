@@ -192,7 +192,7 @@ export function Footer() {
             <ul className="space-y-4 text-sm font-medium">
               <FooterLink href="/#features">{t("features")}</FooterLink>
               <FooterLink href="/pricing">{t("pricing")}</FooterLink>
-              <FooterLink href="/system-status">{t("systemStatus")}</FooterLink>
+              <FooterLink href="/system">{t("systemStatus")}</FooterLink>
               {isDocsEnabled() && (
                 <FooterLink href="/docs">{t("docs")}</FooterLink>
               )}

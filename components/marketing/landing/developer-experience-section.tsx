@@ -80,8 +80,7 @@ function TypewriterCode({ code }: { code: string }) {
   return (
     <CodeBlock
       code={
-        displayed +
-        (displayed.length < code.length || showCursor ? "▋" : "")
+        displayed + (displayed.length < code.length || showCursor ? "▋" : "")
       }
     />
   );

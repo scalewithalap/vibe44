@@ -459,7 +459,7 @@ export function ApiKeysCard() {
                 <Button
                   type="submit"
                   disabled={deleting !== null}
-                  className="flex-1 h-12 gap-2 border-red-600 text-red-600 dark:text-red-500 dark:border-red-500 hover:text-red-700 dark:hover:text-red-500 hover:bg-background dark:hover:bg-background hover:scale-105 cursor-pointer transition-all font-bold font-heading rounded-xl"
+                  className="flex-1 h-12 gap-1.5 text-slate-100 hover:text-slate-100 dark:hover:text-slate-900 text-md bg-red-600 hover:scale-105 cursor-pointer transition-all font-bold font-heading rounded-xl"
                   autoFocus
                 >
                   {deleting ? (

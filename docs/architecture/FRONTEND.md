@@ -525,7 +525,7 @@ Every route group follows mobile-first responsive rules. Desktop values are neve
 | **Marketing (Blog Post)**     | Card padding                                   | `p-4`                  | `md:p-12`                 |
 |                               | Title                                          | `text-2xl sm:text-4xl` | `md:text-5xl`             |
 |                               | Description                                    | `text-base`            | `md:text-xl`              |
-| **Marketing (System Status)** | Container                                      | `px-3 py-12`           | `md:px-6 md:py-24`        |
+| **Marketing (System)** | Container                                      | `px-3 py-12`           | `md:px-6 md:py-24`        |
 |                               | Title                                          | `text-3xl`             | `md:text-5xl lg:text-6xl` |
 |                               | Grid gap                                       | `gap-4`                | `md:gap-6`                |
 |                               | StatusCard padding                             | `p-4`                  | `md:p-6`                  |

@@ -557,9 +557,8 @@ describe("AI Services", () => {
 
       mockTTSConvert.mockResolvedValue(asyncIterable);
 
-      const { ElevenLabsVoiceProvider } = await import(
-        "@/lib/voice/providers/elevenlabs"
-      );
+      const { ElevenLabsVoiceProvider } =
+        await import("@/lib/voice/providers/elevenlabs");
       const provider = new ElevenLabsVoiceProvider();
       const result = await provider.generateVoice("Hello world");
 
@@ -582,9 +581,8 @@ describe("AI Services", () => {
         words: [{ text: "Transcribed", start: 0, end: 0.5 }],
       });
 
-      const { ElevenLabsVoiceProvider } = await import(
-        "@/lib/voice/providers/elevenlabs"
-      );
+      const { ElevenLabsVoiceProvider } =
+        await import("@/lib/voice/providers/elevenlabs");
       const provider = new ElevenLabsVoiceProvider();
       const audioBlob = new Blob([new Uint8Array([1, 2, 3])]);
       const result = await provider.transcribeAudio(audioBlob);
