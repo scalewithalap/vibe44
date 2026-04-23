@@ -20,8 +20,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { isDevMode } from "@/lib/config";
-import { isWaitlistEnabled } from "@/lib/config/app";
+import { config, isWaitlistEnabled } from "@/lib/config/app";
 import { checkWaitlistApproval } from "@/app/actions/waitlist";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -33,7 +32,8 @@ import { eq } from "drizzle-orm";
  * G E T.
  */
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = config.app.url;
   const code = searchParams.get("code");
   // Sanitize redirect target to prevent open redirect attacks.
   const rawNext = searchParams.get("next") ?? "/dashboard";
@@ -148,7 +148,7 @@ export async function GET(request: Request) {
               .update(profiles)
               .set({ fullName, updatedAt: new Date() })
               .where(eq(profiles.id, user.id));
-            
+
             // Also sync to auth.user metadata for consistency
             if (!user.user_metadata?.full_name) {
               const admin = createServiceRoleClient();
@@ -167,16 +167,7 @@ export async function GET(request: Request) {
       }
     }
 
-    const forwardedHost = request.headers.get("x-forwarded-host");
-    const isLocalEnv = isDevMode();
-
-    if (isLocalEnv) {
-      return NextResponse.redirect(`${origin}${next}`);
-    } else if (forwardedHost) {
-      return NextResponse.redirect(`https://${forwardedHost}${next}`);
-    } else {
-      return NextResponse.redirect(`${origin}${next}`);
-    }
+    return NextResponse.redirect(`${origin}${next}`);
   }
 
   // Code exchange failed or no code provided.

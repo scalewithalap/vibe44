@@ -170,7 +170,7 @@ export const config = {
      */
     credits: {
       /** Master toggle — set to false to disable the entire credit system. */
-      enabled: false,
+      enabled: true,
       /**
        * Overage rate in cents per credit over the tier limit.
        * Example: 1 = $0.01 per credit over the limit.

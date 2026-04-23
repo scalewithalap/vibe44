@@ -12,8 +12,13 @@ export const messages = {
     description:
       "Gérez votre abonnement, vos méthodes de paiement et vos factures.",
     actions: {
-      cancel: "Annuler l'Abonnement",
-      upgrade: "Mettre à niveau",
+      cancel: "Résilier l'abonnement",
+      upgrade: "Améliorer le plan",
+    },
+    intervals: {
+      month: "/mois",
+      year: "/an",
+      one_time: "À vie",
     },
     cancelModal: {
       title: "Êtes-vous sûr ?",
@@ -35,13 +40,14 @@ export const messages = {
       canceling: "Annulation",
       expiringBanner:
         "Votre abonnement se termine le {date}. Vous passerez au plan Gratuit après cette date.",
+      expired: "Expirée",
     },
     overview: {
       title: "Aperçu de l'Abonnement",
       currentPlan: "Plan Actuel",
       planPrefix: "Vous êtes sur le plan ",
       planSuffix: "",
-      nextBillingDate: "Prochaine date de facturation : ",
+      nextBillingDate: "Prochaine date de facturation",
     },
     usage: {
       title: "Limites d'Utilisation",
@@ -75,6 +81,7 @@ export const messages = {
       billingPeriod: "Période de Facturation",
       endsOn: "Se termine le {date}",
       trialEnds: "L'essai se termine le {date}",
+      paidWithPolar: "Payé avec Polar",
     },
     purchases: {
       title: "Produits Achetés",
@@ -191,7 +198,8 @@ export const messages = {
     products: {
       pill: "Produits",
       title: "Produits Numériques",
-      description: "Des ressources premium pour accélérer votre prochain projet.",
+      description:
+        "Des ressources premium pour accélérer votre prochain projet.",
       errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
       errorGeneric: "Un problème est survenu. Veuillez réessayer.",
       buyNow: "Acheter",

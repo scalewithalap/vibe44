@@ -498,6 +498,8 @@ export async function getBillingData() {
         provider: purchases.provider,
         tierGranted: purchases.tierGranted,
         productId: purchases.productId,
+        downloadToken: purchases.downloadToken,
+        downloadExpiresAt: purchases.downloadExpiresAt,
       })
       .from(purchases)
       .where(eq(purchases.userId, effectiveUserId))
@@ -544,8 +546,27 @@ export async function getBillingData() {
       return { success: false, error: "Billing configuration error" };
     }
 
-    // Format price from cents
-    const priceInCents = tierData.monthlyPriceInCents;
+    // Determine interval by matching priceId against the current payment provider's configured IDs
+    let interval: BillingInterval = "month";
+    if (subscription?.priceId) {
+      const providerType = getPaymentProviderType();
+      if (subscription.priceId === getPriceId(tier, "year", providerType)) {
+        interval = "year";
+      } else if (
+        subscription.priceId === getPriceId(tier, "one_time", providerType)
+      ) {
+        interval = "one_time";
+      }
+    }
+
+    // Format price from cents based on the detected interval
+    let priceInCents = tierData.monthlyPriceInCents;
+    if (interval === "year") {
+      priceInCents = tierData.yearlyPriceInCents;
+    } else if (interval === "one_time") {
+      priceInCents = tierData.lifetimePriceInCents || 0;
+    }
+
     const priceDisplay =
       priceInCents === 0 ? "$0" : `$${(priceInCents / 100).toFixed(0)}`;
 
@@ -558,7 +579,7 @@ export async function getBillingData() {
     const billingData = {
       currentPlan: tierData.name,
       price: priceDisplay,
-      interval: "month",
+      interval,
       status: profile.subscriptionStatus || "active",
       nextBillingDate: subscription?.currentPeriodEnd
         ? new Date(subscription.currentPeriodEnd).toLocaleDateString("en-US", {
@@ -660,6 +681,10 @@ export async function getBillingData() {
         provider: p.provider,
         tierGranted: p.tierGranted,
         productId: p.productId || null,
+        downloadToken: p.downloadToken || null,
+        isExpired: p.downloadExpiresAt
+          ? new Date() > new Date(p.downloadExpiresAt)
+          : false,
       })),
       paymentMethods: paymentMethodsData,
       user: {

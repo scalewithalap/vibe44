@@ -14,6 +14,11 @@ export const messages = {
       cancel: "Cancel Subscription",
       upgrade: "Upgrade Plan",
     },
+    intervals: {
+      month: "/month",
+      year: "/year",
+      one_time: "Lifetime",
+    },
     cancelModal: {
       title: "Are you sure?",
       description:
@@ -34,13 +39,14 @@ export const messages = {
       canceling: "Canceling",
       expiringBanner:
         "Your subscription ends on {date}. You'll be downgraded to the Free plan after this date.",
+      expired: "Expired",
     },
     overview: {
       title: "Subscription Overview",
       currentPlan: "Current Plan",
       planPrefix: "You are on the ",
       planSuffix: " Plan",
-      nextBillingDate: "Next billing date: ",
+      nextBillingDate: "Next billing date",
     },
     usage: {
       title: "Usage Limits",
@@ -74,6 +80,7 @@ export const messages = {
       billingPeriod: "Billing Period",
       endsOn: "Ends on {date}",
       trialEnds: "Trial ends {date}",
+      paidWithPolar: "Paid with Polar",
     },
     purchases: {
       title: "Purchased Products",

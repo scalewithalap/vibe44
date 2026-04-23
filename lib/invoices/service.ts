@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { invoices, profiles } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { randomBytes } from "crypto";
+import { config } from "@/lib/config/app";
 import type {
   CreateInvoiceParams,
   InvoiceLineItem,
@@ -199,8 +200,8 @@ export function buildInvoiceData(
     billingName: invoice.billingName || user?.fullName || undefined,
     billingEmail: invoice.billingEmail || user?.email || undefined,
     billingAddress: invoice.billingAddress || undefined,
-    companyName: process.env.NEXT_PUBLIC_APP_NAME || "Your Company",
-    companyEmail: process.env.EMAIL_FROM || undefined,
+    companyName: config.app.name,
+    companyEmail: config.email.from || undefined,
     invoiceDate: invoice.invoiceDate || new Date(),
     dueDate: invoice.dueDate || undefined,
     paidAt: invoice.paidAt || undefined,

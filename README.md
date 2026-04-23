@@ -468,7 +468,7 @@ npm run dev
 
 ### Step 6: Rebrand (5 Minutes)
 
-All brand identity in **one file**: `lib/config.ts`
+All brand identity in **one file**: `lib/config/app.ts`
 
 ```typescript
 app: {

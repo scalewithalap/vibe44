@@ -17,7 +17,7 @@
  *
  * Design System:
  * - Follows "Glass 2.0" surfaces with `bg-white/60 backdrop-blur-3xl` (SKILL.md §1)
- * - Uses tri-font system: `font-heading`, `font-body`, `font-mono` (SKILL.md §2)
+ * - Uses tri-font system: `font-heading`, `font-body`, `font-body` (SKILL.md §2)
  * - Colored shadows for ambient depth (e.g., `shadow-emerald-500/20`)
  * - Cards lift on hover with `-translate-y-1` and `shadow-lg`
  *
@@ -45,6 +45,8 @@ import {
   AlertCircle,
   CreditCard,
   CornerDownLeft,
+  CheckCircle2,
+  ShieldCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -52,7 +54,7 @@ import {
   openBillingPortal,
   cancelSubscription,
 } from "@/app/actions/billing";
-import { config } from "@/lib/config";
+import { config, PRICING_TIERS } from "@/lib/config";
 import { useTranslations } from "next-intl";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -71,8 +73,6 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -111,6 +111,8 @@ interface Purchase {
   provider: string;
   tierGranted: string;
   productId: string | null;
+  downloadToken: string | null;
+  isExpired: boolean;
 }
 
 interface UsageMetric {
@@ -192,7 +194,7 @@ function StatusBadge({ status }: { status: string }) {
 function BillingLoadingSkeleton() {
   return (
     <div className="relative min-h-screen">
-      <div className="space-y-6 pb-20 py-4 px-2 md:space-y-10 md:py-6 md:px-8 relative z-10">
+      <div className="space-y-3 pb-20 py-4 px-2 md:space-y-10 md:py-6 md:px-8 relative z-10">
         <div className="space-y-3">
           <Skeleton className="h-12 w-48 rounded-2xl" />
           <Skeleton className="h-5 w-full max-w-lg rounded-full" />
@@ -245,7 +247,7 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
                 <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
                   {t("usage.apiCalls")}
                 </span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white font-mono bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
+                <span className="text-sm font-bold text-slate-900 dark:text-white font-body bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
                   {usage.apiCalls.current >= 1000
                     ? `${(usage.apiCalls.current / 1000).toFixed(1)}k`
                     : usage.apiCalls.current}{" "}
@@ -271,7 +273,7 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
                 <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
                   {t("usage.storage")}
                 </span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white font-mono bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
+                <span className="text-sm font-bold text-slate-900 dark:text-white font-body bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
                   {usage.storage.current}{" "}
                   <span className="text-slate-400 dark:text-white/30">/</span>{" "}
                   {usage.storage.limit} {usage.storage.unit || "GB"}
@@ -446,7 +448,7 @@ export function BillingContent() {
   // ---------------------------------------------------------------------------
   return (
     <div className="relative min-h-screen">
-      <div className="space-y-6 pb-12 py-4 px-2 md:space-y-10 md:pb-20 md:py-6 md:px-8 relative z-10">
+      <div className="space-y-3 pb-12 py-4 px-2 md:space-y-10 md:pb-20 md:py-6 md:px-8 relative z-10">
         {/* ===================================================================
             HEADER
         =================================================================== */}
@@ -461,7 +463,7 @@ export function BillingContent() {
         {/* ===================================================================
             SUBSCRIPTION OVERVIEW
         =================================================================== */}
-        <section className="space-y-6">
+        <section className="space-y-3">
           <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
             {t("overview.title")}
           </h2>
@@ -529,7 +531,9 @@ export function BillingContent() {
                       {billingData.price}
                     </span>
                     <span className="text-slate-500 dark:text-white/40 font-medium text-lg font-body">
-                      /{billingData.interval}
+                      {billingData.interval === "one_time"
+                        ? t("intervals.one_time")
+                        : t(`intervals.${billingData.interval}`)}
                     </span>
                   </div>
                   <p className="text-slate-800 dark:text-slate-200 text-md font-medium font-body leading-relaxed max-w-md">
@@ -538,16 +542,14 @@ export function BillingContent() {
                       {billingData.currentPlan}
                       {t("overview.planSuffix")}
                     </span>
-                    .
+                    .{" "}
                     {billingData.nextBillingDate && (
-                      <>
-                        {" "}
+                      <span className="inline-flex items-center gap-1">
                         {t("overview.nextBillingDate")}{" "}
-                        <span className="text-slate-800 dark:text-slate-200 font-body bg-white/40 dark:bg-white/10 px-2.5 py-1 rounded-lg border border-black/5 dark:border-white/10 mx-1 font-bold">
+                        <span className="text-slate-800 dark:text-slate-200 font-body bg-white/40 dark:bg-white/10 px-2.5 py-1 rounded-lg border border-black/5 dark:border-white/10 font-bold whitespace-nowrap">
                           {billingData.nextBillingDate}
                         </span>
-                        .
-                      </>
+                      </span>
                     )}
                   </p>
 
@@ -623,76 +625,128 @@ export function BillingContent() {
             ACTIVE SUBSCRIPTIONS
         =================================================================== */}
         {billingData.subscriptions && billingData.subscriptions.length > 0 && (
-          <section className="space-y-6">
-            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
+          <section className="space-y-3">
+            <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
               {t("subscriptions.title")}
             </h2>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8">
-              {billingData.subscriptions.map((sub) => (
-                <div
-                  key={sub.id}
-                  className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-xl p-4 md:p-6 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.01] hover:-translate-y-1"
-                >
-                  {/* Iridescent Shine Overlay - Emerald Theme */}
-                  <div className="absolute inset-0 bg-linear-to-br from-emerald-400/10 via-transparent to-cyan-400/5 opacity-20 pointer-events-none" />
+            <div className="grid grid-cols-1 gap-4 md:gap-8">
+              {billingData.subscriptions.map((sub) => {
+                // Find the tier this subscription belongs to by matching priceId
+                const tier = Object.values(PRICING_TIERS).find(
+                  (t) =>
+                    t.stripe?.monthlyPriceId === sub.priceId ||
+                    t.stripe?.yearlyPriceId === sub.priceId ||
+                    t.stripe?.lifetimePriceId === sub.priceId ||
+                    t.polar?.monthlyProductId === sub.priceId ||
+                    t.polar?.yearlyProductId === sub.priceId ||
+                    t.polar?.lifetimeProductId === sub.priceId ||
+                    t.lemonSqueezy?.monthlyVariantId === sub.priceId ||
+                    t.lemonSqueezy?.yearlyVariantId === sub.priceId ||
+                    t.lemonSqueezy?.lifetimeVariantId === sub.priceId ||
+                    t.dodo?.monthlyProductId === sub.priceId ||
+                    t.dodo?.yearlyProductId === sub.priceId ||
+                    t.dodo?.lifetimeProductId === sub.priceId ||
+                    t.creem?.monthlyProductId === sub.priceId ||
+                    t.creem?.yearlyProductId === sub.priceId ||
+                    t.creem?.lifetimeProductId === sub.priceId,
+                );
 
-                  {/* Subtle Inner Glow */}
-                  <div className="absolute inset-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] pointer-events-none" />
+                return (
+                  <div
+                    key={sub.id}
+                    className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-xl p-6 md:p-8 shadow-sm transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:shadow-md hover:scale-[1.005]"
+                  >
+                    {/* Iridescent Shine Overlay - Emerald Theme */}
+                    <div className="absolute inset-0 bg-linear-to-br from-emerald-400/10 via-transparent to-cyan-400/5 opacity-20 pointer-events-none" />
 
-                  <div className="relative z-10 flex flex-col justify-between h-full space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <h3 className="font-heading text-lg font-semibold text-slate-800 dark:text-white">
-                          {sub.provider.charAt(0).toUpperCase() +
-                            sub.provider.slice(1)}{" "}
-                          {t("subscriptions.plan")}
-                        </h3>
-                        <Badge
-                          variant="outline"
-                          className={`backdrop-blur-md px-2.5 py-0.5 border-white/20 dark:border-white/10 transition-all ${
-                            sub.status === "active"
-                              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                              : sub.status === "canceled"
-                                ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                                : "bg-red-500/10 text-red-700 dark:text-red-400"
-                          }`}
-                        >
-                          {t(`status.${sub.status.toLowerCase() as any}`)}
-                        </Badge>
+                    <div className="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                      <div className="flex-1 w-full">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+                            <ShieldCheck className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
+                          </div>
+                          <div>
+                            <h3 className="font-heading text-xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                              {sub.provider.toLowerCase() === "polar"
+                                ? t("subscriptions.paidWithPolar")
+                                : t("subscriptions.plan", {
+                                    provider:
+                                      sub.provider.charAt(0).toUpperCase() +
+                                      sub.provider.slice(1),
+                                  })}
+                              <Badge
+                                variant="outline"
+                                className={`backdrop-blur-md px-2.5 py-0.5 border-white/20 dark:border-white/10 transition-all ${
+                                  sub.status === "active"
+                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                                    : sub.status === "canceled"
+                                      ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
+                                      : "bg-red-500/10 text-red-700 dark:text-red-400"
+                                }`}
+                              >
+                                {t(`status.${sub.status.toLowerCase() as any}`)}
+                              </Badge>
+                            </h3>
+                            <p className="text-sm text-slate-500 dark:text-white/40 font-body mt-1">
+                              {billingData.currentPlan}{" "}
+                              {t("overview.planSuffix")}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3">
+                          {tier?.features.slice(0, 6).map((feature, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-center gap-2 text-sm text-slate-600 dark:text-white/60 font-body"
+                            >
+                              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                              <span>{feature}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end justify-center gap-3 min-w-fit ml-auto">
+                        <div className="text-right">
+                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                            {t("subscriptions.billingPeriod")}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
+                              {sub.currentPeriodStart}
+                            </span>
+                            <span className="text-slate-300 dark:text-white/10">
+                              -
+                            </span>
+                            <span className="font-body text-xs bg-white/40 dark:bg-white/5 px-2.5 py-1.5 rounded-lg border border-black/5 dark:border-white/10 text-slate-700 dark:text-white/80 font-bold">
+                              {sub.currentPeriodEnd}
+                            </span>
+                          </div>
+                        </div>
+
+                        {sub.trialEnd && (
+                          <p className="text-xs text-amber-600 dark:text-amber-400 font-bold font-body flex items-center gap-1.5 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/20">
+                            <Rocket className="w-3.5 h-3.5" />
+                            {t("subscriptions.trialEnds", {
+                              date: sub.trialEnd,
+                            })}
+                          </p>
+                        )}
+
+                        {sub.cancelAtPeriodEnd && sub.currentPeriodEnd && (
+                          <p className="text-xs text-red-600 dark:text-red-400 font-bold font-body flex items-center gap-1.5 bg-red-500/10 px-3 py-1.5 rounded-full border border-red-500/20">
+                            <AlertCircle className="w-3.5 h-3.5" />
+                            {t("subscriptions.endsOn", {
+                              date: sub.currentPeriodEnd,
+                            })}
+                          </p>
+                        )}
                       </div>
                     </div>
-
-                    <div className="space-y-2">
-                      <p className="text-sm text-slate-600 dark:text-white/60 font-body">
-                        <span className="font-semibold text-slate-800 dark:text-white/80">
-                          {t("subscriptions.billingPeriod")}:
-                        </span>{" "}
-                        <span className="font-mono text-xs bg-white/40 dark:bg-white/5 px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10">
-                          {sub.currentPeriodStart}
-                        </span>{" "}
-                        -{" "}
-                        <span className="font-mono text-xs bg-white/40 dark:bg-white/5 px-1.5 py-0.5 rounded border border-black/5 dark:border-white/10">
-                          {sub.currentPeriodEnd}
-                        </span>
-                      </p>
-                      {sub.trialEnd && (
-                        <p className="text-sm text-amber-600 dark:text-amber-400 font-bold font-body flex items-center gap-1.5">
-                          <Rocket className="w-3.5 h-3.5" />
-                          {t("subscriptions.trialEnds", { date: sub.trialEnd })}
-                        </p>
-                      )}
-                      {sub.cancelAtPeriodEnd && sub.currentPeriodEnd && (
-                        <p className="text-sm text-red-600 dark:text-red-400 font-bold font-body flex items-center gap-1.5">
-                          <AlertCircle className="w-3.5 h-3.5" />
-                          {t("subscriptions.endsOn", {
-                            date: sub.currentPeriodEnd,
-                          })}
-                        </p>
-                      )}
-                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         )}
@@ -700,8 +754,8 @@ export function BillingContent() {
             PURCHASED PRODUCTS
         =================================================================== */}
         {billingData.purchases && billingData.purchases.length > 0 && (
-          <section className="space-y-6">
-            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
+          <section className="space-y-3">
+            <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
               {t("purchases.title")}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
@@ -731,13 +785,13 @@ export function BillingContent() {
                     <div className="space-y-2 mb-6">
                       <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
                         <span>{t("purchases.amount")}</span>
-                        <span className="font-mono text-slate-900 dark:text-white font-black bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
+                        <span className="font-body text-slate-900 dark:text-white font-black bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
                           {purchase.amount}
                         </span>
                       </div>
                       <div className="flex justify-between text-xs font-body text-slate-500 dark:text-white/40">
                         <span>{t("purchases.date")}</span>
-                        <span className="font-mono text-slate-800 dark:text-white/80 font-bold bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
+                        <span className="font-body text-slate-800 dark:text-white/80 font-bold bg-white/40 dark:bg-white/10 px-2 py-0.5 rounded border border-black/5 dark:border-white/10">
                           {purchase.purchasedAt}
                         </span>
                       </div>
@@ -745,11 +799,30 @@ export function BillingContent() {
 
                     {purchase.productId && (
                       <Button
-                        variant="secondary"
-                        className="w-full h-9 text-xs font-bold rounded-full gap-2 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md bg-white/80 dark:bg-white/5 dark:border-white/10"
+                        variant={purchase.isExpired ? "ghost" : "secondary"}
+                        className={`w-full h-10 text-sm font-bold rounded-xl gap-2 transition-all shadow-sm ${
+                          purchase.isExpired
+                            ? "opacity-50 cursor-not-allowed"
+                            : "hover:scale-[1.02] active:scale-[0.98] hover:shadow-md bg-primary hover:border-primary hover:border text-white dark:text-slate-900 dark:hover:text-primary hover:bg-primary/5 hover:text-primary"
+                        }`}
+                        disabled={purchase.isExpired}
+                        asChild={!purchase.isExpired}
                       >
-                        <Download className="w-3.5 h-3.5" />
-                        {t("purchases.download")}
+                        {purchase.isExpired ? (
+                          <>
+                            <AlertCircle className="w-3.5 h-3.5 text-red-500" />
+                            {t("status.expired")}
+                          </>
+                        ) : (
+                          <a
+                            href={`/api/downloads/${purchase.downloadToken}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            {t("purchases.download")}
+                          </a>
+                        )}
                       </Button>
                     )}
                   </div>
@@ -761,9 +834,9 @@ export function BillingContent() {
         {/* ===================================================================
             BILLING HISTORY - Glass Table
         =================================================================== */}
-        <section className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-0">
-            <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
+        <section className="space-y-3">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">
+            <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase flex items-center">
               {t("history.title")}
             </h2>
             <DropdownMenu>
@@ -783,32 +856,31 @@ export function BillingContent() {
                 align="end"
                 className="w-48 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-white/20 dark:border-white/10 rounded-2xl shadow-2xl"
               >
-                <DropdownMenuLabel className="font-heading text-xs uppercase tracking-wider text-slate-400">
-                  {t("history.filter.all")}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="opacity-50" />
                 <DropdownMenuCheckboxItem
                   checked={invoiceFilter === "All"}
                   onCheckedChange={() => setInvoiceFilter("All")}
-                  className="rounded-lg focus:bg-primary/10"
+                  className="rounded-lg focus:bg-primary/10 cursor-pointer"
                 >
                   {t("history.filter.all")}
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={invoiceFilter === "Paid"}
                   onCheckedChange={() => setInvoiceFilter("Paid")}
+                  className="rounded-lg focus:bg-primary/10 cursor-pointer"
                 >
                   {t("history.filter.paid")}
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={invoiceFilter === "Pending"}
                   onCheckedChange={() => setInvoiceFilter("Pending")}
+                  className="rounded-lg focus:bg-primary/10 cursor-pointer"
                 >
                   {t("history.filter.pending")}
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={invoiceFilter === "Failed"}
                   onCheckedChange={() => setInvoiceFilter("Failed")}
+                  className="rounded-lg focus:bg-primary/10 cursor-pointer"
                 >
                   {t("history.filter.failed")}
                 </DropdownMenuCheckboxItem>
@@ -872,13 +944,13 @@ export function BillingContent() {
                           key={invoice.id}
                           className="hover:bg-white/40 dark:hover:bg-white/5 transition-colors cursor-default"
                         >
-                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-mono text-xs whitespace-nowrap">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-body text-xs whitespace-nowrap">
                             {invoice.date}
                           </td>
                           <td className="px-3 py-3 md:px-8 md:py-5 text-slate-600 dark:text-slate-400 font-medium font-body max-w-[200px] truncate">
                             {invoice.description || t("history.invoice")}
                           </td>
-                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-mono">
+                          <td className="px-3 py-3 md:px-8 md:py-5 font-bold text-slate-900 dark:text-white font-body">
                             {invoice.amount}
                           </td>
                           <td className="px-3 py-3 md:px-8 md:py-5">
@@ -906,8 +978,8 @@ export function BillingContent() {
         {/* ===================================================================
             PAYMENT METHOD
         =================================================================== */}
-        <section className="space-y-6">
-          <h2 className="font-heading text-[10px] font-bold text-slate-400 tracking-[0.2em] uppercase">
+        <section className="space-y-3">
+          <h2 className="font-heading text-xs font-bold text-black/80 dark:text-white/80 tracking-widest uppercase mb-4">
             {t("paymentMethod.title")}
           </h2>
 
@@ -932,7 +1004,7 @@ export function BillingContent() {
                     </span>
                   </div>
                   <div className="relative z-10 space-y-1 mt-8">
-                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-mono text-xl">
+                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-body text-xl">
                       <span className="text-slate-400 dark:text-white/20 tracking-widest">
                         •••• •••• ••••
                       </span>
