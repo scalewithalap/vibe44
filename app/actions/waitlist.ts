@@ -33,6 +33,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { verifyAdmin } from "@/lib/admin";
 import { isWaitlistEnabled } from "@/lib/config/app";
 import { revalidatePath } from "next/cache";
@@ -118,7 +119,7 @@ export async function addToWaitlist(
         headersList.get("x-real-ip") ||
         headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         "unknown";
-      const rateLimitResult = await rateLimit(`waitlist:${ip}`, "free");
+      const rateLimitResult = await rateLimit(`waitlist:${ip}`, getDefaultTierId());
       if (!rateLimitResult.success) {
         const tCommon = await getTranslations("Common.serverErrors");
         return { success: false, error: tCommon("rateLimit") };

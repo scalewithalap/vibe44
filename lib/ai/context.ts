@@ -8,6 +8,7 @@
  */
 
 import { createServerClient } from "@/lib/supabase/server";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 
 // -----------------------------------------------------------------------------
@@ -68,7 +69,7 @@ export async function getUserContext(
       userId: user.id,
       email: user.email || "",
       name: user.full_name,
-      plan: user.subscription_tier || "free",
+      plan: user.subscription_tier || getDefaultTierId(),
       createdAt: user.created_at,
       subscriptionStatus,
     };

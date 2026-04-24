@@ -167,6 +167,82 @@ export async function GET(request: Request) {
       }
     }
 
+    // ─── Link guest purchases to new user ──────────────────────────────
+    // When a guest purchases a digital product or lifetime plan and
+    // later registers with the same email, link those orphaned purchase
+    // records to their new profile and apply the highest entitled tier.
+    try {
+      const {
+        data: { user: currentUser },
+      } = await supabase.auth.getUser();
+
+      if (currentUser?.email) {
+        const { purchases: purchasesTable } = await import("@/lib/db/schema");
+        const { isNull, and: andOp } = await import("drizzle-orm");
+
+        // Find all guest purchases matching this email
+        const guestPurchases = await db
+          .select({
+            id: purchasesTable.id,
+            tierGranted: purchasesTable.tierGranted,
+          })
+          .from(purchasesTable)
+          .where(
+            andOp(
+              eq(purchasesTable.buyerEmail, currentUser.email),
+              isNull(purchasesTable.userId),
+            ),
+          );
+
+        if (guestPurchases.length > 0) {
+          // Link all guest purchases to this user
+          await db
+            .update(purchasesTable)
+            .set({ userId: currentUser.id })
+            .where(
+              andOp(
+                eq(purchasesTable.buyerEmail, currentUser.email),
+                isNull(purchasesTable.userId),
+              ),
+            );
+
+          // Apply the highest entitled tier from linked purchases
+          const { updateProfileSubscription } =
+            await import("@/lib/payments/db-sync");
+          const { getTierRank } = await import("@/lib/config/pricing");
+
+          // Find the highest-ranked tier among linked purchases
+          let highestTier = "";
+          let highestRank = -1;
+          for (const p of guestPurchases) {
+            const rank = getTierRank(p.tierGranted);
+            if (rank > highestRank) {
+              highestRank = rank;
+              highestTier = p.tierGranted;
+            }
+          }
+
+          if (highestTier) {
+            await updateProfileSubscription({
+              userId: currentUser.id,
+              subscriptionTier: highestTier,
+              subscriptionId: "",
+              customerId: "",
+              subscriptionStatus: "active",
+            });
+          }
+
+          log.debug(
+            `[auth/callback] Linked ${guestPurchases.length} guest purchase(s) to user ${currentUser.id}`,
+          );
+        }
+      }
+    } catch (linkError) {
+      // Non-fatal: guest purchase linking failure should never block login
+      log.error("[auth/callback] Failed to link guest purchases");
+      captureError(linkError, "auth_callback_link_purchases");
+    }
+
     return NextResponse.redirect(`${origin}${next}`);
   }
 

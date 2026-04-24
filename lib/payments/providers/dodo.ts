@@ -616,16 +616,8 @@ export class DodoProvider implements PaymentProvider {
           tierToGrant = resolveProductIdToTier(productId || "");
         }
 
-        // Update user profile with tier
-        await updateProfileSubscription({
-          userId,
-          subscriptionTier: tierToGrant,
-          subscriptionId: paymentId,
-          customerId: customerId || "",
-          subscriptionStatus: "active",
-        });
-
-        // Save purchase record
+        // Save purchase record FIRST so resolveEffectiveTier() can see it
+        // when computing the highest entitlement during the profile update.
         await savePurchase({
           userId,
           provider: "dodo",
@@ -643,6 +635,19 @@ export class DodoProvider implements PaymentProvider {
             metadata?.email ||
             undefined,
         });
+
+        // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
+        // Digital product purchases (with metadata.productId) are NOT tier-granting
+        // — they only create purchase records with download tokens.
+        if (!metadata?.productId) {
+          await updateProfileSubscription({
+            userId,
+            subscriptionTier: tierToGrant,
+            subscriptionId: paymentId,
+            customerId: customerId || "",
+            subscriptionStatus: "active",
+          });
+        }
 
         // Convert affiliate referral if present
         if (referralId && amount > 0) {
@@ -695,7 +700,23 @@ export class DodoProvider implements PaymentProvider {
     }
 
     // Subscription payment — informational, subscription state is managed
-    // via subscription.* events
+    // via subscription.* events. But we still need to replenish credits.
+    if (userId) {
+      try {
+        const { resetUsage } = await import("@/lib/billing/usage");
+        await resetUsage(userId);
+        log.debug(
+          `[DodoProvider] Replenished credits for user ${userId} on payment.succeeded`,
+        );
+      } catch (creditError) {
+        log.error(
+          "[DodoProvider] Failed to replenish credits:",
+          creditError,
+        );
+        captureError(creditError, "dodo_credit_replenish_error");
+      }
+    }
+
     return {
       success: true,
       eventType: "invoice.paid",

@@ -32,6 +32,7 @@ import { newsletterSubscribers } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { verifyAdmin } from "@/lib/admin";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
@@ -96,7 +97,7 @@ export async function subscribeToNewsletter(
         headersList.get("x-real-ip") ||
         headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         "unknown";
-      const rateLimitResult = await rateLimit(`newsletter:${ip}`, "free");
+      const rateLimitResult = await rateLimit(`newsletter:${ip}`, getDefaultTierId());
       if (!rateLimitResult.success) {
         const tCommon = await getTranslations("Common.serverErrors");
         return { success: false, error: tCommon("rateLimit") };

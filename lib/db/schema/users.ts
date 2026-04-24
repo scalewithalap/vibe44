@@ -171,10 +171,10 @@ export const purchases = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
 
-    // User reference
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => profiles.id, { onDelete: "cascade" }),
+    // User reference (nullable for guest checkout — linked on registration)
+    userId: uuid("user_id").references(() => profiles.id, {
+      onDelete: "cascade",
+    }),
 
     // Provider info
     provider: text("provider").notNull(), // 'stripe', 'polar', 'lemon-squeezy', 'dodo'
@@ -201,6 +201,10 @@ export const purchases = pgTable(
     // Affiliate tracking (FK maintained by DB migration; relation in _relations.ts)
     referralId: uuid("referral_id"),
 
+    // Guest checkout: buyer email for linking purchases to registered users
+    /** Email of the buyer. Used to link guest purchases to user profiles on registration. */
+    buyerEmail: text("buyer_email"),
+
     // Timestamps
     purchasedAt: timestamp("purchased_at", { withTimezone: true }).defaultNow(),
     refundedAt: timestamp("refunded_at", { withTimezone: true }),
@@ -210,6 +214,7 @@ export const purchases = pgTable(
     index("purchases_provider_payment_id_idx").on(table.providerPaymentId),
     index("purchases_referral_id_idx").on(table.referralId),
     index("purchases_status_idx").on(table.status),
+    index("purchases_buyer_email_idx").on(table.buyerEmail),
   ],
 );
 

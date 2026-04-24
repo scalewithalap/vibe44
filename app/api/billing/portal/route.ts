@@ -19,6 +19,7 @@ import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const tBilling = await getTranslations("Billing.serverActions");
 
     // Rate limit
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }

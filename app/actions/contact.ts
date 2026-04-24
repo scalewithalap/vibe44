@@ -28,6 +28,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { headers, cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { sendContactNotificationEmail } from "@/lib/email";
 import { getContactSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";
@@ -115,7 +116,7 @@ export async function submitContactForm(input: {
 
     // 3. Rate limit by IP
     if (isRateLimitingEnabled()) {
-      const rateLimitResult = await rateLimit(`contact:${ip}`, "free");
+      const rateLimitResult = await rateLimit(`contact:${ip}`, getDefaultTierId());
 
       if (!rateLimitResult.success) {
         const tCommon = await getTranslations("Common.serverErrors");

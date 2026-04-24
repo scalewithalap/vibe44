@@ -38,6 +38,7 @@ import type {
 } from "../types";
 import {
   syncSubscriptionToDb,
+  updateProfileSubscription,
   getCustomerIdByUserId,
   saveCustomerId,
   getUserIdByCustomerId,
@@ -495,27 +496,8 @@ export class StripeProvider implements PaymentProvider {
       tierToGrant = mapProductNameToTier(productName);
     }
 
-    // Update user profile
-    const { db } = await import("@/lib/db");
-    const { profiles } = await import("@/lib/db/schema");
-    const { eq } = await import("drizzle-orm");
-
-    await db
-      .update(profiles)
-      .set({
-        subscriptionTier: tierToGrant,
-        customerId: customerId,
-        subscriptionStatus: "active",
-        updatedAt: new Date(),
-      })
-      .where(eq(profiles.id, userId));
-
-    log.debug(
-      `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
-        `for one-time payment ${session.id} (source: ${metadataTierId ? "metadata" : lineItemPriceId ? "priceId" : "productName"})`,
-    );
-
-    // Save purchase record to dedicated table
+    // Save purchase record FIRST so resolveEffectiveTier() can see it
+    // when computing the highest entitlement during the profile update.
     const amount = session.amount_total || 0;
     await savePurchase({
       userId,
@@ -530,6 +512,24 @@ export class StripeProvider implements PaymentProvider {
       productId: digitalProductId,
       email: session.customer_details?.email || undefined,
     });
+
+    // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
+    // Digital product purchases (with productId) are NOT tier-granting events —
+    // they only create purchase records with download tokens.
+    if (!digitalProductId) {
+      await updateProfileSubscription({
+        userId,
+        subscriptionTier: tierToGrant,
+        subscriptionId: session.id,
+        customerId,
+        subscriptionStatus: "active",
+      });
+    }
+
+    log.debug(
+      `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+        `for one-time payment ${session.id} (source: ${metadataTierId ? "metadata" : lineItemPriceId ? "priceId" : "productName"})`,
+    );
 
     // Convert affiliate referral if present
     if (referralId && amount > 0) {
@@ -684,6 +684,23 @@ export class StripeProvider implements PaymentProvider {
         captureError(error, "stripe_invoice_creation_error");
         // Don't fail the webhook - invoice creation is non-critical
       }
+
+      // Replenish credits on successful renewal payment.
+      // Resets credits_used to 0 so the user gets a fresh monthly allocation.
+      try {
+        const { resetUsage } = await import("@/lib/billing/usage");
+        await resetUsage(userId);
+        log.debug(
+          `[StripeProvider] Replenished credits for user ${userId} on invoice.paid`,
+        );
+      } catch (creditError) {
+        log.error(
+          "[StripeProvider] Failed to replenish credits:",
+          creditError,
+        );
+        captureError(creditError, "stripe_credit_replenish_error");
+        // Non-critical: credit failure should never block payment processing
+      }
     }
 
     return {
@@ -733,6 +750,43 @@ export class StripeProvider implements PaymentProvider {
           priceId,
           quantity: lineItem?.quantity ?? undefined,
         });
+        // Send payment failure notification email
+        try {
+          const billingEmail = invoice.customer_email || undefined;
+          if (billingEmail) {
+            const { sendPaymentFailedEmail } = await import("@/lib/email");
+            const { config: appConfig } = await import("@/lib/config/app");
+            const lineDescription =
+              invoice.lines.data[0]?.description || "Subscription";
+
+            await sendPaymentFailedEmail({
+              to: billingEmail,
+              name: invoice.customer_name || "there",
+              planName: lineDescription,
+              amount: `${(invoice.amount_due / 100).toFixed(2)} ${invoice.currency?.toUpperCase() || "USD"}`,
+              nextRetryDate: invoice.next_payment_attempt
+                ? new Date(
+                    invoice.next_payment_attempt * 1000,
+                  ).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "soon",
+              updatePaymentUrl: `${appConfig.app.url}/dashboard/billing`,
+            });
+            log.debug(
+              `[StripeProvider] Sent paymentFailed email to ${billingEmail}`,
+            );
+          }
+        } catch (emailError) {
+          log.error(
+            "[StripeProvider] Failed to send paymentFailed email:",
+            emailError,
+          );
+          captureError(emailError, "stripe_payment_failed_email_error");
+          // Non-critical: email failure should never block webhook processing
+        }
       }
     }
 

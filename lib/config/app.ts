@@ -221,12 +221,18 @@ export const config = {
       | "creem",
   },
 
-  /** Trial configuration */
+  /**
+   * Trial configuration.
+   *
+   * Trials are PER-PLAN: when a user clicks "Start Trial" on Starter,
+   * they get Starter access; on Pro, they get Pro access. The checkout
+   * route passes `trialDays` to the payment provider, and the webhook
+   * sets the user's tier based on the subscribed plan — no global
+   * "trialTier" is needed.
+   */
   trial: {
     /** Trial period in days (0 to disable) */
     durationDays: 0,
-    /** Tier to grant during trial */
-    trialTier: "pro",
   },
 
   /**

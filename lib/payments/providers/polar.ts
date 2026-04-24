@@ -44,6 +44,7 @@ import type {
 } from "../types";
 import {
   syncSubscriptionToDb,
+  updateProfileSubscription,
   getCustomerIdByUserId,
   saveCustomerId,
   getUserIdByCustomerId,
@@ -421,27 +422,7 @@ export class PolarProvider implements PaymentProvider {
           tierToGrant = mapProductNameToTier(productName);
         }
 
-        // Update user profile with tier
-        const { db } = await import("@/lib/db");
-        const { profiles } = await import("@/lib/db/schema");
-        const { eq } = await import("drizzle-orm");
-
-        await db
-          .update(profiles)
-          .set({
-            subscriptionTier: tierToGrant,
-            customerId: customerId,
-            subscriptionStatus: "active",
-            updatedAt: new Date(),
-          })
-          .where(eq(profiles.id, userId));
-
-        log.debug(
-          `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
-            `for checkout (product: ${productId}, source: ${metadataTierId ? "metadata" : productId ? "productId" : "productName"})`,
-        );
-
-        // Save purchase record for one-time payments (required for download tokens)
+        // Save purchase record FIRST so resolveEffectiveTier() can see it
         if (isOneTime) {
           await savePurchase({
             userId,
@@ -458,6 +439,24 @@ export class PolarProvider implements PaymentProvider {
               (data.customerEmail as string) || metadata?.email || undefined,
           });
         }
+
+        // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
+        // Digital product purchases (with metadata.productId) are NOT tier-granting
+        // — they only create purchase records with download tokens.
+        if (!metadata?.productId) {
+          await updateProfileSubscription({
+            userId,
+            subscriptionTier: tierToGrant,
+            subscriptionId: (data.id as string) || "",
+            customerId,
+            subscriptionStatus: "active",
+          });
+        }
+
+        log.debug(
+          `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+            `for checkout (product: ${productId}, source: ${metadataTierId ? "metadata" : productId ? "productId" : "productName"})`,
+        );
 
         // Convert affiliate referral if present
         if (referralId && amount && amount > 0) {
@@ -490,6 +489,21 @@ export class PolarProvider implements PaymentProvider {
       } catch (error) {
         log.error("[PolarProvider] Failed to create invoice:", error);
         captureError(error, "polar_invoice_creation_error");
+      }
+
+      // Replenish credits on successful renewal payment
+      try {
+        const { resetUsage } = await import("@/lib/billing/usage");
+        await resetUsage(userId);
+        log.debug(
+          `[PolarProvider] Replenished credits for user ${userId}`,
+        );
+      } catch (creditError) {
+        log.error(
+          "[PolarProvider] Failed to replenish credits:",
+          creditError,
+        );
+        captureError(creditError, "polar_credit_replenish_error");
       }
     }
 

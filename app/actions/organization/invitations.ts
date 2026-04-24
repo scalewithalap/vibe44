@@ -30,6 +30,7 @@ import {
   type OrgRole,
 } from "./_shared";
 import { isOrganizationsEnabled } from "@/lib/config/app";
+import { getDefaultTierId } from "@/lib/config/pricing";
 
 // -----------------------------------------------------------------------------
 // CREATE INVITATION
@@ -95,7 +96,7 @@ export async function createInvitation(
       .from(profiles)
       .where(eq(profiles.id, org.ownerId));
 
-    const ownerTier = ownerProfile?.subscriptionTier || "free";
+    const ownerTier = ownerProfile?.subscriptionTier || getDefaultTierId();
     const tierLimit = getMaxMembersForTier(ownerTier);
 
     // Seat-based billing overrides tier limit if purchased seats are higher
@@ -510,7 +511,7 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
       .from(profiles)
       .where(eq(profiles.id, invitation.org.ownerId));
 
-    const ownerTier = ownerProfile?.subscriptionTier || "free";
+    const ownerTier = ownerProfile?.subscriptionTier || getDefaultTierId();
     const tierLimit = getMaxMembersForTier(ownerTier);
 
     const effectiveLimit =

@@ -533,6 +533,26 @@ export function getTierCredits(tierId: string): number {
 }
 
 /**
+ * Returns a numeric rank for a tier based on its monthly price.
+ * Higher price = higher rank. Unknown/free tiers return 0.
+ *
+ * Used for tier hierarchy comparisons in the payment system to prevent
+ * higher-tier entitlements from being overwritten by lower-tier events.
+ *
+ * @example
+ * ```ts
+ * getTierRank("free")    // 0
+ * getTierRank("starter") // 4900
+ * getTierRank("pro")     // 9900
+ * ```
+ */
+export function getTierRank(tierId: string): number {
+  const tier = PRICING_TIERS[tierId];
+  if (!tier) return 0;
+  return tier.monthlyPriceInCents;
+}
+
+/**
  * Get the price ID for a tier based on the current payment provider.
  */
 export function getPriceId(

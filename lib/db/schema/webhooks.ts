@@ -9,6 +9,8 @@ import {
   integer,
   jsonb,
   index,
+  uniqueIndex,
+  sql,
 } from "./_drizzle";
 
 // =============================================================================
@@ -60,6 +62,10 @@ export const webhookLogs = pgTable(
     ),
     index("webhook_logs_provider_status_idx").on(table.provider, table.status),
     index("webhook_logs_event_id_idx").on(table.eventId),
+    // DB-level idempotency: prevents concurrent duplicate webhook processing
+    uniqueIndex("webhook_logs_provider_event_id_unique")
+      .on(table.provider, table.eventId)
+      .where(sql`event_id IS NOT NULL`),
   ],
 );
 

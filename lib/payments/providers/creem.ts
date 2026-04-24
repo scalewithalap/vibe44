@@ -49,7 +49,11 @@ import {
   logWebhookEventStart,
   logWebhookEventComplete,
 } from "../db-sync";
-import { isValidTierId, getDefaultTierId, PRICING_TIERS } from "@/lib/config/pricing";
+import {
+  isValidTierId,
+  getDefaultTierId,
+  PRICING_TIERS,
+} from "@/lib/config/pricing";
 // Creem SDK types available if needed: FlatCheckoutCompleted, FlatSubscriptionEvent, etc.
 // We use raw fetch() + typed responses instead of the SDK's route helpers.
 
@@ -492,15 +496,8 @@ export class CreemProvider implements PaymentProvider {
         const productName =
           product?.name ?? metadata?.productId ?? "One-time purchase";
 
-        // Update user profile with tier via shared utility
-        await updateProfileSubscription({
-          userId,
-          subscriptionTier: tier,
-          subscriptionId: order?.id || "",
-          customerId,
-          subscriptionStatus: "active",
-        });
-
+        // Save purchase record FIRST so resolveEffectiveTier() can see it
+        // when computing the highest entitlement during the profile update.
         await savePurchase({
           userId,
           provider: "creem",
@@ -514,6 +511,19 @@ export class CreemProvider implements PaymentProvider {
           productId: metadata?.productId,
           email: customer?.email || undefined,
         });
+
+        // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
+        // Digital product purchases (with metadata.productId) are NOT tier-granting
+        // — they only create purchase records with download tokens.
+        if (!metadata?.productId) {
+          await updateProfileSubscription({
+            userId,
+            subscriptionTier: tier,
+            subscriptionId: order?.id || "",
+            customerId,
+            subscriptionStatus: "active",
+          });
+        }
 
         if (referralId && amount > 0) {
           await convertAffiliateReferral(referralId, amount);
@@ -679,6 +689,16 @@ export class CreemProvider implements PaymentProvider {
           ? new Date(data.current_period_end_date as string)
           : undefined,
       });
+
+      // Replenish credits on successful renewal payment
+      try {
+        const { resetUsage } = await import("@/lib/billing/usage");
+        await resetUsage(userId);
+        log.debug(`[CreemProvider] Replenished credits for user ${userId}`);
+      } catch (creditError) {
+        log.error("[CreemProvider] Failed to replenish credits:", creditError);
+        captureError(creditError, "creem_credit_replenish_error");
+      }
     }
 
     return {

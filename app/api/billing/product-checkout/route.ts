@@ -38,6 +38,7 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { eq } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Rate limit
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }
@@ -188,7 +189,7 @@ export async function POST(request: NextRequest) {
             id: userId,
             email: guestEmail,
             fullName: guestName,
-            subscriptionTier: "free",
+            subscriptionTier: getDefaultTierId(),
             role: "user",
           });
         } catch {

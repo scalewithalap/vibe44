@@ -16,6 +16,7 @@ import { os, ORPCError } from "@orpc/server";
 import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { eq } from "drizzle-orm";
 
 // -----------------------------------------------------------------------------
@@ -91,7 +92,7 @@ const authMiddleware = base.middleware(async ({ next }) => {
         id: user.id,
         email: user.email ?? "",
         role: profile?.role ?? "user",
-        subscriptionTier: profile?.subscriptionTier ?? "free",
+        subscriptionTier: profile?.subscriptionTier ?? getDefaultTierId(),
       },
     },
   });

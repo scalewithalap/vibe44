@@ -24,7 +24,7 @@ import {
   purchases,
   organizations,
 } from "@/lib/db/schema";
-import { eq, and, inArray, desc, isNull } from "drizzle-orm";
+import { eq, and, ne, inArray, desc, isNull } from "drizzle-orm";
 import type {
   PaymentProviderType,
   SubscriptionStatus,
@@ -37,6 +37,7 @@ import {
   getDefaultTierId,
   isOrganizationsEnabled,
 } from "@/lib/config";
+import { getTierRank } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -72,6 +73,12 @@ export interface UpdateProfileData {
   subscriptionId: string;
   customerId: string;
   subscriptionStatus: SubscriptionStatus;
+  /**
+   * When processing a subscription.deleted event, pass the subscriptionId
+   * being canceled so resolveEffectiveTier() can exclude it when checking
+   * for other active subscriptions (prevents false "active sub found" match).
+   */
+  excludeSubscriptionId?: string;
 }
 
 // =============================================================================
@@ -193,31 +200,34 @@ export async function syncSubscriptionToDb(
  * Updates the profile with subscription info for quick access.
  * This denormalizes subscription data to the profile for faster queries.
  *
+ * TIER HIERARCHY ENFORCEMENT:
+ * This function uses `resolveEffectiveTier()` to compute the highest
+ * active entitlement across all sources (active subscriptions, lifetime
+ * purchases, and the incoming webhook event) before writing to the profile.
+ * It NEVER overwrites a higher-tier entitlement with a lower-tier state.
+ *
  * @param data - Profile subscription data
  */
 export async function updateProfileSubscription(
   data: UpdateProfileData,
 ): Promise<void> {
-  const { userId, subscriptionId, customerId } = data;
+  const { userId, subscriptionId, customerId, excludeSubscriptionId } = data;
   let { subscriptionTier, subscriptionStatus } = data;
 
-  // LIFETIME FALLBACK: When a recurring subscription is canceled and the tier
-  // is being reset to free, check if the user owns a lifetime purchase.
-  // If so, restore them to their lifetime tier instead of downgrading to free.
-  if (
-    subscriptionStatus === "canceled" &&
-    subscriptionTier === getDefaultTierId()
-  ) {
-    const lifetimeTier = await getLifetimeFallbackTier(userId);
-    if (lifetimeTier) {
-      subscriptionTier = lifetimeTier;
-      subscriptionStatus = "active";
-      log.debug(
-        `[db-sync] Lifetime fallback: user ${userId} restored to "${lifetimeTier}" tier ` +
-          `instead of "${getDefaultTierId()}" after subscription cancellation.`,
-      );
-    }
-  }
+  // Resolve the effective (highest) tier across all entitlement sources.
+  // This prevents:
+  // - Cancellation from leaving the old tier instead of resetting to free
+  // - Lower-tier subscriptions from overwriting higher lifetime purchases
+  // - Cross-interval upgrades from causing transient downgrades
+  const resolved = await resolveEffectiveTier(
+    userId,
+    subscriptionTier,
+    subscriptionStatus,
+    excludeSubscriptionId,
+  );
+
+  subscriptionTier = resolved.tier;
+  subscriptionStatus = resolved.status;
 
   await db
     .update(profiles)
@@ -229,6 +239,105 @@ export async function updateProfileSubscription(
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, userId));
+}
+
+// =============================================================================
+// TIER HIERARCHY RESOLUTION
+// =============================================================================
+
+/** Statuses that represent an active entitlement (user should retain access). */
+const ACTIVE_LIKE_STATUSES: ReadonlySet<SubscriptionStatus> = new Set([
+  "active",
+  "trialing",
+  "past_due",
+]);
+
+/**
+ * Resolves the effective (highest) tier for a user across all entitlement sources.
+ *
+ * ENTITLEMENT SOURCES (ranked by getTierRank, not by order):
+ * 1. Incoming tier from the current webhook event (if status is active-like)
+ * 2. Lifetime purchase tier from the purchases table
+ * 3. Other active subscription tiers from the subscriptions table
+ *
+ * This function is the CORE GUARD that prevents tier regression.
+ * It ensures that a cancellation of a lower-tier subscription never
+ * overwrites a higher-tier lifetime purchase, and vice versa.
+ *
+ * @param userId - Internal user ID
+ * @param incomingTier - Tier derived from the webhook event's priceId
+ * @param incomingStatus - Status from the webhook event
+ * @param excludeSubscriptionId - Subscription ID to exclude (the one being canceled)
+ * @returns The highest-ranked tier and its effective status
+ */
+async function resolveEffectiveTier(
+  userId: string,
+  incomingTier: string,
+  incomingStatus: SubscriptionStatus,
+  excludeSubscriptionId?: string,
+): Promise<{ tier: string; status: SubscriptionStatus }> {
+  // Candidate tiers: { tier, status, source } — we'll pick the highest rank
+  const candidates: Array<{
+    tier: string;
+    status: SubscriptionStatus;
+    source: string;
+  }> = [];
+
+  // 1. Incoming tier (only if the subscription is still active-like)
+  if (ACTIVE_LIKE_STATUSES.has(incomingStatus)) {
+    candidates.push({
+      tier: incomingTier,
+      status: incomingStatus,
+      source: "incoming",
+    });
+  }
+
+  // 2. Lifetime purchase tier (highest completed purchase with no productId)
+  const lifetimeTier = await getLifetimeFallbackTier(userId);
+  if (lifetimeTier) {
+    candidates.push({
+      tier: lifetimeTier,
+      status: "active",
+      source: "lifetime",
+    });
+  }
+
+  // 3. Other active subscriptions (handles cross-interval upgrades)
+  //    Exclude the subscription being canceled to avoid false matches.
+  const otherActiveSub = await getHighestActiveSubscriptionTier(
+    userId,
+    excludeSubscriptionId,
+  );
+  if (otherActiveSub) {
+    candidates.push({
+      tier: otherActiveSub,
+      status: "active",
+      source: "other_subscription",
+    });
+  }
+
+  // No active entitlements → fall back to default (free) tier
+  if (candidates.length === 0) {
+    log.debug(
+      `[db-sync] resolveEffectiveTier: user ${userId} has no active entitlements. ` +
+        `Falling back to "${getDefaultTierId()}".`,
+    );
+    return { tier: getDefaultTierId(), status: incomingStatus };
+  }
+
+  // Pick the candidate with the highest tier rank
+  candidates.sort((a, b) => getTierRank(b.tier) - getTierRank(a.tier));
+  const winner = candidates[0];
+
+  if (isDevMode()) {
+    log.debug(
+      `[db-sync] resolveEffectiveTier: user ${userId} → ` +
+        `tier="${winner.tier}" (source: ${winner.source}), ` +
+        `candidates: [${candidates.map((c) => `${c.tier}(${c.source})`).join(", ")}]`,
+    );
+  }
+
+  return { tier: winner.tier, status: winner.status };
 }
 
 /**
@@ -258,6 +367,54 @@ export async function getLifetimeFallbackTier(
     .limit(1);
 
   return lifetimePurchase[0]?.tierGranted ?? null;
+}
+
+/**
+ * Finds the highest-tier active subscription for a user, excluding a specific subscription.
+ * Used during cancellation processing to check if the user has OTHER active subscriptions
+ * (e.g., during cross-interval upgrades where both old and new subs exist briefly).
+ *
+ * @param userId - Internal user ID
+ * @param excludeSubscriptionId - Provider subscription ID to exclude
+ * @returns The highest tier among active subs, or null if none found
+ */
+async function getHighestActiveSubscriptionTier(
+  userId: string,
+  excludeSubscriptionId?: string,
+): Promise<string | null> {
+  // Build where conditions
+  const conditions = [
+    eq(subscriptions.userId, userId),
+    eq(subscriptions.status, "active"),
+  ];
+
+  if (excludeSubscriptionId) {
+    conditions.push(
+      ne(subscriptions.providerSubscriptionId, excludeSubscriptionId),
+    );
+  }
+
+  const activeSubs = await db
+    .select({ priceId: subscriptions.priceId })
+    .from(subscriptions)
+    .where(and(...conditions));
+
+  if (activeSubs.length === 0) return null;
+
+  // Map each subscription's priceId to a tier, pick the highest
+  let highestTier: string | null = null;
+  let highestRank = -1;
+
+  for (const sub of activeSubs) {
+    const tier = mapPriceIdToTier(sub.priceId ?? "");
+    const rank = getTierRank(tier);
+    if (rank > highestRank) {
+      highestRank = rank;
+      highestTier = tier;
+    }
+  }
+
+  return highestTier;
 }
 
 /**
@@ -482,11 +639,31 @@ export async function isWebhookEventProcessed(
       eq(webhookLogs.provider, provider),
       eq(webhookLogs.eventId, eventId),
     ),
-    columns: { id: true, status: true },
+    columns: { id: true, status: true, lastAttemptAt: true },
   });
 
-  // Already processed successfully or still processing
-  return existing?.status === "success" || existing?.status === "processing";
+  // Already processed successfully — skip
+  if (existing?.status === "success") return true;
+
+  // ZOMBIE RECOVERY: If status is "processing" but the record is older than
+  // 5 minutes, the handler likely crashed mid-execution. Allow reprocessing
+  // so the event isn't permanently stuck.
+  if (existing?.status === "processing") {
+    const ZOMBIE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
+    const lastAttempt = existing.lastAttemptAt;
+    if (lastAttempt) {
+      const ageMs = Date.now() - new Date(lastAttempt).getTime();
+      if (ageMs > ZOMBIE_THRESHOLD_MS) {
+        log.warn(
+          `[db-sync] Zombie webhook detected: ${provider}/${eventId} has been "processing" for ${Math.round(ageMs / 1000)}s. Allowing reprocessing.`,
+        );
+        return false; // Allow reprocessing
+      }
+    }
+    return true; // Still actively processing (within threshold)
+  }
+
+  return false;
 }
 
 /**
@@ -556,7 +733,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
   const [purchase] = await db
     .insert(purchases)
     .values({
-      userId: data.userId,
+      userId: data.userId || null,
       provider: data.provider,
       providerPaymentId: data.providerPaymentId,
       providerCustomerId: data.providerCustomerId,
@@ -566,6 +743,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
       productName: data.productName,
       referralId: data.referralId,
       productId: data.productId,
+      buyerEmail: data.email || null,
       status: "completed",
     })
     .returning({ id: purchases.id });

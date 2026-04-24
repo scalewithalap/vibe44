@@ -17,6 +17,7 @@ import { getSTTProvider, isSTTEnabled } from "@/lib/voice";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -51,7 +52,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Rate limit to prevent abuse of paid API credits
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }

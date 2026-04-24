@@ -264,7 +264,7 @@ export async function POST(request: NextRequest) {
         }
       } else {
         // IP-based limiting for guests (stricter)
-        const result = await rateLimit(clientIP, "free");
+        const result = await rateLimit(clientIP, getDefaultTierId());
         if (!result.success) {
           return createRateLimitResponse(result);
         }

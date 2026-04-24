@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     const tBilling = await getTranslations("Billing.serverActions");
 
     // Rate limit
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }

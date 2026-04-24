@@ -22,6 +22,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { validateAndResolveDownloadToken } from "@/lib/downloads";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { isDigitalProductsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -46,7 +47,7 @@ export async function GET(
     }
 
     // Rate limit to prevent abuse (IP-based, free tier)
-    const rateLimitResult = await checkRateLimit(request, "free");
+    const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
     if (!rateLimitResult.success) {
       return createRateLimitResponse(rateLimitResult);
     }

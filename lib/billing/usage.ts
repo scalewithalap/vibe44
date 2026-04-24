@@ -37,6 +37,7 @@
  */
 
 import { isCreditsEnabled, getTierCredits } from "@/lib/config";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { log } from "@/lib/system/logger";
@@ -258,9 +259,15 @@ export async function checkUsageLimit(
     return { allowed: false, remaining: 0, tier: "unknown" };
   }
 
-  const tier = user[0].subscriptionTier ?? "free";
+  const tier = user[0].subscriptionTier ?? getDefaultTierId();
   const creditsUsed = user[0].creditsUsed ?? 0;
   const creditsLimit = getCreditsForTier(tier);
+
+  // Handle unlimited credits sentinel (-1)
+  if (creditsLimit === -1) {
+    return { allowed: true, remaining: Infinity, tier };
+  }
+
   const remaining = creditsLimit - creditsUsed;
 
   return {
@@ -303,9 +310,15 @@ export async function getUsageStats(userId: string): Promise<UsageStats> {
     };
   }
 
-  const tier = user[0].subscriptionTier ?? "free";
+  const tier = user[0].subscriptionTier ?? getDefaultTierId();
   const used = user[0].creditsUsed ?? 0;
   const limit = getCreditsForTier(tier);
+
+  // Handle unlimited credits sentinel (-1)
+  if (limit === -1) {
+    return { used, limit: Infinity, remaining: Infinity, percentUsed: 0, tier };
+  }
+
   const remaining = Math.max(0, limit - used);
   const percentUsed = limit > 0 ? Math.round((used / limit) * 100) : 100;
 

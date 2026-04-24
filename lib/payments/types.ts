@@ -425,7 +425,8 @@ export interface SeatUpdate {
  * Data for recording a one-time purchase.
  */
 export interface PurchaseRecord {
-  userId: string;
+  /** User ID. Optional for guest checkout — linked on registration. */
+  userId?: string;
   provider: PaymentProviderType;
   providerPaymentId: string;
   providerCustomerId: string;

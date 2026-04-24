@@ -652,63 +652,6 @@ ALTER PUBLICATION supabase_realtime ADD TABLE ai_messages;
 ALTER TABLE ai_conversations REPLICA IDENTITY FULL;
 ALTER TABLE ai_messages REPLICA IDENTITY FULL;
 
--- =============================================================================
--- BLOG POSTS TABLE
--- =============================================================================
-
-CREATE TABLE IF NOT EXISTS posts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  slug TEXT NOT NULL UNIQUE,
-  title TEXT NOT NULL,
-  excerpt TEXT,
-  content TEXT NOT NULL,
-  cover_image TEXT,
-  author_id UUID REFERENCES profiles(id),
-  published BOOLEAN DEFAULT false,
-  published_at TIMESTAMPTZ,
-  meta_title TEXT,
-  meta_description TEXT,
-  view_count INTEGER DEFAULT 0,
-  locale TEXT DEFAULT 'en',
-  created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
-);
-
-ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
-
--- Consolidated SELECT policy (public read for published, author read for drafts)
-CREATE POLICY "Public and author read access"
-ON posts FOR SELECT
-USING (
-  published = true OR (select auth.uid()) = author_id
-);
-
--- Authors or admins can insert posts (M1 audit fix: admin override)
-CREATE POLICY "Authors or admins can insert posts"
-ON posts FOR INSERT
-WITH CHECK (
-  (select auth.uid()) = author_id
-  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
-);
-
-CREATE POLICY "Authors or admins can update posts"
-ON posts FOR UPDATE
-USING (
-  (select auth.uid()) = author_id
-  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
-);
-
-CREATE POLICY "Authors or admins can delete posts"
-ON posts FOR DELETE
-USING (
-  (select auth.uid()) = author_id
-  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
-);
-
-CREATE INDEX IF NOT EXISTS idx_posts_slug ON posts(slug);
-CREATE INDEX IF NOT EXISTS idx_posts_published ON posts(published);
-CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);
-CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at DESC);
 
 -- =============================================================================
 -- GENERATED LEGAL DOCS TABLE
@@ -1060,7 +1003,7 @@ CREATE TRIGGER affiliates_updated_at
 
 CREATE TABLE IF NOT EXISTS purchases (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE,  -- Nullable for guest checkout (S23)
   provider TEXT NOT NULL,
   provider_payment_id TEXT NOT NULL,
   provider_customer_id TEXT NOT NULL,
@@ -1076,6 +1019,9 @@ CREATE TABLE IF NOT EXISTS purchases (
   download_expires_at TIMESTAMPTZ,    -- When the download token expires
 
   referral_id UUID REFERENCES referrals(id) ON DELETE SET NULL,
+  -- Guest checkout: buyer email for linking purchases to registered users (S24)
+  buyer_email TEXT,
+
   purchased_at TIMESTAMPTZ DEFAULT now(),
   refunded_at TIMESTAMPTZ
 );
@@ -1088,12 +1034,19 @@ CREATE POLICY "Users can view own purchases"
 
 CREATE POLICY "Service role can insert purchases"
   ON purchases FOR INSERT
-  WITH CHECK ((SELECT (SELECT auth.role()) = 'service_role'));
+  WITH CHECK ((SELECT auth.role()) = 'service_role');
+
+-- SECURITY: Service-role only UPDATE for purchases (refund webhook sets status/refunded_at)
+CREATE POLICY "Service role can update purchases"
+  ON purchases FOR UPDATE
+  USING ((SELECT auth.role()) = 'service_role');
 
 CREATE INDEX IF NOT EXISTS purchases_user_id_idx ON purchases(user_id);
 CREATE INDEX IF NOT EXISTS purchases_provider_payment_id_idx ON purchases(provider_payment_id);
 CREATE INDEX IF NOT EXISTS purchases_referral_id_idx ON purchases(referral_id);
 CREATE INDEX IF NOT EXISTS purchases_status_idx ON purchases(status);
+CREATE INDEX IF NOT EXISTS purchases_buyer_email_idx ON purchases(buyer_email)
+  WHERE buyer_email IS NOT NULL;
 
 -- Digital product indexes (partial — only non-null rows)
 CREATE INDEX IF NOT EXISTS idx_purchases_download_token ON purchases(download_token)
@@ -1384,11 +1337,57 @@ CREATE INDEX IF NOT EXISTS webhook_logs_event_id_idx ON webhook_logs(event_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_logs_event_type ON webhook_logs(event_type);
 CREATE INDEX IF NOT EXISTS idx_webhook_logs_next_retry_at ON webhook_logs(next_retry_at);
 
+-- Idempotency: prevents concurrent duplicate webhook processing at DB level.
+-- Partial index: only applies where event_id IS NOT NULL.
+CREATE UNIQUE INDEX IF NOT EXISTS webhook_logs_provider_event_id_unique
+  ON webhook_logs (provider, event_id)
+  WHERE event_id IS NOT NULL;
+
+-- =============================================================================
+-- TIER CREDITS LOOKUP TABLE
+-- =============================================================================
+-- Database-side mirror of PRICING_TIERS[*].credits from lib/config/pricing.ts.
+-- Used by deduct_credits RPC to avoid hardcoding tier names/limits.
+-- Managed by application migrations — NOT by end users.
+-- SYNC: Rows must match PRICING_TIERS[*].credits in lib/config/pricing.ts
+
+CREATE TABLE IF NOT EXISTS tier_credits (
+  tier_id TEXT PRIMARY KEY,
+  credits_limit INTEGER NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);
+
+-- Seed with current tier configuration.
+-- ┌──────────────────────────────────────────────────────────────────────┐
+-- │ SYNC: These values MUST match lib/config/pricing.ts                │
+-- │                                                                    │
+-- │   tier_id    ← TIER_IDS constant   ← PRICING_TIERS[id].credits    │
+-- │   'free'     ← TIER_IDS.TIER1      ← PRICING_TIERS.free.credits   │
+-- │   'starter'  ← TIER_IDS.TIER2      ← PRICING_TIERS.starter.credits│
+-- │   'pro'      ← TIER_IDS.TIER3      ← PRICING_TIERS.pro.credits    │
+-- │                                                                    │
+-- │ If you rename a tier or change credits, update BOTH files.         │
+-- └──────────────────────────────────────────────────────────────────────┘
+INSERT INTO tier_credits (tier_id, credits_limit) VALUES
+  ('free', 100),       -- TIER_IDS.TIER1
+  ('starter', 1000),   -- TIER_IDS.TIER2
+  ('pro', 10000)       -- TIER_IDS.TIER3
+ON CONFLICT (tier_id) DO UPDATE SET
+  credits_limit = EXCLUDED.credits_limit,
+  updated_at = now();
+
+ALTER TABLE tier_credits ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Anyone can read tier_credits"
+  ON tier_credits FOR SELECT
+  USING (true);
+
 -- =============================================================================
 -- ATOMIC CREDIT DEDUCTION FUNCTION
 -- =============================================================================
 -- RPC function for atomic credit deduction with row-level locking.
 -- Uses pessimistic locking (FOR UPDATE) to prevent race conditions.
+-- Reads credit limits from tier_credits table (no hardcoded tier names).
 -- 
 -- USAGE (from TypeScript):
 --   const { data, error } = await supabase.rpc('deduct_credits', {
@@ -1423,9 +1422,9 @@ BEGIN
     );
   END IF;
 
-  -- SECURITY: Prevent IDOR — caller can only deduct their own credits (S1 audit fix)
-  -- Allow service_role to deduct on behalf of users (M2 audit fix)
-  IF p_user_id != (SELECT auth.uid()) AND (SELECT (SELECT auth.role()) != 'service_role') THEN
+  -- SECURITY: Prevent IDOR — caller can only deduct their own credits
+  -- Allow service_role to deduct on behalf of users
+  IF p_user_id != (SELECT auth.uid()) AND (SELECT auth.role()) != 'service_role' THEN
     RETURN jsonb_build_object(
       'success', false,
       'error', 'UNAUTHORIZED',
@@ -1434,7 +1433,9 @@ BEGIN
   END IF;
 
   -- Acquire exclusive lock on the user's profile row
-  SELECT 
+  -- SYNC: 'free' fallback must match TIER_IDS.TIER1 in lib/config/pricing.ts
+  -- (profiles.subscription_tier DEFAULT is also 'free', so NULL should never occur)
+  SELECT
     COALESCE(subscription_tier, 'free'),
     COALESCE(credits_used, 0)
   INTO v_current_tier, v_credits_used
@@ -1450,13 +1451,30 @@ BEGIN
     );
   END IF;
 
-  -- Calculate credit limit based on tier
-  v_credits_limit := CASE v_current_tier
-    WHEN 'free' THEN 100
-    WHEN 'starter' THEN 1000
-    WHEN 'pro' THEN 10000
-    ELSE 100
-  END;
+  -- Dynamic tier-to-credits lookup from tier_credits table.
+  -- Falls back to 100 (free tier default) if tier not found.
+  SELECT COALESCE(tc.credits_limit, 100)
+  INTO v_credits_limit
+  FROM (SELECT v_current_tier AS tid) AS q
+  LEFT JOIN public.tier_credits tc ON tc.tier_id = q.tid;
+
+  -- Handle NULL case (tier not in table at all)
+  IF v_credits_limit IS NULL THEN
+    v_credits_limit := 100;
+  END IF;
+
+  -- Handle unlimited credits sentinel (-1).
+  -- If the tier has unlimited credits, auto-succeed without modifying balance.
+  IF v_credits_limit = -1 THEN
+    RETURN jsonb_build_object(
+      'success', true,
+      'credits_used', v_credits_used,
+      'credits_remaining', -1,
+      'credits_limit', -1,
+      'tier', v_current_tier,
+      'amount_deducted', p_amount
+    );
+  END IF;
 
   v_remaining := v_credits_limit - v_credits_used;
 
@@ -1473,9 +1491,9 @@ BEGIN
 
   -- Atomically deduct credits
   v_new_credits_used := v_credits_used + p_amount;
-  
+
   UPDATE profiles
-  SET 
+  SET
     credits_used = v_new_credits_used,
     updated_at = NOW()
   WHERE id = p_user_id;
@@ -1512,9 +1530,8 @@ $$;
 
 GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO authenticated;
 
-COMMENT ON FUNCTION public.deduct_credits IS 
-'Atomically deducts credits from a user account using row-level locking. 
-Prevents race conditions that could allow spending more credits than available.';
+COMMENT ON FUNCTION public.deduct_credits IS
+  'Atomically deducts AI credits with row-level locking. Reads limits from tier_credits table. Returns JSON with success/failure, remaining balance, and tier info.';
 
 
 -- =============================================================================

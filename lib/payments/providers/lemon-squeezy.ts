@@ -49,6 +49,7 @@ import type {
 } from "../types";
 import {
   syncSubscriptionToDb,
+  updateProfileSubscription,
   getCustomerIdByUserId,
   saveCustomerId,
   getUserIdByCustomerId,
@@ -664,6 +665,21 @@ export class LemonSqueezyProvider implements PaymentProvider {
         );
         captureError(error, "lemon_squeezy_invoice_creation_error");
       }
+
+      // Replenish credits on successful renewal payment
+      try {
+        const { resetUsage } = await import("@/lib/billing/usage");
+        await resetUsage(userId);
+        log.debug(
+          `[LemonSqueezyProvider] Replenished credits for user ${userId}`,
+        );
+      } catch (creditError) {
+        log.error(
+          "[LemonSqueezyProvider] Failed to replenish credits:",
+          creditError,
+        );
+        captureError(creditError, "lemon_squeezy_credit_replenish_error");
+      }
     }
 
     return {
@@ -772,27 +788,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         );
       }
 
-      // 3. Update user's profile with the granted tier
-      const { db } = await import("@/lib/db");
-      const { profiles } = await import("@/lib/db/schema");
-      const { eq } = await import("drizzle-orm");
-
-      await db
-        .update(profiles)
-        .set({
-          subscriptionTier: tierToGrant,
-          customerId: customerId,
-          subscriptionStatus: "active",
-          updatedAt: new Date(),
-        })
-        .where(eq(profiles.id, userId));
-
-      log.debug(
-        `[LemonSqueezyProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
-          `for order ${event.data.id} (variant: ${variantId})`,
-      );
-
-      // 4. Save purchase record (always — required for download tokens)
+      // 3. Save purchase record FIRST so resolveEffectiveTier() can see it
       const amount = Number(attrs.total) || Number(attrs.subtotal) || 0;
       await savePurchase({
         userId,
@@ -807,6 +803,24 @@ export class LemonSqueezyProvider implements PaymentProvider {
         productId: event.meta.custom_data?.productId,
         email: String(attrs.user_email || "") || undefined,
       });
+
+      // 4. Only update profile tier for TIER-GRANTING purchases (lifetime plans).
+      // Digital product purchases (with custom_data.productId) are NOT tier-granting
+      // — they only create purchase records with download tokens.
+      if (!event.meta.custom_data?.productId) {
+        await updateProfileSubscription({
+          userId,
+          subscriptionTier: tierToGrant,
+          subscriptionId: event.data.id,
+          customerId,
+          subscriptionStatus: "active",
+        });
+      }
+
+      log.debug(
+        `[LemonSqueezyProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+          `for order ${event.data.id} (variant: ${variantId})`,
+      );
 
       // 5. Convert affiliate referral if present
       if (referralId && amount > 0) {
