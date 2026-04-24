@@ -143,10 +143,13 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 **Built-in security:**
 
 - ✅ Webhook idempotency via `webhook_logs` (no duplicate processing)
+- ✅ Decoupled Billing Architecture — `TIER_IDS` central registry eliminating hardcoded tiers
+- ✅ Digital Product Fulfillment — Secure downloads decoupled from tier-granting logic
 - ✅ HMAC-SHA256 signature verification on every webhook
 - ✅ Replay protection with timestamp validation
 - ✅ Guest Checkout — friction-free payments without account creation
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
+- ✅ Lifetime Access Rendering — Dynamic active subscription state for lifetime purchases
 - ✅ Atomic credit deduction with PostgreSQL `FOR UPDATE` row locking
 - ✅ Token-Based Fulfillment — Secure signed download links for digital products
 - ✅ Independent billing toggles — credits and seats independently enabled; seat billing auto-disables when orgs disabled

@@ -94,6 +94,8 @@ Create `app/actions/new-feature.ts` following the 4-step pattern (auth → valid
 - [ ] Schema updated in `lib/db/schema/` and re-exported from `lib/db/schema.ts`
 - [ ] Database pushed with `npm run db:push`
 - [ ] RLS policies added in `supabase/schema.sql` and applied
+- [ ] Ensure `purchases` table mutations (if added) restrict access to `service_role`
+- [ ] Idempotency constraints verified for webhook event tables
 - [ ] Indexes added for frequently queried columns
 - [ ] Server actions created with 4-step pattern
 - [ ] TypeScript compiles (`npx tsc --noEmit`)

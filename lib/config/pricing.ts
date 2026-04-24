@@ -44,8 +44,8 @@
  * =============================================================================
  *
  * 1. Change the `name` field (display name).
- * 2. Change the string value in `TIER_IDS` (e.g., `TIER2: "growth"`).
- * 3. Because `TIER_IDS` uses positional keys (`TIER1`, `TIER2`), changing the
+ * 2. Change the string value in `TIER_IDS` (e.g., `TIER_TWO: "growth"`).
+ * 3. Because `TIER_IDS` uses positional keys (`TIER_ONE`, `TIER_TWO`), changing the
  *    string value automatically propagates throughout the app via computed keys.
  * 4. Note: If you change the string value of an existing tier, you need a
  *    database migration to update existing users:
@@ -89,11 +89,11 @@
  * =============================================================================
  *
  * - Exactly ONE tier must have `isDefault: true` (the fallback tier).
- * - The `id` field MUST match the computed key (e.g., `id: TIER_IDS.TIER3`).
+ * - The `id` field MUST match the computed key (e.g., `id: TIER_IDS.TIER_THREE`).
  * - Prices are in CENTS (e.g., $29/mo = 2900).
  * - NEVER hardcode tier ID strings (e.g. `"pro"`) in the codebase.
  * - ALWAYS use semantic helpers: `isDefaultTier()`, `isPaidTier()`, `isHighestTier()`.
- * - If you must reference a specific tier, use the constant: `TIER_IDS.TIER3`.
+ * - If you must reference a specific tier, use the constant: `TIER_IDS.TIER_THREE`.
  *
  * =============================================================================
  */
@@ -231,20 +231,20 @@ export interface PricingTierConfig {
 /**
  * Canonical tier ID constants — the SINGLE SOURCE OF TRUTH for tier names.
  *
- * Keys are positional (TIER1, TIER2, …) so renaming a plan (e.g. "starter" →
+ * Keys are positional (TIER_ONE, TIER_TWO, …) so renaming a plan (e.g. "starter" →
  * "growth") only requires changing the string value, not the key.
  *
  * All code that needs to reference a specific tier by name MUST use these
- * constants (e.g. `TIER_IDS.TIER1`) instead of hardcoded strings like `"free"`.
+ * constants (e.g. `TIER_IDS.TIER_ONE`) instead of hardcoded strings like `"free"`.
  *
  * To add a new tier:
  * 1. Add a new constant here (e.g. `TIER4: "agency"`).
  * 2. Add the corresponding entry in `PRICING_TIERS` below.
  */
 export const TIER_IDS = {
-  TIER1: "free",
-  TIER2: "starter",
-  TIER3: "pro",
+  TIER_ONE: "free",
+  TIER_TWO: "starter",
+  TIER_THREE: "pro",
 } as const;
 
 /** Type-safe union of all tier ID values. */
@@ -264,9 +264,9 @@ export type TierIdValue = (typeof TIER_IDS)[keyof typeof TIER_IDS];
  * All validations, rate limits, and billing logic adapt automatically.
  */
 export const PRICING_TIERS: Record<string, PricingTierConfig> = {
-  [TIER_IDS.TIER1]: {
-    id: TIER_IDS.TIER1,
-    name: "Free",
+  [TIER_IDS.TIER_ONE]: {
+    id: TIER_IDS.TIER_ONE,
+    name: "Free Forever",
     description: "Perfect for getting started",
     monthlyPriceInCents: 0,
     yearlyPriceInCents: 0,
@@ -288,37 +288,37 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     isDefault: true,
   },
 
-  [TIER_IDS.TIER2]: {
-    id: TIER_IDS.TIER2,
-    name: "Starter",
+  [TIER_IDS.TIER_TWO]: {
+    id: TIER_IDS.TIER_TWO,
+    name: "Starter Tier",
     description: "For indie hackers and solo founders.",
-    monthlyPriceInCents: 4900, // $29/month
-    yearlyPriceInCents: 49000, // $290/year (save ~17%)
+    monthlyPriceInCents: 2900, // $29/month
+    yearlyPriceInCents: 29000, // $290/year (save ~17%)
     lifetimePriceInCents: 49900, // $499 lifetime
     stripe: {
-      monthlyPriceId: process.env.STRIPE_STARTER_MONTHLY_PRICE_ID,
-      yearlyPriceId: process.env.STRIPE_STARTER_YEARLY_PRICE_ID,
-      lifetimePriceId: process.env.STRIPE_STARTER_LIFETIME_PRICE_ID,
+      monthlyPriceId: process.env.STRIPE_TIER_TWO_MONTHLY_PRICE_ID,
+      yearlyPriceId: process.env.STRIPE_TIER_TWO_YEARLY_PRICE_ID,
+      lifetimePriceId: process.env.STRIPE_TIER_TWO_LIFETIME_PRICE_ID,
     },
     polar: {
-      monthlyProductId: process.env.POLAR_STARTER_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.POLAR_STARTER_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.POLAR_STARTER_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.POLAR_TIER_TWO_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.POLAR_TIER_TWO_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.POLAR_TIER_TWO_LIFETIME_PRODUCT_ID,
     },
     lemonSqueezy: {
-      monthlyVariantId: process.env.LEMONSQUEEZY_STARTER_MONTHLY_VARIANT_ID,
-      yearlyVariantId: process.env.LEMONSQUEEZY_STARTER_YEARLY_VARIANT_ID,
-      lifetimeVariantId: process.env.LEMONSQUEEZY_STARTER_LIFETIME_VARIANT_ID,
+      monthlyVariantId: process.env.LEMONSQUEEZY_TIER_TWO_MONTHLY_VARIANT_ID,
+      yearlyVariantId: process.env.LEMONSQUEEZY_TIER_TWO_YEARLY_VARIANT_ID,
+      lifetimeVariantId: process.env.LEMONSQUEEZY_TIER_TWO_LIFETIME_VARIANT_ID,
     },
     dodo: {
-      monthlyProductId: process.env.DODO_STARTER_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.DODO_STARTER_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.DODO_STARTER_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.DODO_TIER_TWO_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.DODO_TIER_TWO_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.DODO_TIER_TWO_LIFETIME_PRODUCT_ID,
     },
     creem: {
-      monthlyProductId: process.env.CREEM_STARTER_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.CREEM_STARTER_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.CREEM_STARTER_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.CREEM_TIER_TWO_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.CREEM_TIER_TWO_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.CREEM_TIER_TWO_LIFETIME_PRODUCT_ID,
     },
     features: [
       "Up to 10 projects",
@@ -340,37 +340,38 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     isAvailable: true,
   },
 
-  [TIER_IDS.TIER3]: {
-    id: TIER_IDS.TIER3,
-    name: "Pro",
+  [TIER_IDS.TIER_THREE]: {
+    id: TIER_IDS.TIER_THREE,
+    name: "Pro Tier",
     description: "For small agencies and teams",
-    monthlyPriceInCents: 9900, // $49/month
-    yearlyPriceInCents: 99000, // $490/year (save ~17%)
+    monthlyPriceInCents: 4900, // $49/month
+    yearlyPriceInCents: 49000, // $490/year (save ~17%)
     lifetimePriceInCents: 99900, // $999 lifetime
     stripe: {
-      monthlyPriceId: process.env.STRIPE_PRO_MONTHLY_PRICE_ID,
-      yearlyPriceId: process.env.STRIPE_PRO_YEARLY_PRICE_ID,
-      lifetimePriceId: process.env.STRIPE_PRO_LIFETIME_PRICE_ID,
+      monthlyPriceId: process.env.STRIPE_TIER_THREE_MONTHLY_PRICE_ID,
+      yearlyPriceId: process.env.STRIPE_TIER_THREE_YEARLY_PRICE_ID,
+      lifetimePriceId: process.env.STRIPE_TIER_THREE_LIFETIME_PRICE_ID,
     },
     polar: {
-      monthlyProductId: process.env.POLAR_PRO_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.POLAR_PRO_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.POLAR_PRO_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.POLAR_TIER_THREE_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.POLAR_TIER_THREE_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.POLAR_TIER_THREE_LIFETIME_PRODUCT_ID,
     },
     lemonSqueezy: {
-      monthlyVariantId: process.env.LEMONSQUEEZY_PRO_MONTHLY_VARIANT_ID,
-      yearlyVariantId: process.env.LEMONSQUEEZY_PRO_YEARLY_VARIANT_ID,
-      lifetimeVariantId: process.env.LEMONSQUEEZY_PRO_LIFETIME_VARIANT_ID,
+      monthlyVariantId: process.env.LEMONSQUEEZY_TIER_THREE_MONTHLY_VARIANT_ID,
+      yearlyVariantId: process.env.LEMONSQUEEZY_TIER_THREE_YEARLY_VARIANT_ID,
+      lifetimeVariantId:
+        process.env.LEMONSQUEEZY_TIER_THREE_LIFETIME_VARIANT_ID,
     },
     dodo: {
-      monthlyProductId: process.env.DODO_PRO_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.DODO_PRO_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.DODO_PRO_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.DODO_TIER_THREE_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.DODO_TIER_THREE_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.DODO_TIER_THREE_LIFETIME_PRODUCT_ID,
     },
     creem: {
-      monthlyProductId: process.env.CREEM_PRO_MONTHLY_PRODUCT_ID,
-      yearlyProductId: process.env.CREEM_PRO_YEARLY_PRODUCT_ID,
-      lifetimeProductId: process.env.CREEM_PRO_LIFETIME_PRODUCT_ID,
+      monthlyProductId: process.env.CREEM_TIER_THREE_MONTHLY_PRODUCT_ID,
+      yearlyProductId: process.env.CREEM_TIER_THREE_YEARLY_PRODUCT_ID,
+      lifetimeProductId: process.env.CREEM_TIER_THREE_LIFETIME_PRODUCT_ID,
     },
     features: [
       "Unlimited projects",
@@ -425,7 +426,7 @@ export function getDefaultTierId(): string {
   }
 
   // 3. Absolute fallback — first tier
-  _defaultTierId = entries[0]?.[0] ?? TIER_IDS.TIER1;
+  _defaultTierId = entries[0]?.[0] ?? TIER_IDS.TIER_ONE;
   return _defaultTierId;
 }
 

@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 23rd April, 2026
+## [1.0.0] - 27th April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -62,7 +62,9 @@
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` environment variables
 - **5 Providers** — Integrate Stripe, Polar, Lemon Squeezy, Dodo, and Creem with webhook HMAC verification and idempotency via `webhook_logs`
 - **Billing Models** — Support subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, and seat-based billing
-- **Digital Product Downloads** — Provide token-based secure signed download links for one-time digital purchases
+- **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
+- **Digital Product Fulfillment** — Decouple digital product purchases from tier-granting logic, enabling secure download tokens without altering subscription states
+- **Lifetime Access Serialization** — Refactor the billing portal to accurately display lifetime purchases within active subscriptions dynamically
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
 - **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
@@ -152,7 +154,7 @@
 - **Rate Limiting** — Deploy Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors and UUID validation on all routes
-- **RLS** — Protect 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`
+- **RLS** — Protect 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction
 - **Pagination** — Support cursor-based (max 100) and offset-based (max 200) pagination
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation

@@ -179,24 +179,24 @@ function buildEnvLines(
         comment: " Add webhook secret and price IDs from your Stripe dashboard",
       });
       lines.push({ key: "STRIPE_WEBHOOK_SECRET", value: "" });
-      lines.push({ key: "STRIPE_STARTER_MONTHLY_PRICE_ID", value: "" });
-      lines.push({ key: "STRIPE_STARTER_YEARLY_PRICE_ID", value: "" });
-      lines.push({ key: "STRIPE_STARTER_LIFETIME_PRICE_ID", value: "" });
-      lines.push({ key: "STRIPE_PRO_MONTHLY_PRICE_ID", value: "" });
-      lines.push({ key: "STRIPE_PRO_YEARLY_PRICE_ID", value: "" });
-      lines.push({ key: "STRIPE_PRO_LIFETIME_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_TWO_MONTHLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_TWO_YEARLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_TWO_LIFETIME_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_THREE_MONTHLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_THREE_YEARLY_PRICE_ID", value: "" });
+      lines.push({ key: "STRIPE_TIER_THREE_LIFETIME_PRICE_ID", value: "" });
       break;
     case "polar":
       lines.push({ key: "POLAR_ACCESS_TOKEN", value: k("POLAR_ACCESS_TOKEN") });
       lines.push({ key: "POLAR_ENVIRONMENT", value: "sandbox" });
       lines.push({ key: "POLAR_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "POLAR_ORGANIZATION_ID", value: "" });
-      lines.push({ key: "POLAR_STARTER_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "POLAR_STARTER_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "POLAR_STARTER_LIFETIME_PRODUCT_ID", value: "" });
-      lines.push({ key: "POLAR_PRO_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "POLAR_PRO_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "POLAR_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_THREE_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_THREE_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "POLAR_TIER_THREE_LIFETIME_PRODUCT_ID", value: "" });
       break;
     case "lemon-squeezy":
       lines.push({
@@ -209,37 +209,49 @@ function buildEnvLines(
       });
       lines.push({ key: "LEMON_SQUEEZY_TEST_MODE", value: "true" });
       lines.push({ key: "LEMON_SQUEEZY_WEBHOOK_SECRET", value: "" });
-      lines.push({ key: "LEMONSQUEEZY_STARTER_MONTHLY_VARIANT_ID", value: "" });
-      lines.push({ key: "LEMONSQUEEZY_STARTER_YEARLY_VARIANT_ID", value: "" });
       lines.push({
-        key: "LEMONSQUEEZY_STARTER_LIFETIME_VARIANT_ID",
+        key: "LEMONSQUEEZY_TIER_TWO_MONTHLY_VARIANT_ID",
         value: "",
       });
-      lines.push({ key: "LEMONSQUEEZY_PRO_MONTHLY_VARIANT_ID", value: "" });
-      lines.push({ key: "LEMONSQUEEZY_PRO_YEARLY_VARIANT_ID", value: "" });
-      lines.push({ key: "LEMONSQUEEZY_PRO_LIFETIME_VARIANT_ID", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_TIER_TWO_YEARLY_VARIANT_ID", value: "" });
+      lines.push({
+        key: "LEMONSQUEEZY_TIER_TWO_LIFETIME_VARIANT_ID",
+        value: "",
+      });
+      lines.push({
+        key: "LEMONSQUEEZY_TIER_THREE_MONTHLY_VARIANT_ID",
+        value: "",
+      });
+      lines.push({
+        key: "LEMONSQUEEZY_TIER_THREE_YEARLY_VARIANT_ID",
+        value: "",
+      });
+      lines.push({
+        key: "LEMONSQUEEZY_TIER_THREE_LIFETIME_VARIANT_ID",
+        value: "",
+      });
       break;
     case "dodo":
       lines.push({ key: "DODO_PAYMENTS_API_KEY", value: k("DODO_API_KEY") });
       lines.push({ key: "DODO_PAYMENTS_ENVIRONMENT", value: "test_mode" });
       lines.push({ key: "DODO_PAYMENTS_WEBHOOK_KEY", value: "" });
-      lines.push({ key: "DODO_STARTER_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "DODO_STARTER_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "DODO_STARTER_LIFETIME_PRODUCT_ID", value: "" });
-      lines.push({ key: "DODO_PRO_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "DODO_PRO_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "DODO_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_THREE_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_THREE_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "DODO_TIER_THREE_LIFETIME_PRODUCT_ID", value: "" });
       break;
     case "creem":
       lines.push({ key: "CREEM_API_KEY", value: k("CREEM_API_KEY") });
       lines.push({ key: "CREEM_TEST_MODE", value: "true" });
       lines.push({ key: "CREEM_WEBHOOK_SECRET", value: "" });
-      lines.push({ key: "CREEM_STARTER_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "CREEM_STARTER_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "CREEM_STARTER_LIFETIME_PRODUCT_ID", value: "" });
-      lines.push({ key: "CREEM_PRO_MONTHLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "CREEM_PRO_YEARLY_PRODUCT_ID", value: "" });
-      lines.push({ key: "CREEM_PRO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_THREE_MONTHLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_THREE_YEARLY_PRODUCT_ID", value: "" });
+      lines.push({ key: "CREEM_TIER_THREE_LIFETIME_PRODUCT_ID", value: "" });
       break;
   }
   lines.push({ blank: true });

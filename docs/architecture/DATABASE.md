@@ -57,7 +57,7 @@
 | `api_keys`       | API key management   | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`     |
 | `api_usage_logs` | API request tracking | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms` |
 | `projects`       | User/org projects    | `user_id`, `org_id`, `name`, `description`, `status`                  |
-| `profiles`       | (Subscription)       | `subscription_tier` drives project limits (Free: 3, Starter: 10, Pro: ∞) |
+| `profiles`       | (Subscription)       | `subscription_tier` drives project limits (managed via config/pricing.ts and `tier_credits` table) |
 
 ### Security Domain
 
@@ -164,52 +164,54 @@ Atomic credit deduction with `FOR UPDATE` row locking:
 ```sql
 CREATE OR REPLACE FUNCTION public.deduct_credits(
   p_user_id UUID,
-  p_cost INTEGER
-) RETURNS INTEGER
+  p_amount INTEGER DEFAULT 1,
+  p_action TEXT DEFAULT 'api_call'
+) RETURNS JSONB
   LANGUAGE plpgsql
   SECURITY DEFINER
 AS $$
 DECLARE
-  v_balance   INTEGER;
-  v_tier      TEXT;
-  v_tier_limit INTEGER;
+  v_current_tier TEXT;
+  v_credits_used INTEGER;
+  v_credits_limit INTEGER;
+  v_remaining INTEGER;
 BEGIN
-  IF p_cost <= 0 THEN
-    RAISE EXCEPTION 'Cost must be positive';
+  IF p_amount <= 0 THEN
+    RETURN jsonb_build_object('success', false, 'error', 'INVALID_AMOUNT');
   END IF;
 
-  SELECT ai_credits_balance, subscription_tier
-    INTO v_balance, v_tier
+  SELECT COALESCE(subscription_tier, 'free'), COALESCE(credits_used, 0)
+    INTO v_current_tier, v_credits_used
     FROM profiles WHERE id = p_user_id FOR UPDATE;
 
-  IF NOT FOUND THEN
-    RAISE EXCEPTION 'User not found';
+  -- Dynamic tier-to-credits lookup from tier_credits table.
+  SELECT COALESCE(tc.credits_limit, 100)
+  INTO v_credits_limit
+  FROM (SELECT v_current_tier AS tid) AS q
+  LEFT JOIN public.tier_credits tc ON tc.tier_id = q.tid;
+
+  -- Handle unlimited credits sentinel (-1).
+  IF v_credits_limit = -1 THEN
+    RETURN jsonb_build_object('success', true, 'credits_limit', -1);
   END IF;
 
-  v_tier_limit := CASE v_tier
-    WHEN 'free'    THEN 100
-    WHEN 'starter' THEN 1000
-    WHEN 'pro'     THEN 10000
-    ELSE 100
-  END;
+  v_remaining := v_credits_limit - v_credits_used;
 
-  IF v_balance < p_cost THEN
-    RAISE EXCEPTION 'Insufficient credits: % available, % required', v_balance, p_cost;
+  IF v_remaining < p_amount THEN
+    RETURN jsonb_build_object('success', false, 'error', 'INSUFFICIENT_CREDITS');
   END IF;
 
   UPDATE profiles
-     SET ai_credits_balance = ai_credits_balance - p_cost,
-         credits_used = credits_used + p_cost
+     SET credits_used = credits_used + p_amount
    WHERE id = p_user_id;
 
   INSERT INTO activity_logs (user_id, action, entity_type, entity_id, metadata)
   VALUES (
     p_user_id, 'credits_deducted', 'profile', p_user_id,
-    jsonb_build_object('cost', p_cost, 'old_balance', v_balance,
-                       'new_balance', v_balance - p_cost, 'tier_limit', v_tier_limit)
+    jsonb_build_object('cost', p_amount, 'tier_limit', v_credits_limit)
   );
 
-  RETURN v_balance - p_cost;
+  RETURN jsonb_build_object('success', true, 'credits_remaining', v_remaining - p_amount);
 END;
 $$;
 

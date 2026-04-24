@@ -11,12 +11,12 @@
  * - CREEM_API_KEY          — API key from Creem dashboard
  * - CREEM_WEBHOOK_SECRET   — Webhook signing secret
  * - CREEM_TEST_MODE        — "true" for test mode (default: false)
- * - CREEM_STARTER_MONTHLY_PRODUCT_ID
- * - CREEM_STARTER_YEARLY_PRODUCT_ID
- * - CREEM_STARTER_LIFETIME_PRODUCT_ID
- * - CREEM_PRO_MONTHLY_PRODUCT_ID
- * - CREEM_PRO_YEARLY_PRODUCT_ID
- * - CREEM_PRO_LIFETIME_PRODUCT_ID
+ * - CREEM_TIER_TWO_MONTHLY_PRODUCT_ID
+ * - CREEM_TIER_TWO_YEARLY_PRODUCT_ID
+ * - CREEM_TIER_TWO_LIFETIME_PRODUCT_ID
+ * - CREEM_TIER_THREE_MONTHLY_PRODUCT_ID
+ * - CREEM_TIER_THREE_YEARLY_PRODUCT_ID
+ * - CREEM_TIER_THREE_LIFETIME_PRODUCT_ID
  *
  * @see https://docs.creem.io
  * =============================================================================

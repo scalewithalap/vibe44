@@ -1362,16 +1362,16 @@ CREATE TABLE IF NOT EXISTS tier_credits (
 -- │ SYNC: These values MUST match lib/config/pricing.ts                │
 -- │                                                                    │
 -- │   tier_id    ← TIER_IDS constant   ← PRICING_TIERS[id].credits    │
--- │   'free'     ← TIER_IDS.TIER1      ← PRICING_TIERS.free.credits   │
--- │   'starter'  ← TIER_IDS.TIER2      ← PRICING_TIERS.starter.credits│
--- │   'pro'      ← TIER_IDS.TIER3      ← PRICING_TIERS.pro.credits    │
+-- │   'free'     ← TIER_IDS.TIER_ONE      ← PRICING_TIERS.free.credits   │
+-- │   'starter'  ← TIER_IDS.TIER_TWO      ← PRICING_TIERS.starter.credits│
+-- │   'pro'      ← TIER_IDS.TIER_THREE      ← PRICING_TIERS.pro.credits    │
 -- │                                                                    │
 -- │ If you rename a tier or change credits, update BOTH files.         │
 -- └──────────────────────────────────────────────────────────────────────┘
 INSERT INTO tier_credits (tier_id, credits_limit) VALUES
-  ('free', 100),       -- TIER_IDS.TIER1
-  ('starter', 1000),   -- TIER_IDS.TIER2
-  ('pro', 10000)       -- TIER_IDS.TIER3
+  ('free', 100),       -- TIER_IDS.TIER_ONE
+  ('starter', 1000),   -- TIER_IDS.TIER_TWO
+  ('pro', 10000)       -- TIER_IDS.TIER_THREE
 ON CONFLICT (tier_id) DO UPDATE SET
   credits_limit = EXCLUDED.credits_limit,
   updated_at = now();
@@ -1433,7 +1433,7 @@ BEGIN
   END IF;
 
   -- Acquire exclusive lock on the user's profile row
-  -- SYNC: 'free' fallback must match TIER_IDS.TIER1 in lib/config/pricing.ts
+  -- SYNC: 'free' fallback must match TIER_IDS.TIER_ONE in lib/config/pricing.ts
   -- (profiles.subscription_tier DEFAULT is also 'free', so NULL should never occur)
   SELECT
     COALESCE(subscription_tier, 'free'),

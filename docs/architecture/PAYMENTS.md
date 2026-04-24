@@ -41,8 +41,8 @@ PAYMENT_PROVIDER=stripe  # One var to switch providers
 STRIPE_SECRET_KEY=sk_...
 STRIPE_WEBHOOK_SECRET=whsec_...
 STRIPE_FREE_MONTHLY_PRICE_ID=price_...
-STRIPE_STARTER_MONTHLY_PRICE_ID=price_...
-STRIPE_PRO_MONTHLY_PRICE_ID=price_...
+STRIPE_TIER_TWO_MONTHLY_PRICE_ID=price_...
+STRIPE_TIER_THREE_MONTHLY_PRICE_ID=price_...
 # + yearly and lifetime variants
 
 # Polar
@@ -101,9 +101,15 @@ Configure in `lib/config/billing.ts`:
 Single source of truth in `lib/config/pricing.ts`:
 
 ```typescript
+export const TIER_IDS = {
+  FREE: "free",
+  STARTER: "starter",
+  PRO: "pro",
+} as const;
+
 export const PRICING_TIERS = {
-  free: {
-    id: "free",
+  [TIER_IDS.FREE]: {
+    id: TIER_IDS.FREE,
     name: "Free",
     monthlyPriceInCents: 0,
     limits: {
@@ -116,10 +122,10 @@ export const PRICING_TIERS = {
     rateLimit: { requests: 100, window: "1m" },
     features: ["Basic AI chat", "3 projects", "Community support"],
   },
-  starter: {
+  [TIER_IDS.STARTER]: {
     /* ... */
   },
-  pro: {
+  [TIER_IDS.PRO]: {
     /* ... */
   },
 };
@@ -160,7 +166,7 @@ Payment complete → webhook → /api/webhooks/[provider]
     ↓
 handleWebhook() → HMAC-SHA256 verified
     ↓
-webhook_logs event_id dedup → idempotency via event_id lookup
+webhook_logs_provider_event_id_unique index → idempotency at DB level
     ↓
 syncSubscriptionToDb():
   - profiles.subscription_tier = "pro"
@@ -196,13 +202,13 @@ This architecture ensures that digital assets are never exposed via public URLs 
 
 ## 🔗 Webhook Setup
 
-| Provider      | URL                           | Required Events                                                                                                 |
-| :------------ | :---------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed/overdue` |
-| Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                       |
-| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered`      |
+| Provider      | URL                           | Required Events                                                                                                                                    |
+| :------------ | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed/overdue`   |
+| Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                          |
+| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered`         |
 | Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed/processing`, `subscription.active/renewed/plan_changed/updated/cancelled/on_hold/expired`, `abandoned_checkout.detected` |
-| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                              |
+| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                                 |
 
 ### Local Testing
 
@@ -234,12 +240,14 @@ ngrok http 3000
 ### Idempotency
 
 ```
-Webhook → event_id dedup via webhook_logs INSERT + lookup
+Webhook → INSERT INTO webhook_logs
     ↓
-Check webhook_logs → found? skip : execute → record result
+Unique constraint (provider, event_id) prevents duplicates at DB level
+    ↓
+Success? execute : Catch duplicate error and skip
 ```
 
-Duplicate deliveries = zero duplicate mutations.
+Duplicate deliveries = zero duplicate mutations, guaranteed by PostgreSQL `webhook_logs_provider_event_id_unique` constraint.
 
 ---
 

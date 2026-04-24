@@ -207,6 +207,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 9. **Rate-limit ALL public endpoints** — IP-based for waitlist, affiliate, guest checkout, contact, voice
 > 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`
 > 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
+> 12. **Purchases Table Security** — The `purchases` table MUST restrict INSERT/UPDATE/DELETE to `service_role` only. All fulfillment and record creation happens via secure webhook handlers.
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >
@@ -328,11 +329,11 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ## Payment Architecture
 
-> 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers, cancellation behavior, and webhook idempotency.
+> 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers (via `TIER_IDS`), cancellation behavior, and database-level webhook idempotency (`webhook_logs_provider_event_id_unique`).
 
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
-**Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`.
+**Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only.
 
 ---
 

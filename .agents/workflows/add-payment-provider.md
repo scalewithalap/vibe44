@@ -63,10 +63,8 @@ Add to `.env.example`:
 ```
 NEW_PROVIDER_API_KEY=
 NEW_PROVIDER_WEBHOOK_SECRET=
-NEW_PROVIDER_STARTER_MONTHLY_PRICE_ID=
-NEW_PROVIDER_STARTER_YEARLY_PRICE_ID=
-NEW_PROVIDER_PRO_MONTHLY_PRICE_ID=
-NEW_PROVIDER_PRO_YEARLY_PRICE_ID=
+NEW_PROVIDER_[TIER_ID]_MONTHLY_PRICE_ID=
+NEW_PROVIDER_[TIER_ID]_YEARLY_PRICE_ID=
 ```
 
 ## 5. Create Webhook Route
@@ -93,11 +91,11 @@ export async function POST(request: Request) {
 > [!IMPORTANT]
 > **Webhook Implementation Rules:**
 >
-> - Use `mapProductNameToTier()` from `lib/payments/utils.ts` for tier resolution
+> - Use `mapProductNameToTier()` from `lib/payments/utils.ts` mapping to `TIER_IDS`
 > - Pass `quantity` to `syncSubscription()` for seat-count data
 > - Use **entity-ID-only** idempotency keys (`entity.id`, NOT `${eventType}_${entity.id}`)
 > - Call `createInvoice()` with `providerInvoiceId`
-> - Use `isWebhookEventProcessed()` + `logWebhookEventStart()` + `logWebhookEventComplete()` from `db-sync.ts`
+> - Rely on `webhook_logs_provider_event_id_unique` constraint for DB-level idempotency (catch duplicate insert errors to skip)
 > - Guard `syncSubscriptionToDb` with `if (userId)` — prevents orphaned records
 > - Use `crypto.timingSafeEqual` for HMAC — NEVER string `===`
 > - Use `captureError()` from `@sentry/nextjs` — NEVER raw `console.error`
@@ -136,7 +134,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Customer IDs persisted via `saveCustomerId`
 - [ ] `logWebhookEventComplete()` on both success and failure paths
 - [ ] `cancelSubscription()` supports `immediate` parameter
-- [ ] `resolveProductIdToTier()` fallback returns `"free"`
+- [ ] `resolveProductIdToTier()` fallback returns `TIER_IDS.FREE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Documentation updated
