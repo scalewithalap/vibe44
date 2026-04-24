@@ -72,6 +72,7 @@ interface OrganizationsTableProps {
 }
 
 import { useTranslations } from "next-intl";
+import { getTierBadgeClasses } from "@/lib/config/pricing";
 
 /**
  * Organizations Table component.
@@ -187,13 +188,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={`capitalize ${
-                        org.subscriptionTier === "pro"
-                          ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-500"
-                          : org.subscriptionTier === "starter"
-                            ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
-                            : "border-border bg-muted text-muted-foreground"
-                      }`}
+                      className={`capitalize ${getTierBadgeClasses(org.subscriptionTier || "")}`}
                     >
                       {org.subscriptionTier || "Free"}
                     </Badge>

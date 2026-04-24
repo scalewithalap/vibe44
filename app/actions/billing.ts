@@ -47,6 +47,7 @@ import {
   type BillingInterval,
   config,
   getDefaultTierId,
+  isDefaultTier,
   isCreditsEnabled,
 } from "@/lib/config";
 import {
@@ -90,7 +91,7 @@ export async function createCheckout(input: CheckoutInput) {
   }
 
   // Can't checkout for free tier
-  if (tierId === "free") {
+  if (isDefaultTier(tierId)) {
     return { success: false, error: t("freeTierCheckoutError") };
   }
 
@@ -156,6 +157,7 @@ export async function createCheckout(input: CheckoutInput) {
       mode,
       quantity,
       referralId,
+      metadata: { tierId },
     });
 
     if (!result.success || !result.checkoutUrl) {
@@ -539,7 +541,21 @@ export async function getBillingData() {
     }
 
     // Get tier config from centralized PRICING_TIERS
-    const tier = profile.subscriptionTier || getDefaultTierId();
+    let tier = profile.subscriptionTier || getDefaultTierId();
+
+    // Detect lifetime (tier-granting) purchase: any completed purchase with no productId
+    // (purchases WITH productId are digital product downloads, not tier grants)
+    const lifetimePurchase = allPurchases.find(
+      (p) => p.status === "completed" && !p.productId
+    );
+
+    // Authoritative tier correction: if a lifetime purchase exists, its tierGranted
+    // is the definitive source of truth (set by the webhook handler at purchase time).
+    // This replaces the previous fragile product-name heuristic.
+    if (lifetimePurchase && !subscription) {
+      tier = lifetimePurchase.tierGranted;
+    }
+
     const tierData = getPricingTier(tier) || getPricingTier(getDefaultTierId());
 
     if (!tierData) {
@@ -548,6 +564,7 @@ export async function getBillingData() {
 
     // Determine interval by matching priceId against the current payment provider's configured IDs
     let interval: BillingInterval = "month";
+
     if (subscription?.priceId) {
       const providerType = getPaymentProviderType();
       if (subscription.priceId === getPriceId(tier, "year", providerType)) {
@@ -557,6 +574,8 @@ export async function getBillingData() {
       ) {
         interval = "one_time";
       }
+    } else if (lifetimePurchase) {
+      interval = "one_time";
     }
 
     // Format price from cents based on the detected interval
@@ -631,42 +650,85 @@ export async function getBillingData() {
               ? "Failed"
               : "Pending",
       })),
-      subscriptions: allSubscriptions.map((sub) => ({
-        id: sub.id,
-        provider: sub.provider,
-        status: sub.status,
-        priceId: sub.priceId,
-        currentPeriodStart: sub.currentPeriodStart
-          ? new Date(sub.currentPeriodStart).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : null,
-        currentPeriodEnd: sub.currentPeriodEnd
-          ? new Date(sub.currentPeriodEnd).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : null,
-        cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
-        trialEnd: sub.trialEnd
-          ? new Date(sub.trialEnd).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : null,
-        createdAt: sub.createdAt
-          ? new Date(sub.createdAt).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "",
-      })),
-      purchases: allPurchases.map((p) => ({
+      subscriptions: (() => {
+        const mappedSubs = allSubscriptions.map((sub) => ({
+          id: sub.id,
+          provider: sub.provider,
+          status: sub.status,
+          priceId: sub.priceId,
+          currentPeriodStart: sub.currentPeriodStart
+            ? new Date(sub.currentPeriodStart).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : null,
+          currentPeriodEnd: sub.currentPeriodEnd
+            ? new Date(sub.currentPeriodEnd).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : null,
+          cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+          trialEnd: sub.trialEnd
+            ? new Date(sub.trialEnd).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : null,
+          createdAt: sub.createdAt
+            ? new Date(sub.createdAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : "",
+        }));
+
+        // Inject lifetime purchase as a synthetic subscription entry
+        if (lifetimePurchase) {
+          const providerType = getPaymentProviderType();
+          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted, "one_time", providerType) || "";
+          mappedSubs.push({
+            id: lifetimePurchase.id,
+            provider: lifetimePurchase.provider,
+            status: "active",
+            priceId: lifetimePriceId,
+            currentPeriodStart: lifetimePurchase.purchasedAt
+              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : null,
+            currentPeriodEnd: "Lifetime",
+            cancelAtPeriodEnd: false,
+            trialEnd: null,
+            createdAt: lifetimePurchase.purchasedAt
+              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "",
+          });
+        }
+
+        // Sort by createdAt descending to get the latest subscription
+        mappedSubs.sort((a, b) => {
+          const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+          const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+          return dateB - dateA;
+        });
+
+        return mappedSubs.slice(0, 1);
+      })(),
+      // Only show digital product purchases (with productId), NOT tier-granting purchases
+      purchases: allPurchases
+        .filter((p) => p.productId !== null)
+        .map((p) => ({
         id: p.id,
         productName: p.productName || null,
         amount: `$${((p.amount || 0) / 100).toFixed(2)}`,

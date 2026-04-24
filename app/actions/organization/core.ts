@@ -17,6 +17,7 @@ import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { logActivity } from "@/lib/activity";
 import type { ActionResult } from "@/lib/types/action-result";
 import { isOrganizationsEnabled } from "@/lib/config/app";
+import { getDefaultTierId, isPaidTier } from "@/lib/config/pricing";
 import {
   createOrgSchema,
   updateOrgSchema,
@@ -68,10 +69,10 @@ export async function createOrganization(
       .from(profiles)
       .where(eq(profiles.id, effectiveUserId));
 
-    const tier = profile?.subscriptionTier || "free";
+    const tier = profile?.subscriptionTier || getDefaultTierId();
     const maxMembers = getMaxMembersForTier(tier);
 
-    if (maxMembers <= 1 && tier !== "pro") {
+    if (maxMembers <= 1 && !isPaidTier(tier)) {
       return { success: false, error: tOrg("upgradeRequired") };
     }
 

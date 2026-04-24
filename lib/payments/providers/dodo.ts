@@ -34,6 +34,7 @@ import {
   saveCustomerId,
 } from "../db-sync";
 import { PRICING_TIERS } from "@/lib/config";
+import { isValidTierId, getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { secureRandomHex } from "@/lib/security/crypto";
@@ -119,7 +120,7 @@ function resolveProductIdToTier(productId: string): string {
       return tierId;
     }
   }
-  return "free";
+  return getDefaultTierId();
 }
 
 // =============================================================================
@@ -516,7 +517,7 @@ export class DodoProvider implements PaymentProvider {
 
       await updateProfileSubscription({
         userId,
-        subscriptionTier: "free",
+        subscriptionTier: getDefaultTierId(),
         subscriptionId,
         customerId,
         subscriptionStatus: "canceled",
@@ -602,7 +603,18 @@ export class DodoProvider implements PaymentProvider {
         }
 
         // Determine tier from product ID
-        const tierToGrant = resolveProductIdToTier(productId || "");
+        // Determine tier using a reliability cascade:
+        // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
+        // 2. Product ID → tier resolution (config-based, no string matching)
+        // 3. Product name matching (last resort fallback)
+        const metadataTierId = metadata?.tierId;
+
+        let tierToGrant: string;
+        if (metadataTierId && isValidTierId(metadataTierId)) {
+          tierToGrant = metadataTierId;
+        } else {
+          tierToGrant = resolveProductIdToTier(productId || "");
+        }
 
         // Update user profile with tier
         await updateProfileSubscription({

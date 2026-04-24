@@ -55,7 +55,7 @@ import {
   openBillingPortal,
   cancelSubscription,
 } from "@/app/actions/billing";
-import { config, PRICING_TIERS } from "@/lib/config";
+import { config, PRICING_TIERS, isHighestTier, isDefaultTier } from "@/lib/config";
 import { useTranslations } from "next-intl";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -509,8 +509,7 @@ export function BillingContent() {
                           )}
                     </Badge>
                   </div>
-                  {(!billingData.hasActiveSubscription ||
-                    billingData.tierId?.toLowerCase() === "free") && (
+                  {!isHighestTier(billingData.tierId?.toLowerCase() || "") && (
                     <div className="flex items-center gap-3">
                       <Button
                         onClick={handleUpgrade}
@@ -563,10 +562,63 @@ export function BillingContent() {
                     )}
                   </p>
 
-                  {billingData.currentPlan.toLowerCase() !== "free" &&
+                  {!isDefaultTier(billingData.currentPlan.toLowerCase()) &&
                     billingData.price !== "$0" &&
                     billingData.price !== "Free" && (
-                      <div className="pt-3 flex flex-wrap items-center gap-4">
+                      <div className="pt-3 flex flex-wrap items-center justify-between">
+                        {!billingData.cancelAtPeriodEnd &&
+                          billingData.interval !== "one_time" && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <button
+                                  disabled={actionLoading}
+                                  className="text-sm text-red-600 dark:text-red-500 border border-red-600 dark:border-red-500 px-4 py-2 rounded-lg font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
+                                >
+                                  {t("actions.cancel")}
+                                </button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !actionLoading) {
+                                    e.preventDefault();
+                                    handleCancelSubscription();
+                                  }
+                                }}
+                              >
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    {t("cancelModal.title")}
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    {t("cancelModal.description")}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>
+                                    {t("cancelModal.cancel")}
+                                  </AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={handleCancelSubscription}
+                                    disabled={actionLoading}
+                                    className="bg-red-600 text-white dark:hover:text-black"
+                                  >
+                                    {actionLoading ? (
+                                      <>
+                                        <span className="ml-0.5 animate-spin">
+                                          ⏳
+                                        </span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        {t("cancelModal.confirm")}
+                                        <CornerDownLeft strokeWidth={3} />
+                                      </>
+                                    )}
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
                         <button
                           onClick={handleManagePayment}
                           disabled={actionLoading}
@@ -575,59 +627,6 @@ export function BillingContent() {
                           {t("paymentMethod.openCustomerPortal")}
                           <ExternalLink className="w-3.5 h-3.5" />
                         </button>
-
-                        {!billingData.cancelAtPeriodEnd && (
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <button
-                                disabled={actionLoading}
-                                className="text-sm text-red-600 dark:text-red-500 font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
-                              >
-                                {t("actions.cancel")}
-                              </button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" && !actionLoading) {
-                                  e.preventDefault();
-                                  handleCancelSubscription();
-                                }
-                              }}
-                            >
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>
-                                  {t("cancelModal.title")}
-                                </AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {t("cancelModal.description")}
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>
-                                  {t("cancelModal.cancel")}
-                                </AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={handleCancelSubscription}
-                                  disabled={actionLoading}
-                                  className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900"
-                                >
-                                  {actionLoading ? (
-                                    <>
-                                      <span className="ml-0.5 animate-spin">
-                                        ⏳
-                                      </span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      {t("cancelModal.confirm")}
-                                      <CornerDownLeft strokeWidth={3} />
-                                    </>
-                                  )}
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        )}
                       </div>
                     )}
                 </div>

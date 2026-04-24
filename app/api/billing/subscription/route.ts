@@ -16,6 +16,7 @@ import { eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getDefaultTierId } from "@/lib/config/pricing";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +78,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      tier: profile.subscriptionTier || "free",
+      tier: profile.subscriptionTier || getDefaultTierId(),
       status: profile.subscriptionStatus,
       customerId: profile.customerId,
       subscription,

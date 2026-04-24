@@ -393,7 +393,7 @@ function getPriceIdToTierMap(): Map<string, string> {
  * @param priceId - Provider-specific price/product/variant ID
  * @returns Tier name (e.g., 'free', 'starter', 'pro')
  */
-function mapPriceIdToTier(priceId: string): string {
+export function mapPriceIdToTier(priceId: string): string {
   // Handle empty or undefined price IDs
   if (!priceId) return getDefaultTierId();
 

@@ -49,6 +49,7 @@ import {
   logWebhookEventStart,
   logWebhookEventComplete,
 } from "../db-sync";
+import { isValidTierId, getDefaultTierId, PRICING_TIERS } from "@/lib/config/pricing";
 // Creem SDK types available if needed: FlatCheckoutCompleted, FlatSubscriptionEvent, etc.
 // We use raw fetch() + typed responses instead of the SDK's route helpers.
 
@@ -133,21 +134,21 @@ function mapCreemEventType(
 /**
  * Resolves a Creem product ID to a subscription tier.
  *
- * NOTE: Unlike Stripe/Polar/LS which use the centralized PRICING_TIERS config,
- * Creem maps product IDs to tiers via individual environment variables
- * (e.g., CREEM_STARTER_MONTHLY_PRODUCT_ID). This is because Creem's API
- * does not expose product metadata in the same way as other providers.
+ * Dynamically iterates PRICING_TIERS and matches against the `creem`
+ * product IDs configured for each tier. This ensures new tiers are
+ * automatically resolved without code changes.
  */
 function resolveProductIdToTier(productId: string): string {
-  const envMap: Record<string, string> = {
-    [process.env.CREEM_STARTER_MONTHLY_PRODUCT_ID || ""]: "starter",
-    [process.env.CREEM_STARTER_YEARLY_PRODUCT_ID || ""]: "starter",
-    [process.env.CREEM_STARTER_LIFETIME_PRODUCT_ID || ""]: "starter",
-    [process.env.CREEM_PRO_MONTHLY_PRODUCT_ID || ""]: "pro",
-    [process.env.CREEM_PRO_YEARLY_PRODUCT_ID || ""]: "pro",
-    [process.env.CREEM_PRO_LIFETIME_PRODUCT_ID || ""]: "pro",
-  };
-  return envMap[productId] || "free";
+  for (const [tierId, tierConfig] of Object.entries(PRICING_TIERS)) {
+    if (
+      tierConfig.creem?.monthlyProductId === productId ||
+      tierConfig.creem?.yearlyProductId === productId ||
+      tierConfig.creem?.lifetimeProductId === productId
+    ) {
+      return tierId;
+    }
+  }
+  return getDefaultTierId();
 }
 
 // =============================================================================
@@ -464,7 +465,17 @@ export class CreemProvider implements PaymentProvider {
     const referralId = metadata?.referralId;
     const customerId = customer?.id || "";
     const productId = product?.id || "";
-    const tier = resolveProductIdToTier(productId);
+
+    // Determine tier using a reliability cascade:
+    // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
+    // 2. Product ID → tier resolution (env-var-based, no string matching)
+    const metadataTierId = metadata?.tierId;
+    let tier: string;
+    if (metadataTierId && isValidTierId(metadataTierId)) {
+      tier = metadataTierId;
+    } else {
+      tier = resolveProductIdToTier(productId);
+    }
     const currency =
       order?.currency || (data.currency as string | undefined) || "usd";
     log.debug(
@@ -716,7 +727,7 @@ export class CreemProvider implements PaymentProvider {
       // Downgrade to free tier
       await updateProfileSubscription({
         userId,
-        subscriptionTier: "free",
+        subscriptionTier: getDefaultTierId(),
         subscriptionId: id,
         customerId,
         subscriptionStatus: "canceled",

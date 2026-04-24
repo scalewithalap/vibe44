@@ -24,6 +24,7 @@ import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
+import { isPaidTier } from "@/lib/config/pricing";
 
 // =============================================================================
 // LAYOUT COMPONENT
@@ -179,7 +180,7 @@ export default async function DashboardLayout({
     );
   }
 
-  const isPaidPlan = effectiveProfile?.subscriptionTier !== "free";
+  const isPaidPlan = isPaidTier(effectiveProfile?.subscriptionTier || "");
   
   return (
     <CSRFProvider token={csrfToken}>

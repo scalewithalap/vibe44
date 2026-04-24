@@ -52,8 +52,10 @@ import {
   logWebhookEventComplete,
   savePurchase,
   convertAffiliateReferral,
+  mapPriceIdToTier,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { isValidTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -404,8 +406,20 @@ export class PolarProvider implements PaymentProvider {
         // Save customer ID mapping
         await saveCustomerId(userId, customerId);
 
-        // Determine tier from product name or metadata
-        const tierToGrant = mapProductNameToTier(productName);
+        // Determine tier using a reliability cascade:
+        // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
+        // 2. Product ID → tier map (if provider uses product IDs as price IDs)
+        // 3. Product name matching (last resort fallback)
+        const metadataTierId = metadata?.tierId;
+
+        let tierToGrant: string;
+        if (metadataTierId && isValidTierId(metadataTierId)) {
+          tierToGrant = metadataTierId;
+        } else if (productId) {
+          tierToGrant = mapPriceIdToTier(productId);
+        } else {
+          tierToGrant = mapProductNameToTier(productName);
+        }
 
         // Update user profile with tier
         const { db } = await import("@/lib/db");
@@ -424,7 +438,7 @@ export class PolarProvider implements PaymentProvider {
 
         log.debug(
           `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
-            `for checkout (product: ${productId})`,
+            `for checkout (product: ${productId}, source: ${metadataTierId ? "metadata" : productId ? "productId" : "productName"})`,
         );
 
         // Save purchase record for one-time payments (required for download tokens)

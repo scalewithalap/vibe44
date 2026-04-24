@@ -35,6 +35,7 @@ import { eq } from "drizzle-orm";
 import { searchKnowledgeBase, formatDocsAsContext } from "@/lib/ai/embeddings";
 import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
+import { getDefaultTierId } from "@/lib/config/pricing";
 import { isAiChatEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
@@ -255,7 +256,7 @@ export async function POST(request: NextRequest) {
           .select({ subscriptionTier: profiles.subscriptionTier })
           .from(profiles)
           .where(eq(profiles.id, user.id));
-        const tier = (profile?.subscriptionTier as SubscriptionTier) || "free";
+        const tier = (profile?.subscriptionTier as SubscriptionTier) || getDefaultTierId();
 
         const result = await rateLimit(user.id, tier);
         if (!result.success) {

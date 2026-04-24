@@ -11,20 +11,21 @@
  * HOW TO: ADD A NEW TIER
  * =============================================================================
  *
- * 1. Add a new key to `PRICING_TIERS` (e.g., `agency: { ... }`).
- * 2. Set `id` to match the key name exactly (e.g., `id: "agency"`).
- * 3. Set prices in CENTS: `monthlyPriceInCents`, `yearlyPriceInCents`,
+ * 1. Add a new constant to `TIER_IDS` (e.g., `TIER4: "agency"`).
+ * 2. Add a new entry to `PRICING_TIERS` using the computed key (e.g., `[TIER_IDS.TIER4]: { ... }`).
+ * 3. Set `id` to match the constant exactly (e.g., `id: TIER_IDS.TIER4`).
+ * 4. Set prices in CENTS: `monthlyPriceInCents`, `yearlyPriceInCents`,
  *    and optionally `lifetimePriceInCents`.
- * 4. Add provider-specific price/product IDs from your payment dashboard
+ * 5. Add provider-specific price/product IDs from your payment dashboard
  *    for every provider you use (stripe, polar, lemonSqueezy, dodo, creem).
  *    Use env vars: `process.env.STRIPE_AGENCY_MONTHLY_PRICE_ID`, etc.
- * 5. Add those env vars to `.env.local` and `.env.example`.
- * 6. Set `features` (display strings for the pricing page) and `limits`
+ * 6. Add those env vars to `.env.local` and `.env.example`.
+ * 7. Set `features` (display strings for the pricing page) and `limits`
  *    (enforced server-side: projects, teamMembers, apiRequestsPerDay, storageMB).
- * 7. Set `rateLimit` (requests per window) and `credits` (AI usage credits).
- * 8. Set `isAvailable: true` to show on the pricing page.
- * 9. Optionally set `isPopular: true` to highlight it as recommended.
- * 10. Done — checkout, webhooks, tier mapping, rate limits, and the pricing
+ * 8. Set `rateLimit` (requests per window) and `credits` (AI usage credits).
+ * 9. Set `isAvailable: true` to show on the pricing page.
+ * 10. Optionally set `isPopular: true` to highlight it as recommended.
+ * 11. Done — checkout, webhooks, tier mapping, rate limits, and the pricing
  *     page all adapt automatically. No other files need changes.
  *
  * =============================================================================
@@ -42,23 +43,25 @@
  * HOW TO: RENAME A TIER
  * =============================================================================
  *
- * 1. Change the `name` field (display name) — no other changes needed.
- * 2. Do NOT change the key name (e.g., `starter`) — it is the internal ID
- *    stored in `profiles.subscription_tier` in the database.
- * 3. If you MUST change the key name, you also need a database migration:
- *    `UPDATE profiles SET subscription_tier = 'new_key' WHERE subscription_tier = 'old_key';`
- *    Also update `mapProductNameToTier()` in `lib/payments/utils.ts`.
+ * 1. Change the `name` field (display name).
+ * 2. Change the string value in `TIER_IDS` (e.g., `TIER2: "growth"`).
+ * 3. Because `TIER_IDS` uses positional keys (`TIER1`, `TIER2`), changing the
+ *    string value automatically propagates throughout the app via computed keys.
+ * 4. Note: If you change the string value of an existing tier, you need a
+ *    database migration to update existing users:
+ *    `UPDATE profiles SET subscription_tier = 'growth' WHERE subscription_tier = 'starter';`
  *
  * =============================================================================
  * HOW TO: REMOVE A TIER
  * =============================================================================
  *
- * 1. Delete the tier's key from `PRICING_TIERS`.
- * 2. Remove the corresponding env vars from `.env.local` and `.env.example`.
- * 3. Migrate existing subscribers: either set `isAvailable: false` to
+ * 1. Delete the tier's constant from `TIER_IDS`.
+ * 2. Delete the tier's entry from `PRICING_TIERS`.
+ * 3. Remove the corresponding env vars from `.env.local` and `.env.example`.
+ * 4. Migrate existing subscribers: either set `isAvailable: false` to
  *    grandfather them (they keep the plan but new users can't buy it),
  *    or run a migration to move them to a different tier.
- * 4. Ensure another tier has `isDefault: true` (exactly ONE tier must).
+ * 5. Ensure another tier has `isDefault: true` (exactly ONE tier must).
  *
  * =============================================================================
  * HOW TO: ADD A BILLING INTERVAL
@@ -86,10 +89,11 @@
  * =============================================================================
  *
  * - Exactly ONE tier must have `isDefault: true` (the fallback tier).
- * - The `id` field MUST match the object key (e.g., key `pro` → `id: "pro"`).
+ * - The `id` field MUST match the computed key (e.g., `id: TIER_IDS.TIER3`).
  * - Prices are in CENTS (e.g., $29/mo = 2900).
- * - All helpers (`getDefaultTierId`, `getPriceId`, `getTierRateLimit`, etc.)
- *   derive from this object — never hardcode tier IDs elsewhere.
+ * - NEVER hardcode tier ID strings (e.g. `"pro"`) in the codebase.
+ * - ALWAYS use semantic helpers: `isDefaultTier()`, `isPaidTier()`, `isHighestTier()`.
+ * - If you must reference a specific tier, use the constant: `TIER_IDS.TIER3`.
  *
  * =============================================================================
  */
@@ -221,6 +225,32 @@ export interface PricingTierConfig {
 }
 
 // =============================================================================
+// TIER ID CONSTANTS
+// =============================================================================
+
+/**
+ * Canonical tier ID constants — the SINGLE SOURCE OF TRUTH for tier names.
+ *
+ * Keys are positional (TIER1, TIER2, …) so renaming a plan (e.g. "starter" →
+ * "growth") only requires changing the string value, not the key.
+ *
+ * All code that needs to reference a specific tier by name MUST use these
+ * constants (e.g. `TIER_IDS.TIER1`) instead of hardcoded strings like `"free"`.
+ *
+ * To add a new tier:
+ * 1. Add a new constant here (e.g. `TIER4: "agency"`).
+ * 2. Add the corresponding entry in `PRICING_TIERS` below.
+ */
+export const TIER_IDS = {
+  TIER1: "free",
+  TIER2: "starter",
+  TIER3: "pro",
+} as const;
+
+/** Type-safe union of all tier ID values. */
+export type TierIdValue = (typeof TIER_IDS)[keyof typeof TIER_IDS];
+
+// =============================================================================
 // TIER DEFINITIONS
 // YOU NEED TO CHANGE THE SECTION BELOW TO ADD A NEW TIER
 // OR REMOVE AN EXISTING TIER OR CHANGE ANY EXISTING TIER.
@@ -234,8 +264,8 @@ export interface PricingTierConfig {
  * All validations, rate limits, and billing logic adapt automatically.
  */
 export const PRICING_TIERS: Record<string, PricingTierConfig> = {
-  free: {
-    id: "free",
+  [TIER_IDS.TIER1]: {
+    id: TIER_IDS.TIER1,
     name: "Free",
     description: "Perfect for getting started",
     monthlyPriceInCents: 0,
@@ -258,8 +288,8 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     isDefault: true,
   },
 
-  starter: {
-    id: "starter",
+  [TIER_IDS.TIER2]: {
+    id: TIER_IDS.TIER2,
     name: "Starter",
     description: "For indie hackers and solo founders.",
     monthlyPriceInCents: 4900, // $29/month
@@ -310,8 +340,8 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     isAvailable: true,
   },
 
-  pro: {
-    id: "pro",
+  [TIER_IDS.TIER3]: {
+    id: TIER_IDS.TIER3,
     name: "Pro",
     description: "For small agencies and teams",
     monthlyPriceInCents: 9900, // $49/month
@@ -395,8 +425,52 @@ export function getDefaultTierId(): string {
   }
 
   // 3. Absolute fallback — first tier
-  _defaultTierId = entries[0]?.[0] ?? "free";
+  _defaultTierId = entries[0]?.[0] ?? TIER_IDS.TIER1;
   return _defaultTierId;
+}
+
+/**
+ * Check if a tier ID is the default/free tier.
+ * Use this instead of `=== "free"` comparisons.
+ */
+export function isDefaultTier(tierId: string): boolean {
+  return tierId === getDefaultTierId();
+}
+
+/**
+ * Check if a tier ID is a paid (non-default) tier.
+ * Use this instead of `!== "free"` comparisons.
+ */
+export function isPaidTier(tierId: string): boolean {
+  return tierId !== getDefaultTierId();
+}
+
+/**
+ * Check if a tier ID is the highest-priced tier.
+ * Use this instead of `=== "pro"` comparisons.
+ */
+export function isHighestTier(tierId: string): boolean {
+  const entries = Object.entries(PRICING_TIERS);
+  if (entries.length === 0) return false;
+  const sorted = entries.sort(
+    ([, a], [, b]) => b.monthlyPriceInCents - a.monthlyPriceInCents,
+  );
+  return sorted[0][0] === tierId;
+}
+
+/**
+ * Get the badge variant styling for a tier.
+ * Returns a CSS class string for consistent tier badge colors.
+ * Dynamically resolves based on tier position (highest, middle, default).
+ */
+export function getTierBadgeClasses(tierId: string): string {
+  if (isHighestTier(tierId)) {
+    return "border-indigo-500/50 bg-indigo-500/10 text-indigo-500";
+  }
+  if (isPaidTier(tierId)) {
+    return "border-blue-500/50 bg-blue-500/10 text-blue-500";
+  }
+  return "border-border/50 bg-muted/50 text-muted-foreground";
 }
 
 /**

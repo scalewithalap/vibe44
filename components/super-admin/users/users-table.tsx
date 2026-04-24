@@ -57,6 +57,7 @@ import { startImpersonationAction } from "@/app/actions/impersonation";
 import { deleteUserAction } from "@/app/actions/admin/users";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
+import { getTierBadgeClasses } from "@/lib/config/pricing";
 
 import type { AdminUser } from "@/app/actions/admin/users";
 
@@ -199,13 +200,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
                   <TableCell>
                     <Badge
                       variant="outline"
-                      className={`capitalize ${
-                        user.subscriptionTier === "pro"
-                          ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-500"
-                          : user.subscriptionTier === "starter"
-                            ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
-                            : "border-border/50 bg-muted/50 text-muted-foreground"
-                      }`}
+                      className={`capitalize ${getTierBadgeClasses(user.subscriptionTier || "")}`}
                     >
                       {user.subscriptionTier || tCommon("Roles.free")}
                     </Badge>

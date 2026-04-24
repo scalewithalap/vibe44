@@ -46,8 +46,10 @@ import {
   logWebhookEventComplete,
   savePurchase,
   convertAffiliateReferral,
+  mapPriceIdToTier,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { isValidTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -473,9 +475,25 @@ export class StripeProvider implements PaymentProvider {
     const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
     const firstItem = lineItems.data[0];
 
-    // Determine tier from product name or metadata
+    // Determine tier using a reliability cascade:
+    // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
+    // 2. Price ID → tier map (configuration-based, no string matching)
+    // 3. Product name matching (last resort fallback)
+    const metadataTierId = session.metadata?.tierId;
+    const lineItemPriceId =
+      typeof firstItem?.price === "object"
+        ? firstItem.price?.id
+        : (firstItem?.price as string | undefined);
     const productName = (firstItem?.description || "").toLowerCase();
-    const tierToGrant = mapProductNameToTier(productName);
+
+    let tierToGrant: string;
+    if (metadataTierId && isValidTierId(metadataTierId)) {
+      tierToGrant = metadataTierId;
+    } else if (lineItemPriceId) {
+      tierToGrant = mapPriceIdToTier(lineItemPriceId);
+    } else {
+      tierToGrant = mapProductNameToTier(productName);
+    }
 
     // Update user profile
     const { db } = await import("@/lib/db");
@@ -494,7 +512,7 @@ export class StripeProvider implements PaymentProvider {
 
     log.debug(
       `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
-        `for one-time payment ${session.id}`,
+        `for one-time payment ${session.id} (source: ${metadataTierId ? "metadata" : lineItemPriceId ? "priceId" : "productName"})`,
     );
 
     // Save purchase record to dedicated table

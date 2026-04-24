@@ -20,9 +20,11 @@ export type {
   PricingTierId,
   BillingInterval,
   PricingTierConfig,
+  TierIdValue,
 } from "./config/pricing";
 
 export {
+  TIER_IDS,
   PRICING_TIERS,
   getPricingTier,
   getAvailableTiers,
@@ -30,6 +32,10 @@ export {
   getTierIds,
   getDefaultTierId,
   isValidTierId,
+  isDefaultTier,
+  isPaidTier,
+  isHighestTier,
+  getTierBadgeClasses,
   getTierZodEnum,
   getTierRateLimit,
   getTierCredits,

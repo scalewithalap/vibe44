@@ -19,6 +19,7 @@ import {
   type BillingInterval,
   config,
   getDefaultTierId,
+  isDefaultTier,
   getTierZodEnum,
   isCreditsEnabled,
 } from "@/lib/config";
@@ -89,7 +90,7 @@ export const createCheckout = protectedProcedure
   .handler(async ({ input, context }) => {
     const t = await getTranslations("Common.serverErrors");
 
-    if (input.tierId === "free") {
+    if (isDefaultTier(input.tierId)) {
       throw new ORPCError("BAD_REQUEST", {
         message: t("checkoutFreeTier"),
       });

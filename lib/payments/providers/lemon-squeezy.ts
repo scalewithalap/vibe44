@@ -57,8 +57,10 @@ import {
   logWebhookEventComplete,
   savePurchase,
   convertAffiliateReferral,
+  mapPriceIdToTier,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
+import { isValidTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -717,6 +719,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         userId?: string;
         referralId?: string;
         productId?: string;
+        tierId?: string;
       };
     };
     data: { id: string; attributes: Record<string, unknown> };
@@ -752,10 +755,22 @@ export class LemonSqueezyProvider implements PaymentProvider {
       // 2. Determine the tier to grant based on variant/product
       const variantId = String(attrs.variant_id || "");
 
-      // Map product/variant to subscription tier
-      const tierToGrant = mapProductNameToTier(
-        String(attrs.product_name || ""),
-      );
+      // Determine tier using a reliability cascade:
+      // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
+      // 2. Variant ID → tier map (configuration-based, no string matching)
+      // 3. Product name matching (last resort fallback)
+      const metadataTierId = event.meta.custom_data?.tierId;
+
+      let tierToGrant: string;
+      if (metadataTierId && isValidTierId(metadataTierId)) {
+        tierToGrant = metadataTierId;
+      } else if (variantId) {
+        tierToGrant = mapPriceIdToTier(variantId);
+      } else {
+        tierToGrant = mapProductNameToTier(
+          String(attrs.product_name || ""),
+        );
+      }
 
       // 3. Update user's profile with the granted tier
       const { db } = await import("@/lib/db");

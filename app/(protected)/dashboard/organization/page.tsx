@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
+import { getDefaultTierId, isPaidTier } from "@/lib/config/pricing";
 
 /**
  * =============================================================================
@@ -49,8 +50,7 @@ export const metadata = generatePageMetadata({
  */
 export const dynamic = "force-dynamic";
 
-/** Tiers that allow organization creation */
-const ALLOWED_ORG_TIERS = ["pro", "agency", "enterprise"];
+
 
 export default async function OrganizationPage() {
   // Feature flag guard — redirect if orgs disabled
@@ -74,8 +74,8 @@ export default async function OrganizationPage() {
   if (!orgResult.success || !orgResult.data?.activeOrg) {
     // Check subscription tier to determine if user can create orgs
     const subscription = await getSubscriptionStatus();
-    const userTier = subscription?.tier || "free";
-    const canCreateOrg = ALLOWED_ORG_TIERS.includes(userTier.toLowerCase());
+    const userTier = subscription?.tier || getDefaultTierId();
+    const canCreateOrg = isPaidTier(userTier.toLowerCase());
 
     // No active organization - show create org prompt (or upgrade prompt)
     const t = await getTranslations("Organization.emptyState");
