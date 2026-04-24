@@ -24,7 +24,7 @@ import {
   purchases,
   organizations,
 } from "@/lib/db/schema";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, desc, isNull } from "drizzle-orm";
 import type {
   PaymentProviderType,
   SubscriptionStatus,
@@ -198,13 +198,26 @@ export async function syncSubscriptionToDb(
 export async function updateProfileSubscription(
   data: UpdateProfileData,
 ): Promise<void> {
-  const {
-    userId,
-    subscriptionTier,
-    subscriptionId,
-    customerId,
-    subscriptionStatus,
-  } = data;
+  const { userId, subscriptionId, customerId } = data;
+  let { subscriptionTier, subscriptionStatus } = data;
+
+  // LIFETIME FALLBACK: When a recurring subscription is canceled and the tier
+  // is being reset to free, check if the user owns a lifetime purchase.
+  // If so, restore them to their lifetime tier instead of downgrading to free.
+  if (
+    subscriptionStatus === "canceled" &&
+    subscriptionTier === getDefaultTierId()
+  ) {
+    const lifetimeTier = await getLifetimeFallbackTier(userId);
+    if (lifetimeTier) {
+      subscriptionTier = lifetimeTier;
+      subscriptionStatus = "active";
+      log.debug(
+        `[db-sync] Lifetime fallback: user ${userId} restored to "${lifetimeTier}" tier ` +
+          `instead of "${getDefaultTierId()}" after subscription cancellation.`,
+      );
+    }
+  }
 
   await db
     .update(profiles)
@@ -216,6 +229,35 @@ export async function updateProfileSubscription(
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, userId));
+}
+
+/**
+ * Checks if a user has a completed lifetime purchase and returns the tier.
+ *
+ * Lifetime purchases are identified by:
+ * - `productId IS NULL` (tier-based, not a digital product)
+ * - `status = 'completed'` (not refunded)
+ *
+ * @param userId - Internal user ID
+ * @returns The tier ID from the most recent lifetime purchase, or null
+ */
+export async function getLifetimeFallbackTier(
+  userId: string,
+): Promise<string | null> {
+  const lifetimePurchase = await db
+    .select({ tierGranted: purchases.tierGranted })
+    .from(purchases)
+    .where(
+      and(
+        eq(purchases.userId, userId),
+        eq(purchases.status, "completed"),
+        isNull(purchases.productId),
+      ),
+    )
+    .orderBy(desc(purchases.purchasedAt))
+    .limit(1);
+
+  return lifetimePurchase[0]?.tierGranted ?? null;
 }
 
 /**
