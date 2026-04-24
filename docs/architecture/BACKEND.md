@@ -70,6 +70,12 @@ export async function createResource(input: z.infer<typeof schema>) {
 
 ### 🏗️ Administrative Patterns
 
+#### API Key Architecture
+The platform provides a secure developer API key management system:
+- **Generation & Storage**: Keys are generated securely (e.g., `sk_live_...`). A truncated preview is stored along with an SHA-256 hash of the full key for validation, ensuring zero plaintext storage of active tokens.
+- **Revocation**: Keys can be revoked immediately via the API key management UI.
+- **Usage Tracking**: Each key tracks `lastUsedAt` to help users audit inactive keys.
+
 #### Identity-Aware Resolution
 Administrative modules (Contacts, Waitlist, Newsletter) must implement the **Profile Resolution** pattern to link incoming data with registered user accounts.
 
@@ -377,6 +383,10 @@ app/api/cron/
 ```
 
 Missing env var → `"not_configured"`, not failure.
+
+### System Metrics (systeminformation)
+
+For advanced performance monitoring, the backend integrates the `systeminformation` package. This allows super-admins to view detailed hardware diagnostics, CPU load, memory utilization, and network statistics directly from the dashboard, facilitating proactive infrastructure scaling.
 
 ---
 

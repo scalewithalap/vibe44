@@ -159,9 +159,9 @@ describe("DodoProvider Webhook Handling", () => {
     vi.clearAllMocks();
 
     // Set required env vars (vi.stubEnv prevents leakage across test files)
-    vi.stubEnv("DODO_PAYMENTS_API_KEY", "test_api_key");
-    vi.stubEnv("DODO_PAYMENTS_WEBHOOK_KEY", "test_webhook_key");
-    vi.stubEnv("DODO_PAYMENTS_ENVIRONMENT", "test_mode");
+    vi.stubEnv("DODO_API_KEY", "test_api_key");
+    vi.stubEnv("DODO_WEBHOOK_KEY", "test_webhook_key");
+    vi.stubEnv("DODO_ENVIRONMENT", "test_mode");
 
     // Default: signature verification succeeds
     mockUnwrap.mockReturnValue(undefined);
@@ -192,15 +192,15 @@ describe("DodoProvider Webhook Handling", () => {
       expect(result.error).toContain("Invalid signature");
     });
 
-    it("should fail when DODO_PAYMENTS_WEBHOOK_KEY is missing", async () => {
-      vi.stubEnv("DODO_PAYMENTS_WEBHOOK_KEY", "");
+    it("should fail when DODO_WEBHOOK_KEY is missing", async () => {
+      vi.stubEnv("DODO_WEBHOOK_KEY", "");
 
       const provider = new DodoProvider();
       const payload = createWebhookPayload("subscription.active");
       const result = await provider.handleWebhook(payload, "valid_sig");
 
       expect(result.success).toBe(false);
-      expect(result.error).toContain("DODO_PAYMENTS_WEBHOOK_KEY");
+      expect(result.error).toContain("DODO_WEBHOOK_KEY");
     });
   });
 

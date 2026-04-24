@@ -26,27 +26,26 @@ The CLI runs a **3-step interactive wizard** powered by [@clack/prompts](https:/
 
 ### Step 2 — Infrastructure
 
-| Prompt           | Options                                           | Default  |
-| ---------------- | ------------------------------------------------- | -------- |
-| Payment provider | Stripe · Polar · Lemon Squeezy · Dodo · Creem     | `stripe` |
-| AI provider      | Gemini · OpenAI · Anthropic · DeepSeek            | `gemini` |
-| Email provider   | Resend · Postmark · SendGrid · Brevo              | `resend` |
-| Multi-tenancy    | Enable/disable organizations and team workspaces  | Enabled  |
-| Voice (TTS/STT)  | Enable ElevenLabs/Murf text-to-speech & STT          | Disabled |
-| Analytics        | Analytics provider (DataFast, PostHog, etc.)      | Disabled |
+| Prompt           | Options                                         | Default      |
+| ---------------- | ----------------------------------------------- | ------------ |
+| Payment provider | Stripe · Polar · Lemon Squeezy · Dodo · Creem   | `stripe`     |
+| AI provider      | Gemini · OpenAI · Anthropic · DeepSeek           | `gemini`     |
+| Email provider   | Resend · Postmark · SendGrid · Brevo             | `resend`     |
+| Multi-tenancy    | Enable/disable organizations and team workspaces | Enabled      |
+| Voice (TTS/STT)  | Enable voice features (TTS & STT)               | Disabled     |
+| Voice provider   | ElevenLabs · Murf AI (only if voice is enabled)  | `elevenlabs` |
 
 ### Step 3 — API Keys
 
 The wizard dynamically prompts **only for the keys your selections require**:
 
-| Always Required                        | Conditional                                  |
-| -------------------------------------- | -------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Payment provider key(s)                      |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | AI provider key                              |
-| `SUPABASE_SECRET_KEY`                  | Email provider key                           |
-| `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (if ElevenLabs)         |
-| `UPSTASH_REDIS_REST_TOKEN`             | `MURF_API_KEY` (if Murf AI)                  |
-| —                                      | Analytics provider keys (if enabled)         |
+| Always Required                        | Conditional                          |
+| -------------------------------------- | ------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Payment provider key(s)              |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | AI provider key                      |
+| `SUPABASE_SECRET_KEY`                  | Email provider key                   |
+| `UPSTASH_REDIS_REST_URL`               | `ELEVENLABS_API_KEY` (if ElevenLabs) |
+| `UPSTASH_REDIS_REST_TOKEN`             | `MURFAI_API_KEY` (if Murf AI)        |
 
 > **Tip:** Press `Enter` to skip any key — you can always add it to `.env.local` later.
 
@@ -57,13 +56,13 @@ Each prompt includes a direct link to the provider's dashboard for quick access.
 <details>
 <summary><b>💳 Payment Providers</b></summary>
 
-| Provider      | Keys Required                                             | Dashboard                                                     |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| Stripe        | `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | [stripe.com/apikeys](https://dashboard.stripe.com/apikeys)    |
-| Polar         | `POLAR_ACCESS_TOKEN`                                      | [polar.sh/settings](https://polar.sh/settings)                |
-| Lemon Squeezy | `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID`           | [lemonsqueezy.com](https://app.lemonsqueezy.com/settings/api) |
-| Dodo          | `DODO_API_KEY`                                            | [dodopayments.com](https://dashboard.dodopayments.com)        |
-| Creem         | `CREEM_API_KEY`                                           | [creem.io](https://creem.io/dashboard)                        |
+| Provider      | Keys Required                                   | Dashboard                                                     |
+| ------------- | ----------------------------------------------- | ------------------------------------------------------------- |
+| Stripe        | `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`   | [stripe.com/apikeys](https://dashboard.stripe.com/apikeys)    |
+| Polar         | `POLAR_ACCESS_TOKEN`                            | [polar.sh/settings](https://polar.sh/settings)                |
+| Lemon Squeezy | `LEMONSQUEEZY_API_KEY`, `LEMONSQUEEZY_STORE_ID` | [lemonsqueezy.com](https://app.lemonsqueezy.com/settings/api) |
+| Dodo          | `DODO_API_KEY`                                  | [dodopayments.com](https://dashboard.dodopayments.com)        |
+| Creem         | `CREEM_API_KEY`                                 | [creem.io](https://creem.io/dashboard)                        |
 
 </details>
 
@@ -92,6 +91,37 @@ Each prompt includes a direct link to the provider's dashboard for quick access.
 | Brevo    | `BREVO_API_KEY`    | [brevo.com](https://app.brevo.com/settings/keys/api)       |
 
 </details>
+
+<details>
+<summary><b>🎙️ Voice Providers</b></summary>
+
+| Provider   | Key                  | Capabilities | Dashboard                                                            |
+| ---------- | -------------------- | ------------ | -------------------------------------------------------------------- |
+| ElevenLabs | `ELEVENLABS_API_KEY` | TTS + STT    | [elevenlabs.io](https://elevenlabs.io/app/settings/api-keys)         |
+| Murf AI    | `MURFAI_API_KEY`     | TTS only     | [murf.ai](https://murf.ai/api/api-keys)                             |
+
+</details>
+
+## Generated Environment Sections
+
+The wizard generates `.env.local` with the following sections, matching the structure of `.env.example`:
+
+| Section                        | Description                                                    |
+| ------------------------------ | -------------------------------------------------------------- |
+| **Application**                | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`                  |
+| **Security**                   | `CSRF_SECRET`, `NEXT_AUTH_SECRET` (dev defaults)               |
+| **Environment**                | `NODE_ENV=development`                                         |
+| **Supabase**                   | Project URL, publishable key, secret key                       |
+| **Database**                   | `DATABASE_URL` (fill from Supabase Dashboard)                  |
+| **Payment Provider**           | Selected provider keys + webhook secret + tier price IDs       |
+| **Email Provider**             | Selected provider key + `EMAIL_FROM`, `EMAIL_REPLY_TO`         |
+| **AI Services**                | Selected provider key + `EMBEDDING_PROVIDER` (if needed)       |
+| **Voice Provider**             | `VOICE_PROVIDER` + selected provider key (if voice enabled)    |
+| **Analytics** _(commented)_    | Provider options stub — configure after setup                  |
+| **Upstash**                    | Redis REST URL/token + QStash keys (commented)                 |
+| **Sentry** _(commented)_      | DSN + auth token stubs — configure after setup                 |
+| **Trigger.dev** _(commented)_  | Project ID stub — configure after setup                        |
+| **E2E Testing** _(commented)_  | Test user credentials stub — configure after setup             |
 
 ## CLI Flags
 

@@ -33,9 +33,9 @@ function generateSignature(
 // =============================================================================
 
 // Mock environment
-vi.stubEnv("LEMON_SQUEEZY_API_KEY", "test_lemon_key");
-vi.stubEnv("LEMON_SQUEEZY_WEBHOOK_SECRET", WEBHOOK_SECRET);
-vi.stubEnv("LEMON_SQUEEZY_STORE_ID", "store_123");
+vi.stubEnv("LEMONSQUEEZY_API_KEY", "test_lemon_key");
+vi.stubEnv("LEMONSQUEEZY_WEBHOOK_SECRET", WEBHOOK_SECRET);
+vi.stubEnv("LEMONSQUEEZY_STORE_ID", "store_123");
 
 // Mock the Lemon Squeezy SDK
 vi.mock("@lemonsqueezy/lemonsqueezy.js", () => ({

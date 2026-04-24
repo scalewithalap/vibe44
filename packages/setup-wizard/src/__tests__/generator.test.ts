@@ -32,7 +32,7 @@ function makeAnswers(overrides: Partial<SetupAnswers> = {}): SetupAnswers {
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_pub_test",
       SUPABASE_SECRET_KEY: "sb_secret_test",
       STRIPE_SECRET_KEY: "sk_test_123",
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_123",
+      STRIPE_PUBLISHABLE_KEY: "pk_test_123",
       GEMINI_API_KEY: "gem_test_123",
       RESEND_API_KEY: "re_test_123",
       UPSTASH_REDIS_REST_URL: "https://test.upstash.io",
@@ -52,12 +52,8 @@ describe("generateEnvContent", () => {
   it.each([
     ["stripe", "STRIPE_SECRET_KEY", "PAYMENT_PROVIDER=stripe"],
     ["polar", "POLAR_ACCESS_TOKEN", "PAYMENT_PROVIDER=polar"],
-    [
-      "lemon-squeezy",
-      "LEMON_SQUEEZY_API_KEY",
-      "PAYMENT_PROVIDER=lemon-squeezy",
-    ],
-    ["dodo", "DODO_PAYMENTS_API_KEY", "PAYMENT_PROVIDER=dodo"],
+    ["lemon-squeezy", "LEMONSQUEEZY_API_KEY", "PAYMENT_PROVIDER=lemon-squeezy"],
+    ["dodo", "DODO_API_KEY", "PAYMENT_PROVIDER=dodo"],
     ["creem", "CREEM_API_KEY", "PAYMENT_PROVIDER=creem"],
   ] as const)(
     "produces valid .env.local for %s",
@@ -66,9 +62,9 @@ describe("generateEnvContent", () => {
         paymentProvider: provider,
         apiKeys: {
           ...makeAnswers().apiKeys,
-          [expectedKey === "LEMON_SQUEEZY_API_KEY"
+          [expectedKey === "LEMONSQUEEZY_API_KEY"
             ? "LEMONSQUEEZY_API_KEY"
-            : expectedKey === "DODO_PAYMENTS_API_KEY"
+            : expectedKey === "DODO_API_KEY"
               ? "DODO_API_KEY"
               : expectedKey]: "test_key_value",
         },
@@ -216,7 +212,7 @@ describe("generateEnvExampleContent", () => {
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_pub_real_key",
         SUPABASE_SECRET_KEY: "sb_secret_real_key_very_secret",
         STRIPE_SECRET_KEY: "sk_live_real_stripe_key",
-        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_live_real_stripe_key",
+        STRIPE_PUBLISHABLE_KEY: "pk_live_real_stripe_key",
         GEMINI_API_KEY: "real_gemini_api_key",
         RESEND_API_KEY: "re_real_resend_key",
         UPSTASH_REDIS_REST_URL: "https://real.upstash.io",

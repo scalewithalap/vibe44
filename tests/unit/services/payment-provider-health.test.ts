@@ -95,8 +95,8 @@ describe("checkPaymentProvider", () => {
   describe("lemon-squeezy", () => {
     it("should return healthy when LemonSqueezy env vars are set", async () => {
       vi.stubEnv("PAYMENT_PROVIDER", "lemon-squeezy");
-      vi.stubEnv("LEMON_SQUEEZY_API_KEY", "key_123");
-      vi.stubEnv("LEMON_SQUEEZY_WEBHOOK_SECRET", "wh_123");
+      vi.stubEnv("LEMONSQUEEZY_API_KEY", "key_123");
+      vi.stubEnv("LEMONSQUEEZY_WEBHOOK_SECRET", "wh_123");
       const { checkPaymentProvider } = await import("@/lib/system/health");
       const result = await checkPaymentProvider();
       expect(result.status).toBe("healthy");

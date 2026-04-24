@@ -20,13 +20,13 @@ App code never references a specific provider. Factory pattern abstracts the ent
 
 ## 📦 Supported Providers
 
-| Provider      | Env Value       | SDK/API         | MoR | Webhook Secret                 |
-| :------------ | :-------------- | :-------------- | :-- | :----------------------------- |
-| Stripe        | `stripe`        | Stripe Node SDK | No  | `STRIPE_WEBHOOK_SECRET`        |
-| Polar         | `polar`         | `@polar-sh/sdk` | Yes | `POLAR_WEBHOOK_SECRET`         |
-| Lemon Squeezy | `lemon-squeezy` | REST + HMAC     | Yes | `LEMON_SQUEEZY_WEBHOOK_SECRET` |
-| Dodo Payments | `dodo`          | REST + HMAC     | Yes | `DODO_PAYMENTS_WEBHOOK_KEY`    |
-| Creem         | `creem`         | REST + HMAC     | Yes | `CREEM_WEBHOOK_SECRET`         |
+| Provider      | Env Value       | SDK/API         | MoR | Webhook Secret                |
+| :------------ | :-------------- | :-------------- | :-- | :---------------------------- |
+| Stripe        | `stripe`        | Stripe Node SDK | No  | `STRIPE_WEBHOOK_SECRET`       |
+| Polar         | `polar`         | `@polar-sh/sdk` | Yes | `POLAR_WEBHOOK_SECRET`        |
+| Lemon Squeezy | `lemon-squeezy` | REST + HMAC     | Yes | `LEMONSQUEEZY_WEBHOOK_SECRET` |
+| Dodo Payments | `dodo`          | REST + HMAC     | Yes | `DODO_WEBHOOK_KEY`            |
+| Creem         | `creem`         | REST + HMAC     | Yes | `CREEM_WEBHOOK_SECRET`        |
 
 > **MoR = Merchant of Record.** Polar, Lemon Squeezy, Dodo, Creem handle tax, invoicing, and compliance. Stripe requires you to handle these (or use Stripe Tax).
 

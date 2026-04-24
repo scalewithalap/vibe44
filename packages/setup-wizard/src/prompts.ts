@@ -142,8 +142,8 @@ function getRequiredApiKeys(
       fields.push(
         { key: "STRIPE_SECRET_KEY", label: apiKeyLabel("STRIPE_SECRET_KEY") },
         {
-          key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
-          label: apiKeyLabel("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"),
+          key: "STRIPE_PUBLISHABLE_KEY",
+          label: apiKeyLabel("STRIPE_PUBLISHABLE_KEY"),
         },
       );
       break;
@@ -241,8 +241,8 @@ function getRequiredApiKeys(
       });
     } else if (voiceProvider === "murf") {
       fields.push({
-        key: "MURF_API_KEY",
-        label: apiKeyLabel("MURF_API_KEY"),
+        key: "MURFAI_API_KEY",
+        label: apiKeyLabel("MURFAI_API_KEY"),
       });
     }
   }

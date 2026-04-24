@@ -125,7 +125,7 @@ async function checkPaymentProvider(): Promise<DependencyStatus> {
   const requiredEnvVars: Record<string, string[]> = {
     stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
     polar: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET"],
-    "lemon-squeezy": ["LEMON_SQUEEZY_API_KEY", "LEMON_SQUEEZY_WEBHOOK_SECRET"],
+    "lemon-squeezy": ["LEMONSQUEEZY_API_KEY", "LEMONSQUEEZY_WEBHOOK_SECRET"],
   };
 
   const vars = requiredEnvVars[provider] || requiredEnvVars.stripe;

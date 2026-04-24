@@ -103,7 +103,7 @@ async function checkPaymentProvider(
   const requiredEnvVars: Record<string, string[]> = {
     stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
     polar: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET"],
-    "lemon-squeezy": ["LEMON_SQUEEZY_API_KEY", "LEMON_SQUEEZY_WEBHOOK_SECRET"],
+    "lemon-squeezy": ["LEMONSQUEEZY_API_KEY", "LEMONSQUEEZY_WEBHOOK_SECRET"],
     dodo: ["DODO_API_KEY", "DODO_WEBHOOK_KEY"],
     creem: ["CREEM_API_KEY", "CREEM_WEBHOOK_SECRET"],
   };

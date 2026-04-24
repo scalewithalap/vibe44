@@ -188,7 +188,12 @@ The `<ThemeToggle />` features premium micro-interactions:
 | Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
 | Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
 | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
+| **Dashboard**| `ApiKeysCard`, `MfaSettings`, `PasswordSettings`                                                                                                  |
 | **Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable` (CSV Export + Alert Dialog)                                                                     |
+
+### XSS Prevention (DOMPurify)
+
+To mitigate Cross-Site Scripting (XSS) risks when rendering user-generated or dynamic HTML content, the frontend incorporates `dompurify`. Any dynamically injected rich text must be sanitized server-side or client-side using `DOMPurify.sanitize(content)` before being dangerously set.
 
 ### Premium Administrative Interfaces (Glassmorphism 2.0)
 
@@ -696,6 +701,13 @@ export const metadata = generatePageMetadata({
 | `generateArticleMetadata()`    | Blog posts      |
 | `generateOrganizationSchema()` | Landing JSON-LD |
 | `generateProductSchema()`      | Pricing JSON-LD |
+
+### Dynamic Sitemap Generation
+
+The application implements dynamic sitemap generation via Next.js `app/sitemap.ts` to ensure search engines can index all dynamically generated routes, including:
+- Marketing pages
+- Dynamic blog posts
+- Legal documents (Privacy Policy, Terms of Service)
 
 ---
 

@@ -9,10 +9,10 @@
  * other payment providers.
  *
  * REQUIRED ENVIRONMENT VARIABLES:
- * - LEMON_SQUEEZY_API_KEY: Your Lemon Squeezy API key
- * - LEMON_SQUEEZY_WEBHOOK_SECRET: Webhook signing secret
- * - LEMON_SQUEEZY_STORE_ID: Your store ID
- * - LEMON_SQUEEZY_TEST_MODE: 'true' for test mode (default: true)
+ * - LEMONSQUEEZY_API_KEY: Your Lemon Squeezy API key
+ * - LEMONSQUEEZY_WEBHOOK_SECRET: Webhook signing secret
+ * - LEMONSQUEEZY_STORE_ID: Your store ID
+ * - LEMONSQUEEZY_TEST_MODE: 'true' for test mode (default: true)
  *
  * SETUP:
  * 1. Create a Lemon Squeezy account at https://lemonsqueezy.com
@@ -78,10 +78,10 @@ let isInitialized = false;
 function initLemonSqueezy(): void {
   if (isInitialized) return;
 
-  const apiKey = process.env.LEMON_SQUEEZY_API_KEY;
+  const apiKey = process.env.LEMONSQUEEZY_API_KEY;
   if (!apiKey) {
     throw new Error(
-      "[LemonSqueezyProvider] LEMON_SQUEEZY_API_KEY environment variable is not set",
+      "[LemonSqueezyProvider] LEMONSQUEEZY_API_KEY environment variable is not set",
     );
   }
 
@@ -147,9 +147,9 @@ export class LemonSqueezyProvider implements PaymentProvider {
     try {
       initLemonSqueezy();
 
-      const storeId = process.env.LEMON_SQUEEZY_STORE_ID;
+      const storeId = process.env.LEMONSQUEEZY_STORE_ID;
       if (!storeId) {
-        throw new Error("LEMON_SQUEEZY_STORE_ID is not configured");
+        throw new Error("LEMONSQUEEZY_STORE_ID is not configured");
       }
 
       // Build custom data with userId and optional referralId
@@ -173,7 +173,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         checkoutOptions: {
           discount: !!params.couponCode,
         },
-        testMode: process.env.LEMON_SQUEEZY_TEST_MODE === "true",
+        testMode: process.env.LEMONSQUEEZY_TEST_MODE === "true",
       };
 
       // Lemon Squeezy uses variantQuantities for seat-based quantity
@@ -217,10 +217,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         sessionId: data.data.id,
       };
     } catch (error) {
-      log.error(
-        "[LemonSqueezyProvider] createCheckoutSession error:",
-        error,
-      );
+      log.error("[LemonSqueezyProvider] createCheckoutSession error:", error);
       captureError(error, "lemon_squeezy_checkout_error");
       return {
         success: false,
@@ -310,10 +307,10 @@ export class LemonSqueezyProvider implements PaymentProvider {
     let logId: string | undefined;
 
     try {
-      const webhookSecret = process.env.LEMON_SQUEEZY_WEBHOOK_SECRET;
+      const webhookSecret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
 
       if (!webhookSecret) {
-        throw new Error("LEMON_SQUEEZY_WEBHOOK_SECRET is not configured");
+        throw new Error("LEMONSQUEEZY_WEBHOOK_SECRET is not configured");
       }
 
       // Extract signature from headers object or use directly
@@ -659,10 +656,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
           });
         }
       } catch (error) {
-        log.error(
-          "[LemonSqueezyProvider] Failed to create invoice:",
-          error,
-        );
+        log.error("[LemonSqueezyProvider] Failed to create invoice:", error);
         captureError(error, "lemon_squeezy_invoice_creation_error");
       }
 
@@ -783,9 +777,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       } else if (variantId) {
         tierToGrant = mapPriceIdToTier(variantId);
       } else {
-        tierToGrant = mapProductNameToTier(
-          String(attrs.product_name || ""),
-        );
+        tierToGrant = mapProductNameToTier(String(attrs.product_name || ""));
       }
 
       // 3. Save purchase record FIRST so resolveEffectiveTier() can see it
@@ -982,9 +974,9 @@ export class LemonSqueezyProvider implements PaymentProvider {
     try {
       initLemonSqueezy();
 
-      const storeId = process.env.LEMON_SQUEEZY_STORE_ID;
+      const storeId = process.env.LEMONSQUEEZY_STORE_ID;
       if (!storeId) {
-        throw new Error("LEMON_SQUEEZY_STORE_ID is not configured");
+        throw new Error("LEMONSQUEEZY_STORE_ID is not configured");
       }
 
       // Search for existing customer by email

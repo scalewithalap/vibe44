@@ -176,7 +176,7 @@ export const API_KEY_URLS: Record<string, string> = {
 
   // Stripe
   STRIPE_SECRET_KEY: "https://dashboard.stripe.com/apikeys",
-  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "https://dashboard.stripe.com/apikeys",
+  STRIPE_PUBLISHABLE_KEY: "https://dashboard.stripe.com/apikeys",
 
   // Polar
   POLAR_ACCESS_TOKEN: "https://polar.sh/settings",
@@ -205,7 +205,7 @@ export const API_KEY_URLS: Record<string, string> = {
 
   // Voice
   ELEVENLABS_API_KEY: "https://elevenlabs.io/app/settings/api-keys",
-  MURF_API_KEY: "https://murf.ai/dashboard",
+  MURFAI_API_KEY: "https://murf.ai/api/api-keys",
 
   // Upstash
   UPSTASH_REDIS_REST_URL: "https://console.upstash.com/redis",

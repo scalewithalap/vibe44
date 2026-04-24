@@ -23,8 +23,7 @@ const PLACEHOLDERS: Record<string, string> = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_your_key_here",
   SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
   STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
-  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
-    "pk_test_your_stripe_publishable_key_here",
+  STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
   POLAR_ACCESS_TOKEN: "your_polar_access_token_here",
   LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
   LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
@@ -39,6 +38,7 @@ const PLACEHOLDERS: Record<string, string> = {
   SENDGRID_API_KEY: "your_sendgrid_api_key_here",
   BREVO_API_KEY: "your_brevo_api_key_here",
   ELEVENLABS_API_KEY: "your_elevenlabs_api_key_here",
+  MURFAI_API_KEY: "your_murfai_api_key_here",
   UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
   UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
 };
@@ -172,8 +172,8 @@ function buildEnvLines(
     case "stripe":
       lines.push({ key: "STRIPE_SECRET_KEY", value: k("STRIPE_SECRET_KEY") });
       lines.push({
-        key: "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
-        value: k("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"),
+        key: "STRIPE_PUBLISHABLE_KEY",
+        value: k("STRIPE_PUBLISHABLE_KEY"),
       });
       lines.push({
         comment: " Add webhook secret and price IDs from your Stripe dashboard",
@@ -200,15 +200,15 @@ function buildEnvLines(
       break;
     case "lemon-squeezy":
       lines.push({
-        key: "LEMON_SQUEEZY_API_KEY",
+        key: "LEMONSQUEEZY_API_KEY",
         value: k("LEMONSQUEEZY_API_KEY"),
       });
       lines.push({
-        key: "LEMON_SQUEEZY_STORE_ID",
+        key: "LEMONSQUEEZY_STORE_ID",
         value: k("LEMONSQUEEZY_STORE_ID"),
       });
-      lines.push({ key: "LEMON_SQUEEZY_TEST_MODE", value: "true" });
-      lines.push({ key: "LEMON_SQUEEZY_WEBHOOK_SECRET", value: "" });
+      lines.push({ key: "LEMONSQUEEZY_TEST_MODE", value: "true" });
+      lines.push({ key: "LEMONSQUEEZY_WEBHOOK_SECRET", value: "" });
       lines.push({
         key: "LEMONSQUEEZY_TIER_TWO_MONTHLY_VARIANT_ID",
         value: "",
@@ -232,9 +232,9 @@ function buildEnvLines(
       });
       break;
     case "dodo":
-      lines.push({ key: "DODO_PAYMENTS_API_KEY", value: k("DODO_API_KEY") });
-      lines.push({ key: "DODO_PAYMENTS_ENVIRONMENT", value: "test_mode" });
-      lines.push({ key: "DODO_PAYMENTS_WEBHOOK_KEY", value: "" });
+      lines.push({ key: "DODO_API_KEY", value: k("DODO_API_KEY") });
+      lines.push({ key: "DODO_ENVIRONMENT", value: "test_mode" });
+      lines.push({ key: "DODO_WEBHOOK_KEY", value: "" });
       lines.push({ key: "DODO_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
@@ -314,9 +314,41 @@ function buildEnvLines(
 
   if (answers.voiceEnabled) {
     lines.push({ blank: true });
-    lines.push({ comment: " ElevenLabs Voice (TTS/STT)" });
-    lines.push({ key: "ELEVENLABS_API_KEY", value: k("ELEVENLABS_API_KEY") });
+    lines.push({
+      comment:
+        "==============================================================================",
+    });
+    lines.push({ comment: " VOICE PROVIDER" });
+    lines.push({
+      comment:
+        "==============================================================================",
+    });
+    lines.push({ key: "VOICE_PROVIDER", value: answers.voiceProvider });
+
+    if (answers.voiceProvider === "murf") {
+      lines.push({ key: "MURFAI_API_KEY", value: k("MURFAI_API_KEY") });
+    } else {
+      lines.push({ key: "ELEVENLABS_API_KEY", value: k("ELEVENLABS_API_KEY") });
+    }
   }
+  lines.push({ blank: true });
+
+  // ─── ANALYTICS ────────────────────────────────────────────────────────
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " ANALYTICS (Universal Adapter)" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({
+    comment:
+      " Provider: datafast | google | mixpanel | posthog | plausible | pirsch | umami | vercel | vemetric",
+  });
+  lines.push({ comment: " NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast" });
+  lines.push({ comment: " NEXT_PUBLIC_DATAFAST_WEBSITE_ID=dfid_..." });
   lines.push({ blank: true });
 
   // ─── UPSTASH ──────────────────────────────────────────────────────────
@@ -324,7 +356,7 @@ function buildEnvLines(
     comment:
       "==============================================================================",
   });
-  lines.push({ comment: " UPSTASH (Rate Limiting)" });
+  lines.push({ comment: " UPSTASH (Rate Limiting & Scheduled Tasks)" });
   lines.push({
     comment:
       "==============================================================================",
@@ -337,6 +369,58 @@ function buildEnvLines(
     key: "UPSTASH_REDIS_REST_TOKEN",
     value: k("UPSTASH_REDIS_REST_TOKEN"),
   });
+  lines.push({ blank: true });
+  lines.push({ comment: " QStash (for scheduled background tasks)" });
+  lines.push({ comment: " Get keys from: https://console.upstash.com/qstash" });
+  lines.push({ comment: " QSTASH_TOKEN=" });
+  lines.push({ comment: " QSTASH_CURRENT_SIGNING_KEY=" });
+  lines.push({ comment: " QSTASH_NEXT_SIGNING_KEY=" });
+  lines.push({ blank: true });
+
+  // ─── SENTRY ───────────────────────────────────────────────────────────
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " SENTRY (Error Monitoring & Performance)" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " Get DSN from: https://sentry.io" });
+  lines.push({ comment: " SENTRY_DSN=" });
+  lines.push({ comment: " NEXT_PUBLIC_SENTRY_DSN=" });
+  lines.push({ comment: " SENTRY_AUTH_TOKEN=" });
+  lines.push({ comment: " SENTRY_SEND_PII=false" });
+  lines.push({ comment: " NEXT_PUBLIC_SENTRY_SEND_PII=false" });
+  lines.push({ blank: true });
+
+  // ─── TRIGGER.DEV ──────────────────────────────────────────────────────
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " TRIGGER.DEV (Background Jobs)" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " Get project ID from: https://cloud.trigger.dev" });
+  lines.push({ comment: " TRIGGER_PROJECT_ID=proj_..." });
+  lines.push({ blank: true });
+
+  // ─── E2E TESTING ──────────────────────────────────────────────────────
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " END-TO-END TESTING (Playwright)" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " TEST_USER_EMAIL=" });
+  lines.push({ comment: " TEST_USER_PASSWORD=" });
   lines.push({ blank: true });
 
   return lines;

@@ -10,7 +10,7 @@
  * REQUIRED ENVIRONMENT VARIABLES:
  * - STRIPE_SECRET_KEY: Your Stripe secret key (sk_test_xxx or sk_live_xxx)
  * - STRIPE_WEBHOOK_SECRET: Webhook endpoint signing secret (whsec_xxx)
- * - NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: Publishable key for client-side
+ * - STRIPE_PUBLISHABLE_KEY: Publishable key for client-side
  *
  * SETUP:
  * 1. Create a Stripe account at https://stripe.com
@@ -221,10 +221,7 @@ export class StripeProvider implements PaymentProvider {
         portalUrl: session.url,
       };
     } catch (error) {
-      log.error(
-        "[StripeProvider] createBillingPortalSession error:",
-        error,
-      );
+      log.error("[StripeProvider] createBillingPortalSession error:", error);
       captureError(error, "stripe_portal_error");
       return {
         success: false,
@@ -677,10 +674,7 @@ export class StripeProvider implements PaymentProvider {
           providerCustomerId: customerId,
         });
       } catch (error) {
-        log.error(
-          "[StripeProvider] Failed to create invoice record:",
-          error,
-        );
+        log.error("[StripeProvider] Failed to create invoice record:", error);
         captureError(error, "stripe_invoice_creation_error");
         // Don't fail the webhook - invoice creation is non-critical
       }
@@ -694,10 +688,7 @@ export class StripeProvider implements PaymentProvider {
           `[StripeProvider] Replenished credits for user ${userId} on invoice.paid`,
         );
       } catch (creditError) {
-        log.error(
-          "[StripeProvider] Failed to replenish credits:",
-          creditError,
-        );
+        log.error("[StripeProvider] Failed to replenish credits:", creditError);
         captureError(creditError, "stripe_credit_replenish_error");
         // Non-critical: credit failure should never block payment processing
       }

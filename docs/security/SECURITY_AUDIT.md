@@ -12,7 +12,7 @@
 | High Issues         | 0                                        |
 | Medium Issues       | 0                                        |
 | Low / Informational | 0 actionable                             |
-| Tables Audited      | 30                                       |
+| Tables Audited      | 31                                       |
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
@@ -65,7 +65,7 @@ if (error || !user) {
 
 ### Row-Level Security (RLS)
 
-All 30 tables have RLS enabled with data isolation policies.
+All 31 tables have RLS enabled with data isolation policies.
 
 | Pattern              | SQL                                                                                         |
 | :------------------- | :------------------------------------------------------------------------------------------ |
@@ -221,6 +221,10 @@ Double-submit cookie + future-timestamp guard + 1-hour token expiry:
 | `Referrer-Policy`           | `strict-origin-when-cross-origin`              | Referrer leakage            |
 | `Permissions-Policy`        | Restrictive                                    | Unused browser API lockdown |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | HSTS                        |
+
+### Allowed Origins (Cross-Origin Resource Sharing)
+
+To mitigate Server-Side Request Forgery (SSRF) and restrict unauthorized asset loading, the `next.config.ts` explicitly defines allowed remote patterns for external resources (e.g., Supabase storage, Google user avatars). Allowed dev origins are strictly configured to prevent malicious domain loading.
 
 ---
 

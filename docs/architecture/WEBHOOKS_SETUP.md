@@ -6,8 +6,8 @@
 
 Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or Stripe CLI.
 
-| Provider      | URL                                                  |
-| :------------ | :--------------------------------------------------- |
+| Provider      | URL                                                |
+| :------------ | :------------------------------------------------- |
 | Stripe        | `https://<YOUR_DOMAIN>/api/webhooks/stripe`        |
 | Polar         | `https://<YOUR_DOMAIN>/api/webhooks/polar`         |
 | Lemon Squeezy | `https://<YOUR_DOMAIN>/api/webhooks/lemon-squeezy` |
@@ -71,7 +71,7 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 - `subscription_payment_failed`
 - `subscription_payment_recovered`
 
-**After setup:** Copy Webhook Secret → `LEMON_SQUEEZY_WEBHOOK_SECRET`
+**After setup:** Copy Webhook Secret → `LEMONSQUEEZY_WEBHOOK_SECRET`
 
 ---
 
@@ -91,7 +91,7 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 - `subscription.expired`
 - `abandoned_checkout.detected`
 
-**After setup:** Copy Webhook Secret → `DODO_PAYMENTS_WEBHOOK_KEY`
+**After setup:** Copy Webhook Secret → `DODO_WEBHOOK_KEY`
 
 ---
 
@@ -114,13 +114,13 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 ## 🔒 Signature Verification
 
-| Provider      | Signature Header(s)                                      | Algorithm    |
-| :------------ | :------------------------------------------------------- | :----------- |
-| Stripe        | `stripe-signature`                                       | HMAC-SHA256 |
-| Polar         | `webhook-id`, `webhook-timestamp`, `webhook-signature`   | HMAC-SHA256 |
-| Lemon Squeezy | `x-signature`                                            | HMAC-SHA256 |
-| Dodo          | `webhook-id`, `webhook-timestamp`, `webhook-signature`   | HMAC-SHA256 |
-| Creem         | `creem-signature`                                        | HMAC-SHA256 |
+| Provider      | Signature Header(s)                                    | Algorithm   |
+| :------------ | :----------------------------------------------------- | :---------- |
+| Stripe        | `stripe-signature`                                     | HMAC-SHA256 |
+| Polar         | `webhook-id`, `webhook-timestamp`, `webhook-signature` | HMAC-SHA256 |
+| Lemon Squeezy | `x-signature`                                          | HMAC-SHA256 |
+| Dodo          | `webhook-id`, `webhook-timestamp`, `webhook-signature` | HMAC-SHA256 |
+| Creem         | `creem-signature`                                      | HMAC-SHA256 |
 
 > [!TIP]
 > Always use `crypto.timingSafeEqual()` when comparing signatures to prevent timing attacks.
@@ -140,7 +140,7 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 ---
 
-***Built with* ❤️ _by Scale with Alap._**
+**_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
 [Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

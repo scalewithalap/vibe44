@@ -1,6 +1,6 @@
 # 🎫 Support Ticket System
 
-Vibe44 includes a built-in, multi-tenant support ticket system that allows users to communicate with support staff directly from their dashboard.
+Vibe44 includes a built-in & robust support ticket system that allows users to communicate with support staff directly from their dashboard.
 
 ## 🏗️ Architecture
 
@@ -9,7 +9,7 @@ The system is built with a clear separation between the user-facing dashboard an
 ### 🗄️ Database Schema (`lib/db/schema/support.ts`)
 
 - **`supportTickets`**: Stores the main ticket metadata.
-  - `id`, `userId`, `organizationId` (optional, for team tickets)
+  - `id`, `userId`, `subject`, `priority`, `status`, `assignedTo`
   - `subject`, `status` (`open`, `in_progress`, `resolved`, `closed`, `archived`)
   - `priority` (`low`, `medium`, `high`, `urgent`)
   - `category` (`technical`, `billing`, `feature_request`, `other`)
@@ -41,10 +41,13 @@ The system is built with a clear separation between the user-facing dashboard an
 ## 👥 User Experience
 
 ### Ticket Creation
+
 Users can create tickets from the **Support** section of their dashboard. They select a category and priority, which helps route the ticket to the correct staff member.
 
 ### Conversations
+
 The ticket view features a real-time-like chat interface with:
+
 - **Markdown Support**: Rich text for better problem description.
 - **Attachments**: Secure file uploads via Supabase Storage.
 - **Status Tracking**: Visual indicators of whether the ticket is seen or replied to.
@@ -56,6 +59,7 @@ The ticket view features a real-time-like chat interface with:
 Super-admins manage tickets through the **16-module admin panel** under the "Support Tickets" module.
 
 ### Features
+
 - **Consolidated Queue Management**: Integrated filtering directly within the `TicketList` component, utilizing URL state management and debounced search for high-performance navigation.
 - **Search & Export**: Unified administrative headers across Support and Contact modules featuring debounced global search and CSV data extraction.
 - **Identity Awareness**: Automated registered user identification in contact submissions, pulling profile data (avatars/names) from Supabase.
@@ -63,6 +67,7 @@ Super-admins manage tickets through the **16-module admin panel** under the "Sup
 - **Internal Notes**: Private notes on tickets and contact submissions only visible to staff, featuring theme-aware Glassmorphism 2.0 controls.
 
 ### Workflows
+
 1. **Triage**: New tickets arrive with `open` status.
 2. **Assignment**: A staff member sets the status to `in_progress`.
 3. **Resolution**: Once solved, the ticket is moved to `resolved`.
@@ -74,7 +79,7 @@ Super-admins manage tickets through the **16-module admin panel** under the "Sup
 
 ## 🔒 Security & RLS
 
-- **Users**: Can only see tickets they created or those belonging to their active organization.
+- **Users**: Can only see tickets they created.
 - **Admins**: Have full read/write access to all tickets and replies.
 - **Rate Limiting**: Ticket creation is rate-limited to prevent spam (defined in `lib/config/pricing.ts`).
 

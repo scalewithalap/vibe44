@@ -47,19 +47,19 @@ let dodoClient: DodoPayments | null = null;
 
 function getDodoClient(): DodoPayments {
   if (!dodoClient) {
-    const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+    const apiKey = process.env.DODO_API_KEY;
     if (!apiKey) {
       throw new Error(
-        "DODO_PAYMENTS_API_KEY is not configured. " +
+        "DODO_API_KEY is not configured. " +
           "Get your API key from the Dodo Payments Dashboard.",
       );
     }
 
-    const isLiveMode = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+    const isLiveMode = process.env.DODO_ENVIRONMENT === "live_mode";
 
     dodoClient = new DodoPayments({
       bearerToken: apiKey,
-      webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
+      webhookKey: process.env.DODO_WEBHOOK_KEY,
       environment: isLiveMode ? "live_mode" : "test_mode",
       timeout: 45_000, // 45s timeout — prevents indefinite hangs
     });
@@ -262,10 +262,10 @@ export class DodoProvider implements PaymentProvider {
     let logId: string | undefined;
 
     try {
-      const webhookKey = process.env.DODO_PAYMENTS_WEBHOOK_KEY;
+      const webhookKey = process.env.DODO_WEBHOOK_KEY;
 
       if (!webhookKey) {
-        throw new Error("DODO_PAYMENTS_WEBHOOK_KEY is not configured");
+        throw new Error("DODO_WEBHOOK_KEY is not configured");
       }
 
       // Extract signature from headers object or use directly
@@ -709,10 +709,7 @@ export class DodoProvider implements PaymentProvider {
           `[DodoProvider] Replenished credits for user ${userId} on payment.succeeded`,
         );
       } catch (creditError) {
-        log.error(
-          "[DodoProvider] Failed to replenish credits:",
-          creditError,
-        );
+        log.error("[DodoProvider] Failed to replenish credits:", creditError);
         captureError(creditError, "dodo_credit_replenish_error");
       }
     }
@@ -841,10 +838,10 @@ export class DodoProvider implements PaymentProvider {
    */
   async getPaymentMethods(customerId: string): Promise<PaymentMethod[]> {
     try {
-      const apiKey = process.env.DODO_PAYMENTS_API_KEY;
+      const apiKey = process.env.DODO_API_KEY;
       if (!apiKey) return [];
 
-      const isLive = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+      const isLive = process.env.DODO_ENVIRONMENT === "live_mode";
       const baseUrl = isLive
         ? "https://api.dodopayments.com"
         : "https://test.dodopayments.com";

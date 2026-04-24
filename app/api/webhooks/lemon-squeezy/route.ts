@@ -11,7 +11,7 @@
  * 2. Add endpoint: https://yourdomain.com/api/webhooks/lemon-squeezy
  * 3. Select events: subscription_created, subscription_updated,
  *    subscription_cancelled, subscription_payment_success, etc.
- * 4. Copy the signing secret to LEMON_SQUEEZY_WEBHOOK_SECRET
+ * 4. Copy the signing secret to LEMONSQUEEZY_WEBHOOK_SECRET
  *
  * @see https://docs.lemonsqueezy.com/api/webhooks
  * =============================================================================
