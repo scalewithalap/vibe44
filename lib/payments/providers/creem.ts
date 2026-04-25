@@ -503,7 +503,8 @@ export class CreemProvider implements PaymentProvider {
           provider: "creem",
           providerPaymentId: order?.id || "",
           providerCustomerId: customerId,
-          tierGranted: tier,
+          // Digital products do NOT grant a tier — only lifetime plan purchases do
+          tierGranted: metadata?.productId ? null : tier,
           amount,
           currency,
           productName,

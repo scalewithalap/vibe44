@@ -182,7 +182,8 @@ export const purchases = pgTable(
     providerCustomerId: text("provider_customer_id").notNull(),
 
     // Purchase details
-    tierGranted: text("tier_granted").notNull(), // 'starter', 'pro'
+    /** Tier granted by this purchase. NULL for digital product purchases (no tier change). */
+    tierGranted: text("tier_granted"), // 'starter', 'pro', or null for digital products
     amount: integer("amount").notNull(), // In cents
     currency: text("currency").default("usd").notNull(),
     productName: text("product_name"), // Human-readable description

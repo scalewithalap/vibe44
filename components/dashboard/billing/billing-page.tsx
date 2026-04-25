@@ -110,7 +110,7 @@ interface Purchase {
   status: string;
   purchasedAt: string;
   provider: string;
-  tierGranted: string;
+  tierGranted: string | null;
   productId: string | null;
   downloadToken: string | null;
   isExpired: boolean;

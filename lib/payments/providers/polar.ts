@@ -429,7 +429,8 @@ export class PolarProvider implements PaymentProvider {
             provider: "polar",
             providerPaymentId: (data.id as string) || "",
             providerCustomerId: customerId,
-            tierGranted: tierToGrant,
+            // Digital products do NOT grant a tier — only lifetime plan purchases do
+            tierGranted: metadata?.productId ? null : tierToGrant,
             amount,
             currency,
             productName,

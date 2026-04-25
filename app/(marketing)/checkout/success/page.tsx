@@ -20,10 +20,11 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Check,
-  ArrowRight,
   ShieldCheck,
   Download,
   RefreshCw,
+  Home,
+  Receipt,
 } from "lucide-react";
 import { m } from "motion/react";
 import { useWindowSize } from "react-use";
@@ -139,53 +140,70 @@ export default function CheckoutSuccessPage() {
       clearTimeout(timeoutId);
     };
   }, [checkoutType, productId, isGuest, searchParams, t]);
-
   // Heading & description based on checkout type
-  const heading =
-    checkoutType === "product" && product
-      ? t("title", { planName: product.name })
-      : t("title", { planName });
-  const description =
-    checkoutType === "product" && product
-      ? t("productDescription", { planName: product.name })
-      : t("description", { planName });
+  const isProduct = checkoutType === "product" && product;
+  const heading = isProduct
+    ? t("productTitle", { planName: product.name })
+    : t("subscriptionTitle", { planName });
+  const description = isProduct
+    ? t("productDescription", { planName: product.name })
+    : t("subscriptionDescription", { planName });
 
   // Render "No Active Checkout" state for invalid params
   if (!isValidCheckout) {
     return (
       <div className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 pb-10 px-4">
-        {/* Background Gradients */}
-        <div className="absolute inset-0 bg-slate-50 dark:bg-[#0B1120] -z-10" />
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 dark:bg-blue-500/5 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2" />
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-500/10 dark:bg-purple-500/5 blur-[100px] rounded-full translate-y-1/2 -translate-x-1/2" />
+        {/* Premium Ambient Background */}
+        <div className="absolute inset-0 -z-10 bg-background" />
+        <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-destructive/10 blur-[120px] rounded-full mix-blend-screen pointer-events-none" />
+        <div className="absolute bottom-1/4 left-1/4 w-[500px] h-[500px] bg-primary/5 blur-[120px] rounded-full mix-blend-screen pointer-events-none" />
 
-        <div className="relative w-full max-w-lg mx-auto">
+        <div className="relative w-full max-w-lg mx-auto z-10">
           <m.div
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="bg-white/60 dark:bg-white/5 backdrop-blur-2xl rounded-[32px] p-6 md:p-12 shadow-2xl shadow-slate-200/50 dark:shadow-black/50 border border-slate-200/50 dark:border-white/10"
+            className="relative overflow-hidden rounded-[2.5rem] border border-white/20 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-3xl shadow-[0_8px_40px_-12px_rgba(0,0,0,0.1)] p-8 md:p-12 text-center"
           >
-            <div className="flex justify-center mb-6">
-              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center">
-                <Check className="w-8 h-8 text-slate-400 dark:text-slate-500" />
-              </div>
+            {/* Error Icon Box (Reference Image Style) */}
+            <div className="flex justify-center mb-8">
+              <m.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className="w-24 h-24 bg-destructive/10 rounded-3xl flex items-center justify-center border border-destructive/20 relative"
+              >
+                <div className="absolute inset-0 bg-linear-to-br from-white/20 to-transparent pointer-events-none rounded-3xl" />
+                <div className="w-12 h-12 flex items-center justify-center text-destructive">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-full h-full"
+                  >
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                    <path d="M12 9v4" />
+                    <path d="M12 17h.01" />
+                  </svg>
+                </div>
+              </m.div>
             </div>
-            <h1 className="text-2xl md:text-3xl tracking-tight font-heading font-bold text-slate-900 dark:text-white mb-4 text-center">
-              No Active Checkout
+
+            <h1 className="text-2xl md:text-3xl tracking-tight font-heading font-black text-foreground mb-4">
+              {t("invalid.title")}
             </h1>
-            <p className="text-slate-600 dark:text-slate-300 text-center mb-8 leading-relaxed">
-              We couldn&apos;t find a valid checkout session. If you recently
-              made a purchase, please check your email for the receipt or
-              download link.
+            <p className="text-muted-foreground mb-10 leading-relaxed font-body text-balance">
+              {t("invalid.description")}
             </p>
             <div className="flex justify-center">
               <Button
                 size="lg"
-                className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-900/10 h-12 px-8 text-base font-medium transition-all hover:scale-105"
+                className="rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-xl shadow-primary/20 h-14 px-10 text-base font-bold transition-all duration-300 hover:-translate-y-1"
                 onClick={() => router.push("/pricing")}
               >
-                View Pricing
+                {t("invalid.action")}
               </Button>
             </div>
           </m.div>
@@ -202,134 +220,160 @@ export default function CheckoutSuccessPage() {
           height={height}
           recycle={false}
           numberOfPieces={500}
-          gravity={0.15}
+          gravity={0.12}
+          colors={["#10b981", "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899"]}
         />
       )}
 
-      {/* Background Gradients */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-emerald-100/40 via-background to-background dark:from-emerald-900/20" />
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-emerald-500/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[100px]" />
+      {/* Premium Ambient Background */}
+      <div className="absolute inset-0 -z-10 bg-background" />
+      <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-emerald-500/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
+      <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] bg-blue-500/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
 
       <m.div
-        initial={{ opacity: 0, y: 20, scale: 0.95 }}
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
-        className="relative w-full max-w-lg"
+        transition={{
+          duration: 0.6,
+          type: "spring",
+          stiffness: 100,
+          damping: 20,
+        }}
+        className="relative w-full max-w-3xl mx-auto z-10"
       >
-        {/* Glass Card */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/40 dark:bg-black/40 backdrop-blur-3xl shadow-2xl p-6 md:p-12 text-center">
-          {/* Iridescent Shine */}
-          <div
-            className="absolute inset-0 opacity-50 pointer-events-none"
-            style={{
-              background: `linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.2) 55%, transparent 60%)`,
-              backgroundSize: "200% 100%",
-              animation: "shine 3s infinite linear",
-            }}
-          />
+        {/* Glass Card (Reference Image Structure) */}
+        <div className="relative overflow-hidden rounded-[3rem] border border-white/20 dark:border-white/10 bg-white/60 dark:bg-black/40 backdrop-blur-3xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.1)] p-8 md:p-12 text-center group">
+          {/* Iridescent Shine Effect */}
+          <div className="absolute inset-0 opacity-10 pointer-events-none bg-linear-to-br from-white/40 via-transparent to-transparent mix-blend-overlay" />
 
-          {/* Icon */}
-          <m.div
-            initial={{ scale: 0, rotate: -45 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="mx-auto w-16 h-16 md:w-24 md:h-24 rounded-full bg-linear-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/30 mb-6 md:mb-8"
-          >
-            <Check className="w-8 h-8 md:w-12 md:h-12 text-white stroke-[3px]" />
-          </m.div>
+          {/* Icon Box (Reference Image Style - Emerald for Success) */}
+          <div className="flex justify-center mb-6">
+            <m.div
+              initial={{ scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{
+                delay: 0.2,
+                type: "spring",
+                stiffness: 200,
+                damping: 15,
+              }}
+              className="w-24 h-24 md:w-32 md:h-32 bg-emerald-500/10 rounded-full flex items-center justify-center border border-emerald-500/20 relative shadow-[0_20px_40px_-10px_rgba(16,185,129,0.2)]"
+            >
+              <div className="absolute inset-0 bg-linear-to-br from-white/30 to-transparent pointer-events-none rounded-full" />
+              <div className="w-12 h-12 md:w-16 md:h-16 flex items-center justify-center text-emerald-500">
+                <Check className="w-full h-full stroke-3" />
+              </div>
+            </m.div>
+          </div>
 
-          {/* Content */}
-          <h1 className="text-3xl md:text-4xl font-heading font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
+          {/* Heading (Reference Image Typography) */}
+          <h1 className="text-3xl md:text-5xl font-heading font-black text-foreground mb-2 tracking-tight leading-tight">
             {heading}
           </h1>
 
-          <p className="text-lg text-slate-600 dark:text-slate-300 font-body mb-8 leading-relaxed">
+          {/* Description */}
+          <p className="text-lg md:text-xl text-muted-foreground font-body mb-6 mx-auto">
             {description}
           </p>
 
-          {/* Digital Product Download Section */}
-          {checkoutType === "product" && product && (
+          {/* Digital Product Download / Guest Info Area (Reference Image HUD style) */}
+          {(isProduct || (isGuest && searchParams.get("new") === "true")) && (
             <m.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 }}
-              className="mb-8"
+              className="bg-muted/40 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-3xl p-8 mb-6 text-center relative overflow-hidden"
             >
-              {downloadLoading && (
-                <div className="flex items-center justify-center gap-2 text-slate-500 mb-4">
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span className="text-sm font-body">
-                    {t("download.preparing")}
-                  </span>
-                </div>
-              )}
+              <div className="relative z-10">
+                {isProduct && product ? (
+                  <div className="space-y-4">
+                    {downloadLoading && (
+                      <div className="flex items-center justify-center gap-3 text-foreground py-4 px-6 bg-background/50 rounded-2xl border border-border/50 shadow-sm animate-pulse">
+                        <RefreshCw className="w-5 h-5 animate-spin text-primary" />
+                        <span className="text-base font-semibold font-body">
+                          {t("download.preparing")}
+                        </span>
+                      </div>
+                    )}
 
-              {downloadUrl && (
-                <Button
-                  size="lg"
-                  className="rounded-full bg-linear-to-r from-emerald-500 to-teal-500 text-white hover:from-emerald-600 hover:to-teal-600 shadow-xl shadow-emerald-500/20 h-14 px-10 text-lg font-medium transition-all hover:scale-105 w-full"
-                  onClick={() => window.open(downloadUrl, "_blank")}
-                >
-                  <Download className="w-5 h-5 mr-2" />
-                  {t("download.button", {
-                    fileName: product.downloadFileName,
-                  })}
-                </Button>
-              )}
+                    {downloadUrl && (
+                      <Button
+                        size="lg"
+                        className="w-full rounded-2xl bg-linear-to-br from-violet-600 to-fuchsia-600 text-white shadow-2xl shadow-indigo-500/40 h-14 text-xl font-black tracking-tight transition-all duration-300 hover:-translate-y-1.5 hover:shadow-indigo-500/60 group/dash border-0"
+                        onClick={() => window.open(downloadUrl, "_blank")}
+                      >
+                        <Download className="w-6 h-6 mr-3 transition-transform group-hover/dl:translate-y-1" />
+                        {t("download.button", {
+                          fileName: product.downloadFileName,
+                        })}
+                      </Button>
+                    )}
 
-              {downloadError && (
-                <p className="text-sm text-amber-600 dark:text-amber-400 mt-3 font-body">
-                  {downloadError}
-                </p>
-              )}
+                    {downloadError && (
+                      <div className="bg-destructive/10 border border-destructive/20 text-destructive rounded-2xl p-4 flex items-start gap-3">
+                        <RefreshCw className="w-5 h-5 shrink-0 mt-0.5" />
+                        <p className="text-sm font-bold font-body leading-snug text-balance">
+                          {downloadError}
+                        </p>
+                      </div>
+                    )}
 
-              {downloadUrl && (
-                <p className="text-xs text-slate-400 mt-3 font-body">
-                  {t("download.expiry")}
-                </p>
-              )}
+                    {downloadUrl && (
+                      <p className="text-sm text-muted-foreground font-body font-medium">
+                        {t("download.expiry")}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  // Guest Auth HUD
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+                      <ShieldCheck className="w-3 h-3" />
+                      {t("guest.title")}
+                    </div>
+                    <p className="text-foreground/80 text-base leading-relaxed font-body font-medium">
+                      {t("guest.description")}
+                    </p>
+                  </div>
+                )}
+              </div>
             </m.div>
           )}
 
-          {/* Existing Guest Checkout Auth Message - Only show for NEW users */}
-          {isGuest && searchParams.get("new") === "true" && (
-            <div className="bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20 rounded-2xl p-6 mb-8 mt-2 flex items-start space-x-4">
-              <div className="shrink-0 mt-1 bg-amber-100 dark:bg-amber-500/20 p-2 rounded-full">
-                <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div>
-                <h3 className="text-amber-900 text-start dark:text-amber-300 font-semibold">
-                  {t("guest.title")}
-                </h3>
-                <p className="text-amber-700 text-start dark:text-amber-400/80 text-sm leading-relaxed">
-                  {t("guest.description")}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Actions */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="space-y-2 px-2">
             <Button
               size="lg"
-              className="rounded-full bg-slate-900 text-white hover:bg-slate-800 shadow-xl shadow-slate-900/10 h-12 px-8 text-base font-medium transition-all hover:scale-105"
+              className="w-full rounded-2xl dark:bg-primary bg-emerald-600 hover:bg-background hover:text-primary dark:hover:text-primary dark:hover:bg-background text-primary-foreground shadow-2xl shadow-primary/30 h-14 text-xl font-black tracking-tight transition-all duration-300 hover:-translate-y-1.5 hover:shadow-primary/40 group/dash hover:border hover:border-primary"
               onClick={() => router.push("/dashboard")}
             >
-              {tCommon("goToDashboard")}
-              <ArrowRight className="w-4 h-4 ml-2" />
+              <div className="flex items-center justify-center gap-2">
+                <RefreshCw className="w-5 h-5 group-hover/dash:rotate-180 transition-transform duration-500" />
+                {tCommon("goToDashboard")}
+              </div>
             </Button>
 
-            {checkoutType !== "product" && (
+            <div className="flex flex-col sm:flex-row gap-3 pt-4">
+              {!isGuest && (
+                <Button
+                  variant="ghost"
+                  className="flex-1 rounded-2xl bg-muted/30 hover:bg-muted/60 border border-border/50 h-14 text-lg font-bold text-foreground transition-all duration-300"
+                  onClick={() => router.push("/billing")}
+                >
+                  <Receipt className="w-5 h-5" />
+                  {t("actions.receipt")}
+                </Button>
+              )}
               <Button
-                variant="outline"
-                size="lg"
-                className="rounded-full border-slate-200 bg-white/50 hover:bg-white/80 backdrop-blur-sm h-12 px-8 text-base font-medium text-slate-700"
-                onClick={() => router.push("/billing")}
+                variant="ghost"
+                className="flex-1 rounded-2xl bg-muted/30 hover:bg-muted/60 border border-border/50 text-lg h-14 font-bold text-foreground transition-all duration-300"
+                onClick={() => router.push("/")}
               >
-                {t("actions.receipt")}
+                <div className="flex items-center justify-center gap-2">
+                  <Home className="w-5 h-5" />
+                  {t("actions.goHome")}
+                </div>
               </Button>
-            )}
+            </div>
           </div>
         </div>
       </m.div>

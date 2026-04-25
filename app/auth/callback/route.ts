@@ -206,15 +206,19 @@ export async function GET(request: Request) {
               ),
             );
 
-          // Apply the highest entitled tier from linked purchases
+          // Apply the highest entitled tier from linked purchases.
+          // Only consider TIER-GRANTING purchases (those without a productId).
+          // Digital product purchases have tierGranted = null and must be skipped.
           const { updateProfileSubscription } =
             await import("@/lib/payments/db-sync");
           const { getTierRank } = await import("@/lib/config/pricing");
 
-          // Find the highest-ranked tier among linked purchases
+          // Find the highest-ranked tier among tier-granting guest purchases
           let highestTier = "";
           let highestRank = -1;
           for (const p of guestPurchases) {
+            // Skip digital products (tierGranted is null for digital purchases)
+            if (!p.tierGranted) continue;
             const rank = getTierRank(p.tierGranted);
             if (rank > highestRank) {
               highestRank = rank;

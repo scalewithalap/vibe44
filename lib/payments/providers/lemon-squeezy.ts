@@ -787,7 +787,8 @@ export class LemonSqueezyProvider implements PaymentProvider {
         provider: "lemon-squeezy",
         providerPaymentId: event.data.id,
         providerCustomerId: customerId,
-        tierGranted: tierToGrant,
+        // Digital products do NOT grant a tier — only lifetime plan purchases do
+        tierGranted: event.meta.custom_data?.productId ? null : tierToGrant,
         amount,
         currency: String(attrs.currency || "usd"),
         productName: String(attrs.product_name || "One-time purchase"),

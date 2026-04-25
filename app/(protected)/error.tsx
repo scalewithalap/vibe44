@@ -43,7 +43,7 @@ export default function ProtectedError({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="relative h-full min-h-[80vh] w-full flex items-center justify-center overflow-hidden rounded-3xl bg-background/50 px-4">
+    <div className="relative h-full min-h-screen w-full flex items-center justify-center overflow-hidden rounded-3xl bg-background/50 px-4">
       {/* Animated Blob 1 (Top-Right) */}
       <m.div
         animate={{

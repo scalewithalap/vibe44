@@ -160,6 +160,7 @@
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation
 - **Centralized Auth** — Use `verifyAdmin()` and `requireUser()` / `getUser()` from `lib/auth/server`
 - **GDPR** — Anonymize IP via SHA-256 hashing and gate Sentry `sendDefaultPii` behind env vars
+- **API Key Management UI** — Provide a dedicated interface in the developer settings for generating, revoking, and managing scoped API keys with SHA-256 hashing.
 - **Resilient Drizzle** — Use `Proxy` for lazy connection to prevent module-level crashes
 
 #### 🛡️ OWASP Top 10 (2025) — Full Compliance
@@ -242,7 +243,7 @@
 - **OpenAPI 3.0.3** — Deliver interactive API docs via Scalar UI
 - **3 SKILL.md** — Provide backend, frontend, and i18n architecture guides for AI agents
 - **16 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
-- **CLI Setup Wizard** — Provide interactive terminal setup via `@clack/prompts`
+- **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping.
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
 ### 📢 Marketing Pages

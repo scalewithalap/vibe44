@@ -172,18 +172,26 @@ export const messages = {
       },
     },
     success: {
-      title: "¡Bienvenido a {planName}!",
-      description:
-        "Tu pago fue exitoso y tu cuenta ha sido actualizada. Ahora tienes acceso completo a todas las funciones de {planName}.",
+      subscriptionTitle: "¡Suscrito con Éxito!",
+      subscriptionDescription:
+        "Bienvenido al plan {planName}. Tu cuenta ha sido actualizada y ahora tienes acceso completo a las funciones premium en el {planName}.",
+      productTitle: "¡Compra Exitosa!",
       productDescription:
-        "Gracias por tu compra. Ahora puedes descargar {planName} a continuación.",
+        "Gracias por comprar {planName}. Tu pedido se ha completado y puedes descargar tus archivos haciendo clic en el botón de abajo.",
       guest: {
         title: "Revisa tu correo",
         description:
           "Hemos enviado un enlace para restablecer tu contraseña a tu correo. Por favor establece tu contraseña para acceder a tu panel de cuenta de forma segura.",
       },
+      invalid: {
+        title: "No hay pago activo",
+        description:
+          "No pudimos encontrar una sesión de pago válida. Si realizaste una compra recientemente, revisa tu correo electrónico para obtener el recibo o enlace de descarga.",
+        action: "Ver Precios",
+      },
       actions: {
         receipt: "Ver Recibo",
+        goHome: "Inicio",
       },
       download: {
         preparing: "Preparando tu descarga...",
@@ -193,16 +201,16 @@ export const messages = {
         error:
           "La descarga aún no está disponible. Revisa tu correo para el enlace de descarga.",
       },
-    },
-    products: {
-      pill: "Productos",
-      title: "Productos Digitales",
-      description: "Recursos premium para acelerar tu próximo proyecto.",
-      errorCreate: "Error al crear pago. Por favor, inténtalo de nuevo.",
-      errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
-      buyNow: "Comprar ahora",
-      processing: "Procesando...",
-      oneTime: "pago único",
+      products: {
+        pill: "Productos",
+        title: "Productos Digitales",
+        description: "Recursos premium para acelerar tu próximo proyecto.",
+        errorCreate: "Error al crear pago. Por favor, inténtalo de nuevo.",
+        errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
+        buyNow: "Comprar ahora",
+        processing: "Procesando...",
+        oneTime: "pago único",
+      },
     },
   },
 } as const;

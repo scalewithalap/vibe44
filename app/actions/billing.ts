@@ -552,7 +552,7 @@ export async function getBillingData() {
     // Authoritative tier correction: if a lifetime purchase exists, its tierGranted
     // is the definitive source of truth (set by the webhook handler at purchase time).
     // This replaces the previous fragile product-name heuristic.
-    if (lifetimePurchase && !subscription) {
+    if (lifetimePurchase?.tierGranted && !subscription) {
       tier = lifetimePurchase.tierGranted;
     }
 
@@ -690,7 +690,7 @@ export async function getBillingData() {
         // Inject lifetime purchase as a synthetic subscription entry
         if (lifetimePurchase) {
           const providerType = getPaymentProviderType();
-          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted, "one_time", providerType) || "";
+          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted ?? getDefaultTierId(), "one_time", providerType) || "";
           mappedSubs.push({
             id: lifetimePurchase.id,
             provider: lifetimePurchase.provider,

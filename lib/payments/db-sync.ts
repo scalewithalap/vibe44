@@ -737,7 +737,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
       provider: data.provider,
       providerPaymentId: data.providerPaymentId,
       providerCustomerId: data.providerCustomerId,
-      tierGranted: data.tierGranted,
+      tierGranted: data.tierGranted ?? null,
       amount: data.amount,
       currency: data.currency,
       productName: data.productName,
@@ -751,7 +751,7 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
   if (isDevMode()) {
     log.debug(
       `[db-sync] Saved purchase ${purchase.id} for user ${data.userId} ` +
-        `(tier: ${data.tierGranted}, amount: ${data.amount}, provider: ${data.provider})`,
+        `(tier: ${data.tierGranted ?? "none (digital product)"}, amount: ${data.amount}, provider: ${data.provider})`,
     );
   }
 

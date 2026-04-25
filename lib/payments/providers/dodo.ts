@@ -623,7 +623,8 @@ export class DodoProvider implements PaymentProvider {
           provider: "dodo",
           providerPaymentId: paymentId,
           providerCustomerId: customerId || "",
-          tierGranted: tierToGrant,
+          // Digital products do NOT grant a tier — only lifetime plan purchases do
+          tierGranted: metadata?.productId ? null : tierToGrant,
           amount,
           currency,
           productName: (data.product_name as string) || "One-time purchase",

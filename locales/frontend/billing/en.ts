@@ -170,18 +170,26 @@ export const messages = {
       },
     },
     success: {
-      title: "Welcome to {planName}!",
-      description:
-        "Your payment was successful and your account has been upgraded. You now have full access to all {planName} features.",
+      subscriptionTitle: "Subscribed Successfully!",
+      subscriptionDescription:
+        "Welcome to the {planName} plan. Your account has been upgraded and you now have full access to the premium features in the {planName}.",
+      productTitle: "Purchase Successful!",
       productDescription:
-        "Thank you for your purchase. You can now download {planName} below.",
+        "Thank you for purchasing {planName}. Your order is complete and you can download your files by clicking the button below.",
       guest: {
         title: "Check your email",
         description:
           "We've sent a password reset link to your email. Please set your password to access your account dashboard securely.",
       },
+      invalid: {
+        title: "No Active Checkout",
+        description:
+          "We couldn't find a valid checkout session. If you recently made a purchase, please check your email for the receipt or download link.",
+        action: "View Pricing",
+      },
       actions: {
         receipt: "View Receipt",
+        goHome: "Home",
       },
       download: {
         preparing: "Preparing your download...",
@@ -191,16 +199,16 @@ export const messages = {
         error:
           "Download not available yet. Please check your email for the download link.",
       },
-    },
-    products: {
-      pill: "Products",
-      title: "Digital Products",
-      description: "Premium resources to accelerate your next project.",
-      errorCreate: "Failed to create checkout. Please try again.",
-      errorGeneric: "Something went wrong. Please try again.",
-      buyNow: "Buy Now",
-      processing: "Processing...",
-      oneTime: "one-time",
+      products: {
+        pill: "Products",
+        title: "Digital Products",
+        description: "Premium resources to accelerate your next project.",
+        errorCreate: "Failed to create checkout. Please try again.",
+        errorGeneric: "Something went wrong. Please try again.",
+        buyNow: "Buy Now",
+        processing: "Processing...",
+        oneTime: "one-time",
+      },
     },
   },
 } as const;

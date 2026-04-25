@@ -176,18 +176,26 @@ export const messages = {
       },
     },
     success: {
-      title: "Bienvenue sur {planName} !",
-      description:
-        "Votre paiement a réussi et votre compte a été mis à niveau. Vous avez maintenant un accès complet à toutes les fonctionnalités de {planName}.",
+      subscriptionTitle: "Abonnement Réussi !",
+      subscriptionDescription:
+        "Bienvenue dans le forfait {planName}. Votre compte a été mis à niveau et vous avez désormais un accès complet aux fonctionnalités premium dans le {planName}.",
+      productTitle: "Achat Réussi !",
       productDescription:
-        "Merci pour votre achat. Vous pouvez maintenant télécharger {planName} ci-dessous.",
+        "Merci d'avoir acheté {planName}. Votre commande est terminée et vous pouvez télécharger vos fichiers en cliquant sur le bouton ci-dessous.",
       guest: {
         title: "Vérifiez votre email",
         description:
           "Nous avons envoyé un lien de réinitialisation de mot de passe à votre email. Veuillez définir votre mot de passe pour accéder à votre tableau de bord en toute sécurité.",
       },
+      invalid: {
+        title: "Aucun paiement actif",
+        description:
+          "Nous n'avons pas pu trouver de session de paiement valide. Si vous avez effectué un achat récemment, veuillez vérifier votre e-mail pour le reçu ou le lien de téléchargement.",
+        action: "Voir les Prix",
+      },
       actions: {
         receipt: "Voir le Reçu",
+        goHome: "Accueil",
       },
       download: {
         preparing: "Préparation de votre téléchargement...",
@@ -197,17 +205,17 @@ export const messages = {
         error:
           "Le téléchargement n'est pas encore disponible. Consultez votre email pour le lien de téléchargement.",
       },
-    },
-    products: {
-      pill: "Produits",
-      title: "Produits Numériques",
-      description:
-        "Des ressources premium pour accélérer votre prochain projet.",
-      errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
-      errorGeneric: "Un problème est survenu. Veuillez réessayer.",
-      buyNow: "Acheter",
-      processing: "Traitement...",
-      oneTime: "paiement unique",
+      products: {
+        pill: "Produits",
+        title: "Produits Numériques",
+        description:
+          "Des ressources premium pour accélérer votre prochain projet.",
+        errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
+        errorGeneric: "Un problème est survenu. Veuillez réessayer.",
+        buyNow: "Acheter",
+        processing: "Traitement...",
+        oneTime: "paiement unique",
+      },
     },
   },
 } as const;

@@ -145,11 +145,11 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
     currency: "usd",
 
     // Provider-specific price ID — keep only your active provider
-    polar: {
-      productId: process.env.POLAR_FIRST_DIGI_PRODUCT_ID,
+    stripe: {
+      priceId: process.env.STRIPE_FIRST_DIGI_PRODUCT_PRICE_ID,
     },
-    //   stripe: {
-    //     priceId: process.env.STRIPE_FIRST_DIGI_PRODUCT_PRICE_ID,
+    //   polar: {
+    //     productId: process.env.POLAR_FIRST_DIGI_PRODUCT_ID,
     //   },
     //   lemonSqueezy: {
     //     variantId: process.env.LEMONSQUEEZY_FIRST_DIGI_PRODUCT_ID,

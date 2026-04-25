@@ -430,7 +430,8 @@ export interface PurchaseRecord {
   provider: PaymentProviderType;
   providerPaymentId: string;
   providerCustomerId: string;
-  tierGranted: string;
+  /** Tier granted by this purchase. Omit (or pass null) for digital product purchases — they do not alter the user's subscription tier. */
+  tierGranted?: string | null;
   amount: number;
   currency: string;
   productName: string;

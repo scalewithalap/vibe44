@@ -501,7 +501,8 @@ export class StripeProvider implements PaymentProvider {
       provider: "stripe",
       providerPaymentId: session.id,
       providerCustomerId: customerId,
-      tierGranted: tierToGrant,
+      // Digital products do NOT grant a tier — only lifetime plan purchases do
+      tierGranted: digitalProductId ? null : tierToGrant,
       amount,
       currency: session.currency || "usd",
       productName: firstItem?.description || "One-time purchase",
