@@ -139,6 +139,8 @@ export const messages = {
         "Ya existe una cuenta con este correo electrónico. Por favor, inicia sesión primero.",
       accountCreateError:
         "Error al crear la cuenta. Por favor, inténtalo de nuevo.",
+      alreadySubscribedError:
+        "Ya estás suscrito a este plan. Visita tu panel de facturación para gestionar tu suscripción.",
     },
   },
   Checkout: {
@@ -201,16 +203,16 @@ export const messages = {
         error:
           "La descarga aún no está disponible. Revisa tu correo para el enlace de descarga.",
       },
-      products: {
-        pill: "Productos",
-        title: "Productos Digitales",
-        description: "Recursos premium para acelerar tu próximo proyecto.",
-        errorCreate: "Error al crear pago. Por favor, inténtalo de nuevo.",
-        errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
-        buyNow: "Comprar ahora",
-        processing: "Procesando...",
-        oneTime: "pago único",
-      },
+    },
+    products: {
+      pill: "Productos",
+      title: "Productos Digitales",
+      description: "Recursos premium para acelerar tu próximo proyecto.",
+      errorCreate: "Error al crear pago. Por favor, inténtalo de nuevo.",
+      errorGeneric: "Algo salió mal. Por favor, inténtalo de nuevo.",
+      buyNow: "Comprar ahora",
+      processing: "Procesando...",
+      oneTime: "pago único",
     },
   },
 } as const;

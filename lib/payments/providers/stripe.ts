@@ -542,7 +542,9 @@ export class StripeProvider implements PaymentProvider {
           userId,
           amount,
           currency: session.currency || "usd",
-          description: firstItem?.description || "One-time purchase",
+          description: this.formatInvoiceDescription(
+            firstItem?.description || "One-time purchase",
+          ),
           billingEmail: session.customer_email || undefined,
           providerInvoiceId: session.id,
           providerCustomerId: customerId,
@@ -667,8 +669,9 @@ export class StripeProvider implements PaymentProvider {
           userId,
           amount: invoice.amount_paid,
           currency: invoice.currency,
-          description:
+          description: this.formatInvoiceDescription(
             invoice.lines.data[0]?.description || "Subscription payment",
+          ),
           billingName: invoice.customer_name || undefined,
           billingEmail: invoice.customer_email || undefined,
           providerInvoiceId: invoice.id,
@@ -1009,5 +1012,28 @@ export class StripeProvider implements PaymentProvider {
       captureError(error, "stripe_update_seat_count_error");
       throw error;
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // DESCRIPTION FORMATTING
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Strips Stripe's auto-generated quantity prefix and pricing suffix
+   * from line item descriptions.
+   *
+   * Input:  "1 × Starter Tier (Monthly) (at $29.00 / month)"
+   * Output: "Starter Tier (Monthly)"
+   */
+  private formatInvoiceDescription(raw: string): string {
+    let desc = raw;
+
+    // Strip "N × " prefix (e.g. "1 × ")
+    desc = desc.replace(/^\d+\s*×\s*/, "");
+
+    // Strip "(at $X.XX / interval)" or "(at $X.XX)" suffix
+    desc = desc.replace(/\s*\(at\s+\$[\d.,]+.*\)\s*$/, "");
+
+    return desc.trim() || raw;
   }
 }

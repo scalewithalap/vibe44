@@ -151,6 +151,8 @@ export function PricingSection({
 
   // Auth & Guest Checkout State
   const [user, setUser] = useState<User | null>(null);
+  const [userTier, setUserTier] = useState<string | null>(null);
+  const [userInterval, setUserInterval] = useState<string | null>(null);
   const [guestModalOpen, setGuestModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<{
     id: string;
@@ -161,6 +163,42 @@ export function PricingSection({
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user);
+      if (data.user) {
+        // Fetch the user's current subscription tier
+        supabase
+          .from("profiles")
+          .select("subscription_tier")
+          .eq("id", data.user.id)
+          .single()
+          .then(({ data: profile }) => {
+            if (profile?.subscription_tier) {
+              setUserTier(profile.subscription_tier);
+            }
+          });
+
+        // Fetch the user's active subscription to determine billing interval
+        supabase
+          .from("subscriptions")
+          .select("current_period_start, current_period_end")
+          .eq("user_id", data.user.id)
+          .eq("status", "active")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .single()
+          .then(({ data: sub }) => {
+            if (sub?.current_period_start && sub?.current_period_end) {
+              const start = new Date(sub.current_period_start).getTime();
+              const end = new Date(sub.current_period_end).getTime();
+              const daysInPeriod = (end - start) / (1000 * 60 * 60 * 24);
+              // Monthly ≈ 28-31 days, Yearly ≈ 360-366 days
+              if (daysInPeriod > 180) {
+                setUserInterval("yearly");
+              } else {
+                setUserInterval("monthly");
+              }
+            }
+          });
+      }
     });
   }, []);
 
@@ -276,6 +314,7 @@ export function PricingSection({
             const isFree = tier.monthlyPriceInCents === 0;
             const isLoading = loadingTier === tier.id;
             const isLifetimeMode = billingMode === "lifetime";
+            const isCurrentPlan = !!user && userTier === tier.id && !isFree && userInterval === billingMode;
             const hasLifetimePrice = !!tier.lifetimePriceInCents;
 
             let priceInCents: number;
@@ -410,7 +449,7 @@ export function PricingSection({
                 <div className="mt-auto relative z-10">
                   <button
                     onClick={() => handleCheckout(tier)}
-                    disabled={isLoading || isPending || unavailableInLifetime}
+                    disabled={isLoading || isPending || unavailableInLifetime || isCurrentPlan}
                     className={cn(
                       "group relative w-full h-14 rounded-2xl font-bold text-lg transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
                       isPopular
@@ -424,6 +463,8 @@ export function PricingSection({
                           {t("Section.processing")}
                           <span className="ml-0.5 animate-spin">⏳</span>
                         </>
+                      ) : isCurrentPlan ? (
+                        t("Section.currentPlan")
                       ) : unavailableInLifetime ? (
                         t("Section.unavailable")
                       ) : isFree ? (
@@ -434,7 +475,7 @@ export function PricingSection({
                         tCommon("getStarted")
                       )}
 
-                      {!isLoading && !unavailableInLifetime && (
+                      {!isLoading && !unavailableInLifetime && !isCurrentPlan && (
                         <ArrowRight className="w-4 h-4 ml-0.5 transition-transform duration-300 group-hover:translate-x-1" />
                       )}
                     </span>

@@ -137,6 +137,8 @@ export const messages = {
       userExistsError:
         "An account with this email already exists. Please log in first.",
       accountCreateError: "Failed to create account. Please try again.",
+      alreadySubscribedError:
+        "You are already subscribed to this plan. Visit your billing dashboard to manage your subscription.",
     },
   },
   Checkout: {
@@ -199,16 +201,16 @@ export const messages = {
         error:
           "Download not available yet. Please check your email for the download link.",
       },
-      products: {
-        pill: "Products",
-        title: "Digital Products",
-        description: "Premium resources to accelerate your next project.",
-        errorCreate: "Failed to create checkout. Please try again.",
-        errorGeneric: "Something went wrong. Please try again.",
-        buyNow: "Buy Now",
-        processing: "Processing...",
-        oneTime: "one-time",
-      },
+    },
+    products: {
+      pill: "Products",
+      title: "Digital Products",
+      description: "Premium resources to accelerate your next project.",
+      errorCreate: "Failed to create checkout. Please try again.",
+      errorGeneric: "Something went wrong. Please try again.",
+      buyNow: "Buy Now",
+      processing: "Processing...",
+      oneTime: "one-time",
     },
   },
 } as const;

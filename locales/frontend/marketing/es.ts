@@ -311,6 +311,7 @@ const messages = {
       buyLifetime: "Comprar de por vida",
       lifetimeAccess: "✦ Pago único · Acceso de por vida",
       discountBadge: "-{percent}%",
+      currentPlan: "Plan Actual",
     },
     Tiers: {
       free: {

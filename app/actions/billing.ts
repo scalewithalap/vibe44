@@ -95,6 +95,36 @@ export async function createCheckout(input: CheckoutInput) {
     return { success: false, error: t("freeTierCheckoutError") };
   }
 
+  // Block duplicate subscription — user cannot subscribe to the exact same tier + interval
+  const effectiveId = await getEffectiveUserId(user.id);
+  const [currentProfile] = await db
+    .select({ subscriptionTier: profiles.subscriptionTier })
+    .from(profiles)
+    .where(eq(profiles.id, effectiveId));
+
+  if (currentProfile?.subscriptionTier === tierId) {
+    // Also check the billing interval — allow upgrades (monthly→yearly, etc.)
+    const [activeSub] = await db
+      .select({
+        periodStart: subscriptions.currentPeriodStart,
+        periodEnd: subscriptions.currentPeriodEnd,
+      })
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, effectiveId))
+      .orderBy(desc(subscriptions.createdAt))
+      .limit(1);
+
+    if (activeSub?.periodStart && activeSub?.periodEnd) {
+      const daysInPeriod =
+        (activeSub.periodEnd.getTime() - activeSub.periodStart.getTime()) /
+        (1000 * 60 * 60 * 24);
+      const currentInterval = daysInPeriod > 180 ? "year" : "month";
+      if (currentInterval === interval) {
+        return { success: false, error: t("alreadySubscribedError") };
+      }
+    }
+  }
+
   // Capture checkout URL outside try-catch because redirect() throws NEXT_REDIRECT
   // which must NOT be caught by the error handler.
   let checkoutUrl: string | undefined;

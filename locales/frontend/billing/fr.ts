@@ -143,6 +143,8 @@ export const messages = {
       userExistsError:
         "Un compte avec cet email existe déjà. Veuillez vous connecter d'abord.",
       accountCreateError: "Échec de la création du compte. Veuillez réessayer.",
+      alreadySubscribedError:
+        "Vous êtes déjà abonné à ce plan. Rendez-vous sur votre tableau de bord de facturation pour gérer votre abonnement.",
     },
   },
   Checkout: {
@@ -205,17 +207,17 @@ export const messages = {
         error:
           "Le téléchargement n'est pas encore disponible. Consultez votre email pour le lien de téléchargement.",
       },
-      products: {
-        pill: "Produits",
-        title: "Produits Numériques",
-        description:
-          "Des ressources premium pour accélérer votre prochain projet.",
-        errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
-        errorGeneric: "Un problème est survenu. Veuillez réessayer.",
-        buyNow: "Acheter",
-        processing: "Traitement...",
-        oneTime: "paiement unique",
-      },
+    },
+    products: {
+      pill: "Produits",
+      title: "Produits Numériques",
+      description:
+        "Des ressources premium pour accélérer votre prochain projet.",
+      errorCreate: "Échec de la création du paiement. Veuillez réessayer.",
+      errorGeneric: "Un problème est survenu. Veuillez réessayer.",
+      buyNow: "Acheter",
+      processing: "Traitement...",
+      oneTime: "paiement unique",
     },
   },
 } as const;

@@ -317,6 +317,7 @@ const messages = {
       buyLifetime: "Buy Lifetime",
       lifetimeAccess: "✦ One-time payment · Lifetime access",
       discountBadge: "-{percent}%",
+      currentPlan: "Current Plan",
     },
     /** Pricing tier definitions — IDs must match config.ts tier IDs */
     Tiers: {
