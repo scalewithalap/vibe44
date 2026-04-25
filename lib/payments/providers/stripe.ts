@@ -303,6 +303,8 @@ export class StripeProvider implements PaymentProvider {
 
         case "customer.subscription.created":
         case "customer.subscription.updated":
+        case "customer.subscription.paused":
+        case "customer.subscription.resumed":
           result = await this.handleSubscriptionUpdated(
             event.data.object as Stripe.Subscription,
           );
@@ -962,6 +964,8 @@ export class StripeProvider implements PaymentProvider {
       "checkout.session.completed": "checkout.completed",
       "customer.subscription.created": "subscription.created",
       "customer.subscription.updated": "subscription.updated",
+      "customer.subscription.paused": "subscription.updated",
+      "customer.subscription.resumed": "subscription.updated",
       "customer.subscription.deleted": "subscription.deleted",
       "invoice.paid": "invoice.paid",
       "invoice.payment_failed": "invoice.failed",

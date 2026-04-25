@@ -16,18 +16,42 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 ---
 
+## Billing Portal Return Sync
+
+When a user opens the customer portal from `/billing`, the application now sets
+the provider return URL to:
+
+```text
+https://<YOUR_DOMAIN>/billing?portal_return=1
+```
+
+On return, `/billing` performs an authenticated provider reconciliation by
+calling `PaymentProvider.getSubscription()` for the user's current
+`profiles.subscription_id`, then routes the normalized result through
+`syncSubscriptionToDb()`. This closes the common race where the customer returns
+before webhook delivery finishes.
+
+Webhooks remain the source of truth. The portal-return reconciliation is a
+fast, user-scoped read repair. Successful webhook or reconciliation syncs
+invalidate the `billing`, `dashboard`, and `user` cache tags.
+
+Provider dashboard change: make sure your portal/customer-dashboard settings
+allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
+
+---
+
 ## 1. Stripe
 
 **Events:**
 
 - `checkout.session.completed`
-- `checkout.session.expired`
 - `customer.subscription.created`
 - `customer.subscription.updated`
+- `customer.subscription.paused`
+- `customer.subscription.resumed`
 - `customer.subscription.deleted`
 - `invoice.paid`
 - `invoice.payment_failed`
-- `invoice.overdue`
 
 **After setup:** Copy Webhook Signing Secret (`whsec_...`) → `STRIPE_WEBHOOK_SECRET`
 
@@ -81,15 +105,14 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 - `payment.succeeded`
 - `payment.failed`
-- `payment.processing`
 - `subscription.active`
 - `subscription.renewed`
 - `subscription.plan_changed`
 - `subscription.updated`
 - `subscription.cancelled`
+- `subscription.failed`
 - `subscription.on_hold`
 - `subscription.expired`
-- `abandoned_checkout.detected`
 
 **After setup:** Copy Webhook Secret → `DODO_WEBHOOK_KEY`
 
@@ -130,13 +153,22 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 1. **Stripe:** Use the Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
 2. **Others:** Use a tunnel like ngrok: `ngrok http 3000`. Register the HTTPS URL (e.g., `https://xyz.ngrok.io/api/webhooks/[provider]`) in the provider's dashboard.
 
+## Provider Docs References
+
+- Stripe subscription webhooks: https://docs.stripe.com/billing/subscriptions/webhooks
+- Polar `subscription.updated`: https://polar.sh/docs/api-reference/webhooks/subscription.updated
+- Lemon Squeezy event types: https://docs.lemonsqueezy.com/help/webhooks/event-types
+- Dodo subscription webhooks: https://docs.dodopayments.com/developer-resources/webhooks/intents/subscription
+- Creem webhooks: https://docs.creem.io/code/webhooks
+
 ## ✅ Universal Checklist
 
-1. **URL** — Must end with correct provider name: `stripe`, `polar`, `lemon-squeezy`, `dodo`, or `creem`
-2. **Events** — Select only listed events. Unhandled events are ignored but cause unnecessary `webhook_logs` lookups
-3. **Secret** — Signing secret must be in `.env.local` with the correct var name
-4. **Access** — Server must be internet-accessible (ngrok for local)
-5. **Headers** — Polar and Dodo require `webhook-id`, `webhook-timestamp`, `webhook-signature` for HMAC. Handler passes full headers automatically
+1. **URL** - Must end with correct provider name: `stripe`, `polar`, `lemon-squeezy`, `dodo`, or `creem`
+2. **Events** - Include the listed subscription update/cancel events. They are the real-time source for `/billing` state.
+3. **Secret** - Signing secret must be in `.env.local` with the correct var name
+4. **Access** - Server must be internet-accessible (ngrok for local)
+5. **Headers** - Polar and Dodo require `webhook-id`, `webhook-timestamp`, `webhook-signature` for HMAC. Handler passes full headers automatically
+6. **Return URL** - Allow `https://<YOUR_DOMAIN>/billing` in the provider portal settings if the provider restricts portal redirects.
 
 ---
 

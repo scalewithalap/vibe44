@@ -176,6 +176,19 @@ syncSubscriptionToDb():
 Active subscription on refresh
 ```
 
+## Billing Portal Sync
+
+Customer portal changes are synchronized in two paths:
+
+1. **Webhook path (canonical):** provider webhook -> `handleWebhook()` -> `syncSubscriptionToDb()` -> profile/subscription tables -> cache tag invalidation.
+2. **Portal return path (read repair):** customer returns to `/billing?portal_return=1` -> `syncBillingFromProvider()` calls the active provider's `getSubscription()` -> `syncSubscriptionToDb()` -> `/billing` refetches.
+
+The return path makes plan changes, scheduled cancellations, and payment-method
+driven subscription status changes visible as soon as the user comes back to
+`/billing`, even if the webhook is still in flight. Webhooks still remain the
+source of truth because providers retry them and they cover changes made outside
+the current browser session.
+
 ### Guest Checkout
 
 If `config.features.guestCheckout` is `true`, unauthenticated purchases work. Webhook creates profile on completion.
@@ -204,10 +217,10 @@ This architecture ensures that digital assets are never exposed via public URLs 
 
 | Provider      | URL                           | Required Events                                                                                                                                    |
 | :------------ | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `checkout.session.expired`, `customer.subscription.created/updated/deleted`, `invoice.paid/payment_failed/overdue`   |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/paused/resumed/deleted`, `invoice.paid/payment_failed`                      |
 | Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                          |
 | Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered`         |
-| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed/processing`, `subscription.active/renewed/plan_changed/updated/cancelled/on_hold/expired`, `abandoned_checkout.detected` |
+| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/on_hold/expired`                                    |
 | Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                                 |
 
 ### Local Testing

@@ -16,6 +16,7 @@
  */
 
 import { cache } from "react";
+import { revalidateTag } from "next/cache";
 import { db } from "@/lib/db";
 import {
   profiles,
@@ -38,6 +39,7 @@ import {
   isOrganizationsEnabled,
 } from "@/lib/config";
 import { getTierRank } from "@/lib/config/pricing";
+import { CACHE_TAGS } from "@/lib/config/cache";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
@@ -79,6 +81,22 @@ export interface UpdateProfileData {
    * for other active subscriptions (prevents false "active sub found" match).
    */
   excludeSubscriptionId?: string;
+}
+
+// =============================================================================
+// CACHE INVALIDATION
+// =============================================================================
+
+/**
+ * Invalidates billing-adjacent cache tags after provider-originated changes.
+ *
+ * Webhooks and portal reconciliation both flow through this module, so keeping
+ * invalidation here prevents provider-specific handlers from drifting.
+ */
+function revalidateBillingCaches(): void {
+  revalidateTag(CACHE_TAGS.billing, "max");
+  revalidateTag(CACHE_TAGS.dashboard, "max");
+  revalidateTag(CACHE_TAGS.user, "max");
 }
 
 // =============================================================================
@@ -239,6 +257,8 @@ export async function updateProfileSubscription(
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, userId));
+
+  revalidateBillingCaches();
 }
 
 // =============================================================================

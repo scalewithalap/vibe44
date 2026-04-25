@@ -107,6 +107,7 @@ async function fetchWithTimeout(
  * - subscription.active       → subscription.created
  * - subscription.paid         → invoice.paid
  * - subscription.canceled     → subscription.deleted
+ * - subscription.scheduled_cancel -> subscription.updated
  * - subscription.expired      → subscription.deleted
  * - subscription.paused       → subscription.updated
  * - subscription.update       → subscription.updated
@@ -122,6 +123,7 @@ function mapCreemEventType(
     "subscription.trialing": "subscription.created",
     "subscription.paid": "invoice.paid",
     "subscription.canceled": "subscription.deleted",
+    "subscription.scheduled_cancel": "subscription.updated",
     "subscription.expired": "subscription.deleted",
     "subscription.paused": "subscription.updated",
     "subscription.update": "subscription.updated",
@@ -407,6 +409,7 @@ export class CreemProvider implements PaymentProvider {
           break;
 
         case "subscription.paused":
+        case "subscription.scheduled_cancel":
         case "subscription.update":
           result = await this.handleSubscriptionUpdated(data, eventType);
           break;
@@ -783,6 +786,9 @@ export class CreemProvider implements PaymentProvider {
     const customerId = customer?.id || "";
     const productId = product?.id || "";
     const tier = resolveProductIdToTier(productId);
+    const cancelAtPeriodEnd =
+      eventType === "subscription.scheduled_cancel" ||
+      data.canceled_at != null;
 
     // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
@@ -803,6 +809,7 @@ export class CreemProvider implements PaymentProvider {
         currentPeriodEnd: data.current_period_end_date
           ? new Date(data.current_period_end_date as string)
           : undefined,
+        cancelAtPeriodEnd,
       });
 
       await updateProfileSubscription({
@@ -825,7 +832,7 @@ export class CreemProvider implements PaymentProvider {
         userId,
         status: mapCreemStatus(status),
         priceId: productId,
-        cancelAtPeriodEnd: status === "paused",
+        cancelAtPeriodEnd,
       },
     };
   }

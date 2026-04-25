@@ -126,6 +126,8 @@ vi.mock("@/lib/config", () => ({
   IMPERSONATION_MAX_AGE_SECONDS: 3600,
   getPriceId: vi.fn().mockReturnValue("price_test_123"),
   getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
+  isDefaultTier: vi.fn((tierId: string) => tierId === "free"),
+  isCreditsEnabled: vi.fn(() => false),
   PRICING_TIERS: {},
   config: { app: { url: "https://test.com" } },
 }));
@@ -133,6 +135,7 @@ vi.mock("@/lib/config", () => ({
 const mockCreateCheckoutSession = vi.fn();
 const mockCancelSubscription = vi.fn();
 const mockCreateBillingPortalSession = vi.fn();
+const mockGetSubscription = vi.fn();
 vi.mock("@/lib/payments", () => ({
   getPaymentProvider: vi.fn().mockResolvedValue({
     createCheckoutSession: (...args: unknown[]) =>
@@ -140,8 +143,15 @@ vi.mock("@/lib/payments", () => ({
     cancelSubscription: (...args: unknown[]) => mockCancelSubscription(...args),
     createBillingPortalSession: (...args: unknown[]) =>
       mockCreateBillingPortalSession(...args),
+    getSubscription: (...args: unknown[]) => mockGetSubscription(...args),
   }),
   getPaymentProviderType: vi.fn().mockReturnValue("stripe"),
+}));
+
+const mockSyncSubscriptionToDb = vi.fn();
+vi.mock("@/lib/payments/db-sync", () => ({
+  syncSubscriptionToDb: (...args: unknown[]) =>
+    mockSyncSubscriptionToDb(...args),
 }));
 
 // Mock validations — controllable safeParse for testing validation rejection
@@ -381,6 +391,70 @@ describe("Billing Actions", () => {
 
       expect(result).toEqual({ success: true });
       expect(mockCancelSubscription).toHaveBeenCalledWith("sub_123", false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // openBillingPortal
+  // ---------------------------------------------------------------------------
+
+  describe("openBillingPortal", () => {
+    it("should mark default billing return URL for portal reconciliation", async () => {
+      mockCreateBillingPortalSession.mockResolvedValue({
+        success: true,
+        portalUrl: "https://billing.stripe.com/session_123",
+      });
+
+      const { openBillingPortal } = await import("@/app/actions/billing");
+
+      await openBillingPortal();
+
+      expect(mockCreateBillingPortalSession).toHaveBeenCalledWith(
+        "cus_123",
+        "https://test.com/billing?portal_return=1",
+      );
+      expect(mockRedirect).toHaveBeenCalledWith(
+        "https://billing.stripe.com/session_123",
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // syncBillingFromProvider
+  // ---------------------------------------------------------------------------
+
+  describe("syncBillingFromProvider", () => {
+    it("should sync the current provider subscription to the database", async () => {
+      const periodStart = new Date("2026-01-01T00:00:00.000Z");
+      const periodEnd = new Date("2026-02-01T00:00:00.000Z");
+      mockGetSubscription.mockResolvedValue({
+        id: "sub_123",
+        customerId: "cus_123",
+        userId: "user_123",
+        status: "active",
+        priceId: "price_pro_monthly",
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: true,
+      });
+
+      const { syncBillingFromProvider } = await import("@/app/actions/billing");
+      const result = await syncBillingFromProvider();
+
+      expect(result).toEqual({ success: true, synced: true });
+      expect(mockGetSubscription).toHaveBeenCalledWith("sub_123");
+      expect(mockSyncSubscriptionToDb).toHaveBeenCalledWith({
+        userId: "user_123",
+        provider: "stripe",
+        subscriptionId: "sub_123",
+        customerId: "cus_123",
+        status: "active",
+        priceId: "price_pro_monthly",
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: true,
+        trialEnd: undefined,
+      });
     });
   });
 });

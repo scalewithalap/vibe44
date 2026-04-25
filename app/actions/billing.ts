@@ -41,6 +41,7 @@ import {
 import { eq, desc } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
+import { syncSubscriptionToDb } from "@/lib/payments/db-sync";
 import {
   getPriceId,
   getPricingTier,
@@ -57,6 +58,17 @@ import {
   type PortalSessionInput,
   type UpdateSeatsInput,
 } from "@/lib/validations";
+
+function buildPortalReturnUrl(returnUrl?: string): string {
+  const finalReturnUrl = new URL(returnUrl || `${config.app.url}/billing`);
+  const appOrigin = new URL(config.app.url).origin;
+
+  if (finalReturnUrl.origin === appOrigin && finalReturnUrl.pathname === "/billing") {
+    finalReturnUrl.searchParams.set("portal_return", "1");
+  }
+
+  return finalReturnUrl.toString();
+}
 
 // -----------------------------------------------------------------------------
 // CHECKOUT
@@ -267,9 +279,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
       return { success: false, error: t("noBillingAccount") };
     }
 
-    // Build return URL
-    const baseUrl = config.app.url;
-    const finalReturnUrl = returnUrl || `${baseUrl}/billing`;
+    const finalReturnUrl = buildPortalReturnUrl(returnUrl);
 
     // Create portal session
     const provider = await getPaymentProvider();
@@ -291,6 +301,83 @@ export async function openBillingPortal(input?: PortalSessionInput) {
 
   // Redirect outside try-catch — redirect() throws NEXT_REDIRECT internally
   redirect(portalUrl);
+}
+
+// -----------------------------------------------------------------------------
+// PROVIDER RECONCILIATION
+// -----------------------------------------------------------------------------
+
+/**
+ * Pulls the current subscription from the active provider and syncs it locally.
+ *
+ * This closes the race where a customer returns from the provider portal before
+ * the webhook delivery has completed. Webhooks remain the source of truth; this
+ * action is an authenticated, user-scoped reconciliation pass.
+ */
+export async function syncBillingFromProvider() {
+  const t = await getTranslations("Billing.serverActions");
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: t("unauthorized"), synced: false };
+  }
+
+  try {
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
+    const [profile] = await db
+      .select({
+        subscriptionId: profiles.subscriptionId,
+        customerId: profiles.customerId,
+      })
+      .from(profiles)
+      .where(eq(profiles.id, effectiveUserId));
+
+    if (!profile) {
+      return { success: false, error: t("profileNotFound"), synced: false };
+    }
+
+    if (!profile.subscriptionId) {
+      return { success: true, synced: false };
+    }
+
+    const provider = await getPaymentProvider();
+    const subscription = await provider.getSubscription(profile.subscriptionId);
+
+    if (!subscription) {
+      log.warn(
+        `[syncBillingFromProvider] Provider returned no subscription for ${profile.subscriptionId}`,
+      );
+      return { success: true, synced: false };
+    }
+
+    await syncSubscriptionToDb({
+      userId: effectiveUserId,
+      provider: getPaymentProviderType(),
+      subscriptionId: subscription.id,
+      customerId: subscription.customerId || profile.customerId || "",
+      status: subscription.status,
+      priceId: subscription.priceId,
+      currentPeriodStart: subscription.currentPeriodStart,
+      currentPeriodEnd: subscription.currentPeriodEnd,
+      cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,
+      trialEnd: subscription.trialEnd,
+    });
+
+    return { success: true, synced: true };
+  } catch (error) {
+    captureError(error, "syncBillingFromProvider");
+    log.error("[syncBillingFromProvider] Error:", error);
+    return {
+      success: false,
+      error: t("billingDataFetchError"),
+      synced: false,
+    };
+  }
 }
 
 // -----------------------------------------------------------------------------

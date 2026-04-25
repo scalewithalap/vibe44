@@ -203,6 +203,30 @@ describe("StripeProvider Webhook Handling", () => {
       expect(result.eventType).toBe("subscription.updated");
     });
 
+    it("should process customer.subscription.paused event as a subscription update", async () => {
+      const provider = new StripeProvider();
+
+      mockConstructEvent.mockReturnValueOnce({
+        type: "customer.subscription.paused",
+        data: {
+          object: {
+            id: "sub_123",
+            status: "paused",
+            customer: "cus_123",
+            items: {
+              data: [{ price: { id: "price_123" } }],
+            },
+            cancel_at_period_end: false,
+          },
+        },
+      });
+
+      const result = await provider.handleWebhook("{}", "valid_sig");
+
+      expect(result.success).toBe(true);
+      expect(result.eventType).toBe("subscription.updated");
+    });
+
     it("should process customer.subscription.deleted event", async () => {
       const provider = new StripeProvider();
 

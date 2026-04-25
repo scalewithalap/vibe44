@@ -54,6 +54,7 @@ import {
   getBillingData,
   openBillingPortal,
   cancelSubscription,
+  syncBillingFromProvider,
 } from "@/app/actions/billing";
 import { config, PRICING_TIERS, isHighestTier, isDefaultTier } from "@/lib/config";
 import { useTranslations } from "next-intl";
@@ -150,6 +151,13 @@ interface BillingData {
     name: string;
     email: string;
   };
+}
+
+const PORTAL_RETURN_REFRESH_ATTEMPTS = 3;
+const PORTAL_RETURN_REFRESH_DELAY_MS = 1500;
+
+function delay(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // =============================================================================
@@ -318,41 +326,84 @@ export function BillingContent() {
   // DATA FETCHING
   // ---------------------------------------------------------------------------
   useEffect(() => {
+    let cancelled = false;
+    const shouldSyncPortalReturn =
+      new URLSearchParams(window.location.search).get("portal_return") === "1";
+
+    const applyBillingData = (
+      result: Awaited<ReturnType<typeof getBillingData>>,
+    ) => {
+      if (!cancelled && result.success && result.data) {
+        // Transform server data to component format
+        setBillingData({
+          currentPlan: result.data.currentPlan,
+          price: result.data.price,
+          interval: result.data.interval,
+          status: result.data.status,
+          nextBillingDate: result.data.nextBillingDate,
+          cancelAtPeriodEnd: result.data.cancelAtPeriodEnd,
+          hasActiveSubscription: result.data.hasActiveSubscription,
+          tierId: result.data.tierId,
+          usage: result.data.usage,
+          invoices: result.data.invoices,
+          subscriptions: result.data.subscriptions,
+          purchases: result.data.purchases,
+          paymentMethods: result.data.paymentMethods,
+          provider: result.data.provider,
+          user: result.data.user,
+        });
+      }
+    };
+
     const fetchData = async () => {
       try {
+        if (shouldSyncPortalReturn) {
+          const syncResult = await syncBillingFromProvider();
+          if (!syncResult.success) {
+            log.warn(
+              "[BillingContent] Portal return reconciliation did not complete:",
+              syncResult.error,
+            );
+          }
+        }
+
         const result = await getBillingData();
 
-        if (result.success && result.data) {
-          // Transform server data to component format
-          setBillingData({
-            currentPlan: result.data.currentPlan,
-            price: result.data.price,
-            interval: result.data.interval,
-            status: result.data.status,
-            nextBillingDate: result.data.nextBillingDate,
-            cancelAtPeriodEnd: result.data.cancelAtPeriodEnd,
-            hasActiveSubscription: result.data.hasActiveSubscription,
-            tierId: result.data.tierId,
-            usage: result.data.usage,
-            invoices: result.data.invoices,
-            subscriptions: result.data.subscriptions,
-            purchases: result.data.purchases,
-            paymentMethods: result.data.paymentMethods,
-            provider: result.data.provider,
-            user: result.data.user,
-          });
-        }
+        applyBillingData(result);
       } catch (error) {
         log.error("[BillingContent] Failed to fetch billing data:", error);
         captureError(error, "billing_data_fetch_failed");
         toast.error(t("toasts.loadFailed"));
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+
+      if (shouldSyncPortalReturn) {
+        for (let attempt = 0; attempt < PORTAL_RETURN_REFRESH_ATTEMPTS; attempt++) {
+          await delay(PORTAL_RETURN_REFRESH_DELAY_MS);
+          if (cancelled) return;
+
+          try {
+            applyBillingData(await getBillingData());
+          } catch (error) {
+            log.warn("[BillingContent] Portal return refresh failed:", error);
+          }
+        }
+
+        if (!cancelled) {
+          router.replace("/billing", { scroll: false });
+        }
       }
     };
 
     fetchData();
-  }, [t]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router, t]);
 
   // ---------------------------------------------------------------------------
   // HANDLERS
