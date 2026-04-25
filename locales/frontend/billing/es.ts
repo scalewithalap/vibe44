@@ -101,6 +101,8 @@ export const messages = {
       openCustomerPortal: "Abrir Portal de Cliente",
       noPaymentMethod: "Sin método de pago",
       expires: "Expira en {date}",
+      creemPortalNote:
+        "Administrar su suscripción abrirá Creem en una nueva ventana. Regrese a esta página después de realizar cambios.",
     },
     empty: {
       title: "Sin datos de facturación",

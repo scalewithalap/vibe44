@@ -616,68 +616,78 @@ export function BillingContent() {
                   {!isDefaultTier(billingData.currentPlan.toLowerCase()) &&
                     billingData.price !== "$0" &&
                     billingData.price !== "Free" && (
-                      <div className="pt-3 flex flex-wrap items-center justify-between">
-                        {!billingData.cancelAtPeriodEnd &&
-                          billingData.interval !== "one_time" && (
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <button
-                                  disabled={actionLoading}
-                                  className="text-sm text-red-600 dark:text-red-500 border border-red-600 dark:border-red-500 px-4 py-2 rounded-lg font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
-                                >
-                                  {t("actions.cancel")}
-                                </button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent
-                                onKeyDown={(e) => {
-                                  if (e.key === "Enter" && !actionLoading) {
-                                    e.preventDefault();
-                                    handleCancelSubscription();
-                                  }
-                                }}
-                              >
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>
-                                    {t("cancelModal.title")}
-                                  </AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    {t("cancelModal.description")}
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>
-                                    {t("cancelModal.cancel")}
-                                  </AlertDialogCancel>
-                                  <AlertDialogAction
-                                    onClick={handleCancelSubscription}
+                      <div className="pt-3 flex flex-col gap-3">
+                        <div className="flex flex-wrap items-center justify-between">
+                          {!billingData.cancelAtPeriodEnd &&
+                            billingData.interval !== "one_time" && (
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <button
                                     disabled={actionLoading}
-                                    className="bg-red-600 text-white dark:hover:text-black"
+                                    className="text-sm text-red-600 dark:text-red-500 border border-red-600 dark:border-red-500 px-4 py-2 rounded-lg font-bold transition-all cursor-pointer disabled:opacity-50 font-heading group/cancel"
                                   >
-                                    {actionLoading ? (
-                                      <>
-                                        <span className="ml-0.5 animate-spin">
-                                          ⏳
-                                        </span>
-                                      </>
-                                    ) : (
-                                      <>
-                                        {t("cancelModal.confirm")}
-                                        <CornerDownLeft strokeWidth={3} />
-                                      </>
-                                    )}
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
-                          )}
-                        <button
-                          onClick={handleManagePayment}
-                          disabled={actionLoading}
-                          className="text-sm text-primary font-bold transition-all cursor-pointer disabled:opacity-50 font-heading flex items-center gap-1.5 hover:opacity-80"
-                        >
-                          {t("paymentMethod.openCustomerPortal")}
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
+                                    {t("actions.cancel")}
+                                  </button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" && !actionLoading) {
+                                      e.preventDefault();
+                                      handleCancelSubscription();
+                                    }
+                                  }}
+                                >
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                      {t("cancelModal.title")}
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      {t("cancelModal.description")}
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>
+                                      {t("cancelModal.cancel")}
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={handleCancelSubscription}
+                                      disabled={actionLoading}
+                                      className="bg-red-600 text-white dark:hover:text-black"
+                                    >
+                                      {actionLoading ? (
+                                        <>
+                                          <span className="ml-0.5 animate-spin">
+                                            ⏳
+                                          </span>
+                                        </>
+                                      ) : (
+                                        <>
+                                          {t("cancelModal.confirm")}
+                                          <CornerDownLeft strokeWidth={3} />
+                                        </>
+                                      )}
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            )}
+                          <button
+                            onClick={handleManagePayment}
+                            disabled={actionLoading}
+                            className="text-sm text-primary font-bold transition-all cursor-pointer disabled:opacity-50 font-heading flex items-center gap-1.5 hover:opacity-80"
+                          >
+                            {t("paymentMethod.openCustomerPortal")}
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                        {billingData.provider?.toLowerCase() === "creem" && (
+                          <div className="p-3 rounded-xl bg-slate-500/10 border border-slate-500/20 text-slate-700 dark:text-slate-300 text-xs flex items-start gap-2 backdrop-blur-md">
+                            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                            <span className="font-medium">
+                              {t("paymentMethod.creemPortalNote")}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
                 </div>
