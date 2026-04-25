@@ -102,6 +102,20 @@ export async function createCheckout(input: CheckoutInput) {
     .from(profiles)
     .where(eq(profiles.id, effectiveId));
 
+  // Block checkout if user already has a lifetime purchase for this tier.
+  // Lifetime access supersedes ALL intervals — no monthly/yearly/lifetime allowed.
+  const lifetimeForTier = (await db
+    .select({ id: purchases.id, tierGranted: purchases.tierGranted, status: purchases.status, productId: purchases.productId })
+    .from(purchases)
+    .where(eq(purchases.userId, effectiveId))
+  ).filter(
+    (p) => p.status === "completed" && !p.productId && p.tierGranted === tierId
+  );
+
+  if (lifetimeForTier.length > 0) {
+    return { success: false, error: t("alreadySubscribedError") };
+  }
+
   if (currentProfile?.subscriptionTier === tierId) {
     // Also check the billing interval — allow upgrades (monthly→yearly, etc.)
     const [activeSub] = await db
@@ -163,7 +177,7 @@ export async function createCheckout(input: CheckoutInput) {
     // Build URLs
     const baseUrl = config.app.url;
     const finalSuccessUrl =
-      successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
+      successUrl || `${baseUrl}/checkout/success?plan=${tierId}&interval=${interval}`;
     const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
 
     // Read referral_id cookie for affiliate tracking
@@ -581,8 +595,9 @@ export async function getBillingData() {
 
     // Authoritative tier correction: if a lifetime purchase exists, its tierGranted
     // is the definitive source of truth (set by the webhook handler at purchase time).
-    // This replaces the previous fragile product-name heuristic.
-    if (lifetimePurchase?.tierGranted && !subscription) {
+    // Lifetime purchases ALWAYS take priority over recurring subscriptions, even when
+    // a monthly/yearly subscription record still exists on the profile.
+    if (lifetimePurchase?.tierGranted) {
       tier = lifetimePurchase.tierGranted;
     }
 
@@ -592,10 +607,13 @@ export async function getBillingData() {
       return { success: false, error: "Billing configuration error" };
     }
 
-    // Determine interval by matching priceId against the current payment provider's configured IDs
+    // Determine interval — lifetime purchase ALWAYS takes priority over subscription
     let interval: BillingInterval = "month";
 
-    if (subscription?.priceId) {
+    if (lifetimePurchase) {
+      // Lifetime purchase supersedes any recurring subscription
+      interval = "one_time";
+    } else if (subscription?.priceId) {
       const providerType = getPaymentProviderType();
       if (subscription.priceId === getPriceId(tier, "year", providerType)) {
         interval = "year";
@@ -604,8 +622,6 @@ export async function getBillingData() {
       ) {
         interval = "one_time";
       }
-    } else if (lifetimePurchase) {
-      interval = "one_time";
     }
 
     // Format price from cents based on the detected interval
@@ -681,6 +697,37 @@ export async function getBillingData() {
               : "Pending",
       })),
       subscriptions: (() => {
+        // When a lifetime purchase exists, it is the authoritative plan.
+        // Show ONLY the lifetime synthetic entry — recurring subs for the
+        // same tier are superseded and should not appear.
+        if (lifetimePurchase) {
+          const providerType = getPaymentProviderType();
+          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted ?? getDefaultTierId(), "one_time", providerType) || "";
+          return [{
+            id: lifetimePurchase.id,
+            provider: lifetimePurchase.provider,
+            status: "active",
+            priceId: lifetimePriceId,
+            currentPeriodStart: lifetimePurchase.purchasedAt
+              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : null,
+            currentPeriodEnd: "Lifetime",
+            cancelAtPeriodEnd: false,
+            trialEnd: null,
+            createdAt: lifetimePurchase.purchasedAt
+              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "",
+          }];
+        }
+
         const mappedSubs = allSubscriptions.map((sub) => ({
           id: sub.id,
           provider: sub.provider,
@@ -716,35 +763,6 @@ export async function getBillingData() {
               })
             : "",
         }));
-
-        // Inject lifetime purchase as a synthetic subscription entry
-        if (lifetimePurchase) {
-          const providerType = getPaymentProviderType();
-          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted ?? getDefaultTierId(), "one_time", providerType) || "";
-          mappedSubs.push({
-            id: lifetimePurchase.id,
-            provider: lifetimePurchase.provider,
-            status: "active",
-            priceId: lifetimePriceId,
-            currentPeriodStart: lifetimePurchase.purchasedAt
-              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : null,
-            currentPeriodEnd: "Lifetime",
-            cancelAtPeriodEnd: false,
-            trialEnd: null,
-            createdAt: lifetimePurchase.purchasedAt
-              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : "",
-          });
-        }
 
         // Sort by createdAt descending to get the latest subscription
         mappedSubs.sort((a, b) => {

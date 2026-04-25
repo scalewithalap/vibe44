@@ -45,6 +45,7 @@ export default function CheckoutSuccessPage() {
   const [mounted, setMounted] = useState(false);
   const t = useTranslations("Checkout.success");
   const tCommon = useTranslations("Common");
+  const tPricing = useTranslations("Pricing");
 
   // Determine checkout type
   const checkoutType = searchParams.get("type") || "subscription";
@@ -56,6 +57,12 @@ export default function CheckoutSuccessPage() {
   const planId = rawPlanId && rawPlanId in PRICING_TIERS ? rawPlanId : null;
   const plan = planId ? getPricingTier(planId) : null;
   const planName = plan ? plan.name : "Subscription";
+  
+  const rawInterval = searchParams.get("interval");
+  let billingInterval = "";
+  if (rawInterval === "month") billingInterval = `(${tPricing("monthly")})`;
+  else if (rawInterval === "year") billingInterval = `(${tPricing("yearly")})`;
+  else if (rawInterval === "one_time") billingInterval = `(${tPricing("lifetime")})`;
 
   // Digital product params
   const product =
@@ -147,7 +154,7 @@ export default function CheckoutSuccessPage() {
     : t("subscriptionTitle", { planName });
   const description = isProduct
     ? t("productDescription", { planName: product.name })
-    : t("subscriptionDescription", { planName });
+    : t("subscriptionDescription", { planName, billingInterval });
 
   // Render "No Active Checkout" state for invalid params
   if (!isValidCheckout) {

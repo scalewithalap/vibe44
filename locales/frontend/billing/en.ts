@@ -174,7 +174,7 @@ export const messages = {
     success: {
       subscriptionTitle: "Subscribed Successfully!",
       subscriptionDescription:
-        "Welcome to the {planName} plan. Your account has been upgraded and you now have full access to the premium features in the {planName}.",
+        "Welcome to the {planName} {billingInterval} plan. Your account has been upgraded and you now have full access to the premium features in the {planName}.",
       productTitle: "Purchase Successful!",
       productDescription:
         "Thank you for purchasing {planName}. Your order is complete and you can download your files by clicking the button below.",

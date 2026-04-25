@@ -180,7 +180,7 @@ export const messages = {
     success: {
       subscriptionTitle: "Abonnement Réussi !",
       subscriptionDescription:
-        "Bienvenue dans le forfait {planName}. Votre compte a été mis à niveau et vous avez désormais un accès complet aux fonctionnalités premium dans le {planName}.",
+        "Bienvenue dans le forfait {planName} {billingInterval}. Votre compte a été mis à niveau et vous avez désormais un accès complet aux fonctionnalités premium dans le {planName}.",
       productTitle: "Achat Réussi !",
       productDescription:
         "Merci d'avoir acheté {planName}. Votre commande est terminée et vous pouvez télécharger vos fichiers en cliquant sur le bouton ci-dessous.",

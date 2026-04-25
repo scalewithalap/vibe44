@@ -153,6 +153,7 @@ export function PricingSection({
   const [user, setUser] = useState<User | null>(null);
   const [userTier, setUserTier] = useState<string | null>(null);
   const [userInterval, setUserInterval] = useState<string | null>(null);
+  const [hasLifetimePurchase, setHasLifetimePurchase] = useState(false);
   const [guestModalOpen, setGuestModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<{
     id: string;
@@ -176,7 +177,25 @@ export function PricingSection({
             }
           });
 
+        // Fetch lifetime purchases (tier-granting, no product_id)
+        supabase
+          .from("purchases")
+          .select("tier_granted")
+          .eq("user_id", data.user.id)
+          .eq("status", "completed")
+          .is("product_id", null)
+          .limit(1)
+          .then(({ data: purchases }) => {
+            if (purchases && purchases.length > 0 && purchases[0].tier_granted) {
+              setHasLifetimePurchase(true);
+              // Lifetime purchase is authoritative — override the tier and interval
+              setUserTier(purchases[0].tier_granted);
+              setUserInterval("lifetime");
+            }
+          });
+
         // Fetch the user's active subscription to determine billing interval
+        // (only relevant if no lifetime purchase exists — will be overridden above)
         supabase
           .from("subscriptions")
           .select("current_period_start, current_period_end")
@@ -191,11 +210,11 @@ export function PricingSection({
               const end = new Date(sub.current_period_end).getTime();
               const daysInPeriod = (end - start) / (1000 * 60 * 60 * 24);
               // Monthly ≈ 28-31 days, Yearly ≈ 360-366 days
-              if (daysInPeriod > 180) {
-                setUserInterval("yearly");
-              } else {
-                setUserInterval("monthly");
-              }
+              // Only set if lifetime purchase hasn't already set interval
+              setUserInterval((prev) => {
+                if (prev === "lifetime") return prev;
+                return daysInPeriod > 180 ? "yearly" : "monthly";
+              });
             }
           });
       }
@@ -314,8 +333,18 @@ export function PricingSection({
             const isFree = tier.monthlyPriceInCents === 0;
             const isLoading = loadingTier === tier.id;
             const isLifetimeMode = billingMode === "lifetime";
-            const isCurrentPlan = !!user && userTier === tier.id && !isFree && userInterval === billingMode;
             const hasLifetimePrice = !!tier.lifetimePriceInCents;
+
+            // Determine if this is the user's current plan
+            // Lifetime purchasers: show "Current Plan" on ALL tabs for their tier
+            // Recurring subscribers: show "Current Plan" only on matching interval tab
+            const isCurrentPlan = !!user && userTier === tier.id && !isFree && (
+              hasLifetimePurchase || userInterval === billingMode
+            );
+
+            // Block paid users from "downgrading" to the free tier
+            // They must cancel their subscription instead
+            const isPaidUser = !!user && !!userTier && userTier !== tier.id && isFree && (userInterval !== null);
 
             let priceInCents: number;
             if (isLifetimeMode && hasLifetimePrice) {
@@ -357,7 +386,7 @@ export function PricingSection({
                   isPopular
                     ? "border-[1.5px] border-primary/50 shadow-2xl shadow-primary/10 lg:scale-105 z-20"
                     : "border border-white/20 dark:border-white/10 shadow-xl hover:bg-white/60 dark:hover:bg-white/5 hover:border-white/30 hover:-translate-y-1",
-                  unavailableInLifetime &&
+                  (unavailableInLifetime || isPaidUser) &&
                     "opacity-50 grayscale pointer-events-none",
                 )}
               >
@@ -449,7 +478,7 @@ export function PricingSection({
                 <div className="mt-auto relative z-10">
                   <button
                     onClick={() => handleCheckout(tier)}
-                    disabled={isLoading || isPending || unavailableInLifetime || isCurrentPlan}
+                    disabled={isLoading || isPending || unavailableInLifetime || isCurrentPlan || isPaidUser}
                     className={cn(
                       "group relative w-full h-14 rounded-2xl font-bold text-lg transition-all duration-300 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed",
                       isPopular
@@ -467,6 +496,8 @@ export function PricingSection({
                         t("Section.currentPlan")
                       ) : unavailableInLifetime ? (
                         t("Section.unavailable")
+                      ) : isPaidUser ? (
+                        t("Section.currentPlan")
                       ) : isFree ? (
                         t("Section.ctaFree")
                       ) : isLifetimeMode ? (
@@ -475,7 +506,7 @@ export function PricingSection({
                         tCommon("getStarted")
                       )}
 
-                      {!isLoading && !unavailableInLifetime && !isCurrentPlan && (
+                      {!isLoading && !unavailableInLifetime && !isCurrentPlan && !isPaidUser && (
                         <ArrowRight className="w-4 h-4 ml-0.5 transition-transform duration-300 group-hover:translate-x-1" />
                       )}
                     </span>
