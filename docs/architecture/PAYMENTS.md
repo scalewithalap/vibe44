@@ -30,6 +30,8 @@ App code never references a specific provider. Factory pattern abstracts the ent
 
 > **MoR = Merchant of Record.** Polar, Lemon Squeezy, Dodo, Creem handle tax, invoicing, and compliance. Stripe requires you to handle these (or use Stripe Tax).
 
+> **Stripe Invoice Formatting:** The Stripe adapter automatically strips auto-generated quantity and pricing interval suffixes (e.g., "1 × Starter Tier (at $29.00 / month)") from line items via `formatInvoiceDescription()` to ensure clean receipt rendering.
+
 ---
 
 ## ⚙️ Configuration
@@ -91,6 +93,8 @@ Configure in `lib/config/billing.ts`:
 | Seat-based       | `billing.seats`             | Per-member org pricing                       |
 | Free trials      | `billing.trial`             | N-day trial                                  |
 | Digital products | `billing.digitalProducts`   | One-time downloads                           |
+
+> **Lifetime-First Entitlement:** The billing engine prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
 
 > Seat billing requires orgs enabled. `isSeatsEnabled()` auto-returns `false` when `features.organizations` is `false`.
 
@@ -189,6 +193,8 @@ driven subscription status changes visible as soon as the user comes back to
 source of truth because providers retry them and they cover changes made outside
 the current browser session.
 
+> **Provider-Specific Portal Constraints:** Some providers (e.g., Creem) do not support dynamic `return_url` values passed during portal session creation. For these providers, you must explicitly configure `https://<YOUR_DOMAIN>/billing` as the allowed return URL in their dashboard, and conditional UI guidance is rendered on the `/billing` page.
+
 ### Guest Checkout
 
 If `config.features.guestCheckout` is `true`, unauthenticated purchases work. Webhook creates profile on completion.
@@ -198,6 +204,8 @@ If `config.features.guestCheckout` is `true`, unauthenticated purchases work. We
 ## 📦 Digital Product Fulfillment
 
 Vibe44 includes a robust **Token-based Download System** for digital product delivery, tracked via the `purchases` table.
+
+> **Tier Preservation Guarantee:** Purchasing a digital product explicitly bypasses tier upgrades. All 5 providers pass `tierGranted: null` when syncing digital product purchases to ensure a user's active subscription tier (e.g., "Pro") is never inadvertently overwritten by a one-time asset purchase.
 
 ### Fulfillment Logic
 

@@ -62,8 +62,15 @@
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` environment variables
 - **5 Providers** — Integrate Stripe, Polar, Lemon Squeezy, Dodo, and Creem with webhook HMAC verification and idempotency via `webhook_logs`
 - **Billing Models** — Support subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, and seat-based billing
+- **Billing Dashboard UI** — Implement high-fidelity `/billing` dashboard featuring dynamic tier display, active/lifetime subscription serialization, and localized string management across en/es/fr
+- **Checkout Success Portal** — Create `/checkout/success` page featuring conditional routing for subscription confirmations vs. digital product fulfillment (with token-based download polling), integrated with React Confetti and Glassmorphism 2.0 aesthetics
+- **Billing Portal Return Synchronization** — Implement authenticated provider reconciliation via `syncBillingFromProvider()` to close race conditions when users return from customer portals prior to webhook delivery
+- **Creem Customer Portal Flow** — Provide localized UI warnings for Creem portal returns to instruct users on manual navigation
 - **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
 - **Digital Product Fulfillment** — Decouple digital product purchases from tier-granting logic, enabling secure download tokens without altering subscription states
+- **Digital Product Tier Preservation** — Explicitly pass `tierGranted: null` during digital product purchases across all 5 providers to prevent inadvertent overwriting of a user's active subscription tier
+- **Stripe Invoice Clean-up** — Format Stripe line items (`formatInvoiceDescription`) to strip auto-generated quantities and price suffixes for cleaner receipts
+- **Enhanced Lifecycle Handling** — Support `paused`/`resumed` webhook events in Stripe and accurately calculate `cancelAtPeriodEnd` for `scheduled_cancel` events in Creem
 - **Lifetime Access Serialization** — Refactor the billing portal to accurately display lifetime purchases within active subscriptions dynamically
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
 - **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup

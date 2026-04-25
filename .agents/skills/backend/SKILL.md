@@ -331,9 +331,15 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 > 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers (via `TIER_IDS`), cancellation behavior, and database-level webhook idempotency (`webhook_logs_provider_event_id_unique`).
 
+**Registry-Driven Configuration:** All subscription tiers are centralized in `lib/config/pricing.ts` using the `TIER_IDS` registry. NEVER hardcode tier string literals ("starter", "pro") in equality checks or API logic.
+
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
-**Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only.
+**Lifetime-First Entitlement:** The billing engine (`getBillingData` and `resolveEffectiveTier`) strictly prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
+
+**Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
+
+**Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only. Digital product purchases explicitly bypass active subscription tiers by forcing `tierGranted: null` in the provider adapters, ensuring one-time purchases never accidentally downgrade or overwrite a user's subscription.
 
 ---
 
@@ -345,7 +351,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Waitlist Authentication Gating:** When the waitlist is enabled, the authentication callback (`app/auth/callback/route.ts`) performs a real-time check against the `waitlist_subscribers` table. Unapproved users are automatically deleted from Supabase Auth and redirected to the signup page with a `waitlist_not_approved` error to prevent unauthorized account creation.
 
-**Onboarding Metadata Sync:** During the first successful authentication, the system automatically retrieves the `fullName` from the waitlist and updates the `profiles` table. This ensures that users see their correct name immediately on the onboarding screen without manual entry.
+**Onboarding Metadata Sync (Waitlist):** During the authentication callback (`auth/callback/route.ts`), the system automatically synchronizes the `fullName` from the `waitlist_subscribers` table to the `profiles` table. This ensures that users see their correct name immediately on the onboarding screen, maintaining immediate onboarding parity without manual entry.
 
 **CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` includes a specialized workaround that dynamically seeds the `__csrf_token` cookie for authenticated users during the initial page request. This enables immediate access to state-mutating features without requiring a secondary client-side reload.
 

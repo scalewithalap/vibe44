@@ -126,6 +126,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Entity-ID-only idempotency keys
 - [ ] `createInvoice()` called with `providerInvoiceId`
 - [ ] Uses `mapProductNameToTier()` for tier resolution
+- [ ] Digital product purchases explicitly pass `tierGranted: null` to preserve active subscription tiers
 - [ ] Passes `quantity` to `syncSubscription()` for seat-based billing
 - [ ] Uses `log.debug()` / `log.warn()` — NEVER raw `console.log`
 - [ ] Uses `captureError()` — NEVER raw `console.error`
@@ -137,4 +138,5 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] `resolveProductIdToTier()` fallback returns `TIER_IDS.FREE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Analytics tracking for checkout/purchase events
+- [ ] Customer portal handles return URLs properly (e.g., passing `?portal_return=1` back to `/billing` to trigger `syncBillingFromProvider()` reconciliation)
 - [ ] Documentation updated
