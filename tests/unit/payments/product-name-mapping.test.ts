@@ -8,14 +8,23 @@
  * =============================================================================
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mapProductNameToTier } from "@/lib/payments/utils";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // mapProductNameToTier() TESTS
 // =============================================================================
 
 describe("mapProductNameToTier", () => {
+  beforeEach(() => {
+    vi.spyOn(log, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("pro tier mapping", () => {
     it('should return "pro" for names containing "pro"', () => {
       expect(mapProductNameToTier("Pro Plan")).toBe("pro");

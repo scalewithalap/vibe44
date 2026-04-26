@@ -10,6 +10,7 @@
  */
 
 import { PRICING_TIERS, getDefaultTierId } from "@/lib/config/pricing";
+import { log } from "@/lib/system/logger";
 
 const HIGHEST_PAID_TIER_KEYWORDS = [
   "premium",
@@ -42,6 +43,11 @@ const HIGHEST_PAID_TIER_KEYWORDS = [
  * @returns The matching tier ID from PRICING_TIERS
  */
 export function mapProductNameToTier(productName: string): string {
+  log.warn(
+    `[mapProductNameToTier] Falling back to product-name tier resolution for "${productName || "(empty)"}". ` +
+      "Configure provider metadata tierId or price/product IDs to avoid string-based tier matching.",
+  );
+
   const name = productName.toLowerCase();
 
   // Collect paid tiers, sorted by price ascending (cheapest first → safest match)

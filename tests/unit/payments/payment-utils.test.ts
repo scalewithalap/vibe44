@@ -8,14 +8,23 @@
  * =============================================================================
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mapProductNameToTier } from "@/lib/payments/utils";
+import { log } from "@/lib/system/logger";
 
 // =============================================================================
 // mapProductNameToTier() TESTS
 // =============================================================================
 
 describe("mapProductNameToTier", () => {
+  beforeEach(() => {
+    vi.spyOn(log, "warn").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("pro tier mappings", () => {
     it('should map names containing "pro" to pro', () => {
       expect(mapProductNameToTier("Pro Plan")).toBe("pro");
@@ -62,6 +71,16 @@ describe("mapProductNameToTier", () => {
       expect(mapProductNameToTier("pro")).toBe("pro");
       expect(mapProductNameToTier("PREMIUM")).toBe("pro");
       expect(mapProductNameToTier("LIFETIME")).toBe("pro");
+    });
+  });
+
+  describe("fallback observability", () => {
+    it("warns when product-name tier resolution is used", () => {
+      mapProductNameToTier("Premium Plan");
+
+      expect(log.warn).toHaveBeenCalledWith(
+        expect.stringContaining("[mapProductNameToTier]"),
+      );
     });
   });
 });
