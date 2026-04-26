@@ -12,7 +12,7 @@
 | High Issues         | 0                                        |
 | Medium Issues       | 0                                        |
 | Low / Informational | 0 actionable                             |
-| Tables Audited      | 31                                       |
+| Tables Audited      | 32                                       |
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
@@ -30,17 +30,17 @@ Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (
 
 ### Findings
 
-| Control               | Status | Implementation                                                                                                           |
-| :-------------------- | :----- | :----------------------------------------------------------------------------------------------------------------------- |
-| Session management    | ✅     | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                            |
-| Password requirements | ✅     | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                     |
-| OAuth callback        | ✅     | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                 |
+| Control               | Status | Implementation                                                                                                            |
+| :-------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------ |
+| Session management    | ✅     | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                             |
+| Password requirements | ✅     | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                      |
+| OAuth callback        | ✅     | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                  |
 | MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Fail-closed: errors redirect to `/login?mfa=error`. |
-| Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.       |
-| Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                     |
-| Step-Up Auth          | ✅     | High-risk actions (password changes, MFA disablement) require current password re-verification to prevent hijacking.     |
-| Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                  |
-| Callback errors       | ✅     | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                     |
+| Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.        |
+| Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                      |
+| Step-Up Auth          | ✅     | High-risk actions (password changes, MFA disablement) require current password re-verification to prevent hijacking.      |
+| Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                   |
+| Callback errors       | ✅     | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                      |
 
 ### Server Action Auth Pattern
 
@@ -63,14 +63,14 @@ revalidateTag(CACHE_TAGS.dashboard, "max");
 
 ### Row-Level Security (RLS)
 
-All 31 tables have RLS enabled with data isolation policies.
+All 32 tables have RLS enabled with data isolation policies.
 
-| Pattern              | SQL                                                                                         |
-| :------------------- | :------------------------------------------------------------------------------------------ |
-| User reads own data  | `USING ((select auth.uid()) = user_id)`                                                     |
-| User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                |
-| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`   |
-| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))` |
+| Pattern              | SQL                                                                                                                                                            |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User reads own data  | `USING ((select auth.uid()) = user_id)`                                                                                                                        |
+| User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                                                                                   |
+| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
+| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))`                                                           |
 | Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
 **Verified:** Every table uses `(select auth.uid())` subquery form for per-query caching.
@@ -289,7 +289,6 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 `deduct_credits()` uses `FOR UPDATE` row locking — prevents race conditions in concurrent AI usage.
 `requestPayout()` uses **serializable transactions** — eliminates TOCTOU race conditions between payout eligibility checks and deduction, ensuring zero data loss during concurrent credit events.
 
-
 ### 📋 Security Logging (A09)
 
 `auth_events` table — append-only RLS:
@@ -396,7 +395,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 ## 📌 How to Use This Report
 
-- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 31 tables + OWASP compliance addresses procurement requirements.
+- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 32 tables + OWASP compliance addresses procurement requirements.
 - **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
 - **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
 - **Developers** — Run `.agents/workflows/security-audit.md` after architectural changes.

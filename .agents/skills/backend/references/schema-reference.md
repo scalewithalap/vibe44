@@ -1,4 +1,4 @@
-# Database Schema Reference (31 Tables)
+# Database Schema Reference (32 tables)
 
 > **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
 
@@ -14,7 +14,7 @@
 | `notification_preferences` | Email settings                | `marketing_emails`, `security_emails`                                 |
 | `posts`                    | Blog CMS                      | `slug`, `content`, `published`, `author_id`                           |
 | `blog_categories`          | Post categorization           | `name`, `slug`                                                        |
-| `waitlist`                 | Pre-launch signups            | `email`, `source`                                                     |
+| `waitlist_subscribers`     | Pre-launch signups            | `email`, `source`                                                     |
 | `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
 | `newsletter_subscribers`   | Email newsletter signups      | `email`, `source`, `status`, `unsubscribed_at`                        |
 | `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
@@ -30,6 +30,7 @@
 | `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
 | `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
 | `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
+| `tier_credits`             | Credit limit mirror           | `tier_id`, `credits_limit`                                            |
 | `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 3072)                         |
 | `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
 | `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |

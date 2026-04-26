@@ -77,7 +77,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 npm run db:push
 ```
 
-Creates all 31 tables, indexes, and SQL functions. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. See [DATABASE.md](../architecture/DATABASE.md).
+Creates all 32 tables, indexes, and SQL functions. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. See [DATABASE.md](../architecture/DATABASE.md).
 
 ### Apply RLS
 

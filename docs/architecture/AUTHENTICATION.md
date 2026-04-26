@@ -87,6 +87,7 @@ Settings → Security:
 ### Disablement (Step-Up Authentication)
 
 To prevent unauthorized MFA disablement on an active session, users must pass **identity re-verification** (Step-Up Authentication) by providing their current password.
+
 - Verification UI uses `supabase.auth.signInWithPassword()` client-side
 - Protects against session hijacking and unauthorized security downgrades
 - Concurrent unenrollment of all factors upon successful verification
@@ -161,6 +162,7 @@ All flows share `/auth/callback` — handles code exchange + redirect (or MFA ch
 ## 🔄 Password Reset
 
 ### Unauthenticated (Forgot Password)
+
 ```
 "Forgot Password" → submit email
     ↓
@@ -174,7 +176,9 @@ updateUser({ password }) → signOut() → /login with success toast
 ```
 
 ### Authenticated (Change Password)
+
 When changing passwords from `Dashboard → Settings`:
+
 1. User clicks "Reset Password"
 2. **Step-Up Authentication**: Identity verification dialog requires current password
 3. Success → Redirects to `/reset-password`
@@ -202,10 +206,10 @@ When changing passwords from `Dashboard → Settings`:
 
 ### Platform Roles
 
-| Role          | Access                                                |
-| :------------ | :---------------------------------------------------- |
-| `user`        | Dashboard, billing, settings, projects, orgs, AI chat |
-| `super-admin` | Everything + 16-module modular admin panel + impersonation    |
+| Role          | Access                                                     |
+| :------------ | :--------------------------------------------------------- |
+| `user`        | Dashboard, billing, settings, projects, orgs, AI chat      |
+| `super-admin` | Everything + 16-module modular admin panel + impersonation |
 
 > `profiles.role` column. Value is `super-admin` (**hyphenated**) — `admin` and `super_admin` are invalid.
 
@@ -230,7 +234,7 @@ Stored in `org_members.role`. Independent of platform roles.
 
 ## 🛡️ Row-Level Security (RLS)
 
-RLS enabled on all 31 tables. Policies in `supabase/schema.sql`.
+RLS enabled on all 32 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 -- Users read own data

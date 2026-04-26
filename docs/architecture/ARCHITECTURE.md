@@ -4,28 +4,28 @@
 
 ## ⚙️ Technology Stack
 
-| Layer          | Technology                              | Purpose                                           |
-| :------------- | :-------------------------------------- | :------------------------------------------------ |
-| Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware              |
-| Language       | TypeScript 6 (Strict)                   | Zero `any`, compile-time safety                   |
-| Database       | PostgreSQL 15 (Supabase)                | 31 tables, RLS on every table                     |
-| ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                      |
-| Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                        |
-| Payments       | Universal Adapter (5 providers)         | Strategy pattern, env var swap                    |
-| AI             | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek               |
-| Embeddings     | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                   |
-| Voice          | Universal Adapter (2 providers)         | ElevenLabs, Murf AI (TTS + STT via Web Audio API) |
-| Email          | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                 |
-| Analytics      | Universal Adapter (9 providers)         | Swap via env var                                  |
-| Rate Limiting  | Upstash Redis                           | Edge middleware, circuit breaker                  |
-| Background     | Trigger.dev / QStash                    | Scheduled tasks, email jobs                       |
-| Knowledge Graph| Graphify                                | AST parsed, 71.5x token reduction for AI Assistants|
-| Styling        | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                          |
-| Motion         | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                   |
-| i18n           | next-intl                               | 3 languages, 14 sub-modules                       |
-| Testing        | Vitest + Playwright                     | 770+ tests across 69 files                       |
-| API            | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                   |
-| Error Tracking | Sentry                                  | PII opt-in, GDPR-safe default                     |
+| Layer           | Technology                              | Purpose                                             |
+| :-------------- | :-------------------------------------- | :-------------------------------------------------- |
+| Framework       | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware                |
+| Language        | TypeScript 6 (Strict)                   | Zero `any`, compile-time safety                     |
+| Database        | PostgreSQL 15 (Supabase)                | 32 tables, RLS on every table                       |
+| ORM             | Drizzle ORM                             | Type-safe SQL, schema-driven                        |
+| Auth            | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                          |
+| Payments        | Universal Adapter (5 providers)         | Strategy pattern, env var swap                      |
+| AI              | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek                 |
+| Embeddings      | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                     |
+| Voice           | Universal Adapter (2 providers)         | ElevenLabs, Murf AI (TTS + STT via Web Audio API)   |
+| Email           | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                   |
+| Analytics       | Universal Adapter (9 providers)         | Swap via env var                                    |
+| Rate Limiting   | Upstash Redis                           | Edge middleware, circuit breaker                    |
+| Background      | Trigger.dev / QStash                    | Scheduled tasks, email jobs                         |
+| Knowledge Graph | Graphify                                | AST parsed, 71.5x token reduction for AI Assistants |
+| Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
+| Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
+| i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
+| Testing         | Vitest + Playwright                     | 770+ tests across 69 files                          |
+| API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
+| Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
 ---
 
@@ -165,6 +165,7 @@ syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```
 
 **Features:**
+
 - **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
 
 ### 🧠 AI & RAG Pipeline
@@ -292,7 +293,7 @@ Standalone:
                                    │
                     ┌──────────────▼───────────────────────┐
                     │         Database Layer                │
-                    │  RLS on all 31 tables                │
+                    │  RLS on all 32 tables                │
                     │  Drizzle parameterized queries       │
                     │  FOR UPDATE row locks (credits)      │
                     │  API Key SHA-256 hashing             │

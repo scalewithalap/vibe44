@@ -1,6 +1,6 @@
 # 🗄️ Database
 
-> PostgreSQL 15 via Supabase. 31 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
+> PostgreSQL 15 via Supabase. 32 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
 
 ## 📋 Schema Overview
 
@@ -23,24 +23,24 @@
 
 ### Content Domain
 
-| Table                 | Purpose                  | Key Columns                                                            |
-| :-------------------- | :----------------------- | :--------------------------------------------------------------------- |
-| `posts`               | Blog articles            | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
-| `blog_categories`     | Blog taxonomy            | `name`, `slug`                                                         |
+| Table                    | Purpose                        | Key Columns                                                            |
+| :----------------------- | :----------------------------- | :--------------------------------------------------------------------- |
+| `posts`                  | Blog articles                  | `slug`, `title`, `content`, `published_at`, `category_id`, `author_id` |
+| `blog_categories`        | Blog taxonomy                  | `name`, `slug`                                                         |
 | `contact_submissions`    | Contact form entries           | `name`, `email`, `message`, `status`                                   |
-| `waitlist_subscribers`  | Pre-launch email capture       | `email`, `full_name`, `locale` (for i18n emails), `referral_source`    |
+| `waitlist_subscribers`   | Pre-launch email capture       | `email`, `full_name`, `locale` (for i18n emails), `referral_source`    |
 | `newsletter_subscribers` | Newsletter subscription domain | `email`, `source`, `subscribed_at`, `unsubscribed_at`                  |
 
 ### AI & Support Domain
 
-| Table                  | Purpose                 | Key Columns                                                            |
-| :--------------------- | :---------------------- | :--------------------------------------------------------------------- |
-| `ai_conversations`     | Chat sessions           | `user_id` (nullable/guests), `title`, `language`                       |
-| `ai_messages`          | Individual messages     | `conversation_id`, `role`, `content`, `token_count`                    |
+| Table                  | Purpose                 | Key Columns                                                             |
+| :--------------------- | :---------------------- | :---------------------------------------------------------------------- |
+| `ai_conversations`     | Chat sessions           | `user_id` (nullable/guests), `title`, `language`                        |
+| `ai_messages`          | Individual messages     | `conversation_id`, `role`, `content`, `token_count`                     |
 | `knowledge_base`       | RAG document store      | `title`, `content`, `embedding` (vector 3072), `category`, `source_url` |
-| `support_tickets`      | Help desk tickets       | `user_id`, `subject`, `status`, `priority`, `assigned_to`              |
-| `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                    |
-| `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                      |
+| `support_tickets`      | Help desk tickets       | `user_id`, `subject`, `status`, `priority`, `assigned_to`               |
+| `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                     |
+| `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                       |
 
 ### Organization Domain
 
@@ -52,11 +52,11 @@
 
 ### Developer Tools Domain
 
-| Table            | Purpose              | Key Columns                                                           |
-| :--------------- | :------------------- | :-------------------------------------------------------------------- |
-| `api_keys`       | API key management   | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`     |
-| `api_usage_logs` | API request tracking | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms` |
-| `projects`       | User/org projects    | `user_id`, `org_id`, `name`, `description`, `status`                  |
+| Table            | Purpose              | Key Columns                                                                                        |
+| :--------------- | :------------------- | :------------------------------------------------------------------------------------------------- |
+| `api_keys`       | API key management   | `user_id`, `key_hash` (SHA-256), `name`, `scopes`, `last_used_at`                                  |
+| `api_usage_logs` | API request tracking | `api_key_id`, `endpoint`, `method`, `status_code`, `response_time_ms`                              |
+| `projects`       | User/org projects    | `user_id`, `org_id`, `name`, `description`, `status`                                               |
 | `profiles`       | (Subscription)       | `subscription_tier` drives project limits (managed via config/pricing.ts and `tier_credits` table) |
 
 ### Security Domain
@@ -305,7 +305,7 @@ CREATE INDEX idx_knowledge_base_embedding ON knowledge_base
 
 ## 🛡️ RLS
 
-All 31 tables. Policies in `supabase/schema.sql`.
+All 32 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;

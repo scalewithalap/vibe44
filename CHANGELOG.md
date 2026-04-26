@@ -39,7 +39,7 @@
 ### 🔐 Authentication & Authorization
 
 - **Supabase Auth** — Handle email/password, magic links, and OAuth (Google, GitHub, Discord, Apple, Twitter+)
-- **RLS** — Enforce Row-Level Security policies on all 31 tables for data isolation
+- **RLS** — Enforce Row-Level Security policies on all 32 tables for data isolation
 - **Platform Super-Admin** — Use `role = 'super-admin'` in `profiles` for global management, distinct from org-level roles
 - **Organization RBAC** — Define Owner, Admin, and Member roles with hierarchical permissions
 - **Passkeys / WebAuthn** — Enable passwordless login via platform authenticators and security keys
@@ -165,7 +165,7 @@
 - **Rate Limiting** — Deploy Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors and UUID validation on all routes
-- **RLS** — Protect 31 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
+- **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction
 - **Pagination** — Support cursor-based (max 100) and offset-based (max 200) pagination
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation

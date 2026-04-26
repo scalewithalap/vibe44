@@ -38,7 +38,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography, collapsible nested navigation, and fully localized marketing forms. Premium from pixel #1. |
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs/Murf Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                               |
-| 🔒**Security afterthought**  | ~47% of cyberattacks target small businesses (Verizon DBIR)       | **Enterprise security from Day 1** — RLS on 31 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant.                                                |
+| 🔒**Security afterthought**  | ~47% of cyberattacks target small businesses (Verizon DBIR)       | **Enterprise security from Day 1** — RLS on 32 tables, edge rate limiting, circuit breaker, OWASP Top 10 (2025) compliant.                                                |
 | 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agents/skills/` + `.agents/workflows/` = zero hallucination.                                                                            |
 
 ## 💎 Stack Value Breakdown
@@ -250,7 +250,7 @@ Security isn't a feature you add later. It's in every layer:
 
 | Layer                    | Implementation                                                 | Protects Against                          |
 | :----------------------- | :------------------------------------------------------------- | :---------------------------------------- |
-| **RLS**                  | Policies on all 31 tables                                      | Data isolation between users/tenants      |
+| **RLS**                  | Policies on all 32 tables                                      | Data isolation between users/tenants      |
 | **API Key Hashing**      | SHA-256 with salt + prefix-only storage                        | Zero plaintext exposure of developer keys |
 | **Edge Rate Limiting**   | Upstash Redis at middleware                                    | DDoS, brute force, credential stuffing    |
 | **Circuit Breaker**      | Auto IP ban after 5 violations                                 | Persistent attackers                      |
@@ -450,7 +450,7 @@ npm run setup-wizard -- --yes --skip-install
 npm run db:push
 ```
 
-Drizzle Kit pushes 31 tables to Supabase. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. Verify in Dashboard > Table Editor.
+Drizzle Kit pushes 32 tables to Supabase. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. Verify in Dashboard > Table Editor.
 
 ### Step 4: Launch
 
@@ -533,7 +533,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem
     /types.ts              #    PaymentProvider interface contract
   /ai                      # 🧠 Universal AI Adapter — 4 providers + RAG utilities
-  /db                      # 🗄️ Drizzle Schema (31 tables), migrations
+  /db                      # 🗄️ Drizzle Schema (32 tables), migrations
   /email                   # 📧 Universal Email Adapter — 4 providers + 12 templates
   /security                # 🛡️ SSRF validator, crypto utilities, security alerts
   /config.ts               # ⚙️ Central configuration (brand, pricing, features)
@@ -608,7 +608,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **Voice Chat (TTS/STT)**    |  ✅ ElevenLabs/Murf AI   |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **Glassmorphism Design**    |       ✅ Complete        |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
 | **AI Agent Architecture**   |   ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
-| **RLS**                     |     ✅ All 31 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
+| **RLS**                     |     ✅ All 32 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
 | **Multi-Tenancy / Orgs**    |       ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
 | **Affiliate System**        |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **Dashboard Analytics**     |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |

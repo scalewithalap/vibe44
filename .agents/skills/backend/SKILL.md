@@ -214,22 +214,22 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **MANDATORY:** NEVER define `ActionResult` or auth helpers locally. ALWAYS import from shared locations.
 
-| Utility                | Import                                                             | Purpose                                                            |
-| :--------------------- | :----------------------------------------------------------------- | :----------------------------------------------------------------- |
-| `ActionResult<T>`      | `@/lib/types/action-result`                                        | Canonical response type for all server actions                     |
-| `requireUser()`        | `@/lib/auth/server`                                                | Auth check — throws if unauthenticated                             |
-| `getUser()`            | `@/lib/auth/server`                                                | Auth check — returns `null` if unauthenticated                     |
-| `verifyAdmin()`        | `@/lib/admin`                                                      | Admin auth — returns `{ userId, email, role }` or `null`           |
-| `logActivity()`        | `@/lib/activity`                                                   | Activity logging — NEVER use inline `db.insert(activityLogs)`      |
-| `cachedQuery()`        | `@/lib/cache`                                                      | Caches async functions; gated by `shouldEnableCache()`             |
-| `CACHE_TAGS`           | `@/lib/cache`                                                      | Type-safe cache tag constants for `revalidateTag()` invalidation   |
-| `CACHE_TTL`            | `@/lib/cache`                                                      | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)      |
-| `getPricingTier()`     | `@/lib/config/pricing`                                             | Returns tier config (limits, rate limits) for a given tier ID      |
-| **Defensive Deletion** | `@/app/actions/support-tickets`                                    | Tickets MUST be archived before permanent deletion is allowed      |
-| **CSV Data Export**    | Frontend-driven Blob stream                                        | Standardized pattern for admin data extraction with quote escaping |
-| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles   |
-| **Account Deletion**   | `performAccountDeletion(userId, email)`                            | Centralized service for atomic cleanup (subs, storage, logs, waitlist) |
-| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                     | Returns approval status and fullName for auth-callback sync        |
+| Utility                | Import                                                                                                                                            | Purpose                                                                |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
+| `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                         |
+| `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                 |
+| `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                         |
+| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`               |
+| `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`          |
+| `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                 |
+| `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation       |
+| `CACHE_TTL`            | `@/lib/cache`                                                                                                                                     | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)          |
+| `getPricingTier()`     | `@/lib/config/pricing`                                                                                                                            | Returns tier config (limits, rate limits) for a given tier ID          |
+| **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed          |
+| **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping     |
+| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles       |
+| **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for atomic cleanup (subs, storage, logs, waitlist) |
+| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync            |
 
 ---
 
@@ -316,9 +316,9 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ---
 
-## Database Schema (31 Tables)
+## Database Schema (32 tables)
 
-> 📖 **Full reference:** See [references/schema-reference.md](references/schema-reference.md) for the complete 31-table schema with key columns, SQL functions, role values, and indexing strategy.
+> 📖 **Full reference:** See [references/schema-reference.md](references/schema-reference.md) for the complete 32-table schema with key columns, SQL functions, role values, and indexing strategy.
 
 **Role Values:** `'user'` (default), `'super-admin'` (platform owner, hyphenated — NOT `super_admin`)
 
