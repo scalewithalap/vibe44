@@ -56,7 +56,12 @@ import {
   cancelSubscription,
   syncBillingFromProvider,
 } from "@/app/actions/billing";
-import { config, PRICING_TIERS, isHighestTier, isDefaultTier } from "@/lib/config";
+import {
+  config,
+  PRICING_TIERS,
+  isHighestTier,
+  isDefaultTier,
+} from "@/lib/config";
 import { useTranslations } from "next-intl";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -136,6 +141,7 @@ interface BillingData {
     apiCalls: UsageMetric;
     storage: UsageMetric;
     projects?: UsageMetric;
+    teamMembers?: UsageMetric;
   };
   invoices: Invoice[];
   subscriptions: Subscription[];
@@ -250,21 +256,77 @@ function BillingLoadingSkeleton() {
 }
 
 /**
+ * @component UsageLimitBar
+ * @description Renders a single usage metric with a progress bar.
+ * Handles unlimited (-1) limits by showing an "Unlimited" badge instead of a bar.
+ */
+function UsageLimitBar({
+  label,
+  current,
+  limit,
+  unit,
+  unlimitedLabel,
+  gradientFrom,
+  gradientTo,
+  glowColor,
+}: {
+  label: string;
+  current: number;
+  limit: number | null;
+  unit?: string;
+  unlimitedLabel: string;
+  gradientFrom: string;
+  gradientTo: string;
+  glowColor: string;
+}) {
+  const isUnlimited = limit === -1;
+  const percentage =
+    limit && limit > 0 ? Math.round((current / limit) * 100) : 0;
+
+  // Don't render if limit is null (metric not applicable)
+  if (limit === null) return null;
+
+  return (
+    <div className="space-y-3 group/bar">
+      <div className="flex justify-between items-end">
+        <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
+          {label}
+        </span>
+        <span className="text-sm font-bold text-slate-900 dark:text-white font-body bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
+          {isUnlimited ? (
+            <span className="text-emerald-600 dark:text-emerald-400">
+              {unlimitedLabel}
+            </span>
+          ) : (
+            <>
+              {current >= 1000 ? `${(current / 1000).toFixed(1)}k` : current}{" "}
+              <span className="text-slate-400 dark:text-white/30">/</span>{" "}
+              {limit >= 1000 ? `${(limit / 1000).toFixed(0)}k` : limit}
+              {unit ? ` ${unit}` : ""}
+            </>
+          )}
+        </span>
+      </div>
+      {!isUnlimited && (
+        <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden shadow-inner border border-black/5 dark:border-white/10 relative">
+          <div
+            className={`h-full bg-linear-to-r ${gradientFrom} ${gradientTo} rounded-full shadow-[0_0_15px_${glowColor}] transition-all duration-1000 ease-out`}
+            style={{ width: `${Math.min(percentage, 100)}%` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * @component UsageLimitsCard
- * @description Displays usage metrics (API calls, storage) with progress bars.
+ * @description Displays all tier usage constraints (projects, team members,
+ * API calls, storage) with progress bars. Supports unlimited (-1) limits.
  * Only rendered when `config.billing.credits.enabled === true`.
  */
 function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
   const t = useTranslations("Billing");
-  const apiPercentage =
-    usage.apiCalls.limit && usage.apiCalls.limit > 0
-      ? Math.round((usage.apiCalls.current / usage.apiCalls.limit) * 100)
-      : 0;
-
-  const storagePercentage =
-    usage.storage.limit && usage.storage.limit > 0
-      ? Math.round((usage.storage.current / usage.storage.limit) * 100)
-      : 0;
 
   return (
     <div className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/5 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-2xl p-4 md:p-8 transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:scale-[1.01] hover:-translate-y-1 shadow-2xl shadow-violet-500/5">
@@ -280,52 +342,57 @@ function UsageLimitsCard({ usage }: { usage: BillingData["usage"] }) {
         </h3>
 
         <div className="space-y-8">
-          {/* API Usage */}
-          {usage.apiCalls.limit && (
-            <div className="space-y-3 group/bar">
-              <div className="flex justify-between items-end">
-                <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
-                  {t("usage.apiCalls")}
-                </span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white font-body bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
-                  {usage.apiCalls.current >= 1000
-                    ? `${(usage.apiCalls.current / 1000).toFixed(1)}k`
-                    : usage.apiCalls.current}{" "}
-                  <span className="text-slate-400 dark:text-white/30">/</span>{" "}
-                  {usage.apiCalls.limit >= 1000
-                    ? `${(usage.apiCalls.limit / 1000).toFixed(0)}k`
-                    : usage.apiCalls.limit}
-                </span>
-              </div>
-              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden shadow-inner border border-black/5 dark:border-white/10 relative">
-                <div
-                  className="h-full bg-linear-to-r from-violet-500 to-indigo-500 rounded-full shadow-[0_0_15px_rgba(99,102,241,0.5)] transition-all duration-1000 ease-out"
-                  style={{ width: `${Math.min(apiPercentage, 100)}%` }}
-                />
-              </div>
-            </div>
+          {/* Projects */}
+          {usage.projects && (
+            <UsageLimitBar
+              label={t("usage.projects")}
+              current={usage.projects.current}
+              limit={usage.projects.limit}
+              unlimitedLabel={t("usage.unlimited")}
+              gradientFrom="from-emerald-400"
+              gradientTo="to-teal-500"
+              glowColor="rgba(20,184,166,0.5)"
+            />
           )}
 
-          {/* Storage Usage */}
+          {/* Team Members */}
+          {usage.teamMembers && (
+            <UsageLimitBar
+              label={t("usage.teamMembers")}
+              current={usage.teamMembers.current}
+              limit={usage.teamMembers.limit}
+              unlimitedLabel={t("usage.unlimited")}
+              gradientFrom="from-blue-400"
+              gradientTo="to-cyan-500"
+              glowColor="rgba(6,182,212,0.5)"
+            />
+          )}
+
+          {/* API Calls/day */}
+          {usage.apiCalls.limit && (
+            <UsageLimitBar
+              label={t("usage.apiCalls")}
+              current={usage.apiCalls.current}
+              limit={usage.apiCalls.limit}
+              unlimitedLabel={t("usage.unlimited")}
+              gradientFrom="from-violet-500"
+              gradientTo="to-indigo-500"
+              glowColor="rgba(99,102,241,0.5)"
+            />
+          )}
+
+          {/* Storage */}
           {usage.storage.limit && (
-            <div className="space-y-3 group/bar">
-              <div className="flex justify-between items-end">
-                <span className="text-sm font-medium text-slate-500 dark:text-white/60 font-body">
-                  {t("usage.storage")}
-                </span>
-                <span className="text-sm font-bold text-slate-900 dark:text-white font-body bg-white/50 dark:bg-white/5 px-2 py-0.5 rounded-md border border-white/60 dark:border-white/10 shadow-sm">
-                  {usage.storage.current}{" "}
-                  <span className="text-slate-400 dark:text-white/30">/</span>{" "}
-                  {usage.storage.limit} {usage.storage.unit || "GB"}
-                </span>
-              </div>
-              <div className="h-2.5 rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden shadow-inner border border-black/5 dark:border-white/10 relative">
-                <div
-                  className="h-full bg-linear-to-r from-amber-400 to-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.5)] transition-all duration-1000 ease-out"
-                  style={{ width: `${Math.min(storagePercentage, 100)}%` }}
-                />
-              </div>
-            </div>
+            <UsageLimitBar
+              label={t("usage.storage")}
+              current={usage.storage.current}
+              limit={usage.storage.limit}
+              unit={usage.storage.unit || "GB"}
+              unlimitedLabel={t("usage.unlimited")}
+              gradientFrom="from-amber-400"
+              gradientTo="to-orange-500"
+              glowColor="rgba(249,115,22,0.5)"
+            />
           )}
         </div>
       </div>
@@ -410,7 +477,11 @@ export function BillingContent() {
       }
 
       if (shouldSyncPortalReturn) {
-        for (let attempt = 0; attempt < PORTAL_RETURN_REFRESH_ATTEMPTS; attempt++) {
+        for (
+          let attempt = 0;
+          attempt < PORTAL_RETURN_REFRESH_ATTEMPTS;
+          attempt++
+        ) {
           await delay(PORTAL_RETURN_REFRESH_DELAY_MS);
           if (cancelled) return;
 
@@ -555,9 +626,7 @@ export function BillingContent() {
             {t("overview.title")}
           </h2>
 
-          <div
-            className={`grid grid-cols-1 gap-4 md:gap-8 ${isUsageBasedEnabled ? "lg:grid-cols-2" : "lg:grid-cols-1"}`}
-          >
+          <div className="grid grid-cols-1 gap-4 md:gap-8">
             {/* CURRENT PLAN CARD - Glass 2.0 Surface (Obisidan Glass V2) */}
             <div className="group relative overflow-hidden rounded-3xl border border-white/10 dark:border-white/10 bg-white/50 dark:bg-[#0a0a0d]/40 backdrop-blur-3xl p-4 md:p-8 transition-all duration-500 hover:bg-white/60 dark:hover:bg-[#0a0a0d]/60 hover:scale-[1.01] hover:-translate-y-1 shadow-2xl shadow-emerald-500/5">
               {/* Iridescent Shine Overlay - Emerald/Cyan Theme */}
@@ -587,7 +656,10 @@ export function BillingContent() {
                         : getBillingStatusLabel(t, billingData.status)}
                     </Badge>
                   </div>
-                  {!isHighestTier(billingData.tierId?.toLowerCase() || "") && (
+                  {!(
+                    isHighestTier(billingData.tierId?.toLowerCase() || "") &&
+                    billingData.interval === "one_time"
+                  ) && (
                     <div className="flex items-center gap-3">
                       <Button
                         onClick={handleUpgrade}

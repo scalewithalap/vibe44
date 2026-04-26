@@ -759,6 +759,8 @@ export async function getBillingData() {
     const apiLimit = tierData.limits?.apiRequestsPerDay || 100;
     const storageLimitMB = tierData.limits?.storageMB || 1024;
     const storageLimitGB = Math.round(storageLimitMB / 1024);
+    const projectsLimit = tierData.limits?.projects || 1;
+    const teamMembersLimit = tierData.limits?.teamMembers || 1;
 
     // Serialize data for client hydration
     const billingData = {
@@ -792,10 +794,14 @@ export async function getBillingData() {
               limit: storageLimitGB,
               unit: "GB",
             },
+            projects: { current: 0, limit: projectsLimit },
+            teamMembers: { current: 1, limit: teamMembersLimit },
           }
         : {
             apiCalls: { current: 0, limit: null },
             storage: { current: 0, limit: null, unit: "GB" },
+            projects: { current: 0, limit: null },
+            teamMembers: { current: 0, limit: null },
           },
       invoices: recentInvoices.map((inv) => ({
         id: inv.id,

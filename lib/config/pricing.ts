@@ -210,6 +210,17 @@ export interface PricingTierConfig {
    */
   credits?: number;
 
+  /**
+   * High-intent product-name aliases for this tier.
+   * Used by `mapProductNameToTier()` when a payment provider's product name
+   * doesn't match any tier ID or display name. If the product name contains
+   * any of these aliases (case-insensitive), the purchase maps to this tier.
+   *
+   * Example: `["business", "enterprise", "agency"]` on the highest tier ensures
+   * that a Stripe product named "Agency Plan" correctly grants the top tier.
+   */
+  highIntentAliases?: string[];
+
   /** Is this the most popular/recommended tier? */
   isPopular?: boolean;
 
@@ -390,6 +401,7 @@ export const PRICING_TIERS: Record<string, PricingTierConfig> = {
     },
     rateLimit: { requests: 10000, window: "1 d" },
     credits: 10000,
+    highIntentAliases: ["max", "business", "agency", "enterprise"],
     isAvailable: true,
   },
 };

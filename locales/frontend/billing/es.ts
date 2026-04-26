@@ -50,8 +50,11 @@ export const messages = {
     },
     usage: {
       title: "Límites de Uso",
+      projects: "Proyectos",
+      teamMembers: "Miembros del Equipo",
       apiCalls: "Llamadas API/día",
       storage: "Almacenamiento",
+      unlimited: "Ilimitado",
     },
     history: {
       title: "Historial de Facturación",

@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 815+ unit tests across 74 files + E2E coverage       |
+| Testing         | Vitest + Playwright                     | 815+ unit tests across 74 files + E2E coverage      |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -170,6 +170,8 @@ syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 
 - **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
 - **Same-Origin Redirects:** Checkout success/cancel and portal return URLs are built with `lib/security/redirects.ts` from `config.app.url` plus allowlisted paths. External redirect targets are rejected before provider session creation.
+- **Dynamic Usage Limits:** Renders tier constraints (projects, team members, API requests, storage) directly from central pricing configs without hardcoded fallbacks.
+- **Upgrade Guard Hardening:** Intelligently hides "Upgrade Plan" buttons exclusively for users already on the most expensive plan.
 
 ### 🧠 AI & RAG Pipeline
 
@@ -264,14 +266,14 @@ Standalone:
 
 ### Key Design Decisions
 
-| Decision                 | Rationale                                               |
-| :----------------------- | :------------------------------------------------------ |
-| UUID primary keys        | Globally unique, no sequential enumeration              |
-| `timestamptz` everywhere | Timezone-aware, no UTC bugs                             |
-| `text` not `varchar`     | PostgreSQL treats identically; avoids arbitrary limits  |
+| Decision                 | Rationale                                                      |
+| :----------------------- | :------------------------------------------------------------- |
+| UUID primary keys        | Globally unique, no sequential enumeration                     |
+| `timestamptz` everywhere | Timezone-aware, no UTC bugs                                    |
+| `text` not `varchar`     | PostgreSQL treats identically; avoids arbitrary limits         |
 | Hard deletes + CASCADE   | Simpler cleanup; retained deletion facts live in `auth_events` |
-| JSONB for metadata       | Flexible extension (goals, product_usage, line_items)   |
-| Barrel re-exports        | Single import point; domain files keep schema organized |
+| JSONB for metadata       | Flexible extension (goals, product_usage, line_items)          |
+| Barrel re-exports        | Single import point; domain files keep schema organized        |
 
 ---
 

@@ -12,16 +12,9 @@
 import { PRICING_TIERS, getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 
-const HIGHEST_PAID_TIER_KEYWORDS = [
-  "premium",
-  "lifetime",
-  "agency",
-  "enterprise",
-];
-
 /**
  * Maps a product/variant name to a subscription tier by dynamically matching
- * against tier IDs and display names from PRICING_TIERS.
+ * against tier IDs, display names, and `highIntentAliases` from PRICING_TIERS.
  *
  * Used by Stripe, Polar, and Lemon Squeezy providers for one-time purchase
  * tier resolution via product name matching. Dodo and Creem use product-ID-based
@@ -33,8 +26,9 @@ const HIGHEST_PAID_TIER_KEYWORDS = [
  *    "Starter Pro" matches "Starter" rather than false-upgrading to "Pro".
  * 2. For each tier, check if the product name contains the tier ID or
  *    the tier display name (case-insensitive).
- * 3. Map provider-specific premium/lifetime/agency/enterprise aliases to the
- *    highest paid tier.
+ * 3. Check each tier's `highIntentAliases` array (from config) for a match —
+ *    e.g. aliases like "premium", "agency", or "enterprise" on the highest
+ *    tier ensure correct mapping without hardcoded keyword lists.
  * 4. Return the first paid tier if nothing matches. This utility is only used
  *    for paid payment-provider product names, so falling back to the free tier
  *    would under-grant a completed purchase.
@@ -59,6 +53,7 @@ export function mapProductNameToTier(productName: string): string {
     return getDefaultTierId();
   }
 
+  // Pass 1: Match tier ID or display name
   for (const [tierId, tierConfig] of paidTiers) {
     if (
       name.includes(tierId.toLowerCase()) ||
@@ -68,8 +63,15 @@ export function mapProductNameToTier(productName: string): string {
     }
   }
 
-  if (HIGHEST_PAID_TIER_KEYWORDS.some((keyword) => name.includes(keyword))) {
-    return paidTiers.at(-1)?.[0] ?? getDefaultTierId();
+  // Pass 2: Match highIntentAliases (config-driven, no hardcoded keywords)
+  for (const [tierId, tierConfig] of paidTiers) {
+    if (
+      tierConfig.highIntentAliases?.some((alias) =>
+        name.includes(alias.toLowerCase()),
+      )
+    ) {
+      return tierId;
+    }
   }
 
   return paidTiers[0]?.[0] ?? getDefaultTierId();

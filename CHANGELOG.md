@@ -67,13 +67,15 @@
 - **Retry-Safe Webhook Idempotency** — Reuse failed and stale processing `webhook_logs` rows with attempt increments while skipping completed success rows and active processing rows
 - **Billing Models** — Support subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, and seat-based billing
 - **Billing Dashboard UI** — Implement high-fidelity `/billing` dashboard featuring dynamic tier display, active/lifetime subscription serialization, and localized string management across en/es/fr
+- **Usage Limits Configuration** — Render the complete set of tier constraints (projects, team members, API requests, storage) in the "Usage Limits" billing card dynamically mapped to the central `pricing.ts` source of truth
+- **Upgrade Guard Hardening** — Hide the "Upgrade Plan" checkout trigger exclusively when the user is on the most expensive variant (e.g., the Lifetime interval of the highest tier)
 - **Checkout Success Portal** — Create `/checkout/success` page featuring conditional routing for subscription confirmations vs. digital product fulfillment (with token-based download polling), integrated with React Confetti and Glassmorphism 2.0 aesthetics
 - **Billing Portal Return Synchronization** — Implement authenticated provider reconciliation via `syncBillingFromProvider()` to close race conditions when users return from customer portals prior to webhook delivery
 - **Same-Origin Redirect Control** — Build checkout success/cancel and billing portal return URLs from `config.app.url` with allowlisted paths, rejecting external return targets before provider session creation
 - **Billing Error Containment** — Return stable translated checkout and portal errors to clients while preserving provider diagnostics in server logs/Sentry
 - **Creem Customer Portal Flow** — Provide localized UI warnings for Creem portal returns to instruct users on manual navigation
 - **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
-- **Paid Product Name Resolution** — Keep `mapProductNameToTier()` registry-driven while mapping provider aliases such as `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
+- **Paid Product Name Mapping** — Keep paid tier name mappings config-driven via `highIntentAliases` (e.g. `business`, `agency`, `enterprise`) resolve provider product names to the correct tier without hardcoded keyword lists
 - **Paid Checkout Fallback** — Resolve unknown paid provider product names to the lowest paid tier instead of the default free tier, preventing under-granted one-time purchases
 - **Digital Product Fulfillment** — Decouple digital product purchases from tier-granting logic, enabling secure download tokens without altering subscription states
 - **Digital Product Tier Preservation** — Explicitly pass `tierGranted: null` during digital product purchases across all 5 providers to prevent inadvertent overwriting of a user's active subscription tier
@@ -87,6 +89,9 @@
 - **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
+- **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 41+ public and authenticated API routes, including all Admin endpoints
+- **Data Minimization & Sanitization** — Strip raw Zod validation errors in API responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
+- **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
 - **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect platform infrastructure costs
 - **Webhook Documentation Audit** — Synchronize `WEBHOOKS_SETUP.md` and `PAYMENTS.md` with the latest official API specifications; update event triggers and signature verification protocols
 
