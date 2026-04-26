@@ -330,7 +330,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Registry-Driven Configuration:** All subscription tiers are centralized in `lib/config/pricing.ts` using the `TIER_IDS` registry. NEVER hardcode tier string literals ("starter", "pro") in equality checks or API logic.
 
-**Paid Product Name Mapping:** `mapProductNameToTier()` is a provider fallback for completed paid checkout/webhook contexts. It matches paid tier IDs/display names from `PRICING_TIERS`, maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier, and falls back to the lowest paid tier. Do not return the default/free tier for unknown paid provider product names unless no paid tiers exist.
+**Paid Product Name Mapping:** `mapProductNameToTier()` is a provider fallback for completed paid checkout/webhook contexts. It matches paid tier IDs/display names from `PRICING_TIERS`, maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier, falls back to the lowest paid tier, and emits a `[mapProductNameToTier]` warning whenever this string-based fallback runs. Do not return the default/free tier for unknown paid provider product names unless no paid tiers exist.
 
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 

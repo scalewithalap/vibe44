@@ -91,7 +91,7 @@ During authentication (`auth/callback`), the system MUST automatically synchroni
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
 
 **Payment Tier Mapping:**
-Use metadata tier IDs and configured provider price/product IDs first. If a provider can only supply a product name, use `mapProductNameToTier()` from `lib/payments/utils.ts`; it maps paid tier IDs/display names and high-intent aliases to paid tiers and must not fall back to the free/default tier for completed paid purchases.
+Use metadata tier IDs and configured provider price/product IDs first. If a provider can only supply a product name, use `mapProductNameToTier()` from `lib/payments/utils.ts`; it maps paid tier IDs/display names and high-intent aliases to paid tiers, emits a `[mapProductNameToTier]` warning, and must not fall back to the free/default tier for completed paid purchases.
 
 **Payment Webhooks:**
 Webhook handlers must claim `webhook_logs(provider, event_id)` before mutation. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`.

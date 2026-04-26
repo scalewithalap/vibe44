@@ -103,6 +103,7 @@ export async function POST(request: Request) {
 >
 > - Use `mapProductNameToTier()` from `lib/payments/utils.ts` mapping to `TIER_IDS`
 > - Preserve the paid fallback contract: product-name-only paid events map aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier and unknown paid names to the lowest paid tier
+> - Treat the `[mapProductNameToTier]` warning as an integration hygiene signal; prefer metadata `tierId` or configured provider IDs whenever the provider supports them
 > - Pass `quantity` to `syncSubscription()` for seat-count data
 > - Use **entity-ID-only** idempotency keys (`entity.id`, NOT `${eventType}_${entity.id}`)
 > - Call `createInvoice()` with `providerInvoiceId`

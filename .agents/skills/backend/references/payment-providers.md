@@ -47,6 +47,7 @@ Purchases for digital products generate a secure `download_token` in the `purcha
 - Maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
 - Falls back to the lowest paid tier for unknown paid provider names
 - Falls back to `getDefaultTierId()` only when no paid tiers exist
+- Emits a `[mapProductNameToTier]` warning so provider integrations can migrate toward metadata `tierId` or configured provider IDs
 
 This prevents completed one-time purchases from being under-granted as the default free tier.
 

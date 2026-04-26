@@ -157,6 +157,7 @@ export const PRICING_TIERS = {
 4. Falls back to the lowest paid tier for unknown paid provider product names.
 
 It intentionally does not fall back to `getDefaultTierId()` unless no paid tiers exist, because this path runs after a paid provider event or checkout context and returning the free tier would under-grant a completed purchase.
+Every call emits a `[mapProductNameToTier]` warning through `lib/system/logger.ts`; production payment integrations should prefer metadata `tierId` or configured provider price/product IDs so this warning remains rare.
 
 ---
 
