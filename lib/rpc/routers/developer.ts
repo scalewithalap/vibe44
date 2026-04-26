@@ -52,7 +52,7 @@ export const listKeys = protectedProcedure.handler(async ({ context }) => {
       createdAt: apiKeys.createdAt,
     })
     .from(apiKeys)
-    .where(eq(apiKeys.userId, context.user.id))
+    .where(eq(apiKeys.userId, context.user.effectiveUserId))
     .orderBy(desc(apiKeys.createdAt));
 
   return keys.map((k) => ({
@@ -72,7 +72,7 @@ export const createKey = protectedProcedure
     const existing = await db
       .select({ id: apiKeys.id })
       .from(apiKeys)
-      .where(eq(apiKeys.userId, context.user.id));
+      .where(eq(apiKeys.userId, context.user.effectiveUserId));
 
     if (existing.length >= 10) {
       throw new ORPCError("BAD_REQUEST", {
@@ -91,7 +91,7 @@ export const createKey = protectedProcedure
     const [created] = await db
       .insert(apiKeys)
       .values({
-        userId: context.user.id,
+        userId: context.user.effectiveUserId,
         name: input.name,
         keyPrefix,
         keyHash,
@@ -127,7 +127,10 @@ export const revokeKey = protectedProcedure
     const [deleted] = await db
       .delete(apiKeys)
       .where(
-        and(eq(apiKeys.id, input.keyId), eq(apiKeys.userId, context.user.id)),
+        and(
+          eq(apiKeys.id, input.keyId),
+          eq(apiKeys.userId, context.user.effectiveUserId),
+        ),
       )
       .returning();
 

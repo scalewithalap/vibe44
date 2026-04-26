@@ -63,6 +63,16 @@ export async function createProject(input: CreateProjectInput) {
     return { success: false, error: t_projects("featureDisabled") };
   }
 
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: t_projects("unauthorized") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
   const projectSchemas = getProjectSchemas(t);
@@ -75,16 +85,6 @@ export async function createProject(input: CreateProjectInput) {
   }
 
   const { title, description, status } = parsed.data;
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t_projects("unauthorized") };
-  }
 
   try {
     // -------------------------------------------------------------------------
@@ -177,6 +177,16 @@ export async function updateProject(input: UpdateProjectInput) {
     return { success: false, error: t_projects("featureDisabled") };
   }
 
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: t_projects("unauthorized") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
   const projectSchemas = getProjectSchemas(t);
@@ -189,16 +199,6 @@ export async function updateProject(input: UpdateProjectInput) {
   }
 
   const { id, ...updates } = parsed.data;
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t_projects("unauthorized") };
-  }
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -269,16 +269,6 @@ export async function deleteProject(input: DeleteProjectInput) {
     return { success: false, error: t_projects("featureDisabled") };
   }
 
-  // Validate input
-  const t = await getTranslations("Validations");
-  const projectSchemas = getProjectSchemas(t);
-  const parsed = projectSchemas.delete.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: t_projects("invalidInput") };
-  }
-
-  const { id } = parsed.data;
-
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -288,6 +278,16 @@ export async function deleteProject(input: DeleteProjectInput) {
   if (!user) {
     return { success: false, error: t_projects("unauthorized") };
   }
+
+  // Validate input
+  const t = await getTranslations("Validations");
+  const projectSchemas = getProjectSchemas(t);
+  const parsed = projectSchemas.delete.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: t_projects("invalidInput") };
+  }
+
+  const { id } = parsed.data;
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);

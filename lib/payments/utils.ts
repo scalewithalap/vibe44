@@ -11,6 +11,13 @@
 
 import { PRICING_TIERS, getDefaultTierId } from "@/lib/config/pricing";
 
+const HIGHEST_PAID_TIER_KEYWORDS = [
+  "premium",
+  "lifetime",
+  "agency",
+  "enterprise",
+];
+
 /**
  * Maps a product/variant name to a subscription tier by dynamically matching
  * against tier IDs and display names from PRICING_TIERS.
@@ -25,7 +32,11 @@ import { PRICING_TIERS, getDefaultTierId } from "@/lib/config/pricing";
  *    "Starter Pro" matches "Starter" rather than false-upgrading to "Pro".
  * 2. For each tier, check if the product name contains the tier ID or
  *    the tier display name (case-insensitive).
- * 3. Return the first match, or the default tier if nothing matches.
+ * 3. Map provider-specific premium/lifetime/agency/enterprise aliases to the
+ *    highest paid tier.
+ * 4. Return the first paid tier if nothing matches. This utility is only used
+ *    for paid payment-provider product names, so falling back to the free tier
+ *    would under-grant a completed purchase.
  *
  * @param productName - The product or variant name from the payment provider
  * @returns The matching tier ID from PRICING_TIERS
@@ -38,6 +49,10 @@ export function mapProductNameToTier(productName: string): string {
     .filter(([, tier]) => tier.monthlyPriceInCents > 0)
     .sort(([, a], [, b]) => a.monthlyPriceInCents - b.monthlyPriceInCents);
 
+  if (paidTiers.length === 0) {
+    return getDefaultTierId();
+  }
+
   for (const [tierId, tierConfig] of paidTiers) {
     if (
       name.includes(tierId.toLowerCase()) ||
@@ -47,5 +62,9 @@ export function mapProductNameToTier(productName: string): string {
     }
   }
 
-  return getDefaultTierId();
+  if (HIGHEST_PAID_TIER_KEYWORDS.some((keyword) => name.includes(keyword))) {
+    return paidTiers.at(-1)?.[0] ?? getDefaultTierId();
+  }
+
+  return paidTiers[0]?.[0] ?? getDefaultTierId();
 }

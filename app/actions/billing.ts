@@ -81,6 +81,17 @@ function buildPortalReturnUrl(returnUrl?: string): string {
  */
 export async function createCheckout(input: CheckoutInput) {
   const t = await getTranslations("Billing.serverActions");
+
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: t("unauthorized") };
+  }
+
   // Validate input
   const parsed = billingSchemas.checkout.safeParse(input);
   if (!parsed.success) {
@@ -92,16 +103,6 @@ export async function createCheckout(input: CheckoutInput) {
   // Determine checkout mode: one_time → "payment", everything else → "subscription"
   const mode =
     interval === "one_time" ? ("payment" as const) : ("subscription" as const);
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
 
   // Can't checkout for free tier
   if (isDefaultTier(tierId)) {
@@ -220,7 +221,7 @@ export async function createCheckout(input: CheckoutInput) {
     if (!result.success || !result.checkoutUrl) {
       return {
         success: false,
-        error: result.error || t("checkoutCreateError"),
+        error: t("checkoutCreateError"),
       };
     }
 
@@ -245,13 +246,6 @@ export async function createCheckout(input: CheckoutInput) {
  */
 export async function openBillingPortal(input?: PortalSessionInput) {
   const t = await getTranslations("Billing.serverActions");
-  // Validate input
-  const parsed = billingSchemas.portalSession.safeParse(input || {});
-  if (!parsed.success) {
-    return { success: false, error: t("invalidInput") };
-  }
-
-  const { returnUrl } = parsed.data;
 
   // Authenticate user
   const supabase = await createClient();
@@ -262,6 +256,14 @@ export async function openBillingPortal(input?: PortalSessionInput) {
   if (!user) {
     return { success: false, error: t("unauthorized") };
   }
+
+  // Validate input
+  const parsed = billingSchemas.portalSession.safeParse(input || {});
+  if (!parsed.success) {
+    return { success: false, error: t("invalidInput") };
+  }
+
+  const { returnUrl } = parsed.data;
 
   // Capture portal URL outside try-catch because redirect() throws NEXT_REDIRECT
   // which must NOT be caught by the error handler.
@@ -290,7 +292,7 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     );
 
     if (!result.success || !result.portalUrl) {
-      return { success: false, error: result.error || t("portalOpenError") };
+      return { success: false, error: t("portalOpenError") };
     }
 
     portalUrl = result.portalUrl;
@@ -391,13 +393,6 @@ export async function syncBillingFromProvider() {
  */
 export async function cancelSubscription(input?: CancelSubscriptionInput) {
   const t = await getTranslations("Billing.serverActions");
-  // Validate input
-  const parsed = billingSchemas.cancelSubscription.safeParse(input || {});
-  if (!parsed.success) {
-    return { success: false, error: t("invalidInput") };
-  }
-
-  const { reason, feedback, immediate } = parsed.data;
 
   // Authenticate user
   const supabase = await createClient();
@@ -408,6 +403,14 @@ export async function cancelSubscription(input?: CancelSubscriptionInput) {
   if (!user) {
     return { success: false, error: t("unauthorized") };
   }
+
+  // Validate input
+  const parsed = billingSchemas.cancelSubscription.safeParse(input || {});
+  if (!parsed.success) {
+    return { success: false, error: t("invalidInput") };
+  }
+
+  const { reason, feedback, immediate } = parsed.data;
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);

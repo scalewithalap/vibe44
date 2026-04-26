@@ -78,7 +78,10 @@ export async function handleProviderWebhook(
         new Error(result.error || "Webhook processing failed"),
         `${config.label}Webhook`,
       );
-      return NextResponse.json({ error: result.error }, { status: 400 });
+      return NextResponse.json(
+        { error: "Webhook processing failed" },
+        { status: 400 },
+      );
     }
 
     return NextResponse.json({

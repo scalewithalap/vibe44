@@ -223,6 +223,39 @@ describe("LemonSqueezyProvider Webhook Handling", () => {
       expect(result.eventType).toBe("subscription.updated");
     });
 
+    it("should include event name and resource type in webhook idempotency keys", async () => {
+      const provider = new LemonSqueezyProvider();
+      const payload = JSON.stringify({
+        meta: {
+          event_name: "subscription_updated",
+          custom_data: { userId: "user_123" },
+        },
+        data: {
+          id: "sub_123",
+          type: "subscriptions",
+          attributes: {
+            status: "active",
+            customer_id: 456,
+            variant_id: 789,
+            renews_at: "2026-03-01T00:00:00Z",
+            ends_at: null,
+          },
+        },
+      });
+      const signature = generateSignature(payload);
+
+      await provider.handleWebhook(payload, signature);
+
+      const { logWebhookEventStart } = await import("@/lib/payments/db-sync");
+      expect(logWebhookEventStart).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: "lemon-squeezy",
+          eventId: "subscription_updated:subscriptions:sub_123",
+          eventType: "subscription_updated",
+        }),
+      );
+    });
+
     it("should process subscription_cancelled event", async () => {
       const provider = new LemonSqueezyProvider();
       const payload = JSON.stringify({

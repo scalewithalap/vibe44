@@ -255,6 +255,7 @@ export function ResetPasswordForm() {
                   height={25}
                   priority
                   className="dark:hidden object-contain"
+                  style={{ width: "auto", height: "auto" }}
                 />
                 <Image
                   src="/logo-light.png"
@@ -263,6 +264,7 @@ export function ResetPasswordForm() {
                   height={25}
                   priority
                   className="hidden dark:block object-contain"
+                  style={{ width: "auto", height: "auto" }}
                 />
               </div>
               <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground">

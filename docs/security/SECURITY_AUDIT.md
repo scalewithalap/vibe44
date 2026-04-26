@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 770+ across 69 files                     |
+| Unit Tests          | 793 across 71 files                      |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -177,6 +177,10 @@ All 5 providers verify request authenticity:
 5. Record success/failure with attempt count
 
 **Verified:** Duplicate deliveries cause zero duplicate mutations, while transient failures remain retryable.
+
+### Checkout Error Containment
+
+Checkout creation responses return generic translated errors (`checkoutCreateError`, `checkoutSessionError`) while provider details are captured server-side. This keeps provider exception text, account identifiers, and SDK diagnostics out of client-visible responses.
 
 ---
 
@@ -357,7 +361,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |    69 |  770+ | Actions, utilities, config, payments, auth, security, services |
+| Unit          | Vitest     |    71 |   793 | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |

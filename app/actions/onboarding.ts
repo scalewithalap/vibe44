@@ -45,6 +45,10 @@ import { logActivity } from "@/lib/activity";
  */
 export async function completeOnboardingStep(input: CompleteStepInput) {
   const t = await getTranslations("Auth.serverActions");
+
+  // Authenticate user
+  const user = await requireUser();
+
   // Validate input
   const parsed = getOnboardingSchemas().completeStep.safeParse(input);
   if (!parsed.success) {
@@ -52,9 +56,6 @@ export async function completeOnboardingStep(input: CompleteStepInput) {
   }
 
   const { step } = parsed.data;
-
-  // Authenticate user
-  const user = await requireUser();
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -131,15 +132,15 @@ export async function completeOnboarding() {
 export async function skipOnboarding(reason?: string) {
   const t = await getTranslations("Auth.serverActions");
 
+  // Authenticate user
+  const user = await requireUser();
+
   // Validate optional reason
   const skipSchema = z.object({
     reason: z.string().max(500).trim().optional(),
   });
   const parsed = skipSchema.safeParse({ reason });
   const safeReason = parsed.success ? parsed.data.reason : undefined;
-
-  // Authenticate user
-  const user = await requireUser();
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -182,14 +183,15 @@ export async function saveOnboardingPreferences(
   input: OnboardingPreferencesInput,
 ) {
   const t = await getTranslations("Auth.serverActions");
+
+  // Authenticate user
+  const user = await requireUser();
+
   // Validate input
   const parsed = getOnboardingSchemas().preferences.safeParse(input);
   if (!parsed.success) {
     return { success: false, error: t("invalidInput") };
   }
-
-  // Authenticate user
-  const user = await requireUser();
 
   try {
     // Store preferences in activity log

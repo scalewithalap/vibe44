@@ -39,6 +39,17 @@ All 5 providers cancel at period end by default. Immediate cancellation (`{ imme
 
 Purchases for digital products generate a secure `download_token` in the `purchases` table with a configurable `download_expires_at` (72h default). Serving logic: `app/api/downloads/[token]`.
 
+## Paid Product Name Mapping
+
+`mapProductNameToTier()` is used only after metadata tier IDs and configured provider price/product IDs fail to identify the paid tier.
+
+- Matches paid tier IDs and display names from `PRICING_TIERS`
+- Maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
+- Falls back to the lowest paid tier for unknown paid provider names
+- Falls back to `getDefaultTierId()` only when no paid tiers exist
+
+This prevents completed one-time purchases from being under-granted as the default free tier.
+
 ## Webhook Idempotency (`lib/payments/db-sync.ts`)
 
 - `isWebhookEventProcessed(provider, eventId)` — success rows skip, active `processing` rows under 5 minutes skip

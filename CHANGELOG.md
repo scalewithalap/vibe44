@@ -71,6 +71,8 @@
 - **Billing Portal Return Synchronization** — Implement authenticated provider reconciliation via `syncBillingFromProvider()` to close race conditions when users return from customer portals prior to webhook delivery
 - **Creem Customer Portal Flow** — Provide localized UI warnings for Creem portal returns to instruct users on manual navigation
 - **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
+- **Paid Product Name Resolution** — Keep `mapProductNameToTier()` registry-driven while mapping provider aliases such as `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
+- **Paid Checkout Fallback** — Resolve unknown paid provider product names to the lowest paid tier instead of the default free tier, preventing under-granted one-time purchases
 - **Digital Product Fulfillment** — Decouple digital product purchases from tier-granting logic, enabling secure download tokens without altering subscription states
 - **Digital Product Tier Preservation** — Explicitly pass `tierGranted: null` during digital product purchases across all 5 providers to prevent inadvertent overwriting of a user's active subscription tier
 - **Stripe Invoice Clean-up** — Format Stripe line items (`formatInvoiceDescription`) to strip auto-generated quantities and price suffixes for cleaner receipts
@@ -79,7 +81,7 @@
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
 - **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
-- **Shared Tier Mapping** — `mapProductNameToTier()` resolves product names; map "agency"/"enterprise" to `pro`
+- **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
 - **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
@@ -255,7 +257,8 @@
 - **Fumadocs** — Serve content from `content/docs/` with OKLCH-themed CSS
 - **OpenAPI 3.0.3** — Deliver interactive API docs via Scalar UI
 - **3 SKILL.md** — Provide backend, frontend, and i18n architecture guides for AI agents
-- **16 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
+- **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
+- **18 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
 - **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping.
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
@@ -302,7 +305,8 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Pass 770+ tests across 69 files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Pass 793 tests across 71 files; mock boundaries and test real code
+- **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers
 - **Payment Tests** — Test all 5 webhook providers and db-sync factory

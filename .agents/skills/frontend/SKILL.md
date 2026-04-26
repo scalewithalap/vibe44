@@ -131,6 +131,14 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 
 > 📖 **Full route structure:** See [references/routing.md](references/routing.md) for complete route → layout mapping and page descriptions.
 
+## Skill File Maintenance
+
+This skill follows the Agent Skills progressive-disclosure model:
+
+- Keep UI rules and non-negotiable constraints in `SKILL.md`.
+- Keep long inventories in `references/component-inventory.md` and route maps in `references/routing.md`.
+- Update references whenever component directories, route groups, design-system invariants, or accessibility requirements change.
+
 ### Recharts Hydration Stability
 
 Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted.

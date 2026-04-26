@@ -85,19 +85,39 @@ vi.mock("@/lib/db", () => ({
 
 // Mock schema
 vi.mock("@/lib/db/schema", () => ({
-  profiles: { id: "id", email: "email", customerId: "customerId" },
-  subscriptions: {},
+  profiles: {
+    id: "id",
+    email: "email",
+    customerId: "customerId",
+    subscriptionTier: "subscriptionTier",
+  },
+  subscriptions: {
+    userId: "userId",
+    currentPeriodStart: "currentPeriodStart",
+    currentPeriodEnd: "currentPeriodEnd",
+    createdAt: "createdAt",
+  },
+  purchases: {
+    id: "id",
+    userId: "userId",
+    tierGranted: "tierGranted",
+    status: "status",
+    productId: "productId",
+  },
   organizations: {},
+  invoices: {},
 }));
 
 vi.mock("drizzle-orm", () => ({
   eq: vi.fn(),
+  desc: vi.fn(),
 }));
 
 // Mock config — include config.app.url
 vi.mock("@/lib/config", () => ({
   getPriceId: vi.fn().mockReturnValue("price_lifetime_123"),
   getPricingTier: vi.fn().mockReturnValue({ name: "Pro" }),
+  isDefaultTier: vi.fn((tierId: string) => tierId === "free"),
   PRICING_TIERS: {},
   IMPERSONATION_MAX_AGE_SECONDS: 3600,
   config: { app: { url: "https://test.com" } },
@@ -231,7 +251,7 @@ describe("One-Time Checkout Flow", () => {
 
     expect(result).toEqual({
       success: false,
-      error: "Payment provider unavailable",
+      error: "checkoutCreateError",
     });
   });
 });

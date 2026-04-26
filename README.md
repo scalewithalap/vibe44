@@ -144,6 +144,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 
 - ✅ Webhook idempotency via `webhook_logs` (success skips, active processing skips, failed/stale processing retries)
 - ✅ Decoupled Billing Architecture — `TIER_IDS` central registry eliminating hardcoded tiers
+- ✅ Paid product-name mapping — provider aliases such as `premium`, `lifetime`, `agency`, and `enterprise` map to the highest paid tier, while unknown paid names fall back to the lowest paid tier
 - ✅ Digital Product Fulfillment — Secure downloads decoupled from tier-granting logic
 - ✅ HMAC-SHA256 signature verification on every webhook
 - ✅ Replay protection with timestamp validation
@@ -331,7 +332,7 @@ Designed from the ground up for AI-assisted development. Your AI coding assistan
 - 🎯 **Knowledge Graph Navigation** — Built-in Graphify MCP integration maps your entire AST, allowing AI to query codebase relationships directly.
 - 🎯 **Pattern consistency** — Every new feature follows established conventions
 - 🎯 **Token efficiency** — Modular files + progressive disclosure = AI reads only what's relevant
-- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 16 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
+- 🎯 **Workflow automation** — `"/add-feature"` triggers a proven playbook; all 18 workflows include standardized frontmatter (`name`, `description`, `argument-hint`)
 - 🎯 **Safety-first** — Destructive workflows (deploy, migration, removal) include `disable-model-invocation: true` to prevent accidental agent execution
 - 🎯 **Verification mandate** — System prompt requires `tsc --noEmit`, test suite run, and build confirmation before marking work complete
 
@@ -497,7 +498,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
     /backend   #    Backend SKILL.md (DB, payments, security)
     /frontend  #    Frontend SKILL.md (design system, motion)
     /i18n      #    i18n SKILL.md (locales, namespaces, routing)
-  /workflows               # 📋 16 step-by-step task playbooks
+  /workflows               # 📋 18 step-by-step task playbooks
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)
@@ -615,7 +616,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |    ✅ 770+ tests + CI    |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   |    ✅ 793 unit tests + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

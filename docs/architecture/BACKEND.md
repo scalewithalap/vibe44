@@ -114,6 +114,8 @@ type ActionResult<T> =
 
 No action throws to client. Error messages use i18n via `getTranslations()`.
 
+Checkout creation deliberately returns generic translated errors such as `checkoutCreateError` and `checkoutSessionError` instead of raw provider messages. Provider SDK errors stay in server logs/Sentry; client responses remain stable and do not expose internal payment failure details.
+
 ---
 
 ## 🔌 oRPC API Layer
@@ -273,6 +275,10 @@ export async function POST(request: NextRequest) {
 5. Success/failure is recorded with the current attempt count
 
 Duplicate deliveries = zero duplicate mutations, while retryable failures remain recoverable.
+
+### Paid Product Name Mapping
+
+`mapProductNameToTier()` is a paid-provider fallback only. When metadata tier IDs and configured price/product IDs do not identify the tier, it matches paid tier IDs/display names from `PRICING_TIERS`, maps high-intent aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier, and falls back to the lowest paid tier. Do not change this fallback to `getDefaultTierId()` unless the product event is explicitly non-tier-granting, because that would under-grant a completed paid purchase.
 
 ---
 

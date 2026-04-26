@@ -2,6 +2,8 @@
 
 **Definitive map** of which namespace belongs to which sub-module. Use this to determine WHERE to add new keys.
 
+This is the heavy reference for `.agents/skills/i18n/SKILL.md`. Keep it synchronized with `locales/frontend/*` and update it in the same change as any namespace move, addition, or deletion.
+
 | Namespace        | Sub-Module File         | Used By                                                                        |
 | :--------------- | :---------------------- | :----------------------------------------------------------------------------- |
 | `Common`         | `common/{lang}.ts`      | Shared UI labels (`save`, `cancel`, `loading`, `subscription`)                 |

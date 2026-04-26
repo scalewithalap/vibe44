@@ -17,6 +17,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { getDefaultTierId } from "@/lib/config/pricing";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { eq } from "drizzle-orm";
 
 // -----------------------------------------------------------------------------
@@ -36,6 +37,7 @@ export interface BaseContext {
  */
 export interface AuthenticatedUser {
   id: string;
+  effectiveUserId: string;
   email: string;
   role: string;
   subscriptionTier: string;
@@ -77,6 +79,7 @@ const authMiddleware = base.middleware(async ({ next }) => {
   }
 
   // Fetch profile for role + tier
+  const effectiveUserId = await getEffectiveUserId(user.id);
   const [profile] = await db
     .select({
       role: profiles.role,
@@ -90,6 +93,7 @@ const authMiddleware = base.middleware(async ({ next }) => {
     context: {
       user: {
         id: user.id,
+        effectiveUserId,
         email: user.email ?? "",
         role: profile?.role ?? "user",
         subscriptionTier: profile?.subscriptionTier ?? getDefaultTierId(),

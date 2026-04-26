@@ -41,7 +41,7 @@ export const listTickets = protectedProcedure.handler(async ({ context }) => {
   const tickets = await db
     .select()
     .from(supportTickets)
-    .where(eq(supportTickets.userId, context.user.id))
+    .where(eq(supportTickets.userId, context.user.effectiveUserId))
     .orderBy(desc(supportTickets.createdAt));
 
   return tickets;
@@ -56,7 +56,7 @@ export const createTicket = protectedProcedure
     const [ticket] = await db
       .insert(supportTickets)
       .values({
-        userId: context.user.id,
+        userId: context.user.effectiveUserId,
         subject: input.subject,
         description: input.description,
         priority: input.priority,
@@ -68,7 +68,7 @@ export const createTicket = protectedProcedure
     // Create initial reply from the ticket description
     await db.insert(ticketReplies).values({
       ticketId: ticket.id,
-      userId: context.user.id,
+      userId: context.user.effectiveUserId,
       content: input.description,
     });
 

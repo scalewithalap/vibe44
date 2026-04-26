@@ -11,6 +11,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { aiConversations, aiMessages } from "@/lib/db/schema";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -47,62 +51,69 @@ export async function GET(request: NextRequest) {
         { status: 401 },
       );
     }
+    const effectiveUserId = await getEffectiveUserId(user.id);
 
     // Get pagination params
     const { searchParams } = new URL(request.url);
     const limit = parseInt(searchParams.get("limit") || "20");
     const offset = parseInt(searchParams.get("offset") || "0");
 
-    const { data: conversations, error } = await supabase
-      .from("support_conversations")
-      .select(
-        `
-        id,
-        title,
-        status,
-        created_at,
-        updated_at,
-        support_messages (
-          id,
-          content,
-          role,
-          created_at
-        )
-      `,
-      )
-      .eq("user_id", user.id)
-      .order("updated_at", { ascending: false })
-      .range(offset, offset + limit - 1);
+    const conversations = await db
+      .select({
+        id: aiConversations.id,
+        title: aiConversations.title,
+        status: aiConversations.status,
+        messageCount: aiConversations.messageCount,
+        createdAt: aiConversations.createdAt,
+        updatedAt: aiConversations.updatedAt,
+      })
+      .from(aiConversations)
+      .where(eq(aiConversations.userId, effectiveUserId))
+      .orderBy(desc(aiConversations.updatedAt))
+      .limit(limit)
+      .offset(offset);
 
-    if (error) {
-      log.error("[Conversations] Error:", error);
-      captureError(error, "get_conversations_list");
-      return NextResponse.json(
-        { error: tServerErrors("fetchConversationsFailed") },
-        { status: 500 },
-      );
+    const conversationIds = conversations.map((conv) => conv.id);
+    const messages =
+      conversationIds.length > 0
+        ? await db
+            .select({
+              conversationId: aiMessages.conversationId,
+              content: aiMessages.content,
+              role: aiMessages.role,
+              createdAt: aiMessages.createdAt,
+            })
+            .from(aiMessages)
+            .where(inArray(aiMessages.conversationId, conversationIds))
+            .orderBy(asc(aiMessages.createdAt))
+        : [];
+
+    const messagesByConversation = new Map<string, typeof messages>();
+    for (const message of messages) {
+      const grouped = messagesByConversation.get(message.conversationId) || [];
+      grouped.push(message);
+      messagesByConversation.set(message.conversationId, grouped);
     }
 
     // Format response to include last message
     const formatted = conversations.map((conv) => {
-      const messages = conv.support_messages || [];
-      const lastMessage =
-        messages.length > 0 ? messages[messages.length - 1] : null;
+      const groupedMessages = messagesByConversation.get(conv.id) || [];
+      const lastMessage = groupedMessages[groupedMessages.length - 1] || null;
 
       return {
         id: conv.id,
         title: conv.title,
         status: conv.status,
-        createdAt: conv.created_at,
-        updatedAt: conv.updated_at,
+        createdAt: conv.createdAt,
+        updatedAt: conv.updatedAt,
         lastMessage: lastMessage
           ? {
               content: lastMessage.content.slice(0, 100),
               role: lastMessage.role,
-              createdAt: lastMessage.created_at,
+              createdAt: lastMessage.createdAt,
             }
           : null,
-        messageCount: messages.length,
+        messageCount: conv.messageCount ?? groupedMessages.length,
       };
     });
 
@@ -124,6 +135,19 @@ export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.unauthorized") },
+        { status: 401 },
+      );
+    }
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     const body = await request.json();
     const parsed = CreateConversationSchema.safeParse(body);
 
@@ -137,35 +161,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: tSupport("serverActions.unauthorized") },
-        { status: 401 },
-      );
-    }
-
-    const { data: conversation, error } = await supabase
-      .from("support_conversations")
-      .insert({
-        user_id: user.id,
+    const [conversation] = await db
+      .insert(aiConversations)
+      .values({
+        userId: effectiveUserId,
         title: parsed.data.title || tSupport("newConversationDefaultTitle"),
+        status: "active",
+        messageCount: 0,
       })
-      .select("id, title, status, created_at")
-      .single();
-
-    if (error) {
-      log.error("[Conversations] Error:", error);
-      captureError(error, "create_conversation");
-      return NextResponse.json(
-        { error: tSupport("serverActions.createConversationError") },
-        { status: 500 },
-      );
-    }
+      .returning({
+        id: aiConversations.id,
+        title: aiConversations.title,
+        status: aiConversations.status,
+        createdAt: aiConversations.createdAt,
+      });
 
     return NextResponse.json({ conversation }, { status: 201 });
   } catch (error) {

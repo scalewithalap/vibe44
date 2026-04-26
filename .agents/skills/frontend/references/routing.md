@@ -1,5 +1,7 @@
 # Route Structure & Layout Mapping
 
+This is the route reference for `.agents/skills/frontend/SKILL.md`. Update it when App Router groups, protected routes, billing routes, or auth routes move; keep design-system rules in the parent skill file.
+
 ## Directory Overview
 
 ```

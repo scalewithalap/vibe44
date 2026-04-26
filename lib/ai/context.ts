@@ -82,23 +82,14 @@ export async function getUserContext(
 /**
  * Format user context into a string for the AI system prompt.
  *
- * NOTE: userId and email are intentionally excluded from the AI prompt
- * to prevent PII leakage to third-party AI providers. The AI only needs
- * the user's name, plan, and activity for personalization.
+ * NOTE: userId, email, name, account age, and recent activity are excluded
+ * from the AI prompt to prevent PII leakage to third-party AI providers.
  */
 export function formatContextForAI(context: UserContext): string {
-  const lines: string[] = [
-    `Name: ${context.name || "User"}`,
-    `Plan: ${context.plan}`,
-    `Account Created: ${new Date(context.createdAt).toLocaleDateString()}`,
-  ];
+  const lines: string[] = [`Plan: ${context.plan}`];
 
   if (context.subscriptionStatus) {
     lines.push(`Subscription Status: ${context.subscriptionStatus}`);
-  }
-
-  if (context.recentActivity && context.recentActivity.length > 0) {
-    lines.push(`Recent Activity: ${context.recentActivity.join(", ")}`);
   }
 
   return lines.join("\n");

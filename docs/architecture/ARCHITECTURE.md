@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 770+ tests across 69 files                          |
+| Testing         | Vitest + Playwright                     | 793 unit tests across 71 files + E2E coverage       |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -122,7 +122,7 @@ locales/
 
 .agents/
 ├── skills/               # 3 SKILL.md (backend, frontend, i18n)
-└── workflows/            # 16 step-by-step playbooks
+└── workflows/            # 18 step-by-step playbooks
 
 graphify-out/             # 🧠 Auto-generated AST knowledge graph for AI
 ```
@@ -147,6 +147,8 @@ lib/payments/
 ```
 
 **Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods.
+
+**Paid product-name fallback:** Providers that cannot resolve a tier from metadata or price/product IDs call `mapProductNameToTier()` in `lib/payments/utils.ts`. The helper matches configured paid tier IDs and display names first, maps high-intent aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier, and falls back to the lowest paid tier for unknown paid provider names so completed one-time purchases are never downgraded to the default free tier.
 
 **Webhook flow:**
 

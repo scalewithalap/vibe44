@@ -53,6 +53,17 @@ import { getTranslations } from "next-intl/server";
  * Returns the full key ONLY on creation (cannot be retrieved later).
  */
 export async function createApiKey(input: CreateApiKeyInput) {
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
   const apiKeySchemas = getApiKeySchemas(t);
@@ -66,17 +77,6 @@ export async function createApiKey(input: CreateApiKeyInput) {
   }
 
   const { name, scopes, expiresInDays } = parsed.data;
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    const tCommon = await getTranslations("Common.serverErrors");
-    return { success: false, error: tCommon("unauthorized") };
-  }
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -155,16 +155,6 @@ export async function createApiKey(input: CreateApiKeyInput) {
  * Revokes (deletes) an API key.
  */
 export async function revokeApiKey(input: RevokeApiKeyInput) {
-  // Validate input
-  const t = await getTranslations("Validations");
-  const apiKeySchemas = getApiKeySchemas(t);
-  const parsed = apiKeySchemas.revoke.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, error: t("invalidInput") };
-  }
-
-  const { id } = parsed.data;
-
   // Authenticate user
   const supabase = await createClient();
   const {
@@ -175,6 +165,16 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("unauthorized") };
   }
+
+  // Validate input
+  const t = await getTranslations("Validations");
+  const apiKeySchemas = getApiKeySchemas(t);
+  const parsed = apiKeySchemas.revoke.safeParse(input);
+  if (!parsed.success) {
+    return { success: false, error: t("invalidInput") };
+  }
+
+  const { id } = parsed.data;
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -232,6 +232,17 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
  * Updates an API key's name or active status.
  */
 export async function updateApiKey(input: UpdateApiKeyInput) {
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    const tCommon = await getTranslations("Common.serverErrors");
+    return { success: false, error: tCommon("unauthorized") };
+  }
+
   // Validate input
   const t = await getTranslations("Validations");
   const apiKeySchemas = getApiKeySchemas(t);
@@ -245,17 +256,6 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
   }
 
   const { id, ...updates } = parsed.data;
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    const tCommon = await getTranslations("Common.serverErrors");
-    return { success: false, error: tCommon("unauthorized") };
-  }
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);

@@ -6,6 +6,13 @@ disable-model-invocation: true
 
 # Remove Mock Data
 
+## Repository Baseline
+
+- Current schema baseline: 32 RLS-protected tables.
+- Current unit test baseline: 71 files / 793 tests.
+- Current workflow baseline: 18 workflow playbooks.
+- Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
+
 This codebase ships with mock data for demo/development. Remove it once real data populates the database.
 
 // turbo-all

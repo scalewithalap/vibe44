@@ -1,6 +1,6 @@
 # 📋 Workflows
 
-> 16 step-by-step playbooks in `.agents/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
+> 18 step-by-step playbooks in `.agents/workflows/` that guide AI coding agents through complex operations. Decision trees, not tutorials. Correct output on first attempt.
 
 ## How They Work
 
@@ -33,6 +33,8 @@ AI reads a workflow before performing a task. Each workflow:
 | Remove Mock Data     | `remove-mock-data.md`     | Production cleanup                             |
 | Add AI Provider      | `add-ai-provider.md`      | `AIProvider` interface implementation          |
 | Add Email Provider   | `add-email-provider.md`   | `EmailProvider` interface implementation       |
+| Manage Support       | `manage-support-tickets.md` | Support tickets, AI escalation, admin workflow |
+| Graphify             | `graphify.md`             | Knowledge graph orientation and dependency tracing |
 
 ---
 
@@ -99,6 +101,16 @@ Read: [SKILL.md sections + source files]
 | `description`              | Yes      | LLM-readable summary for model decision-making                                                              |
 | `argument-hint`            | Optional | Placeholder shown after `/command` (e.g., `<feature-name>`)                                                 |
 | `disable-model-invocation` | Optional | Set `true` on destructive workflows (deploy, migration, removal) to prevent accidental agent auto-execution |
+
+### Skill/Workflow Authoring Rules
+
+Agent guidance follows the Agent Skills progressive-disclosure model:
+
+- Keep `name` lowercase kebab-case and aligned with the file or directory intent.
+- Keep `description` specific to trigger conditions; avoid broad "use for everything" descriptions.
+- Keep `SKILL.md` files focused and move heavy reference material into `references/`.
+- Reference supporting files with relative paths and tell the agent when to load them.
+- Update `.agents/skills/*/references/` and this workflow inventory whenever architecture, payment behavior, testing counts, or route/component inventories change.
 
 ---
 

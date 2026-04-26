@@ -6,7 +6,7 @@
 | :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
 | `profiles`                 | Users (links to auth.users)   | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
 | `subscriptions`            | Payment provider sync         | `provider`, `provider_subscription_id`, `status`                      |
-| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `referral_id`                   |
+| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `status`, `product_id`, `referral_id` |
 | `invoices`                 | Billing records for PDF       | `invoice_number`, `amount`, `line_items` (JSONB)                      |
 | `projects`                 | User projects                 | `user_id`, `title`, `status`                                          |
 | `api_keys`                 | Developer API keys            | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |

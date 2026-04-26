@@ -235,7 +235,7 @@ TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LICENSOR EXPRESSLY DISCLAIMS 
 
 **YOU ASSUME THE ENTIRE RISK** as to the quality, safety, performance, security, and suitability of the Software for your intended purpose.
 
-> 💡 **What this means in practice:** While Vibe44 includes enterprise-grade security features (RLS, rate limiting, CSRF protection, strict request validation, and payment webhook deduplication), no software is perfectly secure. You are responsible for security testing, penetration testing, and ongoing security maintenance of your Deployed Project.
+> 💡 **What this means in practice:** While Vibe44 includes enterprise-grade security features (RLS, rate limiting, CSRF protection, strict request validation, payment webhook deduplication, payment tier mapping safeguards, and documented verification workflows), no software is perfectly secure. You are responsible for security testing, penetration testing, payment-provider configuration, and ongoing security maintenance of your Deployed Project.
 
 ---
 

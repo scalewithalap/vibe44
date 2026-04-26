@@ -46,7 +46,7 @@ export const getProfile = protectedProcedure.handler(async ({ context }) => {
   const [profile] = await db
     .select()
     .from(profiles)
-    .where(eq(profiles.id, context.user.id));
+    .where(eq(profiles.id, context.user.effectiveUserId));
 
   if (!profile) {
     throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
@@ -64,7 +64,7 @@ export const updateProfile = protectedProcedure
     const [updated] = await db
       .update(profiles)
       .set({ ...input, updatedAt: new Date() })
-      .where(eq(profiles.id, context.user.id))
+      .where(eq(profiles.id, context.user.effectiveUserId))
       .returning();
 
     return updated;

@@ -152,6 +152,14 @@ export default messages;
 
 > 📖 **Full routing table:** See [references/namespace-routing.md](references/namespace-routing.md) for the complete 40+ namespace → sub-module mapping and string type decision tree.
 
+## Skill File Maintenance
+
+This skill follows the Agent Skills progressive-disclosure model:
+
+- Keep core i18n rules in `SKILL.md`.
+- Keep namespace lookup tables in `references/namespace-routing.md`.
+- Update all three locale files and the namespace reference in the same change whenever user-facing strings move domains.
+
 **Quick Reference — Most Used:**
 
 | Namespace      | Sub-Module    | Common Use                    |

@@ -143,6 +143,7 @@ export function MfaChallenge({
           height={32}
           priority
           className="dark:hidden object-contain"
+          style={{ width: "auto", height: "auto" }}
         />
         <Image
           src="/logo-light.png"
@@ -151,6 +152,7 @@ export function MfaChallenge({
           height={32}
           priority
           className="hidden dark:block object-contain"
+          style={{ width: "auto", height: "auto" }}
         />
       </div>
 

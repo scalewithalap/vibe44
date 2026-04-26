@@ -12,6 +12,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
+import { db } from "@/lib/db";
+import { aiConversations, aiMessages } from "@/lib/db/schema";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { and, asc, eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -57,6 +61,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         { status: 401 },
       );
     }
+    const effectiveUserId = await getEffectiveUserId(user.id);
 
     const parsedParams = ConversationParamsSchema.safeParse(await params);
     if (!parsedParams.success) {
@@ -66,66 +71,59 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { data: conversation, error } = await supabase
-      .from("support_conversations")
-      .select(
-        `
-        id,
-        title,
-        status,
-        metadata,
-        created_at,
-        updated_at,
-        support_messages (
-          id,
-          role,
-          content,
-          voice_url,
-          tokens_used,
-          created_at
-        )
-      `,
+    const [conversation] = await db
+      .select({
+        id: aiConversations.id,
+        title: aiConversations.title,
+        status: aiConversations.status,
+        summary: aiConversations.summary,
+        createdAt: aiConversations.createdAt,
+        updatedAt: aiConversations.updatedAt,
+      })
+      .from(aiConversations)
+      .where(
+        and(
+          eq(aiConversations.id, parsedParams.data.id),
+          eq(aiConversations.userId, effectiveUserId),
+        ),
       )
-      .eq("id", parsedParams.data.id)
-      .eq("user_id", user.id)
-      .single();
+      .limit(1);
 
-    if (error) {
-      if (error.code === "PGRST116") {
-        return NextResponse.json(
-          { error: tServerErrors("conversationNotFound") },
-          { status: 404 },
-        );
-      }
-      log.error("[Conversation] Error:", error);
-      captureError(error, "get_conversation_detail");
+    if (!conversation) {
       return NextResponse.json(
-        { error: tServerErrors("loadConversationFailed") },
-        { status: 500 },
+        { error: tServerErrors("conversationNotFound") },
+        { status: 404 },
       );
     }
 
-    // Sort messages by created_at
-    const messages = (conversation.support_messages || []).sort(
-      (a, b) =>
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-    );
+    const messages = await db
+      .select({
+        id: aiMessages.id,
+        role: aiMessages.role,
+        content: aiMessages.content,
+        metadata: aiMessages.metadata,
+        createdAt: aiMessages.createdAt,
+      })
+      .from(aiMessages)
+      .where(eq(aiMessages.conversationId, conversation.id))
+      .orderBy(asc(aiMessages.createdAt));
 
     return NextResponse.json({
       conversation: {
         id: conversation.id,
         title: conversation.title,
         status: conversation.status,
-        metadata: conversation.metadata,
-        createdAt: conversation.created_at,
-        updatedAt: conversation.updated_at,
+        metadata: conversation.summary ? { summary: conversation.summary } : null,
+        createdAt: conversation.createdAt,
+        updatedAt: conversation.updatedAt,
         messages: messages.map((msg) => ({
           id: msg.id,
           role: msg.role,
           content: msg.content,
-          voiceUrl: msg.voice_url,
-          tokensUsed: msg.tokens_used,
-          createdAt: msg.created_at,
+          voiceUrl: null,
+          tokensUsed: null,
+          metadata: msg.metadata,
+          createdAt: msg.createdAt,
         })),
       },
     });
@@ -157,6 +155,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         { status: 401 },
       );
     }
+    const effectiveUserId = await getEffectiveUserId(user.id);
 
     const parsedParams = ConversationParamsSchema.safeParse(await params);
     if (!parsedParams.success) {
@@ -179,26 +178,26 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { data: conversation, error } = await supabase
-      .from("support_conversations")
-      .update(parsed.data)
-      .eq("id", parsedParams.data.id)
-      .eq("user_id", user.id)
-      .select("id, title, status, updated_at")
-      .single();
+    const [conversation] = await db
+      .update(aiConversations)
+      .set({ ...parsed.data, updatedAt: new Date() })
+      .where(
+        and(
+          eq(aiConversations.id, parsedParams.data.id),
+          eq(aiConversations.userId, effectiveUserId),
+        ),
+      )
+      .returning({
+        id: aiConversations.id,
+        title: aiConversations.title,
+        status: aiConversations.status,
+        updatedAt: aiConversations.updatedAt,
+      });
 
-    if (error) {
-      if (error.code === "PGRST116") {
-        return NextResponse.json(
-          { error: tServerErrors("conversationNotFound") },
-          { status: 404 },
-        );
-      }
-      log.error("[Conversation] Error:", error);
-      captureError(error, "update_conversation");
+    if (!conversation) {
       return NextResponse.json(
-        { error: tServerErrors("updateConversationFailed") },
-        { status: 500 },
+        { error: tServerErrors("conversationNotFound") },
+        { status: 404 },
       );
     }
 
@@ -231,6 +230,7 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
         { status: 401 },
       );
     }
+    const effectiveUserId = await getEffectiveUserId(user.id);
 
     const parsedParams = ConversationParamsSchema.safeParse(await params);
     if (!parsedParams.success) {
@@ -240,18 +240,20 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { error } = await supabase
-      .from("support_conversations")
-      .delete()
-      .eq("id", parsedParams.data.id)
-      .eq("user_id", user.id);
+    const [deleted] = await db
+      .delete(aiConversations)
+      .where(
+        and(
+          eq(aiConversations.id, parsedParams.data.id),
+          eq(aiConversations.userId, effectiveUserId),
+        ),
+      )
+      .returning({ id: aiConversations.id });
 
-    if (error) {
-      log.error("[Conversation] Error:", error);
-      captureError(error, "delete_conversation");
+    if (!deleted) {
       return NextResponse.json(
-        { error: tSupport("serverActions.deleteConversationError") },
-        { status: 500 },
+        { error: tServerErrors("conversationNotFound") },
+        { status: 404 },
       );
     }
 

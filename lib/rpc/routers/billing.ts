@@ -58,7 +58,7 @@ export const getSubscription = protectedProcedure.handler(
         subscriptionId: profiles.subscriptionId,
       })
       .from(profiles)
-      .where(eq(profiles.id, context.user.id));
+      .where(eq(profiles.id, context.user.effectiveUserId));
 
     if (!profile) {
       throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
@@ -99,7 +99,7 @@ export const createCheckout = protectedProcedure
     const [profile] = await db
       .select()
       .from(profiles)
-      .where(eq(profiles.id, context.user.id));
+      .where(eq(profiles.id, context.user.effectiveUserId));
 
     if (!profile) {
       throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
@@ -127,8 +127,8 @@ export const createCheckout = protectedProcedure
     const provider = await getPaymentProvider();
     const result = await provider.createCheckoutSession({
       priceId,
-      userId: context.user.id,
-      email: context.user.email || profile.email,
+      userId: context.user.effectiveUserId,
+      email: profile.email || context.user.email,
       successUrl,
       cancelUrl,
       customerId: profile.customerId || undefined,
@@ -136,7 +136,7 @@ export const createCheckout = protectedProcedure
 
     if (!result.success) {
       throw new ORPCError("INTERNAL_SERVER_ERROR", {
-        message: result.error || t("checkoutCreateFailed"),
+        message: t("checkoutCreateFailed"),
       });
     }
 
@@ -156,7 +156,7 @@ export const createPortal = protectedProcedure
     const [profile] = await db
       .select({ customerId: profiles.customerId })
       .from(profiles)
-      .where(eq(profiles.id, context.user.id));
+      .where(eq(profiles.id, context.user.effectiveUserId));
 
     if (!profile?.customerId) {
       throw new ORPCError("BAD_REQUEST", {
@@ -172,7 +172,7 @@ export const createPortal = protectedProcedure
 
     if (!result.success) {
       throw new ORPCError("INTERNAL_SERVER_ERROR", {
-        message: result.error || t("portalCreateFailed"),
+        message: t("portalCreateFailed"),
       });
     }
 
@@ -199,7 +199,7 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
       creditsUsed: profiles.creditsUsed,
     })
     .from(profiles)
-    .where(eq(profiles.id, context.user.id));
+    .where(eq(profiles.id, context.user.effectiveUserId));
 
   if (!profile) {
     throw new ORPCError("NOT_FOUND", { message: t("profileNotFound") });
@@ -221,7 +221,7 @@ export const listInvoices = protectedProcedure.handler(async ({ context }) => {
   const results = await db
     .select()
     .from(invoices)
-    .where(eq(invoices.userId, context.user.id))
+    .where(eq(invoices.userId, context.user.effectiveUserId))
     .orderBy(desc(invoices.createdAt));
 
   return results;

@@ -1043,7 +1043,7 @@ Force analysis before code. Reduces hallucination 60-80%:
 | Locales (Email)    | `locales/emails/`                             |
 | SEO                | `lib/seo/`                                    |
 | Email Templates    | `lib/email/templates/`                        |
-| Workflows (16)     | `.agents/workflows/`                          |
+| Workflows (18)     | `.agents/workflows/`                          |
 | E2E Tests          | `tests/e2e/`                                  |
 | Unit Tests         | `tests/unit/`                                 |
 | RLS Policies       | `supabase/schema.sql`                         |

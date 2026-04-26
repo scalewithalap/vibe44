@@ -743,24 +743,19 @@ export async function POST(request: NextRequest) {
 
     // Extract actionable error details for the client
     let statusCode = 500;
-    let errorDetail = tSupport("serverActions.processMessageError");
+    const errorDetail = tSupport("serverActions.processMessageError");
 
     if (error instanceof Error) {
       const msg = error.message.toLowerCase();
       if (msg.includes("api key") || msg.includes("authentication") || msg.includes("unauthorized")) {
-        errorDetail = "AI provider authentication failed. Check your API key configuration.";
         statusCode = 503;
       } else if (msg.includes("rate limit") || msg.includes("quota") || msg.includes("429")) {
-        errorDetail = "AI provider rate limit exceeded. Please try again in a moment.";
         statusCode = 429;
       } else if (msg.includes("timeout") || msg.includes("timed out")) {
-        errorDetail = "AI provider request timed out. Please try again.";
         statusCode = 504;
       } else if (msg.includes("unavailable") || msg.includes("high demand") || msg.includes("503") || msg.includes("overloaded")) {
-        errorDetail = "AI provider is temporarily unavailable due to high demand. Please try again in a moment.";
         statusCode = 503;
       } else if (msg.includes("model") && (msg.includes("not found") || msg.includes("does not exist"))) {
-        errorDetail = `AI model configuration error: ${error.message}`;
         statusCode = 503;
       }
     }

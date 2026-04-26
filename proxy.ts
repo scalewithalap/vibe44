@@ -198,19 +198,18 @@ export async function proxy(request: NextRequest) {
   // matches the __csrf_token cookie. Excluded: webhooks (own signature),
   // auth endpoints (pre-auth), guest/public routes, server-to-server.
   const MUTATING_METHODS = ["POST", "PUT", "PATCH", "DELETE"];
-  const CSRF_EXEMPT_PREFIXES = [
-    "/api/webhooks/",
-    "/api/auth/",
+  const CSRF_EXEMPT_PREFIXES = ["/api/webhooks/", "/api/auth/"];
+  const CSRF_EXEMPT_EXACT = [
     "/api/health",
     "/api/qstash",
     "/api/waitlist",
     "/api/affiliate/track",
-    "/api/support/",
-    "/api/upload",
-  ];
-  const CSRF_EXEMPT_EXACT = [
     "/api/billing/guest-checkout",
     "/api/billing/product-checkout",
+    "/api/support/chat",
+    "/api/support/voice",
+    "/api/support/transcribe",
+    "/api/support/voice/stt",
   ];
 
   const isMutatingApiRequest =

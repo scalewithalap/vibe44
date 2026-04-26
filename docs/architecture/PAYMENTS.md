@@ -106,15 +106,15 @@ Single source of truth in `lib/config/pricing.ts`:
 
 ```typescript
 export const TIER_IDS = {
-  FREE: "free",
-  STARTER: "starter",
-  PRO: "pro",
+  TIER_ONE: "free",
+  TIER_TWO: "starter",
+  TIER_THREE: "pro",
 } as const;
 
 export const PRICING_TIERS = {
-  [TIER_IDS.FREE]: {
-    id: TIER_IDS.FREE,
-    name: "Free",
+  [TIER_IDS.TIER_ONE]: {
+    id: TIER_IDS.TIER_ONE,
+    name: "Free Forever",
     monthlyPriceInCents: 0,
     limits: {
       projects: 3,
@@ -126,10 +126,10 @@ export const PRICING_TIERS = {
     rateLimit: { requests: 100, window: "1m" },
     features: ["Basic AI chat", "3 projects", "Community support"],
   },
-  [TIER_IDS.STARTER]: {
+  [TIER_IDS.TIER_TWO]: {
     /* ... */
   },
-  [TIER_IDS.PRO]: {
+  [TIER_IDS.TIER_THREE]: {
     /* ... */
   },
 };
@@ -146,6 +146,17 @@ export const PRICING_TIERS = {
 | Change limits | Edit `limits`/`credits`/`rateLimit` — server-side enforcement automatic            |
 
 **Rules:** One tier must have `isDefault: true`. `id` must match key. Prices in cents ($29/mo = `2900`).
+
+### Paid Product Name Mapping
+
+`mapProductNameToTier(productName)` in `lib/payments/utils.ts` is used by providers when metadata and provider price/product IDs are unavailable. It:
+
+1. Collects paid tiers from `PRICING_TIERS` and sorts them by monthly price ascending.
+2. Matches configured tier IDs and display names case-insensitively.
+3. Maps provider aliases `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier.
+4. Falls back to the lowest paid tier for unknown paid provider product names.
+
+It intentionally does not fall back to `getDefaultTierId()` unless no paid tiers exist, because this path runs after a paid provider event or checkout context and returning the free tier would under-grant a completed purchase.
 
 ---
 

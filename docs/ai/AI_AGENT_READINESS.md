@@ -32,6 +32,8 @@ Every AI IDE that supports project-level instructions reads from `.agents/`. Thi
     ├── add-api-route.md           ← API route + auth + validation + rate limiting
     ├── add-ui-component.md        ← Glassmorphism 2.0 component creation
     ├── add-payment-provider.md    ← Strategy pattern provider integration
+    ├── add-ai-provider.md         ← Universal AI provider integration
+    ├── add-email-provider.md      ← Universal email provider integration
     ├── add-email-template.md      ← React Email + i18n + adapter
     ├── add-locale.md              ← New language across 14 sub-modules
     ├── add-oauth-provider.md      ← Social login integration
@@ -40,6 +42,8 @@ Every AI IDE that supports project-level instructions reads from `.agents/`. Thi
     ├── debugging.md               ← Sentry, logs, health checks
     ├── security-audit.md          ← OWASP-aligned review
     ├── testing.md                 ← Vitest + Playwright patterns
+    ├── graphify.md                ← Knowledge graph orientation
+    ├── manage-support-tickets.md  ← Support ticket and escalation workflow
     ├── remove-org-feature.md      ← Multi-tenancy removal (auto-invocation disabled)
     └── remove-mock-data.md        ← Production cleanup (auto-invocation disabled)
 ```
@@ -48,7 +52,7 @@ Every AI IDE that supports project-level instructions reads from `.agents/`. Thi
 
 | Concept       | Purpose                                                     | When AI Reads It                      |
 | :------------ | :---------------------------------------------------------- | :------------------------------------ |
-| **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Every prompt, system context          |
+| **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Loaded by trigger, with references on demand |
 | **Workflows** | _How_ to do a task — ordered steps, paths, checks           | On task trigger (e.g.,`/add-feature`) |
 
 Skills = "What are the rules?" Workflows = "What are the steps?"
@@ -187,7 +191,7 @@ SKILL.md declares it. Every existing action reinforces it.
 ## ✅ Verification Checklist
 
 - [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
-- [x] 16 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
+- [x] 18 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
 - [x] 4 destructive workflows — `disable-model-invocation: true` prevents accidental agent execution
 - [x] System prompt — `.agents/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate
 - [x] Domain decomposition — average file <200 lines
@@ -201,7 +205,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] i18n validation scripts — automated parity checks
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
-- [x] 514 unit + 9 E2E suites — AI output validated
+- [x] 793 unit tests across 71 files + 9 E2E suites — AI output validated
 - [x] Graphify knowledge graph — 1,721 nodes, 2,803 edges, 382 communities ([setup guide](./GRAPHIFY.md))
 
 ---

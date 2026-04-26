@@ -167,6 +167,79 @@ describe("PolarProvider Webhook Handling", () => {
       expect(result.eventType).toBe("subscription.updated");
     });
 
+    it("should use the provider delivery ID for webhook idempotency", async () => {
+      const provider = new PolarProvider();
+      const payload = JSON.stringify({
+        type: "subscription.updated",
+        data: {
+          id: "sub_123",
+          status: "active",
+          customer_id: "customer_123",
+          product: { id: "prod_123", name: "Pro Plan" },
+          price: {
+            id: "price_123",
+            amount_type: "fixed",
+            price_amount: 1999,
+            price_currency: "usd",
+            recurring_interval: "month",
+          },
+          current_period_start: "2026-01-01T00:00:00Z",
+          current_period_end: "2026-02-01T00:00:00Z",
+          cancel_at_period_end: false,
+        },
+      });
+
+      await provider.handleWebhook(payload, {
+        "webhook-id": "evt_polar_delivery_123",
+        "webhook-signature": "valid_signature",
+      });
+
+      const { logWebhookEventStart } = await import("@/lib/payments/db-sync");
+      expect(logWebhookEventStart).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: "polar",
+          eventId: "evt_polar_delivery_123",
+          eventType: "subscription.updated",
+        }),
+      );
+    });
+
+    it("should include event type in fallback idempotency keys", async () => {
+      const provider = new PolarProvider();
+      const payload = JSON.stringify({
+        type: "subscription.updated",
+        data: {
+          id: "sub_123",
+          status: "active",
+          customer_id: "customer_123",
+          product: { id: "prod_123", name: "Pro Plan" },
+          price: {
+            id: "price_123",
+            amount_type: "fixed",
+            price_amount: 1999,
+            price_currency: "usd",
+            recurring_interval: "month",
+          },
+          current_period_start: "2026-01-01T00:00:00Z",
+          current_period_end: "2026-02-01T00:00:00Z",
+          cancel_at_period_end: false,
+        },
+      });
+
+      await provider.handleWebhook(payload, {
+        "webhook-signature": "valid_signature",
+      });
+
+      const { logWebhookEventStart } = await import("@/lib/payments/db-sync");
+      expect(logWebhookEventStart).toHaveBeenCalledWith(
+        expect.objectContaining({
+          provider: "polar",
+          eventId: "subscription.updated:sub_123",
+          eventType: "subscription.updated",
+        }),
+      );
+    });
+
     it("should process subscription.canceled event", async () => {
       const provider = new PolarProvider();
       const payload = JSON.stringify({

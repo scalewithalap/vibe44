@@ -17,11 +17,11 @@ import { formatContextForAI, type UserContext } from "@/lib/ai/context";
 // =============================================================================
 
 const baseContext: UserContext = {
-  userId: "user_123",
-  email: "test@example.com",
-  name: "Jane Doe",
+  userId: "scalewithalap",
+  email: "testemail@test.com",
+  name: "Alap Putatunda",
   plan: "pro",
-  createdAt: "2024-01-15T00:00:00.000Z",
+  createdAt: "2026-04-09T00:00:00.000Z",
 };
 
 // =============================================================================
@@ -29,22 +29,21 @@ const baseContext: UserContext = {
 // =============================================================================
 
 describe("formatContextForAI", () => {
-  it("should include name and plan in output", () => {
+  it("should include plan in output", () => {
     const result = formatContextForAI(baseContext);
-    expect(result).toContain("Name: Jane Doe");
     expect(result).toContain("Plan: pro");
   });
 
-  it("should include formatted account creation date", () => {
+  it("should exclude the user's name from output (PII prevention)", () => {
     const result = formatContextForAI(baseContext);
-    expect(result).toContain("Account Created:");
-    // The date string should be present (locale-dependent format)
-    expect(result).toMatch(/Account Created: .+/);
+    expect(result).not.toContain("Jane Doe");
+    expect(result).not.toContain("Name:");
   });
 
-  it("should default name to 'User' when null", () => {
-    const result = formatContextForAI({ ...baseContext, name: null });
-    expect(result).toContain("Name: User");
+  it("should exclude account creation date from output (PII prevention)", () => {
+    const result = formatContextForAI(baseContext);
+    expect(result).not.toContain("Account Created:");
+    expect(result).not.toContain("2024");
   });
 
   it("should exclude userId from output (PII prevention)", () => {
@@ -70,14 +69,13 @@ describe("formatContextForAI", () => {
     expect(result).not.toContain("Subscription Status");
   });
 
-  it("should include recent activity when present", () => {
+  it("should exclude recent activity when present", () => {
     const result = formatContextForAI({
       ...baseContext,
       recentActivity: ["created_project", "updated_settings"],
     });
-    expect(result).toContain(
-      "Recent Activity: created_project, updated_settings",
-    );
+    expect(result).not.toContain("Recent Activity");
+    expect(result).not.toContain("created_project");
   });
 
   it("should omit recent activity when empty array", () => {
@@ -94,11 +92,11 @@ describe("formatContextForAI", () => {
   });
 
   it("should produce newline-separated lines", () => {
-    const result = formatContextForAI(baseContext);
+    const result = formatContextForAI({
+      ...baseContext,
+      subscriptionStatus: "active",
+    });
     const lines = result.split("\n");
-    expect(lines.length).toBeGreaterThanOrEqual(3);
-    expect(lines[0]).toMatch(/^Name:/);
-    expect(lines[1]).toMatch(/^Plan:/);
-    expect(lines[2]).toMatch(/^Account Created:/);
+    expect(lines).toEqual(["Plan: pro", "Subscription Status: active"]);
   });
 });

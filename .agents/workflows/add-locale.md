@@ -6,6 +6,13 @@ argument-hint: "[locale-code]"
 
 # Add Locale
 
+## Repository Baseline
+
+- Current schema baseline: 32 RLS-protected tables.
+- Current unit test baseline: 71 files / 793 tests.
+- Current workflow baseline: 18 workflow playbooks.
+- Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
+
 > 📖 **Reference:** `.agents/skills/i18n/SKILL.md` (full architecture) · `lib/config/app.ts` (i18n section) · `lib/i18n/routing.ts`
 
 ## Prerequisites

@@ -6,6 +6,13 @@ argument-hint: "[ticket-scope]"
 
 # Manage Support Tickets
 
+## Repository Baseline
+
+- Current schema baseline: 32 RLS-protected tables.
+- Current unit test baseline: 71 files / 793 tests.
+- Current workflow baseline: 18 workflow playbooks.
+- Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
+
 Use this workflow when modifying or utilizing the Vibe44 Support Ticket System, whether you are building new customer-facing features or administrative modules.
 
 ## Architecture Guidelines

@@ -6,6 +6,13 @@ argument-hint: "[test-type]"
 
 # Testing
 
+## Repository Baseline
+
+- Current schema baseline: 32 RLS-protected tables.
+- Current unit test baseline: 71 files / 793 tests.
+- Current workflow baseline: 18 workflow playbooks.
+- Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
+
 > 📖 **Reference:** `.agents/skills/backend/SKILL.md` (unit testing rules)
 
 ## 1. Type Checking
@@ -87,7 +94,7 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 69 files
+### Unit Tests (`tests/unit/`) — 71 files / 793 tests
 
 | Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
 | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
@@ -314,7 +321,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (69 files)
+- [ ] All unit tests pass (71 files / 793 tests)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Impersonation layout synchronization: Verify `--topbar-height` updates correctly and layout reflows without jitter during banner transitions

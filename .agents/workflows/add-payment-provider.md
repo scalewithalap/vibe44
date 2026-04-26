@@ -6,6 +6,13 @@ argument-hint: "[provider-name]"
 
 # Add Payment Provider
 
+## Repository Baseline
+
+- Current schema baseline: 32 RLS-protected tables.
+- Current unit test baseline: 71 files / 793 tests.
+- Current workflow baseline: 18 workflow playbooks.
+- Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
+
 > 📖 **Reference:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) · `.agents/skills/backend/SKILL.md`
 
 Strategy pattern — all providers implement `PaymentProvider` from `lib/payments/types.ts`.
@@ -95,6 +102,7 @@ export async function POST(request: Request) {
 > **Webhook Implementation Rules:**
 >
 > - Use `mapProductNameToTier()` from `lib/payments/utils.ts` mapping to `TIER_IDS`
+> - Preserve the paid fallback contract: product-name-only paid events map aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier and unknown paid names to the lowest paid tier
 > - Pass `quantity` to `syncSubscription()` for seat-count data
 > - Use **entity-ID-only** idempotency keys (`entity.id`, NOT `${eventType}_${entity.id}`)
 > - Call `createInvoice()` with `providerInvoiceId`
@@ -134,6 +142,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Failed and stale-processing webhook rows retry and increment attempts
 - [ ] `createInvoice()` called with `providerInvoiceId`
 - [ ] Uses `mapProductNameToTier()` for tier resolution
+- [ ] Product-name-only tier resolution never under-grants completed paid purchases to the default/free tier
 - [ ] Digital product purchases explicitly pass `tierGranted: null` to preserve active subscription tiers
 - [ ] Passes `quantity` to `syncSubscription()` for seat-based billing
 - [ ] Uses `log.debug()` / `log.warn()` — NEVER raw `console.log`
@@ -143,7 +152,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Customer IDs persisted via `saveCustomerId`
 - [ ] `logWebhookEventComplete()` runs on both success and failure paths
 - [ ] `cancelSubscription()` supports `immediate` parameter
-- [ ] `resolveProductIdToTier()` fallback returns `TIER_IDS.FREE`
+- [ ] `resolveProductIdToTier()` fallback returns `getDefaultTierId()` or `TIER_IDS.TIER_ONE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Customer portal handles return URLs properly (e.g., passing `?portal_return=1` back to `/billing` to trigger `syncBillingFromProvider()` reconciliation)

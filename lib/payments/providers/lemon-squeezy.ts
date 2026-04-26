@@ -353,10 +353,9 @@ export class LemonSqueezyProvider implements PaymentProvider {
         };
       };
 
-      // Generate unique event ID from entity ID only.
-      // Using just the entity ID (not event name prefix) ensures that
-      // multiple events for the SAME entity are deduplicated.
-      const eventId = event.data.id || `lemon_${Date.now()}`;
+      const eventId = event.data.id
+        ? `${event.meta.event_name}:${event.data.type}:${event.data.id}`
+        : `${event.meta.event_name}:${event.data.type}:lemon_${Date.now()}`;
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed(

@@ -330,6 +330,8 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Registry-Driven Configuration:** All subscription tiers are centralized in `lib/config/pricing.ts` using the `TIER_IDS` registry. NEVER hardcode tier string literals ("starter", "pro") in equality checks or API logic.
 
+**Paid Product Name Mapping:** `mapProductNameToTier()` is a provider fallback for completed paid checkout/webhook contexts. It matches paid tier IDs/display names from `PRICING_TIERS`, maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier, and falls back to the lowest paid tier. Do not return the default/free tier for unknown paid provider product names unless no paid tiers exist.
+
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
 **Lifetime-First Entitlement:** The billing engine (`getBillingData` and `resolveEffectiveTier`) strictly prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
@@ -553,7 +555,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **69 files, 770+ tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **71 files, 793 tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
@@ -569,6 +571,17 @@ const keys = await client.developer.listKeys();
 8. **`vi.stubEnv()`** — Use for type-safe env var mocking
 9. **`vi.hoisted()` Pattern** — Service tests use `vi.hoisted()` for complex dependency variables to resolve Vitest factory hoisting order
 10. **Env Stubs** — `beforeAll`/`afterAll` hooks stub `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` for tests calling `getSupabaseClient()`
+11. **Stale Mock Drift** — When production imports a new helper (for example `isDefaultTier`) or schema object (for example `purchases`), update the owning test's module mock instead of weakening production imports
+
+---
+
+## Skill File Maintenance
+
+This skill follows the Agent Skills progressive-disclosure model:
+
+- Keep frontmatter `name` / `description` valid and trigger-specific.
+- Keep core rules in `SKILL.md`; move long tables and provider details into `references/`.
+- Update associated references whenever schema tables, payment behavior, route counts, or test totals change.
 
 ---
 

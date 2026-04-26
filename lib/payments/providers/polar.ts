@@ -265,12 +265,10 @@ export class PolarProvider implements PaymentProvider {
       const eventType = event.type;
       const eventData = event.data as Record<string, unknown>;
 
-      // Generate unique event ID from entity ID only.
-      // Using just the entity ID (not type prefix) ensures that
-      // order.created, order.paid, order.updated for the SAME order
-      // are all deduplicated against each other.
       const entityId = (eventData.id as string) || "";
-      const eventId = entityId || `${eventType}_${Date.now()}`;
+      const deliveryId = headersObj["webhook-id"];
+      const eventId =
+        deliveryId || (entityId ? `${eventType}:${entityId}` : `${eventType}_${Date.now()}`);
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("polar", eventId);
