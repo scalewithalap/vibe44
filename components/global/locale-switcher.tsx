@@ -12,7 +12,7 @@
  *
  * @example
  * import { LocaleSwitcher } from "@/components/i18n/locale-switcher";
- * {config.features.i18n && <LocaleSwitcher />}
+ * {isI18nEnabled() && <LocaleSwitcher />}
  * =============================================================================
  */
 

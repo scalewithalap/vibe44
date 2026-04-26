@@ -139,7 +139,7 @@ export function ContactForm() {
                         id="firstName"
                         label={t("labels.firstName")}
                         placeholder={t("placeholders.firstName")}
-                        className="bg-white/50 backdrop-blur-sm h-12"
+                        className="bg-white/50 dark:bg-white/5 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -159,7 +159,7 @@ export function ContactForm() {
                         id="lastName"
                         label={t("labels.lastName")}
                         placeholder={t("placeholders.lastName")}
-                        className="bg-white/50 backdrop-blur-sm h-12"
+                        className="bg-white/50 dark:bg-white/5 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -183,7 +183,7 @@ export function ContactForm() {
                         type="email"
                         label={tCommon("Labels.email")}
                         placeholder={tCommon("emailPlaceholder")}
-                        className="bg-white/50 backdrop-blur-sm h-12"
+                        className="bg-white/50 dark:bg-white/5 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -204,7 +204,7 @@ export function ContactForm() {
                         type="tel"
                         label={t("labels.phone")}
                         placeholder={t("placeholders.phone")}
-                        className="bg-white/50 backdrop-blur-sm h-12"
+                        className="bg-white/50 dark:bg-white/5 backdrop-blur-sm h-12"
                         {...field}
                       />
                     </FormControl>
@@ -225,7 +225,7 @@ export function ContactForm() {
                       id="subject"
                       label={t("labels.subject")}
                       placeholder={t("placeholders.subject")}
-                      className="bg-white/50 backdrop-blur-sm h-12"
+                      className="bg-white/50 dark:bg-white/5 backdrop-blur-sm h-12"
                       {...field}
                     />
                   </FormControl>
@@ -246,7 +246,7 @@ export function ContactForm() {
                   <FormControl>
                     <Textarea
                       placeholder={t("placeholders.message")}
-                      className="min-h-[140px] resize-none bg-white/50 backdrop-blur-sm"
+                      className="min-h-[140px] resize-none bg-white/50 dark:bg-white/5 backdrop-blur-sm"
                       {...field}
                     />
                   </FormControl>

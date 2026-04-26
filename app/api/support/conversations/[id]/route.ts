@@ -27,6 +27,10 @@ const UpdateConversationSchema = z.object({
   status: z.enum(["active", "resolved", "escalated"]).optional(),
 });
 
+const ConversationParamsSchema = z.object({
+  id: z.uuid(),
+});
+
 // -----------------------------------------------------------------------------
 // HANDLERS
 // -----------------------------------------------------------------------------
@@ -42,8 +46,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
-    const { id } = await params;
-
     const supabase = await createClient();
     const {
       data: { user },
@@ -53,6 +55,14 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json(
         { error: tSupport("serverActions.unauthorized") },
         { status: 401 },
+      );
+    }
+
+    const parsedParams = ConversationParamsSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tServerErrors("invalidRequest") },
+        { status: 400 },
       );
     }
 
@@ -76,7 +86,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         )
       `,
       )
-      .eq("id", id)
+      .eq("id", parsedParams.data.id)
       .eq("user_id", user.id)
       .single();
 
@@ -136,7 +146,26 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
-    const { id } = await params;
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { error: tSupport("serverActions.unauthorized") },
+        { status: 401 },
+      );
+    }
+
+    const parsedParams = ConversationParamsSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tServerErrors("invalidRequest") },
+        { status: 400 },
+      );
+    }
+
     const body = await request.json();
     const parsed = UpdateConversationSchema.safeParse(body);
 
@@ -150,22 +179,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    if (!user) {
-      return NextResponse.json(
-        { error: tSupport("serverActions.unauthorized") },
-        { status: 401 },
-      );
-    }
-
     const { data: conversation, error } = await supabase
       .from("support_conversations")
       .update(parsed.data)
-      .eq("id", id)
+      .eq("id", parsedParams.data.id)
       .eq("user_id", user.id)
       .select("id, title, status, updated_at")
       .single();
@@ -201,9 +218,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
  */
 export async function DELETE(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
+  const tServerErrors = await getTranslations("serverErrors");
   try {
-    const { id } = await params;
-
     const supabase = await createClient();
     const {
       data: { user },
@@ -216,10 +232,18 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const parsedParams = ConversationParamsSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tServerErrors("invalidRequest") },
+        { status: 400 },
+      );
+    }
+
     const { error } = await supabase
       .from("support_conversations")
       .delete()
-      .eq("id", id)
+      .eq("id", parsedParams.data.id)
       .eq("user_id", user.id);
 
     if (error) {

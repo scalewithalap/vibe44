@@ -181,7 +181,7 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
 
     // Verify ownership
     const [existing] = await db
-      .select()
+      .select({ id: apiKeys.id, name: apiKeys.name })
       .from(apiKeys)
       .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, effectiveUserId)));
 
@@ -262,7 +262,7 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
 
     // Verify ownership
     const [existing] = await db
-      .select()
+      .select({ id: apiKeys.id, name: apiKeys.name })
       .from(apiKeys)
       .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, effectiveUserId)));
 

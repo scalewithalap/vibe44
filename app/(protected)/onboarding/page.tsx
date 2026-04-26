@@ -295,7 +295,7 @@ export default function OnboardingPage() {
                   </p>
                 </div>
 
-                <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
+                <div className="bg-white dark:bg-white/5 p-4 md:p-6 rounded-xl border border-gray-100 dark:border-white/10 shadow-sm space-y-6">
                   <div className="flex justify-center">
                     <AvatarUpload
                       url={avatarUrl}
@@ -323,7 +323,7 @@ export default function OnboardingPage() {
                         value={fullName}
                         required
                         onChange={(e) => setFullName(e.target.value)}
-                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all"
+                        className="h-12 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:bg-white dark:focus:bg-white/10 transition-all"
                       />
 
                       <FloatingLabelInput
@@ -332,7 +332,7 @@ export default function OnboardingPage() {
                         placeholder={t("profile.taglinePlaceholder")}
                         value={tagline}
                         onChange={(e) => setTagline(e.target.value)}
-                        className="h-12 bg-gray-50 border-gray-200 focus:bg-white transition-all"
+                        className="h-12 bg-gray-50 dark:bg-white/5 border-gray-200 dark:border-white/10 focus:bg-white dark:focus:bg-white/10 transition-all"
                       />
                     </div>
                   </div>
@@ -395,10 +395,10 @@ export default function OnboardingPage() {
                         <Label
                           key={r.id}
                           className={cn(
-                            "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                            "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-white/10",
                             role === r.id
                               ? "border-primary bg-primary/5 text-primary"
-                              : "border-gray-100 bg-white text-slate-600",
+                              : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5 text-slate-600",
                           )}
                         >
                           <RadioGroupItem value={r.id} className="sr-only" />
@@ -424,10 +424,10 @@ export default function OnboardingPage() {
                         <Label
                           key={level.id}
                           className={cn(
-                            "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                            "flex flex-col items-center justify-center px-4 py-3 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-white/10",
                             experienceLevel === level.id
                               ? "border-primary bg-primary/5"
-                              : "border-gray-100 bg-white",
+                              : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5",
                           )}
                         >
                           <RadioGroupItem
@@ -501,10 +501,10 @@ export default function OnboardingPage() {
                     <Label
                       key={goal.id}
                       className={cn(
-                        "flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50",
+                        "flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-white/10",
                         goals.includes(goal.id)
                           ? "border-primary bg-primary/5"
-                          : "border-gray-100 bg-white",
+                          : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5",
                       )}
                     >
                       <div className="flex items-center gap-4">
@@ -513,7 +513,7 @@ export default function OnboardingPage() {
                             "p-2 rounded-full",
                             goals.includes(goal.id)
                               ? "bg-primary/20 text-primary"
-                              : "bg-gray-100 text-slate-500",
+                              : "bg-gray-100 dark:bg-white/10 text-slate-500",
                           )}
                         >
                           <goal.icon className="h-5 w-5" />
@@ -593,10 +593,10 @@ export default function OnboardingPage() {
                     <Label
                       key={type.id}
                       className={cn(
-                        "flex items-start gap-3 px-4 py-2.5 rounded-xl border-2 cursor-pointer transition-all hover:shadow-md hover:border-gray-300",
+                        "flex items-start gap-3 px-4 py-2.5 rounded-xl border-2 cursor-pointer transition-all hover:shadow-md hover:border-gray-300 dark:hover:border-white/20",
                         productUsage === type.id
                           ? "border-primary/50 bg-primary/5 ring-1 ring-primary/20"
-                          : "border-gray-100 bg-white",
+                          : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5",
                       )}
                     >
                       <RadioGroupItem value={type.id} className="mt-1.25" />

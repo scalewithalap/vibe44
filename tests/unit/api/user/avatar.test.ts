@@ -105,6 +105,25 @@ vi.mock("@/lib/auth/server", () => {
   };
 });
 
+vi.mock("@/lib/supabase/server", () => {
+  return {
+    createServiceRoleClient: vi.fn().mockImplementation(() => ({
+      storage: {
+        from: vi.fn().mockReturnValue({
+          createSignedUploadUrl: mockCreateSignedUploadUrl,
+          getPublicUrl: mockGetPublicUrl,
+          remove: mockRemove,
+        }),
+      },
+    })),
+  };
+});
+
+vi.mock("next/cache", () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
+
 // Utility for creating mock requests
 function createMockRequest(body?: any): Request {
   return {

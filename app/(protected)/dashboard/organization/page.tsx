@@ -23,9 +23,9 @@ import { Building2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
 import { getDefaultTierId, isPaidTier } from "@/lib/config/pricing";
+import { isOrganizationsEnabled } from "@/lib/config/app";
 
 /**
  * =============================================================================
@@ -54,7 +54,7 @@ export const dynamic = "force-dynamic";
 
 export default async function OrganizationPage() {
   // Feature flag guard — redirect if orgs disabled
-  if (!config.features.organizations) {
+  if (!isOrganizationsEnabled()) {
     redirect("/dashboard");
   }
 

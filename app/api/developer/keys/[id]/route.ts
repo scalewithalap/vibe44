@@ -29,6 +29,10 @@ const updateKeySchema = z.object({
   scopes: z.string().optional(),
 });
 
+const idParamSchema = z.object({
+  id: z.uuid(),
+});
+
 // DELETE /api/developer/keys/[id] - Delete (revoke) API key
 /**
  * Handles DELETE requests for developer keys [id].
@@ -41,7 +45,6 @@ export async function DELETE(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const supabase = await createClient();
     const {
       data: { user },
@@ -51,11 +54,16 @@ export async function DELETE(
       return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
+    }
+
     // Ensure user owns this key
     const [deleted] = await db
       .delete(apiKeys)
-      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)))
-      .returning();
+      .where(and(eq(apiKeys.id, parsedParams.data.id), eq(apiKeys.userId, user.id)))
+      .returning({ name: apiKeys.name });
 
     if (!deleted) {
       return NextResponse.json({ error: t("apiKeyNotFound") }, { status: 404 });
@@ -88,7 +96,6 @@ export async function PATCH(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const supabase = await createClient();
     const {
       data: { user },
@@ -96,6 +103,11 @@ export async function PATCH(
 
     if (!user) {
       return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
+    }
+
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
     }
 
     const body = await request.json();
@@ -113,8 +125,15 @@ export async function PATCH(
     const [updated] = await db
       .update(apiKeys)
       .set({ ...updates, updatedAt: new Date() })
-      .where(and(eq(apiKeys.id, id), eq(apiKeys.userId, user.id)))
-      .returning();
+      .where(and(eq(apiKeys.id, parsedParams.data.id), eq(apiKeys.userId, user.id)))
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        keyPrefix: apiKeys.keyPrefix,
+        scopes: apiKeys.scopes,
+        isActive: apiKeys.isActive,
+        expiresAt: apiKeys.expiresAt,
+      });
 
     if (!updated) {
       return NextResponse.json({ error: t("apiKeyNotFound") }, { status: 404 });

@@ -18,8 +18,13 @@ import { getTranslations } from "next-intl/server";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const idParamSchema = z.object({
+  id: z.string().trim().min(1),
+});
 
 /**
  * Handles GET requests for admin support tickets [id].
@@ -46,7 +51,13 @@ export async function GET(
       );
     }
 
-    const { id } = await params;
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
 
     // Get ticket with user profile in single query
     const [ticket] = await db
@@ -69,7 +80,7 @@ export async function GET(
       })
       .from(supportTickets)
       .leftJoin(profiles, eq(supportTickets.userId, profiles.id))
-      .where(eq(supportTickets.id, id));
+      .where(eq(supportTickets.id, parsedParams.data.id));
 
     if (!ticket) {
       return NextResponse.json(
@@ -91,7 +102,7 @@ export async function GET(
       })
       .from(ticketReplies)
       .leftJoin(profiles, eq(ticketReplies.userId, profiles.id))
-      .where(eq(ticketReplies.ticketId, id))
+      .where(eq(ticketReplies.ticketId, parsedParams.data.id))
       .orderBy(asc(ticketReplies.createdAt));
 
     // Transform replies to expected shape

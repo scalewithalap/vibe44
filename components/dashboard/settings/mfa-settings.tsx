@@ -348,7 +348,7 @@ export function MfaSettings() {
           {enrollData ? (
             <div className="flex flex-col items-center gap-6 py-4">
               {/* QR Code — Support raw SVG data URIs by encoding the XML content */}
-              <div className="rounded-xl bg-white p-2 flex items-center justify-center">
+              <div className="rounded-xl bg-white dark:bg-white/5 p-2 flex items-center justify-center">
                 <Image
                   src={
                     enrollData.qrCode.startsWith("data:image/svg+xml;utf-8,")

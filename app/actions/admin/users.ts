@@ -13,6 +13,9 @@ import type { ActionResult } from "@/lib/types/action-result";
 import { requireAdmin } from "./_shared";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { performAccountDeletion } from "@/lib/services/account-deletion";
+import { z } from "zod";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/config/cache";
 
 // =============================================================================
 // LIST USERS (ADMIN)
@@ -28,6 +31,8 @@ export interface AdminUser {
   orgRole: string | null;
   createdAt: string | null;
 }
+
+const userIdSchema = z.uuid();
 
 /**
  * List users for admin with cursor-based pagination.
@@ -227,8 +232,14 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
       return adminCheck;
     }
 
+    const parsedUserId = userIdSchema.safeParse(userId);
+    if (!parsedUserId.success) {
+      const t = await getTranslations("SuperAdmin.serverActions");
+      return { success: false, error: t("invalidRequest") };
+    }
+
     // Prevent self-deletion
-    if (adminCheck.userId === userId) {
+    if (adminCheck.userId === parsedUserId.data) {
       const t = await getTranslations("SuperAdmin.serverActions");
       return { success: false, error: t("cannotDeleteSelf") };
     }
@@ -237,7 +248,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
     const [userProfile] = await db
       .select({ email: profiles.email })
       .from(profiles)
-      .where(eq(profiles.id, userId))
+      .where(eq(profiles.id, parsedUserId.data))
       .limit(1);
 
     if (!userProfile) {
@@ -247,12 +258,19 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
 
     // Use the shared deletion service to ensure all related data is cleaned up
     // (subscriptions, avatars, audit logs, waitlist, auth user, profile)
-    const result = await performAccountDeletion(userId, userProfile.email);
+    const result = await performAccountDeletion(
+      parsedUserId.data,
+      userProfile.email,
+    );
 
     if (!result.success) {
       const t = await getTranslations("SuperAdmin.serverActions");
       return { success: false, error: t("deleteUserError") };
     }
+
+    revalidatePath("/super-admin/users");
+    revalidateTag(CACHE_TAGS.user, "max");
+    revalidateTag(CACHE_TAGS.dashboard, "max");
 
     return { success: true };
   } catch (error) {

@@ -38,7 +38,7 @@ export const DEFAULT_ANALYTICS_PROVIDER: AnalyticsProvider = "datafast";
 /**
  * Custom event parameters for tracking.
  * Property names: lowercase, numbers, underscores, hyphens. Max 64 chars.
- * Property values: any string, max 255 chars.
+ * Property values: arbitrary strings, max 255 chars.
  * Max 10 parameters per event.
  */
 export interface EventParams {

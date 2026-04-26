@@ -20,8 +20,18 @@ import { isStorageEnabled } from "@/lib/config/app";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const avatarUploadSchema = z.object({
+  contentType: z.string().min(1),
+  fileSize: z.number().int().nonnegative().optional(),
+});
+
+const avatarConfirmSchema = z.object({
+  publicUrl: z.url(),
+});
 
 /**
  * =============================================================================
@@ -61,17 +71,15 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json().catch(() => null);
-    if (!body || typeof body.contentType !== "string") {
+    const parsed = avatarUploadSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
         { error: t("invalidRequest") + ". Required: { contentType }" },
         { status: 400 },
       );
     }
 
-    const { contentType, fileSize } = body as {
-      contentType: string;
-      fileSize?: number;
-    };
+    const { contentType, fileSize } = parsed.data;
 
     // Validate content type
     if (
@@ -159,14 +167,15 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json().catch(() => null);
-    if (!body || typeof body.publicUrl !== "string") {
+    const parsed = avatarConfirmSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json(
         { error: t("invalidRequest") + ". Required: { publicUrl }" },
         { status: 400 },
       );
     }
 
-    const { publicUrl } = body as { publicUrl: string };
+    const { publicUrl } = parsed.data;
 
     // Update profile with cache-busted URL
     const avatarUrl = `${publicUrl}?t=${Date.now()}`;

@@ -41,7 +41,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
                 {stats?.totalClicks?.toLocaleString() ?? 0}
               </div>
             </div>
-            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 dark:bg-white/5 shadow-sm border border-white/50 dark:border-white/10 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
               <MousePointer
                 className="size-6 text-blue-500"
                 strokeWidth={2.5}
@@ -63,7 +63,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
                 {stats?.totalConversions ?? 0}
               </div>
             </div>
-            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 dark:bg-white/5 shadow-sm border border-white/50 dark:border-white/10 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
               <Users className="size-6 text-green-500" strokeWidth={2.5} />
             </div>
           </div>
@@ -85,7 +85,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
                 ${((stats?.totalEarnings ?? 0) / 100).toFixed(2)}
               </div>
             </div>
-            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 dark:bg-white/5 shadow-sm border border-white/50 dark:border-white/10 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
               <DollarSign
                 className="size-6 text-emerald-500"
                 strokeWidth={2.5}
@@ -107,7 +107,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
                 ${((stats?.pendingEarnings ?? 0) / 100).toFixed(2)}
               </div>
             </div>
-            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 shadow-sm border border-white/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+            <div className="flex items-center justify-center p-3 rounded-2xl bg-white/50 dark:bg-white/5 shadow-sm border border-white/50 dark:border-white/10 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
               <TrendingUp className="size-6 text-amber-500" strokeWidth={2.5} />
             </div>
           </div>

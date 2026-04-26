@@ -77,7 +77,7 @@ WITH CHECK ((select auth.uid()) = id);
 CREATE INDEX IF NOT EXISTS idx_profiles_role ON profiles(role);
 
 -- Partial index for RLS admin check patterns (used in 15+ table policies)
--- Pattern: EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+-- Pattern: EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
 CREATE INDEX IF NOT EXISTS idx_profiles_role_super_admin ON profiles(id) WHERE role = 'super-admin';
 
 -- Email lookup for admin user management queries

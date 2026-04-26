@@ -36,6 +36,10 @@ const updateCategorySchema = z.object({
   icon: z.string().max(10).optional(),
 });
 
+const idParamSchema = z.object({
+  id: z.uuid(),
+});
+
 // PATCH /api/admin/blog-categories/[id] — Update category
 /**
  * Handles PATCH requests for admin blog categories [id].
@@ -50,7 +54,6 @@ export async function PATCH(
   if (guarded) return guarded;
 
   try {
-    const { id } = await params;
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
@@ -59,6 +62,14 @@ export async function PATCH(
       return NextResponse.json(
         { error: tCommon("adminRequired") },
         { status: 403 },
+      );
+    }
+
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tAdmin("invalidRequest") },
+        { status: 400 },
       );
     }
 
@@ -77,7 +88,7 @@ export async function PATCH(
     const [updated] = await db
       .update(blogCategories)
       .set(updates)
-      .where(eq(blogCategories.id, id))
+      .where(eq(blogCategories.id, parsedParams.data.id))
       .returning();
 
     if (!updated) {
@@ -111,7 +122,6 @@ export async function DELETE(
   if (guarded) return guarded;
 
   try {
-    const { id } = await params;
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
@@ -123,9 +133,17 @@ export async function DELETE(
       );
     }
 
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tAdmin("invalidRequest") },
+        { status: 400 },
+      );
+    }
+
     const [deleted] = await db
       .delete(blogCategories)
-      .where(eq(blogCategories.id, id))
+      .where(eq(blogCategories.id, parsedParams.data.id))
       .returning();
 
     if (!deleted) {

@@ -28,7 +28,7 @@ import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import {
@@ -50,6 +50,7 @@ import {
   getDefaultTierId,
   isDefaultTier,
   isCreditsEnabled,
+  isSeatsEnabled,
 } from "@/lib/config";
 import {
   billingSchemas,
@@ -674,7 +675,7 @@ export async function getBillingData() {
     // Get tier config from centralized PRICING_TIERS
     let tier = profile.subscriptionTier || getDefaultTierId();
 
-    // Detect lifetime (tier-granting) purchase: any completed purchase with no productId
+    // Detect lifetime (tier-granting) purchase: completed purchase with no productId
     // (purchases WITH productId are digital product downloads, not tier grants)
     const lifetimePurchase = allPurchases.find(
       (p) => p.status === "completed" && !p.productId
@@ -915,8 +916,18 @@ export async function getBillingData() {
 export async function updateSeats(input: UpdateSeatsInput) {
   const t = await getTranslations("Billing.serverActions");
 
+  // Authenticate user
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { success: false, error: t("unauthorized") };
+  }
+
   // Feature gate — seat billing requires organizations to be enabled
-  if (!config.features.organizations) {
+  if (!isSeatsEnabled()) {
     return { success: false, error: t("featureDisabled") };
   }
 
@@ -927,16 +938,6 @@ export async function updateSeats(input: UpdateSeatsInput) {
   }
 
   const { organizationId, newSeatCount } = parsed.data;
-
-  // Authenticate user
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { success: false, error: t("unauthorized") };
-  }
 
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
@@ -1007,6 +1008,11 @@ export async function updateSeats(input: UpdateSeatsInput) {
         metadata: { orgId: organizationId, newSeatCount },
       });
     }
+
+    revalidatePath("/dashboard/billing");
+    revalidatePath("/dashboard/organization");
+    revalidateTag(CACHE_TAGS.billing, "max");
+    revalidateTag(CACHE_TAGS.organizations, "max");
 
     return { success: true, seatCount: newSeatCount };
   } catch (error) {

@@ -21,11 +21,12 @@ import {
   Folder,
   Building2,
 } from "lucide-react";
-import { config } from "@/lib/config";
 import {
   isAffiliatesEnabled,
   isSupportTicketsEnabled,
   isDocsEnabled,
+  isProjectsEnabled,
+  isOrganizationsEnabled,
 } from "@/lib/config/app";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -82,7 +83,7 @@ export function NavMain({ isAdmin }: { isAdmin?: boolean }) {
           </SidebarMenuButton>
         </SidebarMenuItem>
 
-        {config.features.projects && (
+        {isProjectsEnabled() && (
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip={tCommon("nav.projects")}
@@ -101,7 +102,7 @@ export function NavMain({ isAdmin }: { isAdmin?: boolean }) {
           </SidebarMenuItem>
         )}
 
-        {config.features.organizations && (
+        {isOrganizationsEnabled() && (
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip={tCommon("organization")}

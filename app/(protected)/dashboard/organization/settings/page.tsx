@@ -17,8 +17,8 @@ import {
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/auth/server";
 import { OrgSettingsTabs } from "@/components/dashboard/organization/org-settings-tabs";
-import { config } from "@/lib/config";
 import { generatePageMetadata } from "@/lib/seo";
+import { isOrganizationsEnabled } from "@/lib/config/app";
 
 /**
  * Metadata.
@@ -44,7 +44,7 @@ export const metadata = generatePageMetadata({
 
 export default async function OrganizationSettingsPage() {
   // Feature flag guard — redirect if orgs disabled
-  if (!config.features.organizations) {
+  if (!isOrganizationsEnabled()) {
     const { redirect } = await import("next/navigation");
     redirect("/dashboard");
   }

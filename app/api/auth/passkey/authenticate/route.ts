@@ -30,6 +30,7 @@ import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,17 @@ function getRpConfig() {
   };
 }
 
+const phaseSchema = z.object({
+  phase: z.enum(["options", "verify"]),
+});
+
+const verifyAuthenticationSchema = z.object({
+  phase: z.literal("verify"),
+  response: z.custom<AuthenticationResponseJSON>(
+    (value) => typeof value === "object" && value !== null,
+  ),
+});
+
 // =============================================================================
 // POST HANDLER
 // =============================================================================
@@ -58,16 +70,28 @@ export async function POST(request: NextRequest) {
   const tAuth = await getTranslations("Auth.serverActions");
   const tCommon = await getTranslations("Common.serverErrors");
   try {
-    const body = await request.json();
-    const { phase } = body;
-
-    if (phase === "options") {
-      return handleOptions();
-    } else if (phase === "verify") {
-      return handleVerify(body.response, tAuth);
+    const body = await request.json().catch(() => null);
+    const phaseResult = phaseSchema.safeParse(body);
+    if (!phaseResult.success) {
+      return NextResponse.json(
+        { error: tAuth("invalidPhase") },
+        { status: 400 },
+      );
     }
 
-    return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
+    if (phaseResult.data.phase === "options") {
+      return handleOptions();
+    }
+
+    const parsed = verifyAuthenticationSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: tAuth("invalidInput") },
+        { status: 400 },
+      );
+    }
+
+    return handleVerify(parsed.data.response, tAuth);
   } catch (error) {
     log.error("Passkey authentication error:", error);
     captureError(error, "auth_passkey_authenticate_failed");
@@ -113,7 +137,14 @@ async function handleVerify(
 
   // Find the passkey by credential ID
   const [storedPasskey] = await db
-    .select()
+    .select({
+      id: passkeys.id,
+      userId: passkeys.userId,
+      credentialId: passkeys.credentialId,
+      publicKey: passkeys.publicKey,
+      counter: passkeys.counter,
+      transports: passkeys.transports,
+    })
     .from(passkeys)
     .where(eq(passkeys.credentialId, response.id))
     .limit(1);
@@ -147,7 +178,10 @@ async function handleVerify(
 
   // Retrieve the exact challenge that was issued to this client
   const [storedChallenge] = await db
-    .select()
+    .select({
+      id: webauthnChallenges.id,
+      challenge: webauthnChallenges.challenge,
+    })
     .from(webauthnChallenges)
     .where(
       and(

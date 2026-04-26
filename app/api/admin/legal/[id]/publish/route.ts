@@ -17,8 +17,13 @@ import {
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const idParamSchema = z.object({
+  id: z.uuid(),
+});
 
 // POST /api/admin/legal/[id]/publish - Publish a document
 /**
@@ -32,13 +37,17 @@ export async function POST(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
-    const document = await publishLegalDocument(id);
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
+    }
+
+    const document = await publishLegalDocument(parsedParams.data.id);
 
     return NextResponse.json({
       success: true,
@@ -68,13 +77,17 @@ export async function DELETE(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
-    const document = await unpublishLegalDocument(id);
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
+    }
+
+    const document = await unpublishLegalDocument(parsedParams.data.id);
 
     return NextResponse.json({
       success: true,

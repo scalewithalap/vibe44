@@ -15,7 +15,6 @@ import { getProjects } from "@/app/actions/projects";
 import { ProjectsClient } from "@/components/dashboard/projects/projects-client";
 import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
-import { config } from "@/lib/config";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/server";
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
@@ -23,6 +22,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { getDefaultTierId, getPricingTier } from "@/lib/config/pricing";
+import { isProjectsEnabled } from "@/lib/config/app";
 
 /**
  * Metadata.
@@ -43,7 +43,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
   // Feature flag guard — redirect if projects disabled
-  if (!config.features.projects) {
+  if (!isProjectsEnabled()) {
     redirect("/dashboard");
   }
 

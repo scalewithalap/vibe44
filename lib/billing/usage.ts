@@ -43,7 +43,7 @@ import { profiles } from "@/lib/db/schema";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // =============================================================================
 // TYPES
@@ -78,7 +78,7 @@ export interface UsageStats {
 // SUPABASE CLIENT (for RPC calls)
 // =============================================================================
 
-let _supabaseClient: ReturnType<typeof createClient<any>> | null = null;
+let _supabaseClient: SupabaseClient | null = null;
 
 /**
  * Get Supabase client for RPC calls.

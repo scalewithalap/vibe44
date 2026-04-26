@@ -248,7 +248,7 @@ export class StripeProvider implements PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
-    let logId: string | undefined;
+    let logId: string | null = null;
 
     try {
       const stripe = getStripeClient();
@@ -291,6 +291,15 @@ export class StripeProvider implements PaymentProvider {
         eventType: event.type,
         payload: typeof payload === "string" ? payload : payload.toString(),
       });
+      if (!logId) {
+        log.debug(
+          `[StripeProvider] Skipping claimed duplicate event: ${event.id}`,
+        );
+        return {
+          success: true,
+          eventType: this.mapStripeEventType(event.type),
+        };
+      }
 
       // Process event based on type
       let result: WebhookResult;

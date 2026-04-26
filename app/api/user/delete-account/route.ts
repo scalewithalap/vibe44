@@ -16,8 +16,13 @@ import { performAccountDeletion } from "@/lib/services/account-deletion";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const deleteAccountSchema = z.object({
+  confirmEmail: z.email(),
+});
 
 /**
  * =============================================================================
@@ -42,14 +47,13 @@ export async function DELETE(request: Request) {
     }
 
     // Parse and validate request body
-    let body: Record<string, unknown>;
-    try {
-      body = await request.json();
-    } catch {
+    const body = await request.json().catch(() => null);
+    const parsed = deleteAccountSchema.safeParse(body);
+    if (!parsed.success) {
       return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
     }
 
-    if (!body.confirmEmail || body.confirmEmail !== user.email) {
+    if (parsed.data.confirmEmail !== user.email) {
       return NextResponse.json({ error: t("emailMismatch") }, { status: 400 });
     }
 

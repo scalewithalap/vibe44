@@ -15,7 +15,7 @@
  * WAITLIST SIGNUP FORM - SPLIT SCREEN
  * =============================================================================
  *
- * A modern split-screen waitlist form used when config.features.waitlist is true.
+ * A modern split-screen waitlist form used when waitlist mode is enabled.
  * - Left panel: Branding and waitlist-specific headline
  * - Right panel: Form to capture Full Name (optional) and Email (required)
  *
@@ -45,7 +45,7 @@ import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 import { useTranslations, useLocale } from "next-intl";
 import { addToWaitlist } from "@/app/actions/waitlist";
-import { config } from "@/lib/config";
+import { isI18nEnabled } from "@/lib/config/app";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 
@@ -147,11 +147,11 @@ export function WaitlistSignupForm() {
       >
         {/* Absolute Toggles */}
         <div className="absolute top-2 right-2 flex items-center z-50 gap-2">
-          {config.features.i18n && <LocaleSwitcher />}
+          {isI18nEnabled() && <LocaleSwitcher />}
           <ThemeToggle />
         </div>
         {/* Ambient Gradient Orb */}
-        <div className="absolute -top-[5%] left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+        <div className="absolute top-[-5%] left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-lg mx-auto">
           <AnimatePresence mode="wait">

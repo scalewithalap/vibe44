@@ -42,6 +42,25 @@ const createPostSchema = z.object({
   categoryId: z.uuid().optional().nullable(),
 });
 
+const postSelect = {
+  id: posts.id,
+  slug: posts.slug,
+  title: posts.title,
+  excerpt: posts.excerpt,
+  content: posts.content,
+  locale: posts.locale,
+  coverImage: posts.coverImage,
+  authorId: posts.authorId,
+  categoryId: posts.categoryId,
+  published: posts.published,
+  publishedAt: posts.publishedAt,
+  metaTitle: posts.metaTitle,
+  metaDescription: posts.metaDescription,
+  viewCount: posts.viewCount,
+  createdAt: posts.createdAt,
+  updatedAt: posts.updatedAt,
+};
+
 // GET /api/admin/blog - List all posts
 /**
  * Handles GET requests for admin posts.
@@ -64,7 +83,7 @@ export async function GET() {
     }
 
     const allPosts = await db
-      .select()
+      .select(postSelect)
       .from(posts)
       .orderBy(desc(posts.createdAt));
 

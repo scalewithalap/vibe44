@@ -314,7 +314,7 @@ export class CreemProvider implements PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
-    let logId: string | undefined;
+    let logId: string | null = null;
 
     try {
       const webhookSecret = process.env.CREEM_WEBHOOK_SECRET;
@@ -386,6 +386,13 @@ export class CreemProvider implements PaymentProvider {
         eventType,
         payload: body,
       });
+      if (!logId) {
+        log.debug(`[CreemProvider] Skipping claimed duplicate event: ${eventId}`);
+        return {
+          success: true,
+          eventType: internalType,
+        };
+      }
 
       // Route to handler based on event type
       let result: WebhookResult;

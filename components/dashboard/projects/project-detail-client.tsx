@@ -86,7 +86,7 @@ export function ProjectDetailClient({ project }: ProjectDetailClientProps) {
           transition={{ duration: 0.4 }}
           className="lg:col-span-2"
         >
-          <Card className="h-full rounded-3xl border border-white/10 bg-white/50shadow-xl shadow-primary/5">
+          <Card className="h-full rounded-3xl border border-white/10 bg-white/50 dark:bg-white/5 shadow-xl shadow-primary/5">
             <CardHeader>
               <CardTitle className="text-lg font-heading">
                 {t("details.description")}
@@ -106,7 +106,7 @@ export function ProjectDetailClient({ project }: ProjectDetailClientProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
         >
-          <Card className="h-full gap-2 rounded-3xl border border-white/10 bg-white/50shadow-xl shadow-primary/5">
+          <Card className="h-full gap-2 rounded-3xl border border-white/10 bg-white/50 dark:bg-white/5 shadow-xl shadow-primary/5">
             <CardHeader>
               <CardTitle className="text-lg font-heading">
                 {t("details.meta")}

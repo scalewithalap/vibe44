@@ -160,6 +160,35 @@ function delay(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+type BillingTranslator = ReturnType<typeof useTranslations>;
+
+function getBillingStatusLabel(t: BillingTranslator, status: string): string {
+  switch (status.toLowerCase()) {
+    case "active":
+      return t("status.active");
+    case "canceled":
+      return t("status.canceled");
+    case "past_due":
+      return t("status.past_due");
+    case "unpaid":
+      return t("status.unpaid");
+    case "incomplete":
+      return t("status.incomplete");
+    case "incomplete_expired":
+      return t("status.incomplete_expired");
+    case "trialing":
+      return t("status.trialing");
+    case "pending":
+      return t("status.pending");
+    case "expired":
+      return t("status.expired");
+    case "canceling":
+      return t("status.canceling");
+    default:
+      return status;
+  }
+}
+
 // =============================================================================
 // SUB-COMPONENTS
 // =============================================================================
@@ -193,7 +222,7 @@ function StatusBadge({ status }: { status: string }) {
       variant="secondary"
       className="bg-slate-100/50 dark:bg-white/5 border-black/5 dark:border-white/10 backdrop-blur-sm text-[12px] font-bold uppercase tracking-wider text-slate-600 dark:text-white/40 px-3 py-1 rounded-full transition-all hover:bg-slate-200/50 dark:hover:bg-white/10"
     >
-      {t(`status.${normalizedStatus as any}`) || status}
+      {getBillingStatusLabel(t, normalizedStatus)}
     </Badge>
   );
 }
@@ -555,9 +584,7 @@ export function BillingContent() {
                     >
                       {billingData.cancelAtPeriodEnd
                         ? t("status.canceling")
-                        : t(
-                            `status.${billingData.status.toLowerCase() as any}`,
-                          )}
+                        : getBillingStatusLabel(t, billingData.status)}
                     </Badge>
                   </div>
                   {!isHighestTier(billingData.tierId?.toLowerCase() || "") && (
@@ -763,7 +790,7 @@ export function BillingContent() {
                                       : "bg-red-500/10 text-red-700 dark:text-red-400"
                                 }`}
                               >
-                                {t(`status.${sub.status.toLowerCase() as any}`)}
+                                {getBillingStatusLabel(t, sub.status)}
                               </Badge>
                             </h3>
                             <p className="text-sm text-slate-500 dark:text-white/40 font-body mt-1">

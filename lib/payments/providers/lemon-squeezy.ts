@@ -304,7 +304,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
-    let logId: string | undefined;
+    let logId: string | null = null;
 
     try {
       const webhookSecret = process.env.LEMONSQUEEZY_WEBHOOK_SECRET;
@@ -380,6 +380,15 @@ export class LemonSqueezyProvider implements PaymentProvider {
         eventType: event.meta.event_name,
         payload: payloadString,
       });
+      if (!logId) {
+        log.debug(
+          `[LemonSqueezyProvider] Skipping claimed duplicate event: ${eventId}`,
+        );
+        return {
+          success: true,
+          eventType: this.mapLemonSqueezyEventType(event.meta.event_name),
+        };
+      }
 
       // Process event based on type
       let result: WebhookResult;

@@ -22,6 +22,7 @@ import {
   Timer,
   PieChart,
   TerminalSquare,
+  type LucideIcon,
 } from "lucide-react";
 
 /**
@@ -217,7 +218,7 @@ function ProblemCard({
   log,
   terminalLogLabel,
 }: {
-  icon: any;
+  icon: LucideIcon;
   title: string;
   description: string;
   log: string;

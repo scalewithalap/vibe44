@@ -362,7 +362,7 @@ interface StatusCardProps {
   latency?: number;
   uptime?: number;
   tMetrics: { daysAgo: string };
-  t: any; // Using any for simplicity in this quick fix, or could use (key: string, values?: any) => string
+  t: (key: string, values?: Record<string, string | number>) => string;
 
   variants?: {
     hidden: { opacity: number; y: number };

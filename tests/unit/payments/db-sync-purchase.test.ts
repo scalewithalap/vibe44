@@ -71,7 +71,17 @@ vi.mock("@/lib/db/schema", () => ({
     status: "status",
     priceId: "priceId",
   },
-  webhookLogs: { provider: "provider", eventId: "eventId" },
+  webhookLogs: {
+    id: "id",
+    provider: "provider",
+    eventId: "eventId",
+    eventType: "eventType",
+    payload: "payload",
+    status: "status",
+    attempts: "attempts",
+    errorMessage: "errorMessage",
+    lastAttemptAt: "lastAttemptAt",
+  },
   purchases: {
     tierGranted: "tierGranted",
     userId: "userId",
@@ -90,6 +100,11 @@ vi.mock("drizzle-orm", () => ({
   inArray: vi.fn((...args: unknown[]) => ({ type: "inArray", args })),
   desc: vi.fn((...args: unknown[]) => ({ type: "desc", args })),
   isNull: vi.fn((...args: unknown[]) => ({ type: "isNull", args })),
+  sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({
+    type: "sql",
+    strings,
+    values,
+  })),
 }));
 
 // Mock config
@@ -322,6 +337,74 @@ describe("DB Sync Utilities", () => {
       const result = await isWebhookEventProcessed("stripe", "evt_new");
 
       expect(result).toBe(false);
+    });
+
+    it("should skip actively processing duplicate events", async () => {
+      mockFindFirst.mockResolvedValue({
+        id: "log_processing",
+        status: "processing",
+        lastAttemptAt: new Date(),
+      });
+
+      const { isWebhookEventProcessed } =
+        await import("@/lib/payments/db-sync");
+      const result = await isWebhookEventProcessed("stripe", "evt_processing");
+
+      expect(result).toBe(true);
+    });
+
+    it("should allow stale processing events to be retried", async () => {
+      mockFindFirst.mockResolvedValue({
+        id: "log_stale",
+        status: "processing",
+        lastAttemptAt: new Date(Date.now() - 6 * 60 * 1000),
+      });
+
+      const { isWebhookEventProcessed } =
+        await import("@/lib/payments/db-sync");
+      const result = await isWebhookEventProcessed("stripe", "evt_stale");
+
+      expect(result).toBe(false);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // logWebhookEventStart
+  // ---------------------------------------------------------------------------
+
+  describe("logWebhookEventStart", () => {
+    it("should reuse retryable webhook rows instead of insert-only failure", async () => {
+      const returning = vi.fn().mockResolvedValue([{ id: "log_retry" }]);
+      const onConflictDoUpdate = vi.fn().mockReturnValue({ returning });
+      const values = vi.fn().mockReturnValue({ onConflictDoUpdate });
+      mockDbInsert.mockReturnValue({ values });
+
+      const { logWebhookEventStart } =
+        await import("@/lib/payments/db-sync");
+      const result = await logWebhookEventStart({
+        provider: "stripe",
+        eventId: "evt_retry",
+        eventType: "checkout.session.completed",
+        payload: "{}",
+      });
+
+      expect(result).toBe("log_retry");
+      expect(onConflictDoUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: ["provider", "eventId"],
+          targetWhere: expect.objectContaining({ type: "sql" }),
+          set: expect.objectContaining({
+            eventType: "checkout.session.completed",
+            payload: "{}",
+            status: "processing",
+            errorMessage: null,
+            attempts: expect.objectContaining({ type: "sql" }),
+            lastAttemptAt: expect.any(Date),
+          }),
+          setWhere: expect.objectContaining({ type: "sql" }),
+        }),
+      );
+      expect(returning).toHaveBeenCalledWith({ id: "id" });
     });
   });
 

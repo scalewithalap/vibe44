@@ -47,7 +47,7 @@ import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 // =============================================================================
 
 import { useTranslations } from "next-intl";
-import { config } from "@/lib/config";
+import { isI18nEnabled } from "@/lib/config/app";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 // COMPONENT
@@ -133,12 +133,12 @@ export function ForgotPasswordForm() {
       >
         {/* Absolute Toggles */}
         <div className="absolute top-2 right-2 flex items-center z-50 gap-2">
-          {config.features.i18n && <LocaleSwitcher />}
+          {isI18nEnabled() && <LocaleSwitcher />}
           <ThemeToggle />
         </div>
 
         {/* Ambient Gradient Orb */}
-        <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+        <div className="absolute top-[-5%] left-[-10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-md mx-auto">
           <button

@@ -191,7 +191,12 @@ export function ChatMessages({
                       em: ({ ...props }) => (
                         <em className="italic" {...props} />
                       ),
-                      code: ({ inline, ...props }: any) =>
+                      code: ({
+                        inline,
+                        ...props
+                      }: React.ComponentProps<"code"> & {
+                        inline?: boolean;
+                      }) =>
                         inline ? (
                           <code
                             className="bg-background/50 px-1.5 py-0.5 rounded text-[13px] font-mono"

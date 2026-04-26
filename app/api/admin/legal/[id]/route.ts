@@ -27,6 +27,10 @@ const updateLegalSchema = z.object({
   content: z.string().min(1, "Content is required"),
 });
 
+const idParamSchema = z.object({
+  id: z.uuid(),
+});
+
 // GET /api/admin/legal/[id] - Get a specific document
 /**
  * Handles GET requests for admin legal [id].
@@ -39,13 +43,17 @@ export async function GET(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
-    const document = await getLegalDocumentById(id);
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
+    }
+
+    const document = await getLegalDocumentById(parsedParams.data.id);
 
     if (!document) {
       return NextResponse.json(
@@ -74,10 +82,14 @@ export async function PUT(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
+    }
+
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
     }
 
     const body = await request.json();
@@ -90,7 +102,10 @@ export async function PUT(
       );
     }
 
-    const document = await updateLegalDocument(id, parsed.data.content);
+    const document = await updateLegalDocument(
+      parsedParams.data.id,
+      parsed.data.content,
+    );
 
     if (!document) {
       return NextResponse.json(
@@ -122,13 +137,17 @@ export async function DELETE(
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
     }
 
-    await deleteLegalDocument(id);
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
+    }
+
+    await deleteLegalDocument(parsedParams.data.id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

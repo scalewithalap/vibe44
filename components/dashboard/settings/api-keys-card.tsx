@@ -201,7 +201,7 @@ export function ApiKeysCard() {
 
   return (
     <div
-      className="rounded-3xl border border-black/20 dark:border-white/20 p-6 backdrop-blur-2xl transition-all hover:bg-white/80 shadow-xl relative overflow-hidden group"
+      className="rounded-3xl border border-black/20 dark:border-white/20 p-6 backdrop-blur-2xl transition-all hover:bg-white/80 dark:hover:bg-white/10 shadow-xl relative overflow-hidden group"
       style={{
         boxShadow: `0 8px 32px -8px var(--primary-shadow, rgba(var(--primary), 0.2))`,
         background: `linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.6) 60%, var(--primary-glow, rgba(var(--primary), 0.1)) 100%)`,
@@ -307,7 +307,7 @@ export function ApiKeysCard() {
                     placeholder={t("placeholder")}
                     value={newKeyName}
                     onChange={(e) => setNewKeyName(e.target.value)}
-                    className="h-10 bg-white/40 border-border focus:border-primary focus:ring-primary/20 font-body rounded-lg shadow-sm transition-all"
+                    className="h-10 bg-white/40 dark:bg-white/5 border-border focus:border-primary focus:ring-primary/20 font-body rounded-lg shadow-sm transition-all"
                     disabled={creating}
                     autoFocus
                   />

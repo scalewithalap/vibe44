@@ -259,7 +259,7 @@ export class DodoProvider implements PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
-    let logId: string | undefined;
+    let logId: string | null = null;
 
     try {
       const webhookKey = process.env.DODO_WEBHOOK_KEY;
@@ -316,6 +316,14 @@ export class DodoProvider implements PaymentProvider {
         eventType,
         payload: rawBody,
       });
+      if (!logId) {
+        const mappedType = mapDodoEventType(eventType);
+        log.debug(`[DodoProvider] Skipping claimed duplicate event: ${eventId}`);
+        return {
+          success: true,
+          eventType: mappedType === "unknown" ? undefined : mappedType,
+        };
+      }
 
       let result: WebhookResult;
 

@@ -37,6 +37,19 @@ vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn().mockResolvedValue((key: string) => key),
 }));
 
+const mockRevalidatePath = vi.fn();
+const mockRevalidateTag = vi.fn();
+vi.mock("next/cache", () => ({
+  revalidatePath: (...args: unknown[]) => mockRevalidatePath(...args),
+  revalidateTag: (...args: unknown[]) => mockRevalidateTag(...args),
+}));
+
+vi.mock("@/lib/config/cache", () => ({
+  CACHE_TAGS: {
+    user: "user",
+  },
+}));
+
 // Mock Sentry
 vi.mock("@/lib/system/sentry", () => ({
   captureError: vi.fn(),
@@ -108,6 +121,8 @@ vi.mock("drizzle-orm", () => ({
 // =============================================================================
 
 describe("Passkeys Actions", () => {
+  const passkeyId = "11111111-1111-4111-8111-111111111111";
+
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
@@ -173,7 +188,7 @@ describe("Passkeys Actions", () => {
       mockRequireUser.mockRejectedValue(new Error("Authentication required"));
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
-      const result = await renamePasskey("pk_1", "New Name");
+      const result = await renamePasskey(passkeyId, "New Name");
 
       expect(result).toEqual({ success: false, error: "passkeyRenameError" });
     });
@@ -183,7 +198,7 @@ describe("Passkeys Actions", () => {
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
       const longName = "A".repeat(101);
-      const result = await renamePasskey("pk_1", longName);
+      const result = await renamePasskey(passkeyId, longName);
 
       expect(result).toEqual({ success: false, error: "passkeyNameLength" });
     });
@@ -192,9 +207,18 @@ describe("Passkeys Actions", () => {
       mockRequireUser.mockResolvedValue({ id: "user_123" });
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
-      const result = await renamePasskey("pk_1", "   ");
+      const result = await renamePasskey(passkeyId, "   ");
 
       expect(result).toEqual({ success: false, error: "passkeyNameLength" });
+    });
+
+    it("should reject invalid passkey ids", async () => {
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
+
+      const { renamePasskey } = await import("@/app/actions/passkeys");
+      const result = await renamePasskey("pk_1", "New Name");
+
+      expect(result).toEqual({ success: false, error: "invalidInput" });
     });
 
     it("should rename passkey on success", async () => {
@@ -209,9 +233,11 @@ describe("Passkeys Actions", () => {
       });
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
-      const result = await renamePasskey("pk_1", "My YubiKey");
+      const result = await renamePasskey(passkeyId, "My YubiKey");
 
       expect(result).toEqual({ success: true });
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/dashboard/settings");
+      expect(mockRevalidateTag).toHaveBeenCalledWith("user", "max");
     });
 
     it("should return error when passkey not found", async () => {
@@ -226,7 +252,7 @@ describe("Passkeys Actions", () => {
       });
 
       const { renamePasskey } = await import("@/app/actions/passkeys");
-      const result = await renamePasskey("pk_nonexistent", "My Key");
+      const result = await renamePasskey(passkeyId, "My Key");
 
       expect(result).toEqual({ success: false, error: "passkeyNotFound" });
     });
@@ -241,7 +267,7 @@ describe("Passkeys Actions", () => {
       mockRequireUser.mockRejectedValue(new Error("Authentication required"));
 
       const { deletePasskey } = await import("@/app/actions/passkeys");
-      const result = await deletePasskey("pk_1");
+      const result = await deletePasskey(passkeyId);
 
       expect(result).toEqual({ success: false, error: "passkeyDeleteError" });
     });
@@ -256,9 +282,20 @@ describe("Passkeys Actions", () => {
       });
 
       const { deletePasskey } = await import("@/app/actions/passkeys");
-      const result = await deletePasskey("pk_1");
+      const result = await deletePasskey(passkeyId);
 
       expect(result).toEqual({ success: true });
+      expect(mockRevalidatePath).toHaveBeenCalledWith("/dashboard/settings");
+      expect(mockRevalidateTag).toHaveBeenCalledWith("user", "max");
+    });
+
+    it("should reject invalid passkey ids", async () => {
+      mockRequireUser.mockResolvedValue({ id: "user_123" });
+
+      const { deletePasskey } = await import("@/app/actions/passkeys");
+      const result = await deletePasskey("pk_1");
+
+      expect(result).toEqual({ success: false, error: "invalidInput" });
     });
 
     it("should return error when passkey not found or not owned", async () => {
@@ -271,7 +308,7 @@ describe("Passkeys Actions", () => {
       });
 
       const { deletePasskey } = await import("@/app/actions/passkeys");
-      const result = await deletePasskey("pk_other_user");
+      const result = await deletePasskey(passkeyId);
 
       expect(result).toEqual({ success: false, error: "passkeyNotFound" });
     });

@@ -20,6 +20,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { ArrowLeft, Clock, Search } from "lucide-react";
@@ -90,11 +91,11 @@ function extractHeadings(content: string): Heading[] {
 /**
  * Utility to extract raw text from React Node children recursively.
  */
-function extractText(node: any): string {
+function extractText(node: ReactNode): string {
   if (typeof node === "string") return node;
   if (typeof node === "number") return node.toString();
   if (Array.isArray(node)) return node.map(extractText).join("");
-  if (node && typeof node === "object" && node.props && node.props.children) {
+  if (isValidElement<{ children?: ReactNode }>(node) && node.props.children) {
     return extractText(node.props.children);
   }
   return "";
@@ -104,7 +105,7 @@ function extractText(node: any): string {
  * Custom components for MDXRemote to auto-generate IDs for headings.
  */
 const mdxComponents = {
-  h2: ({ children, ...props }: any) => {
+  h2: ({ children, ...props }: ComponentProps<"h2">) => {
     const text = extractText(children);
     const id = getSlug(text);
     // Simple deduplication fallback for anchor ID matching if necessary

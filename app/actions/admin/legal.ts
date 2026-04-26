@@ -116,7 +116,7 @@ export async function generateLegalDocAction(
         version: generatedLegalDocs.version,
       });
 
-    revalidatePath("/admin/legal");
+    revalidatePath("/super-admin/legal");
 
     return { success: true as const, doc };
   } catch (error) {
@@ -191,7 +191,7 @@ export async function publishLegalDocAction(
       })
       .where(eq(generatedLegalDocs.id, docId));
 
-    revalidatePath("/admin/legal");
+    revalidatePath("/super-admin/legal");
 
     return { success: true as const };
   } catch (error) {

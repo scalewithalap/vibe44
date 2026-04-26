@@ -42,7 +42,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { isWaitlistEnabled } from "@/lib/config/app";
+import { isI18nEnabled, isWaitlistEnabled } from "@/lib/config/app";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,7 +57,6 @@ import OAuthButtons from "@/components/auth/common/oauth-buttons";
 import { AuthBranding } from "@/components/auth/common/auth-pages-branding";
 import { MfaChallenge } from "@/components/auth/forms/mfa-challenge-form";
 import { useTranslations } from "next-intl";
-import { config } from "@/lib/config";
 import { ThemeToggle } from "@/components/global/theme-toggle";
 import { LocaleSwitcher } from "@/components/global/locale-switcher";
 
@@ -187,7 +186,7 @@ export function LoginForm() {
       }
 
       // ─── WAITLIST GATING ────────────────────────────────────────────
-      if (config.features.waitlist) {
+      if (isWaitlistEnabled()) {
         const { checkWaitlistApproval } =
           await import("@/app/actions/waitlist");
         const { approved } = await checkWaitlistApproval(values.email);
@@ -268,7 +267,7 @@ export function LoginForm() {
     try {
       // ─── WAITLIST GATING ──────────────────────────────────────────
       // Block magic link send for unapproved users and auto-add to waitlist
-      if (config.features.waitlist) {
+      if (isWaitlistEnabled()) {
         const { checkWaitlistApproval } =
           await import("@/app/actions/waitlist");
         const { approved } = await checkWaitlistApproval(email);
@@ -387,7 +386,7 @@ export function LoginForm() {
       }
 
       // ─── WAITLIST GATING ────────────────────────────────────────────
-      if (config.features.waitlist) {
+      if (isWaitlistEnabled()) {
         const { checkWaitlistApproval } =
           await import("@/app/actions/waitlist");
         const { approved } = await checkWaitlistApproval(email);
@@ -445,7 +444,7 @@ export function LoginForm() {
           {/* Absolute Toggles */}
           <div className="absolute top-4 right-4 flex items-center z-50 gap-2">
             <ThemeToggle />
-            {config.features.i18n && <LocaleSwitcher />}
+            {isI18nEnabled() && <LocaleSwitcher />}
           </div>
           <div className="w-full max-w-md mx-auto">
             <MfaChallenge
@@ -497,12 +496,12 @@ export function LoginForm() {
       >
         {/* Absolute Toggles */}
         <div className="absolute top-2 right-2 flex items-center z-50 gap-2">
-          {config.features.i18n && <LocaleSwitcher />}
+          {isI18nEnabled() && <LocaleSwitcher />}
           <ThemeToggle />
         </div>
 
         {/* Ambient Gradient Orb */}
-        <div className="absolute -top-[5%] -left-[10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
+        <div className="absolute top-[-5%] left-[-10%] h-[600px] w-[600px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
         <div className="relative z-10 w-full max-w-lg mx-auto">
           {/* Callback Error Banner */}
@@ -731,7 +730,7 @@ export function LoginForm() {
 
           <div className="mt-8 text-center text-sm">
             <span className="text-muted-foreground">
-              {config.features.waitlist
+              {isWaitlistEnabled()
                 ? t("notOnWaitlist")
                 : t("noAccount")}{" "}
             </span>
@@ -739,7 +738,7 @@ export function LoginForm() {
               href="/signup"
               className="font-medium text-primary hover:underline underline-offset-4"
             >
-              {config.features.waitlist ? t("applyNow") : t("signupButton")}
+              {isWaitlistEnabled() ? t("applyNow") : t("signupButton")}
             </Link>
           </div>
         </div>

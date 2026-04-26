@@ -228,7 +228,7 @@ export class PolarProvider implements PaymentProvider {
     headers: string | Record<string, string>,
   ): Promise<WebhookResult> {
     const startTime = Date.now();
-    let logId: string | undefined;
+    let logId: string | null = null;
 
     try {
       const webhookSecret = process.env.POLAR_WEBHOOK_SECRET;
@@ -289,6 +289,13 @@ export class PolarProvider implements PaymentProvider {
         eventType,
         payload: payloadString,
       });
+      if (!logId) {
+        log.debug(`[PolarProvider] Skipping claimed duplicate event: ${eventId}`);
+        return {
+          success: true,
+          eventType: this.mapPolarEventType(eventType),
+        };
+      }
 
       let result: WebhookResult;
 

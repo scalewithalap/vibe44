@@ -12,6 +12,29 @@ import { eq, and, gt, lt, or, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { requireAdmin } from "./_shared";
+import { z } from "zod";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/config/cache";
+
+const approveAffiliateSchema = z.object({
+  affiliateId: z.uuid(),
+  commissionRate: z.number().min(0).max(100),
+});
+
+const rejectAffiliateSchema = z.object({
+  affiliateId: z.uuid(),
+  reason: z.string().trim().max(500).optional(),
+});
+
+const processPayoutSchema = z.object({
+  payoutId: z.uuid(),
+  transactionId: z.string().trim().max(255).optional(),
+});
+
+function revalidateAffiliateAdminViews() {
+  revalidatePath("/super-admin/affiliates");
+  revalidateTag(CACHE_TAGS.affiliates, "max");
+}
 
 // =============================================================================
 // GET AFFILIATE APPLICATIONS (ADMIN)
@@ -128,10 +151,18 @@ export async function approveAffiliate(
       return adminCheck;
     }
 
+    const parsed = approveAffiliateSchema.safeParse({
+      affiliateId,
+      commissionRate,
+    });
+    if (!parsed.success) {
+      return { success: false, error: t("invalidRequest") };
+    }
+
     const [affiliate] = await db
       .select({ id: affiliates.id, userId: affiliates.userId })
       .from(affiliates)
-      .where(eq(affiliates.id, affiliateId));
+      .where(eq(affiliates.id, parsed.data.affiliateId));
 
     if (!affiliate) {
       return { success: false, error: t("affiliateNotFound") };
@@ -141,11 +172,11 @@ export async function approveAffiliate(
       .update(affiliates)
       .set({
         status: "approved",
-        commissionRate,
+        commissionRate: parsed.data.commissionRate,
         approvedAt: new Date(),
         updatedAt: new Date(),
       })
-      .where(eq(affiliates.id, affiliateId));
+      .where(eq(affiliates.id, parsed.data.affiliateId));
 
     // Log activity
     await logActivity({
@@ -153,6 +184,8 @@ export async function approveAffiliate(
       action: "affiliate_approved",
       description: `Approved affiliate application for user ${affiliate.userId}`,
     });
+
+    revalidateAffiliateAdminViews();
 
     return { success: true, data: undefined };
   } catch (error) {
@@ -178,14 +211,22 @@ export async function rejectAffiliate(
       return adminCheck;
     }
 
+    const t = await getTranslations("SuperAdmin.serverActions");
+    const parsed = rejectAffiliateSchema.safeParse({ affiliateId, reason });
+    if (!parsed.success) {
+      return { success: false, error: t("invalidRequest") };
+    }
+
     await db
       .update(affiliates)
       .set({
         status: "rejected",
-        rejectionReason: reason,
+        rejectionReason: parsed.data.reason,
         updatedAt: new Date(),
       })
-      .where(eq(affiliates.id, affiliateId));
+      .where(eq(affiliates.id, parsed.data.affiliateId));
+
+    revalidateAffiliateAdminViews();
 
     return { success: true, data: undefined };
   } catch (error) {
@@ -268,16 +309,24 @@ export async function processAffiliatePayout(
       return adminCheck;
     }
 
+    const t = await getTranslations("SuperAdmin.serverActions");
+    const parsed = processPayoutSchema.safeParse({ payoutId, transactionId });
+    if (!parsed.success) {
+      return { success: false, error: t("invalidRequest") };
+    }
+
     await db
       .update(affiliatePayouts)
       .set({
         status: "completed",
         processedBy: adminCheck.userId,
-        transactionId,
+        transactionId: parsed.data.transactionId,
         processedAt: new Date(),
         completedAt: new Date(),
       })
-      .where(eq(affiliatePayouts.id, payoutId));
+      .where(eq(affiliatePayouts.id, parsed.data.payoutId));
+
+    revalidateAffiliateAdminViews();
 
     return { success: true, data: undefined };
   } catch (error) {

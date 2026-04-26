@@ -74,6 +74,12 @@ interface ProjectsClientProps {
   currentCount: number;
 }
 
+type ProjectStatus = NonNullable<Project["status"]>;
+
+function isProjectStatus(value: string): value is ProjectStatus {
+  return ["active", "in_progress", "completed", "archived"].includes(value);
+}
+
 /**
  * Projects Client component.
  */
@@ -520,7 +526,9 @@ export function ProjectsClient({
                 </label>
                 <Select
                   value={editStatus || "active"}
-                  onValueChange={(value: any) => setEditStatus(value)}
+                  onValueChange={(value) => {
+                    if (isProjectStatus(value)) setEditStatus(value);
+                  }}
                 >
                   <SelectTrigger className="bg-white/5 border-white/10 h-12">
                     <SelectValue placeholder={t("placeholders.status")} />

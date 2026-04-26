@@ -25,7 +25,7 @@ import {
   purchases,
   organizations,
 } from "@/lib/db/schema";
-import { eq, and, ne, inArray, desc, isNull } from "drizzle-orm";
+import { eq, and, ne, inArray, desc, isNull, sql } from "drizzle-orm";
 import type {
   PaymentProviderType,
   SubscriptionStatus,
@@ -688,17 +688,19 @@ export async function isWebhookEventProcessed(
 
 /**
  * Logs a webhook event before processing for idempotency tracking.
- * Creates a record with 'processing' status that will be updated on completion.
+ * Creates a record with 'processing' status or reclaims retryable rows.
+ *
+ * Returns null when another handler has already claimed or completed the event.
  *
  * @param data - Webhook event metadata
- * @returns The created log ID for status updates
+ * @returns The claimed log ID for status updates, or null for duplicates
  */
 export async function logWebhookEventStart(data: {
   provider: PaymentProviderType;
   eventId: string;
   eventType: string;
   payload?: string;
-}): Promise<string> {
+}): Promise<string | null> {
   const [log] = await db
     .insert(webhookLogs)
     .values({
@@ -709,9 +711,22 @@ export async function logWebhookEventStart(data: {
       status: "processing",
       lastAttemptAt: new Date(),
     })
+    .onConflictDoUpdate({
+      target: [webhookLogs.provider, webhookLogs.eventId],
+      targetWhere: sql`${webhookLogs.eventId} IS NOT NULL`,
+      set: {
+        eventType: data.eventType,
+        payload: data.payload,
+        status: "processing",
+        errorMessage: null,
+        attempts: sql`COALESCE(${webhookLogs.attempts}, 0) + 1`,
+        lastAttemptAt: new Date(),
+      },
+      setWhere: sql`${webhookLogs.status} = 'failed' OR (${webhookLogs.status} = 'processing' AND ${webhookLogs.lastAttemptAt} < NOW() - INTERVAL '5 minutes')`,
+    })
     .returning({ id: webhookLogs.id });
 
-  return log.id;
+  return log?.id ?? null;
 }
 
 /**

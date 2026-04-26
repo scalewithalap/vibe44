@@ -30,6 +30,7 @@ import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,18 @@ function getRpConfig() {
     origin: url.origin,
   };
 }
+
+const phaseSchema = z.object({
+  phase: z.enum(["options", "verify"]),
+});
+
+const verifyRegisterSchema = z.object({
+  phase: z.literal("verify"),
+  response: z.custom<RegistrationResponseJSON>(
+    (value) => typeof value === "object" && value !== null,
+  ),
+  friendlyName: z.string().trim().min(1).max(100).optional(),
+});
 
 // =============================================================================
 // POST HANDLER
@@ -70,19 +83,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { phase } = body;
+    const body = await request.json().catch(() => null);
+    const phaseResult = phaseSchema.safeParse(body);
+    if (!phaseResult.success) {
+      return NextResponse.json(
+        { error: tAuth("invalidPhase") },
+        { status: 400 },
+      );
+    }
 
     // Helper functions need to accept tAuth or return errors that are handled here
     // Better to pass tAuth to them or inline the logic if short.
     // The handlers are below. Let's update them to accept tAuth.
-    if (phase === "options") {
+    if (phaseResult.data.phase === "options") {
       return handleOptions(user.id, user.email ?? "");
-    } else if (phase === "verify") {
-      return handleVerify(user.id, body.response, body.friendlyName, tAuth);
     }
 
-    return NextResponse.json({ error: tAuth("invalidPhase") }, { status: 400 });
+    const parsed = verifyRegisterSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: tAuth("invalidInput") },
+        { status: 400 },
+      );
+    }
+
+    return handleVerify(
+      user.id,
+      parsed.data.response,
+      parsed.data.friendlyName,
+      tAuth,
+    );
   } catch (error) {
     log.error("Passkey registration error:", error);
     captureError(error, "auth_passkey_register_failed");
@@ -160,7 +190,10 @@ async function handleVerify(
 
   // Retrieve and consume the challenge
   const [storedChallenge] = await db
-    .select()
+    .select({
+      id: webauthnChallenges.id,
+      challenge: webauthnChallenges.challenge,
+    })
     .from(webauthnChallenges)
     .where(
       and(

@@ -89,7 +89,10 @@ export async function GET() {
   }
 }
 
-function formatRelativeTime(date: Date | null, t: any): string {
+function formatRelativeTime(
+  date: Date | null,
+  t: (key: string, values?: { count: number }) => string,
+): string {
   if (!date) return t("unknown");
 
   const now = new Date();

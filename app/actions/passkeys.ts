@@ -35,6 +35,9 @@ import { requireUser, getUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { passkeys } from "@/lib/db/schema";
 import { getTranslations } from "next-intl/server";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
+import { CACHE_TAGS } from "@/lib/config/cache";
 
 // =============================================================================
 // TYPES
@@ -52,6 +55,14 @@ interface PasskeyInfo {
 interface ActionResult {
   success: boolean;
   error?: string;
+}
+
+const passkeyIdSchema = z.uuid();
+const passkeyNameSchema = z.string().trim().min(1).max(100);
+
+function revalidatePasskeyViews() {
+  revalidatePath("/dashboard/settings");
+  revalidateTag(CACHE_TAGS.user, "max");
 }
 
 // =============================================================================
@@ -113,16 +124,22 @@ export async function renamePasskey(
 
     const effectiveUserId = await getEffectiveUserId(user.id);
 
-    const trimmedName = name.trim();
-    if (!trimmedName || trimmedName.length > 100) {
+    const parsedId = passkeyIdSchema.safeParse(passkeyId);
+    const parsedName = passkeyNameSchema.safeParse(name);
+    if (!parsedName.success) {
       return { success: false, error: t("passkeyNameLength") };
     }
+    if (!parsedId.success) {
+      return { success: false, error: t("invalidInput") };
+    }
+
+    const trimmedName = parsedName.data;
 
     const result = await db
       .update(passkeys)
       .set({ friendlyName: trimmedName })
       .where(
-        and(eq(passkeys.id, passkeyId), eq(passkeys.userId, effectiveUserId)),
+        and(eq(passkeys.id, parsedId.data), eq(passkeys.userId, effectiveUserId)),
       )
       .returning({ id: passkeys.id });
 
@@ -132,7 +149,7 @@ export async function renamePasskey(
         action: "security_update",
         description: `Renamed passkey: ${trimmedName}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
         metadata: {
-          passkeyId,
+          passkeyId: parsedId.data,
           targetUserId: effectiveUserId,
           isImpersonating: user.id !== effectiveUserId,
         },
@@ -143,7 +160,7 @@ export async function renamePasskey(
           userId: effectiveUserId,
           action: "security_update",
           description: `Passkey renamed by administrator`,
-          metadata: { passkeyId },
+          metadata: { passkeyId: parsedId.data },
         });
       }
     }
@@ -151,6 +168,8 @@ export async function renamePasskey(
     if (result.length === 0) {
       return { success: false, error: t("passkeyNotFound") };
     }
+
+    revalidatePasskeyViews();
 
     return { success: true };
   } catch (error) {
@@ -174,10 +193,15 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
 
     const effectiveUserId = await getEffectiveUserId(user.id);
 
+    const parsedId = passkeyIdSchema.safeParse(passkeyId);
+    if (!parsedId.success) {
+      return { success: false, error: t("invalidInput") };
+    }
+
     const result = await db
       .delete(passkeys)
       .where(
-        and(eq(passkeys.id, passkeyId), eq(passkeys.userId, effectiveUserId)),
+        and(eq(passkeys.id, parsedId.data), eq(passkeys.userId, effectiveUserId)),
       )
       .returning({ id: passkeys.id });
 
@@ -187,7 +211,7 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
         action: "security_update",
         description: `Deleted passkey${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
         metadata: {
-          passkeyId,
+          passkeyId: parsedId.data,
           targetUserId: effectiveUserId,
           isImpersonating: user.id !== effectiveUserId,
         },
@@ -198,7 +222,7 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
           userId: effectiveUserId,
           action: "security_update",
           description: `Passkey deleted by administrator`,
-          metadata: { passkeyId },
+          metadata: { passkeyId: parsedId.data },
         });
       }
     }
@@ -206,6 +230,8 @@ export async function deletePasskey(passkeyId: string): Promise<ActionResult> {
     if (result.length === 0) {
       return { success: false, error: t("passkeyNotFound") };
     }
+
+    revalidatePasskeyViews();
 
     return { success: true };
   } catch (error) {

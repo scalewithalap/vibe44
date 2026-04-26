@@ -16,6 +16,11 @@ interface ErrorProps {
   reset: () => void;
 }
 
+type DatafastTracker = (
+  eventName: string,
+  properties: Record<string, string | undefined>,
+) => void;
+
 /**
  * Premium Global Error component.
  * Implements "Glassmorphism 2.0" with immersive backgrounds and motion.
@@ -32,8 +37,12 @@ export default function GlobalError({ error, reset }: ErrorProps) {
     log.error("[GlobalError]", error);
 
     // Track error for analytics (if available)
-    if (typeof window !== "undefined" && (window as any).datafast) {
-      (window as any).datafast("error", {
+    const datafast =
+      typeof window !== "undefined"
+        ? (window as Window & { datafast?: DatafastTracker }).datafast
+        : undefined;
+    if (typeof datafast === "function") {
+      datafast("error", {
         error_type: error.name,
         message: error.message?.slice(0, 255),
         digest: error.digest || "unknown",

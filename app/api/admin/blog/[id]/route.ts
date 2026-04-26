@@ -40,6 +40,10 @@ const updatePostSchema = z.object({
   categoryId: z.uuid().optional().nullable(),
 });
 
+const idParamSchema = z.object({
+  id: z.uuid(),
+});
+
 // GET /api/admin/blog/[id] - Get single post
 /**
  * Handles GET requests for admin posts [id].
@@ -56,7 +60,6 @@ export async function GET(
   try {
     const tCommon = await getTranslations("serverErrors");
 
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
@@ -65,7 +68,35 @@ export async function GET(
       );
     }
 
-    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+
+    const [post] = await db
+      .select({
+        id: posts.id,
+        slug: posts.slug,
+        title: posts.title,
+        excerpt: posts.excerpt,
+        content: posts.content,
+        locale: posts.locale,
+        coverImage: posts.coverImage,
+        authorId: posts.authorId,
+        categoryId: posts.categoryId,
+        published: posts.published,
+        publishedAt: posts.publishedAt,
+        metaTitle: posts.metaTitle,
+        metaDescription: posts.metaDescription,
+        viewCount: posts.viewCount,
+        createdAt: posts.createdAt,
+        updatedAt: posts.updatedAt,
+      })
+      .from(posts)
+      .where(eq(posts.id, parsedParams.data.id));
 
     if (!post) {
       return NextResponse.json(
@@ -101,12 +132,19 @@ export async function PATCH(
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
         { error: tCommon("adminRequired") },
         { status: 403 },
+      );
+    }
+
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tAdmin("invalidRequest") },
+        { status: 400 },
       );
     }
 
@@ -128,7 +166,7 @@ export async function PATCH(
     const [updatedPost] = await db
       .update(posts)
       .set(updates)
-      .where(eq(posts.id, id))
+      .where(eq(posts.id, parsedParams.data.id))
       .returning();
 
     if (!updatedPost) {
@@ -164,7 +202,6 @@ export async function DELETE(
   try {
     const tCommon = await getTranslations("serverErrors");
 
-    const { id } = await params;
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json(
@@ -173,9 +210,17 @@ export async function DELETE(
       );
     }
 
+    const parsedParams = idParamSchema.safeParse(await params);
+    if (!parsedParams.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+
     const [deleted] = await db
       .delete(posts)
-      .where(eq(posts.id, id))
+      .where(eq(posts.id, parsedParams.data.id))
       .returning();
 
     if (!deleted) {

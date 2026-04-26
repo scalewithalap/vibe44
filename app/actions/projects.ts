@@ -38,6 +38,16 @@ import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 
+const projectSelect = {
+  id: projects.id,
+  userId: projects.userId,
+  title: projects.title,
+  description: projects.description,
+  status: projects.status,
+  createdAt: projects.createdAt,
+  updatedAt: projects.updatedAt,
+};
+
 // -----------------------------------------------------------------------------
 // CREATE PROJECT
 // -----------------------------------------------------------------------------
@@ -195,7 +205,7 @@ export async function updateProject(input: UpdateProjectInput) {
 
     // Verify ownership
     const [existing] = await db
-      .select()
+      .select({ id: projects.id, title: projects.title })
       .from(projects)
       .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 
@@ -284,7 +294,7 @@ export async function deleteProject(input: DeleteProjectInput) {
 
     // Verify ownership
     const [existing] = await db
-      .select()
+      .select({ id: projects.id, title: projects.title })
       .from(projects)
       .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 
@@ -396,7 +406,7 @@ export async function getProjects(cursor?: string, limit: number = 20) {
     }
 
     const userProjects = await db
-      .select()
+      .select(projectSelect)
       .from(projects)
       .where(and(...conditions))
       .orderBy(desc(projects.createdAt), projects.id)
@@ -462,7 +472,7 @@ export async function getProject(id: string) {
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [project] = await db
-      .select()
+      .select(projectSelect)
       .from(projects)
       .where(and(eq(projects.id, id), eq(projects.userId, effectiveUserId)));
 

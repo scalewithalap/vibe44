@@ -58,6 +58,8 @@ import type {
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/config/cache";
 
 // =============================================================================
 // UTILS
@@ -70,6 +72,18 @@ function generateTicketId(): string {
   return Array.from({ length: 10 }, () => Math.floor(Math.random() * 10)).join(
     "",
   );
+}
+
+const ticketIdSchema = z.string().trim().min(1);
+
+function revalidateTicketViews(ticketId?: string) {
+  revalidatePath("/dashboard/tickets");
+  revalidatePath("/super-admin/tickets");
+  if (ticketId) {
+    revalidatePath(`/dashboard/tickets/${ticketId}`);
+    revalidatePath(`/super-admin/tickets/${ticketId}`);
+  }
+  revalidateTag(CACHE_TAGS.dashboard, "max");
 }
 
 // =============================================================================
@@ -561,6 +575,8 @@ export async function updateTicket(
       .set(updates)
       .where(eq(supportTickets.id, id));
 
+    revalidateTicketViews(id);
+
     // Log activity
     await logActivity({
       userId: user.id,
@@ -601,7 +617,7 @@ export async function closeTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.string().safeParse(ticketId);
+    const idResult = ticketIdSchema.safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -646,6 +662,8 @@ export async function closeTicket(
       .set({ status: "closed", resolvedAt: new Date(), updatedAt: new Date() })
       .where(eq(supportTickets.id, ticketId));
 
+    revalidateTicketViews(ticketId);
+
     await logActivity({
       userId: user.id,
       action: "ticket_closed",
@@ -672,7 +690,7 @@ export async function archiveTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.string().safeParse(ticketId);
+    const idResult = ticketIdSchema.safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -717,6 +735,8 @@ export async function archiveTicket(
       .set({ archivedAt: new Date(), updatedAt: new Date() })
       .where(eq(supportTickets.id, ticketId));
 
+    revalidateTicketViews(ticketId);
+
     await logActivity({
       userId: user.id,
       action: "ticket_archived",
@@ -743,7 +763,7 @@ export async function unarchiveTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.string().safeParse(ticketId);
+    const idResult = ticketIdSchema.safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -788,6 +808,8 @@ export async function unarchiveTicket(
       .set({ archivedAt: null, updatedAt: new Date() })
       .where(eq(supportTickets.id, ticketId));
 
+    revalidateTicketViews(ticketId);
+
     await logActivity({
       userId: user.id,
       action: "ticket_unarchived",
@@ -816,7 +838,7 @@ export async function deleteTicket(
 ): Promise<ActionResult<void>> {
   const t_support = await getTranslations("Support.serverActions");
   try {
-    const idResult = z.string().safeParse(ticketId);
+    const idResult = ticketIdSchema.safeParse(ticketId);
     if (!idResult.success) {
       return { success: false, error: t_support("invalidInput") };
     }
@@ -863,6 +885,8 @@ export async function deleteTicket(
 
     // Hard delete
     await db.delete(supportTickets).where(eq(supportTickets.id, ticketId));
+
+    revalidateTicketViews(ticketId);
 
     await logActivity({
       userId: user.id,

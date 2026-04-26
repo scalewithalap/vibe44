@@ -10,7 +10,7 @@
  * forwarding the specific error_code to /login for user-facing display.
  *
  * WAITLIST GATING:
- * When config.features.waitlist is enabled, this route checks if the
+ * When waitlist mode is enabled, this route checks if the
  * authenticated user's email has been approved on the waitlist.
  * If NOT approved, the newly-created auth user is deleted (via service_role)
  * and the user is redirected to /login?error=waitlist_not_approved.

@@ -89,7 +89,7 @@ function ChartContainer({
       >
         <ChartStyle id={chartId} config={config} />
         {mounted && (
-          <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={150} initialDimension={{ width: 100, height: 100 }}>
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
             {children}
           </ResponsiveContainer>
         )}
