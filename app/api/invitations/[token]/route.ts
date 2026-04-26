@@ -10,6 +10,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { getInvitationByToken } from "@/app/actions/organization";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +30,12 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
   const { token } = await params;
 
   if (!token || token.length > 255) {

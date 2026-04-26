@@ -38,6 +38,7 @@ description: >-
 > | Server Component / Action | `createClient()`            | `@/lib/supabase/server` |
 > | Browser Component         | `createClient()`            | `@/lib/supabase/client` |
 > | Webhook / Service Role    | `createServiceRoleClient()` | `@/lib/supabase/server` |
+> | Admin / Escalation        | `createServiceRoleClient()` | `@/lib/supabase/server` |
 
 ---
 
@@ -185,16 +186,16 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > [!IMPORTANT]
 > **Top 10 Rules (enforced across 78 API routes + 28 server action files):**
 >
-> 1. **NEVER return raw `error.message`** — use generic/translated errors only
+> 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
-> 3. **Select only required columns** — NEVER use `.select()` without explicit fields
+> 3. **Select only required columns** — NEVER use `.select()` without explicit fields. Replace all insecure bare `.select()` queries with explicit column projections.
 > 4. **Guard env vars in factory clients** — throw if `SUPABASE_SECRET_KEY` missing
 > 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` prevents TOCTOU
 > 6. **NEVER send PII to AI providers** — exclude `userId` and `email` from prompts
 > 7. **Validate forms with Zod** — NEVER use `as any` casts or unvalidated `FormData`
 > 8. **Use centralized `logActivity()`** — NEVER use raw `db.insert(activityLogs)`
-> 9. **Rate-limit ALL public endpoints** — IP-based for waitlist, affiliate, guest checkout, contact, voice
-> 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`
+> 9. **Rate-limit ALL endpoints** — Implement `checkRateLimit(request)` early-return pattern across all 41+ public and authenticated API routes, including all Admin and User-management endpoints.
+> 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`. Use index-optimized Drizzle queries (e.g. direct email lookup) instead of O(N) Supabase Admin API calls.
 > 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
 > 12. **Purchases Table Security** — The `purchases` table MUST restrict INSERT/UPDATE/DELETE to `service_role` only. All fulfillment and record creation happens via secure webhook handlers.
 >

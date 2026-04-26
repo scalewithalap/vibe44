@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { config } from "@/lib/config";
 import { isStorageEnabled } from "@/lib/config/app";
@@ -19,6 +19,9 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -43,8 +46,14 @@ type AllowedBucket = (typeof config.storage.allowedBuckets)[number];
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Feature gate: uploads
     if (!isStorageEnabled()) {
       return NextResponse.json(

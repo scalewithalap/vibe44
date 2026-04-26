@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
   if (!isReceiverConfigured()) {
     log.warn("[QStash] Receiver not configured - skipping verification");
     // In development, allow unverified requests ONLY if explicitly opted in
-    if (isDevMode() && process.env.QSTASH_ALLOW_DEV_BYPASS === "true") {
+    if (isDevMode() && process.env.QSTASH_ALLOW_DEV_BYPASS === "true" && !process.env.VERCEL_ENV) {
       log.warn(
         "[QStash] ⚠️ DEV BYPASS ACTIVE — signature verification skipped. " +
           "Disable by removing QSTASH_ALLOW_DEV_BYPASS from .env",

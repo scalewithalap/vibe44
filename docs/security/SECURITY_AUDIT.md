@@ -148,7 +148,7 @@ if (!parsed.success) {
 }
 ```
 
-**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement.
+**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. Client-facing API responses (e.g. `support/chat`) are explicitly sanitized to remove verbose Zod validation error strings, preventing internal schema structures from leaking.
 
 ### XSS Prevention in Emails
 
@@ -253,6 +253,12 @@ Upstash Redis in `proxy.ts` middleware:
 | Pro     | Configured      | Per-tier |
 
 Limits defined in `lib/config/pricing.ts` — single source of truth.
+
+### Route-Level API Rate Limiting
+
+Beyond the edge middleware, an exhaustive inline `checkRateLimit(request)` higher-order function pattern enforces rate limiting at the route handler level.
+
+**Verified:** Enforced across 41+ public and authenticated API route handlers, including all Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
 
 ### Circuit Breaker
 

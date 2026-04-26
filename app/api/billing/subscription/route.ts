@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles, subscriptions } from "@/lib/db/schema";
@@ -17,6 +17,9 @@ import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { getDefaultTierId } from "@/lib/config/pricing";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -31,8 +34,14 @@ export const dynamic = "force-dynamic";
  * GET /api/billing/subscription
  * =============================================================================
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tBilling = await getTranslations("Billing.serverActions");
 
     const supabase = await createClient();

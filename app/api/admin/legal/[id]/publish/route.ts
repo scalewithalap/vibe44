@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import {
   publishLegalDocument,
@@ -18,6 +18,8 @@ import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +34,17 @@ const idParamSchema = z.object({
  * @returns JSON response
  */
 export async function POST(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });
@@ -72,11 +80,17 @@ export async function POST(
  * @returns JSON response
  */
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const admin = await verifyAdmin();
     if (!admin) {
       return NextResponse.json({ error: t("forbidden") }, { status: 403 });

@@ -22,6 +22,9 @@ import { generateEmbedding } from "@/lib/ai/embeddings";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
+
 import {
   parseBooleanQueryParam,
   parsePaginationQuery,
@@ -65,6 +68,12 @@ const KnowledgeBaseListQuerySchema = z.object({
  */
 export async function GET(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
@@ -152,6 +161,12 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
@@ -240,6 +255,12 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
@@ -320,6 +341,12 @@ const UpdateDocSchema = z.object({
  */
 export async function PATCH(request: NextRequest) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 

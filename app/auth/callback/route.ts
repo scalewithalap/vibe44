@@ -118,12 +118,7 @@ export async function GET(request: Request) {
           // Delete the newly-created user via service_role client
           // (Supabase creates the auth.user BEFORE our callback runs)
           try {
-            const { createClient: createAdminClient } =
-              await import("@supabase/supabase-js");
-            const adminClient = createAdminClient(
-              process.env.NEXT_PUBLIC_SUPABASE_URL!,
-              process.env.SUPABASE_SECRET_KEY!,
-            );
+            const adminClient = createServiceRoleClient();
             await adminClient.auth.admin.deleteUser(user.id);
           } catch (deleteError) {
             log.error("[auth/callback] Failed to delete unapproved user");

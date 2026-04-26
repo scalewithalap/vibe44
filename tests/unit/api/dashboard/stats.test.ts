@@ -87,6 +87,29 @@ vi.mock("@/lib/db", () => ({
 // TESTS
 // =============================================================================
 
+// Mock rate limiting
+vi.mock("@/lib/ratelimit/with-rate-limit", () => ({
+  checkRateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+}));
+
+vi.mock("@/lib/ratelimit", () => ({
+  createRateLimitResponse: vi.fn(),
+  rateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+  getRateLimitHeaders: vi.fn().mockReturnValue({}),
+  isRateLimitingEnabled: vi.fn().mockReturnValue(false),
+}));
+
+// Helper: create mock NextRequest for handler calls
+const mockNextRequest = (method = "GET", body?: any) => {
+  const url = "http://localhost:3000/api/test";
+  const init: RequestInit = {
+    method,
+    headers: { "Content-Type": "application/json", "x-real-ip": "127.0.0.1" },
+  };
+  if (body) init.body = JSON.stringify(body);
+  return new Request(url, init) as any;
+};
+
 describe("Dashboard Stats API Route", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -98,7 +121,7 @@ describe("Dashboard Stats API Route", () => {
     });
 
     const { GET } = await import("@/app/api/dashboard/stats/route");
-    const response = await GET();
+    const response = await GET(mockNextRequest());
     const body = await response.json();
 
     expect(response.status).toBe(401);
@@ -127,7 +150,7 @@ describe("Dashboard Stats API Route", () => {
       ); // Profile
 
     const { GET } = await import("@/app/api/dashboard/stats/route");
-    const response = await GET();
+    const response = await GET(mockNextRequest());
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -154,7 +177,7 @@ describe("Dashboard Stats API Route", () => {
       .mockReturnValueOnce(createQueryChain([])); // Profile
 
     const { GET } = await import("@/app/api/dashboard/stats/route");
-    const response = await GET();
+    const response = await GET(mockNextRequest());
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -177,7 +200,7 @@ describe("Dashboard Stats API Route", () => {
     });
 
     const { GET } = await import("@/app/api/dashboard/stats/route");
-    const response = await GET();
+    const response = await GET(mockNextRequest());
     const body = await response.json();
 
     expect(response.status).toBe(500);

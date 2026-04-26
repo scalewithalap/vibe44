@@ -47,6 +47,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { log } from "@/lib/system/logger";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 
 const requestSchema = z.object({
   // Define expected request body
@@ -65,7 +66,11 @@ const querySchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Authenticate
+    // 1. Enforce Rate Limiting (MANDATORY)
+    const rateLimitResponse = await checkRateLimit(request);
+    if (rateLimitResponse) return rateLimitResponse;
+
+    // 2. Authenticate
     const supabase = await createClient();
     const {
       data: { user },
@@ -76,18 +81,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Validate input before touching Drizzle
+    // 3. Validate input before touching Drizzle
     const body = await request.json();
     const parsed = requestSchema.safeParse(body);
 
     if (!parsed.success) {
+      // NEVER return parsed.error.flatten() to the client (prevents schema disclosure)
       return NextResponse.json(
-        { error: "Invalid request", details: parsed.error.flatten() },
+        { error: "Invalid request payload" },
         { status: 400 },
       );
     }
 
-    // 3. Business logic; Drizzle reads use explicit field projections
+    // 4. Business logic; Drizzle reads use explicit field projections
     const result = await processRequest(parsed.data, user.id);
 
     // 4. Return response

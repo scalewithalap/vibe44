@@ -19,6 +19,8 @@ import { isSupportTicketsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +44,12 @@ export async function GET(
   const tCommon = await getTranslations("serverErrors");
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {

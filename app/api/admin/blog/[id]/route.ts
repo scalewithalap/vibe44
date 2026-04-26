@@ -11,7 +11,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { posts } from "@/lib/db/schema";
@@ -19,6 +19,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { isBlogEnabled } from "@/lib/config/app";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -51,13 +53,19 @@ const idParamSchema = z.object({
  * @returns JSON response
  */
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const guarded = blogGuard();
   if (guarded) return guarded;
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();
@@ -122,13 +130,19 @@ export async function GET(
  * @returns JSON response
  */
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const guarded = blogGuard();
   if (guarded) return guarded;
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tAdmin = await getTranslations("SuperAdmin.serverActions");
     const tCommon = await getTranslations("serverErrors");
 
@@ -193,13 +207,19 @@ export async function PATCH(
  * @returns JSON response
  */
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const guarded = blogGuard();
   if (guarded) return guarded;
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const tCommon = await getTranslations("serverErrors");
 
     const admin = await verifyAdmin();

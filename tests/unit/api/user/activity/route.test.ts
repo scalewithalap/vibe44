@@ -38,6 +38,18 @@ vi.mock("@/lib/activity", () => ({
 // =============================================================================
 // TESTS
 // =============================================================================
+
+// Mock rate limiting
+vi.mock("@/lib/ratelimit/with-rate-limit", () => ({
+  checkRateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+}));
+
+vi.mock("@/lib/ratelimit", () => ({
+  createRateLimitResponse: vi.fn(),
+  rateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+  getRateLimitHeaders: vi.fn().mockReturnValue({}),
+  isRateLimitingEnabled: vi.fn().mockReturnValue(false),
+}));
 
 describe("User Activity API Route", () => {
   beforeEach(() => {
@@ -50,7 +62,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(401);
@@ -79,7 +91,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -105,7 +117,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -127,7 +139,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -156,7 +168,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(200);
@@ -172,17 +184,17 @@ describe("User Activity API Route", () => {
 
     // Test with explicit limit
     const req1 = new Request("http://localhost/api/user/activity?limit=10");
-    await GET(req1);
+    await GET(req1 as any);
     expect(mockGetUserActivityLogs).toHaveBeenCalledWith("user-123", 10);
 
     // Test with default limit (50)
     const req2 = new Request("http://localhost/api/user/activity");
-    await GET(req2);
+    await GET(req2 as any);
     expect(mockGetUserActivityLogs).toHaveBeenCalledWith("user-123", 50);
 
     // Test with max limit bound (100)
     const req3 = new Request("http://localhost/api/user/activity?limit=200");
-    await GET(req3);
+    await GET(req3 as any);
     expect(mockGetUserActivityLogs).toHaveBeenCalledWith("user-123", 100);
   });
 
@@ -195,7 +207,7 @@ describe("User Activity API Route", () => {
 
     const { GET } = await import("@/app/api/user/activity/route");
     const req = new Request("http://localhost/api/user/activity");
-    const response = await GET(req);
+    const response = await GET(req as any);
     const body = await response.json();
 
     expect(response.status).toBe(500);

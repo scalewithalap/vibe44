@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { projects, profiles } from "@/lib/db/schema";
@@ -19,6 +19,9 @@ import { isProjectsEnabled } from "@/lib/config/app";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +42,13 @@ const projectSchema = z.object({
  * POST - Create a new project
  * =============================================================================
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
   if (!isProjectsEnabled()) {
     return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
   }
@@ -83,7 +92,13 @@ export async function GET() {
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
   if (!isProjectsEnabled()) {
     return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
   }

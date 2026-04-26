@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
@@ -18,6 +18,9 @@ import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -37,9 +40,15 @@ const updateOnboardingSchema = z.object({
  * PATCH - Update onboarding progress
  * =============================================================================
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -74,9 +83,15 @@ export async function GET() {
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

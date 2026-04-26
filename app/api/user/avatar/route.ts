@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
@@ -21,6 +21,9 @@ import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -50,9 +53,15 @@ const avatarConfirmSchema = z.object({
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Feature gate: uploads
     if (!isStorageEnabled()) {
       return NextResponse.json(
@@ -154,9 +163,15 @@ export async function POST(request: Request) {
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function PATCH(request: Request) {
+export async function PATCH(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -212,9 +227,15 @@ export async function PATCH(request: Request) {
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

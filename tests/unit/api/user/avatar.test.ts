@@ -125,7 +125,7 @@ vi.mock("next/cache", () => ({
 }));
 
 // Utility for creating mock requests
-function createMockRequest(body?: any): Request {
+function createMockRequest(body?: any): any {
   return {
     json: vi.fn().mockResolvedValue(body),
   } as unknown as Request;
@@ -144,6 +144,29 @@ async function expectResponse(
   }
 }
 
+// Mock rate limiting
+vi.mock("@/lib/ratelimit/with-rate-limit", () => ({
+  checkRateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+}));
+
+vi.mock("@/lib/ratelimit", () => ({
+  createRateLimitResponse: vi.fn(),
+  rateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+  getRateLimitHeaders: vi.fn().mockReturnValue({}),
+  isRateLimitingEnabled: vi.fn().mockReturnValue(false),
+}));
+
+// Helper: create mock NextRequest for handler calls
+const mockNextRequest = (method = "GET", body?: any) => {
+  const url = "http://localhost:3000/api/test";
+  const init: RequestInit = {
+    method,
+    headers: { "Content-Type": "application/json", "x-real-ip": "127.0.0.1" },
+  };
+  if (body) init.body = JSON.stringify(body);
+  return new Request(url, init) as any;
+};
+
 describe("Avatar API Handler", () => {
   beforeEach(async () => {
     vi.clearAllMocks();
@@ -158,20 +181,20 @@ describe("Avatar API Handler", () => {
     it("should return 403 if storage is not enabled", async () => {
       (isStorageEnabled as any).mockReturnValue(false);
       const req = createMockRequest({});
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 403, { error: "File uploads are not enabled" });
     });
 
     it("should return 401 if user is not authenticated", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null }, error: null });
       const req = createMockRequest({ contentType: "image/jpeg" });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 401, { error: "unauthorized" });
     });
 
     it("should return 400 if body is invalid or missing contentType", async () => {
       const req = createMockRequest({ invalidKey: "value" });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 400, {
         error: "invalidRequest. Required: { contentType }",
       });
@@ -181,7 +204,7 @@ describe("Avatar API Handler", () => {
       const req = {
         json: vi.fn().mockRejectedValue(new Error("Parse error")),
       } as unknown as Request;
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 400, {
         error: "invalidRequest. Required: { contentType }",
       });
@@ -189,7 +212,7 @@ describe("Avatar API Handler", () => {
 
     it("should return 400 if contentType is not allowed", async () => {
       const req = createMockRequest({ contentType: "application/pdf" });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 400, {
         error: expect.stringContaining("invalidFile"),
       });
@@ -200,7 +223,7 @@ describe("Avatar API Handler", () => {
         contentType: "image/jpeg",
         fileSize: 3 * 1024 * 1024, // 3MB
       });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 400, {
         error: expect.stringContaining("fileTooLarge"),
       });
@@ -212,7 +235,7 @@ describe("Avatar API Handler", () => {
         error: new Error("Storage error"),
       });
       const req = createMockRequest({ contentType: "image/jpeg" });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 500, { error: "generateUrlFailed" });
     });
 
@@ -221,7 +244,7 @@ describe("Avatar API Handler", () => {
         new Error("Unexpected error"),
       );
       const req = createMockRequest({ contentType: "image/jpeg" });
-      const res = await POST(req);
+      const res = await POST(req as any);
       await expectResponse(res, 500, { error: "uploadFailed" });
     });
 
@@ -235,7 +258,7 @@ describe("Avatar API Handler", () => {
       });
 
       const req = createMockRequest({ contentType: "image/png" });
-      const res = await POST(req);
+      const res = await POST(req as any);
 
       await expectResponse(res, 200, {
         signedUrl: "https://signed.url",
@@ -252,13 +275,13 @@ describe("Avatar API Handler", () => {
       const req = createMockRequest({
         publicUrl: "https://example.com/avatar.jpg",
       });
-      const res = await PATCH(req);
+      const res = await PATCH(req as any);
       await expectResponse(res, 401, { error: "unauthorized" });
     });
 
     it("should return 400 if body is invalid or missing publicUrl", async () => {
       const req = createMockRequest({ invalidKey: "value" });
-      const res = await PATCH(req);
+      const res = await PATCH(req as any);
       await expectResponse(res, 400, {
         error: "invalidRequest. Required: { publicUrl }",
       });
@@ -268,7 +291,7 @@ describe("Avatar API Handler", () => {
       const req = {
         json: vi.fn().mockRejectedValue(new Error("Parse error")),
       } as unknown as Request;
-      const res = await PATCH(req);
+      const res = await PATCH(req as any);
       await expectResponse(res, 400, {
         error: "invalidRequest. Required: { publicUrl }",
       });
@@ -281,7 +304,7 @@ describe("Avatar API Handler", () => {
       const req = createMockRequest({
         publicUrl: "https://example.com/avatar.jpg",
       });
-      const res = await PATCH(req);
+      const res = await PATCH(req as any);
       await expectResponse(res, 500, { error: "updateFailed" });
     });
 
@@ -291,7 +314,7 @@ describe("Avatar API Handler", () => {
       const req = createMockRequest({
         publicUrl: "https://example.com/avatar.jpg",
       });
-      const res = await PATCH(req);
+      const res = await PATCH(req as any);
 
       expect(mockUpdate).toHaveBeenCalled();
       expect(mockSet).toHaveBeenCalledWith(
@@ -319,7 +342,7 @@ describe("Avatar API Handler", () => {
   describe("DELETE /api/user/avatar", () => {
     it("should return 401 if user is not authenticated", async () => {
       mockGetUser.mockResolvedValueOnce({ data: { user: null }, error: null });
-      const res = await DELETE();
+      const res = await DELETE(mockNextRequest("DELETE"));
       await expectResponse(res, 401, { error: "unauthorized" });
     });
 
@@ -327,12 +350,12 @@ describe("Avatar API Handler", () => {
       mockUpdate.mockImplementationOnce(() => {
         throw new Error("DB error");
       });
-      const res = await DELETE();
+      const res = await DELETE(mockNextRequest("DELETE"));
       await expectResponse(res, 500, { error: "deleteFailed" });
     });
 
     it("should return 200 after successfully removing avatars", async () => {
-      const res = await DELETE();
+      const res = await DELETE(mockNextRequest("DELETE"));
 
       expect(mockRemove).toHaveBeenCalledWith([
         "user-123/avatar.jpg",

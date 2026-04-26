@@ -19,6 +19,9 @@ import { and, asc, eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -50,6 +53,12 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -144,6 +153,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -219,6 +234,12 @@ export async function DELETE(request: NextRequest, { params }: RouteParams) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

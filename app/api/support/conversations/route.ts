@@ -19,6 +19,9 @@ import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { parsePaginationQuery } from "@/lib/validations/query";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +44,12 @@ export async function GET(request: NextRequest) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },
@@ -145,6 +154,12 @@ export async function POST(request: NextRequest) {
   const tSupport = await getTranslations("Support");
   const tServerErrors = await getTranslations("serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

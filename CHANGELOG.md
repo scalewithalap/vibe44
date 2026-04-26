@@ -167,12 +167,12 @@
 - **CSRF** — Enforce HMAC-bound double-submit cookie validation with user binding, future-timestamp guard, 1-hour expiry, `httpOnly` cookie, and auto-injection
 - **XSS** — Use `lib/security/xss.ts` input sanitization and per-request CSP nonces with `'strict-dynamic'`
 - **HSTS** — Enforce 2-year `max-age`, `includeSubDomains`, and `preload`
-- **Rate Limiting** — Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent
+- **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 41+ API handlers, including all Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
-- **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes
+- **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 - **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
-- **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction
-- **Pagination** — Support cursor-based (max 100) and offset-based (max 200) pagination
+- **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction. Replace all insecure bare `.select()` queries with explicit column projections across API routes and Server Actions.
+- **Pagination & Optimization** — Support cursor-based (max 100) and offset-based (max 200) pagination. Refactor user lookups to use index-optimized Drizzle queries instead of O(N) Supabase Admin API calls.
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation
 - **Centralized Auth** — Use `verifyAdmin()` and `requireUser()` / `getUser()` from `lib/auth/server`
 - **GDPR** — Anonymize IP via SHA-256 hashing and gate Sentry `sendDefaultPii` behind env vars
@@ -210,9 +210,9 @@
 ### 🔧 Server Action Architecture
 
 - **`ActionResult` Type** — Use single canonical response type across all 27 server action files
-- **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions
+- **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions. Standardize all Admin client instantiations to `createServiceRoleClient()`.
 - **Mutation Lifecycle** — Normalize audited actions to auth → Zod validation → Drizzle mutation → `revalidatePath()` / `revalidateTag(..., "max")`
-- **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and admin blog queries
+- **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and admin blog queries. Refactor queries to avoid `.select()` without field specifications.
 - **Error Handler** — Use `handleActionError()` for consistent `{ success, error }` responses
 - **Activity Logging** — Support `logActivity()` with 36 typed `ActivityAction` strings
 - **Cursor Pagination** — Provide `{ data, nextCursor, hasMore }` for paginated modules

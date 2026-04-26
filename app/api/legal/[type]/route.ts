@@ -9,11 +9,13 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getPublishedLegalDocument } from "@/lib/legal-generator";
 import type { LegalDocType } from "@/lib/db/schema";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -31,10 +33,16 @@ const VALID_TYPES: LegalDocType[] = [
  * @returns JSON response
  */
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ type: string }> },
 ) {
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const { type } = await params;
     const { searchParams } = new URL(request.url);
     const locale = searchParams.get("locale") || "en";

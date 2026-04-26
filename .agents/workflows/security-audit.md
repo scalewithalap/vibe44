@@ -49,6 +49,7 @@ if (error || !user) {
 
 Verify resource ownership:
 
+
 ```typescript
 const [record] = await db
   .select({ id: table.id, userId: table.userId })
@@ -70,7 +71,9 @@ const schema = z.object({
 });
 
 const parsed = schema.safeParse(input);
-if (!parsed.success) return { success: false, error: parsed.error.flatten() };
+// ❌ NEVER return parsed.error.flatten() directly to the client
+// ✅ Return a generic error message
+if (!parsed.success) return { success: false, error: "Invalid input payload" };
 ```
 
 ## 4. SQL Injection Prevention

@@ -21,6 +21,9 @@ import { isSupportTicketsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { parsePaginationQuery } from "@/lib/validations/query";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 const statusSchema = z
   .enum(["open", "in_progress", "waiting", "resolved", "closed"])
@@ -35,6 +38,12 @@ export const dynamic = "force-dynamic";
  * @returns JSON response
  */
 export async function GET(request: NextRequest) {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
   if (!isSupportTicketsEnabled()) {
     return NextResponse.json({ error: "Feature disabled" }, { status: 404 });
   }

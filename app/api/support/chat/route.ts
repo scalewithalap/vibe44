@@ -220,11 +220,9 @@ export async function POST(request: NextRequest) {
     const parsed = ChatRequestSchema.safeParse(body);
 
     if (!parsed.success) {
+      log.error("[Chat] Validation error:", parsed.error.flatten());
       return NextResponse.json(
-        {
-          error: tServerErrors("invalidRequest"),
-          details: parsed.error.flatten(),
-        },
+        { error: tServerErrors("invalidRequest") },
         { status: 400 },
       );
     }

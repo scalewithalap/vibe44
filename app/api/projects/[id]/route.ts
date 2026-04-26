@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { projects } from "@/lib/db/schema";
@@ -18,6 +18,8 @@ import { getTranslations } from "next-intl/server";
 import { isProjectsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +43,7 @@ const updateProjectSchema = z.object({
  * =============================================================================
  */
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   if (!isProjectsEnabled()) {
@@ -50,6 +52,12 @@ export async function DELETE(
 
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const { id } = await params;
 
     // Validate UUID format
@@ -86,7 +94,7 @@ export async function DELETE(
  * @returns JSON response
  */
 export async function PATCH(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   if (!isProjectsEnabled()) {
@@ -95,6 +103,12 @@ export async function PATCH(
 
   const t = await getTranslations("Common.serverErrors");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const { id } = await params;
 
     // Validate UUID format

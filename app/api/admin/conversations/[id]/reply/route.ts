@@ -15,6 +15,8 @@ import { verifyAdmin } from "@/lib/admin";
 import { addMessage } from "@/lib/ai/conversations";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +40,12 @@ export async function POST(
   const tCommon = await getTranslations("serverErrors");
 
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     // Verify admin access
     const admin = await verifyAdmin();
     if (!admin) {

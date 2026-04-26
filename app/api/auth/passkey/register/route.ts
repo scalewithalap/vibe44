@@ -31,6 +31,9 @@ import { config } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
+
+import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
+import { createRateLimitResponse } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +74,12 @@ const verifyRegisterSchema = z.object({
 export async function POST(request: NextRequest) {
   const tAuth = await getTranslations("Auth.serverActions");
   try {
+    // Rate limit
+    const rateLimitResult = await checkRateLimit(request);
+    if (!rateLimitResult.success) {
+      return createRateLimitResponse(rateLimitResult);
+    }
+
     const supabase = await createClient();
     const {
       data: { user },

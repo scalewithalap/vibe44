@@ -78,6 +78,29 @@ vi.mock("@/lib/admin/impersonation", () => ({
 // TESTS
 // =============================================================================
 
+// Mock rate limiting
+vi.mock("@/lib/ratelimit/with-rate-limit", () => ({
+  checkRateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+}));
+
+vi.mock("@/lib/ratelimit", () => ({
+  createRateLimitResponse: vi.fn(),
+  rateLimit: vi.fn().mockResolvedValue({ success: true, limit: 100, remaining: 99, reset: 0 }),
+  getRateLimitHeaders: vi.fn().mockReturnValue({}),
+  isRateLimitingEnabled: vi.fn().mockReturnValue(false),
+}));
+
+// Helper: create mock NextRequest for handler calls
+const mockNextRequest = (method = "GET", body?: any) => {
+  const url = "http://localhost:3000/api/test";
+  const init: RequestInit = {
+    method,
+    headers: { "Content-Type": "application/json", "x-real-ip": "127.0.0.1" },
+  };
+  if (body) init.body = JSON.stringify(body);
+  return new Request(url, init) as any;
+};
+
 describe("User Profile API", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -91,7 +114,7 @@ describe("User Profile API", () => {
       });
 
       const { GET } = await import("@/app/api/user/profile/route");
-      const response = await GET();
+      const response = await GET(mockNextRequest());
       const body = await response.json();
 
       expect(response.status).toBe(401);
@@ -120,7 +143,7 @@ describe("User Profile API", () => {
       });
 
       const { GET } = await import("@/app/api/user/profile/route");
-      const response = await GET();
+      const response = await GET(mockNextRequest());
       const body = await response.json();
 
       expect(response.status).toBe(200);
@@ -154,7 +177,7 @@ describe("User Profile API", () => {
       });
 
       const { GET } = await import("@/app/api/user/profile/route");
-      const response = await GET();
+      const response = await GET(mockNextRequest());
       const body = await response.json();
 
       expect(response.status).toBe(200);
@@ -177,7 +200,7 @@ describe("User Profile API", () => {
       });
 
       const { GET } = await import("@/app/api/user/profile/route");
-      const response = await GET();
+      const response = await GET(mockNextRequest());
       const body = await response.json();
 
       expect(response.status).toBe(404);
@@ -188,7 +211,7 @@ describe("User Profile API", () => {
       mockGetUser.mockRejectedValue(new Error("Database connection failed"));
 
       const { GET } = await import("@/app/api/user/profile/route");
-      const response = await GET();
+      const response = await GET(mockNextRequest());
       const body = await response.json();
 
       expect(response.status).toBe(500);
@@ -208,7 +231,7 @@ describe("User Profile API", () => {
         method: "PATCH",
         body: JSON.stringify({ fullName: "New Name" }),
       });
-      const response = await PATCH(request);
+      const response = await PATCH(request as any);
       const body = await response.json();
 
       expect(response.status).toBe(401);
@@ -241,7 +264,7 @@ describe("User Profile API", () => {
         method: "PATCH",
         body: JSON.stringify(updateData),
       });
-      const response = await PATCH(request);
+      const response = await PATCH(request as any);
       const body = await response.json();
 
       expect(response.status).toBe(200);
@@ -260,7 +283,7 @@ describe("User Profile API", () => {
         method: "PATCH",
         body: JSON.stringify({ fullName: "" }), // Min 1 character required by schema
       });
-      const response = await PATCH(request);
+      const response = await PATCH(request as any);
       const body = await response.json();
 
       expect(response.status).toBe(400);
@@ -282,7 +305,7 @@ describe("User Profile API", () => {
         method: "PATCH",
         body: JSON.stringify({ fullName: "New Name" }),
       });
-      const response = await PATCH(request);
+      const response = await PATCH(request as any);
       const body = await response.json();
 
       expect(response.status).toBe(500);

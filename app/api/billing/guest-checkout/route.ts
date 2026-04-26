@@ -25,6 +25,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { eq } from "drizzle-orm";
 import { profiles } from "@/lib/db/schema";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
@@ -43,6 +44,7 @@ import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
 export const dynamic = "force-dynamic";
 
@@ -121,11 +123,13 @@ export async function POST(request: NextRequest) {
         createError.status === 422;
 
       if (isExistingUser) {
-        const { data: listData } = await supabaseAdmin.auth.admin.listUsers({
-          page: 1,
-          perPage: 1000,
-        });
-        const existingUser = listData?.users?.find((u) => u.email === email);
+        // Look up existing user by email via profiles table (avoids pagination ceiling)
+        const [existingProfile] = await db
+          .select({ id: profiles.id })
+          .from(profiles)
+          .where(eq(profiles.email, email))
+          .limit(1);
+        const existingUser = existingProfile ?? null;
 
         if (existingUser) {
           userId = existingUser.id;
@@ -233,10 +237,27 @@ export async function POST(request: NextRequest) {
     }
 
     // -------------------------------------------------------------------------
-    // 6. Build success/cancel URLs
+    // 6. Build success/cancel URLs (same-origin enforced)
     // -------------------------------------------------------------------------
-    const successUrl = `${baseUrl}/checkout/success?plan=${tierId}&guest=true`;
-    const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
+    const CHECKOUT_SUCCESS_PATHS = ["/checkout/success"] as const;
+    const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
+    const successUrl = buildSameOriginUrl(undefined, {
+      baseUrl,
+      fallbackPath: `/checkout/success?plan=${tierId}&guest=true`,
+      allowedPathPrefixes: CHECKOUT_SUCCESS_PATHS,
+    });
+    const cancelUrl = buildSameOriginUrl(undefined, {
+      baseUrl,
+      fallbackPath: "/pricing?checkout=cancelled",
+      allowedPathPrefixes: CHECKOUT_CANCEL_PATHS,
+    });
+
+    if (!successUrl || !cancelUrl) {
+      return NextResponse.json(
+        { error: tBilling("invalidInput") },
+        { status: 400 },
+      );
+    }
 
     // -------------------------------------------------------------------------
     // 7. Read referral cookie for affiliate tracking
