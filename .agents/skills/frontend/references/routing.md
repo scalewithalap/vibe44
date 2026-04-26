@@ -50,3 +50,7 @@ app/
 - `/billing` — Subscription management
 - `/onboarding` — Multi-step user onboarding
 - `/admin` — Super-admin panel
+
+Billing and checkout return URLs must stay same-origin. Approved return paths are
+`/checkout/success`, `/pricing`, `/billing`, `/dashboard/settings`, and
+`/dashboard/organization/settings`.

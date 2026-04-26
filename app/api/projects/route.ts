@@ -56,7 +56,15 @@ export async function GET() {
     }
 
     const userProjects = await db
-      .select()
+      .select({
+        id: projects.id,
+        userId: projects.userId,
+        title: projects.title,
+        description: projects.description,
+        status: projects.status,
+        createdAt: projects.createdAt,
+        updatedAt: projects.updatedAt,
+      })
       .from(projects)
       .where(eq(projects.userId, user.id))
       .orderBy(projects.createdAt);
@@ -129,7 +137,15 @@ export async function POST(request: Request) {
         description,
         status: status || "active",
       })
-      .returning();
+      .returning({
+        id: projects.id,
+        userId: projects.userId,
+        title: projects.title,
+        description: projects.description,
+        status: projects.status,
+        createdAt: projects.createdAt,
+        updatedAt: projects.updatedAt,
+      });
 
     return NextResponse.json(newProject, { status: 201 });
   } catch (error) {

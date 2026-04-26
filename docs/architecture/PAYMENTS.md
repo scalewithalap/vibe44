@@ -192,6 +192,24 @@ syncSubscriptionToDb():
 Active subscription on refresh
 ```
 
+### Redirect URL Control
+
+Checkout and billing-portal redirects are user-visible trust boundaries. All
+provider return URLs are built server-side with `lib/security/redirects.ts`
+using `config.app.url` as the canonical origin.
+
+Allowed paths:
+
+- `/checkout/success`
+- `/pricing`
+- `/billing`
+- `/dashboard/organization/settings`
+
+Server Actions, REST routes, and oRPC billing procedures reject malformed,
+external, or non-allowlisted redirect targets before calling a provider. Provider
+SDK errors stay in logs/Sentry; clients receive stable translated billing
+errors.
+
 ## Billing Portal Sync
 
 Customer portal changes are synchronized in two paths:
@@ -235,13 +253,13 @@ This architecture ensures that digital assets are never exposed via public URLs 
 
 ## 🔗 Webhook Setup
 
-| Provider      | URL                           | Required Events                                                                                                                                    |
-| :------------ | :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/paused/resumed/deleted`, `invoice.paid/payment_failed`                      |
-| Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                          |
-| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered`         |
-| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/on_hold/expired`                                    |
-| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                                 |
+| Provider      | URL                           | Required Events                                                                                                                            |
+| :------------ | :---------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| Stripe        | `/api/webhooks/stripe`        | `checkout.session.completed`, `customer.subscription.created/updated/paused/resumed/deleted`, `invoice.paid/payment_failed`                |
+| Polar         | `/api/webhooks/polar`         | `checkout.created/updated/expired`, `order.created/paid`, `subscription.created/active/updated/canceled/past_due/revoked`                  |
+| Lemon Squeezy | `/api/webhooks/lemon-squeezy` | `order_created`, `subscription_created/updated/cancelled/resumed/expired/paused/unpaused/payment_success/payment_failed/payment_recovered` |
+| Dodo          | `/api/webhooks/dodo`          | `payment.succeeded/failed`, `subscription.active/renewed/plan_changed/updated/cancelled/failed/on_hold/expired`                            |
+| Creem         | `/api/webhooks/creem`         | `checkout.completed`, `subscription.active/trialing/paid/canceled/scheduled_cancel/expired/paused/update/past_due`                         |
 
 ### Local Testing
 

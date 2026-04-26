@@ -41,6 +41,7 @@ import {
 import { logAuthEvent } from "@/lib/security/alerts";
 import { config as appConfig } from "@/lib/config";
 import { log } from "@/lib/system/logger";
+import { validateCSRFToken } from "@/lib/auth/csrf";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -219,11 +220,26 @@ export async function proxy(request: NextRequest) {
     CSRF_EXEMPT_PREFIXES.some((p) => pathname.startsWith(p)) ||
     CSRF_EXEMPT_EXACT.includes(pathname);
 
-  if (isMutatingApiRequest && !isCSRFExempt) {
+  const requiresCSRFValidation = isMutatingApiRequest && !isCSRFExempt;
+
+  // ---------------------------------------------------------------------------
+  // 3. Refresh the session (keeps auth tokens fresh)
+  // ---------------------------------------------------------------------------
+  const sessionResult = await updateSession(request);
+  let supabaseResponse = sessionResult.supabaseResponse;
+  const { user, supabase } = sessionResult;
+
+  if (requiresCSRFValidation) {
     const csrfHeader = request.headers.get("X-CSRF-Token");
     const csrfCookie = request.cookies.get("__csrf_token")?.value;
+    const isValid =
+      !!user &&
+      !!csrfHeader &&
+      !!csrfCookie &&
+      csrfHeader === csrfCookie &&
+      (await validateCSRFToken(csrfHeader, user.id));
 
-    if (!csrfHeader || !csrfCookie || csrfHeader !== csrfCookie) {
+    if (!isValid) {
       return NextResponse.json(
         {
           error: "Invalid CSRF token",
@@ -232,33 +248,7 @@ export async function proxy(request: NextRequest) {
         { status: 403 },
       );
     }
-
-    // SECURITY: Enforce token expiry (1hr TTL) — matches CSRF_TOKEN_TTL in lib/auth/csrf.ts.
-    // Token format: timestamp.nonce.signature — parse the timestamp and reject stale tokens.
-    // Also rejects future timestamps (>60s clock skew) to prevent crafted far-future tokens.
-    const csrfTimestamp = parseInt(csrfHeader.split(".")[0], 10);
-    const now = Math.floor(Date.now() / 1000);
-    if (
-      isNaN(csrfTimestamp) ||
-      csrfTimestamp > now + 60 ||
-      now - csrfTimestamp > 3600
-    ) {
-      return NextResponse.json(
-        {
-          error: "Expired CSRF token",
-          message: "Please refresh the page and try again.",
-        },
-        { status: 403 },
-      );
-    }
   }
-
-  // ---------------------------------------------------------------------------
-  // 3. Refresh the session (keeps auth tokens fresh)
-  // ---------------------------------------------------------------------------
-  const sessionResult = await updateSession(request);
-  let supabaseResponse = sessionResult.supabaseResponse;
-  const { user, supabase } = sessionResult;
 
   // ---------------------------------------------------------------------------
   // 4. Public route exceptions (bypass protected route check)

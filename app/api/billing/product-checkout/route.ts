@@ -88,7 +88,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: tBilling("invalidInput"),
-          details: parsed.error.flatten().fieldErrors,
         },
         { status: 400 },
       );

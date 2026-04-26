@@ -76,6 +76,7 @@ graph TB
 | Price manipulation     | Tampering       | Server-side lookup from `PRICING_TIERS`, never trusts client   | ✅     |
 | Provider API hang      | DoS             | 30s timeout via AbortController                                | ✅     |
 | Subscription tampering | Tampering       | Service-role-only INSERT/UPDATE RLS                            | ✅     |
+| Redirect phishing      | Spoofing        | Same-origin allowlisted checkout and portal return URLs         | ✅     |
 | PCI data exposure      | Info Disclosure | Zero card storage — delegated to providers via hosted checkout | ✅     |
 
 **Residual Risks:**
@@ -94,6 +95,7 @@ graph TB
 | Prompt injection | Tampering       | System prompt via `systemInstruction` (separated from user content) | ⚠️     |
 | KB poisoning     | Tampering       | Admin-only management (RLS)                                         | ✅     |
 | Credit farming   | DoS             | Per-tier rate limiting,`credits_used` tracking                      | ✅     |
+| Conversation IDOR | Info Disclosure | `getConversationForUser()` verifies authenticated conversation ownership | ✅     |
 | PII in responses | Info Disclosure | System prompt instructs no PII disclosure                           | ⚠️     |
 | API key leak     | Info Disclosure | Server-side only, never in `NEXT_PUBLIC_*`                          | ✅     |
 | Gemini failure   | DoS             | Try-catch + user-friendly error                                     | ✅     |

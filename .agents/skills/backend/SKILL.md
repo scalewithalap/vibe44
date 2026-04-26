@@ -4,12 +4,6 @@ description: >-
   Use when working on Server Actions, API routes, Drizzle schema, Supabase Auth/RBAC,
   payment webhooks, billing, Universal Adapters, rate limiting, backend security, or
   cache invalidation in this codebase.
-license: Proprietary
-compatibility: Requires Node.js 22+, Next.js 16, Drizzle ORM, Supabase, PostgreSQL
-metadata:
-  author: scalewithalap
-  version: "1.0"
-user-invocable: false
 ---
 
 # Backend Architecture
@@ -208,6 +202,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 >
 > **Admin routes:** ALWAYS use `verifyAdmin()` from `@/lib/admin`. Return type: `{ userId, email, role }` — use `.userId`, NEVER `.id`.
 
+**Support conversation ownership:** Treat client-provided `conversationId` as untrusted. Authenticated support-chat routes must resolve it with `getConversationForUser(conversationId, effectiveUserId)` before reading history, appending messages, broadcasting updates, changing status, or creating escalation tickets.
+
 ---
 
 ## Centralized Server Action Utilities
@@ -338,6 +334,8 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
 
+**Same-Origin Provider Redirects:** Checkout success/cancel URLs and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`. Accept only same-origin paths on the approved allowlist; reject arbitrary external URLs before calling a provider.
+
 **Webhook Idempotency Contract:** `logWebhookEventStart()` claims `(provider, event_id)` with Drizzle `onConflictDoUpdate()` against the partial unique index where `event_id IS NOT NULL`. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`.
 
 **Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only. Digital product purchases explicitly bypass active subscription tiers by forcing `tierGranted: null` in the provider adapters, ensuring one-time purchases never accidentally downgrade or overwrite a user's subscription.
@@ -361,7 +359,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** Double-submit cookie (HttpOnly, 1-hour token expiry). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`
+**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
@@ -555,7 +553,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **71 files, 793 tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 815+ tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

@@ -4,20 +4,20 @@
 
 ## Audit Summary
 
-| Property            | Value                                    |
-| :------------------ | :--------------------------------------- |
-| Scope               | Full-stack: frontend, backend, database  |
-| Standard            | OWASP Top 10 (2025)                      |
-| Critical Issues     | 0                                        |
-| High Issues         | 0                                        |
-| Medium Issues       | 0                                        |
-| Low / Informational | 0 actionable                             |
-| Tables Audited      | 32                                       |
-| Server Actions      | 28                                       |
-| API Routes          | 21 (groups)                              |
-| Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 793 across 71 files                      |
-| E2E Tests           | 9 suites (Playwright)                    |
+| Property            | Value                                      |
+| :------------------ | :----------------------------------------- |
+| Scope               | Full-stack: frontend, backend, database    |
+| Standard            | OWASP Top 10 (2025)                        |
+| Critical Issues     | 0                                          |
+| High Issues         | 0                                          |
+| Medium Issues       | 0                                          |
+| Low / Informational | 0 actionable                               |
+| Tables Audited      | 32                                         |
+| Server Actions      | 28                                         |
+| API Routes          | 21 (groups)                                |
+| Webhook Endpoints   | 5 (one per payment provider)               |
+| Unit Tests          | 815+ across 74 files (816 current)         |
+| E2E Tests           | 9 suites (Playwright)                      |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
 ---
@@ -32,15 +32,15 @@ Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (
 
 | Control               | Status | Implementation                                                                                                            |
 | :-------------------- | :----- | :------------------------------------------------------------------------------------------------------------------------ |
-| Session management    | ✅     | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                             |
-| Password requirements | ✅     | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                      |
-| OAuth callback        | ✅     | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                  |
-| MFA enforcement       | ✅     | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Fail-closed: errors redirect to `/login?mfa=error`. |
-| Passkey (WebAuthn)    | ✅     | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.        |
-| Session invalidation  | ✅     | `signOut()` after password reset. `/verified` clears stale sessions.                                                      |
-| Step-Up Auth          | ✅     | High-risk actions (password changes, MFA disablement) require current password re-verification to prevent hijacking.      |
-| Duplicate email       | ✅     | Inspects `identities` array — generic toast, no account existence leak.                                                   |
-| Callback errors       | ✅     | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                      |
+| Session management    | ✅    | Supabase Auth + PKCE. JWTs with `httpOnly`, `secure`, `sameSite=lax` cookies.                                             |
+| Password requirements | ✅    | Zod: min 8 chars. Supabase handles Argon2id hashing.                                                                      |
+| OAuth callback        | ✅    | `/auth/callback` exchanges code server-side. PKCE `code_verifier` prevents interception.                                  |
+| MFA enforcement       | ✅    | Universal via `proxy.ts`. Queries `getAuthenticatorAssuranceLevel()`. Fail-closed: errors redirect to `/login?mfa=error`. |
+| Passkey (WebAuthn)    | ✅    | 60s challenge expiry.`credential_id` + `public_key` in `passkeys` table. Post-login AAL check triggers inline MFA.        |
+| Session invalidation  | ✅    | `signOut()` after password reset. `/verified` clears stale sessions.                                                      |
+| Step-Up Auth          | ✅    | High-risk actions (password changes, MFA disablement) require current password re-verification to prevent hijacking.      |
+| Duplicate email       | ✅    | Inspects `identities` array — generic toast, no account existence leak.                                                 |
+| Callback errors       | ✅    | Parses `error`, `error_code`, `error_description`. Redirects to `/login` with toast.                                      |
 
 ### Server Action Auth Pattern
 
@@ -65,12 +65,12 @@ revalidateTag(CACHE_TAGS.dashboard, "max");
 
 All 32 tables have RLS enabled with data isolation policies.
 
-| Pattern              | SQL                                                                                                                                                            |
-| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User reads own data  | `USING ((select auth.uid()) = user_id)`                                                                                                                        |
-| User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                                                                                   |
-| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
-| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))`                                                           |
+| Pattern              | SQL                                                                                                                                                               |
+| :------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User reads own data  | `USING ((select auth.uid()) = user_id)`                                                                                                                           |
+| User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                                                                                      |
+| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                         |
+| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))`                                                              |
 | Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
 **Verified:** Every table uses `(select auth.uid())` subquery form for per-query caching.
@@ -88,6 +88,13 @@ Every mutation includes ownership gates:
 
 **Verified:** No mutation modifies resources without ownership check.
 
+Authenticated AI support conversations also resolve caller-supplied
+`conversationId` values through `getConversationForUser()` before history reads,
+message inserts, broadcasts, status updates, or escalation ticket creation.
+Guests continue to use local conversation persistence, while authenticated
+conversation IDs are treated as untrusted references until matched to the
+effective user.
+
 ### Super-Admin Protection
 
 - Self-shielding — super-admin accounts cannot be deleted via admin UI
@@ -95,7 +102,6 @@ Every mutation includes ownership gates:
 - Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
 - `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
 - Layout Synchronization — Reactive CSS variables (`--topbar-height`) manage real-time UI reflow across decoupled components (Sidebar, Banner) to eliminate jitter during session transitions
-
 - Activity logging — 36 typed `ActivityAction` categories in `activity_logs`
 - **Resource Safety & Deletion Guards** — Irreversible operations (e.g., deleting projects) require mandatory `AlertDialog` confirmation to prevent accidental data loss.
 - **Resource Capping** — Tier-based limits (defined in `lib/config/pricing.ts`) are enforced server-side and UI-disabled to prevent resource exhaustion and drive conversions.
@@ -116,8 +122,8 @@ Every mutation includes ownership gates:
 
 `lib/security/crypto.ts` — centralized secure random generation:
 
-| Function                     | Backing                         | Used In                                |
-| :--------------------------- | :------------------------------ | :------------------------------------- |
+| Function                     | Backing                           | Used In                                |
+| :--------------------------- | :-------------------------------- | :------------------------------------- |
 | `secureRandomString(length)` | `crypto.randomBytes()` → base36 | Affiliate referral codes, upload paths |
 | `secureRandomHex(length)`    | `crypto.randomBytes()` → hex    | Dodo webhook event IDs                 |
 
@@ -201,20 +207,22 @@ Content-Security-Policy:
 
 - Per-request cryptographic nonce
 - `strict-dynamic` allows trusted script chains
+- JSON-LD scripts receive the same nonce via `<JsonLd nonce={nonce} />`
 - Inline styles permitted (Tailwind CSS requirement)
 
 ### CSRF Protection
 
-Double-submit cookie + future-timestamp guard + 1-hour token expiry:
+HMAC-bound double-submit cookie + future-timestamp guard + 1-hour token expiry:
 
-1. Server generates token with embedded timestamp → `httpOnly` cookie
+1. Server generates token with embedded timestamp, nonce, and user-bound HMAC → `httpOnly` cookie
 2. Client sends via `X-CSRF-Token` header (`csrfFetch()` auto-injection)
 3. Server validates cookie ↔ header match
-4. Future-timestamp guard rejects clock skew attacks
-5. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
-6. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` implements a specialized workaround. It dynamically seeds the `__csrf_token` cookie for authenticated users during the initial document request (page request) by appending a `Set-Cookie` header to the response. This ensures that client-side forms and mutations (using `csrfFetch`) have immediate access to a valid token without requiring a secondary client-side mount or page reload.
+4. Server recomputes the HMAC with the authenticated user ID and rejects forged or cross-user tokens
+5. Future-timestamp guard rejects clock skew attacks
+6. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
+7. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` implements a specialized workaround. It dynamically seeds the `__csrf_token` cookie for authenticated users during the initial document request (page request) by appending a `Set-Cookie` header to the response. This ensures that client-side forms and mutations (using `csrfFetch`) have immediate access to a valid token without requiring a secondary client-side mount or page reload.
 
-**Verified:** All state-mutating requests CSRF-protected. Token TTL enforced in `proxy.ts` middleware.
+**Verified:** All state-mutating requests are CSRF-protected. Token TTL and HMAC/user binding are enforced in `proxy.ts` middleware.
 
 ### Security Headers
 
@@ -258,10 +266,15 @@ Limits defined in `lib/config/pricing.ts` — single source of truth.
 
 When Redis is unavailable:
 
+Production rate limiting is enforced even if Redis credentials are missing. In
+that configuration the edge limiter attempts Redis and fails closed, and
+`/api/health` reports Redis as unhealthy so the deployment cannot be treated as
+launch-ready.
+
 | Rate Limiter                   | Failure Mode    | Rationale                                         |
 | :----------------------------- | :-------------- | :------------------------------------------------ |
 | `rateLimit()` (tier-based)     | **Fail-open**   | Availability over strictness for general requests |
-| `edgeRateLimit()` (middleware) | **Fail-closed** | Security-critical path — block unknown traffic    |
+| `edgeRateLimit()` (middleware) | **Fail-closed** | Security-critical path — block unknown traffic  |
 
 ---
 
@@ -277,12 +290,12 @@ When Redis is unavailable:
 
 | Data             | Protection                                              |
 | :--------------- | :------------------------------------------------------ |
-| Passwords        | Argon2id (Supabase Auth) — never in app                 |
+| Passwords        | Argon2id (Supabase Auth) — never in app               |
 | API keys         | SHA-256 hashed (`key_hash`), original shown once        |
-| Webhook secrets  | Env vars only — never in DB or client                   |
+| Webhook secrets  | Env vars only — never in DB or client                 |
 | IP addresses     | SHA-256 hashing before affiliate storage (GDPR)         |
 | PII in analytics | Email excluded from `trackSignup()`. Sentry PII opt-in. |
-| Passkey keys     | Public key only — private key never leaves device       |
+| Passkey keys     | Public key only — private key never leaves device     |
 
 ### Pagination & Memory
 
@@ -333,17 +346,17 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Secret                | Rotation                | Owner          | Notes                                |
 | :-------------------- | :---------------------- | :------------- | :----------------------------------- |
-| `SUPABASE_SECRET_KEY` | On compromise           | Platform admin | Dashboard → Settings → API Keys      |
-| Stripe API key        | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
-| Creem API key         | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
-| Polar access token    | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
-| LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Webhook secrets (×5)  | On compromise           | Billing admin  | Update provider + env simultaneously |
+| `SUPABASE_SECRET_KEY` | On compromise           | Platform admin | Dashboard → Settings → API Keys  |
+| Stripe API key        | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll    |
+| Creem API key         | Quarterly / compromise  | Billing admin  | Dashboard → API Settings           |
+| Polar access token    | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API       |
+| Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys               |
+| LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API       |
+| Webhook secrets (×5) | On compromise           | Billing admin  | Update provider + env simultaneously |
 | `NEXT_AUTH_SECRET`    | On compromise           | DevOps         | Requires user re-authentication      |
-| `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
-| `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials          |
-| Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database           |
+| `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid    |
+| `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials        |
+| Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database         |
 | JWT signing key       | Managed by Supabase     | N/A            | Auto-rotated internally              |
 
 **Rotation Procedure:**
@@ -361,16 +374,16 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |    71 |   793 | Actions, utilities, config, payments, auth, security, services |
-| E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
-| E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
-| E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
-| E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection                                 |
-| E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members                                 |
-| E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination                         |
-| E2E: MFA      | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                            |
-| E2E: Passkeys | Playwright |     1 |     — | WebAuthn registration, security tab UI                         |
-| E2E: Example  | Playwright |     1 |     — | Template for new E2E tests                                     |
+| Unit          | Vitest     |    74 |  815+ | Actions, utilities, config, payments, auth, security, services |
+| E2E: Auth     | Playwright |     1 |   — | Signup, login, reset, sessions                                 |
+| E2E: Admin    | Playwright |     1 |   — | Users, impersonation, RBAC                                     |
+| E2E: Billing  | Playwright |     1 |   — | Checkout, subscriptions, portal                                |
+| E2E: Checkout | Playwright |     1 |   — | Guest checkout, tier selection                                 |
+| E2E: Orgs     | Playwright |     1 |   — | Org CRUD, invitations, members                                 |
+| E2E: Account  | Playwright |     1 |   — | Deletion, cleanup, session termination                         |
+| E2E: MFA      | Playwright |     1 |   — | TOTP enrollment, QR code, OTP input                            |
+| E2E: Passkeys | Playwright |     1 |   — | WebAuthn registration, security tab UI                         |
+| E2E: Example  | Playwright |     1 |   — | Template for new E2E tests                                     |
 
 ### CI Pipeline
 
@@ -388,7 +401,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Framework    | Status     | Evidence                                                 |
 | :----------- | :--------- | :------------------------------------------------------- |
-| OWASP Top 10 | **Full**   | All 10 categories — A01 through A10                      |
+| OWASP Top 10 | **Full**   | All 10 categories — A01 through A10                    |
 | GDPR         | Partial    | PII opt-in analytics, IP anonymization, consent tracking |
 | SOC 2        | Foundation | Audit trail, access controls, encryption in transit      |
 | PCI DSS      | Delegated  | Payment processing via PCI-compliant providers           |

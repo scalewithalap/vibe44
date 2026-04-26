@@ -87,10 +87,10 @@ describe("Health Check API Route", () => {
     expect(response.status).toBe(503);
     expect(body.status).toBe("unhealthy");
     expect(body.dependencies.database.status).toBe("unhealthy");
-    expect(body.dependencies.database.message).toBe("Connection refused");
+    expect(body.dependencies.database.message).toBe("Database unreachable");
   });
 
-  it("should report degraded when Redis is unconfigured", async () => {
+  it("should report unhealthy when Redis is unconfigured", async () => {
     mockExecute.mockResolvedValue([]);
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
@@ -99,9 +99,10 @@ describe("Health Check API Route", () => {
     const response = await GET();
     const body = await response.json();
 
-    expect(response.status).toBe(200);
-    expect(body.status).toBe("degraded");
-    expect(body.dependencies.redis.status).toBe("degraded");
+    expect(response.status).toBe(503);
+    expect(body.status).toBe("unhealthy");
+    expect(body.dependencies.redis.status).toBe("unhealthy");
+    expect(body.dependencies.redis.message).toBe("Redis not configured");
   });
 
   it("should report unhealthy payment provider when env vars are missing", async () => {

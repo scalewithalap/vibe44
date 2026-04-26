@@ -75,10 +75,11 @@ export async function checkDatabase(): Promise<DependencyStatus> {
       latencyMs: Date.now() - start,
     };
   } catch (error) {
+    void error;
     return {
       status: "unhealthy",
       latencyMs: Date.now() - start,
-      message: error instanceof Error ? error.message : "Database unreachable",
+      message: "Database unreachable",
     };
   }
 }
@@ -95,8 +96,8 @@ export async function checkRedis(): Promise<DependencyStatus> {
     !process.env.UPSTASH_REDIS_REST_TOKEN
   ) {
     return {
-      status: "degraded",
-      message: "Redis not configured (rate limiting disabled)",
+      status: "unhealthy",
+      message: "Redis not configured",
     };
   }
 
@@ -120,10 +121,11 @@ export async function checkRedis(): Promise<DependencyStatus> {
       message: `Redis returned ${response.status}`,
     };
   } catch (error) {
+    void error;
     return {
       status: "degraded",
       latencyMs: Date.now() - start,
-      message: error instanceof Error ? error.message : "Redis unreachable",
+      message: "Redis unreachable",
     };
   }
 }

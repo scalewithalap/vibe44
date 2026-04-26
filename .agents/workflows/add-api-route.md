@@ -9,7 +9,7 @@ argument-hint: "[route-path]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -56,6 +56,11 @@ const requestSchema = z.object({
 // Example for app/api/resource/[id]/route.ts:
 const paramsSchema = z.object({
   id: z.uuid(),
+});
+
+const querySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 
 export async function POST(request: NextRequest) {
@@ -178,6 +183,11 @@ logApiUsage({
   responseTimeMs: Date.now() - startTime,
 });
 ```
+
+GET routes must validate `request.nextUrl.searchParams` with a Zod schema or a
+shared helper from `@/lib/validations/query` before calling `.limit()`,
+`.offset()`, or enum filters. Never pass `Number(searchParams.get(...))`
+directly into Drizzle.
 
 ## 7. Payment Webhook Idempotency
 

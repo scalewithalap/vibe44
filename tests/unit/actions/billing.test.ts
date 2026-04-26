@@ -294,6 +294,18 @@ describe("Billing Actions", () => {
       );
     });
 
+    it("should reject external checkout redirect URLs", async () => {
+      const { createCheckout } = await import("@/app/actions/billing");
+      const result = await createCheckout({
+        tierId: "pro",
+        interval: "month",
+        successUrl: "https://evil.example/success",
+      });
+
+      expect(result).toEqual({ success: false, error: "invalidInput" });
+      expect(mockCreateCheckoutSession).not.toHaveBeenCalled();
+    });
+
     it("should reject invalid checkout input when validation fails", async () => {
       mockCheckoutSafeParse.mockReturnValueOnce({
         success: false,
@@ -416,6 +428,17 @@ describe("Billing Actions", () => {
       expect(mockRedirect).toHaveBeenCalledWith(
         "https://billing.stripe.com/session_123",
       );
+    });
+
+    it("should reject external portal return URLs", async () => {
+      const { openBillingPortal } = await import("@/app/actions/billing");
+
+      const result = await openBillingPortal({
+        returnUrl: "https://evil.example/billing",
+      });
+
+      expect(result).toEqual({ success: false, error: "invalidInput" });
+      expect(mockCreateBillingPortalSession).not.toHaveBeenCalled();
     });
   });
 

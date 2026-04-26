@@ -66,7 +66,12 @@
 | `passkeys`            | WebAuthn credentials       | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
 | `webauthn_challenges` | Temporary challenges (60s) | `challenge`, `user_id`, `expires_at`                               |
 | `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`              |
-| `auth_events`         | Security event log         | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
+| `auth_events`         | Retained security event log | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
+
+`auth_events` is intentionally used for retained, privacy-minimized security
+facts such as `account_deleted`. User-scoped `activity_logs` can cascade during
+profile deletion; deletion traceability that must survive account removal belongs
+in `auth_events`.
 
 ### Affiliate Domain
 

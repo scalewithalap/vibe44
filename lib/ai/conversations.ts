@@ -110,6 +110,27 @@ export async function getOrCreateConversation(userId: string): Promise<string> {
 }
 
 /**
+ * Get a conversation id only when it belongs to the given user.
+ */
+export async function getConversationForUser(
+  conversationId: string,
+  userId: string,
+): Promise<{ id: string } | null> {
+  const [conversation] = await db
+    .select({ id: aiConversations.id })
+    .from(aiConversations)
+    .where(
+      and(
+        eq(aiConversations.id, conversationId),
+        eq(aiConversations.userId, userId),
+      ),
+    )
+    .limit(1);
+
+  return conversation ?? null;
+}
+
+/**
  * Add a message to a conversation.
  */
 export async function addMessage(
@@ -153,14 +174,28 @@ export async function getConversation(
   conversationId: string,
 ): Promise<ConversationWithMessages | null> {
   const [conversation] = await db
-    .select()
+    .select({
+      id: aiConversations.id,
+      userId: aiConversations.userId,
+      title: aiConversations.title,
+      status: aiConversations.status,
+      summary: aiConversations.summary,
+      messageCount: aiConversations.messageCount,
+      lastMessageAt: aiConversations.lastMessageAt,
+      createdAt: aiConversations.createdAt,
+    })
     .from(aiConversations)
     .where(eq(aiConversations.id, conversationId));
 
   if (!conversation) return null;
 
   const messages = await db
-    .select()
+    .select({
+      id: aiMessages.id,
+      role: aiMessages.role,
+      content: aiMessages.content,
+      createdAt: aiMessages.createdAt,
+    })
     .from(aiMessages)
     .where(eq(aiMessages.conversationId, conversationId))
     .orderBy(aiMessages.createdAt);
@@ -330,7 +365,12 @@ export async function getConversationForAdmin(
   if (!conversation) return null;
 
   const messages = await db
-    .select()
+    .select({
+      id: aiMessages.id,
+      role: aiMessages.role,
+      content: aiMessages.content,
+      createdAt: aiMessages.createdAt,
+    })
     .from(aiMessages)
     .where(eq(aiMessages.conversationId, conversationId))
     .orderBy(aiMessages.createdAt);

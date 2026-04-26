@@ -89,7 +89,13 @@ function ChartContainer({
       >
         <ChartStyle id={chartId} config={config} />
         {mounted && (
-          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            minWidth={100}
+            minHeight={150}
+            initialDimension={{ width: 100, height: 100 }}
+          >
             {children}
           </ResponsiveContainer>
         )}
@@ -213,8 +219,11 @@ function ChartTooltipContent({
           .map((item: TooltipPayloadEntry, index: number) => {
             const key = `${nameKey || item.name || item.dataKey || "value"}`;
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
-            const itemPayload = item.payload as Record<string, unknown> | undefined;
-            const indicatorColor = color || (itemPayload?.fill as string) || item.color;
+            const itemPayload = item.payload as
+              | Record<string, unknown>
+              | undefined;
+            const indicatorColor =
+              color || (itemPayload?.fill as string) || item.color;
 
             return (
               <div
@@ -225,7 +234,13 @@ function ChartTooltipContent({
                 )}
               >
                 {formatter && item?.value !== undefined && item.name ? (
-                  formatter(item.value as number, item.name as string, item, index, payload)
+                  formatter(
+                    item.value as number,
+                    item.name as string,
+                    item,
+                    index,
+                    payload,
+                  )
                 ) : (
                   <>
                     {itemConfig?.icon ? (
@@ -289,11 +304,11 @@ function ChartLegendContent({
   verticalAlign = "bottom",
   nameKey,
 }: React.ComponentProps<"div"> & {
-    payload?: ReadonlyArray<LegendPayload>;
-    verticalAlign?: VerticalAlignmentType;
-    hideIcon?: boolean;
-    nameKey?: string;
-  }) {
+  payload?: ReadonlyArray<LegendPayload>;
+  verticalAlign?: VerticalAlignmentType;
+  hideIcon?: boolean;
+  nameKey?: string;
+}) {
   const { config } = useChart();
 
   if (!payload?.length) {

@@ -20,6 +20,7 @@ import { getTranslations } from "next-intl/server";
 import { isSupportTicketsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { parsePaginationQuery } from "@/lib/validations/query";
 
 const statusSchema = z
   .enum(["open", "in_progress", "waiting", "resolved", "closed"])
@@ -55,8 +56,17 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const statusRaw = searchParams.get("status") || undefined;
     const priorityRaw = searchParams.get("priority") || undefined;
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const offset = parseInt(searchParams.get("offset") || "0", 10);
+    const pagination = parsePaginationQuery(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+    if (!pagination.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+    const { limit, offset } = pagination.data;
 
     // Validate enum values
     const statusParsed = statusSchema.safeParse(statusRaw);

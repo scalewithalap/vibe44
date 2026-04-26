@@ -165,7 +165,7 @@ describe("POST /api/billing/portal", () => {
     });
   });
 
-  it("returns 500 on provider error", async () => {
+  it("returns 500 with a generic message on provider error", async () => {
     mocks.mockCreateBillingPortalSession.mockResolvedValue({
       success: false,
       error: "Provider failed",
@@ -175,7 +175,7 @@ describe("POST /api/billing/portal", () => {
     const res: any = await POST(req);
 
     expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Provider failed" });
+    expect(res.body).toEqual({ error: "translated_portalError" });
   });
 
   it("returns 500 on generic provider error without message", async () => {
@@ -220,8 +220,10 @@ describe("POST /api/billing/portal", () => {
     );
   });
 
-  it("returns 200 with portal URL using custom returnUrl", async () => {
-    const req = createRequest({ returnUrl: "https://example.com/custom/path" });
+  it("returns 200 with portal URL using allowlisted same-origin custom returnUrl", async () => {
+    const req = createRequest({
+      returnUrl: "https://example.com/dashboard/organization/settings",
+    });
     const res: any = await POST(req);
 
     expect(res.status).toBe(200);
@@ -232,21 +234,26 @@ describe("POST /api/billing/portal", () => {
     // Check that it used the custom returnUrl
     expect(mocks.mockCreateBillingPortalSession).toHaveBeenCalledWith(
       "cus_123",
-      "https://example.com/custom/path",
+      "https://example.com/dashboard/organization/settings",
     );
   });
 
-  it("ignores invalid returnUrl and uses default", async () => {
+  it("rejects invalid returnUrl", async () => {
     // not a valid URL
     const req = createRequest({ returnUrl: "not-a-url" });
     const res: any = await POST(req);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "translated_invalidInput" });
+    expect(mocks.mockCreateBillingPortalSession).not.toHaveBeenCalled();
+  });
 
-    // Check that it ignored the invalid custom returnUrl and used default
-    expect(mocks.mockCreateBillingPortalSession).toHaveBeenCalledWith(
-      "cus_123",
-      "https://example.com/dashboard/settings",
-    );
+  it("rejects external returnUrl", async () => {
+    const req = createRequest({ returnUrl: "https://evil.example/custom/path" });
+    const res: any = await POST(req);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "translated_invalidInput" });
+    expect(mocks.mockCreateBillingPortalSession).not.toHaveBeenCalled();
   });
 });

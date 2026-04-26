@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 793 unit tests across 71 files + E2E coverage       |
+| Testing         | Vitest + Playwright                     | 815+ unit tests across 74 files + E2E coverage       |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -41,7 +41,7 @@ proxy.ts (Edge Middleware)
     ├── Rate limiting (Upstash Redis, per-tier from lib/config/pricing.ts)
     ├── Circuit breaker (auto IP ban after 5 violations)
     ├── CSP nonce generation (per-request, strict-dynamic)
-    ├── CSRF validation (double-submit cookie + future-timestamp guard)
+    ├── CSRF validation (HMAC-bound double-submit cookie + user binding)
     ├── Auth session refresh (Supabase token rotation)
     ├── MFA enforcement (AAL2 check via getAuthenticatorAssuranceLevel(), fail-closed)
     ├── Feature flag redirects (disabled modules → /dashboard)
@@ -169,6 +169,7 @@ syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 **Features:**
 
 - **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
+- **Same-Origin Redirects:** Checkout success/cancel and portal return URLs are built with `lib/security/redirects.ts` from `config.app.url` plus allowlisted paths. External redirect targets are rejected before provider session creation.
 
 ### 🧠 AI & RAG Pipeline
 
@@ -268,7 +269,7 @@ Standalone:
 | UUID primary keys        | Globally unique, no sequential enumeration              |
 | `timestamptz` everywhere | Timezone-aware, no UTC bugs                             |
 | `text` not `varchar`     | PostgreSQL treats identically; avoids arbitrary limits  |
-| Hard deletes + CASCADE   | Simpler model; `activity_logs` preserves history        |
+| Hard deletes + CASCADE   | Simpler cleanup; retained deletion facts live in `auth_events` |
 | JSONB for metadata       | Flexible extension (goals, product_usage, line_items)   |
 | Barrel re-exports        | Single import point; domain files keep schema organized |
 
@@ -282,7 +283,7 @@ Standalone:
                     │  Rate Limiting (Upstash Redis)       │
                     │  Circuit Breaker (auto IP ban)       │
                     │  CSP Nonce (per-request)             │
-                    │  CSRF (double-submit cookie)         │
+                    │  CSRF (HMAC-bound double-submit)     │
                     └──────────────┬───────────────────────┘
                                    │
                     ┌──────────────▼───────────────────────┐

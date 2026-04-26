@@ -41,6 +41,8 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER use bare Drizzle `.select()`. Select only the columns required by the response.
 - NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
 - NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
+- NEVER pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
+- NEVER use a caller-provided support `conversationId` until it has been resolved for the effective user.
 
 </investigate_before_answering>
 
@@ -90,6 +92,9 @@ During authentication (`auth/callback`), the system MUST automatically synchroni
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
 
+**Payment Redirects:**
+Checkout success/cancel and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`, using `config.app.url` and approved same-origin paths only.
+
 **Payment Tier Mapping:**
 Use metadata tier IDs and configured provider price/product IDs first. If a provider can only supply a product name, use `mapProductNameToTier()` from `lib/payments/utils.ts`; it maps paid tier IDs/display names and high-intent aliases to paid tiers, emits a `[mapProductNameToTier]` warning, and must not fall back to the free/default tier for completed paid purchases.
 
@@ -112,6 +117,7 @@ After completing implementation, verify your work:
 - Run `npx tsc --noEmit` to catch type errors
 - Run the relevant test suite if tests exist for the modified area
 - Confirm the build succeeds before marking work as complete
+- Current unit test baseline: 74 files / 815+ tests.
 
 ## Agent File Maintenance
 

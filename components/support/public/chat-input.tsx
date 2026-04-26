@@ -112,7 +112,7 @@ export function ChatInput({
             onClick={handleMicClick}
             disabled={isSending || isTranscribing}
             className={cn(
-              "h-8 w-8 rounded-xl shadow-sm transition-all shrink-0",
+              "size-11 rounded-xl shadow-sm transition-all shrink-0",
               isRecording
                 ? "bg-red-500 hover:bg-red-600 text-white animate-pulse"
                 : "bg-muted hover:bg-muted/80 text-muted-foreground",
@@ -140,7 +140,7 @@ export function ChatInput({
           size="icon"
           disabled={!value.trim() || isDisabled}
           className={cn(
-            "h-8 w-8 rounded-xl shadow-sm transition-all shrink-0",
+            "size-11 rounded-xl shadow-sm transition-all shrink-0",
             "bg-primary hover:bg-primary/90 text-primary-foreground",
             "hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100",
           )}

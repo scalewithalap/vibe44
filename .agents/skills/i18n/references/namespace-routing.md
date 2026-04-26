@@ -17,7 +17,7 @@ This is the heavy reference for `.agents/skills/i18n/SKILL.md`. Keep it synchron
 | `CommandPalette` | `navigation/{lang}.ts`  | Command palette (⌘K)                                                           |
 | `Auth`           | `auth/{lang}.ts`        | Login, signup, forgot-password, MFA, OAuth, email verification, password reset |
 | `AuthHeader`     | `auth/header/{lang}.ts` | Auth page titles & descriptions                                                |
-| `Billing`        | `billing/{lang}.ts`     | Checkout, cancel, portal, seat management                                      |
+| `Billing`        | `billing/{lang}.ts`     | Checkout, cancel, portal, same-origin redirect errors, seat management         |
 | `Dashboard`      | `dashboard/{lang}.ts`   | Overview, Analytics, metrics, day names                                        |
 | `Organization`   | `dashboard/{lang}.ts`   | Org management, members, invites, settings                                     |
 | `Checkout`       | `dashboard/{lang}.ts`   | Checkout success page                                                          |
@@ -61,4 +61,4 @@ This is the heavy reference for `.agents/skills/i18n/SKILL.md`. Keep it synchron
 | Nav element                  | `Nav`/`Footer`  | `navigation/`    |
 | Auth flow                    | `Auth`          | `auth/`          |
 
-Server Actions and API routes that return localized validation errors should use `Validations` for field-level messages and the closest domain namespace for user-facing action failures. Add every key to `en`, `es`, and `fr` in the same change.
+Server Actions and API routes that return localized validation errors should use `Validations` for field-level messages and the closest domain namespace for user-facing action failures. Billing routes must return stable translated errors rather than provider exception text. Add every key to `en`, `es`, and `fr` in the same change.

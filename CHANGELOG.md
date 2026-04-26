@@ -69,6 +69,8 @@
 - **Billing Dashboard UI** — Implement high-fidelity `/billing` dashboard featuring dynamic tier display, active/lifetime subscription serialization, and localized string management across en/es/fr
 - **Checkout Success Portal** — Create `/checkout/success` page featuring conditional routing for subscription confirmations vs. digital product fulfillment (with token-based download polling), integrated with React Confetti and Glassmorphism 2.0 aesthetics
 - **Billing Portal Return Synchronization** — Implement authenticated provider reconciliation via `syncBillingFromProvider()` to close race conditions when users return from customer portals prior to webhook delivery
+- **Same-Origin Redirect Control** — Build checkout success/cancel and billing portal return URLs from `config.app.url` with allowlisted paths, rejecting external return targets before provider session creation
+- **Billing Error Containment** — Return stable translated checkout and portal errors to clients while preserving provider diagnostics in server logs/Sentry
 - **Creem Customer Portal Flow** — Provide localized UI warnings for Creem portal returns to instruct users on manual navigation
 - **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
 - **Paid Product Name Resolution** — Keep `mapProductNameToTier()` registry-driven while mapping provider aliases such as `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
@@ -105,6 +107,7 @@
 - **Ticket System** — Support full CRUD with status, priority, category, and admin assignment
 - **Human Escalation** — Escalate AI conversations to human tickets with context and multilingual intent detection
 - **Feature Flag** — `isSupportTicketsEnabled()` guards sidebar, routes, actions, and API
+- **Conversation Ownership Guard** — Resolve caller-provided AI conversation IDs by `getEffectiveUserId()` before loading history, appending messages, broadcasting updates, or creating escalation tickets
 - **Advanced Lifecycle Management** — Support `archive`, `unarchive`, and `permanent delete` operations for comprehensive ticket oversight
 - **Defensive Deletion** — Enforce archival as a prerequisite for permanent ticket deletion to prevent accidental data loss
 - **Activity Audit Trail** — Integrate `ticket_unarchived` and `ticket_deleted_permanent` events into the platform activity logging system
@@ -157,16 +160,16 @@
 - **Impersonation UI Synchronization** — Synchronize sidebar and content layout reflow with impersonation banner exit transitions
 - **Instantaneous Layout Transitions** — Eliminate UI jitter during session exits via `useLayoutEffect` variable management
 - **Automated Session Lifecycle** — Synchronize manual stop actions and auto-expiry countdowns for identical UI transitions
-- **Centralized Account Deletion** — Consolidate user deletion logic into a shared service to ensure atomic cleanup of subscriptions, storage, audit logs, and waitlist records across both admin and user-initiated paths
+- **Centralized Account Deletion** — Consolidate user deletion logic into a shared service to ensure atomic cleanup of subscriptions, storage, retained deletion audit events, and waitlist records across both admin and user-initiated paths
 
 ### 🔒 Security
 
-- **CSRF** — Enforce double-submit cookie with future-timestamp guard, 1-hour expiry, `httpOnly` cookie, and auto-injection
+- **CSRF** — Enforce HMAC-bound double-submit cookie validation with user binding, future-timestamp guard, 1-hour expiry, `httpOnly` cookie, and auto-injection
 - **XSS** — Use `lib/security/xss.ts` input sanitization and per-request CSP nonces with `'strict-dynamic'`
 - **HSTS** — Enforce 2-year `max-age`, `includeSubDomains`, and `preload`
-- **Rate Limiting** — Deploy Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
+- **Rate Limiting** — Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
-- **Input Validation** — Use Zod factory functions with i18n errors and UUID validation on all routes
+- **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes
 - **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction
 - **Pagination** — Support cursor-based (max 100) and offset-based (max 200) pagination
@@ -175,6 +178,8 @@
 - **GDPR** — Anonymize IP via SHA-256 hashing and gate Sentry `sendDefaultPii` behind env vars
 - **API Key Management UI** — Provide a dedicated interface in the developer settings for generating, revoking, and managing scoped API keys with SHA-256 hashing.
 - **Resilient Drizzle** — Use `Proxy` for lazy connection to prevent module-level crashes
+- **Mock Data Gate** — Keep dashboard mock data disabled by default and require `NEXT_PUBLIC_USE_MOCK_DATA=true` for demo-only fallback data
+- **JSON-LD CSP Compliance** — Pass per-request nonces into Organization, WebSite, Product, and FAQ JSON-LD scripts so structured data works under strict CSP
 
 #### 🛡️ OWASP Top 10 (2025) — Full Compliance
 
@@ -187,7 +192,7 @@
 - ✅ **A07 — Auth Failures** — Provide password strength meter and universal MFA across all vectors
 - ✅ **A08 — Data Integrity** — Use SRI hashes on CDN scripts and verify all `JSON.parse()` calls
 - ✅ **A09 — Logging & Alerting** — Maintain append-only `auth_events` with `logAuthEvent()` and brute-force detection
-- ✅ **A10 — Exceptional Conditions** — Enforce fail-closed MFA and graceful rate limiter degradation
+- ✅ **A10 — Exceptional Conditions** — Enforce fail-closed MFA, production fail-closed rate limiting, payment timeout handling, and graceful shutdown
 
 ### 🏗️ Codebase Modularization
 
@@ -305,7 +310,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Pass 793 tests across 71 files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Pass 815+ tests across 74 files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers

@@ -10,7 +10,7 @@ test.describe("Authentication", () => {
   test("login page loads correctly", async ({ page }) => {
     await page.goto("/login");
     // Wait for client component hydration (FloatingLabelInput renders after React hydration + motion frame)
-    await page.waitForSelector("#email", { timeout: 15000 });
+    await expect(page.locator("#email")).toHaveCount(1, { timeout: 15000 });
 
     // Expect login form elements to be visible
     // Heading is "Welcome back !" in login-form.tsx
@@ -47,7 +47,7 @@ test.describe("Authentication", () => {
 
   test("login form shows error for invalid credentials", async ({ page }) => {
     await page.goto("/login");
-    await page.waitForSelector("#email", { timeout: 15000 });
+    await expect(page.locator("#email")).toHaveCount(1, { timeout: 15000 });
 
     // Fill in invalid credentials using placeholders
     await page.locator("#email").fill("invalid@example.com");

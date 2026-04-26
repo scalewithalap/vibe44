@@ -9,7 +9,7 @@ argument-hint: "[component-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 

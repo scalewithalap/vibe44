@@ -9,7 +9,7 @@ argument-hint: "[scope]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -160,7 +160,8 @@ if (!success)
 **Degradation strategy:**
 
 - [ ] `rateLimit()` (tier-based) fails open when Redis unavailable (availability over strictness)
-- [ ] `edgeRateLimit()` (middleware) fails closed when Redis unavailable (security-critical path)
+- [ ] `edgeRateLimit()` (middleware) fails closed in production when Redis is missing or unavailable (security-critical path)
+- [ ] `/api/health` reports Redis unhealthy when production rate limiting is not configured
 
 ## 9. Environment Variables
 
@@ -168,18 +169,25 @@ if (!success)
 - [ ] Sensitive keys in `.env.local` only
 - [ ] Production secrets in deployment platform
 - [ ] No `unsafe-eval` in CSP (nonce-based in `proxy.ts`)
-- [ ] CSRF tokens enforce 1-hour TTL expiry (prevents replay attacks)
+- [ ] CSRF tokens enforce HMAC/user binding and 1-hour TTL expiry (prevents replay attacks)
 - [ ] CSRF secret fallback removed — enforce environment variables strictly
 - [ ] Background job logs redact PII
 - [ ] File uploads enforce server-side size limits
 
-## 10. SSRF & Cryptographic Security
+## 10. Payment Redirects
+
+- [ ] Checkout success/cancel URLs are built with `buildSameOriginUrl()`
+- [ ] Billing portal return URLs are same-origin and allowlisted
+- [ ] External redirect targets return generic validation errors
+- [ ] Provider error details are logged server-side, not returned to clients
+
+## 11. SSRF & Cryptographic Security
 
 - [ ] All outbound URL fetches pass through `isAllowedUrl()` from `lib/security/ssrf.ts`
 - [ ] No `Math.random()` in security code — use `secureRandomString()` / `secureRandomHex()` from `lib/security/crypto.ts`
 - [ ] Referral codes, upload paths, webhook event IDs use crypto-safe generation
 
-## 11. Security Headers
+## 12. Security Headers
 
 Nonce-based CSP in `proxy.ts`. Verify:
 
@@ -193,7 +201,7 @@ headers: [
 ];
 ```
 
-## 12. Analytics Data Privacy
+## 13. Analytics Data Privacy
 
 ```typescript
 // ❌ NEVER track PII
@@ -209,7 +217,7 @@ trackEvent("action", { feature: "billing", action: "upgrade" });
 - [ ] Analytic scripts strictly sanitize `dangerouslySetInnerHTML` inputs to prevent XSS
 - [ ] `SSR_NOOP_ADAPTER` prevents server-side analytics
 
-## 13. Error Response Sanitization
+## 14. Error Response Sanitization
 
 ```typescript
 // ❌ Leaks internals
@@ -220,7 +228,7 @@ const t = await getTranslations("Common");
 return NextResponse.json({ error: t("serverError") }, { status: 500 });
 ```
 
-## 14. Query Parameter Validation
+## 15. Query Parameter Validation
 
 ```typescript
 // ❌ Unvalidated string to Drizzle

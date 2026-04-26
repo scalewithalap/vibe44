@@ -33,6 +33,20 @@ The system is built with a clear separation between the user-facing dashboard an
 
 Every ticket mutation validates the ticket ID with Zod, verifies ownership or `super-admin` access, mutates through Drizzle, then revalidates the ticket list/detail paths and support cache tags.
 
+### AI Conversation Ownership
+
+Public chat supports guests and authenticated users. Guest conversations remain
+browser-local until the first server-side message creates a record. Authenticated
+requests treat any `conversationId` supplied by the client as untrusted:
+
+1. Resolve the effective user via `getEffectiveUserId()`.
+2. Call `getConversationForUser(conversationId, effectiveUserId)`.
+3. Proceed only when the conversation belongs to that user; otherwise start a new safe conversation.
+
+This owner check applies before history reads, message inserts, conversation
+status updates, realtime broadcasts, offline ticket creation, and escalation
+ticket creation.
+
 ### 🔌 API Routes (`app/api/admin/support-tickets/`)
 
 - `GET /api/admin/support-tickets`: List all tickets with advanced filtering for staff.

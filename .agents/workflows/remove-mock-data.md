@@ -9,21 +9,23 @@ disable-model-invocation: true
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-This codebase ships with mock data for demo/development. Remove it once real data populates the database.
+This codebase ships with mock data for demo/development, but the production
+default is disabled. Keep `NEXT_PUBLIC_USE_MOCK_DATA=false` unless you are
+explicitly building a demo.
 
 // turbo-all
 
 ## Quick Toggle (Recommended First Step)
 
-1. Open `lib/constants/mock-data.ts`
+1. Open `.env.local` and the production deployment environment.
 2. Set:
 
-```typescript
-export const USE_MOCK_DATA = false;
+```bash
+NEXT_PUBLIC_USE_MOCK_DATA=false
 ```
 
 3. Verify:
@@ -32,7 +34,9 @@ export const USE_MOCK_DATA = false;
 npm run type-check
 ```
 
-Dashboard shows empty states until database is populated.
+Dashboard shows empty states until database is populated. Do not edit
+`lib/constants/mock-data.ts` just to disable mock data; the source of truth is
+the environment variable.
 
 ---
 

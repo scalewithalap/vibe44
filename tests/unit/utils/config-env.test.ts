@@ -60,12 +60,12 @@ describe("config environment helpers", () => {
       expect(shouldEnforceRateLimit()).toBe(false);
     });
 
-    it("should return false in production without Redis credentials", async () => {
+    it("should return true in production without Redis credentials", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
       vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
       const { shouldEnforceRateLimit } = await import("@/lib/config");
-      expect(shouldEnforceRateLimit()).toBe(false);
+      expect(shouldEnforceRateLimit()).toBe(true);
     });
 
     it("should return true in production with Redis credentials", async () => {
@@ -76,12 +76,39 @@ describe("config environment helpers", () => {
       expect(shouldEnforceRateLimit()).toBe(true);
     });
 
-    it("should return false in production with partial Redis credentials", async () => {
+    it("should return true in production with partial Redis credentials", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://example.upstash.io");
       vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
       const { shouldEnforceRateLimit } = await import("@/lib/config");
-      expect(shouldEnforceRateLimit()).toBe(false);
+      expect(shouldEnforceRateLimit()).toBe(true);
+    });
+  });
+
+  // ===========================================================================
+  // isRateLimitConfigured()
+  // ===========================================================================
+
+  describe("isRateLimitConfigured", () => {
+    it("should return false when Redis credentials are missing", async () => {
+      vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+      vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+      const { isRateLimitConfigured } = await import("@/lib/config");
+      expect(isRateLimitConfigured()).toBe(false);
+    });
+
+    it("should return false when Redis credentials are partial", async () => {
+      vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://example.upstash.io");
+      vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+      const { isRateLimitConfigured } = await import("@/lib/config");
+      expect(isRateLimitConfigured()).toBe(false);
+    });
+
+    it("should return true when Redis credentials are complete", async () => {
+      vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://example.upstash.io");
+      vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "token123");
+      const { isRateLimitConfigured } = await import("@/lib/config");
+      expect(isRateLimitConfigured()).toBe(true);
     });
   });
 

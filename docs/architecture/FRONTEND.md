@@ -701,6 +701,11 @@ export const metadata = generatePageMetadata({
 | `generateArticleMetadata()`    | Blog posts      |
 | `generateOrganizationSchema()` | Landing JSON-LD |
 | `generateProductSchema()`      | Pricing JSON-LD |
+| `<JsonLd nonce={nonce} />`     | CSP-compliant structured data scripts |
+
+Marketing pages read the request nonce from `next/headers` and pass it into
+`JsonLd`; this keeps Organization, WebSite, Product, and FAQ structured data
+compatible with the strict `script-src 'nonce-...' 'strict-dynamic'` policy.
 
 ### Dynamic Sitemap Generation
 

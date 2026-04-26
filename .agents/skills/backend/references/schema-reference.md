@@ -18,7 +18,7 @@
 | `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
 | `newsletter_subscribers`   | Email newsletter signups      | `email`, `source`, `status`, `unsubscribed_at`                        |
 | `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
-| `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`                                  |
+| `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`; authenticated routes verify owner |
 | `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |
 | `support_tickets`          | Support tickets               | `subject`, `priority`, `status`, `assigned_to`                        |
 | `ticket_replies`           | Ticket threads                | `ticket_id`, `content`, `is_internal`                                 |
@@ -34,7 +34,11 @@
 | `knowledge_base`           | RAG vector storage            | `title`, `content`, `embedding` (vector 3072)                         |
 | `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
 | `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
-| `auth_events`              | Security event log            | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+| `auth_events`              | Retained security event log   | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+
+`activity_logs` are user-scoped and can cascade with profile deletion.
+Privacy-minimized audit facts that must survive deletion, including
+`account_deleted`, belong in `auth_events`.
 | `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
 
 ## Critical SQL Functions

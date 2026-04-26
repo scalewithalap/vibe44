@@ -9,13 +9,18 @@ argument-hint: "[provider-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
 > 📖 **Reference:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md) · `.agents/skills/backend/SKILL.md`
 
 Strategy pattern — all providers implement `PaymentProvider` from `lib/payments/types.ts`.
+
+Provider redirects are trust boundaries. Checkout success/cancel URLs and
+billing portal return URLs must be built by application code with
+`buildSameOriginUrl()` and approved same-origin paths; provider adapters should
+never receive arbitrary external URLs from request bodies.
 
 ## 1. Create Provider File
 
@@ -155,6 +160,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] `cancelSubscription()` supports `immediate` parameter
 - [ ] `resolveProductIdToTier()` fallback returns `getDefaultTierId()` or `TIER_IDS.TIER_ONE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
+- [ ] Checkout and portal return URLs are same-origin and allowlisted before provider calls
 - [ ] Analytics tracking for checkout/purchase events
 - [ ] Customer portal handles return URLs properly (e.g., passing `?portal_return=1` back to `/billing` to trigger `syncBillingFromProvider()` reconciliation)
 - [ ] Documentation updated

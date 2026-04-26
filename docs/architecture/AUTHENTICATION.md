@@ -33,8 +33,9 @@ proxy.ts middleware on every subsequent request:
     ├── Waitlist Gating (if enabled)
     │   ├── Approved → sync metadata → continue
     │   └── NOT Approved → delete auth user → redirect /signup?error=waitlist_not_approved
+    ├── CSRF validation for mutating requests (HMAC-bound double-submit)
     ├── Feature flag redirects (disabled → /dashboard)
-    └── Rate limiting (per-tier)
+    └── Rate limiting (per-tier, production fail-closed)
     ↓
 Protected page renders
 ```

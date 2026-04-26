@@ -149,7 +149,7 @@ npx tsx scripts/find-missing-translations.ts  # Parity check
 
 Demo data populates the dashboard out of the box. When ready:
 
-**Quick:** Set `USE_MOCK_DATA = false` in `lib/constants/mock-data.ts`.
+**Quick:** Keep `NEXT_PUBLIC_USE_MOCK_DATA=false` in `.env.local` and production environment variables.
 
 **Full:** Follow `/remove-mock-data` workflow.
 

@@ -94,7 +94,6 @@ export function OverviewChart({
           : undefined,
       }}
     >
-
       <div className="relative z-10">
         <div className="mb-6 flex flex-col sm:flex-row items-start justify-between gap-4 sm:gap-0">
           <div className="flex items-center gap-4">
@@ -146,66 +145,76 @@ export function OverviewChart({
           </div>
         </div>
 
-        <div className="h-[300px] w-full">
+        <div className="h-[300px] w-full min-w-0">
           {mounted && (
-            <ResponsiveContainer width="100%" height={300} minWidth={0} minHeight={0}>
-            <AreaChart data={data}>
-              <defs>
-                <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={chartColor} stopOpacity={0.3} />
-                  <stop offset="95%" stopColor={chartColor} stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis
-                dataKey="name"
-                stroke={isDark ? "#475569" : "#94a3b8"}
-                fontSize={12}
-                tickLine={false}
-                axisLine={false}
-                tickMargin={10}
-              />
-              <YAxis
-                stroke={isDark ? "#475569" : "#94a3b8"}
-                fontSize={12}
-                tickLine={false}
-                axisLine={false}
-                tickFormatter={(value) => `$${value}`}
-                tickMargin={10}
-              />
-              <Tooltip
-                content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    return (
-                      <div className="rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl p-3 shadow-xl">
-                        <div className="flex flex-col">
-                          <span className="text-[0.65rem] uppercase text-muted-foreground font-semibold">
-                            Revenue
-                          </span>
-                          <span className="text-lg font-bold text-foreground font-heading">
-                            ${Number(payload[0].value).toLocaleString()}
-                          </span>
+            <ResponsiveContainer
+              width="100%"
+              height={300}
+              minWidth={100}
+              minHeight={300}
+              initialDimension={{ width: 100, height: 100 }}
+            >
+              <AreaChart data={data}>
+                <defs>
+                  <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                      offset="5%"
+                      stopColor={chartColor}
+                      stopOpacity={0.3}
+                    />
+                    <stop offset="95%" stopColor={chartColor} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis
+                  dataKey="name"
+                  stroke={isDark ? "#475569" : "#94a3b8"}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <YAxis
+                  stroke={isDark ? "#475569" : "#94a3b8"}
+                  fontSize={12}
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(value) => `$${value}`}
+                  tickMargin={10}
+                />
+                <Tooltip
+                  content={({ active, payload }) => {
+                    if (active && payload && payload.length) {
+                      return (
+                        <div className="rounded-2xl border border-border/50 bg-background/95 backdrop-blur-xl p-3 shadow-xl">
+                          <div className="flex flex-col">
+                            <span className="text-[0.65rem] uppercase text-muted-foreground font-semibold">
+                              Revenue
+                            </span>
+                            <span className="text-lg font-bold text-foreground font-heading">
+                              ${Number(payload[0].value).toLocaleString()}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  }
-                  return null;
-                }}
-              />
-              <Area
-                type="monotone"
-                dataKey="total"
-                stroke={chartColor}
-                strokeWidth={3}
-                fillOpacity={1}
-                fill="url(#colorTotal)"
-                activeDot={{
-                  r: 6,
-                  strokeWidth: 4,
-                  stroke: isDark ? "#0f172a" : "#fff",
-                  fill: chartColor,
-                }}
-              />
-            </AreaChart>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="total"
+                  stroke={chartColor}
+                  strokeWidth={3}
+                  fillOpacity={1}
+                  fill="url(#colorTotal)"
+                  activeDot={{
+                    r: 6,
+                    strokeWidth: 4,
+                    stroke: isDark ? "#0f172a" : "#fff",
+                    fill: chartColor,
+                  }}
+                />
+              </AreaChart>
             </ResponsiveContainer>
           )}
         </div>

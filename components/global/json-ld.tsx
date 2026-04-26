@@ -18,6 +18,8 @@
 interface JsonLdProps {
   /** JSON-LD structured data object (must include @context and @type). */
   data: Record<string, unknown> | Record<string, unknown>[];
+  /** CSP nonce from proxy.ts for script-src compliance. */
+  nonce?: string;
 }
 
 /**
@@ -42,9 +44,11 @@ function safeJsonLdStringify(data: unknown): string {
 /**
  * Json Ld component.
  */
-export function JsonLd({ data }: JsonLdProps) {
+export function JsonLd({ data, nonce }: JsonLdProps) {
   return (
     <script
+      nonce={nonce}
+      suppressHydrationWarning
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(data) }}
     />

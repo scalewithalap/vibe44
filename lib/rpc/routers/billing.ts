@@ -24,6 +24,7 @@ import {
   isCreditsEnabled,
 } from "@/lib/config";
 import { getTranslations } from "next-intl/server";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -39,6 +40,13 @@ const CheckoutInputSchema = z.object({
 const PortalInputSchema = z.object({
   returnUrl: z.url().optional(),
 });
+
+const CHECKOUT_SUCCESS_PATHS = ["/checkout/success", "/dashboard"] as const;
+const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
+const PORTAL_RETURN_PATHS = [
+  "/billing",
+  "/dashboard/organization/settings",
+] as const;
 
 // -----------------------------------------------------------------------------
 // PROCEDURES
@@ -67,7 +75,22 @@ export const getSubscription = protectedProcedure.handler(
     let subscription = null;
     if (profile.subscriptionId) {
       const [sub] = await db
-        .select()
+        .select({
+          id: subscriptions.id,
+          userId: subscriptions.userId,
+          provider: subscriptions.provider,
+          providerSubscriptionId: subscriptions.providerSubscriptionId,
+          providerCustomerId: subscriptions.providerCustomerId,
+          status: subscriptions.status,
+          priceId: subscriptions.priceId,
+          currentPeriodStart: subscriptions.currentPeriodStart,
+          currentPeriodEnd: subscriptions.currentPeriodEnd,
+          cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+          trialStart: subscriptions.trialStart,
+          trialEnd: subscriptions.trialEnd,
+          createdAt: subscriptions.createdAt,
+          updatedAt: subscriptions.updatedAt,
+        })
         .from(subscriptions)
         .where(eq(subscriptions.id, profile.subscriptionId));
       subscription = sub || null;
@@ -97,7 +120,10 @@ export const createCheckout = protectedProcedure
     }
 
     const [profile] = await db
-      .select()
+      .select({
+        email: profiles.email,
+        customerId: profiles.customerId,
+      })
       .from(profiles)
       .where(eq(profiles.id, context.user.effectiveUserId));
 
@@ -118,11 +144,22 @@ export const createCheckout = protectedProcedure
       });
     }
 
-    const baseUrl = config.app.url;
-    const successUrl =
-      input.successUrl || `${baseUrl}/dashboard?checkout=success`;
-    const cancelUrl =
-      input.cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
+    const successUrl = buildSameOriginUrl(input.successUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/dashboard?checkout=success",
+      allowedPathPrefixes: CHECKOUT_SUCCESS_PATHS,
+    });
+    const cancelUrl = buildSameOriginUrl(input.cancelUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/pricing?checkout=cancelled",
+      allowedPathPrefixes: CHECKOUT_CANCEL_PATHS,
+    });
+
+    if (!successUrl || !cancelUrl) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: t("invalidInput"),
+      });
+    }
 
     const provider = await getPaymentProvider();
     const result = await provider.createCheckoutSession({
@@ -165,9 +202,21 @@ export const createPortal = protectedProcedure
     }
 
     const provider = await getPaymentProvider();
+    const returnUrl = buildSameOriginUrl(input.returnUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/dashboard/settings",
+      allowedPathPrefixes: PORTAL_RETURN_PATHS,
+    });
+
+    if (!returnUrl) {
+      throw new ORPCError("BAD_REQUEST", {
+        message: t("invalidInput"),
+      });
+    }
+
     const result = await provider.createBillingPortalSession(
       profile.customerId,
-      input.returnUrl || `${config.app.url}/dashboard/settings`,
+      returnUrl,
     );
 
     if (!result.success) {
@@ -219,7 +268,26 @@ export const getUsage = protectedProcedure.handler(async ({ context }) => {
  */
 export const listInvoices = protectedProcedure.handler(async ({ context }) => {
   const results = await db
-    .select()
+    .select({
+      id: invoices.id,
+      userId: invoices.userId,
+      invoiceNumber: invoices.invoiceNumber,
+      amount: invoices.amount,
+      currency: invoices.currency,
+      status: invoices.status,
+      providerInvoiceId: invoices.providerInvoiceId,
+      providerCustomerId: invoices.providerCustomerId,
+      description: invoices.description,
+      lineItems: invoices.lineItems,
+      billingName: invoices.billingName,
+      billingEmail: invoices.billingEmail,
+      billingAddress: invoices.billingAddress,
+      invoiceDate: invoices.invoiceDate,
+      dueDate: invoices.dueDate,
+      paidAt: invoices.paidAt,
+      createdAt: invoices.createdAt,
+      updatedAt: invoices.updatedAt,
+    })
     .from(invoices)
     .where(eq(invoices.userId, context.user.effectiveUserId))
     .orderBy(desc(invoices.createdAt));

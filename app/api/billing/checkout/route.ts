@@ -33,6 +33,7 @@ import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,9 @@ const checkoutSchema = z.object({
   successUrl: z.url().optional(),
   cancelUrl: z.url().optional(),
 });
+
+const CHECKOUT_SUCCESS_PATHS = ["/checkout/success"] as const;
+const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
 
 /**
  * Handles POST requests for billing checkout.
@@ -78,7 +82,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: tBilling("invalidInput"), details: parsed.error.issues },
+        { error: tBilling("invalidInput") },
         { status: 400 },
       );
     }
@@ -112,7 +116,10 @@ export async function POST(request: NextRequest) {
 
     // 4. Get user profile for existing customer ID
     const [profile] = await db
-      .select()
+      .select({
+        email: profiles.email,
+        customerId: profiles.customerId,
+      })
       .from(profiles)
       .where(eq(profiles.id, user.id));
 
@@ -144,10 +151,23 @@ export async function POST(request: NextRequest) {
     }
 
     // 6. Build success/cancel URLs
-    const baseUrl = config.app.url;
-    const finalSuccessUrl =
-      successUrl || `${baseUrl}/checkout/success?plan=${tierId}`;
-    const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
+    const finalSuccessUrl = buildSameOriginUrl(successUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: `/checkout/success?plan=${tierId}`,
+      allowedPathPrefixes: CHECKOUT_SUCCESS_PATHS,
+    });
+    const finalCancelUrl = buildSameOriginUrl(cancelUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/pricing?checkout=cancelled",
+      allowedPathPrefixes: CHECKOUT_CANCEL_PATHS,
+    });
+
+    if (!finalSuccessUrl || !finalCancelUrl) {
+      return NextResponse.json(
+        { error: tBilling("invalidInput") },
+        { status: 400 },
+      );
+    }
 
     // 7. Create checkout session
     const provider = await getPaymentProvider();
@@ -168,7 +188,7 @@ export async function POST(request: NextRequest) {
       log.error("[Checkout] Failed:", result.error);
       captureError(new Error(result.error || "Checkout failed"), "billing_checkout_failed");
       return NextResponse.json(
-        { error: result.error || tBilling("checkoutSessionError") },
+        { error: tBilling("checkoutSessionError") },
         { status: 500 },
       );
     }

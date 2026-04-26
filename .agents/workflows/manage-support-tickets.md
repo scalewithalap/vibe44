@@ -9,7 +9,7 @@ argument-hint: "[ticket-scope]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -21,6 +21,7 @@ Use this workflow when modifying or utilizing the Vibe44 Support Ticket System, 
 2. **Identity Awareness:** Administrative UI modules must resolve incoming emails to registered `profiles` using the identity resolution pattern.
 3. **Defensive Deletion:** Tickets can NEVER be permanently deleted unless their `status` is explicitly set to `archived`. UI components must use an `AlertDialog` for permanent deletion.
 4. **Security:** Implement strict RLS. Admins (`super-admin`) have global read/write. Users have access scoped to their `userId`.
+5. **Conversation Ownership:** Authenticated AI chat must resolve caller-provided `conversationId` values with `getConversationForUser(conversationId, effectiveUserId)` before history reads, message writes, broadcasts, status changes, or ticket escalation.
 
 ## Adding a New Ticket Category
 When adding a new ticket category (e.g., `refund_request`):

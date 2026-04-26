@@ -30,15 +30,20 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `EMAIL_PROVIDER`                       | `postmark` / `resend`                                   |
 | Email API key                          | Provider dashboard                                      |
 | `GEMINI_API_KEY`                       | [aistudio.google.com](https://aistudio.google.com)      |
+| `UPSTASH_REDIS_REST_URL` + `TOKEN`     | Upstash Redis for fail-closed edge rate limiting        |
 
 #### Optional (Recommended)
 
 | Variable                           | Purpose            |
 | :--------------------------------- | :----------------- |
 | `ELEVENLABS_API_KEY`               | Voice (TTS/STT)    |
-| `UPSTASH_REDIS_REST_URL` + `TOKEN` | Edge rate limiting |
 | `SENTRY_DSN` + `SENTRY_AUTH_TOKEN` | Error monitoring   |
 | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | Analytics          |
+| `NEXT_PUBLIC_USE_MOCK_DATA`        | Demo dashboard data; keep `false` for production |
+
+Production health checks report Redis as unhealthy when Upstash credentials are
+missing. Do not launch public support, voice, checkout, or authenticated routes
+without a working Redis limiter.
 
 ### 3. Build Settings
 
@@ -105,6 +110,7 @@ Same env vars as above.
 | Auth      | Signup → verify → login → dashboard  |
 | Dashboard | Navigate `/dashboard`                |
 | Payments  | Test checkout (provider test mode)   |
+| Redirects | Confirm checkout and portal returns stay on your configured domain |
 | AI chat   | Send test message                    |
 | Webhooks  | Configure URLs in provider dashboard |
 | Email     | Contact form → verify delivery       |

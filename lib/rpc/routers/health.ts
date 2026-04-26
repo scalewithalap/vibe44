@@ -54,11 +54,11 @@ async function checkDatabase(t: HealthTranslator): Promise<DependencyStatus> {
     await db.execute(sql`SELECT 1`);
     return { status: "healthy", latencyMs: Date.now() - start };
   } catch (error) {
+    void error;
     return {
       status: "unhealthy",
       latencyMs: Date.now() - start,
-      message:
-        error instanceof Error ? error.message : t("databaseUnreachable"),
+      message: t("databaseUnreachable"),
     };
   }
 }
@@ -70,7 +70,7 @@ async function checkRedis(t: HealthTranslator): Promise<DependencyStatus> {
     !process.env.UPSTASH_REDIS_REST_TOKEN
   ) {
     return {
-      status: "degraded",
+      status: "unhealthy",
       message: t("redisNotConfigured"),
     };
   }
@@ -88,10 +88,11 @@ async function checkRedis(t: HealthTranslator): Promise<DependencyStatus> {
           message: t("redisStatus", { status: res.status }),
         };
   } catch (error) {
+    void error;
     return {
       status: "degraded",
       latencyMs: Date.now() - start,
-      message: error instanceof Error ? error.message : t("redisUnreachable"),
+      message: t("redisUnreachable"),
     };
   }
 }

@@ -61,6 +61,7 @@ export {
   isDevMode,
   getEnvironment,
   shouldEnforceRateLimit,
+  isRateLimitConfigured,
   shouldEnableCache,
   IMPERSONATION_MAX_AGE_SECONDS,
   EMAIL_DELIVERABILITY_CHECKLIST,

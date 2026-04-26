@@ -9,7 +9,7 @@ disable-model-invocation: true
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 71 files / 793 tests.
+- Current unit test baseline: 74 files / 815+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -18,6 +18,8 @@ disable-model-invocation: true
 ## Prerequisites
 
 - All environment variables configured
+- `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` configured for production
+- `NEXT_PUBLIC_USE_MOCK_DATA=false` in production
 - Database schema pushed to Supabase
 - Payment provider webhooks configured
 - Analytics configured (`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`)
@@ -68,6 +70,8 @@ railway run npm run db:push
 - [ ] Webhook events received and processed
 - [ ] Webhook replay behavior verified: `success` skips, active `processing` under 5 minutes skips, failed/stale rows retry
 - [ ] Rate limiting active
+- [ ] `/api/health` reports Redis healthy
+- [ ] Checkout and billing portal returns stay on the production domain
 - [ ] Email sending works (welcome, magic link)
 - [ ] Analytics tracking pageviews
 - [ ] AI chat responds correctly

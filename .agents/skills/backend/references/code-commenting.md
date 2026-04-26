@@ -64,3 +64,4 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
 > 5. **No noise comments** — NEVER write `// increment counter` or `// return the result`
 > 6. **Comments do not waive standards** — fix weak typing, raw `.select()`, or missing validation instead of documenting around it
 > 7. **Reference drift is a bug** — if comments mention test totals, table counts, payment fallback behavior, or workflow inventory, update the corresponding docs and `.agents` references in the same change
+> 8. **Security helper contracts need failure comments** — helpers such as redirect allowlists, query parsers, and CSRF validators should document what returns `null`/failure and what the caller must do with it

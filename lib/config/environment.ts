@@ -52,10 +52,21 @@ export const IMPERSONATION_MAX_AGE_SECONDS = 3600;
 
 /**
  * Check if rate limiting should be enforced.
- * Disabled in dev mode OR when Upstash credentials are missing.
+ * Disabled only in development.
+ *
+ * In production this must return true even when Upstash credentials are
+ * missing, so edge rate limiting attempts Redis and fails closed instead of
+ * silently allowing public traffic.
  */
 export function shouldEnforceRateLimit(): boolean {
   if (isDevMode()) return false;
+  return true;
+}
+
+/**
+ * Check whether Redis credentials are configured for rate limiting.
+ */
+export function isRateLimitConfigured(): boolean {
   return !!(
     process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
   );

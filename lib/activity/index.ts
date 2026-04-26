@@ -89,7 +89,16 @@ export async function logActivity(params: LogActivityParams) {
  */
 export async function getUserActivityLogs(userId: string, limit = 50) {
   return db
-    .select()
+    .select({
+      id: activityLogs.id,
+      userId: activityLogs.userId,
+      action: activityLogs.action,
+      description: activityLogs.description,
+      metadata: activityLogs.metadata,
+      ipAddress: activityLogs.ipAddress,
+      userAgent: activityLogs.userAgent,
+      createdAt: activityLogs.createdAt,
+    })
     .from(activityLogs)
     .where(eq(activityLogs.userId, userId))
     .orderBy(desc(activityLogs.createdAt))

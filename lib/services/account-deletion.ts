@@ -20,7 +20,13 @@
  */
 
 import { db } from "@/lib/db";
-import { profiles, activityLogs, subscriptions, waitlistSubscribers } from "@/lib/db/schema";
+import {
+  profiles,
+  activityLogs,
+  authEvents,
+  subscriptions,
+  waitlistSubscribers,
+} from "@/lib/db/schema";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { log } from "@/lib/system/logger";
@@ -93,6 +99,17 @@ export async function performAccountDeletion(
       metadata: JSON.stringify({
         email,
         deletedAt: new Date().toISOString(),
+      }),
+    });
+
+    await db.insert(authEvents).values({
+      eventType: "account_deleted",
+      severity: "warning",
+      email,
+      userId,
+      metadata: JSON.stringify({
+        deletedAt: new Date().toISOString(),
+        retainedAfterProfileCascade: true,
       }),
     });
 

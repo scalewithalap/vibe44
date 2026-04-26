@@ -59,9 +59,25 @@ import {
   type PortalSessionInput,
   type UpdateSeatsInput,
 } from "@/lib/validations";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
-function buildPortalReturnUrl(returnUrl?: string): string {
-  const finalReturnUrl = new URL(returnUrl || `${config.app.url}/billing`);
+const CHECKOUT_SUCCESS_PATHS = ["/checkout/success"] as const;
+const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
+const PORTAL_RETURN_PATHS = [
+  "/billing",
+  "/dashboard/organization/settings",
+] as const;
+
+function buildPortalReturnUrl(returnUrl?: string): string | null {
+  const resolved = buildSameOriginUrl(returnUrl, {
+    baseUrl: config.app.url,
+    fallbackPath: "/billing",
+    allowedPathPrefixes: PORTAL_RETURN_PATHS,
+  });
+
+  if (!resolved) return null;
+
+  const finalReturnUrl = new URL(resolved);
   const appOrigin = new URL(config.app.url).origin;
 
   if (finalReturnUrl.origin === appOrigin && finalReturnUrl.pathname === "/billing") {
@@ -189,10 +205,20 @@ export async function createCheckout(input: CheckoutInput) {
     }
 
     // Build URLs
-    const baseUrl = config.app.url;
-    const finalSuccessUrl =
-      successUrl || `${baseUrl}/checkout/success?plan=${tierId}&interval=${interval}`;
-    const finalCancelUrl = cancelUrl || `${baseUrl}/pricing?checkout=cancelled`;
+    const finalSuccessUrl = buildSameOriginUrl(successUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: `/checkout/success?plan=${tierId}&interval=${interval}`,
+      allowedPathPrefixes: CHECKOUT_SUCCESS_PATHS,
+    });
+    const finalCancelUrl = buildSameOriginUrl(cancelUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/pricing?checkout=cancelled",
+      allowedPathPrefixes: CHECKOUT_CANCEL_PATHS,
+    });
+
+    if (!finalSuccessUrl || !finalCancelUrl) {
+      return { success: false, error: t("invalidInput") };
+    }
 
     // Read referral_id cookie for affiliate tracking
     let referralId: string | undefined;
@@ -283,6 +309,9 @@ export async function openBillingPortal(input?: PortalSessionInput) {
     }
 
     const finalReturnUrl = buildPortalReturnUrl(returnUrl);
+    if (!finalReturnUrl) {
+      return { success: false, error: t("invalidInput") };
+    }
 
     // Create portal session
     const provider = await getPaymentProvider();

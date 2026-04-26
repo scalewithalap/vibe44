@@ -18,6 +18,7 @@ import { asc, desc, eq, inArray } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { parsePaginationQuery } from "@/lib/validations/query";
 
 export const dynamic = "force-dynamic";
 
@@ -55,8 +56,17 @@ export async function GET(request: NextRequest) {
 
     // Get pagination params
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get("limit") || "20");
-    const offset = parseInt(searchParams.get("offset") || "0");
+    const pagination = parsePaginationQuery(searchParams, {
+      defaultLimit: 20,
+      maxLimit: 100,
+    });
+    if (!pagination.success) {
+      return NextResponse.json(
+        { error: tServerErrors("invalidRequest") },
+        { status: 400 },
+      );
+    }
+    const { limit, offset } = pagination.data;
 
     const conversations = await db
       .select({

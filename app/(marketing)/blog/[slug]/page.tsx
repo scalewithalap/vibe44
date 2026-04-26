@@ -22,7 +22,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ArrowLeft, Clock, Search } from "lucide-react";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { Button } from "@/components/ui/button";
@@ -190,11 +190,13 @@ export default async function BlogPostPage({ params }: PageProps) {
   const articleUrl = `${siteConfig.url}/${locale}/blog/${slug}`;
   const xShareUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encodeURIComponent(articleUrl)}`;
   const linkedInShareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(articleUrl)}`;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const headings = extractHeadings(post.content);
 
   return (
     <div className="relative min-h-screen bg-background">
       <JsonLd
+        nonce={nonce}
         data={generateArticleSchema({
           title: post.title,
           description: post.description,

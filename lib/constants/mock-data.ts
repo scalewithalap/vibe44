@@ -13,8 +13,8 @@
  * ━━━━━━━━━━━━━━━━━━━━━━━━
  * When you have real data in your database, you can disable mock data fallbacks:
  *
- * 1. Set USE_MOCK_DATA = false (below)
- * 2. Or delete this file and remove imports from all page.tsx files
+ * 1. Keep NEXT_PUBLIC_USE_MOCK_DATA=false in production.
+ * 2. Or delete this file and remove imports from all page.tsx files.
  *
  * HOW TO CONNECT TO SUPABASE:
  * ━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -34,8 +34,8 @@
 // -----------------------------------------------------------------------------
 // FEATURE FLAG: Toggle mock data on/off
 // -----------------------------------------------------------------------------
-// Set to false to always fetch from database (even if empty)
-export const USE_MOCK_DATA = true;
+// Enable only for explicit demo builds.
+export const USE_MOCK_DATA = process.env.NEXT_PUBLIC_USE_MOCK_DATA === "true";
 
 // -----------------------------------------------------------------------------
 // TYPE DEFINITIONS

@@ -52,7 +52,9 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/db/schema", () => ({
   profiles: { id: "id" },
   activityLogs: {},
+  authEvents: {},
   subscriptions: { userId: "userId" },
+  waitlistSubscribers: { email: "email" },
 }));
 
 vi.mock("drizzle-orm", () => ({
@@ -113,10 +115,26 @@ describe("performAccountDeletion", () => {
 
     const result = await performAccountDeletion("user-1", "user@test.com");
     expect(result.success).toBe(true);
-    expect(mockInsert).toHaveBeenCalled(); // Audit log
+    expect(mockInsert).toHaveBeenCalled(); // Activity + retained auth audit logs
     expect(mockDelete).toHaveBeenCalled(); // Profile delete
     expect(mockDeleteUser).toHaveBeenCalledWith("user-1");
     expect(mockCancelSubscription).not.toHaveBeenCalled();
+  });
+
+  it("should write a retained auth event before deleting cascade-bound profile data", async () => {
+    mockFindFirst.mockResolvedValue(null);
+
+    await performAccountDeletion("user-9", "deleted@example.com");
+
+    expect(mockInsert).toHaveBeenCalledWith({});
+    expect(mockValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: "account_deleted",
+        severity: "warning",
+        email: "deleted@example.com",
+        userId: "user-9",
+      }),
+    );
   });
 
   it("should cancel active subscription before deletion", async () => {

@@ -19,6 +19,7 @@ import {
   getOrCreateConversation,
   createConversation,
   addMessage,
+  getConversationForUser,
   getConversationHistory,
   updateConversationStatus,
 } from "@/lib/ai/conversations";
@@ -37,6 +38,7 @@ import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { isAiChatEnabled } from "@/lib/config/app";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 
@@ -246,6 +248,7 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     const isGuest = !user;
+    const effectiveUserId = user ? await getEffectiveUserId(user.id) : null;
     const clientIP = getClientIp(request, "unknown");
 
     // Rate limiting
@@ -272,15 +275,27 @@ export async function POST(request: NextRequest) {
     }
 
     // Get or create conversation (only for authenticated users)
-    let activeConversationId = conversationId;
+    let activeConversationId: string | null | undefined = null;
     let isNewConversation = false;
-    if (!isGuest && !activeConversationId) {
+    if (!isGuest && effectiveUserId) {
       // If forceNew is true, always create a new conversation
       if (forceNew) {
-        activeConversationId = await createConversation(user.id);
+        activeConversationId = await createConversation(effectiveUserId);
         isNewConversation = true;
+      } else if (conversationId) {
+        const ownedConversation = await getConversationForUser(
+          conversationId,
+          effectiveUserId,
+        );
+        if (!ownedConversation) {
+          return NextResponse.json(
+            { error: tServerErrors("invalidRequest") },
+            { status: 404 },
+          );
+        }
+        activeConversationId = ownedConversation.id;
       } else {
-        const existingId = await getOrCreateConversation(user.id);
+        const existingId = await getOrCreateConversation(effectiveUserId);
         isNewConversation = existingId !== conversationId;
         activeConversationId = existingId;
       }
@@ -293,8 +308,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Get user context for personalized responses (only for authenticated users)
-    const userContext = !isGuest
-      ? await getFormattedUserContext(user.id)
+    const userContext = effectiveUserId
+      ? await getFormattedUserContext(effectiveUserId)
       : null;
 
     // Handle INIT message (just returns conversation ID or guest session)
@@ -336,7 +351,7 @@ export async function POST(request: NextRequest) {
       .join("\n");
 
     // Save user message to database (only for authenticated users)
-    if (!isGuest && activeConversationId) {
+    if (!isGuest && activeConversationId && effectiveUserId) {
       await addMessage(activeConversationId, "user", message);
 
       // Broadcast to admin panel for real-time updates (via REST API)
@@ -345,7 +360,7 @@ export async function POST(request: NextRequest) {
         isNewConversation ? "new_conversation" : "new_message",
         {
           conversationId: activeConversationId,
-          userId: user.id,
+          userId: effectiveUserId,
           timestamp: new Date().toISOString(),
         },
       );
@@ -359,11 +374,11 @@ export async function POST(request: NextRequest) {
     // If skipAiResponse is true (escalated to human), save message and notify admins
     if (skipAiResponse) {
       // Broadcast notification to admin panel for follow-up messages
-      if (activeConversationId && user) {
+      if (activeConversationId && user && effectiveUserId) {
         const [userProfile] = await db
           .select({ email: profiles.email, fullName: profiles.fullName })
           .from(profiles)
-          .where(eq(profiles.id, user.id))
+          .where(eq(profiles.id, effectiveUserId))
           .limit(1);
 
         await broadcastToChannel(
@@ -391,13 +406,13 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle offline ticket creation - user has described their issue outside office hours
-    if (pendingOfflineTicket && activeConversationId && user) {
+    if (pendingOfflineTicket && activeConversationId && user && effectiveUserId) {
       try {
         // Get user profile for ticket creation
         const [userProfile] = await db
           .select({ email: profiles.email, fullName: profiles.fullName })
           .from(profiles)
-          .where(eq(profiles.id, user.id))
+          .where(eq(profiles.id, effectiveUserId))
           .limit(1);
 
         // Detect priority based on issue content (via AI classification)
@@ -406,12 +421,12 @@ export async function POST(request: NextRequest) {
         // Create a support ticket with the user's issue description
         log.debug(
           "[Chat] Creating offline support ticket for user:",
-          user.id,
+          effectiveUserId,
         );
         const [createdTicket] = await db
           .insert(supportTickets)
           .values({
-            userId: user.id,
+            userId: effectiveUserId,
             subject: `Offline Support Request: ${message.slice(0, 50)}${message.length > 50 ? "..." : ""}`,
             description: message,
             status: "open",
@@ -470,7 +485,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Handle escalation confirmation BEFORE generating AI response
-    if (pendingEscalation && activeConversationId && user) {
+    if (pendingEscalation && activeConversationId && user && effectiveUserId) {
       const confirmation = intent.confirmation;
 
       if (confirmation === "yes") {
@@ -492,11 +507,11 @@ export async function POST(request: NextRequest) {
             const [userProfile] = await db
               .select({ email: profiles.email, fullName: profiles.fullName })
               .from(profiles)
-              .where(eq(profiles.id, user.id))
+              .where(eq(profiles.id, effectiveUserId))
               .limit(1);
 
             await db.insert(supportTickets).values({
-              userId: user.id,
+              userId: effectiveUserId,
               subject: conv?.title || "Escalated from AI Chat",
               description: `User requested human support. AI conversation ID: ${activeConversationId}`,
               priority: "normal",
@@ -533,7 +548,7 @@ export async function POST(request: NextRequest) {
               "conversation_escalated",
               {
                 conversationId: activeConversationId,
-                userId: user.id,
+                userId: effectiveUserId,
                 timestamp: new Date().toISOString(),
               },
             );
@@ -608,7 +623,13 @@ export async function POST(request: NextRequest) {
 
     // Check if escalation keywords detected BEFORE generating AI response
     // This prevents AI from generating a conflicting response about human support
-    if (needsEscalation && activeConversationId && user && !pendingEscalation) {
+    if (
+      needsEscalation &&
+      activeConversationId &&
+      user &&
+      effectiveUserId &&
+      !pendingEscalation
+    ) {
       // Check office hours FIRST - skip confirmation if outside hours
       if (!isOfficialHours()) {
         // Outside office hours - directly show offline ticket message
@@ -668,7 +689,7 @@ export async function POST(request: NextRequest) {
             }
 
             // Save assistant response to database (only for authenticated users)
-            if (!isGuest && activeConversationId) {
+            if (!isGuest && activeConversationId && effectiveUserId) {
               await addMessage(
                 activeConversationId,
                 "assistant",
@@ -717,7 +738,7 @@ export async function POST(request: NextRequest) {
     const response = await ai.chat(messages, { systemInstruction });
 
     // Save assistant response to database (only for authenticated users)
-    if (!isGuest && activeConversationId) {
+    if (!isGuest && activeConversationId && effectiveUserId) {
       await addMessage(activeConversationId, "assistant", response.text, {});
 
       // Broadcast to admin panel for real-time updates

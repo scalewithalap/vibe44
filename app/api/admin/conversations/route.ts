@@ -14,8 +14,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { getAllConversations } from "@/lib/ai/conversations";
 import { getTranslations } from "next-intl/server";
+import { parsePaginationQuery } from "@/lib/validations/query";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
+
+const statusSchema = z
+  .enum(["active", "resolved", "escalated"])
+  .optional();
 
 /**
  * Handles GET requests for admin conversations.
@@ -37,16 +45,31 @@ export async function GET(request: NextRequest) {
 
     // Parse query params
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get("status") || undefined;
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const offset = parseInt(searchParams.get("offset") || "0", 10);
+    const statusRaw = searchParams.get("status") || undefined;
+    const statusParsed = statusSchema.safeParse(statusRaw);
+    const pagination = parsePaginationQuery(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+    if (!statusParsed.success || !pagination.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+    const { limit, offset } = pagination.data;
 
     // Get conversations
-    const result = await getAllConversations({ status, limit, offset });
+    const result = await getAllConversations({
+      status: statusParsed.data,
+      limit,
+      offset,
+    });
 
     return NextResponse.json(result);
   } catch (error) {
-    console.error("[Admin Conversations] Error:", error);
+    log.error("[Admin Conversations] Error:", error);
+    captureError(error, "admin_conversations_fetch_failed");
     return NextResponse.json(
       { error: tAdmin("fetchConversationsError") },
       { status: 500 },

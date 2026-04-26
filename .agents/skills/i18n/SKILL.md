@@ -4,12 +4,6 @@ description: >-
   Use when adding, moving, auditing, or consuming user-facing strings, validation
   messages, transactional email copy, locale routing, translation namespaces, or
   en/es/fr key parity in this codebase.
-license: Proprietary
-compatibility: Requires next-intl, Next.js 16, Typescript 6+
-metadata:
-  author: scalewithalap
-  version: "1.0"
-user-invocable: false
 ---
 
 # Internationalization (i18n)

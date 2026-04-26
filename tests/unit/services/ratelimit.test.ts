@@ -168,12 +168,12 @@ describe("isRateLimitingEnabled", () => {
     expect(isRateLimitingEnabled()).toBe(false);
   });
 
-  it("should return false when Redis credentials are missing", () => {
+  it("should stay enabled in production when Redis credentials are missing so edge limiting fails closed", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
 
-    expect(isRateLimitingEnabled()).toBe(false);
+    expect(isRateLimitingEnabled()).toBe(true);
   });
 
   it("should return true when in production with valid credentials", () => {

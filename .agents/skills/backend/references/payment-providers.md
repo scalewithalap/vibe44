@@ -35,6 +35,14 @@ Stripe, Polar, Lemon Squeezy, Dodo, Creem
 
 All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion.
 
+## Redirect URL Control
+
+Checkout success/cancel URLs and billing portal return URLs are built through
+`buildSameOriginUrl()` from `@/lib/security/redirects`. Provider-facing
+redirects must resolve against `config.app.url` and match the approved checkout,
+pricing, billing, dashboard settings, or organization settings paths. Never pass
+arbitrary external URLs from a request body to a provider.
+
 ## Digital Product Fulfillment
 
 Purchases for digital products generate a secure `download_token` in the `purchases` table with a configurable `download_expires_at` (72h default). Serving logic: `app/api/downloads/[token]`.

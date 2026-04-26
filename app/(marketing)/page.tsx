@@ -31,6 +31,7 @@ import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/global/json-ld";
 import { Metadata } from "next";
+import { headers } from "next/headers";
 
 // =============================================================================
 // METADATA
@@ -60,10 +61,12 @@ const logos = [
 ];
 
 export default async function LandingPage() {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <>
       {/* JsonLd */}
-      <JsonLd data={generateOrganizationSchema()} />
+      <JsonLd data={generateOrganizationSchema()} nonce={nonce} />
 
       {/* Hero Section */}
       <Hero>

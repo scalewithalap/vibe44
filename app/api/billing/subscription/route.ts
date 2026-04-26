@@ -69,7 +69,22 @@ export async function GET() {
     let subscription = null;
     if (profile.subscriptionId) {
       const [sub] = await db
-        .select()
+        .select({
+          id: subscriptions.id,
+          userId: subscriptions.userId,
+          provider: subscriptions.provider,
+          providerSubscriptionId: subscriptions.providerSubscriptionId,
+          providerCustomerId: subscriptions.providerCustomerId,
+          status: subscriptions.status,
+          priceId: subscriptions.priceId,
+          currentPeriodStart: subscriptions.currentPeriodStart,
+          currentPeriodEnd: subscriptions.currentPeriodEnd,
+          cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+          trialStart: subscriptions.trialStart,
+          trialEnd: subscriptions.trialEnd,
+          createdAt: subscriptions.createdAt,
+          updatedAt: subscriptions.updatedAt,
+        })
         .from(subscriptions)
         .where(
           eq(subscriptions.providerSubscriptionId, profile.subscriptionId),

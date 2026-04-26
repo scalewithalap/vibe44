@@ -18,6 +18,7 @@ import { ilike, or, desc } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { parsePaginationQuery } from "@/lib/validations/query";
 
 export const dynamic = "force-dynamic";
 
@@ -42,8 +43,17 @@ export async function GET(request: NextRequest) {
     // Parse query params
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
-    const limit = parseInt(searchParams.get("limit") || "50", 10);
-    const offset = parseInt(searchParams.get("offset") || "0", 10);
+    const pagination = parsePaginationQuery(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+    if (!pagination.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+    const { limit, offset } = pagination.data;
 
     // Build query
     let query = db

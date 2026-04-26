@@ -4,12 +4,6 @@ description: >-
   Use when building or modifying UI components, pages, layouts, charts, forms,
   dashboards, marketing surfaces, auth screens, responsive behavior, motion, or
   accessibility in this codebase.
-license: Proprietary
-compatibility: Requires Next.js 16, React 19, Tailwind CSS 4, motion v11+, shadcn/ui
-metadata:
-  author: scalewithalap
-  version: "1.0"
-user-invocable: false
 ---
 
 # Visual Language
@@ -462,7 +456,11 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 | `generateArticleMetadata()`    | Blog posts                  |
 | `generateOrganizationSchema()` | Landing page JSON-LD        |
 | `generateProductSchema()`      | Pricing page JSON-LD        |
-| `<JsonLd data={...} />`        | JSON-LD injection component |
+| `<JsonLd data={...} nonce={nonce} />` | CSP-compliant JSON-LD injection component |
+
+Marketing pages that render JSON-LD must read the request nonce and pass it into
+`JsonLd`. Strict CSP uses `script-src 'nonce-...' 'strict-dynamic'`, so JSON-LD
+without the nonce can be blocked in production.
 
 > 📖 **Deep Dive:** [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md)
 

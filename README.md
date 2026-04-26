@@ -113,7 +113,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 ### 🔄 Request Lifecycle
 
 1. **Browser** → Next.js route
-2. **Middleware** (`proxy.ts`) → IP ban → rate limit → CSRF (1-hour TTL) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
+2. **Middleware** (`proxy.ts`) → IP ban → rate limit (fail-closed in production) → HMAC-bound CSRF (1-hour TTL) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
 3. **Server Component** → renders with Supabase data (RLS-enforced isolation)
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → retry-safe `webhook_logs` claim → synced to DB
@@ -148,6 +148,8 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 - ✅ Digital Product Fulfillment — Secure downloads decoupled from tier-granting logic
 - ✅ HMAC-SHA256 signature verification on every webhook
 - ✅ Replay protection with timestamp validation
+- ✅ Same-origin checkout/portal redirects via allowlisted return paths
+- ✅ Generic billing API errors with provider details retained server-side
 - ✅ Guest Checkout — friction-free payments without account creation
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
 - ✅ Lifetime Access Rendering — Dynamic active subscription state for lifetime purchases
@@ -208,6 +210,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards      |
 | **UX Polish**           | Granular Loading States                 | Per-ticket UI feedback prevents universal dashboard blocking |
 | **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                   |
+| **Ownership Guard**     | Drizzle owner lookup                    | Authenticated conversation IDs are resolved by effective user |
 
 ### 🤝 Affiliate & Referral System
 
@@ -253,15 +256,15 @@ Security isn't a feature you add later. It's in every layer:
 | :----------------------- | :------------------------------------------------------------- | :---------------------------------------- |
 | **RLS**                  | Policies on all 32 tables                                      | Data isolation between users/tenants      |
 | **API Key Hashing**      | SHA-256 with salt + prefix-only storage                        | Zero plaintext exposure of developer keys |
-| **Edge Rate Limiting**   | Upstash Redis at middleware                                    | DDoS, brute force, credential stuffing    |
+| **Edge Rate Limiting**   | Upstash Redis at middleware; fail-closed in production          | DDoS, brute force, credential stuffing    |
 | **Circuit Breaker**      | Auto IP ban after 5 violations                                 | Persistent attackers                      |
 | **CSP Headers**          | Nonce-based via `proxy.ts` + `'strict-dynamic'`                | XSS, code injection, clickjacking         |
 | **Webhook Verification** | HMAC-SHA256 signature validation                               | Forged webhook attacks                    |
-| **Input Validation**     | Zod i18n-aware factory +`FloatingLabelInput`                   | SQLi, XSS, malformed data                 |
+| **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings | SQLi, XSS, malformed data                 |
 | **Session Management**   | Supabase Auth with auto-refresh                                | Session hijacking, token expiry           |
 | **Step-Up Auth**         | Password re-verification for high-risk actions                 | Account takeover, unauthorized downgrades |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                                |
-| **CSRF Protection**      | Double-submit cookie with SSR `generateCSRFToken()` seeding    | Cross-site request forgery                |
+| **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding          | Cross-site request forgery                |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata            | Server-Side Request Forgery               |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces          | Cross-site scripting (XSS)                |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code | Predictable token generation              |
@@ -289,7 +292,7 @@ Security isn't a feature you add later. It's in every layer:
 | **A07** Auth Failures             | Password strength meter; universal MFA; step-up auth for high-risk actions                                     |
 | **A08** Data Integrity            | SRI hashes on CDN scripts; 11 `JSON.parse()` calls verified safe                                               |
 | **A09** Logging & Alerting        | `auth_events` append-only table; `logAuthEvent()` + brute-force detection; Security Dashboard                  |
-| **A10** Exceptional Conditions    | Fail-closed MFA, fail-open/fail-closed rate limiter degradation, payment timeout handling, graceful shutdown   |
+| **A10** Exceptional Conditions    | Fail-closed MFA and production rate limiting, payment timeout handling, graceful shutdown                      |
 
 ### 💸 Pricing (One-Time Payment — No Subscriptions, Ever)
 
@@ -616,7 +619,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   |    ✅ 793 unit tests + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   |    ✅ 815+ unit tests + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

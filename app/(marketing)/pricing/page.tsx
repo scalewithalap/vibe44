@@ -28,6 +28,7 @@ import { DigitalProductsSection } from "@/components/marketing/common/digital-pr
 import { FAQ } from "@/components/marketing/landing/faq-section";
 import { generatePageMetadata, generateProductSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/global/json-ld";
+import { headers } from "next/headers";
 
 /**
  * Generate Metadata.
@@ -47,6 +48,7 @@ export default async function PricingPage() {
   const t = await getTranslations("Pricing");
   const tFaq = await getTranslations("FAQ");
   const tCommon = await getTranslations("Common");
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   const faqs = [
     {
@@ -82,6 +84,7 @@ export default async function PricingPage() {
         .map((tier) => (
           <JsonLd
             key={tier.id}
+            nonce={nonce}
             data={generateProductSchema({
               name: `${config.app.shortName} ${tier.name}`,
               description: tier.description || tier.name,

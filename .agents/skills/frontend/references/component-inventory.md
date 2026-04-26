@@ -98,7 +98,7 @@ Keep this file as the heavy UI reference for the frontend skill. Update it when 
 | File                  | Purpose                                                             |
 | :-------------------- | :------------------------------------------------------------------ |
 | `locale-switcher.tsx` | Glass dropdown, cookie persistence. Gated by `isI18nEnabled()` |
-| `json-ld.tsx`         | SEO and structured data utilities                                   |
+| `json-ld.tsx`         | SEO and structured data utilities; pass request nonce under strict CSP |
 | `header.tsx`          | Smart sticky site navigation with scroll-up reveal and glass effects |
 | `footer.tsx`          | Main site navigation and layout footer                              |
 | `theme-toggle.tsx`    | Dark/light mode toggle                                              |
@@ -108,7 +108,7 @@ Keep this file as the heavy UI reference for the frontend skill. Update it when 
 | Subdirectory | Purpose                                                                                                                                |
 | :----------- | :------------------------------------------------------------------------------------------------------------------------------------- |
 | `dashboard/` | Admin ticket management (`create-ticket-dialog`, `ticket-list`, `ticket-detail`, `ticket-filters`, `ticket-reply-form`, `chat-search`) |
-| `public/`    | Public AI chat widget (`chat-widget`, `chat-home`, `chat-input`, `chat-messages`, `lazy-chat-widget`)                                  |
+| `public/`    | Public AI chat widget (`chat-widget`, `chat-home`, `chat-input`, `chat-messages`, `lazy-chat-widget`); icon controls keep 44px hit targets |
 
 ## Super Admin (`components/super-admin/`)
 

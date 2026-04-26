@@ -87,6 +87,10 @@ export type {
   NewApiUsageLog,
 } from "./schema/activity";
 
+// Security events
+export { authEvents } from "./schema/security";
+export type { AuthEvent, NewAuthEvent } from "./schema/security";
+
 // Support & AI
 export {
   aiConversations,

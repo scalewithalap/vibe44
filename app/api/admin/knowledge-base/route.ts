@@ -22,6 +22,10 @@ import { generateEmbedding } from "@/lib/ai/embeddings";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import {
+  parseBooleanQueryParam,
+  parsePaginationQuery,
+} from "@/lib/validations/query";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +44,12 @@ const CreateDocSchema = z.object({
 
 const DeleteDocSchema = z.object({
   id: z.uuid(),
+});
+
+const KnowledgeBaseListQuerySchema = z.object({
+  category: z
+    .enum(["general", "faq", "product", "billing", "technical"])
+    .optional(),
 });
 
 // (Admin auth handled by centralized verifyAdmin() from @/lib/admin)
@@ -67,10 +77,22 @@ export async function GET(request: NextRequest) {
 
     // Parse query params
     const { searchParams } = new URL(request.url);
-    const category = searchParams.get("category");
-    const activeOnly = searchParams.get("active") !== "false";
-    const limit = Math.min(parseInt(searchParams.get("limit") || "50"), 100);
-    const offset = parseInt(searchParams.get("offset") || "0");
+    const filters = KnowledgeBaseListQuerySchema.safeParse({
+      category: searchParams.get("category") || undefined,
+    });
+    const activeOnly = parseBooleanQueryParam(searchParams.get("active"), true);
+    const pagination = parsePaginationQuery(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
+    if (!filters.success || activeOnly === null || !pagination.success) {
+      return NextResponse.json(
+        { error: tCommon("invalidRequest") },
+        { status: 400 },
+      );
+    }
+    const { category } = filters.data;
+    const { limit, offset } = pagination.data;
 
     // Build query
     const supabase = await createServiceRoleClient();
@@ -198,7 +220,8 @@ export async function POST(request: NextRequest) {
       embeddingGenerated: !!embedding,
     });
   } catch (error) {
-    console.error("[KnowledgeBase API] Error:", error);
+    log.error("[KnowledgeBase API] Error:", error);
+    captureError(error, "admin_kb_create_unexpected_error");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -265,7 +288,8 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[KnowledgeBase API] Error:", error);
+    log.error("[KnowledgeBase API] Error:", error);
+    captureError(error, "admin_kb_delete_unexpected_error");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -396,7 +420,8 @@ export async function PATCH(request: NextRequest) {
       document: data,
     });
   } catch (error) {
-    console.error("[KnowledgeBase API] Error:", error);
+    log.error("[KnowledgeBase API] Error:", error);
+    captureError(error, "admin_kb_update_unexpected_error");
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },

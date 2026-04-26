@@ -22,12 +22,19 @@ import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
 export const dynamic = "force-dynamic";
 
 const portalSchema = z.object({
   returnUrl: z.url().optional(),
 });
+
+const PORTAL_RETURN_PATHS = [
+  "/billing",
+  "/dashboard/settings",
+  "/dashboard/organization/settings",
+] as const;
 
 /**
  * =============================================================================
@@ -64,7 +71,7 @@ export async function POST(request: NextRequest) {
 
     // Get user's customer ID
     const [profile] = await db
-      .select()
+      .select({ customerId: profiles.customerId })
       .from(profiles)
       .where(eq(profiles.id, user.id));
 
@@ -81,17 +88,34 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const parsed = portalSchema.safeParse(body);
-    const returnUrl = parsed.success ? parsed.data.returnUrl : undefined;
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: tBilling("invalidInput") },
+        { status: 400 },
+      );
+    }
+    const returnUrl = buildSameOriginUrl(parsed.data.returnUrl, {
+      baseUrl: config.app.url,
+      fallbackPath: "/dashboard/settings",
+      allowedPathPrefixes: PORTAL_RETURN_PATHS,
+    });
+
+    if (!returnUrl) {
+      return NextResponse.json(
+        { error: tBilling("invalidInput") },
+        { status: 400 },
+      );
+    }
     const provider = await getPaymentProvider();
 
     const result = await provider.createBillingPortalSession(
       profile.customerId,
-      returnUrl || `${config.app.url}/dashboard/settings`,
+      returnUrl,
     );
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || tBilling("portalError") },
+        { error: tBilling("portalError") },
         { status: 500 },
       );
     }

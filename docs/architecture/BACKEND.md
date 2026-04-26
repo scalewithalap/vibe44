@@ -97,7 +97,7 @@ The system implements a mandatory single-entry-point for permanent account destr
 - **Cleanup Chain**:
     1.  **Billing**: Cancels active subscriptions at the payment provider.
     2.  **Storage**: Deletes all user-owned files (avatars, etc.) from Supabase buckets.
-    3.  **Logs**: Purges activity audit logs.
+    3.  **Logs**: Purges user-scoped activity logs while writing a retained, privacy-minimized `auth_events.account_deleted` audit event.
     4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
     5.  **Profile**: Deletes the `profiles` record.
     6.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
@@ -164,13 +164,17 @@ Runs on every request before App Router:
 2. **Rate limiting** — Upstash Redis, per-tier from `lib/config/pricing.ts`
 3. **Circuit breaker** — auto IP ban after 5 violations
 4. **CSP nonce** — per-request, `strict-dynamic`
-5. **CSRF** — double-submit cookie + future-timestamp guard
+5. **CSRF** — HMAC-bound double-submit cookie + user binding
 6. **Session refresh** — Supabase token rotation
 7. **MFA enforcement** — AAL2 check, redirect if not met (fail-closed on error)
 8. **Feature flags** — disabled modules → `/dashboard`
 9. **Header injection** — `x-pathname`, `x-org-id`, `x-nonce`, `x-impersonating-*`
 10. **Impersonation context** — parses cookie, 1-hour auto-expiry tracking
 11. **Locale negotiation** — Accept-Language detection + `NEXT_LOCALE` cookie persistence
+
+Production deployments treat the edge limiter as security-critical: if Upstash
+Redis credentials are missing or unavailable outside development, middleware
+fails closed and `/api/health` reports Redis as unhealthy.
 
 ### Route Classification
 
@@ -214,6 +218,12 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 ---
 
 API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
+
+User-facing support chat routes treat `conversationId` as an untrusted reference.
+Authenticated requests resolve it with `getConversationForUser()` and the
+effective user ID before loading message history, appending user/assistant
+messages, broadcasting updates, changing conversation status, or creating
+escalation tickets.
 
 ## ⚖️ AI Legal Document Generation
 
