@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: End-to-end workflow to add a new feature — database schema, server actions, UI components, i18n, analytics, and testing. Use when building any new user-facing feature.
+description: Use when building a new user-facing feature that needs database schema, server actions, UI, i18n, analytics, documentation, or tests.
 argument-hint: "[feature-name]"
 ---
 
@@ -42,9 +42,9 @@ npm run db:push
 
 Location: `app/actions/[feature-name].ts`
 
-**4-step pattern:** auth → validate → execute → revalidate
+**4-step pattern:** auth -> validate -> execute -> revalidate
 
-> ⚠️ **Feature Gating:** If toggleable via `config.features.*`, add `is[Feature]Enabled()` helper to `lib/config/app.ts` and guard server actions + API routes:
+> ⚠️ **Feature Gating:** If toggleable, add or reuse an `is[Feature]Enabled()` helper from `lib/config/app.ts`. Only that helper may read the underlying config flag; server actions, API routes, and UI code call the helper:
 >
 > ```typescript
 > if (!isFeatureEnabled())
@@ -53,25 +53,27 @@ Location: `app/actions/[feature-name].ts`
 >
 > **Tier-Based Limits:** Enforce per-plan quotas via `getPricingTier()` from `@/lib/config/pricing`.
 >
-> **Caching:** Wrap expensive reads with `cachedQuery()` from `@/lib/cache`. Call `revalidateTag()` in mutations.
+> **Caching:** Wrap expensive reads with `cachedQuery()` from `@/lib/cache`. Call `revalidateTag(TAG, "max")` in mutations.
 
 ```typescript
 "use server";
 
 import { requireUser } from "@/lib/auth/server";
+import { CACHE_TAGS } from "@/lib/cache";
 import { db } from "@/lib/db";
+import { resources } from "@/lib/db/schema";
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { logActivity } from "@/lib/activity";
 import type { ActionResult } from "@/lib/types/action-result";
 
 const inputSchema = z.object({
-  // Define input validation
+  name: z.string().min(1).max(120),
 });
 
 export async function featureAction(
   input: z.infer<typeof inputSchema>,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ id: string }>> {
   // 1. Auth
   const user = await requireUser();
 
@@ -81,8 +83,14 @@ export async function featureAction(
     return { success: false, error: parsed.error.flatten().toString() };
   }
 
-  // 3. Drizzle operation
-  // ... your logic here
+  // 3. Drizzle operation with explicit returning fields
+  const [record] = await db
+    .insert(resources)
+    .values({
+      userId: user.id,
+      name: parsed.data.name,
+    })
+    .returning({ id: resources.id });
 
   // 4. Activity log + Cache invalidation
   await logActivity({
@@ -91,8 +99,9 @@ export async function featureAction(
     description: "Feature action",
   });
   revalidatePath("/dashboard");
+  revalidateTag(CACHE_TAGS.dashboard, "max");
 
-  return { success: true };
+  return { success: true, data: { id: record.id } };
 }
 ```
 
@@ -102,7 +111,7 @@ export async function featureAction(
 
 Location: `components/[domain]/[feature-name]/`
 
-- Follow Glassmorphism 2.0 design system (`bg-white/5 backdrop-blur-2xl border border-white/10`)
+- Follow Glassmorphism 2.0 design system (`bg-white/40 dark:bg-white/5 backdrop-blur-2xl border border-white/10`)
 - Use `m` from `motion/react` (NOT `framer-motion`)
 - ALL user-facing strings MUST use translation keys
 
@@ -170,7 +179,7 @@ npm run lint
 - [ ] Deletion Safety: Irreversible actions (e.g. Delete Resource) use `AlertDialog` confirmation
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
-- [ ] Server actions follow 4-step pattern (auth → validate → execute → revalidate)
+- [ ] Server actions follow 4-step pattern (auth -> validate -> execute -> revalidate)
 - [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes, and `--topbar-height` CSS variable for layout reflow
 - [ ] UI components follow Glassmorphism 2.0 design system
 - [ ] Loading states use spinning `⏳` emoji (not spinner icons)
@@ -180,7 +189,7 @@ npm run lint
 - [ ] Pages have `error.tsx` and `loading.tsx` boundaries
 - [ ] Analytics tracking added for key user actions
 - [ ] Expensive reads cached with `cachedQuery()` from `@/lib/cache` (if applicable)
-- [ ] Mutation actions call `revalidateTag()` to invalidate cached data (if applicable)
+- [ ] Mutation actions call `revalidateTag(TAG, "max")` to invalidate cached data (if applicable)
 - [ ] Deletion Logic: If the feature adds user-owned data, register its cleanup in `lib/services/account-deletion.ts`
 - [ ] Navigation updated
 - [ ] TypeScript compiles (`npx tsc --noEmit`)

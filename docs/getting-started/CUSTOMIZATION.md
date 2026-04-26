@@ -76,7 +76,6 @@ features: {
   i18n: true,             // Internationalization
   waitlist: false,        // Pre-launch mode
   affiliate: true,        // Affiliate program
-  guestCheckout: true,    // Purchase without account
   aiChat: true,           // AI widget
   blog: true,             // Blog system
 }
@@ -86,7 +85,7 @@ Gates both UI + server-side:
 
 ```typescript
 // UI
-{config.features.organizations && <OrgSwitcher />}
+{isOrganizationsEnabled() && <OrgSwitcher />}
 
 // Server
 if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
@@ -94,7 +93,9 @@ if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 
 ### Helpers
 
-`isProjectsEnabled()` · `isOrganizationsEnabled()` · `isCreditsEnabled()` · `isSeatsEnabled()` · `isSubscriptionsEnabled()` · `isLifetimePurchasesEnabled()` · `isDigitalProductsEnabled()` · `isTrialEnabled()` · `isBlogEnabled()` · `isAiChatEnabled()` · `isWaitlistEnabled()` · `isI18nEnabled()` · `isAnalyticsEnabled()` · `isStorageEnabled()` · `isEmailEnabled()`
+Import feature gates from `@/lib/config/app`; do not read `config.features.*` directly in application code.
+
+`isProjectsEnabled()` · `isOrganizationsEnabled()` · `isCreditsEnabled()` · `isSeatsEnabled()` · `isSubscriptionsEnabled()` · `isLifetimePurchasesEnabled()` · `isDigitalProductsEnabled()` · `isTrialEnabled()` · `isBlogEnabled()` · `isAiChatEnabled()` · `isVoiceEnabled()` · `isSTTEnabled()` · `isWaitlistEnabled()` · `isI18nEnabled()` · `isAnalyticsEnabled()` · `isStorageEnabled()` · `isEmailEnabled()` · `isAffiliatesEnabled()` · `isSupportTicketsEnabled()` · `isDocsEnabled()` · `isApiReferenceEnabled()`
 
 ### Dependencies
 
@@ -109,7 +110,7 @@ if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };
 | :---------- | :---------------------------------- |
 | Library     | `next-intl`                         |
 | Locales     | `en`, `es`, `fr`                    |
-| Gate        | `config.features.i18n`              |
+| Gate        | `isI18nEnabled()`                   |
 | Strategy    | Cookie-based (no URL prefix)        |
 | Sub-modules | 14 domains, 40+ namespaces          |
 | Globals     | `company`, `app_name` via `i18n.ts` |

@@ -161,7 +161,7 @@ The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distribut
 - **Marketing Header:** Theme toggle in the main navigation bar.
 - **Dashboard Sidebars:** Both controls live inside `SidebarHeader` in the shared `AppSidebar` component, which automatically propagates to Admin and Super-Admin panels.
 - **Collapsible Behavior:** The `<LocaleSwitcher />` uses `group-data-[collapsible=icon]:hidden` on its text label so only the globe icon remains when the sidebar is minimized.
-- **Auth Pages:** Both controls are absolutely positioned at the top-right (`absolute top-2 right-2`) of each auth form container, visible on desktop, tablet, and mobile. Render order: `<LocaleSwitcher />` then `<ThemeToggle />`. The locale switcher is gated behind `config.features.i18n`.
+- **Auth Pages:** Both controls are absolutely positioned at the top-right (`absolute top-2 right-2`) of each auth form container, visible on desktop, tablet, and mobile. Render order: `<LocaleSwitcher />` then `<ThemeToggle />`. The locale switcher is gated behind `isI18nEnabled()`.
 
 The `<ThemeToggle />` features premium micro-interactions:
 
@@ -488,7 +488,7 @@ All full-width marketing/landing page sections MUST use a unified container patt
 
 ### Touch Targets & Ergonomics
 
-- **Minimum Dimensions**: All interactive elements MUST have a minimum height and width of `44px` (`min-h-[44px] min-w-[44px]`).
+- **Minimum Dimensions**: All interactive elements MUST expose at least a 44px hit target. Shared `Button` variants use `min-h-11`; icon buttons use `size-11`; custom controls must use `min-h-[44px] min-w-[44px]` or larger.
 - **Input Padding**: Forms use enlarged padding (`p-4` to `p-6`) for easier tapping.
 - **Floating Labels**: The `FloatingLabelInput` ensures readable tap targets without sacrificing vertical space.
 
@@ -566,7 +566,7 @@ Auth forms (`login`, `signup`, `forgot-password`, `reset-password`, `waitlist-si
 | Padding    | `px-6 py-10 sm:px-10 sm:py-14`                        | `lg:px-16 xl:px-24` |
 
 **Theme Toggle & Locale Switcher:**
-All auth forms include `<ThemeToggle />` and `<LocaleSwitcher />` (when `config.features.i18n` is enabled) in an absolute-positioned container at the top-right corner: `absolute top-2 right-2 flex items-center z-50`. These are visible across all breakpoints.
+All auth forms include `<ThemeToggle />` and `<LocaleSwitcher />` (when `isI18nEnabled()` is true) in an absolute-positioned container at the top-right corner: `absolute top-2 right-2 flex items-center z-50`. These are visible across all breakpoints.
 
 **Ambient Effects (Mobile Only):**
 

@@ -1,6 +1,6 @@
 ---
 name: debugging
-description: Systematic debugging workflow — error identification, log analysis, common patterns, and resolution. Use when encountering build failures, runtime errors, or unexpected behavior.
+description: Use when investigating build failures, runtime errors, test failures, production incidents, provider failures, or unexpected behavior.
 argument-hint: "[issue-description]"
 ---
 
@@ -102,6 +102,8 @@ npx drizzle-kit studio
 | Webhook not received         | URL configured in provider dashboard; check provider logs   |
 | Signature verification fails | Webhook secret matches `.env`; raw body (not parsed JSON)   |
 | Subscription not syncing     | `syncSubscriptionToDb` userId guard; check idempotency keys |
+| Webhook replay skipped       | Expected when `webhook_logs.status = 'success'` or active `processing` is under 5 minutes |
+| Webhook retry not running    | Confirm row is `failed` or stale `processing`; `attempts` should increment on claim |
 | Checkout redirect fails      | Price IDs match provider; return URLs correct               |
 
 > 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md)

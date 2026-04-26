@@ -132,6 +132,7 @@ Redirect /dashboard
 - HTTPS required (localhost for dev)
 - Chrome 67+, Firefox 60+, Safari 14+, Edge 79+
 - `rpID` auto-matches current domain
+- Registration and authentication POST bodies are validated with local Zod schemas before challenge lookup, credential verification, or DB mutation
 
 ---
 
@@ -229,7 +230,7 @@ Stored in `org_members.role`. Independent of platform roles.
 
 ## 🛡️ Row-Level Security (RLS)
 
-RLS enabled on all 30 tables. Policies in `supabase/schema.sql`.
+RLS enabled on all 31 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 -- Users read own data
@@ -246,7 +247,7 @@ CREATE POLICY "Users can insert own data"
 CREATE POLICY "Admins can view all"
   ON [table] FOR SELECT
   USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+    EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
   );
 ```
 
@@ -270,7 +271,7 @@ CREATE POLICY "Admins can view all"
 
 ### Authentication Gating
 
-When `config.app.waitlist.enabled` is `true`, the system enforces a "Waitlist Only" mode:
+When `isWaitlistEnabled()` is `true`, the system enforces a "Waitlist Only" mode:
 
 1. **Auth Callback Enforcement**: The callback route (`app/auth/callback/route.ts`) queries the `waitlist_subscribers` table for the authenticating user's email.
 2. **Real-time Deletion**: If the user is **not approved**, their Supabase Auth account is immediately deleted via the `service_role` admin client to prevent ghost account accumulation.
@@ -303,7 +304,7 @@ Every auth form includes `<ThemeToggle />` and `<LocaleSwitcher />` positioned a
 
 ```tsx
 <div className="absolute top-2 right-2 flex items-center z-50">
-  {config.features.i18n && <LocaleSwitcher />}
+  {isI18nEnabled() && <LocaleSwitcher />}
   <ThemeToggle />
 </div>
 ```

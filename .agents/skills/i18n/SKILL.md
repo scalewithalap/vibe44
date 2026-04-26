@@ -1,11 +1,9 @@
 ---
 name: i18n
 description: >-
-  Complete internationalization (i18n) architecture for this codebase. Covers next-intl
-  integration, 14 domain sub-modules with 40+ namespaces, locale resolution, namespace
-  routing table, string categorization rules, and AI agent guidelines for adding/modifying
-  translation keys across en/es/fr. Use when creating any component, page, server action,
-  or API route that requires user-facing strings.
+  Use when adding, moving, auditing, or consuming user-facing strings, validation
+  messages, transactional email copy, locale routing, translation namespaces, or
+  en/es/fr key parity in this codebase.
 license: Proprietary
 compatibility: Requires next-intl, Next.js 16, Typescript 6+
 metadata:
@@ -42,7 +40,7 @@ user-invocable: false
 | Strategy     | Cookie-based       | `NEXT_LOCALE` cookie, no URL prefix            |
 | Locales      | `en`, `es`, `fr`   | English, Spanish, French                       |
 | Default      | `en`               | Fallback when cookie missing                   |
-| Feature flag | `config.i18n`      | Toggle via `isI18nEnabled()` helper            |
+| Feature flag | `isI18nEnabled()`  | Toggle locale UI through the config helper     |
 | Globals      | `i18n.ts` config   | `company`, `app_name` via `getRequestConfig()` |
 
 ---
@@ -204,6 +202,8 @@ const t = useTranslations("Validations");
 const schemas = getProjectSchemas(t);
 ```
 
+Server Actions validate after `requireUser()` / `verifyAdmin()` and before Drizzle mutations. API routes that use localized validation messages must still validate params and bodies before DB access.
+
 ### API Routes (CRITICAL)
 
 ```typescript
@@ -350,7 +350,7 @@ return <span>{t("myNewKey")}</span>;
 
 Follow `.agents/workflows/add-locale.md`. Summary:
 
-1. Add ISO 639-1 code to `config.i18n.locales` in `lib/config.ts`
+1. Add ISO 639-1 code to `config.i18n.locales` in `lib/config/app.ts`
 2. Add display name to `config.i18n.localeNames`
 3. Create `{lang}.ts` in ALL 14 sub-module directories + `auth/header/`
 4. Create root aggregator `locales/frontend/{lang}.ts`

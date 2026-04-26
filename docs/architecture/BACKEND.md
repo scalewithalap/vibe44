@@ -12,9 +12,10 @@ Every Server Action in `app/actions/` follows this sequence:
 "use server";
 
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { requireUser } from "@/lib/auth/server";
 import { db } from "@/lib/db";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache";
 
 const schema = z.object({
   title: z.string().min(1).max(200),
@@ -22,12 +23,7 @@ const schema = z.object({
 
 export async function createResource(input: z.infer<typeof schema>) {
   // 1. Auth check
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return { success: false, error: "Unauthorized" };
+  const user = await requireUser();
 
   // 2. Zod validation
   const parsed = schema.safeParse(input);
@@ -37,13 +33,16 @@ export async function createResource(input: z.infer<typeof schema>) {
   const [result] = await db
     .insert(table)
     .values({ ...parsed.data, userId: user.id })
-    .returning();
+    .returning({ id: table.id, title: table.title });
 
   // 4. Cache invalidation
   revalidatePath("/dashboard/resources");
+  revalidateTag(CACHE_TAGS.dashboard, "max");
   return { success: true, data: result };
 }
 ```
+
+`requireUser()` / `verifyAdmin()` always runs before validation. Validation runs before any Drizzle call. Mutations end with route and tag revalidation; `revalidateTag()` uses the `"max"` profile for stale-while-revalidate behavior.
 
 ### Action Inventory
 
@@ -212,6 +211,8 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 
 ---
 
+API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
+
 ## ⚖️ AI Legal Document Generation
 
 AI-powered legal doc generation via `lib/legal-generator/index.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
@@ -256,9 +257,8 @@ export async function POST(request: NextRequest) {
   const event = await provider.handleWebhook(body, headers);
   // HMAC-SHA256 inside handleWebhook()
 
-  // Idempotency: check webhook_logs for event.id dedup before processing
-    await syncSubscriptionToDb(event);
-  });
+  // Idempotency: provider.handleWebhook() claims webhook_logs before processing
+  await syncSubscriptionToDb(event);
 
   return NextResponse.json({ received: true });
 }
@@ -266,11 +266,13 @@ export async function POST(request: NextRequest) {
 
 ### Idempotency
 
-1. Check `webhook_logs` for `event_id` + `provider` → skip if found
-2. Execute handler
-3. Record success/failure with attempt count
+1. `success` rows for the same `provider` + `event_id` are skipped
+2. Active `processing` rows newer than 5 minutes are skipped
+3. `failed` rows and stale `processing` rows are reused with `attempts + 1`
+4. Handler executes only after the row is claimed
+5. Success/failure is recorded with the current attempt count
 
-Duplicate deliveries = zero duplicate mutations.
+Duplicate deliveries = zero duplicate mutations, while retryable failures remain recoverable.
 
 ---
 

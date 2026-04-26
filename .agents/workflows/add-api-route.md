@@ -1,6 +1,6 @@
 ---
 name: add-api-route
-description: Add a new Next.js API route with auth, validation, rate limiting, and i18n. Use when creating REST endpoints, webhook handlers, or server-side data endpoints.
+description: Use when creating or changing a Next.js API route, REST endpoint, webhook handler, upload endpoint, or server-side data endpoint.
 argument-hint: "[route-path]"
 ---
 
@@ -38,10 +38,17 @@ Location: `app/api/[route-name]/route.ts`
 
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { log } from "@/lib/system/logger";
 import { z } from "zod";
 
 const requestSchema = z.object({
   // Define expected request body
+});
+
+// Dynamic route params, query params, and bodies each get their own small schema.
+// Example for app/api/resource/[id]/route.ts:
+const paramsSchema = z.object({
+  id: z.uuid(),
 });
 
 export async function POST(request: NextRequest) {
@@ -57,7 +64,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Validate input
+    // 2. Validate input before touching Drizzle
     const body = await request.json();
     const parsed = requestSchema.safeParse(body);
 
@@ -68,13 +75,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Business logic
+    // 3. Business logic; Drizzle reads use explicit field projections
     const result = await processRequest(parsed.data, user.id);
 
     // 4. Return response
     return NextResponse.json({ success: true, data: result });
   } catch (error) {
-    console.error("[API Route] Error:", error);
+    log.error("[API Route] Error", { error });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 },
@@ -101,7 +108,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ received: true });
   } catch (error) {
-    console.error("[Webhook] Error:", error);
+    log.error("[Webhook] Error", { error });
     return NextResponse.json({ error: "Webhook failed" }, { status: 500 });
   }
 }
@@ -165,14 +172,44 @@ logApiUsage({
 });
 ```
 
+## 7. Payment Webhook Idempotency
+
+Payment webhooks must go through the Universal Payment Adapter. Provider implementations claim the idempotency row before mutations:
+
+```typescript
+const logId = await logWebhookEventStart({
+  provider: "stripe",
+  eventId: event.id,
+  eventType: event.type,
+  payload,
+});
+
+if (!logId) {
+  return { success: true, skipped: true };
+}
+
+try {
+  await syncSubscriptionToDb(subscription);
+  await logWebhookEventComplete(logId, true, undefined, durationMs);
+} catch (error) {
+  await logWebhookEventComplete(logId, false, getErrorMessage(error), durationMs);
+  throw error;
+}
+```
+
+Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows are retried with `attempts + 1`.
+
 ## Checklist
 
 - [ ] Route file created in `app/api/`
-- [ ] Zod validation for request body
+- [ ] Zod validation for request body, query params, and dynamic route params
 - [ ] Auth check (if not public)
+- [ ] Admin routes use `verifyAdmin()` before mutation logic
+- [ ] Drizzle queries select explicit fields only
 - [ ] Rate limiting (if public)
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
 - [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes to ensure correct data isolation
+- [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
 - [ ] JSDoc documentation
 - [ ] Tested locally

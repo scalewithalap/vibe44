@@ -1,5 +1,7 @@
 ---
-description: Run the Graphify MCP server for architectural analysis.
+name: graphify
+description: Use when architectural context, dependency tracing, God Nodes, or knowledge graph analysis is needed.
+argument-hint: "[question-or-symbol]"
 ---
 
 # Analyze Architecture (Graphify)
@@ -8,28 +10,33 @@ Use this workflow when you need to understand the codebase architecture, discove
 
 ## Prerequisites
 
-1. Ensure Graphify is installed (`pip install graphifyy`).
-2. Ensure the knowledge graph is built (`/graphify .` or `python -m graphify update .`).
-3. Ensure you have access to the Graphify MCP server.
+1. Ensure the knowledge graph has been generated for this workspace.
+2. Ensure the Graphify MCP server is available in the current session.
+3. Treat Graphify output as orientation, then verify implementation details in source files before editing.
 
 ## Steps
 
-### 1. View the Architecture Summary
-If the graph has already been built, view the generated report to understand the architectural structure at a high level.
+### 1. Establish Orientation
 
-```bash
-// turbo
-cat graphify-out/GRAPH_REPORT.md
-```
-*(Note: As an agent, use your `view_file` tool on `graphify-out/GRAPH_REPORT.md` instead of running `cat`.)*
+Use Graphify before broad local reads when architectural impact is unclear:
 
-### 2. Query the Knowledge Graph (MCP)
-If you have the Graphify MCP server connected, use its tools to fetch specific architectural context:
-- `get_node`: Fetch details about a specific function, class, or file.
-- `get_neighbors`: See what calls or is called by a specific node.
-- `shortest_path`: Trace the execution path between two concepts (e.g., from an API route to a database model).
+- `graph_stats`: confirm graph size and community coverage
+- `god_nodes`: identify central abstractions
+- `query_graph`: ask focused questions such as "payment webhook idempotency" or "auth flow server actions"
 
-### 3. Update the Graph
+### 2. Query the Knowledge Graph
+
+Use MCP tools to fetch specific architectural context:
+
+- `get_node`: fetch details about a specific function, class, or file
+- `get_neighbors`: see what calls or is called by a specific node
+- `shortest_path`: trace the execution path between two concepts, such as an API route and a database model
+
+### 3. Verify in Source
+
+After Graphify narrows the target, read the source files directly. For security-sensitive work, verify helpers such as `requireUser()`, `verifyAdmin()`, `logWebhookEventStart()`, `getPaymentProvider()`, and `is[Feature]Enabled()` before editing.
+
+### 4. Update the Graph
 If you make significant architectural changes (e.g., adding a new module or renaming core abstractions), remember to update the graph:
 
 ```bash

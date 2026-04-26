@@ -1,6 +1,6 @@
 ---
 name: add-oauth-provider
-description: Add a new social OAuth provider (Discord, GitLab, Slack, etc.) — Supabase config, environment variables, UI button, and i18n keys. Use when enabling a new social login method.
+description: Use when enabling a new social login provider or changing OAuth buttons, provider configuration, or auth i18n keys.
 argument-hint: "[provider-name]"
 ---
 
@@ -41,6 +41,8 @@ Edit `components/auth/common/oauth-buttons.tsx`. Uncomment or add to `OAUTH_PROV
 ```
 
 > 💡 **Pre-configured providers** (Discord, Twitter, Apple, Facebook, LinkedIn) already have SVG icons. Just uncomment.
+
+OAuth buttons use the shared `Button` sizing contract: at least a 44px hit target (`min-h-11`) and localized labels from the Auth namespace.
 
 ### 3. SVG Icons
 
@@ -105,6 +107,8 @@ trackSignup({ method: "google" }); // or "github", "discord", etc.
 
 - [ ] Provider enabled in Supabase Dashboard
 - [ ] Provider added/uncommented in `OAUTH_PROVIDERS`
+- [ ] Provider label uses i18n keys, not hardcoded copy
+- [ ] OAuth button keeps a 44px minimum hit target
 - [ ] Callback URL set in provider's OAuth app settings
 - [ ] Analytics tracks signup method
 - [ ] Works on mobile and desktop

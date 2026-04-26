@@ -1,6 +1,6 @@
 ---
 name: add-payment-provider
-description: Add a new payment provider to the Universal Payment Adapter — implement PaymentProvider interface, webhook handler, DB sync, and factory registration. Use when integrating Paddle, Razorpay, or any new billing provider.
+description: Use when adding or changing a payment provider, checkout behavior, billing portal integration, webhook handler, or payment adapter.
 argument-hint: "[provider-name]"
 ---
 
@@ -77,9 +77,12 @@ import { getPaymentProvider } from "@/lib/payments";
 export async function POST(request: Request) {
   const provider = await getPaymentProvider();
   const payload = await request.text();
-  const signature = request.headers.get("x-signature-header") || "";
+  const headers: Record<string, string> = {};
+  request.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
 
-  const result = await provider.handleWebhook(payload, signature);
+  const result = await provider.handleWebhook(payload, headers);
 
   if (!result.success) {
     return new Response("Webhook error", { status: 400 });
@@ -95,7 +98,9 @@ export async function POST(request: Request) {
 > - Pass `quantity` to `syncSubscription()` for seat-count data
 > - Use **entity-ID-only** idempotency keys (`entity.id`, NOT `${eventType}_${entity.id}`)
 > - Call `createInvoice()` with `providerInvoiceId`
-> - Rely on `webhook_logs_provider_event_id_unique` constraint for DB-level idempotency (catch duplicate insert errors to skip)
+> - Call `logWebhookEventStart()` before DB mutations; return success when it returns `null`
+> - Rely on `webhook_logs_provider_event_id_unique` with `onConflictDoUpdate()` for DB-level idempotency and retries
+> - Preserve retry states: `success` rows skip, active `processing` rows under 5 minutes skip, `failed` and stale `processing` retry with `attempts + 1`
 > - Guard `syncSubscriptionToDb` with `if (userId)` — prevents orphaned records
 > - Use `crypto.timingSafeEqual` for HMAC — NEVER string `===`
 > - Use `captureError()` from `@sentry/nextjs` — NEVER raw `console.error`
@@ -124,6 +129,9 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Webhook route created with signature verification
 - [ ] `handleWebhook()` accepts `string | Record<string, string>` for headers
 - [ ] Entity-ID-only idempotency keys
+- [ ] `logWebhookEventStart()` claims the row before subscription, purchase, or invoice mutation
+- [ ] Duplicate `success` rows and active `processing` rows return success without reprocessing
+- [ ] Failed and stale-processing webhook rows retry and increment attempts
 - [ ] `createInvoice()` called with `providerInvoiceId`
 - [ ] Uses `mapProductNameToTier()` for tier resolution
 - [ ] Digital product purchases explicitly pass `tierGranted: null` to preserve active subscription tiers
@@ -133,7 +141,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] HMAC uses `crypto.timingSafeEqual`
 - [ ] `syncSubscriptionToDb` guarded with `if (userId)`
 - [ ] Customer IDs persisted via `saveCustomerId`
-- [ ] `logWebhookEventComplete()` on both success and failure paths
+- [ ] `logWebhookEventComplete()` runs on both success and failure paths
 - [ ] `cancelSubscription()` supports `immediate` parameter
 - [ ] `resolveProductIdToTier()` fallback returns `TIER_IDS.FREE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync

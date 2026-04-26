@@ -31,6 +31,8 @@ The system is built with a clear separation between the user-facing dashboard an
 - `unarchiveTicketAction`: Restore archived tickets to active queue.
 - `permanentDeleteTicketAction`: Defensively delete archived records (requires archival).
 
+Every ticket mutation validates the ticket ID with Zod, verifies ownership or `super-admin` access, mutates through Drizzle, then revalidates the ticket list/detail paths and support cache tags.
+
 ### 🔌 API Routes (`app/api/admin/support-tickets/`)
 
 - `GET /api/admin/support-tickets`: List all tickets with advanced filtering for staff.

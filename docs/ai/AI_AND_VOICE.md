@@ -208,7 +208,7 @@ Max file size: 25MB. Rate-limited. No auth required (guest access).
 - Guest mode (no auth)
 - Auto-language detection
 - Content + event ID dedup
-- Feature-flagged: `config.features.aiChat`
+- Feature-flagged: `isAiChatEnabled()`
 
 ### Config
 

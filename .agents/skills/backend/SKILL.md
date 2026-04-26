@@ -1,14 +1,9 @@
 ---
 name: backend
 description: >-
-  Backend architecture, schema, patterns, and security for AI agent code generation.
-  Covers Server Actions, API routes, Drizzle schema (31 tables), Universal Payment Adapter
-  (5 providers), Supabase Auth with RBAC, RAG pipeline, AI legal document generation, voice,
-  rate limiting, email adapter, analytics adapter (9 providers), and oRPC.
-  **Resource Gating** — Always check tier-based limits (e.g., `projects`) before creating resources. 
-  Use `getPricingTier(user.subscriptionTier).limits.projects`.
-  **Deletion Safety** — Server-side verification is mandatory, but UI must implement `AlertDialog` guards.
-  **Cache Strategy** — `revalidateTag` requires the `"max"` argument (e.g., `revalidateTag(CACHE_TAGS.user, "max")`) for atomic sync.
+  Use when working on Server Actions, API routes, Drizzle schema, Supabase Auth/RBAC,
+  payment webhooks, billing, Universal Adapters, rate limiting, backend security, or
+  cache invalidation in this codebase.
 license: Proprietary
 compatibility: Requires Node.js 22+, Next.js 16, Drizzle ORM, Supabase, PostgreSQL
 metadata:
@@ -30,13 +25,13 @@ user-invocable: false
 >
 > 1. Using `'admin'` instead of `'super-admin'` for platform admin checks — org admin ≠ platform admin
 > 2. Importing payment SDKs directly instead of using `getPaymentProvider()` factory
-> 3. Trusting client-provided `userId` instead of deriving from `supabase.auth.getUser()`
+> 3. Trusting client-provided `userId` instead of deriving identity from `requireUser()` / `getUser()`
 > 4. Using `createClient()` in webhooks — webhooks have no user context, use `createServiceRoleClient()`
 > 5. Hardcoding strings in UI — all user-facing text MUST use i18n translation keys via `.agents/skills/i18n/SKILL.md`
 >
 > **Action Lifecycle Pattern:**
 >
-> 1. Auth check → `supabase.auth.getUser()`
+> 1. Auth check → `requireUser()` / `verifyAdmin()`
 > 2. Resource check → Verify tier limits (if applicable, e.g. `countProjects() >= tier.limits.projects`)
 > 3. Zod validation → `schema.safeParse(input)`
 > 4. Drizzle operation → `db.select/insert/update/delete`
@@ -232,7 +227,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | `getPricingTier()`     | `@/lib/config/pricing`                                             | Returns tier config (limits, rate limits) for a given tier ID      |
 | **Defensive Deletion** | `@/app/actions/support-tickets`                                    | Tickets MUST be archived before permanent deletion is allowed      |
 | **CSV Data Export**    | Frontend-driven Blob stream                                        | Standardized pattern for admin data extraction with quote escaping |
-| **Identity Lookup**    | `db.select().from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles   |
+| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles   |
 | **Account Deletion**   | `performAccountDeletion(userId, email)`                            | Centralized service for atomic cleanup (subs, storage, logs, waitlist) |
 | **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                     | Returns approval status and fullName for auth-callback sync        |
 
@@ -254,7 +249,8 @@ When building administrative modules that handle contact info (Contact Submissio
 ```typescript
 "use server";
 import { requireUser } from "@/lib/auth/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { CACHE_TAGS } from "@/lib/cache";
 import { getTranslations } from "next-intl/server";
 import { getProjectSchemas, type CreateProjectInput } from "@/lib/validations";
 import { logActivity } from "@/lib/activity";
@@ -274,7 +270,7 @@ export async function createResource(
   const result = await db
     .insert(resources)
     .values({ userId: user.id, name: parsed.data.title })
-    .returning();
+    .returning({ id: resources.id });
   // 4. Activity log + Revalidate
   await logActivity({
     userId: user.id,
@@ -282,6 +278,7 @@ export async function createResource(
     description: "Created resource",
   });
   revalidatePath("/dashboard");
+  revalidateTag(CACHE_TAGS.dashboard, "max");
   return { success: true, data: { id: result[0].id } };
 }
 ```
@@ -329,7 +326,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ## Payment Architecture
 
-> 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers (via `TIER_IDS`), cancellation behavior, and database-level webhook idempotency (`webhook_logs_provider_event_id_unique`).
+> 📖 **Full reference:** See [references/payment-providers.md](references/payment-providers.md) for the complete PaymentProvider interface, 5 providers, pricing tiers (via `TIER_IDS`), cancellation behavior, and retry-safe database-level webhook idempotency (`webhook_logs_provider_event_id_unique`).
 
 **Registry-Driven Configuration:** All subscription tiers are centralized in `lib/config/pricing.ts` using the `TIER_IDS` registry. NEVER hardcode tier string literals ("starter", "pro") in equality checks or API logic.
 
@@ -338,6 +335,8 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 **Lifetime-First Entitlement:** The billing engine (`getBillingData` and `resolveEffectiveTier`) strictly prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
 
 **Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
+
+**Webhook Idempotency Contract:** `logWebhookEventStart()` claims `(provider, event_id)` with Drizzle `onConflictDoUpdate()` against the partial unique index where `event_id IS NOT NULL`. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`.
 
 **Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only. Digital product purchases explicitly bypass active subscription tiers by forcing `tierGranted: null` in the provider adapters, ensuring one-time purchases never accidentally downgrade or overwrite a user's subscription.
 
@@ -473,7 +472,7 @@ const TIER_LIMITS = {
 
 **Seat Billing:** `org.seatCount` overrides `maxMembers`. `isSeatsEnabled()` auto-returns `false` when orgs disabled.
 
-**Feature Flags:** `config.features.organizations` and `config.features.projects` are **fully independent**.
+**Feature Helpers:** `isOrganizationsEnabled()` and `isProjectsEnabled()` are **fully independent**. Do not read `config.features.*` directly outside helper implementations.
 
 ---
 
@@ -505,7 +504,7 @@ const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 
 ALWAYS use `is[Feature]Enabled()` helpers from `lib/config/app.ts`. NEVER check `config.features.*` directly.
 
-Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`
+Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled()`, `isSeatsEnabled()`, `isSubscriptionsEnabled()`, `isLifetimePurchasesEnabled()`, `isDigitalProductsEnabled()`, `isTrialEnabled()`, `isBlogEnabled()`, `isAiChatEnabled()`, `isVoiceEnabled()`, `isSTTEnabled()`, `isWaitlistEnabled()`, `isI18nEnabled()`, `isAnalyticsEnabled()`, `isStorageEnabled()`, `isEmailEnabled()`, `isAffiliatesEnabled()`, `isSupportTicketsEnabled()`, `isDocsEnabled()`, `isApiReferenceEnabled()`
 
 ---
 
@@ -583,8 +582,9 @@ const keys = await client.developer.listKeys();
 6. ✅ Generic error messages to client
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
 8. ✅ No `as any` — use union types or `z.enum()`
-9. ✅ `useCallback`/`useEffect` deps include all closures
-10. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
+9. ✅ Explicit Drizzle projections — never bare `.select()`
+10. ✅ `useCallback`/`useEffect` deps include all closures
+11. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
 
 > 📖 **Full audit:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 

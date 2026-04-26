@@ -1,6 +1,6 @@
 ---
 name: add-email-template
-description: Add a new transactional email template with React Email, i18n support, and provider-agnostic sending. Use when adding welcome emails, notifications, or marketing templates.
+description: Use when adding or changing a transactional email template, localized email copy, or provider-agnostic email send path.
 argument-hint: "[template-name]"
 ---
 
@@ -120,13 +120,33 @@ Navigate to `http://localhost:3000/preview/template-name`
 ## 6. Use in Server Action
 
 ```typescript
+import { requireUser } from "@/lib/auth/server";
 import { sendTemplateNameEmail } from "@/lib/email";
+import { z } from "zod";
+
+const emailSchema = z.object({
+  fallbackEmail: z.email(),
+  locale: z.string().optional(),
+});
+
+const user = await requireUser();
+const parsed = emailSchema.safeParse(input);
+if (!parsed.success) {
+  return { success: false, error: parsed.error.flatten() };
+}
+const userName =
+  typeof user.user_metadata?.full_name === "string"
+    ? user.user_metadata.full_name
+    : "there";
 
 await sendTemplateNameEmail({
-  to: user.email,
-  userName: user.name,
+  to: user.email ?? parsed.data.fallbackEmail,
+  userName,
+  locale: parsed.data.locale,
 });
 ```
+
+Send template emails only after the action's auth and Zod validation steps. Keep template copy in `locales/emails/{en,es,fr}.ts`; the Server Action should pass data, not hardcoded user-facing prose.
 
 ## Checklist
 
@@ -137,3 +157,4 @@ await sendTemplateNameEmail({
 - [ ] Exported from templates index
 - [ ] Tested with email preview
 - [ ] Integrated in relevant server action
+- [ ] Server action integration follows auth -> validate -> execute -> revalidate ordering when the email send is part of a mutation

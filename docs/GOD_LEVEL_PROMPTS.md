@@ -91,10 +91,10 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 
 **Server Actions** (`app/actions/`):
 
-1. Auth check → `supabase.auth.getUser()`
+1. Auth check → `requireUser()` / `verifyAdmin()`
 2. Zod validation → `schema.safeParse(input)`
 3. Drizzle operation → `db.select/insert/update/delete`
-4. Cache invalidation → `revalidatePath()`
+4. Cache invalidation → `revalidatePath()` + `revalidateTag(..., "max")`
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
@@ -166,10 +166,10 @@ Read `.agents/workflows/add-feature.md` for the 4-step pattern.
 Create `app/actions/[feature-name].ts`:
 1. "use server" directive
 2. Zod validation schema (strict input types)
-3. Auth check → `const { data: { user }, error } = await supabase.auth.getUser()`
+3. Auth check → `const user = await requireUser()` or `const admin = await verifyAdmin()`
 4. Drizzle CRUD with ownership filter → `eq(table.userId, user.id)`
 5. Return `{ success: boolean, data?: T, error?: string }`
-6. `revalidatePath()` on mutations
+6. `revalidatePath()` and `revalidateTag(..., "max")` on mutations
 
 ### Step 3: UI Components
 
@@ -205,7 +205,7 @@ Add to `supabase/schema.sql`:
 - SELECT: `USING ((select auth.uid()) = user_id)`
 - INSERT: `WITH CHECK ((select auth.uid()) = user_id)`
 - UPDATE/DELETE: ownership verification
-- Admin override: `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`
+- Admin override: `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`
 
 ### Step 6: i18n
 
@@ -404,7 +404,7 @@ TypeScript Build Error:
 
 RLS Policy Violation:
   1. Check supabase/schema.sql
-  2. Verify auth.uid()
+  2. Verify `(select auth.uid())`
   3. Test with SET request.jwt.claims
 
 Webhook Failure:
@@ -457,8 +457,8 @@ Read: .agents/skills/backend/SKILL.md Section: "Security Best Practices"
 
 ## Audit 1: Authentication
 
-Every Server Action in app/actions/ MUST call supabase.auth.getUser() first.
-Flag: missing auth, using cookies(), trusting client-provided user ID.
+Every Server Action in app/actions/ MUST call `requireUser()` or `verifyAdmin()` first.
+Flag: missing auth, inline auth drift, using cookies(), trusting client-provided user ID.
 
 ## Audit 2: Authorization (Ownership)
 
@@ -470,7 +470,7 @@ Flag: update/delete without userId check.
 
 Cross-reference lib/db/schema/ with supabase/schema.sql:
 - Every table: ALTER TABLE ENABLE ROW LEVEL SECURITY
-- SELECT/INSERT/UPDATE/DELETE: auth.uid() checks
+- SELECT/INSERT/UPDATE/DELETE: `(select auth.uid())` checks
 - Flag: disabled RLS, missing policies, `true` policy
 
 ## Audit 4: Input Validation
@@ -482,7 +482,7 @@ Flag: raw input, z.any(), overly permissive lengths.
 
 Each webhook in app/api/webhooks/:
 - HMAC-SHA256 verification
-- webhook_logs event_id dedup for idempotency
+- webhook_logs claim with success skip, active-processing skip, failed/stale retry
 - Flag: missing signature, missing idempotency
 
 ## Audit 6: Secret Exposure
@@ -637,7 +637,7 @@ export const featureRouter = {
     }))
     .handler(async ({ input, context }) => {
       const { user } = context;
-      return await db.select().from(table)
+      return await db.select({ id: table.id, name: table.name, createdAt: table.createdAt }).from(table)
         .where(eq(table.userId, user.id))
         .limit(input.limit);
     }),
@@ -650,7 +650,10 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user }, error } = await supabase.auth.getUser();
   if (error || !user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const results = await db.select().from(table).where(eq(table.userId, user.id));
+  const results = await db
+    .select({ id: table.id, name: table.name, createdAt: table.createdAt })
+    .from(table)
+    .where(eq(table.userId, user.id));
   return NextResponse.json({ data: results });
 }
 
@@ -659,6 +662,7 @@ export async function GET(request: NextRequest) {
 - [ ] Auth first
 - [ ] Zod input
 - [ ] Drizzle ORM
+- [ ] Explicit select projections
 - [ ] Rate limiting (public)
 - [ ] No internal leaks
 - [ ] Explicit return types

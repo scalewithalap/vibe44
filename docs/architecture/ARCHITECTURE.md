@@ -8,7 +8,7 @@
 | :------------- | :-------------------------------------- | :------------------------------------------------ |
 | Framework      | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware              |
 | Language       | TypeScript 6 (Strict)                   | Zero `any`, compile-time safety                   |
-| Database       | PostgreSQL 15 (Supabase)                | 30 tables, RLS on every table                     |
+| Database       | PostgreSQL 15 (Supabase)                | 31 tables, RLS on every table                     |
 | ORM            | Drizzle ORM                             | Type-safe SQL, schema-driven                      |
 | Auth           | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                        |
 | Payments       | Universal Adapter (5 providers)         | Strategy pattern, env var swap                    |
@@ -57,10 +57,10 @@ Next.js App Router
     └── Client Component (interactive UI, motion animations)
     ↓
 Server Actions (app/actions/)
-    ├── 1. Auth check → supabase.auth.getUser()
+    ├── 1. Auth check → requireUser() / verifyAdmin()
     ├── 2. Zod validation → schema.safeParse(input)
     ├── 3. Drizzle operation → db.select/insert/update/delete
-    └── 4. Cache invalidation → revalidatePath()
+    └── 4. Cache invalidation → revalidatePath() + revalidateTag(..., "max")
     ↓
 PostgreSQL (Supabase)
     ├── RLS policies enforce data isolation at query level
@@ -159,7 +159,7 @@ Read raw body + signature header(s)
     ↓
 provider.handleWebhook(payload, signature) — HMAC-SHA256
     ↓
-webhook_logs event_id dedup(eventId, provider, handler) — idempotency via webhook_logs
+webhook_logs claim(provider, event_id) — success skip, active-processing skip, failed/stale retry
     ↓
 syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
 ```
@@ -292,7 +292,7 @@ Standalone:
                                    │
                     ┌──────────────▼───────────────────────┐
                     │         Database Layer                │
-                    │  RLS on all 30 tables                │
+                    │  RLS on all 31 tables                │
                     │  Drizzle parameterized queries       │
                     │  FOR UPDATE row locks (credits)      │
                     │  API Key SHA-256 hashing             │
@@ -320,7 +320,7 @@ Feature flags gate UI + server-side logic:
 
 ```typescript
 // UI
-{config.features.organizations && <OrgSwitcher />}
+{isOrganizationsEnabled() && <OrgSwitcher />}
 
 // Server
 if (!isOrganizationsEnabled()) return { success: false, error: t("disabled") };

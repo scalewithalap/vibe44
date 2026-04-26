@@ -37,6 +37,8 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
 - NEVER pass `defaultTranslationValues` as a prop to `NextIntlClientProvider`. Use `i18n.ts` `getRequestConfig()` instead (next-intl v4).
+- NEVER read `config.features.*` directly in application code. Use `is[Feature]Enabled()` helpers from `lib/config/app.ts`.
+- NEVER use bare Drizzle `.select()`. Select only the columns required by the response.
 - NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
 - NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
 
@@ -56,15 +58,23 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 | Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations  |
 | Images  | Explicit `style={{ width: "auto", height: "auto" }}` for all `next/image` logos    |
 | Charts  | `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}` + `mounted` guard       |
+| Buttons | Minimum 44px hit target (`min-h-11`; icon buttons `size-11`)                      |
 
 ## Code Pattern Rules
 
 **Server Actions** (`app/actions/`):
 
-1. Auth check → `supabase.auth.getUser()`
+1. Auth check → `requireUser()` / `verifyAdmin()`
 2. Zod validation → `schema.safeParse(input)`
 3. Drizzle operation → `db.select/insert/update/delete`
-4. Cache invalidation → `revalidatePath()`
+4. Cache invalidation → `revalidatePath()` + `revalidateTag(TAG, "max")`
+
+**API Routes** (`app/api/`):
+
+1. Auth or admin gate first if the route is not public
+2. Zod-validate route params, query params, and JSON bodies before Drizzle
+3. Use explicit field projections, never raw `.select()`
+4. Return generic/translated errors only
 
 **Account Deletion (Cleanup):**
 Use the centralized `performAccountDeletion` service in `@/lib/services/account-deletion` for all permanent user deletions (admin or user-initiated). This service guarantees atomic cleanup of:
@@ -79,6 +89,9 @@ During authentication (`auth/callback`), the system MUST automatically synchroni
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
+
+**Payment Webhooks:**
+Webhook handlers must claim `webhook_logs(provider, event_id)` before mutation. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`.
 
 **AI Operations:**
 Use `getAIProvider()` and `getEmbeddingProvider()` factories — never import `@google/genai`, `openai`, or `@anthropic-ai/sdk` directly. Reference `lib/ai/types.ts` for the `AIProvider` interface.

@@ -47,17 +47,15 @@ Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (
 Every Server Action follows this exact sequence:
 
 ```typescript
-const supabase = await createClient();
-const {
-  data: { user },
-  error,
-} = await supabase.auth.getUser();
-if (error || !user) {
-  return { success: false, error: "Unauthorized" };
-}
+const user = await requireUser();
+const parsed = schema.safeParse(input);
+if (!parsed.success) return { success: false, error: "Invalid input" };
+const [row] = await db.insert(table).values(values).returning({ id: table.id });
+revalidatePath("/dashboard");
+revalidateTag(CACHE_TAGS.dashboard, "max");
 ```
 
-**Verified:** All 27 Server Action files implement this. No action trusts client-provided user IDs. No action uses `cookies()` for auth.
+**Verified:** Server Actions use centralized `requireUser()` / `verifyAdmin()` guards before validation. No action trusts client-provided user IDs. No action uses `cookies()` for auth.
 
 ---
 
@@ -71,8 +69,8 @@ All 31 tables have RLS enabled with data isolation policies.
 | :------------------- | :------------------------------------------------------------------------------------------ |
 | User reads own data  | `USING ((select auth.uid()) = user_id)`                                                     |
 | User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                |
-| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')`            |
-| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = auth.uid())` |
+| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`   |
+| Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))` |
 | Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
 **Verified:** Every table uses `(select auth.uid())` subquery form for per-query caching.
@@ -172,11 +170,13 @@ All 5 providers verify request authenticity:
 
 `webhook_logs` tracks every event by `event_id` + `provider`:
 
-1. Check `event_id` exists → skip if processed
-2. Execute handler
-3. Record success/failure with attempt count
+1. Skip existing `success` rows
+2. Skip active `processing` rows younger than 5 minutes
+3. Reuse `failed` and stale `processing` rows with `attempts + 1`
+4. Execute handler only after the row is claimed
+5. Record success/failure with attempt count
 
-**Verified:** Duplicate deliveries cause zero duplicate mutations.
+**Verified:** Duplicate deliveries cause zero duplicate mutations, while transient failures remain retryable.
 
 ---
 
@@ -396,7 +396,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 ## 📌 How to Use This Report
 
-- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 30 tables + OWASP compliance addresses procurement requirements.
+- **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 31 tables + OWASP compliance addresses procurement requirements.
 - **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
 - **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
 - **Developers** — Run `.agents/workflows/security-audit.md` after architectural changes.

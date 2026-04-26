@@ -1,5 +1,7 @@
 ---
-description: Manage and implement features for the entire robust Support Ticket System.
+name: manage-support-tickets
+description: Use when changing support tickets, AI chat escalation, ticket admin workflows, ticket status logic, or support UI.
+argument-hint: "[ticket-scope]"
 ---
 
 # Manage Support Tickets
@@ -26,4 +28,4 @@ Support staff can impersonate users directly from the ticket view to see exactly
 - Ensure any action you take as the admin (e.g., adding an internal note) uses your actual `user.id` so it is not incorrectly attributed to the customer.
 
 ## API & Actions
-Always use server actions for ticket interactions (create, reply, change status) from the dashboard to leverage automatic cache revalidation (`revalidatePath` and `revalidateTag(CACHE_TAGS.support)`).
+Always use server actions for ticket interactions (create, reply, change status) from the dashboard. Follow the standard order: `requireUser()` / `verifyAdmin()` first, Zod validation second, Drizzle mutation third, then `revalidatePath()` and `revalidateTag(CACHE_TAGS.support, "max")`.

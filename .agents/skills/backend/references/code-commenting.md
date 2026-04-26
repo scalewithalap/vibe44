@@ -43,7 +43,7 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
  * Called by payment webhook handlers after checkout completion.
  * Validates ownership before mutating — users can only update their own profile.
  *
- * @param userId - The authenticated user's ID (from supabase.auth.getUser())
+ * @param userId - The authenticated user's ID from requireUser() / verifyAdmin()
  * @param tier - Target tier: 'free' | 'starter' | 'pro'
  * @returns ActionResult with updated profile or error message
  * @throws Never — errors are caught and returned as ActionResult
@@ -62,3 +62,4 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
 > 3. **Section separators are mandatory** — every logical group uses the `// ===` banner
 > 4. **File headers are mandatory** — every `.ts`/`.tsx` file gets an L1 header block
 > 5. **No noise comments** — NEVER write `// increment counter` or `// return the result`
+> 6. **Comments do not waive standards** — fix weak typing, raw `.select()`, or missing validation instead of documenting around it

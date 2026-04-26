@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Run type checks, linting, unit tests (Vitest), and E2E tests (Playwright). Includes test writing patterns, mocking recipes, and quality gates. Use for pre-commit validation or CI setup.
+description: Use when adding tests, debugging tests, running quality gates, validating a branch, or updating Vitest/Playwright coverage.
 argument-hint: "[test-type]"
 ---
 
@@ -44,6 +44,16 @@ Specific file:
 
 ```bash
 npm test -- tests/unit/actions/billing.test.ts
+```
+
+Focused remediation suite:
+
+```bash
+npm run test -- tests/unit/payments/db-sync-purchase.test.ts
+npm run test -- tests/unit/actions/passkeys.test.ts
+npm run test -- tests/unit/actions/billing.test.ts
+npm run test -- tests/unit/api/user/avatar.test.ts
+npm run test -- tests/unit/api/routes.test.ts
 ```
 
 // turbo
@@ -311,3 +321,4 @@ npm test -- --coverage
 - [ ] Env vars use `vi.stubEnv()` — NEVER `process.env.X = ...`
 - [ ] `requiresAuth()` checks `TEST_USER_EMAIL`
 - [ ] No E2E specs hit external domains
+- [ ] Static scans document or eliminate `as any`, bare `.select()`, direct `config.features.*`, and Recharts missing `minWidth` / `minHeight`

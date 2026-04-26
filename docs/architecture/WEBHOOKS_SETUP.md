@@ -148,6 +148,19 @@ allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
 > [!TIP]
 > Always use `crypto.timingSafeEqual()` when comparing signatures to prevent timing attacks.
 
+## Webhook Idempotency
+
+Every provider handler records delivery state in `webhook_logs` using the `(provider, event_id)` partial unique index where `event_id IS NOT NULL`.
+
+| Existing row state | Behavior |
+| :----------------- | :------- |
+| `success` | Skip; event is already processed |
+| `processing` under 5 minutes old | Skip; another request owns the work |
+| stale `processing` | Reuse row and increment `attempts` |
+| `failed` | Reuse row and increment `attempts` |
+
+This keeps provider retries safe without losing retryability after transient failures.
+
 ## 🔄 Local Testing
 
 1. **Stripe:** Use the Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
@@ -169,6 +182,7 @@ allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
 4. **Access** - Server must be internet-accessible (ngrok for local)
 5. **Headers** - Polar and Dodo require `webhook-id`, `webhook-timestamp`, `webhook-signature` for HMAC. Handler passes full headers automatically
 6. **Return URL** - Allow `https://<YOUR_DOMAIN>/billing` in the provider portal settings if the provider restricts portal redirects.
+7. **Idempotency** - Confirm duplicate success events skip, active processing rows skip, and failed/stale processing events retry.
 
 ---
 

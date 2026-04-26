@@ -52,6 +52,7 @@
 3-tier architecture:
 
 - **Partial index** for RLS admin checks
+- **Partial unique index** `webhook_logs_provider_event_id_unique` on `(provider, event_id)` where `event_id IS NOT NULL`
 - **20+ composite indexes** for common query patterns
 - **Single-column only** where NOT leading a composite — NEVER add redundant single-column indexes
 

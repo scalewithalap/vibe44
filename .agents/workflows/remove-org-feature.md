@@ -1,6 +1,6 @@
 ---
 name: remove-org-feature
-description: Safely remove the organization/multi-tenancy feature — delete schema, components, actions, API routes, and i18n keys. Destructive operation — only invoke manually.
+description: Use only when explicitly asked to remove the organization or multi-tenancy feature from the codebase.
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,7 @@ Follow every step in order. Verify build after each major deletion.
 
 ## Prerequisites
 
-- Set `config.features.organizations` to `false` in `lib/config/app.ts` first
+- Set the `organizations` source flag to `false` in `lib/config/app.ts` first; application code must continue using `isOrganizationsEnabled()`
 - Confirm app builds and works without orgs before deleting code
 
 ## Step 1: Disable Feature Flag
@@ -31,7 +31,7 @@ features: {
 In `components/dashboard/layout/nav-main.tsx`:
 
 - Remove `Building2` import from lucide-react
-- Delete Organization `SidebarMenuItem` (wrapped in `config.features.organizations &&`)
+- Delete Organization `SidebarMenuItem` (wrapped in `isOrganizationsEnabled()`)
 - Remove `config` import if unused
 
 ## Step 3: Delete Organization Pages

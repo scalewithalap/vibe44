@@ -1,5 +1,7 @@
 ---
-description: Add a new email provider to the Email Adapter — implement EmailProvider interface, factory registration, env vars, and tests. Use when integrating Mailgun, Amazon SES, Postmark, or any new transactional email service.
+name: add-email-provider
+description: Use when adding or changing a transactional email provider, provider fallback, email environment variables, or EmailProvider adapter.
+argument-hint: "[provider-name]"
 ---
 
 # Add Email Provider Workflow
@@ -38,6 +40,7 @@ Create `lib/email/providers/<provider-name>.ts`:
 
 ```typescript
 import { render } from "@react-email/components";
+import { log } from "@/lib/system/logger";
 // import SDK client if applicable
 import type {
   EmailProvider,
@@ -93,7 +96,7 @@ export class <Provider>Provider implements EmailProvider {
       return { success: true, id: "<message-id-from-response>" };
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Unknown error";
-      console.error("[<Provider>Provider] Send error:", message);
+      log.error("[<Provider>Provider] Send error", { message });
       throw new Error(`<Provider> error: ${message}`);
     }
   }
@@ -112,7 +115,7 @@ export class <Provider>Provider implements EmailProvider {
 
       return allResults;
     } catch (error: unknown) {
-      console.error("[<Provider>Provider] Batch error:", error);
+      log.error("[<Provider>Provider] Batch error", { error });
       return emails.map(() => ({
         success: false as const,
         error: error instanceof Error ? error.message : "Batch send failed",
@@ -257,6 +260,7 @@ npm test
 4. **Never use `any` type** — TypeScript strict mode is enforced
 5. **Never add provider-specific logic to `lib/email/index.ts`** — all provider logic stays in its own file under `lib/email/providers/`
 6. **Never pass `attachments` or `scheduledAt` in batch** if the provider doesn't support it (check docs)
+7. **Never use raw `console.error` / `console.log`** — use `log` from `@/lib/system/logger`
 
 ## Quick Validation Checklist
 

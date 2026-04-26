@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Comprehensive security audit — authentication, authorization, input validation, RLS, rate limiting, CSP, SSRF, and OWASP compliance. Use before deployments or during code review.
+description: Use when auditing authentication, authorization, validation, RLS, webhooks, secrets, provider isolation, rate limits, CSP, SSRF, or OWASP compliance.
 argument-hint: "[scope]"
 ---
 
@@ -44,7 +44,7 @@ Verify resource ownership:
 
 ```typescript
 const [record] = await db
-  .select()
+  .select({ id: table.id, userId: table.userId })
   .from(table)
   .where(and(eq(table.id, resourceId), eq(table.userId, user.id)));
 
@@ -69,8 +69,11 @@ if (!parsed.success) return { success: false, error: parsed.error.flatten() };
 ## 4. SQL Injection Prevention
 
 ```typescript
-// ✅ Safe — Drizzle parameterizes
-await db.select().from(users).where(eq(users.email, userInput));
+// ✅ Safe — Drizzle parameterizes and the projection is explicit
+await db
+  .select({ id: users.id, email: users.email })
+  .from(users)
+  .where(eq(users.email, userInput));
 
 // ❌ NEVER do this
 await db.execute(`SELECT * FROM users WHERE email = '${userInput}'`);
@@ -90,7 +93,7 @@ import DOMPurify from "dompurify";
 ## 6. RLS Policies
 
 - [ ] RLS enabled on every user-facing table
-- [ ] SELECT uses `auth.uid()` check
+- [ ] SELECT uses cached `(select auth.uid())` ownership checks
 - [ ] INSERT uses `WITH CHECK`
 - [ ] UPDATE/DELETE verify ownership
 - [ ] No policies bypass auth for authenticated role
@@ -114,6 +117,25 @@ const eventId = entity.id;
 // ❌ Event type prefix causes duplicate processing
 const eventId = `${eventType}_${entity.id}`;
 ```
+
+Retry-safe webhook claim:
+
+```typescript
+const logId = await logWebhookEventStart({
+  provider,
+  eventId,
+  eventType,
+  payload,
+});
+
+if (!logId) {
+  return { success: true, skipped: true };
+}
+```
+
+- `success` rows skip permanently
+- active `processing` rows under 5 minutes skip
+- `failed` and stale `processing` rows retry with `attempts + 1`
 
 ## 8. Rate Limiting
 
@@ -236,6 +258,8 @@ if (!parsed.success)
 
 - [ ] Signatures verified via `timingSafeEqual` or provider SDK
 - [ ] Entity-ID-only idempotency keys
+- [ ] `webhook_logs(provider, event_id)` claim happens before DB mutation
+- [ ] `success`, active `processing`, failed, and stale-processing retry states are tested
 - [ ] `captureError()` for errors — NEVER `console.error`
 - [ ] Orphaned resources cleaned up on multi-step failure
 

@@ -1,11 +1,9 @@
 ---
 name: frontend
 description: >-
-  The authoritative design system for this application's frontend. Enforces "Glassmorphism 2.0,"
-  "Bento" layouts, and high-precision motion. Covers tri-font typography, OKLCH color palette,
-  57 shadcn/ui components, LazyMotion animation physics, SSR/RSC patterns, bundle optimization,
-  accessibility standards, and auth split-screen patterns. Use when building UI components,
-  pages, layouts, or any frontend feature.
+  Use when building or modifying UI components, pages, layouts, charts, forms,
+  dashboards, marketing surfaces, auth screens, responsive behavior, motion, or
+  accessibility in this codebase.
 license: Proprietary
 compatibility: Requires Next.js 16, React 19, Tailwind CSS 4, motion v11+, shadcn/ui
 metadata:
@@ -38,7 +36,8 @@ user-invocable: false
 >
 > 11. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
 > 12. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
-> 12. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
+> 13. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
+> 14. **Button Hit Targets** — Shared `Button` variants MUST keep a 44px minimum hit target (`min-h-11`; icon variants `size-11`). Use padding/gap/text adjustments for density, never a smaller target.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
@@ -50,16 +49,16 @@ Every card, panel, and surface implements layered depth with prismatic overlays.
 
 | Layer          | Tailwind Classes                                                         | Purpose                    |
 | :------------- | :----------------------------------------------------------------------- | :------------------------- |
-| Base Container | `bg-white/50 backdrop-blur-2xl border border-white/10`                   | Cards, panels              |
-| Hover Effect   | `hover:bg-white/10 transition-all duration-500`                          | Interaction feedback       |
-| Inner Card     | `bg-white/50 backdrop-blur-md border border-white/20`                    | Nested elements            |
+| Base Container | `bg-white/50 dark:bg-white/5 backdrop-blur-2xl border border-white/10`    | Cards, panels              |
+| Hover Effect   | `hover:bg-white/70 dark:hover:bg-white/10 transition-all duration-500`    | Interaction feedback       |
+| Inner Card     | `bg-white/50 dark:bg-zinc-900/40 backdrop-blur-md border border-white/20` | Nested elements            |
 | Shadows        | `shadow-xl shadow-primary/5`                                             | Colored ambient depth      |
 | Floating Pill  | `bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10` | Navigation pills, toolbars |
 
 ### Crystal Card Pattern
 
 ```tsx
-<div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 backdrop-blur-2xl bg-white/50 hover:bg-white/10 transition-all duration-500">
+<div className="relative overflow-hidden rounded-3xl border border-white/10 p-6 backdrop-blur-2xl bg-white/50 dark:bg-white/5 hover:bg-white/70 dark:hover:bg-white/10 transition-all duration-500">
   {/* Iridescent Shine Overlay */}
   <div className="absolute inset-0 bg-linear-to-br from-white/40 via-transparent to-transparent opacity-20 pointer-events-none" />
   <div className="relative z-10">{children}</div>
@@ -340,6 +339,7 @@ export { specificFunction } from "./module";
 | Keyboard Nav       | All interactive elements focusable                                 |
 | Enter Key Support  | All dialogs/modals trigger primary action on Enter                 |
 | ARIA Labels        | All icon buttons have accessible names                             |
+| Touch Target       | Every interactive control exposes at least a 44px hit target       |
 | Color Contrast     | WCAG AA minimum (4.5:1)                                            |
 | Focus Ring         | Visible focus indicators                                           |
 | Avatar Images      | `referrerPolicy="no-referrer"` on `<AvatarImage />` for OAuth URLs |
@@ -428,6 +428,8 @@ import { config } from "@/lib/config";
 | `isTrialEnabled()`             | Trial badge/banner UI                               |
 | `isBlogEnabled()`              | Blog pages and sitemap                              |
 | `isAiChatEnabled()`            | AI chat widget                                      |
+| `isVoiceEnabled()`             | Voice UI                                            |
+| `isSTTEnabled()`               | Speech-to-text UI                                   |
 | `isWaitlistEnabled()`          | Waitlist form UI                                    |
 | `isI18nEnabled()`              | Locale switcher                                     |
 | `isAnalyticsEnabled()`         | Analytics tracking                                  |
@@ -481,7 +483,7 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 - [ ] Mobile Content Alignment: Text-heavy split-layout sections center content on mobile (`text-center lg:text-left`, `items-center lg:items-start`)?
 - [ ] Responsive Layout: No fixed `w-[Xpx]` constraints (uses `w-full max-w-sm` instead)?
 - [ ] Responsive Grids: Multicolumn scales down (`grid-cols-1 sm:grid-cols-2`)?
-- [ ] Touch Ergonomics: Inputs/OTP scale to `text-base` strictly on mobile to prevent iOS zoom?
+- [ ] Touch Ergonomics: Inputs/OTP scale to `text-base` strictly on mobile, and buttons/icons keep 44px hit targets (`min-h-11` / `size-11`)?
 - [ ] Data Containers: Contains `overflow-x-auto` around wide content (Tables, Charts)?
 - [ ] Dark Mode: Scanned for hardcoded `bg-white`, `bg-slate-50`, `border-slate-200` — each has a `dark:` sibling (`dark:bg-slate-950`, `dark:border-white/5`, etc.)?
 - [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-light.png" className="hidden dark:block" />`?

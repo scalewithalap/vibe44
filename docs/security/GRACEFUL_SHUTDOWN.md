@@ -32,7 +32,7 @@
 
 - At-least-once delivery guaranteed
 - `receiver.ts` verifies signatures before processing
-- Idempotency checks in webhook/payment handlers
+- Retry-safe idempotency checks in webhook/payment handlers
 
 **Risk:** None. Retry + signature verification = inherently safe.
 
@@ -47,7 +47,7 @@
 **Data Safety:**
 
 - Drizzle transactions for multi-step operations
-- Webhook idempotency via `webhook_logs` event ID dedup
+- Webhook idempotency via `webhook_logs` success skip, active-processing skip, and failed/stale retry
 - Server Actions return `{ success: false }` on timeout — no partial state
 
 **Risk:** Low. Stateless = no in-process state survives between invocations.

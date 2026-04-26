@@ -1,5 +1,7 @@
 ---
-description: Add a new AI provider to the Universal AI Provider Adapter — implement AIProvider interface, factory registration, env vars, and tests.
+name: add-ai-provider
+description: Use when adding or changing an AI provider, embedding provider, model mapping, or provider-specific AI configuration.
+argument-hint: "[provider-name]"
 ---
 
 # Add AI Provider Workflow
@@ -8,6 +10,7 @@ description: Add a new AI provider to the Universal AI Provider Adapter — impl
 
 - Read `.agents/skills/backend/SKILL.md` (AI Services section)
 - Read `lib/ai/types.ts` for the `AIProvider` interface contract
+- Provider SDK calls stay inside `lib/ai/providers/`; application code must call the Universal AI Adapter only
 
 ## Steps
 
@@ -107,6 +110,7 @@ Create `tests/unit/services/ai-<provider>-provider.test.ts`:
 
 - Update `.agents/skills/backend/SKILL.md` AI Services section
 - Add provider to the supported list
+- Document provider-specific limitations without leaking provider logic into app routes or server actions
 
 ### 8. Verify
 
@@ -115,3 +119,9 @@ npm run type-check
 npm run lint
 npm test
 ```
+
+## Anti-Patterns
+
+1. Never call a provider SDK directly from `app/`, `components/`, or generic `lib/` services.
+2. Never expose provider API keys to the client bundle.
+3. Never use `any`; parse provider responses with concrete types or runtime narrowing.

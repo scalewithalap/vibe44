@@ -114,7 +114,7 @@ ngrok http 3000  # All others
 | :------------------ | :--------------------------------------------------- |
 | "API key not valid" | Verify `GEMINI_API_KEY`, enable API                  |
 | Embeddings failing  | Ensure `@google/genai` SDK is up to date             |
-| Widget not loading  | `config.features.aiChat` = `true`                    |
+| Widget not loading  | `isAiChatEnabled()` returns `true`                    |
 | RAG empty           | Re-embed after model change, enable pgvector         |
 | Mic denied          | HTTPS (or localhost), check permissions              |
 | Audio silent        | Check `ELEVENLABS_API_KEY`, user must interact first |
@@ -175,7 +175,7 @@ ngrok http 3000  # All others
 
 | Problem                  | Fix                                                  |
 | :----------------------- | :--------------------------------------------------- |
-| Switcher not visible     | `features.i18n: true` in `lib/config/app.ts`         |
+| Switcher not visible     | `isI18nEnabled()` returns `true` in `lib/config/app.ts` |
 | Translations not loading | Check `locales/frontend/{locale}.ts`                 |
 | Wrong namespace          | `useTranslations('namespace')` matches top-level key |
 | Cache stale              | `rm -rf .next && npm run dev`                        |

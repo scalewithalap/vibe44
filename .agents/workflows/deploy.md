@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Deploy the application to production on Vercel or Railway — environment setup, database migration, webhook configuration, and post-deploy verification.
+description: Use when preparing, reviewing, or executing a production deployment on Vercel or Railway.
 disable-model-invocation: true
 ---
 
@@ -59,6 +59,7 @@ railway run npm run db:push
 - [ ] Auth flow works (login, signup, magic link)
 - [ ] Payment checkout (test mode first)
 - [ ] Webhook events received and processed
+- [ ] Webhook replay behavior verified: `success` skips, active `processing` under 5 minutes skips, failed/stale rows retry
 - [ ] Rate limiting active
 - [ ] Email sending works (welcome, magic link)
 - [ ] Analytics tracking pageviews

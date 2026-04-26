@@ -72,7 +72,7 @@ graph TB
 | Threat                 | Category        | Mitigation                                                     | Status |
 | :--------------------- | :-------------- | :------------------------------------------------------------- | :----- |
 | Webhook forgery        | Spoofing        | HMAC-SHA256 per provider                                       | ✅     |
-| Duplicate replay       | Tampering       | Event ID dedup via `webhook_logs` table                        | ✅     |
+| Duplicate replay       | Tampering       | Retry-safe event claim via `webhook_logs` table                 | ✅     |
 | Price manipulation     | Tampering       | Server-side lookup from `PRICING_TIERS`, never trusts client   | ✅     |
 | Provider API hang      | DoS             | 30s timeout via AbortController                                | ✅     |
 | Subscription tampering | Tampering       | Service-role-only INSERT/UPDATE RLS                            | ✅     |
@@ -190,7 +190,7 @@ graph TB
 | Attribute    | Detail                                                                         |
 | :----------- | :----------------------------------------------------------------------------- |
 | **Scenario** | Replaying valid webhook for duplicate payments                                 |
-| **Controls** | Event ID dedup in `webhook_logs`, idempotency via event_id lookup, HMAC-SHA256 |
+| **Controls** | HMAC-SHA256, `(provider, event_id)` partial unique index, success skip, active-processing skip, failed/stale retry |
 | **Residual** | None — signature + dedup fully prevents replay                                 |
 
 ---

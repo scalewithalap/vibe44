@@ -1,6 +1,6 @@
 ---
 name: database-migration
-description: Add or modify database tables — Drizzle schema, RLS policies, indexes, and migration push. Use when creating new tables, adding columns, or modifying constraints.
+description: Use when creating or changing database tables, columns, constraints, Drizzle schema, indexes, SQL functions, or RLS policies.
 disable-model-invocation: true
 argument-hint: "[table-name]"
 ---
@@ -73,6 +73,14 @@ CREATE INDEX IF NOT EXISTS idx_new_table_role_filter
   ON new_table(id) WHERE status = 'active';
 ```
 
+**Partial unique** (idempotency):
+
+```sql
+CREATE UNIQUE INDEX IF NOT EXISTS webhook_logs_provider_event_id_unique
+  ON webhook_logs(provider, event_id)
+  WHERE event_id IS NOT NULL;
+```
+
 **Single-column** only when NOT the leading column of an existing composite.
 
 > ⚠️ NEVER add a single-column index if the column already leads a composite. ALWAYS sync between Drizzle schema and `supabase/schema.sql`.
@@ -87,7 +95,7 @@ npx supabase gen types typescript --project-id YOUR_PROJECT_ID > lib/db/database
 
 ## 7. Create Server Actions
 
-Create `app/actions/new-feature.ts` following the 4-step pattern (auth → validate → execute → revalidate).
+Create `app/actions/new-feature.ts` following the 4-step pattern (auth -> validate -> execute -> revalidate). Mutations call `revalidatePath()` and `revalidateTag(TAG, "max")` after the Drizzle write.
 
 ## Checklist
 
@@ -95,7 +103,7 @@ Create `app/actions/new-feature.ts` following the 4-step pattern (auth → valid
 - [ ] Database pushed with `npm run db:push`
 - [ ] RLS policies added in `supabase/schema.sql` and applied
 - [ ] Ensure `purchases` table mutations (if added) restrict access to `service_role`
-- [ ] Idempotency constraints verified for webhook event tables
+- [ ] Idempotency constraints verified for webhook event tables, including the partial `(provider, event_id)` unique index where `event_id IS NOT NULL`
 - [ ] Indexes added for frequently queried columns
-- [ ] Server actions created with 4-step pattern
+- [ ] Server actions created with 4-step pattern and cache revalidation
 - [ ] TypeScript compiles (`npx tsc --noEmit`)

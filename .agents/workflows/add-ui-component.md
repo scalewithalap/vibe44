@@ -1,6 +1,6 @@
 ---
 name: add-ui-component
-description: Add a new UI component following Glassmorphism 2.0 design system — shadcn/ui base, motion physics, responsive design, accessibility, and i18n. Use when building reusable UI elements.
+description: Use when building or modifying reusable UI components, dashboard widgets, marketing sections, forms, charts, or accessible controls.
 argument-hint: "[component-name]"
 ---
 
@@ -106,6 +106,10 @@ onKeyDown={(e) => {
 }}
 ```
 
+### Touch Targets
+
+Interactive controls expose at least a 44px hit target. Shared `Button` variants use `min-h-11`, and icon-only buttons use `size-11`. Keep visual density with padding, gap, and text-size adjustments instead of shrinking the target.
+
 Action buttons display `CornerDownLeft` indicator:
 
 ```tsx
@@ -134,6 +138,16 @@ import { CornerDownLeft } from "lucide-react";
 
 ```tsx
 import { CHART_COLORS } from "@/lib/chart-colors";
+```
+
+### Recharts Stability
+
+Every `ResponsiveContainer` sets `minWidth={0}` and `minHeight={0}` and remains behind a mounted guard to avoid SSR/client dimension mismatches.
+
+```tsx
+<ResponsiveContainer width="100%" height={320} minWidth={0} minHeight={0}>
+  <AreaChart data={data}>{/* ... */}</AreaChart>
+</ResponsiveContainer>
 ```
 
 ## 5. Export from Index (if `components/ui/`)
@@ -167,6 +181,8 @@ npm run lint
 - [ ] Input Ergonomics: Uses `text-base` on mobile to prevent iOS Zoom
 - [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
 - [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) — each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
+- [ ] Interactive controls meet the 44px minimum target (`min-h-11`; icon-only `size-11`)
+- [ ] Recharts `ResponsiveContainer` uses `minWidth={0}`, `minHeight={0}`, and a mounted guard
 - [ ] Dark Mode Assets: Non-logo images/illustrations have dark variants or CSS `filter`/`invert`
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering
 - [ ] JSDoc with `DESIGN:` line

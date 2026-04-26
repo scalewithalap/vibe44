@@ -141,7 +141,7 @@ You acknowledge that the Software is a tool — a starting point for building yo
 - **Non-compliant with industry regulations**, including but not limited to HIPAA, PCI-DSS, FERPA, SOX, or similar regulatory frameworks applicable to the Licensee's industry
 - **Used for unauthorized surveillance**, data harvesting, or tracking without proper consent
 
-> 🔒 **Your compliance responsibility:** While the Software includes security features (RLS, rate limiting, input validation), achieving regulatory compliance (GDPR, HIPAA, PCI-DSS, etc.) for your specific End Product is **your responsibility**. The Software provides a strong foundation, but compliance depends on how you use it, what data you collect, and what industry you operate in.
+> 🔒 **Your compliance responsibility:** While the Software includes security features (RLS, rate limiting, Zod input validation, CSRF protection, and webhook idempotency), achieving regulatory compliance (GDPR, HIPAA, PCI-DSS, etc.) for your specific End Product is **your responsibility**. The Software provides a strong foundation, but compliance depends on how you use it, what data you collect, and what industry you operate in.
 
 ### 4.2 Right to Verify Compliance
 
@@ -235,7 +235,7 @@ TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LICENSOR EXPRESSLY DISCLAIMS 
 
 **YOU ASSUME THE ENTIRE RISK** as to the quality, safety, performance, security, and suitability of the Software for your intended purpose.
 
-> 💡 **What this means in practice:** While Vibe44 includes enterprise-grade security features (RLS, rate limiting, CSRF protection, etc.), no software is perfectly secure. You are responsible for security testing, penetration testing, and ongoing security maintenance of your Deployed Project.
+> 💡 **What this means in practice:** While Vibe44 includes enterprise-grade security features (RLS, rate limiting, CSRF protection, strict request validation, and payment webhook deduplication), no software is perfectly secure. You are responsible for security testing, penetration testing, and ongoing security maintenance of your Deployed Project.
 
 ---
 

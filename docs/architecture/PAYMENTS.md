@@ -170,7 +170,7 @@ Payment complete → webhook → /api/webhooks/[provider]
     ↓
 handleWebhook() → HMAC-SHA256 verified
     ↓
-webhook_logs_provider_event_id_unique index → idempotency at DB level
+webhook_logs_provider_event_id_unique partial index → idempotency at DB level
     ↓
 syncSubscriptionToDb():
   - profiles.subscription_tier = "pro"
@@ -197,7 +197,7 @@ the current browser session.
 
 ### Guest Checkout
 
-If `config.features.guestCheckout` is `true`, unauthenticated purchases work. Webhook creates profile on completion.
+Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`, and the webhook links or creates the profile on completion.
 
 ---
 
@@ -261,14 +261,16 @@ ngrok http 3000
 ### Idempotency
 
 ```
-Webhook → INSERT INTO webhook_logs
+Webhook → claim webhook_logs(provider, event_id)
     ↓
-Unique constraint (provider, event_id) prevents duplicates at DB level
+Partial unique index applies when event_id IS NOT NULL
     ↓
-Success? execute : Catch duplicate error and skip
+success rows skip; active processing rows under 5 minutes skip
+    ↓
+failed or stale processing rows retry with attempts + 1
 ```
 
-Duplicate deliveries = zero duplicate mutations, guaranteed by PostgreSQL `webhook_logs_provider_event_id_unique` constraint.
+Duplicate deliveries = zero duplicate mutations, guaranteed by PostgreSQL `webhook_logs_provider_event_id_unique`. Retryable delivery failures remain recoverable because the same row is reused instead of insert-only failing.
 
 ---
 

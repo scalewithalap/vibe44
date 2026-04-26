@@ -1,6 +1,6 @@
 # 🗄️ Database
 
-> PostgreSQL 15 via Supabase. 30 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
+> PostgreSQL 15 via Supabase. 31 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
 
 ## 📋 Schema Overview
 
@@ -112,14 +112,23 @@ import { eq, and, desc } from "drizzle-orm";
 
 // Select
 const user = await db
-  .select()
+  .select({
+    id: profiles.id,
+    email: profiles.email,
+    role: profiles.role,
+  })
   .from(profiles)
   .where(eq(profiles.id, userId))
   .limit(1);
 
 // Join
 const userWithSub = await db
-  .select()
+  .select({
+    userId: profiles.id,
+    email: profiles.email,
+    tier: profiles.subscriptionTier,
+    subscriptionStatus: subscriptions.status,
+  })
   .from(profiles)
   .leftJoin(subscriptions, eq(profiles.id, subscriptions.userId))
   .where(eq(profiles.id, userId));
@@ -273,6 +282,10 @@ CREATE INDEX idx_posts_published ON posts(published_at)
 
 CREATE INDEX idx_org_invitations_pending ON org_invitations(email)
   WHERE accepted_at IS NULL AND expires_at > NOW();
+
+CREATE UNIQUE INDEX webhook_logs_provider_event_id_unique
+  ON webhook_logs(provider, event_id)
+  WHERE event_id IS NOT NULL;
 ```
 
 ### RLS-Optimized
@@ -292,7 +305,7 @@ CREATE INDEX idx_knowledge_base_embedding ON knowledge_base
 
 ## 🛡️ RLS
 
-All 30 tables. Policies in `supabase/schema.sql`.
+All 31 tables. Policies in `supabase/schema.sql`.
 
 ```sql
 ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
@@ -308,7 +321,7 @@ CREATE POLICY "Users can update own projects"
 
 CREATE POLICY "Admins can view all projects"
   ON projects FOR SELECT USING (
-    EXISTS (SELECT 1 FROM profiles WHERE id = auth.uid() AND role = 'super-admin')
+    EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
   );
 ```
 

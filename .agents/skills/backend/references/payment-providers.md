@@ -41,7 +41,10 @@ Purchases for digital products generate a secure `download_token` in the `purcha
 
 ## Webhook Idempotency (`lib/payments/db-sync.ts`)
 
-- `isWebhookEventProcessed(provider, eventId)` — entity-ID-only keys (NOT `${eventType}_${entity.id}`)
-- Flow: verify signatures → check idempotency → sync DB → create invoice → return 200
+- `isWebhookEventProcessed(provider, eventId)` — success rows skip, active `processing` rows under 5 minutes skip
+- `logWebhookEventStart(provider, eventId, eventType)` — claims the `(provider, event_id)` row with `onConflictDoUpdate()` against the partial unique index where `event_id IS NOT NULL`
+- Retry contract: `failed` rows and stale `processing` rows are reused with `attempts + 1`; handlers skip when the claim returns `null`
+- Use entity-ID-only keys (NOT `${eventType}_${entity.id}`)
+- Flow: verify signatures → claim idempotency row → sync DB → create invoice → mark success/failure → return 200
 
 > 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../../docs/architecture/PAYMENTS.md) — provider-specific hardening, DB sync utilities, billing models

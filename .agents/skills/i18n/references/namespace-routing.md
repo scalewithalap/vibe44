@@ -58,3 +58,5 @@
 | Marketing page               | `Hero`, etc.    | `marketing/`     |
 | Nav element                  | `Nav`/`Footer`  | `navigation/`    |
 | Auth flow                    | `Auth`          | `auth/`          |
+
+Server Actions and API routes that return localized validation errors should use `Validations` for field-level messages and the closest domain namespace for user-facing action failures. Add every key to `en`, `es`, and `fr` in the same change.

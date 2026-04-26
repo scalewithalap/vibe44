@@ -12,6 +12,7 @@
 - **Tri-Font Typography** — Space Grotesk (headings) + DM Sans (body) + Fragment Mono (data)
 - **OKLCH Color System** — Use perceptually uniform tokens for consistent cross-theme rendering
 - **Touch-First Ergonomics** — Enforce strict 44px minimum tap targets on all interactive elements
+- **Button Hit Targets** — Normalize `Button` variants to `min-h-11` and icon variants to `size-11` while preserving visual density
 - **Fluid Layout** — Enable seamless padding/margin scaling, dynamic typography, and Bento Grid column collapse on `< 768px`
 - **Safety UI Enhancement** — Apply Glassmorphism 2.0 to all error boundaries (`app/error.tsx`, `app/(protected)/error.tsx`) with animated mesh gradients and backdrop-blur-2xl
 - **Standardized Container Padding** — All marketing sections use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper
@@ -38,16 +39,18 @@
 ### 🔐 Authentication & Authorization
 
 - **Supabase Auth** — Handle email/password, magic links, and OAuth (Google, GitHub, Discord, Apple, Twitter+)
-- **RLS** — Enforce Row-Level Security policies on all 30 tables for data isolation
+- **RLS** — Enforce Row-Level Security policies on all 31 tables for data isolation
 - **Platform Super-Admin** — Use `role = 'super-admin'` in `profiles` for global management, distinct from org-level roles
 - **Organization RBAC** — Define Owner, Admin, and Member roles with hierarchical permissions
 - **Passkeys / WebAuthn** — Enable passwordless login via platform authenticators and security keys
+- **Passkey Boundary Validation** — Validate WebAuthn registration and authentication route bodies with local Zod schemas before challenge lookup or verification
 - **MFA (TOTP)** — Support QR code enrollment with browser-client `mfa.challengeAndVerify()` for session integrity
 - **Universal MFA Enforcement** — Edge middleware queries AAL for all authenticated users across all auth vectors; redirect to `/login?mfa=pending` if `aal2` is required
 - **PKCE Password Reset** — Facilitate server-side code exchange via `/auth/callback` with Service Role escalation for MFA users
 - **Split-Screen Auth UI** — 50/50 layout with `AuthBranding` + testimonial carousel and glassmorphism floating card on mobile
 - **Hard Navigation After Login** — Trigger `window.location.href` to ensure middleware runs with fresh auth cookies
 - **Avatar System** — Use two-letter initials fallback, `profiles.avatarUrl` as primary source, and presigned upload via `service_role` client to bypass RLS
+- **Avatar Request Validation** — Validate avatar upload and confirmation bodies before privileged storage operations
 - **Auth Callback Degradation** — Parse URL error params and display localized toasts instead of raw errors
 - **Supabase Key Architecture** — Separate `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client) and `SUPABASE_SECRET_KEY` (server) with independent rotation
 - **Password Management UI** — Integrate dedicated `/reset-password` navigation within the dashboard security settings for improved accessibility
@@ -61,6 +64,7 @@
 
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` environment variables
 - **5 Providers** — Integrate Stripe, Polar, Lemon Squeezy, Dodo, and Creem with webhook HMAC verification and idempotency via `webhook_logs`
+- **Retry-Safe Webhook Idempotency** — Reuse failed and stale processing `webhook_logs` rows with attempt increments while skipping completed success rows and active processing rows
 - **Billing Models** — Support subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, and seat-based billing
 - **Billing Dashboard UI** — Implement high-fidelity `/billing` dashboard featuring dynamic tier display, active/lifetime subscription serialization, and localized string management across en/es/fr
 - **Checkout Success Portal** — Create `/checkout/success` page featuring conditional routing for subscription confirmations vs. digital product fulfillment (with token-based download polling), integrated with React Confetti and Glassmorphism 2.0 aesthetics
@@ -161,7 +165,7 @@
 - **Rate Limiting** — Deploy Upstash Redis with tier-based limits and circuit breaker (auto IP ban)
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors and UUID validation on all routes
-- **RLS** — Protect 30 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
+- **RLS** — Protect 31 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction
 - **Pagination** — Support cursor-based (max 100) and offset-based (max 200) pagination
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation
@@ -200,6 +204,8 @@
 
 - **`ActionResult` Type** — Use single canonical response type across all 27 server action files
 - **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions
+- **Mutation Lifecycle** — Normalize audited actions to auth → Zod validation → Drizzle mutation → `revalidatePath()` / `revalidateTag(..., "max")`
+- **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and admin blog queries
 - **Error Handler** — Use `handleActionError()` for consistent `{ success, error }` responses
 - **Activity Logging** — Support `logActivity()` with 36 typed `ActivityAction` strings
 - **Cursor Pagination** — Provide `{ data, nextCursor, hasMore }` for paginated modules
@@ -219,7 +225,7 @@
 - **Global Translation Values** — Inject `company` and `app_name` via `i18n.ts` `getRequestConfig()`
 - **100% Key Parity** — Maintain structural sync across EN, ES, and FR via verification scripts
 - **Error Contextualization** — Bifurcate `Error` namespace into `GlobalError` and `DashboardError`
-- **Feature Flag** — Provide `config.features.i18n` toggle
+- **Feature Flag** — Provide `isI18nEnabled()` helper for locale UI gating
 
 ### 📧 Universal Email Adapter
 
@@ -286,6 +292,7 @@
 ### 🛠️ Developer Experience
 
 - **TypeScript Strict** — Enforce zero `any` types and use `DynamicT` for i18n keys
+- **External Boundary Narrowing** — Keep `unknown` only at catch blocks and JSON boundaries, then narrow before use
 - **Drizzle ORM** — Support type-safe SQL with schema inference
 - **Zod Factory** — Provide i18n-aware validation with `ReturnType` inference
 - **shadcn/ui** — Deliver 57 component primitives for full developer ownership

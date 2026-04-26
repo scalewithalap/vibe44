@@ -1,6 +1,6 @@
 ---
 name: add-locale
-description: Add a new language/locale to the i18n system — config, routing, translation files, and locale switcher. Use when expanding language support beyond en/es/fr.
+description: Use when adding a locale, changing locale routing, or expanding translation catalogs beyond en/es/fr.
 argument-hint: "[locale-code]"
 ---
 
@@ -10,7 +10,7 @@ argument-hint: "[locale-code]"
 
 ## Prerequisites
 
-- `features.i18n` MUST be `true` in `lib/config/app.ts`
+- `isI18nEnabled()` MUST return `true`; only the helper implementation reads the underlying config flag
 - `next-intl` installed and `NextIntlClientProvider` wraps the app in `app/layout.tsx`
 
 ## Steps
