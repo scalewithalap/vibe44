@@ -9,7 +9,7 @@ argument-hint: "[issue-description]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -104,14 +104,16 @@ npx drizzle-kit studio
 
 ## 5. Payment Errors
 
-| Issue                        | Check                                                       |
-| :--------------------------- | :---------------------------------------------------------- |
-| Webhook not received         | URL configured in provider dashboard; check provider logs   |
-| Signature verification fails | Webhook secret matches `.env`; raw body (not parsed JSON)   |
-| Subscription not syncing     | `syncSubscriptionToDb` userId guard; check idempotency keys |
+| Issue                        | Check                                                                                     |
+| :--------------------------- | :---------------------------------------------------------------------------------------- |
+| Webhook not received         | URL configured in provider dashboard; check provider logs                                 |
+| Signature verification fails | Webhook secret matches `.env`; raw body (not parsed JSON)                                 |
+| Subscription not syncing     | `syncSubscriptionToDb` userId guard; check idempotency keys                               |
 | Webhook replay skipped       | Expected when `webhook_logs.status = 'success'` or active `processing` is under 5 minutes |
-| Webhook retry not running    | Confirm row is `failed` or stale `processing`; `attempts` should increment on claim |
-| Checkout redirect fails      | Price IDs match provider; return URLs correct               |
+| Webhook retry not running    | Confirm row is `failed` or stale `processing`; `attempts` should increment on claim       |
+| Duplicate billing rows       | Confirm provider-resource unique indexes exist for subscription/payment IDs               |
+| Creem retries duplicate      | Confirm payload contains durable `event.id`; missing IDs must be rejected                 |
+| Checkout redirect fails      | Price IDs match provider; return URLs correct                                             |
 
 > 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md)
 

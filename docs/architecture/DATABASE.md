@@ -16,8 +16,8 @@
 
 | Table           | Purpose                     | Key Columns                                                                                           |
 | :-------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------- |
-| `subscriptions` | Active subscriptions        | `user_id`, `provider_subscription_id`, `status`, `tier`, `current_period_end`, `cancel_at_period_end` |
-| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `amount_in_cents`                                                |
+| `subscriptions` | Active subscriptions        | `user_id`, `provider`, `provider_subscription_id`, `status`, `tier`, `current_period_end`, `cancel_at_period_end` |
+| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `provider_payment_id`, `amount_in_cents`                                  |
 | `invoices`      | Payment receipts            | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                           |
 | `webhook_logs`  | Event audit + idempotency   | `event_id` (unique/provider), `provider`, `status`, `error_message`, `attempts`                       |
 
@@ -291,7 +291,17 @@ CREATE INDEX idx_org_invitations_pending ON org_invitations(email)
 CREATE UNIQUE INDEX webhook_logs_provider_event_id_unique
   ON webhook_logs(provider, event_id)
   WHERE event_id IS NOT NULL;
+
+CREATE UNIQUE INDEX subscriptions_provider_subscription_id_unique
+  ON subscriptions(provider, provider_subscription_id)
+  WHERE provider_subscription_id IS NOT NULL;
+
+CREATE UNIQUE INDEX purchases_provider_payment_id_unique
+  ON purchases(provider, provider_payment_id)
+  WHERE provider_payment_id IS NOT NULL;
 ```
+
+The payment indexes are intentionally provider-scoped because provider object IDs are only guaranteed unique inside a provider. `webhook_logs(provider, event_id)` deduplicates delivery attempts; the subscription and purchase indexes deduplicate the final billing state after retries, out-of-order events, or concurrent webhook delivery.
 
 ### RLS-Optimized
 

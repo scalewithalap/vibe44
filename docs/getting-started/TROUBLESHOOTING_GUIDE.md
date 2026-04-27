@@ -93,8 +93,10 @@ npm install
 | Webhook not processing    | Verify `{PROVIDER}_WEBHOOK_SECRET`                      |
 | "Customer not found"      | Check `stripe_customer_id` in profiles                  |
 | Subscription not updating | Enable webhook events in provider dashboard             |
+| Duplicate subscription/purchase | Confirm the latest provider-resource unique indexes are applied |
 | Test → live fails         | Switch to live keys, update endpoint URL                |
 | Creem 401                 | Verify `CREEM_WEBHOOK_SECRET`                           |
+| Creem duplicate retries   | Confirm sandbox payloads include durable `event.id`     |
 | Dodo orphaned records     | `syncSubscriptionToDb` requires valid `userId`          |
 | Sentry not capturing      | Verify `@sentry/nextjs`, providers use `captureError()` |
 | Health false-positive     | Check provider-specific env vars                        |
@@ -118,6 +120,7 @@ ngrok http 3000  # All others
 | RAG empty           | Re-embed after model change, enable pgvector         |
 | Mic denied          | HTTPS (or localhost), check permissions              |
 | Audio silent        | Check `ELEVENLABS_API_KEY`, user must interact first |
+| Murf audio rejected | Confirm the provider `audioFile` URL is public HTTPS and passes SSRF checks |
 
 ---
 

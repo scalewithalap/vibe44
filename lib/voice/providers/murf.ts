@@ -31,6 +31,7 @@ import type {
 } from "../types";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { sanitizeUrl } from "@/lib/security/ssrf";
 
 // =============================================================================
 // CONFIGURATION
@@ -190,8 +191,13 @@ export class MurfVoiceProvider implements VoiceProvider {
       throw new Error("[Murf] No audioFile URL in response");
     }
 
+    const safeAudioUrl = sanitizeUrl(data.audioFile);
+    if (!safeAudioUrl) {
+      throw new Error("[Murf] Unsafe audioFile URL in response");
+    }
+
     // Download the audio file from the returned URL
-    const audioResponse = await fetch(data.audioFile);
+    const audioResponse = await fetch(safeAudioUrl);
     if (!audioResponse.ok) {
       throw new Error(
         `[Murf] Failed to download audio (${audioResponse.status})`,

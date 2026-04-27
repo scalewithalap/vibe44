@@ -94,6 +94,7 @@ Exporting administrative data (Support Tickets, Contacts, Newsletter) is standar
 The system implements a mandatory single-entry-point for permanent account destruction via `performAccountDeletion(userId, email)` in `lib/services/account-deletion.ts`.
 
 - **Atomicity**: The service ensures all linked resources are cleared before final auth deletion.
+- **Fail-closed billing safety**: If the user has an active provider subscription and immediate provider cancellation fails, the service returns a failed deletion result before deleting profile, storage, or Supabase Auth records.
 - **Cleanup Chain**:
     1.  **Billing**: Cancels active subscriptions at the payment provider.
     2.  **Storage**: Deletes all user-owned files (avatars, etc.) from Supabase buckets.
@@ -219,6 +220,13 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 
 API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
 
+Client-facing API routes must not return `parsed.error.flatten()` or raw provider exceptions. Voice TTS/STT routes log validation details server-side and return stable generic payloads to prevent schema disclosure on public endpoints.
+
+REST billing routes mirror Server Action identity semantics. Checkout, portal,
+cancel, and subscription routes resolve `getEffectiveUserId(user.id)` before
+reading or mutating billing state so super-admin impersonation targets the
+effective account consistently.
+
 User-facing support chat routes treat `conversationId` as an untrusted reference.
 Authenticated requests resolve it with `getConversationForUser()` and the
 effective user ID before loading message history, appending user/assistant
@@ -285,6 +293,14 @@ export async function POST(request: NextRequest) {
 5. Success/failure is recorded with the current attempt count
 
 Duplicate deliveries = zero duplicate mutations, while retryable failures remain recoverable.
+
+Billing state also uses provider-resource uniqueness. `syncSubscriptionToDb()`
+upserts on `(provider, provider_subscription_id)`, while `savePurchase()` treats
+duplicate `(provider, provider_payment_id)` conflicts as idempotent success and
+returns the existing purchase ID.
+
+Creem webhook events must carry a durable `event.id`; missing IDs are rejected
+instead of replaced with generated timestamp IDs.
 
 ### Paid Product Name Mapping
 

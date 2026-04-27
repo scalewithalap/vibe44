@@ -2,7 +2,7 @@
 
 ## UI Primitives (`components/ui/`) — 57 shadcn/ui
 
-Shared `Button` variants maintain 44px hit targets (`min-h-11`; icon variants `size-11`). Recharts wrappers use `ResponsiveContainer minWidth={0} minHeight={0}` with mounted guards.
+Shared `Button` variants maintain 44px hit targets (`min-h-11`; icon variants `size-11`). Recharts wrappers and dashboard chart components use `ResponsiveContainer minWidth={0} minHeight={0}` with mounted guards.
 
 Keep this file as the heavy UI reference for the frontend skill. Update it when component directories, shared UI primitives, or route-specific UI ownership changes; keep short design rules in `../SKILL.md`.
 

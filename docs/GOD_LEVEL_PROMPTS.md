@@ -77,6 +77,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
 - NEVER pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
 - NEVER use a caller-provided support `conversationId` until it has been resolved for the effective user.
+- NEVER fetch provider-returned external media URLs until they pass `sanitizeUrl()` / SSRF checks.
 
 </investigate_before_answering>
 
@@ -120,6 +121,8 @@ Use the centralized `performAccountDeletion` service in `@/lib/services/account-
 4. Waitlist entries (Marketing)
 5. Auth user and Profile record
 
+If active provider subscription cancellation fails, fail closed and stop before deleting local profile, storage, or Supabase Auth records.
+
 **Waitlist Sync:**
 During authentication (`auth/callback`), the system MUST automatically synchronize the user's `fullName` from the `waitlist_subscribers` table to the `profiles` table to ensure immediate onboarding parity.
 
@@ -133,7 +136,7 @@ Checkout success/cancel and billing portal return URLs must be built with `build
 Use metadata tier IDs and configured provider price/product IDs first. If a provider can only supply a product name, use `mapProductNameToTier()` from `lib/payments/utils.ts`; it maps paid tier IDs/display names and high-intent aliases to paid tiers, emits a `[mapProductNameToTier]` warning, and must not fall back to the free/default tier for completed paid purchases.
 
 **Payment Webhooks:**
-Webhook handlers must claim `webhook_logs(provider, event_id)` before mutation. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`. Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls.
+Webhook handlers must claim `webhook_logs(provider, event_id)` before mutation. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`. Do not generate timestamp fallback event IDs for providers that omit durable IDs. Subscription and purchase sync must also respect unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` constraints. Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls.
 
 **AI Operations:**
 Use `getAIProvider()` and `getEmbeddingProvider()` factories — never import `@google/genai`, `openai`, or `@anthropic-ai/sdk` directly. Reference `lib/ai/types.ts` for the `AIProvider` interface.
@@ -151,7 +154,7 @@ After completing implementation, verify your work:
 - Run `npx tsc --noEmit` to catch type errors
 - Run the relevant test suite if tests exist for the modified area
 - Confirm the build succeeds before marking work as complete
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 
 ## Agent File Maintenance
 

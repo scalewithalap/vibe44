@@ -9,7 +9,7 @@ argument-hint: "[scope]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -48,7 +48,6 @@ if (error || !user) {
 ## 2. Authorization
 
 Verify resource ownership:
-
 
 ```typescript
 const [record] = await db
@@ -118,13 +117,13 @@ request.headers.forEach((value, key) => {
 const result = await provider.handleWebhook(payload, headersRecord);
 ```
 
-Entity-ID-only idempotency:
+Durable event idempotency:
 
 ```typescript
-// ✅ entity.id only
-const eventId = entity.id;
+// ✅ provider durable event ID
+const eventId = event.id;
 
-// ❌ Event type prefix causes duplicate processing
+// ❌ Event type prefix or timestamp fallback causes duplicate processing
 const eventId = `${eventType}_${entity.id}`;
 ```
 
@@ -146,10 +145,13 @@ if (!logId) {
 - `success` rows skip permanently
 - active `processing` rows under 5 minutes skip
 - `failed` and stale `processing` rows retry with `attempts + 1`
+- Providers must supply durable event IDs; reject missing required IDs instead of generating timestamp fallbacks
+- Subscription and purchase sync must enforce provider-resource uniqueness on `(provider, provider_subscription_id)` and `(provider, provider_payment_id)`
 
 Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email.
 
 QStash Triple-Guard constraints:
+
 - `QSTASH_ALLOW_DEV_BYPASS` MUST be strictly prohibited in production environments.
 - Background tasks MUST enforce cryptographic signature verification for all production ingress.
 
@@ -189,10 +191,13 @@ if (!success)
 - [ ] Billing portal return URLs are same-origin and allowlisted
 - [ ] External redirect targets return generic validation errors
 - [ ] Provider error details are logged server-side, not returned to clients
+- [ ] Billing REST routes use `getEffectiveUserId(user.id)` under impersonation
+- [ ] Account deletion fails closed before local deletion if provider subscription cancellation fails
 
 ## 11. SSRF & Cryptographic Security
 
 - [ ] All outbound URL fetches pass through `isAllowedUrl()` from `lib/security/ssrf.ts`
+- [ ] Provider-returned media URLs, including Murf `audioFile`, pass through `sanitizeUrl()` before fetch
 - [ ] No `Math.random()` in security code — use `secureRandomString()` / `secureRandomHex()` from `lib/security/crypto.ts`
 - [ ] Referral codes, upload paths, webhook event IDs use crypto-safe generation
 
@@ -281,9 +286,10 @@ if (!parsed.success)
 ### Webhooks & Payments
 
 - [ ] Signatures verified via `timingSafeEqual` or provider SDK
-- [ ] Entity-ID-only idempotency keys
+- [ ] Durable provider event IDs are used for delivery idempotency
 - [ ] `webhook_logs(provider, event_id)` claim happens before DB mutation
 - [ ] `success`, active `processing`, failed, and stale-processing retry states are tested
+- [ ] Duplicate provider subscription/payment IDs are idempotent and do not create duplicate entitlements
 - [ ] `captureError()` for errors — NEVER `console.error`
 - [ ] Orphaned resources cleaned up on multi-step failure
 

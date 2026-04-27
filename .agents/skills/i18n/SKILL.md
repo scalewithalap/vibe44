@@ -154,6 +154,7 @@ This skill follows the Agent Skills progressive-disclosure model:
 - Keep core i18n rules in `SKILL.md`.
 - Keep namespace lookup tables in `references/namespace-routing.md`.
 - Update all three locale files and the namespace reference in the same change whenever user-facing strings move domains.
+- Keep frontmatter `name` lowercase kebab-case and `description` trigger-focused; keep detailed lookup tables in `references/` for progressive disclosure.
 
 **Quick Reference — Most Used:**
 
@@ -206,6 +207,8 @@ const schemas = getProjectSchemas(t);
 ```
 
 Server Actions validate after `requireUser()` / `verifyAdmin()` and before Drizzle mutations. API routes that use localized validation messages must still validate params and bodies before DB access.
+
+Public API routes must not return Zod `flatten()` details to clients. Log detailed validation failures server-side and return generic/domain translated keys such as `Common.serverErrors.invalidRequest` or the closest billing/support namespace error.
 
 ### API Routes (CRITICAL)
 

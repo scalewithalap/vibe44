@@ -146,6 +146,8 @@ USING ((SELECT auth.role()) = 'service_role');
 CREATE INDEX IF NOT EXISTS subscriptions_user_id_idx ON subscriptions(user_id);
 CREATE INDEX IF NOT EXISTS subscriptions_status_idx ON subscriptions(status);
 CREATE INDEX IF NOT EXISTS subscriptions_provider_subscription_id_idx ON subscriptions(provider_subscription_id);
+CREATE UNIQUE INDEX IF NOT EXISTS subscriptions_provider_subscription_unique
+  ON subscriptions(provider, provider_subscription_id);
 
 -- =============================================================================
 -- INVOICES TABLE
@@ -1043,6 +1045,8 @@ CREATE POLICY "Service role can update purchases"
 
 CREATE INDEX IF NOT EXISTS purchases_user_id_idx ON purchases(user_id);
 CREATE INDEX IF NOT EXISTS purchases_provider_payment_id_idx ON purchases(provider_payment_id);
+CREATE UNIQUE INDEX IF NOT EXISTS purchases_provider_payment_unique
+  ON purchases(provider, provider_payment_id);
 CREATE INDEX IF NOT EXISTS purchases_referral_id_idx ON purchases(referral_id);
 CREATE INDEX IF NOT EXISTS purchases_status_idx ON purchases(status);
 CREATE INDEX IF NOT EXISTS purchases_buyer_email_idx ON purchases(buyer_email)

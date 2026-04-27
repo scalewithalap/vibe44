@@ -21,6 +21,7 @@ import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 
 export const dynamic = "force-dynamic";
 
@@ -56,11 +57,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get user's subscription ID
     const [profile] = await db
       .select({ subscriptionId: profiles.subscriptionId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.subscriptionId) {
       return NextResponse.json(
@@ -78,8 +81,24 @@ export async function POST(request: NextRequest) {
     await logActivity({
       userId: user.id,
       action: "subscription_cancelled",
-      description: "Subscription cancelled (at period end)",
+      description:
+        user.id === effectiveUserId
+          ? "Subscription cancelled (at period end)"
+          : `Subscription cancelled (at period end) while impersonating ${effectiveUserId}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        isImpersonating: user.id !== effectiveUserId,
+      },
     });
+
+    if (user.id !== effectiveUserId) {
+      await logActivity({
+        userId: effectiveUserId,
+        action: "subscription_cancelled",
+        description: "Subscription cancelled by administrator",
+        metadata: { adminUserId: user.id },
+      });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

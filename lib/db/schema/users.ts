@@ -10,6 +10,7 @@ import {
   integer,
   jsonb,
   index,
+  uniqueIndex,
 } from "./_drizzle";
 import { getDefaultTierId } from "@/lib/config/pricing";
 
@@ -141,6 +142,10 @@ export const subscriptions = pgTable(
     index("subscriptions_provider_subscription_id_idx").on(
       table.providerSubscriptionId,
     ),
+    uniqueIndex("subscriptions_provider_subscription_unique").on(
+      table.provider,
+      table.providerSubscriptionId,
+    ),
   ],
 );
 
@@ -213,6 +218,10 @@ export const purchases = pgTable(
   (table) => [
     index("purchases_user_id_idx").on(table.userId),
     index("purchases_provider_payment_id_idx").on(table.providerPaymentId),
+    uniqueIndex("purchases_provider_payment_unique").on(
+      table.provider,
+      table.providerPaymentId,
+    ),
     index("purchases_referral_id_idx").on(table.referralId),
     index("purchases_status_idx").on(table.status),
     index("purchases_buyer_email_idx").on(table.buyerEmail),

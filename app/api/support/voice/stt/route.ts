@@ -138,11 +138,12 @@ export async function POST(request: NextRequest) {
     });
 
     if (!optionsParsed.success) {
+      log.warn(
+        "[Voice STT] Invalid transcription options",
+        optionsParsed.error.flatten(),
+      );
       return NextResponse.json(
-        {
-          error: tServerErrors("invalidRequest"),
-          details: optionsParsed.error.flatten(),
-        },
+        { error: tServerErrors("invalidRequest") },
         { status: 400 },
       );
     }

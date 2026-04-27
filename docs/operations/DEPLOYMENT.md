@@ -94,6 +94,7 @@ Same env vars as above.
 | Step            | Action                                              |
 | :-------------- | :-------------------------------------------------- |
 | RLS             | Run `supabase/schema.sql` in SQL Editor             |
+| Billing indexes | Apply the latest migration so provider subscription/payment unique indexes exist before enabling paid traffic |
 | Auth providers  | Enable OAuth in Auth → Providers                    |
 | Redirect URLs   | Add `https://yourdomain.com/auth/callback`          |
 | Email templates | Customize confirmation, reset, invite               |
@@ -111,6 +112,9 @@ Same env vars as above.
 | Dashboard | Navigate `/dashboard`                |
 | Payments  | Test checkout (provider test mode)   |
 | Redirects | Confirm checkout and portal returns stay on your configured domain |
+| Billing idempotency | Replay duplicate sandbox webhooks and confirm duplicate provider subscription/payment IDs do not create duplicate rows |
+| Account deletion | Force provider cancellation failure in test mode and confirm local profile/auth deletion stops |
+| Voice security | Exercise Murf TTS and confirm invalid/private `audioFile` URLs are rejected server-side |
 | AI chat   | Send test message                    |
 | Webhooks  | Configure URLs in provider dashboard |
 | Email     | Contact form → verify delivery       |

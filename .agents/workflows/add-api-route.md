@@ -9,7 +9,7 @@ argument-hint: "[route-path]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -195,6 +195,14 @@ shared helper from `@/lib/validations/query` before calling `.limit()`,
 `.offset()`, or enum filters. Never pass `Number(searchParams.get(...))`
 directly into Drizzle.
 
+Public client-facing routes must not return `parsed.error.flatten()` or raw
+provider exception text. Log validation details server-side and return a stable
+generic or translated error payload.
+
+Billing REST routes (`checkout`, `portal`, `cancel`, `subscription`) must resolve
+`getEffectiveUserId(user.id)` before billing reads or mutations so
+impersonation semantics match Server Actions.
+
 ## 7. Payment Webhook Idempotency
 
 Payment webhooks must go through the Universal Payment Adapter. Provider implementations claim the idempotency row before mutations:
@@ -215,12 +223,21 @@ try {
   await syncSubscriptionToDb(subscription);
   await logWebhookEventComplete(logId, true, undefined, durationMs);
 } catch (error) {
-  await logWebhookEventComplete(logId, false, getErrorMessage(error), durationMs);
+  await logWebhookEventComplete(
+    logId,
+    false,
+    getErrorMessage(error),
+    durationMs,
+  );
   throw error;
 }
 ```
 
-Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows are retried with `attempts + 1`.
+Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows are retried with `attempts + 1`. Providers must supply durable event IDs; reject missing IDs instead of generating timestamp fallbacks.
+
+Subscription and purchase sync must also respect provider-resource uniqueness:
+`(provider, provider_subscription_id)` for subscriptions and
+`(provider, provider_payment_id)` for purchases.
 
 ## Checklist
 
@@ -234,6 +251,8 @@ Completed `success` rows skip, active `processing` rows under 5 minutes skip, an
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
 - [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes to ensure correct data isolation
+- [ ] Public validation errors do not include `parsed.error.flatten()` or raw provider details
 - [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
+- [ ] Payment sync remains idempotent at provider resource level
 - [ ] JSDoc documentation
 - [ ] Tested locally

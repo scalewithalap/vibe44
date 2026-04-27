@@ -60,11 +60,9 @@ export async function POST(request: NextRequest) {
     const parsed = VoiceRequestSchema.safeParse(body);
 
     if (!parsed.success) {
+      log.warn("[Voice] Invalid request payload", parsed.error.flatten());
       return NextResponse.json(
-        {
-          error: tServerErrors("invalidRequest"),
-          details: parsed.error.flatten(),
-        },
+        { error: tServerErrors("invalidRequest") },
         { status: 400 },
       );
     }

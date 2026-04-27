@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 815+ unit tests across 74 files + E2E coverage      |
+| Testing         | Vitest + Playwright                     | 825+ unit tests across 74 files + E2E coverage      |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -163,13 +163,16 @@ provider.handleWebhook(payload, signature) — HMAC-SHA256
     ↓
 webhook_logs claim(provider, event_id) — success skip, active-processing skip, failed/stale retry
     ↓
-syncSubscriptionToDb() — profiles.subscription_tier + subscriptions
+syncSubscriptionToDb() / savePurchase() — provider-resource upsert/dedup + profiles.subscription_tier + subscriptions/purchases
 ```
 
 **Features:**
 
 - **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
 - **Same-Origin Redirects:** Checkout success/cancel and portal return URLs are built with `lib/security/redirects.ts` from `config.app.url` plus allowlisted paths. External redirect targets are rejected before provider session creation.
+- **Provider Resource Idempotency:** `subscriptions(provider, provider_subscription_id)` and `purchases(provider, provider_payment_id)` are unique when provider IDs are present, preventing duplicate entitlements after webhook retries or concurrent deliveries.
+- **Billing Identity Parity:** REST checkout, portal, cancel, and subscription routes use `getEffectiveUserId()` so impersonated admin flows target the same account as Server Actions.
+- **Fail-Closed Paid Deletion:** Account deletion stops before local profile/auth removal if immediate provider subscription cancellation fails.
 - **Dynamic Usage Limits:** Renders tier constraints (projects, team members, API requests, storage) directly from central pricing configs without hardcoded fallbacks.
 - **Upgrade Guard Hardening:** Intelligently hides "Upgrade Plan" buttons exclusively for users already on the most expensive plan.
 

@@ -9,7 +9,7 @@ argument-hint: "[provider-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -110,11 +110,12 @@ export async function POST(request: Request) {
 > - Preserve the paid fallback contract: product-name-only paid events map aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier and unknown paid names to the lowest paid tier
 > - Treat the `[mapProductNameToTier]` warning as an integration hygiene signal; prefer metadata `tierId` or configured provider IDs whenever the provider supports them
 > - Pass `quantity` to `syncSubscription()` for seat-count data
-> - Use **entity-ID-only** idempotency keys (`entity.id`, NOT `${eventType}_${entity.id}`)
+> - Use durable provider event IDs for `webhook_logs`; reject missing required event IDs instead of generating timestamp fallbacks
 > - Call `createInvoice()` with `providerInvoiceId`
 > - Call `logWebhookEventStart()` before DB mutations; return success when it returns `null`
 > - Rely on `webhook_logs_provider_event_id_unique` with `onConflictDoUpdate()` for DB-level idempotency and retries
 > - Preserve retry states: `success` rows skip, active `processing` rows under 5 minutes skip, `failed` and stale `processing` retry with `attempts + 1`
+> - Preserve provider-resource idempotency: `syncSubscriptionToDb()` upserts by `(provider, provider_subscription_id)` and `savePurchase()` returns existing purchases for duplicate `(provider, provider_payment_id)`
 > - Guard `syncSubscriptionToDb` with `if (userId)` — prevents orphaned records
 > - Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email. Never use O(N) unpaginated Supabase Admin API calls.
 > - Use `crypto.timingSafeEqual` for HMAC — NEVER string `===`
@@ -143,10 +144,11 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Environment variables added to `.env.example`
 - [ ] Webhook route created with signature verification
 - [ ] `handleWebhook()` accepts `string | Record<string, string>` for headers
-- [ ] Entity-ID-only idempotency keys
+- [ ] Durable provider event IDs; missing required IDs are rejected
 - [ ] `logWebhookEventStart()` claims the row before subscription, purchase, or invoice mutation
 - [ ] Duplicate `success` rows and active `processing` rows return success without reprocessing
 - [ ] Failed and stale-processing webhook rows retry and increment attempts
+- [ ] Duplicate provider subscription/payment IDs do not create duplicate billing rows
 - [ ] `createInvoice()` called with `providerInvoiceId`
 - [ ] Uses `mapProductNameToTier()` for tier resolution
 - [ ] Product-name-only tier resolution never under-grants completed paid purchases to the default/free tier
@@ -159,6 +161,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Customer IDs persisted via `saveCustomerId`
 - [ ] `logWebhookEventComplete()` runs on both success and failure paths
 - [ ] `cancelSubscription()` supports `immediate` parameter
+- [ ] Account deletion path fails closed if immediate provider cancellation fails
 - [ ] `resolveProductIdToTier()` fallback returns `getDefaultTierId()` or `TIER_IDS.TIER_ONE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Checkout and portal return URLs are same-origin and allowlisted before provider calls

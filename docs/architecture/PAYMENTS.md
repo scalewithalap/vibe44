@@ -77,6 +77,8 @@ interface PaymentProvider {
 
 **Cancellation default:** All 5 providers use graceful cancellation (cancel at period end). Users retain access until billing period ends. Immediate cancellation (`{ immediate: true }`) only triggers during account deletion.
 
+**Deletion safety:** Account deletion is fail-closed for paid users. If an active subscription cannot be canceled immediately at the provider, `performAccountDeletion()` returns a failed result before profile, storage, or Supabase Auth deletion. Local user data is deleted only after provider cancellation succeeds or when no active provider subscription exists.
+
 Full types in `lib/payments/types.ts`.
 
 ---
@@ -185,6 +187,7 @@ handleWebhook() → HMAC-SHA256 verified
 webhook_logs_provider_event_id_unique partial index → idempotency at DB level
     ↓
 syncSubscriptionToDb():
+  - upsert by provider + provider_subscription_id
   - profiles.subscription_tier = "pro"
   - subscriptions table updated
   - invoices table updated
@@ -209,6 +212,11 @@ Server Actions, REST routes, and oRPC billing procedures reject malformed,
 external, or non-allowlisted redirect targets before calling a provider. Provider
 SDK errors stay in logs/Sentry; clients receive stable translated billing
 errors.
+
+Authenticated REST billing routes (`/api/billing/checkout`, `/api/billing/portal`,
+`/api/billing/cancel`, and `/api/billing/subscription`) use
+`getEffectiveUserId(user.id)` so super-admin impersonation reads and mutations
+target the same effective account as the Server Actions.
 
 ## Billing Portal Sync
 
@@ -305,6 +313,13 @@ failed or stale processing rows retry with attempts + 1
 
 Duplicate deliveries = zero duplicate mutations, guaranteed by PostgreSQL `webhook_logs_provider_event_id_unique`. Retryable delivery failures remain recoverable because the same row is reused instead of insert-only failing.
 
+Provider resource mutations have a second database guard:
+
+- `subscriptions(provider, provider_subscription_id)` is unique when the provider subscription ID is present. `syncSubscriptionToDb()` upserts on this key so replayed subscription events update the existing entitlement row.
+- `purchases(provider, provider_payment_id)` is unique when the provider payment ID is present. `savePurchase()` treats duplicate provider payment IDs as idempotent success and returns the existing purchase ID.
+
+Creem webhook payloads must include a durable provider `event.id`. Events without it are rejected instead of using generated timestamp IDs, because generated IDs would bypass delivery-level deduplication.
+
 ---
 
 ## 💎 Credit System
@@ -344,6 +359,11 @@ Monthly via webhook on renewal. Amount from `PRICING_TIERS.credits.monthly`. `ro
 | `purchases`     | Lifetime + digital purchases |
 | `invoices`      | Payment receipts + URLs      |
 | `webhook_logs`  | Audit + idempotency          |
+
+Billing idempotency depends on both event logs and provider resource IDs:
+`webhook_logs(provider, event_id)` deduplicates delivery attempts, while
+`subscriptions(provider, provider_subscription_id)` and
+`purchases(provider, provider_payment_id)` deduplicate terminal billing state.
 
 ---
 

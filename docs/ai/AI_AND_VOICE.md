@@ -158,6 +158,8 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 | Streaming | Chunked audio                                   |
 | Playback  | Web Audio API                                   |
 
+Murf responses return an `audioFile` URL that is fetched server-side. The Murf provider sanitizes that URL with `sanitizeUrl()` from `lib/security/ssrf.ts` before fetching, blocking private IPs, cloud metadata endpoints, non-HTTP(S) schemes, and numeric IP obfuscation in provider-returned media paths.
+
 ### STT (Speech-to-Text)
 
 | Property      | Value                                          |
@@ -182,7 +184,7 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 | `diarize`          | boolean | No       | Enable speaker diarization                  |
 | `tag_audio_events` | boolean | No       | Tag non-speech events                       |
 
-Max file size: 25MB. Rate-limited. No auth required (guest access).
+Max file size: 25MB. Rate-limited. No auth required (guest access). Invalid TTS/STT payload details are logged server-side only; public JSON responses return generic validation errors instead of Zod `flatten()` output.
 
 ### Voice Flow
 

@@ -127,32 +127,9 @@ export async function syncSubscriptionToDb(
     quantity,
   } = data;
 
-  // Check if subscription already exists
-  const existing = await db.query.subscriptions.findFirst({
-    where: and(
-      eq(subscriptions.providerSubscriptionId, subscriptionId),
-      eq(subscriptions.provider, provider),
-    ),
-  });
-
-  if (existing) {
-    // Update existing subscription
-    await db
-      .update(subscriptions)
-      .set({
-        status,
-        priceId,
-        currentPeriodStart,
-        currentPeriodEnd,
-        cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
-        trialStart,
-        trialEnd,
-        updatedAt: new Date(),
-      })
-      .where(eq(subscriptions.id, existing.id));
-  } else {
-    // Create new subscription
-    await db.insert(subscriptions).values({
+  await db
+    .insert(subscriptions)
+    .values({
       userId,
       provider,
       providerSubscriptionId: subscriptionId,
@@ -164,8 +141,23 @@ export async function syncSubscriptionToDb(
       cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
       trialStart,
       trialEnd,
-    });
-  }
+    })
+    .onConflictDoUpdate({
+      target: [subscriptions.provider, subscriptions.providerSubscriptionId],
+      set: {
+        userId,
+        providerCustomerId: customerId,
+        status,
+        priceId,
+        currentPeriodStart,
+        currentPeriodEnd,
+        cancelAtPeriodEnd: cancelAtPeriodEnd ?? false,
+        trialStart,
+        trialEnd,
+        updatedAt: new Date(),
+      },
+    })
+    .returning({ id: subscriptions.id });
 
   // Also update the profile with quick-access subscription info
   await updateProfileSubscription({
@@ -781,7 +773,31 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
       buyerEmail: data.email || null,
       status: "completed",
     })
+    .onConflictDoNothing({
+      target: [purchases.provider, purchases.providerPaymentId],
+    })
     .returning({ id: purchases.id });
+
+  if (!purchase) {
+    const existing = await db.query.purchases.findFirst({
+      where: and(
+        eq(purchases.provider, data.provider),
+        eq(purchases.providerPaymentId, data.providerPaymentId),
+      ),
+      columns: { id: true },
+    });
+
+    if (!existing) {
+      throw new Error(
+        `Purchase conflict detected but existing purchase was not found: ${data.provider}/${data.providerPaymentId}`,
+      );
+    }
+
+    log.debug(
+      `[db-sync] Duplicate purchase skipped for ${data.provider}/${data.providerPaymentId}`,
+    );
+    return existing.id;
+  }
 
   if (isDevMode()) {
     log.debug(

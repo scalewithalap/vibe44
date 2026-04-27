@@ -33,7 +33,7 @@ Stripe, Polar, Lemon Squeezy, Dodo, Creem
 
 ## Cancellation Behavior
 
-All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion.
+All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion. If immediate provider cancellation fails during account deletion, stop before local profile, storage, or Supabase Auth deletion.
 
 ## Redirect URL Control
 
@@ -68,7 +68,9 @@ Guest checkouts MUST use O(1) indexed database queries against the `profiles` ta
 - `isWebhookEventProcessed(provider, eventId)` — success rows skip, active `processing` rows under 5 minutes skip
 - `logWebhookEventStart(provider, eventId, eventType)` — claims the `(provider, event_id)` row with `onConflictDoUpdate()` against the partial unique index where `event_id IS NOT NULL`
 - Retry contract: `failed` rows and stale `processing` rows are reused with `attempts + 1`; handlers skip when the claim returns `null`
-- Use entity-ID-only keys (NOT `${eventType}_${entity.id}`)
+- Use durable provider event IDs; reject providers that omit required durable IDs instead of generating timestamp fallbacks
+- Subscription sync upserts on `(provider, provider_subscription_id)`
+- Purchase sync treats duplicate `(provider, provider_payment_id)` as idempotent success and returns the existing purchase ID
 - Flow: verify signatures → claim idempotency row → sync DB → create invoice → mark success/failure → return 200
 
 > 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../../docs/architecture/PAYMENTS.md) — provider-specific hardening, DB sync utilities, billing models

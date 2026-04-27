@@ -105,4 +105,26 @@ describe("CreemProvider Webhook Handling", () => {
       }),
     );
   });
+
+  it("should reject webhooks without a durable event ID", async () => {
+    const provider = new CreemProvider();
+    const payload = JSON.stringify({
+      event_type: "subscription.scheduled_cancel",
+      created_at: 1767139200000,
+      data: {
+        id: "sub_123",
+        status: "active",
+        customer: { id: "cus_123" },
+        product: { id: "prod_123" },
+      },
+    });
+
+    const result = await provider.handleWebhook(payload, {
+      "creem-signature": sign(payload),
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("Missing Creem event ID");
+    expect(mockSyncSubscriptionToDb).not.toHaveBeenCalled();
+  });
 });

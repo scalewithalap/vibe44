@@ -23,6 +23,7 @@ import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { buildSameOriginUrl } from "@/lib/security/redirects";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 
 export const dynamic = "force-dynamic";
 
@@ -69,11 +70,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get user's customer ID
     const [profile] = await db
       .select({ customerId: profiles.customerId })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile?.customerId) {
       return NextResponse.json(

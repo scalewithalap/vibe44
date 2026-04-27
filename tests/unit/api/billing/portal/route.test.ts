@@ -31,6 +31,10 @@ vi.mock("@/lib/payments", () => ({
   getPaymentProvider: vi.fn(),
 }));
 
+vi.mock("@/lib/admin/impersonation", () => ({
+  getEffectiveUserId: vi.fn(async (userId: string) => userId),
+}));
+
 // Mock db with vi.hoisted to correctly avoid initialization issues
 const mocks = vi.hoisted(() => {
   return {

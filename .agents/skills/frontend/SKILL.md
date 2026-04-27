@@ -132,6 +132,7 @@ This skill follows the Agent Skills progressive-disclosure model:
 - Keep UI rules and non-negotiable constraints in `SKILL.md`.
 - Keep long inventories in `references/component-inventory.md` and route maps in `references/routing.md`.
 - Update references whenever component directories, route groups, design-system invariants, or accessibility requirements change.
+- Keep frontmatter `name` lowercase kebab-case and `description` trigger-focused; keep heavy detail in references so the skill activates quickly and loads deeper material only when needed.
 
 ### Recharts Hydration Stability
 
@@ -141,6 +142,7 @@ Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hyd
 
 1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
 2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
+3. Keep shared chart wrappers and dashboard chart components aligned with this invariant; static regressions should fail if audited `ResponsiveContainer` usage omits either minimum dimension.
 
 ```tsx
 "use client";

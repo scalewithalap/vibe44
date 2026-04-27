@@ -20,6 +20,7 @@ import { getDefaultTierId } from "@/lib/config/pricing";
 
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getEffectiveUserId } from "@/lib/admin/impersonation";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const effectiveUserId = await getEffectiveUserId(user.id);
+
     // Get only the fields we need (avoid over-fetching)
     const [profile] = await db
       .select({
@@ -65,7 +68,7 @@ export async function GET(request: NextRequest) {
         subscriptionId: profiles.subscriptionId,
       })
       .from(profiles)
-      .where(eq(profiles.id, user.id));
+      .where(eq(profiles.id, effectiveUserId));
 
     if (!profile) {
       return NextResponse.json(

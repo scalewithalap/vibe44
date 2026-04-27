@@ -111,6 +111,7 @@ Agent guidance follows the Agent Skills progressive-disclosure model:
 - Keep `SKILL.md` files focused and move heavy reference material into `references/`.
 - Reference supporting files with relative paths and tell the agent when to load them.
 - Update `.agents/skills/*/references/` and this workflow inventory whenever architecture, payment behavior, testing counts, or route/component inventories change.
+- Keep payment workflows aligned with durable webhook event IDs, provider-resource idempotency, fail-closed account deletion, and same-origin redirect rules.
 
 ---
 

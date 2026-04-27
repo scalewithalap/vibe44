@@ -50,10 +50,10 @@ Every AI IDE that supports project-level instructions reads from `.agents/`. Thi
 
 ### Skills vs. Workflows
 
-| Concept       | Purpose                                                     | When AI Reads It                      |
-| :------------ | :---------------------------------------------------------- | :------------------------------------ |
+| Concept       | Purpose                                                     | When AI Reads It                             |
+| :------------ | :---------------------------------------------------------- | :------------------------------------------- |
 | **Skills**    | _What_ exists, _how_ it works — types, patterns, invariants | Loaded by trigger, with references on demand |
-| **Workflows** | _How_ to do a task — ordered steps, paths, checks           | On task trigger (e.g.,`/add-feature`) |
+| **Workflows** | _How_ to do a task — ordered steps, paths, checks           | On task trigger (e.g.,`/add-feature`)        |
 
 Skills = "What are the rules?" Workflows = "What are the steps?"
 
@@ -205,7 +205,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] i18n validation scripts — automated parity checks
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
-- [x] 815+ unit tests across 74 files + 9 E2E suites — AI output validated
+- [x] 825+ unit tests across 74 files + 9 E2E suites — AI output validated
 - [x] Graphify knowledge graph — 1,721 nodes, 2,803 edges, 382 communities ([setup guide](./GRAPHIFY.md))
 
 ---

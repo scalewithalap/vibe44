@@ -9,7 +9,7 @@ argument-hint: "[ticket-scope]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -24,16 +24,21 @@ Use this workflow when modifying or utilizing the Vibe44 Support Ticket System, 
 5. **Conversation Ownership:** Authenticated AI chat must resolve caller-provided `conversationId` values with `getConversationForUser(conversationId, effectiveUserId)` before history reads, message writes, broadcasts, status changes, or ticket escalation.
 
 ## Adding a New Ticket Category
+
 When adding a new ticket category (e.g., `refund_request`):
+
 1. Update the Drizzle schema enum in `lib/db/schema/support.ts`.
 2. Generate and apply a database migration using the `/database-migration` workflow.
 3. Add the corresponding i18n keys to `messages/en/Support.json`, `es/Support.json`, and `fr/Support.json`.
 4. Update Zod validation schemas in `lib/validations/support.ts`.
 
 ## Admin Impersonation
+
 Support staff can impersonate users directly from the ticket view to see exactly what the user sees.
+
 - Ensure the read path uses `getEffectiveUserId(user.id)`.
 - Ensure any action you take as the admin (e.g., adding an internal note) uses your actual `user.id` so it is not incorrectly attributed to the customer.
 
 ## API & Actions
+
 Always use server actions for ticket interactions (create, reply, change status) from the dashboard. Follow the standard order: `requireUser()` / `verifyAdmin()` first, Zod validation second, Drizzle mutation third, then `revalidatePath()` and `revalidateTag(CACHE_TAGS.support, "max")`.

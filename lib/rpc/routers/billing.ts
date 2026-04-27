@@ -92,7 +92,7 @@ export const getSubscription = protectedProcedure.handler(
           updatedAt: subscriptions.updatedAt,
         })
         .from(subscriptions)
-        .where(eq(subscriptions.id, profile.subscriptionId));
+        .where(eq(subscriptions.providerSubscriptionId, profile.subscriptionId));
       subscription = sub || null;
     }
 

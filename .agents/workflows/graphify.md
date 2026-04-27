@@ -9,7 +9,7 @@ argument-hint: "[question-or-symbol]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -44,6 +44,7 @@ Use MCP tools to fetch specific architectural context:
 After Graphify narrows the target, read the source files directly. For security-sensitive work, verify helpers such as `requireUser()`, `verifyAdmin()`, `logWebhookEventStart()`, `getPaymentProvider()`, and `is[Feature]Enabled()` before editing.
 
 ### 4. Update the Graph
+
 If you make significant architectural changes (e.g., adding a new module or renaming core abstractions), remember to update the graph:
 
 ```bash

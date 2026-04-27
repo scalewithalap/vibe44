@@ -161,6 +161,13 @@ Every provider handler records delivery state in `webhook_logs` using the `(prov
 
 This keeps provider retries safe without losing retryability after transient failures.
 
+Provider resource IDs are also unique at the billing-state layer:
+
+- `subscriptions(provider, provider_subscription_id)` prevents duplicate active subscription rows and lets `syncSubscriptionToDb()` upsert.
+- `purchases(provider, provider_payment_id)` prevents duplicate one-time purchase rows and lets `savePurchase()` return the existing purchase as idempotent success.
+
+Creem events must include a durable provider event ID (`event.id`). The handler rejects payloads without that ID instead of generating a timestamp-based fallback, because generated IDs would turn every retry into a new event.
+
 ## 🔄 Local Testing
 
 1. **Stripe:** Use the Stripe CLI: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
@@ -182,7 +189,8 @@ This keeps provider retries safe without losing retryability after transient fai
 4. **Access** - Server must be internet-accessible (ngrok for local)
 5. **Headers** - Polar and Dodo require `webhook-id`, `webhook-timestamp`, `webhook-signature` for HMAC. Handler passes full headers automatically
 6. **Return URL** - Allow `https://<YOUR_DOMAIN>/billing` in the provider portal settings if the provider restricts portal redirects.
-7. **Idempotency** - Confirm duplicate success events skip, active processing rows skip, and failed/stale processing events retry.
+7. **Idempotency** - Confirm duplicate success events skip, active processing rows skip, failed/stale processing events retry, and duplicate provider subscription/payment IDs do not create duplicate billing rows.
+8. **Creem Event IDs** - Confirm Creem sandbox webhooks include durable `event.id` values before enabling production webhooks.
 
 ---
 

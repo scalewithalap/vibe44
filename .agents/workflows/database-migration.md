@@ -10,7 +10,7 @@ argument-hint: "[table-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -88,6 +88,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS webhook_logs_provider_event_id_unique
   WHERE event_id IS NOT NULL;
 ```
 
+Payment provider resource IDs are also partial unique idempotency anchors:
+
+```sql
+CREATE UNIQUE INDEX IF NOT EXISTS subscriptions_provider_subscription_id_unique
+  ON subscriptions(provider, provider_subscription_id)
+  WHERE provider_subscription_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS purchases_provider_payment_id_unique
+  ON purchases(provider, provider_payment_id)
+  WHERE provider_payment_id IS NOT NULL;
+```
+
 **Single-column** only when NOT the leading column of an existing composite.
 
 > ⚠️ NEVER add a single-column index if the column already leads a composite. ALWAYS sync between Drizzle schema and `supabase/schema.sql`.
@@ -111,6 +123,7 @@ Create `app/actions/new-feature.ts` following the 4-step pattern (auth -> valida
 - [ ] RLS policies added in `supabase/schema.sql` and applied
 - [ ] Ensure `purchases` table mutations (if added) restrict access to `service_role`
 - [ ] Idempotency constraints verified for webhook event tables, including the partial `(provider, event_id)` unique index where `event_id IS NOT NULL`
+- [ ] Payment provider resource uniqueness verified for `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` when those IDs are present
 - [ ] Indexes added for frequently queried columns
 - [ ] Server actions created with 4-step pattern and cache revalidation
 - [ ] TypeScript compiles (`npx tsc --noEmit`)

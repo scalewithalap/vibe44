@@ -31,6 +31,7 @@ vi.mock("@/lib/config/cache", () => ({
 // Mock DB query + insert/update/select
 const mockFindFirst = vi.fn();
 const mockProfilesFindFirst = vi.fn();
+const mockPurchasesFindFirst = vi.fn();
 const mockDbInsert = vi.fn();
 const mockDbUpdate = vi.fn();
 const mockDbSelect = vi.fn();
@@ -46,6 +47,9 @@ vi.mock("@/lib/db", () => ({
       },
       profiles: {
         findFirst: (...args: unknown[]) => mockProfilesFindFirst(...args),
+      },
+      purchases: {
+        findFirst: (...args: unknown[]) => mockPurchasesFindFirst(...args),
       },
     },
     insert: (...args: unknown[]) => mockDbInsert(...args),
@@ -66,10 +70,17 @@ vi.mock("@/lib/db/schema", () => ({
   subscriptions: {
     id: "id",
     providerSubscriptionId: "providerSubscriptionId",
+    providerCustomerId: "providerCustomerId",
     provider: "provider",
     userId: "userId",
     status: "status",
     priceId: "priceId",
+    currentPeriodStart: "currentPeriodStart",
+    currentPeriodEnd: "currentPeriodEnd",
+    cancelAtPeriodEnd: "cancelAtPeriodEnd",
+    trialStart: "trialStart",
+    trialEnd: "trialEnd",
+    updatedAt: "updatedAt",
   },
   webhookLogs: {
     id: "id",
@@ -83,10 +94,19 @@ vi.mock("@/lib/db/schema", () => ({
     lastAttemptAt: "lastAttemptAt",
   },
   purchases: {
+    id: "id",
+    provider: "provider",
+    providerPaymentId: "providerPaymentId",
+    providerCustomerId: "providerCustomerId",
     tierGranted: "tierGranted",
     userId: "userId",
+    amount: "amount",
+    currency: "currency",
+    productName: "productName",
+    referralId: "referralId",
     status: "status",
     productId: "productId",
+    buyerEmail: "buyerEmail",
     purchasedAt: "purchasedAt",
   },
   organizations: {},
@@ -179,11 +199,13 @@ describe("DB Sync Utilities", () => {
   // ---------------------------------------------------------------------------
 
   describe("syncSubscriptionToDb", () => {
-    it("should create a new subscription when none exists", async () => {
-      mockFindFirst.mockResolvedValue(null);
-
+    it("should upsert a subscription by provider and provider subscription ID", async () => {
+      const mockReturning = vi.fn().mockResolvedValue([{ id: "sub_db_1" }]);
+      const mockOnConflictDoUpdate = vi.fn().mockReturnValue({
+        returning: mockReturning,
+      });
       const mockValues = vi.fn().mockReturnValue({
-        returning: vi.fn().mockResolvedValue([{ id: "sub_db_1" }]),
+        onConflictDoUpdate: mockOnConflictDoUpdate,
       });
       mockDbInsert.mockReturnValue({ values: mockValues });
 
@@ -210,12 +232,31 @@ describe("DB Sync Utilities", () => {
           status: "active",
         }),
       );
+      expect(mockOnConflictDoUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: ["provider", "providerSubscriptionId"],
+          set: expect.objectContaining({
+            userId: "user_123",
+            providerCustomerId: "cus_123",
+            status: "active",
+            priceId: "price_pro_monthly",
+            updatedAt: expect.any(Date),
+          }),
+        }),
+      );
+      expect(mockReturning).toHaveBeenCalledWith({ id: "id" });
     });
 
-    it("should update existing subscription when found", async () => {
-      mockFindFirst.mockResolvedValue({ id: "existing_sub_id" });
-
-      const { mockSet } = setupUpdateMock();
+    it("should rely on database conflict handling instead of read-before-insert", async () => {
+      const mockReturning = vi.fn().mockResolvedValue([{ id: "sub_db_1" }]);
+      const mockOnConflictDoUpdate = vi.fn().mockReturnValue({
+        returning: mockReturning,
+      });
+      const mockValues = vi.fn().mockReturnValue({
+        onConflictDoUpdate: mockOnConflictDoUpdate,
+      });
+      mockDbInsert.mockReturnValue({ values: mockValues });
+      setupUpdateMock();
 
       const { syncSubscriptionToDb } = await import("@/lib/payments/db-sync");
 
@@ -228,16 +269,19 @@ describe("DB Sync Utilities", () => {
         priceId: "price_pro_monthly",
       });
 
-      expect(mockDbUpdate).toHaveBeenCalled();
-      expect(mockSet).toHaveBeenCalledWith(
-        expect.objectContaining({
-          status: "active",
-        }),
-      );
+      expect(mockFindFirst).not.toHaveBeenCalled();
+      expect(mockOnConflictDoUpdate).toHaveBeenCalled();
     });
 
     it("should invalidate billing caches after syncing a subscription", async () => {
-      mockFindFirst.mockResolvedValue({ id: "existing_sub_id" });
+      const mockReturning = vi.fn().mockResolvedValue([{ id: "sub_db_1" }]);
+      const mockOnConflictDoUpdate = vi.fn().mockReturnValue({
+        returning: mockReturning,
+      });
+      const mockValues = vi.fn().mockReturnValue({
+        onConflictDoUpdate: mockOnConflictDoUpdate,
+      });
+      mockDbInsert.mockReturnValue({ values: mockValues });
       setupUpdateMock();
 
       const { syncSubscriptionToDb } = await import("@/lib/payments/db-sync");
@@ -405,6 +449,68 @@ describe("DB Sync Utilities", () => {
         }),
       );
       expect(returning).toHaveBeenCalledWith({ id: "id" });
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // savePurchase
+  // ---------------------------------------------------------------------------
+
+  describe("savePurchase", () => {
+    it("should use provider payment uniqueness as an idempotency boundary", async () => {
+      const returning = vi.fn().mockResolvedValue([{ id: "purchase_123" }]);
+      const onConflictDoNothing = vi.fn().mockReturnValue({ returning });
+      const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+      mockDbInsert.mockReturnValue({ values });
+
+      const { savePurchase } = await import("@/lib/payments/db-sync");
+
+      const result = await savePurchase({
+        userId: "user_123",
+        provider: "stripe",
+        providerPaymentId: "pay_123",
+        providerCustomerId: "cus_123",
+        tierGranted: "pro",
+        amount: 9900,
+        currency: "usd",
+        productName: "Pro Lifetime",
+      });
+
+      expect(result).toBe("purchase_123");
+      expect(onConflictDoNothing).toHaveBeenCalledWith(
+        expect.objectContaining({
+          target: ["provider", "providerPaymentId"],
+        }),
+      );
+      expect(returning).toHaveBeenCalledWith({ id: "id" });
+    });
+
+    it("should return the existing purchase ID when a duplicate provider payment is replayed", async () => {
+      const returning = vi.fn().mockResolvedValue([]);
+      const onConflictDoNothing = vi.fn().mockReturnValue({ returning });
+      const values = vi.fn().mockReturnValue({ onConflictDoNothing });
+      mockDbInsert.mockReturnValue({ values });
+      mockPurchasesFindFirst.mockResolvedValue({ id: "existing_purchase" });
+
+      const { savePurchase } = await import("@/lib/payments/db-sync");
+
+      const result = await savePurchase({
+        userId: "user_123",
+        provider: "stripe",
+        providerPaymentId: "pay_123",
+        providerCustomerId: "cus_123",
+        tierGranted: "pro",
+        amount: 9900,
+        currency: "usd",
+        productName: "Pro Lifetime",
+      });
+
+      expect(result).toBe("existing_purchase");
+      expect(mockPurchasesFindFirst).toHaveBeenCalledWith(
+        expect.objectContaining({
+          columns: { id: true },
+        }),
+      );
     });
   });
 

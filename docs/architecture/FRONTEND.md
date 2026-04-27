@@ -230,6 +230,7 @@ Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hyd
 **Required Implementation:**
 1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
 2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
+3. Keep shared chart wrappers and dashboard chart components in sync with this invariant; audited `ResponsiveContainer` usage should fail static review if either minimum dimension is missing.
 
 ```tsx
 "use client";

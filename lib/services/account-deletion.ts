@@ -85,7 +85,11 @@ export async function performAccountDeletion(
       } catch (subError) {
         log.error("Failed to cancel subscription:", subError);
         captureError(subError, "accountDeletion:cancelSubscription");
-        // Continue — the webhook will eventually mark it as canceled
+        return {
+          success: false,
+          error:
+            "Could not cancel active subscription. Please contact support before deleting your account.",
+        };
       }
     }
 

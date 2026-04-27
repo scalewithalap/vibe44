@@ -199,12 +199,18 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
 > 12. **Purchases Table Security** — The `purchases` table MUST restrict INSERT/UPDATE/DELETE to `service_role` only. All fulfillment and record creation happens via secure webhook handlers.
 > 13. **Redirect Security** — All checkout and billing portal return URLs MUST be constructed using `buildSameOriginUrl()` from `@/lib/security/redirects` to prevent open-redirect vulnerabilities.
+> 14. **Provider Media SSRF** — Provider-returned media URLs, including Murf `audioFile`, MUST pass `sanitizeUrl()` before server-side fetches.
+> 15. **Billing Resource Idempotency** — Payment sync must preserve unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` semantics.
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >
 > **Admin routes:** ALWAYS use `verifyAdmin()` from `@/lib/admin`. Return type: `{ userId, email, role }` — use `.userId`, NEVER `.id`.
 
 **Support conversation ownership:** Treat client-provided `conversationId` as untrusted. Authenticated support-chat routes must resolve it with `getConversationForUser(conversationId, effectiveUserId)` before reading history, appending messages, broadcasting updates, changing status, or creating escalation tickets.
+
+**Billing REST route identity:** Checkout, portal, cancel, and subscription REST routes must resolve `getEffectiveUserId(user.id)` so impersonation behavior matches Server Actions.
+
+**Public validation hygiene:** Public API routes, including voice TTS/STT, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
 
 ---
 
@@ -226,7 +232,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed          |
 | **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping     |
 | **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles       |
-| **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for atomic cleanup (subs, storage, logs, waitlist) |
+| **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for cleanup; fails closed before local deletion if provider cancellation fails |
 | **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync            |
 
 ---
@@ -555,7 +561,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 815+ tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 825+ tests.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
@@ -580,7 +586,8 @@ const keys = await client.developer.listKeys();
 This skill follows the Agent Skills progressive-disclosure model:
 
 - Keep frontmatter `name` / `description` valid and trigger-specific.
-- Keep core rules in `SKILL.md`; move long tables and provider details into `references/`.
+- Keep core rules in `SKILL.md`; move long tables and provider details into `references/` so the main skill stays concise and progressively disclosed.
+- Use relative links to one-level-deep reference files, matching the Agent Skills format.
 - Update associated references whenever schema tables, payment behavior, route counts, or test totals change.
 
 ---

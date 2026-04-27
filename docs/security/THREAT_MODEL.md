@@ -73,6 +73,7 @@ graph TB
 | :--------------------- | :-------------- | :------------------------------------------------------------- | :----- |
 | Webhook forgery        | Spoofing        | HMAC-SHA256 per provider                                       | ✅     |
 | Duplicate replay       | Tampering       | Retry-safe event claim via `webhook_logs` table                 | ✅     |
+| Duplicate entitlement  | Tampering       | Unique provider subscription/payment IDs deduplicate terminal billing state | ✅     |
 | Price manipulation     | Tampering       | Server-side lookup from `PRICING_TIERS`, never trusts client   | ✅     |
 | Provider API hang      | DoS             | 30s timeout via AbortController                                | ✅     |
 | Subscription tampering | Tampering       | Service-role-only INSERT/UPDATE RLS                            | ✅     |
@@ -83,6 +84,7 @@ graph TB
 
 - Provider-side compromise sends valid signatures with malicious data (mitigated: Zod validation)
 - Webhook delivery failure causes state drift (mitigated: provider retry + manual reconciliation)
+- Provider cancellation failure during account deletion leaves paid user data intact for retry rather than deleting local state first
 
 ---
 
@@ -192,7 +194,7 @@ graph TB
 | Attribute    | Detail                                                                         |
 | :----------- | :----------------------------------------------------------------------------- |
 | **Scenario** | Replaying valid webhook for duplicate payments                                 |
-| **Controls** | HMAC-SHA256, `(provider, event_id)` partial unique index, success skip, active-processing skip, failed/stale retry |
+| **Controls** | HMAC-SHA256, durable provider event IDs, `(provider, event_id)` partial unique index, success skip, active-processing skip, failed/stale retry, unique provider subscription/payment IDs |
 | **Residual** | None — signature + dedup fully prevents replay                                 |
 
 ---

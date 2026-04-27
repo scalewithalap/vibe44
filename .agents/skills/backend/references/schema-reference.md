@@ -6,7 +6,7 @@
 | :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
 | `profiles`                 | Users (links to auth.users)   | `email`, `subscription_tier`, `role`, `credits_used`, `active_org_id` |
 | `subscriptions`            | Payment provider sync         | `provider`, `provider_subscription_id`, `status`                      |
-| `purchases`                | One-time payment audit trail  | `provider`, `tier_granted`, `amount`, `status`, `product_id`, `referral_id` |
+| `purchases`                | One-time payment audit trail  | `provider`, `provider_payment_id`, `tier_granted`, `amount`, `status`, `product_id`, `referral_id` |
 | `invoices`                 | Billing records for PDF       | `invoice_number`, `amount`, `line_items` (JSONB)                      |
 | `projects`                 | User projects                 | `user_id`, `title`, `status`                                          |
 | `api_keys`                 | Developer API keys            | `key_hash`, `scopes`, `rate_limit`, `usage_count`                     |
@@ -58,6 +58,7 @@ Privacy-minimized audit facts that must survive deletion, including
 
 - **Partial index** for RLS admin checks
 - **Partial unique index** `webhook_logs_provider_event_id_unique` on `(provider, event_id)` where `event_id IS NOT NULL`
+- **Provider resource unique indexes** on `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` where the provider ID is present
 - **20+ composite indexes** for common query patterns
 - **Single-column only** where NOT leading a composite — NEVER add redundant single-column indexes
 

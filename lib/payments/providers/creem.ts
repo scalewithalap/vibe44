@@ -349,7 +349,7 @@ export class CreemProvider implements PaymentProvider {
       }
 
       const event = JSON.parse(body) as {
-        id: string;
+        id?: string;
         event_type: string;
         created_at: number;
         data: Record<string, unknown>;
@@ -364,10 +364,15 @@ export class CreemProvider implements PaymentProvider {
         return { success: true };
       }
 
-      // Generate unique event ID from entity ID only.
-      // Using just the entity ID ensures deduplication across multiple
-      // events for the same entity.
-      const eventId = event.id || `creem_${Date.now()}`;
+      if (!event.id) {
+        return {
+          success: false,
+          error: "Missing Creem event ID",
+          eventType: internalType,
+        };
+      }
+
+      const eventId = event.id;
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("creem", eventId);

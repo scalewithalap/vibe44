@@ -9,7 +9,7 @@ argument-hint: "[feature-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -87,7 +87,7 @@ export async function featureAction(
   // 2. Zod validation
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.flatten().toString() };
+    return { success: false, error: "Invalid input" };
   }
 
   // 3. Drizzle operation with explicit returning fields
@@ -187,6 +187,7 @@ npm run lint
 - [ ] Database schema updated (if applicable)
 - [ ] RLS policies added (if applicable)
 - [ ] Server actions follow 4-step pattern (auth -> validate -> execute -> revalidate)
+- [ ] Public API responses do not expose raw Zod `flatten()` details or provider exceptions
 - [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes, and `--topbar-height` CSS variable for layout reflow
 - [ ] UI components follow Glassmorphism 2.0 design system
 - [ ] Loading states use spinning `⏳` emoji (not spinner icons)

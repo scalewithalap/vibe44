@@ -9,7 +9,7 @@ argument-hint: "[template-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -139,7 +139,7 @@ const emailSchema = z.object({
 const user = await requireUser();
 const parsed = emailSchema.safeParse(input);
 if (!parsed.success) {
-  return { success: false, error: parsed.error.flatten() };
+  return { success: false, error: "Invalid email template input" };
 }
 const userName =
   typeof user.user_metadata?.full_name === "string"

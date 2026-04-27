@@ -148,7 +148,7 @@ describe("performAccountDeletion", () => {
     expect(mockCancelSubscription).toHaveBeenCalledWith("sub_123", true);
   });
 
-  it("should continue deletion even if subscription cancellation fails", async () => {
+  it("should block deletion if active subscription cancellation fails", async () => {
     mockFindFirst.mockResolvedValue({
       status: "active",
       providerSubscriptionId: "sub_456",
@@ -156,8 +156,13 @@ describe("performAccountDeletion", () => {
     mockCancelSubscription.mockRejectedValue(new Error("Provider timeout"));
 
     const result = await performAccountDeletion("user-3", "user@test.com");
-    expect(result.success).toBe(true);
-    expect(mockInsert).toHaveBeenCalled();
+    expect(result.success).toBe(false);
+    expect(result.error).toBe(
+      "Could not cancel active subscription. Please contact support before deleting your account.",
+    );
+    expect(mockInsert).not.toHaveBeenCalled();
+    expect(mockDelete).not.toHaveBeenCalled();
+    expect(mockDeleteUser).not.toHaveBeenCalled();
   });
 
   it("should skip subscription cancellation when status is not active", async () => {

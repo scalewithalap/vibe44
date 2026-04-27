@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 27th April, 2026
+## [1.0.0] - 30th April, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -65,6 +65,7 @@
 - **Strategy Pattern** — `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` environment variables
 - **5 Providers** — Integrate Stripe, Polar, Lemon Squeezy, Dodo, and Creem with webhook HMAC verification and idempotency via `webhook_logs`
 - **Retry-Safe Webhook Idempotency** — Reuse failed and stale processing `webhook_logs` rows with attempt increments while skipping completed success rows and active processing rows
+- **Provider Resource Idempotency** — Enforce provider-scoped unique indexes on `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` so duplicate subscription and purchase deliveries upsert or return the existing record instead of creating duplicate entitlements
 - **Billing Models** — Support subscriptions (monthly/yearly), one-time/lifetime, usage-based credits, and seat-based billing
 - **Billing Dashboard UI** — Implement high-fidelity `/billing` dashboard featuring dynamic tier display, active/lifetime subscription serialization, and localized string management across en/es/fr
 - **Usage Limits Configuration** — Render the complete set of tier constraints (projects, team members, API requests, storage) in the "Usage Limits" billing card dynamically mapped to the central `pricing.ts` source of truth
@@ -81,16 +82,19 @@
 - **Digital Product Tier Preservation** — Explicitly pass `tierGranted: null` during digital product purchases across all 5 providers to prevent inadvertent overwriting of a user's active subscription tier
 - **Stripe Invoice Clean-up** — Format Stripe line items (`formatInvoiceDescription`) to strip auto-generated quantities and price suffixes for cleaner receipts
 - **Enhanced Lifecycle Handling** — Support `paused`/`resumed` webhook events in Stripe and accurately calculate `cancelAtPeriodEnd` for `scheduled_cancel` events in Creem
+- **Durable Creem Event IDs** — Reject Creem webhook payloads without a durable `event.id`, preventing timestamp-generated IDs from bypassing retry-safe webhook deduplication
 - **Lifetime Access Serialization** — Refactor the billing portal to accurately display lifetime purchases within active subscriptions dynamically
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
 - **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup
 - **Scalable Guest Lookups** — Optimize guest user lookups in product checkout by querying the `profiles` table directly to bypass 1,000-user pagination limits.
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
+- **Fail-Closed Account Deletion** — Stop local profile, storage, and auth deletion when an active subscription cannot be canceled at the provider, preserving paid account recovery instead of deleting local state first
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
 - **Webhook Idempotency Documentation** — Formalize and document the `isWebhookEventProcessed → logWebhookEventStart → logWebhookEventComplete` idempotency pattern across all payment handlers.
 - **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
+- **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
 - **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 41+ public and authenticated API routes, including all Admin endpoints
 - **Data Minimization & Sanitization** — Strip raw Zod validation errors in API responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
 - **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
@@ -104,6 +108,7 @@
 - **Core Capabilities** — Deliver `streamChat()` (SSE), `classifyIntent()` (multilingual), and `generateStructuredOutput()` (typed JSON) across 4 providers
 - **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with an admin-managed knowledge base
 - **Universal Voice Adapter** — Support TTS and STT via ElevenLabs (`eleven_multilingual_v2`, 29+ languages) and Murf AI
+- **Murf Audio URL Sanitization** — Validate provider-returned Murf `audioFile` URLs through `sanitizeUrl()` before server-side fetches to keep SSRF protections active on voice delivery
 - **100+ Language Chat** — AI Support Agent detects input language and responds in kind
 - **Lazy Conversations** — Create DB records on first message only; guest voice requires no authentication
 
@@ -180,6 +185,8 @@
 - **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
+- **Voice Error Sanitization** — Keep voice TTS/STT validation details in server logs only and return stable generic API errors to public clients.
+- **Voice SSRF Guard** — Sanitize Murf provider audio URLs before fetch, blocking private IPs, metadata endpoints, and non-HTTP(S) schemes in provider-returned media flows.
 - **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction. Replace all insecure bare `.select()` queries with explicit column projections across API routes and Server Actions.
 - **Pagination & Optimization** — Support cursor-based (max 100) and offset-based (max 200) pagination. Refactor user lookups to use index-optimized Drizzle queries instead of O(N) Supabase Admin API calls.
@@ -321,7 +328,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Pass 815+ tests across 74 files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Pass 825+ tests across 74 files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers

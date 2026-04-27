@@ -116,7 +116,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 2. **Middleware** (`proxy.ts`) → IP ban → rate limit (fail-closed in production) → HMAC-bound CSRF (1-hour TTL) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
 3. **Server Component** → renders with Supabase data (RLS-enforced isolation)
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
-5. **Webhooks** → HMAC-SHA256 verified → retry-safe `webhook_logs` claim → synced to DB
+5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
 
 ---
 
@@ -143,6 +143,7 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 **Built-in security:**
 
 - ✅ Webhook idempotency via `webhook_logs` (success skips, active processing skips, failed/stale processing retries)
+- ✅ Provider-resource idempotency via unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` indexes
 - ✅ Decoupled Billing Architecture — `TIER_IDS` central registry eliminating hardcoded tiers
 - ✅ Dynamic Usage Limits — Render tier constraints (projects, team members, API requests, storage) directly from central pricing configs
 - ✅ Upgrade Guard Hardening — Intelligently hide "Upgrade Plan" buttons for users already on the most expensive plan
@@ -152,6 +153,8 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 - ✅ Replay protection with timestamp validation
 - ✅ Same-origin checkout/portal redirects via allowlisted return paths
 - ✅ Generic billing API errors with provider details retained server-side
+- ✅ Impersonation-aware REST billing routes via `getEffectiveUserId()` parity with Server Actions
+- ✅ Fail-closed paid account deletion — local profile/auth deletion stops if immediate provider cancellation fails
 - ✅ Guest Checkout — friction-free payments without account creation
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
 - ✅ Lifetime Access Rendering — Dynamic active subscription state for lifetime purchases
@@ -268,7 +271,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Step-Up Auth**         | Password re-verification for high-risk actions                 | Account takeover, unauthorized downgrades |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                                |
 | **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding         | Cross-site request forgery                |
-| **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata            | Server-Side Request Forgery               |
+| **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs | Server-Side Request Forgery               |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces          | Cross-site scripting (XSS)                |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code | Predictable token generation              |
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                     | Credit inflation via negatives            |
@@ -277,7 +280,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK       | User-fabricated or negative invoices      |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder                     | Cross-user file uploads                   |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first            | Deploying broken code                     |
-| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards                    | Prevents accidental data loss             |
+| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards + fail-closed paid account deletion | Prevents accidental data loss and paid entitlement drift |
 | **Resource Gating**      | Tier-based limits enforced in UI + server-side                 | Prevents resource exhaustion              |
 
 > 🔒 **Zero critical vulnerabilities.** Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)
@@ -622,7 +625,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 815+ unit tests + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   | ✅ 825+ unit tests + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

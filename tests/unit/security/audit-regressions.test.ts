@@ -53,6 +53,71 @@ describe("security audit regressions", () => {
     expect(developerRouter).toContain("context.user.effectiveUserId");
   });
 
+  it("aligns REST billing routes with effective user identity", () => {
+    const checkoutRoute = read("app/api/billing/checkout/route.ts");
+    const portalRoute = read("app/api/billing/portal/route.ts");
+    const cancelRoute = read("app/api/billing/cancel/route.ts");
+    const subscriptionRoute = read("app/api/billing/subscription/route.ts");
+
+    for (const source of [
+      checkoutRoute,
+      portalRoute,
+      cancelRoute,
+      subscriptionRoute,
+    ]) {
+      expect(source).toContain("getEffectiveUserId");
+      expect(source).toContain("effectiveUserId");
+      expect(source).not.toContain("eq(profiles.id, user.id)");
+    }
+  });
+
+  it("uses provider subscription ID for oRPC billing subscription lookup", () => {
+    const billingRouter = read("lib/rpc/routers/billing.ts");
+
+    expect(billingRouter).toContain(
+      "eq(subscriptions.providerSubscriptionId, profile.subscriptionId)",
+    );
+    expect(billingRouter).not.toContain(
+      "eq(subscriptions.id, profile.subscriptionId)",
+    );
+  });
+
+  it("guards Murf generated audio downloads with SSRF URL sanitization", () => {
+    const murfProvider = read("lib/voice/providers/murf.ts");
+
+    expect(murfProvider).toContain("sanitizeUrl");
+    expect(murfProvider).toContain("const safeAudioUrl = sanitizeUrl(data.audioFile)");
+    expect(murfProvider).toContain("fetch(safeAudioUrl)");
+    expect(murfProvider).not.toContain("fetch(data.audioFile)");
+  });
+
+  it("does not expose public voice validation internals", () => {
+    const voiceRoute = read("app/api/support/voice/route.ts");
+    const sttRoute = read("app/api/support/voice/stt/route.ts");
+
+    expect(voiceRoute).not.toContain("details: parsed.error.flatten()");
+    expect(sttRoute).not.toContain("details: optionsParsed.error.flatten()");
+  });
+
+  it("keeps product checkout on direct profile lookup instead of paginated auth list", () => {
+    const productCheckout = read("app/api/billing/product-checkout/route.ts");
+
+    expect(productCheckout).not.toContain("listUsers");
+    expect(productCheckout).toContain("eq(profiles.email, guestEmail)");
+  });
+
+  it("enforces chart ResponsiveContainer zero-dimension guards", () => {
+    const chart = read("components/ui/chart.tsx");
+    const overviewChart = read("components/dashboard/charts/overview-chart.tsx");
+    const activityChart = read("components/dashboard/charts/activity-chart.tsx");
+
+    for (const source of [chart, overviewChart, activityChart]) {
+      expect(source).toContain("minWidth={0}");
+      expect(source).toContain("minHeight={0}");
+      expect(source).not.toContain("minWidth={100}");
+    }
+  });
+
   it("does not return raw provider or model error messages to clients", () => {
     const webhookHandler = read("lib/payments/webhook-handler.ts");
     const supportChat = read("app/api/support/chat/route.ts");

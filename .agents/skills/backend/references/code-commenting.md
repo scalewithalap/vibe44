@@ -41,7 +41,7 @@ Every `.ts`/`.tsx` file follows a **4-layer commenting hierarchy** optimized for
  * Updates a user's subscription tier after successful payment.
  *
  * Called by payment webhook handlers after checkout completion.
- * Validates ownership before mutating — users can only update their own profile.
+ * Relies on provider-scoped uniqueness to make retries idempotent.
  *
  * @param userId - The authenticated user's ID from requireUser() / verifyAdmin()
  * @param tier - Target tier: 'free' | 'starter' | 'pro'

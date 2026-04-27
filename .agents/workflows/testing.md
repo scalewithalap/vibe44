@@ -9,7 +9,7 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 815+ tests.
+- Current unit test baseline: 74 files / 825+ tests.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -61,6 +61,9 @@ npm run test -- tests/unit/actions/passkeys.test.ts
 npm run test -- tests/unit/actions/billing.test.ts
 npm run test -- tests/unit/api/user/avatar.test.ts
 npm run test -- tests/unit/api/routes.test.ts
+npm run test -- tests/unit/services/account-deletion.test.ts
+npm run test -- tests/unit/security/audit-regressions.test.ts
+npm run test -- tests/unit/api/billing/portal/route.test.ts
 ```
 
 // turbo
@@ -94,7 +97,7 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 74 files / 815+ tests
+### Unit Tests (`tests/unit/`) — 74 files / 825+ tests
 
 | Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
 | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
@@ -102,7 +105,7 @@ npx playwright test tests/e2e/auth.spec.ts
 | API Routes  | `routes`, `openapi-spec`                                                                                                                                                                                                                                                                                                           | `api/`         |
 | Auth        | `csrf-validation`, `csrf`, `middleware`, `middleware-csrf-expiry`                                                                                                                                                                                                                                                                  | `auth/`        |
 | Payments    | `db-sync-purchase`, `one-time-checkout`, `product-name-mapping`, `provider-factory`, webhooks (5)                                                                                                                                                                                                                                  | `payments/`    |
-| Security    | `ssrf`, `crypto`, `security-headers`, `url-validator`                                                                                                                                                                                                                                                                              | `security/`    |
+| Security    | `ssrf`, `crypto`, `security-headers`, `url-validator`, `audit-regressions`                                                                                                                                                                                                                                                         | `security/`    |
 | Services    | `account-deletion`, `billing-usage`, `blog`, `downloads`, `legal-generator`, `ai`, `ai-embedding-fallback`, `api-keys`, `email`, `email-content`, `organization`, `qstash`, `qstash-signature`, `seat-limits`, `ratelimit`, `rate-limit-check`, `analytics`, `action-error-handler`, `payment-provider-health`, `uptime-formatted` | `services/`    |
 | Validations | `project-schemas`, `validation-schemas`, `validations`, `admin-schemas`                                                                                                                                                                                                                                                            | `validations/` |
 | Utilities   | `config-pricing`, `format-currency`, `utils`, `client-ip`, `config-env`, `format-compact-currency`, `format-context-ai`, `onboarding-constants`, `seo-metadata`                                                                                                                                                                    | `utils/`       |
@@ -321,7 +324,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (74 files / 815+ tests)
+- [ ] All unit tests pass (74 files / 825+ tests)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Impersonation layout synchronization: Verify `--topbar-height` updates correctly and layout reflows without jitter during banner transitions
@@ -329,3 +332,5 @@ npm test -- --coverage
 - [ ] `requiresAuth()` checks `TEST_USER_EMAIL`
 - [ ] No E2E specs hit external domains
 - [ ] Static scans document or eliminate `as any`, bare `.select()`, direct `config.features.*`, and Recharts missing `minWidth` / `minHeight`
+- [ ] Billing idempotency tests cover duplicate provider subscription/payment IDs
+- [ ] Public voice/STT API tests verify invalid payload responses do not expose Zod details
