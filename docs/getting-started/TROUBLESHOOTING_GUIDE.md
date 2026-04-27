@@ -13,6 +13,7 @@
 | DB out of sync      | `npm run db:push`                                 |
 | Build fails         | Check `.env.local`, `npm run build` locally       |
 | Auth broken         | Verify Supabase env vars                          |
+| Setup wizard fails  | Re-run with `--dry-run`, then resume or reset the project checkpoint |
 | Payments failing    | Check webhook secret env var                      |
 | AI silent           | `GEMINI_API_KEY` missing or invalid               |
 | Dark mode broken    | Semantic tokens (`bg-background`), not `bg-white` |
@@ -22,6 +23,21 @@
 ---
 
 ## 🖥️ Development
+
+### Setup Wizard
+
+The setup wizard checkpoints each project under `~/.vibe44/setup-wizard/{projectHash}.json`. It never persists `apiKeys`.
+
+| Problem | Fix |
+| :------ | :-- |
+| Interrupted prompt flow | `npm run setup-wizard -- --resume` |
+| Bad saved answers | `npm run setup-wizard -- --reset` |
+| Need to preview generated env files | `npm run setup-wizard -- --dry-run` |
+| Dry-run prints redacted secrets | Add `--show-secrets` only in a private terminal |
+| Existing `.env.local` conflict | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge |
+| Supabase push skipped | Provide Supabase env keys and avoid `--skip-db` |
+| Supabase push fails | Run `supabase db push --dry-run`, fix the migration/link error, then resume |
+| Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted |
 
 ### Port in Use
 

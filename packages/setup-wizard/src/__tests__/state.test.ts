@@ -4,7 +4,10 @@
  * =============================================================================
  */
 
-import { describe, it, expect, afterEach } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, it, expect, afterEach, beforeEach } from "vitest";
 import {
   saveCheckpoint,
   loadCheckpoint,
@@ -12,13 +15,18 @@ import {
   hasCheckpoint,
 } from "../state.js";
 
-// The state module uses ~/.vibe44/state.json.
-// These tests exercise the real path and clean up after themselves.
-
 describe("state checkpoint", () => {
+  let stateDir: string;
+
+  beforeEach(() => {
+    stateDir = mkdtempSync(join(tmpdir(), "setup-wizard-state-"));
+    process.env.SETUP_WIZARD_STATE_DIR = stateDir;
+  });
 
   afterEach(() => {
     clearCheckpoint();
+    delete process.env.SETUP_WIZARD_STATE_DIR;
+    rmSync(stateDir, { recursive: true, force: true });
   });
 
   it("saveCheckpoint creates a file that loadCheckpoint can read", () => {
@@ -31,9 +39,10 @@ describe("state checkpoint", () => {
 
     const checkpoint = loadCheckpoint();
     expect(checkpoint).not.toBeNull();
-    expect(checkpoint?.version).toBe(1);
+    expect(checkpoint?.version).toBe(2);
     expect(checkpoint?.projectDir).toBe("/test/project");
     expect(checkpoint?.completedGroups).toBe(1);
+    expect(checkpoint?.phase).toBe("infrastructure");
     expect(checkpoint?.partialAnswers.projectName).toBe("test-app");
   });
 
@@ -52,10 +61,10 @@ describe("state checkpoint", () => {
 
   it("clearCheckpoint removes the file", () => {
     saveCheckpoint("/test/project", 1, { projectName: "test" });
-    expect(hasCheckpoint()).toBe(true);
+    expect(hasCheckpoint("/test/project")).toBe(true);
 
-    clearCheckpoint();
-    expect(hasCheckpoint()).toBe(false);
+    clearCheckpoint("/test/project");
+    expect(hasCheckpoint("/test/project")).toBe(false);
   });
 
   it("loadCheckpoint returns null when no file exists", () => {
@@ -78,5 +87,12 @@ describe("state checkpoint", () => {
     const checkpoint = loadCheckpoint();
     expect(checkpoint?.completedGroups).toBe(2);
     expect(checkpoint?.partialAnswers.paymentProvider).toBe("stripe");
+  });
+
+  it("does not resume another project's checkpoint", () => {
+    saveCheckpoint("/test/project-a", 1, { projectName: "first" });
+
+    expect(loadCheckpoint("/test/project-b")).toBeNull();
+    expect(hasCheckpoint("/test/project-b")).toBe(false);
   });
 });

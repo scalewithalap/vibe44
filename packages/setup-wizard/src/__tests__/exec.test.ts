@@ -81,6 +81,18 @@ describe("runCommand", () => {
 
     // On timeout, the process should be killed
     expect(result.timedOut).toBe(true);
+    expect(result.errorKind).toBe("timeout");
     expect(result.elapsed).toBeGreaterThanOrEqual(250);
   }, 15_000);
+
+  it("bounds captured output when maxBufferBytes is set", async () => {
+    const result = await runCommand(
+      "node",
+      ["-e", 'console.log("x".repeat(100))'],
+      { cwd: process.cwd(), timeout: 5_000, maxBufferBytes: 10 },
+    );
+
+    expect(result.stdout.length).toBeLessThanOrEqual(10);
+    expect(result.outputTruncated).toBe(true);
+  });
 });

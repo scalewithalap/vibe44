@@ -3,8 +3,8 @@
 // src/index.ts
 import { Command } from "commander";
 import * as p3 from "@clack/prompts";
+import { existsSync as existsSync5 } from "fs";
 import { resolve as resolve2 } from "path";
-import { existsSync as existsSync3 } from "fs";
 
 // src/messages.ts
 import pc from "picocolors";
@@ -472,45 +472,108 @@ function validateApiKeys(apiKeys) {
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
-  writeFileSync,
-  unlinkSync
+  renameSync,
+  unlinkSync,
+  writeFileSync
 } from "fs";
-import { join } from "path";
+import { createHash, randomUUID } from "crypto";
 import { homedir } from "os";
-var STATE_DIR = join(homedir(), ".vibe44");
-var STATE_FILE = join(STATE_DIR, "state.json");
-function saveCheckpoint(projectDir, completedGroups, partialAnswers) {
-  mkdirSync(STATE_DIR, { recursive: true });
+import { join } from "path";
+var LEGACY_STATE_FILE = join(homedir(), ".vibe44", "state.json");
+function saveCheckpoint(projectDir, completedGroups, partialAnswers, options = {}) {
+  const stateDir = getStateDir();
+  mkdirSync(stateDir, { recursive: true });
   const safeAnswers = { ...partialAnswers };
   delete safeAnswers.apiKeys;
   const checkpoint = {
-    version: 1,
+    version: 2,
+    runId: randomUUID(),
     timestamp: (/* @__PURE__ */ new Date()).toISOString(),
     projectDir,
+    phase: options.phase ?? phaseFromCompletedGroups(completedGroups),
     completedGroups,
+    completedPhases: options.completedPhases ?? phasesFromCompletedGroups(completedGroups),
+    sideEffects: options.sideEffects ?? [],
+    failures: options.failures ?? [],
     partialAnswers: safeAnswers
   };
-  writeFileSync(STATE_FILE, JSON.stringify(checkpoint, null, 2), "utf-8");
+  atomicWrite(getStateFile(projectDir), JSON.stringify(checkpoint, null, 2));
 }
-function loadCheckpoint() {
-  if (!existsSync(STATE_FILE)) return null;
+function loadCheckpoint(projectDir) {
+  if (projectDir) {
+    return readCheckpoint(getStateFile(projectDir), projectDir);
+  }
+  const latest = loadMostRecentScopedCheckpoint();
+  if (latest) return latest;
+  return readCheckpoint(LEGACY_STATE_FILE);
+}
+function clearCheckpoint(projectDir) {
+  if (projectDir) {
+    removeIfExists(getStateFile(projectDir));
+    return;
+  }
+  removeIfExists(LEGACY_STATE_FILE);
+  const stateDir = getStateDir();
+  if (!existsSync(stateDir)) return;
+  for (const file of readdirSync(stateDir)) {
+    if (file.endsWith(".json")) {
+      removeIfExists(join(stateDir, file));
+    }
+  }
+}
+function hasCheckpoint(projectDir) {
+  if (projectDir) return existsSync(getStateFile(projectDir));
+  return loadCheckpoint() !== null;
+}
+function getStateDir() {
+  return process.env.SETUP_WIZARD_STATE_DIR ?? join(homedir(), ".vibe44", "setup-wizard");
+}
+function getStateFile(projectDir) {
+  return join(getStateDir(), `${hashProjectDir(projectDir)}.json`);
+}
+function hashProjectDir(projectDir) {
+  return createHash("sha256").update(projectDir.trim().toLowerCase()).digest("hex").slice(0, 24);
+}
+function atomicWrite(filePath, content) {
+  const tempPath = `${filePath}.${process.pid}.tmp`;
+  writeFileSync(tempPath, content, "utf-8");
+  renameSync(tempPath, filePath);
+}
+function readCheckpoint(filePath, expectedProjectDir) {
+  if (!existsSync(filePath)) return null;
   try {
-    const raw = readFileSync(STATE_FILE, "utf-8");
-    const checkpoint = JSON.parse(raw);
-    if (checkpoint.version !== 1) return null;
+    const checkpoint = JSON.parse(readFileSync(filePath, "utf-8"));
+    if (checkpoint.version !== 2) return null;
+    if (expectedProjectDir && checkpoint.projectDir !== expectedProjectDir) {
+      return null;
+    }
     return checkpoint;
   } catch {
     return null;
   }
 }
-function clearCheckpoint() {
-  if (existsSync(STATE_FILE)) {
-    unlinkSync(STATE_FILE);
+function loadMostRecentScopedCheckpoint() {
+  const stateDir = getStateDir();
+  if (!existsSync(stateDir)) return null;
+  const checkpoints = readdirSync(stateDir).filter((file) => file.endsWith(".json")).map((file) => readCheckpoint(join(stateDir, file))).filter((checkpoint) => checkpoint !== null).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  return checkpoints[0] ?? null;
+}
+function removeIfExists(path) {
+  if (existsSync(path)) {
+    unlinkSync(path);
   }
 }
-function hasCheckpoint() {
-  return existsSync(STATE_FILE);
+function phaseFromCompletedGroups(completedGroups) {
+  if (completedGroups >= 2) return "secrets";
+  if (completedGroups === 1) return "infrastructure";
+  return "identity";
+}
+function phasesFromCompletedGroups(completedGroups) {
+  if (completedGroups >= 2) return ["identity", "infrastructure"];
+  if (completedGroups === 1) return ["identity"];
+  return [];
 }
 
 // src/prompts.ts
@@ -676,7 +739,13 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
 }
 var TOTAL_STEPS = 4;
 async function runPrompts(projectNameArg, options = {}) {
-  const { useDefaults = false, skipValidation = false, resumeFrom, resumeGroups = 0 } = options;
+  const {
+    useDefaults = false,
+    skipValidation = false,
+    resumeFrom,
+    resumeGroups = 0,
+    projectDir = resolve(process.cwd())
+  } = options;
   if (useDefaults) {
     return {
       ...DEFAULTS,
@@ -685,7 +754,6 @@ async function runPrompts(projectNameArg, options = {}) {
       voiceProvider: "elevenlabs"
     };
   }
-  const projectDir = resolve(process.cwd());
   let identityResult;
   if (resumeGroups >= 1 && resumeFrom) {
     identityResult = {
@@ -894,6 +962,30 @@ function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// src/secrets.ts
+import { randomBytes } from "crypto";
+var GENERATED_SECRET_KEYS = ["CSRF_SECRET", "NEXT_AUTH_SECRET"];
+function generateSecretValue() {
+  return randomBytes(32).toString("base64");
+}
+function ensureGeneratedSecrets(answers, generator = generateSecretValue) {
+  const apiKeys = { ...answers.apiKeys };
+  for (const key of GENERATED_SECRET_KEYS) {
+    if (!apiKeys[key]) {
+      apiKeys[key] = generator();
+    }
+  }
+  return { ...answers, apiKeys };
+}
+function redactSecretValue(value) {
+  if (!value) return "";
+  if (value.length < 10) return "[redacted]";
+  return `${value.slice(0, 4)}...${value.slice(-4)}`;
+}
+function isSensitiveEnvKey(key) {
+  return key.includes("SECRET") || key.includes("TOKEN") || key.includes("API_KEY") || key.endsWith("_KEY") || key.includes("PASSWORD");
+}
+
 // src/generator.ts
 import {
   writeFileSync as writeFileSync2,
@@ -957,11 +1049,11 @@ function buildEnvLines(answers, usePlaceholders) {
   });
   lines.push({
     key: "CSRF_SECRET",
-    value: "dev_secret_csrf_do_not_use_in_prod"
+    value: k("CSRF_SECRET") || "dev_secret_csrf_do_not_use_in_prod"
   });
   lines.push({
     key: "NEXT_AUTH_SECRET",
-    value: "dev_secret_next_auth_do_not_use_in_prod"
+    value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod"
   });
   lines.push({ blank: true });
   lines.push({
@@ -1257,6 +1349,47 @@ function generateOrgsPatch() {
     ORGS_PATCH_NOTE
   ].join("\n");
 }
+function redactEnvContent(content) {
+  return content.split("\n").map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) return line;
+    const eqIndex = line.indexOf("=");
+    if (eqIndex === -1) return line;
+    const key = line.slice(0, eqIndex).trim();
+    const value = line.slice(eqIndex + 1);
+    if (!isSensitiveEnvKey(key)) return line;
+    return `${line.slice(0, eqIndex + 1)}${redactSecretValue(value)}`;
+  }).join("\n");
+}
+function planEnvWrites(projectDir, answers, options = {}, conflictAction) {
+  const envPath = join2(projectDir, ".env.local");
+  const examplePath = join2(projectDir, ".env.local.example");
+  const action = existsSync2(envPath) ? conflictAction ?? (options.overwrite ? "overwrite" : "skip") : "create";
+  const entries = [
+    {
+      file: ".env.local",
+      action: action === "abort" ? "skip" : action,
+      reason: existsSync2(envPath) ? ".env.local already exists." : ".env.local will be created."
+    },
+    {
+      file: ".env.local.example",
+      action: existsSync2(examplePath) ? "overwrite" : "create",
+      reason: "Example env file contains placeholders only."
+    }
+  ];
+  if (!answers.orgsEnabled) {
+    entries.push({
+      file: "lib/config/app.ts.patch",
+      action: "create",
+      reason: "Organizations disabled; manual config patch is required."
+    });
+  }
+  return {
+    entries,
+    redactedEnvContent: redactEnvContent(generateEnvContent(answers)),
+    redactedExampleContent: generateEnvExampleContent(answers)
+  };
+}
 function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
   const result = {
     filesWritten: [],
@@ -1355,17 +1488,20 @@ function runCommand(command, args, options) {
     const startTime = performance.now();
     const stdoutChunks = [];
     const stderrChunks = [];
+    const maxBufferBytes = options.maxBufferBytes ?? 128e3;
     let timedOut = false;
-    const isWindows = process.platform === "win32";
-    const needsShell = isWindows && /^(npm|npx)$/i.test(command);
-    const proc = spawn(command, args, {
+    let aborted = false;
+    let outputTruncated = false;
+    let settled = false;
+    const commandToRun = normalizeCommand(command);
+    const proc = spawn(commandToRun, args, {
       cwd: options.cwd,
       stdio: "pipe",
-      shell: needsShell
+      shell: false
     });
     proc.stdout.on("data", (chunk) => {
       const text2 = chunk.toString();
-      stdoutChunks.push(text2);
+      outputTruncated = appendBounded(stdoutChunks, text2, maxBufferBytes) || outputTruncated;
       if (options.onOutput) {
         for (const line of text2.split("\n").filter(Boolean)) {
           options.onOutput(line);
@@ -1373,7 +1509,13 @@ function runCommand(command, args, options) {
       }
     });
     proc.stderr.on("data", (chunk) => {
-      stderrChunks.push(chunk.toString());
+      const text2 = chunk.toString();
+      outputTruncated = appendBounded(stderrChunks, text2, maxBufferBytes) || outputTruncated;
+      if (options.onErrorOutput) {
+        for (const line of text2.split("\n").filter(Boolean)) {
+          options.onErrorOutput(line);
+        }
+      }
     });
     const timer = setTimeout(() => {
       timedOut = true;
@@ -1385,23 +1527,44 @@ function runCommand(command, args, options) {
         }
       }, 5e3);
     }, options.timeout);
+    const onAbort = () => {
+      aborted = true;
+      proc.kill("SIGTERM");
+    };
+    if (options.signal) {
+      if (options.signal.aborted) {
+        onAbort();
+      } else {
+        options.signal.addEventListener("abort", onAbort, { once: true });
+      }
+    }
     proc.on("close", (code) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
       resolve3({
         exitCode: code,
         stdout: stdoutChunks.join(""),
         stderr: stderrChunks.join(""),
         timedOut,
+        errorKind: timedOut ? "timeout" : aborted ? "aborted" : code && code !== 0 ? "exit" : null,
+        outputTruncated,
         elapsed: performance.now() - startTime
       });
     });
     proc.on("error", (err) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
       resolve3({
         exitCode: 1,
         stdout: stdoutChunks.join(""),
         stderr: err.message,
         timedOut: false,
+        errorKind: "spawn",
+        outputTruncated,
         elapsed: performance.now() - startTime
       });
     });
@@ -1415,96 +1578,256 @@ function formatElapsed(ms) {
   const remainingSeconds = Math.round(seconds % 60);
   return `${minutes}m ${remainingSeconds}s`;
 }
+function appendBounded(chunks, text2, maxBufferBytes) {
+  const currentLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const remaining = maxBufferBytes - currentLength;
+  if (remaining <= 0) return true;
+  if (text2.length <= remaining) {
+    chunks.push(text2);
+    return false;
+  }
+  chunks.push(text2.slice(0, remaining));
+  return true;
+}
+function normalizeCommand(command) {
+  if (process.platform !== "win32") return command;
+  if (/^(npm|npx|pnpm|yarn|bun|bunx)$/i.test(command)) {
+    return `${command}.cmd`;
+  }
+  return command;
+}
+
+// src/package-manager.ts
+import { existsSync as existsSync3, readFileSync as readFileSync4 } from "fs";
+import { join as join3 } from "path";
+function detectPackageManager(projectDir) {
+  const packageJsonPath = join3(projectDir, "package.json");
+  if (existsSync3(packageJsonPath)) {
+    try {
+      const pkg = JSON.parse(readFileSync4(packageJsonPath, "utf-8"));
+      const declared = pkg.packageManager?.split("@")[0];
+      if (isPackageManager(declared)) return declared;
+    } catch {
+    }
+  }
+  if (existsSync3(join3(projectDir, "pnpm-lock.yaml"))) return "pnpm";
+  if (existsSync3(join3(projectDir, "yarn.lock"))) return "yarn";
+  if (existsSync3(join3(projectDir, "bun.lockb")) || existsSync3(join3(projectDir, "bun.lock"))) {
+    return "bun";
+  }
+  return "npm";
+}
+function getInstallCommand(manager) {
+  return { command: manager, args: ["install"] };
+}
+function getAddDevCommand(manager, packageName) {
+  switch (manager) {
+    case "pnpm":
+      return { command: "pnpm", args: ["add", "-D", packageName] };
+    case "yarn":
+      return { command: "yarn", args: ["add", "--dev", packageName] };
+    case "bun":
+      return { command: "bun", args: ["add", "--dev", packageName] };
+    case "npm":
+    default:
+      return { command: "npm", args: ["install", "--save-dev", packageName] };
+  }
+}
+function getRunCommand(manager, args) {
+  switch (manager) {
+    case "pnpm":
+      return { command: "pnpm", args: ["exec", ...args] };
+    case "yarn":
+      return { command: "yarn", args };
+    case "bun":
+      return { command: "bunx", args };
+    case "npm":
+    default:
+      return { command: "npx", args };
+  }
+}
+function isPackageManager(value) {
+  return value === "npm" || value === "pnpm" || value === "yarn" || value === "bun";
+}
 
 // src/installer.ts
-async function runNpmInstall(projectDir) {
-  const s = p2.spinner();
-  s.start(INSTALLING_DEPS);
-  const result = await runCommand("npm", ["install"], {
-    cwd: projectDir,
-    timeout: 3e5
-    // 5 minutes
-  });
-  if (result.timedOut) {
-    s.stop(`${INSTALL_FAIL} (timed out after ${formatElapsed(result.elapsed)})`);
-    return false;
-  }
-  if (result.exitCode !== 0) {
-    s.stop(INSTALL_FAIL);
-    const errorLines = result.stderr.trim().split("\n").slice(-5).join("\n");
-    if (errorLines) {
-      p2.log.error(errorLines);
-    }
-    return false;
-  }
-  s.stop(`${INSTALL_SUCCESS} (${formatElapsed(result.elapsed)})`);
-  return true;
-}
-async function runDbPush(projectDir) {
-  const shouldPush = await p2.confirm({
-    message: DB_PUSH_PROMPT,
-    initialValue: true
-  });
-  if (p2.isCancel(shouldPush)) {
-    throw new CancelError();
-  }
-  if (!shouldPush) {
-    return false;
-  }
-  const installSpinner = p2.spinner();
-  installSpinner.start(SUPABASE_CLI_INSTALLING);
-  const installResult = await runCommand(
-    "npm",
-    ["install", "--save-dev", "supabase@latest"],
-    { cwd: projectDir, timeout: 12e4 }
+async function runNpmInstall(projectDir, packageManager = detectPackageManager(projectDir), deps = {}) {
+  const install = getInstallCommand(packageManager);
+  const result = await runCommandStep(
+    "install",
+    INSTALLING_DEPS,
+    `${INSTALL_SUCCESS}`,
+    `${INSTALL_FAIL}`,
+    projectDir,
+    install.command,
+    install.args,
+    3e5,
+    deps
   );
-  if (installResult.exitCode !== 0 || installResult.timedOut) {
-    installSpinner.stop(SUPABASE_CLI_FAIL);
-    const errorLines = installResult.stderr.trim().split("\n").slice(-3).join("\n");
-    if (errorLines) {
-      p2.log.error(errorLines);
-    }
-    return false;
-  }
-  installSpinner.stop(`${SUPABASE_CLI_INSTALLED} (${formatElapsed(installResult.elapsed)})`);
-  const s = p2.spinner();
-  s.start(DB_PUSHING);
-  const pushResult = await runCommand("npx", ["supabase", "db", "push"], {
-    cwd: projectDir,
-    timeout: 18e4
-    // 3 minutes
-  });
-  if (pushResult.exitCode !== 0 || pushResult.timedOut) {
-    s.stop(DB_PUSH_FAIL);
-    const errorLines = pushResult.stderr.trim().split("\n").slice(-5).join("\n");
-    if (errorLines) {
-      p2.log.error(errorLines);
-    }
-    return false;
-  }
-  s.stop(`${DB_PUSH_SUCCESS} (${formatElapsed(pushResult.elapsed)})`);
-  return true;
+  return result;
 }
-async function runPostSetup(projectDir, answers, options) {
+async function runDbPush(projectDir, options = {}, deps = {}) {
+  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const shouldPush = options.assumeYes ?? false ? true : await confirmDbPush(deps);
+  if (!shouldPush) {
+    return [
+      {
+        phase: "db-push",
+        status: "skipped",
+        message: "Database push skipped."
+      }
+    ];
+  }
+  const installCliCommand = getAddDevCommand(packageManager, "supabase@latest");
+  const cliInstall = await runCommandStep(
+    "supabase-link",
+    SUPABASE_CLI_INSTALLING,
+    SUPABASE_CLI_INSTALLED,
+    SUPABASE_CLI_FAIL,
+    projectDir,
+    installCliCommand.command,
+    installCliCommand.args,
+    12e4,
+    deps
+  );
+  if (cliInstall.status === "failed") return [cliInstall];
+  const dryRunCommand = getRunCommand(packageManager, [
+    "supabase",
+    "db",
+    "push",
+    "--dry-run"
+  ]);
+  const dryRun = await runCommandStep(
+    "db-dry-run",
+    "Checking Supabase migrations...",
+    "Supabase migration dry-run passed.",
+    "Supabase migration dry-run failed.",
+    projectDir,
+    dryRunCommand.command,
+    dryRunCommand.args,
+    18e4,
+    deps
+  );
+  if (dryRun.status === "failed") return [cliInstall, dryRun];
+  const pushCommand = getRunCommand(packageManager, ["supabase", "db", "push"]);
+  const push = await runCommandStep(
+    "db-push",
+    DB_PUSHING,
+    DB_PUSH_SUCCESS,
+    DB_PUSH_FAIL,
+    projectDir,
+    pushCommand.command,
+    pushCommand.args,
+    18e4,
+    deps
+  );
+  return [cliInstall, dryRun, push];
+}
+async function runPostSetup(projectDir, answers, options, deps = {}) {
+  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const results = [];
   if (!options.skipInstall) {
-    await runNpmInstall(projectDir);
+    const install = await runNpmInstall(projectDir, packageManager, deps);
+    results.push(install);
+    if (install.status === "failed") {
+      maybeRenderSummary(projectDir, answers, options, deps);
+      return results;
+    }
+  } else {
+    results.push({
+      phase: "install",
+      status: "skipped",
+      message: "Dependency installation skipped."
+    });
   }
   const hasSupabaseKeys = answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] && answers.apiKeys["SUPABASE_SECRET_KEY"];
   if (!options.skipDb && hasSupabaseKeys) {
-    await runDbPush(projectDir);
+    results.push(
+      ...await runDbPush(
+        projectDir,
+        { packageManager, assumeYes: options.assumeYes },
+        deps
+      )
+    );
+  } else {
+    results.push({
+      phase: "db-push",
+      status: "skipped",
+      message: options.skipDb ? "Database push skipped by flag." : "Database push skipped because Supabase keys are missing."
+    });
   }
   if (!answers.orgsEnabled) {
     p2.log.warn(ORGS_PATCH_NOTE);
   }
-  const summary = summaryBox({
-    projectName: answers.projectName,
-    paymentProvider: answers.paymentProvider,
-    aiProvider: answers.aiProvider,
-    emailProvider: answers.emailProvider,
-    orgsEnabled: answers.orgsEnabled,
-    voiceEnabled: answers.voiceEnabled
+  maybeRenderSummary(projectDir, answers, options, deps);
+  return results;
+}
+async function runCommandStep(phase, startMessage, successMessage, failureMessage, projectDir, command, args, timeout, deps) {
+  const renderTasks = deps.renderTasks ?? !deps.runCommand;
+  const spinner2 = renderTasks ? p2.spinner({ indicator: "timer" }) : null;
+  spinner2?.start(startMessage);
+  const runner = deps.runCommand ?? runCommand;
+  const result = await runner(command, args, {
+    cwd: projectDir,
+    timeout
   });
-  p2.note(summary, "Setup Complete");
+  if (result.exitCode !== 0 || result.timedOut) {
+    const message2 = result.timedOut ? `${failureMessage} (timed out after ${formatElapsed(result.elapsed)})` : failureMessage;
+    spinner2?.error(message2);
+    renderCommandError(result, renderTasks);
+    return {
+      phase,
+      status: "failed",
+      message: message2,
+      elapsed: result.elapsed,
+      retryable: true,
+      error: summarizeCommandError(result),
+      remediation: `Run manually: ${[command, ...args].join(" ")}`
+    };
+  }
+  const message = `${successMessage} (${formatElapsed(result.elapsed)})`;
+  spinner2?.stop(message);
+  return {
+    phase,
+    status: "success",
+    message,
+    elapsed: result.elapsed
+  };
+}
+async function confirmDbPush(deps) {
+  if (deps.confirmDbPush) return deps.confirmDbPush();
+  const shouldPush = await p2.confirm({
+    message: DB_PUSH_PROMPT,
+    initialValue: true
+  });
+  if (p2.isCancel(shouldPush)) throw new CancelError();
+  return shouldPush;
+}
+function maybeRenderSummary(_projectDir, answers, options, deps) {
+  const renderSummary = deps.renderSummary ?? options.renderSummary ?? true;
+  if (!renderSummary) return;
+  p2.note(
+    summaryBox({
+      projectName: answers.projectName,
+      paymentProvider: answers.paymentProvider,
+      aiProvider: answers.aiProvider,
+      emailProvider: answers.emailProvider,
+      orgsEnabled: answers.orgsEnabled,
+      voiceEnabled: answers.voiceEnabled
+    }),
+    "Setup Complete"
+  );
+}
+function renderCommandError(result, renderTasks) {
+  if (!renderTasks) return;
+  const lines = result.stderr.trim().split("\n").slice(-5).join("\n");
+  if (lines) p2.log.error(lines);
+}
+function summarizeCommandError(result) {
+  const stderr = result.stderr.trim();
+  if (stderr) return stderr.split("\n").slice(-5).join("\n");
+  if (result.timedOut) return "Command timed out.";
+  return `Command exited with code ${result.exitCode ?? "unknown"}.`;
 }
 
 // src/presets.ts
@@ -1600,137 +1923,185 @@ function formatPresetHelp() {
   return Object.values(PRESETS).map((p4) => `  ${p4.id.padEnd(12)} ${p4.description}`).join("\n");
 }
 
+// src/preflight.ts
+import { constants, existsSync as existsSync4, accessSync } from "fs";
+import { join as join4 } from "path";
+function runPreflight(projectDir) {
+  const checks = [];
+  const packageManager = detectPackageManager(projectDir);
+  checks.push(checkProjectDir(projectDir));
+  checks.push(checkNodeVersion());
+  checks.push(checkEnvConflict(projectDir));
+  checks.push(checkSupabaseConfig(projectDir));
+  return {
+    ready: checks.every((check) => check.status !== "fail"),
+    packageManager,
+    checks
+  };
+}
+function checkProjectDir(projectDir) {
+  if (!existsSync4(projectDir)) {
+    return {
+      id: "project-dir",
+      label: "Project directory",
+      status: "fail",
+      message: `Project directory does not exist: ${projectDir}`,
+      remediation: "Run the wizard from an existing project root."
+    };
+  }
+  try {
+    accessSync(projectDir, constants.R_OK | constants.W_OK);
+    return {
+      id: "project-dir",
+      label: "Project directory",
+      status: "pass",
+      message: "Project directory is writable."
+    };
+  } catch {
+    return {
+      id: "project-dir",
+      label: "Project directory",
+      status: "fail",
+      message: `Project directory is not writable: ${projectDir}`,
+      remediation: "Check file permissions or run from a writable checkout."
+    };
+  }
+}
+function checkNodeVersion() {
+  const major = Number.parseInt(process.versions.node.split(".")[0] ?? "0", 10);
+  if (major >= 20) {
+    return {
+      id: "node-version",
+      label: "Node.js",
+      status: "pass",
+      message: `Node ${process.versions.node} is supported.`
+    };
+  }
+  return {
+    id: "node-version",
+    label: "Node.js",
+    status: "fail",
+    message: `Node ${process.versions.node} is not supported.`,
+    remediation: "Install Node.js 20 or newer."
+  };
+}
+function checkEnvConflict(projectDir) {
+  if (existsSync4(join4(projectDir, ".env.local"))) {
+    return {
+      id: "env-conflict",
+      label: ".env.local",
+      status: "warn",
+      message: ".env.local already exists; the wizard will ask how to merge or back it up."
+    };
+  }
+  return {
+    id: "env-conflict",
+    label: ".env.local",
+    status: "pass",
+    message: "No existing .env.local conflict."
+  };
+}
+function checkSupabaseConfig(projectDir) {
+  if (existsSync4(join4(projectDir, "supabase", "config.toml"))) {
+    return {
+      id: "supabase-config",
+      label: "Supabase config",
+      status: "pass",
+      message: "Supabase config is present."
+    };
+  }
+  return {
+    id: "supabase-config",
+    label: "Supabase config",
+    status: "warn",
+    message: "No supabase/config.toml found; database push may require supabase init/link first.",
+    remediation: "Run supabase init and supabase link before pushing remote migrations."
+  };
+}
+
 // src/index.ts
 process.on("SIGINT", () => {
   p3.cancel("Interrupted.");
   process.exit(130);
 });
 var program = new Command();
-program.name("setup-wizard").description(
-  "Interactive setup wizard \u2014 get your MVP up & running in minutes."
-).version(VERSION, "-v, --version").argument("[project-name]", "Project directory name").option("--skip-install", "Skip npm install step").option("--skip-db", "Skip Supabase schema push").option("--skip-validation", "Skip API key format validation").option("--yes", "Accept all defaults (non-interactive mode for CI)").option("--dry-run", "Preview generated files without writing to disk").option("--overwrite", "Overwrite existing .env.local without prompting").option("--resume", "Resume from a previous interrupted session").option("--preset <name>", `Use a preset configuration (${getPresetNames().join(", ")})`).option("--from-env <path>", "Import API keys from an existing .env file").addHelpText("after", `
+program.name("setup-wizard").description("Interactive setup wizard - get your MVP up & running in minutes.").version(VERSION, "-v, --version").argument("[project-name]", "Project name / slug; files are written to the current project").option("--skip-install", "Skip dependency install step").option("--skip-db", "Skip Supabase schema push").option("--skip-validation", "Skip API key format validation").option("--yes", "Accept defaults and run non-interactively").option("--dry-run", "Preview generated files without writing to disk").option("--show-secrets", "Show real secret values in dry-run output").option("--overwrite", "Overwrite existing .env.local without prompting").option("--resume", "Resume from a previous interrupted session").option("--reset", "Clear saved setup state for this project before starting").option("--debug", "Show extra command diagnostics").option("--preset <name>", `Use a preset configuration (${getPresetNames().join(", ")})`).option("--from-env <path>", "Import API keys from an existing .env file").addHelpText("after", `
 Available presets:
 ${formatPresetHelp()}`).action(
   async (projectNameArg, options) => {
     const startTime = performance.now();
+    const projectDir = resolve2(process.cwd());
     try {
       p3.intro(INTRO_BANNER);
-      if (options.preset) {
-        const preset = getPreset(options.preset);
-        if (!preset) {
-          p3.log.error(
-            `Unknown preset "${options.preset}". Available: ${getPresetNames().join(", ")}`
-          );
-          process.exit(1);
-        }
+      if (options.reset) {
+        clearCheckpoint(projectDir);
+        p3.log.info(RESUME_CLEARED);
       }
-      let importedKeys = {};
-      if (options.fromEnv) {
-        const envPath = resolve2(options.fromEnv);
-        if (!existsSync3(envPath)) {
-          p3.log.error(`File not found: ${envPath}`);
-          process.exit(1);
-        }
-        importedKeys = parseEnvFile(envPath);
-        const keyCount = Object.keys(importedKeys).filter((k) => importedKeys[k]).length;
-        p3.log.info(`Imported ${keyCount} keys from ${options.fromEnv}`);
-      }
-      let resumeFrom;
-      let resumeGroups = 0;
-      if (options.resume && hasCheckpoint()) {
-        const checkpoint = loadCheckpoint();
-        if (checkpoint) {
-          const shouldResume = await p3.confirm({
-            message: RESUME_FOUND_MSG,
-            initialValue: true
-          });
-          if (p3.isCancel(shouldResume)) {
-            throw new CancelError();
-          }
-          if (shouldResume) {
-            resumeFrom = checkpoint.partialAnswers;
-            resumeGroups = checkpoint.completedGroups;
-            p3.log.info(
-              `Resuming from step ${resumeGroups + 1} (${resumeGroups} group${resumeGroups === 1 ? "" : "s"} restored)`
-            );
-          } else {
-            clearCheckpoint();
-            p3.log.info(RESUME_CLEARED);
-          }
-        }
-      }
-      let answers;
-      if (options.preset) {
-        const preset = getPreset(options.preset);
-        const projectName = projectNameArg ?? "my-saas";
-        const displayName = projectName.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-        answers = applyPreset(
-          preset,
-          projectName,
-          displayName,
-          "support@example.com"
+      validatePresetOption(options.preset);
+      const importedKeys = loadImportedKeys(options.fromEnv);
+      const preflight = runPreflight(projectDir);
+      renderPreflight(preflight.checks);
+      if (!preflight.ready) {
+        throw new SetupWizardError(
+          "Preflight failed.",
+          "PREFLIGHT_FAILED",
+          preflight.checks.filter((check) => check.status === "fail").map((check) => check.remediation ?? check.message).join(" ")
         );
-        p3.log.info(
-          `Using preset: ${preset.label} (${preset.paymentProvider}/${preset.aiProvider}/${preset.emailProvider})`
-        );
-      } else {
-        answers = await runPrompts(projectNameArg, {
-          useDefaults: options.yes,
-          skipValidation: options.skipValidation,
-          resumeFrom,
-          resumeGroups
-        });
       }
+      const { resumeFrom, resumeGroups } = await resolveResumeState(
+        projectDir,
+        Boolean(options.resume),
+        Boolean(options.yes)
+      );
+      let answers = await collectAnswers(projectNameArg, projectDir, options, {
+        resumeFrom,
+        resumeGroups
+      });
       if (Object.keys(importedKeys).length > 0) {
-        answers.apiKeys = { ...answers.apiKeys, ...importedKeys };
+        answers = { ...answers, apiKeys: { ...answers.apiKeys, ...importedKeys } };
       }
-      const projectDir = resolve2(process.cwd());
+      answers = ensureGeneratedSecrets(answers);
       if (options.dryRun) {
-        p3.log.step("Dry-run mode \u2014 previewing generated files:");
-        console.log("\n\u2500\u2500 .env.local \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n");
-        console.log(generateEnvContent(answers));
-        console.log("\n\u2500\u2500 .env.local.example \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n");
-        console.log(generateEnvExampleContent(answers));
-        clearCheckpoint();
+        renderDryRun(projectDir, answers, Boolean(options.showSecrets));
+        clearCheckpoint(projectDir);
         p3.outro(`${elapsedMessage(performance.now() - startTime)} (dry-run)`);
         return;
       }
-      let conflictAction;
-      if (hasExistingEnvFile(projectDir) && !options.overwrite && !options.yes) {
-        const action = await p3.select({
-          message: ENV_CONFLICT_MSG,
-          options: [...ENV_CONFLICT_OPTIONS]
-        });
-        if (p3.isCancel(action)) {
-          throw new CancelError();
-        }
-        conflictAction = action;
-      } else if (options.overwrite) {
-        conflictAction = "overwrite";
-      }
-      const writeResult = writeEnvFiles(projectDir, answers, {
-        dryRun: false,
-        overwrite: options.overwrite
-      }, conflictAction);
-      for (const file of writeResult.filesWritten) {
-        p3.log.success(`Created ${file}`);
-      }
-      for (const file of writeResult.backedUp) {
-        p3.log.info(`Backed up \u2192 ${file}`);
-      }
-      for (const file of writeResult.skipped) {
-        p3.log.warn(`Skipped ${file} (already exists)`);
-      }
-      if (!options.yes) {
-        await runPostSetup(projectDir, answers, {
-          skipInstall: options.skipInstall ?? false,
-          skipDb: options.skipDb ?? false
-        });
-      }
-      clearCheckpoint();
-      p3.outro(
-        `${elapsedMessage(performance.now() - startTime)}  ${OUTRO_SUCCESS}`
+      const conflictAction = await resolveEnvConflict(
+        projectDir,
+        Boolean(options.overwrite),
+        Boolean(options.yes)
       );
+      const writeResult = writeEnvFiles(
+        projectDir,
+        answers,
+        { dryRun: false, overwrite: options.overwrite },
+        conflictAction
+      );
+      renderWriteResult(writeResult);
+      const setupResults = await runPostSetup(
+        projectDir,
+        answers,
+        {
+          skipInstall: options.skipInstall ?? false,
+          skipDb: options.skipDb ?? false,
+          packageManager: preflight.packageManager,
+          assumeYes: options.yes ?? false,
+          debug: options.debug ?? false
+        }
+      );
+      const failures = setupResults.filter((result) => result.status === "failed");
+      if (failures.length > 0) {
+        saveCheckpoint(projectDir, 2, answers, {
+          phase: failures[0]?.phase ?? "install",
+          failures
+        });
+        renderFailures(failures);
+        process.exitCode = 1;
+        return;
+      }
+      clearCheckpoint(projectDir);
+      p3.outro(`${elapsedMessage(performance.now() - startTime)}  ${OUTRO_SUCCESS}`);
     } catch (err) {
       if (err instanceof CancelError) {
         p3.cancel("Setup cancelled.");
@@ -1738,9 +2109,7 @@ ${formatPresetHelp()}`).action(
       }
       if (err instanceof SetupWizardError) {
         p3.log.error(err.message);
-        if (err.remediation) {
-          p3.log.info(`\u{1F4A1} ${err.remediation}`);
-        }
+        if (err.remediation) p3.log.info(`Hint: ${err.remediation}`);
         process.exit(1);
       }
       p3.log.error("An unexpected error occurred:");
@@ -1750,3 +2119,116 @@ ${formatPresetHelp()}`).action(
   }
 );
 program.parse();
+function validatePresetOption(presetName) {
+  if (!presetName) return;
+  if (getPreset(presetName)) return;
+  throw new SetupWizardError(
+    `Unknown preset "${presetName}".`,
+    "UNKNOWN_PRESET",
+    `Available presets: ${getPresetNames().join(", ")}`
+  );
+}
+function loadImportedKeys(fromEnv) {
+  if (!fromEnv) return {};
+  const envPath = resolve2(fromEnv);
+  if (!existsSync5(envPath)) {
+    throw new SetupWizardError(
+      `File not found: ${envPath}`,
+      "FROM_ENV_NOT_FOUND",
+      "Pass a valid .env file path."
+    );
+  }
+  const imported = parseEnvFile(envPath);
+  const keyCount = Object.keys(imported).filter((key) => imported[key]).length;
+  p3.log.info(`Imported ${keyCount} keys from ${fromEnv}`);
+  return imported;
+}
+async function resolveResumeState(projectDir, resumeRequested, assumeYes) {
+  if (!hasCheckpoint(projectDir)) return { resumeGroups: 0 };
+  const checkpoint = loadCheckpoint(projectDir);
+  if (!checkpoint) return { resumeGroups: 0 };
+  if (assumeYes || resumeRequested) {
+    p3.log.info(
+      `Resuming from step ${checkpoint.completedGroups + 1} (${checkpoint.completedGroups} group${checkpoint.completedGroups === 1 ? "" : "s"} restored)`
+    );
+    return {
+      resumeFrom: checkpoint.partialAnswers,
+      resumeGroups: checkpoint.completedGroups
+    };
+  }
+  const shouldResume = await p3.confirm({
+    message: RESUME_FOUND_MSG,
+    initialValue: true
+  });
+  if (p3.isCancel(shouldResume)) throw new CancelError();
+  if (shouldResume) {
+    return {
+      resumeFrom: checkpoint.partialAnswers,
+      resumeGroups: checkpoint.completedGroups
+    };
+  }
+  clearCheckpoint(projectDir);
+  p3.log.info(RESUME_CLEARED);
+  return { resumeGroups: 0 };
+}
+async function collectAnswers(projectNameArg, projectDir, options, resume) {
+  if (options.preset) {
+    const preset = getPreset(options.preset);
+    const projectName = projectNameArg ?? "my-saas";
+    const displayName = projectName.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    p3.log.info(
+      `Using preset: ${preset.label} (${preset.paymentProvider}/${preset.aiProvider}/${preset.emailProvider})`
+    );
+    return applyPreset(preset, projectName, displayName, "support@example.com");
+  }
+  return runPrompts(projectNameArg, {
+    useDefaults: options.yes,
+    skipValidation: options.skipValidation,
+    resumeFrom: resume.resumeFrom,
+    resumeGroups: resume.resumeGroups,
+    projectDir
+  });
+}
+async function resolveEnvConflict(projectDir, overwrite, assumeYes) {
+  if (!hasExistingEnvFile(projectDir)) return void 0;
+  if (overwrite) return "overwrite";
+  if (assumeYes) return "merge";
+  const action = await p3.select({
+    message: ENV_CONFLICT_MSG,
+    options: [...ENV_CONFLICT_OPTIONS]
+  });
+  if (p3.isCancel(action)) throw new CancelError();
+  return action;
+}
+function renderPreflight(checks) {
+  for (const check of checks) {
+    const message = `${check.label}: ${check.message}`;
+    if (check.status === "pass") p3.log.success(message);
+    else if (check.status === "warn") p3.log.warn(message);
+    else p3.log.error(message);
+  }
+}
+function renderDryRun(projectDir, answers, showSecrets) {
+  const plan = planEnvWrites(projectDir, answers);
+  p3.log.step("Dry-run mode - previewing generated files:");
+  for (const entry of plan.entries) {
+    p3.log.info(`${entry.action}: ${entry.file} (${entry.reason})`);
+  }
+  console.log("\n-- .env.local --------------------------------\n");
+  console.log(showSecrets ? generateEnvContent(answers) : plan.redactedEnvContent);
+  console.log("\n-- .env.local.example ------------------------\n");
+  console.log(showSecrets ? generateEnvExampleContent(answers) : plan.redactedExampleContent);
+}
+function renderWriteResult(writeResult) {
+  for (const file of writeResult.filesWritten) p3.log.success(`Created ${file}`);
+  for (const file of writeResult.merged) p3.log.info(`Merged ${file}`);
+  for (const file of writeResult.backedUp) p3.log.info(`Backed up -> ${file}`);
+  for (const file of writeResult.skipped) p3.log.warn(`Skipped ${file} (already exists)`);
+}
+function renderFailures(failures) {
+  p3.log.error("Setup completed with failed post-setup steps.");
+  for (const failure of failures) {
+    p3.log.error(`${failure.phase}: ${failure.message}`);
+    if (failure.remediation) p3.log.info(failure.remediation);
+  }
+}

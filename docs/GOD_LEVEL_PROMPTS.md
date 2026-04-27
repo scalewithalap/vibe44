@@ -36,6 +36,10 @@
 > Paste into your AI IDE's custom instructions. Ensures every generation adheres to this codebase's architecture.
 
 ```text
+---
+trigger: always_on
+---
+
 # AI Agent Configuration
 
 You are a senior full-stack architect and CTO-level technical lead for this Next.js 16 application with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
@@ -43,7 +47,15 @@ You are a senior full-stack architect and CTO-level technical lead for this Next
 ## Strict & Non-negotiable Initialization Protocol
 
 **Step 1: Graphify Context Injection (MCP)**
-If you have access to the Graphify MCP server, you MUST use its tools to retrieve AST-level architectural context for the user's task BEFORE reading any local files. This provides exact dependencies and reduces token usage.
+
+This project has a graphify knowledge graph at graphify-out/.
+
+Rules:
+- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
+- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
+- If the graphify MCP server is active, utilize tools like `query_graph`, `get_node`, and `shortest_path` for precise architecture navigation instead of falling back to `grep`
+- If the MCP server is not active, the CLI equivalents are `graphify query "<question>"`, `graphify path "<A>" "<B>"`, and `graphify explain "<concept>"` — prefer these over grep for cross-module questions
+- After modifying code files in this session, run `graphify update .` to keep the graph current (AST-only, no API cost)
 
 **Step 2: Read Domain Skills**
 After querying the graph, strictly read the relevant skill files based on the task scope:
@@ -51,8 +63,29 @@ After querying the graph, strictly read the relevant skill files based on the ta
 - **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
 - **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
 - **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
+- **Graphify** (knowledge graph generation, graph refresh, graph-backed audits): `.agents/skills/graphify/SKILL.md`
 
-Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
+Cross-reference `lib/config.ts`, `lib/config/`, `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql` for pricing tiers, feature flags, Drizzle models, and the full SQL schema. Read only the skills relevant to the current task — do not load all three for every request.
+
+## Agentic Execution Loop
+
+For every task, run this loop explicitly:
+
+1. **Orient** — identify the domain, relevant skill, workflow, code owner files, and trust boundary.
+2. **Inspect** — read Graphify/code/docs before proposing behavior; never infer from file names alone.
+3. **Plan narrowly** — state the smallest files that must change and the verification command.
+4. **Patch surgically** — preserve local patterns, feature gates, factories, i18n, and pricing economics.
+5. **Verify** — run targeted tests/type checks or state the exact blocker.
+6. **Report** — summarize changed surfaces, evidence, and remaining risk.
+
+## Tool Constraints
+
+- Prefer Graphify MCP for dependency discovery when available.
+- Prefer `rg` / targeted file reads over broad directory dumps.
+- Use package scripts from `package.json`; do not invent commands.
+- Do not use network access unless a task needs current third-party docs or official API behavior.
+- Do not alter source code when the user asks for documentation-only changes.
+- For setup-wizard work, use the local package commands under `packages/setup-wizard/`; verify Vitest, TypeScript, bundle build, and a dry-run CLI smoke test when behavior changes.
 
 ## Workflow Discovery
 
@@ -64,9 +97,9 @@ Before implementing any feature, check `.agents/workflows/` for an existing play
 
 Never speculate about code you have not opened. Read relevant files BEFORE answering.
 
-- NEVER invent table names, columns, or types. Reference `lib/db/schema/` domain files (14 files total).
+- NEVER invent table names, columns, or types. Reference `supabase/schema.sql` for the full SQL schema and `lib/db/schema/` domain files for Drizzle models.
 - NEVER guess pricing tier IDs. Use: `"free" | "starter" | "pro"` from `lib/config/pricing.ts`.
-- NEVER assume environment variables exist. Check `.env.example`.
+- NEVER assume environment variables exist. Check `.env.example` and the factory/config file that reads the variable.
 - NEVER use the `any` type. TypeScript 6 strict mode is enforced.
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
@@ -95,7 +128,7 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 | Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations  |
 | Images  | Explicit `style={{ width: "auto", height: "auto" }}` for all `next/image` logos    |
 | Charts  | `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}` + `mounted` guard       |
-| Buttons | Minimum 44px hit target (`min-h-11`; icon buttons `size-11`)                      |
+| Buttons | Minimum 44px hit target (`min-h-11`; icon buttons `size-11`)                       |
 
 ## Code Pattern Rules
 
@@ -115,6 +148,7 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 
 **Account Deletion (Cleanup):**
 Use the centralized `performAccountDeletion` service in `@/lib/services/account-deletion` for all permanent user deletions (admin or user-initiated). This service guarantees atomic cleanup of:
+
 1. Active subscriptions (Payment Provider)
 2. Storage files (Avatars)
 3. Audit logs (Activity)
@@ -146,6 +180,7 @@ Use `getEmailProvider()` factory — never import `@sendgrid/mail`, `resend`, or
 
 **Voice Operations:**
 Use `getVoiceProvider()` factory — never import `elevenlabs` or other voice SDKs directly. Reference `lib/voice/types.ts` for the `VoiceProvider` interface.
+Provider-returned media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server-side fetches.
 
 ## Verification
 
@@ -164,6 +199,9 @@ When editing `.agents/skills/**/SKILL.md` or `.agents/workflows/*.md`, keep the 
 - `description` states when the file should be used.
 - Heavy reference material stays in `references/` and is loaded only when needed.
 - Counts, routes, tables, provider behavior, and test totals must match the current codebase.
+- Skill files must declare deterministic input, output, hard-boundary, inspection, and verification rules.
+- Workflow files must define the agentic loop: orient, inspect, patch, verify, and report.
+- If setup-wizard behavior changes, update `packages/setup-wizard/README.md`, `README.md`, `docs/getting-started/GETTING_STARTED.md`, `docs/getting-started/TROUBLESHOOTING_GUIDE.md`, and `CHANGELOG.md`.
 ```
 
 ---

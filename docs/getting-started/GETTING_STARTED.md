@@ -26,14 +26,17 @@ npm install
 Run the interactive CLI wizard:
 
 ```bash
-npx setup-wizard
+npm run setup-wizard
 ```
 
-The wizard runs a **3-group prompt flow** powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
+The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
-1. **Project Identity** — project slug, display name, and support email.
-2. **Infrastructure** — payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
-3. **API Keys** — only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Each key is validated against 20+ format patterns in real time.
+1. **Preflight** - verify project writability, Node.js `>=20`, package-manager detection, `.env.local` conflict status, and Supabase config presence.
+2. **Project Identity** - project slug, display name, and support email.
+3. **Infrastructure** - payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
+4. **API Keys** - only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
+5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent.
+6. **Write Plan** - preview or write `.env.local`, `.env.local.example`, and the optional organization feature patch.
 
 The wizard generates two files:
 
@@ -45,26 +48,34 @@ The wizard generates two files:
 **Skip the interactive flow with presets:**
 
 ```bash
-npx setup-wizard --preset indie       # Solo founder (Stripe + Gemini + Resend)
-npx setup-wizard --preset eu          # EU-optimized (Polar + Gemini + Brevo)
-npx setup-wizard --preset agency      # Full-featured (Stripe + OpenAI + SendGrid + voice)
+npm run setup-wizard -- --preset indie       # Solo founder (Stripe + Gemini + Resend)
+npm run setup-wizard -- --preset eu          # EU-optimized (Polar + Gemini + Brevo)
+npm run setup-wizard -- --preset agency      # Full-featured (Stripe + OpenAI + SendGrid + voice)
 ```
 
 **Import keys from an existing environment:**
 
 ```bash
-npx setup-wizard --from-env .env.production
+npm run setup-wizard -- --from-env .env.production
 ```
 
 For CI/automated environments:
 
 ```bash
-npx setup-wizard --yes --overwrite --skip-install
+npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
 ```
 
-`--yes` accepts defaults. `--overwrite` forces file replacement. `--skip-install` skips `npm install`.
+`--yes` accepts defaults. `--overwrite` forces file replacement. Existing `.env.local` files merge by default when `--yes` is used without `--overwrite`. `--skip-install` skips dependency installation and `--skip-db` skips Supabase schema push.
 
-> 💡 If interrupted, resume with `npx setup-wizard --resume`. Progress is checkpointed to `~/.vibe44/state.json` (API keys are never persisted).
+Preview the generated files without writing or running installs:
+
+```bash
+npm run setup-wizard -- --dry-run
+```
+
+Dry-run output redacts sensitive values by default. Add `--show-secrets` only when the terminal output is safe to expose.
+
+> 💡 If interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted).
 
 Everything beyond Supabase is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
 
@@ -86,7 +97,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 npm run db:push
 ```
 
-Creates the current Supabase SQL schema: 32 tables, indexes, RLS policies, SQL functions, and pgvector support. If you choose the setup wizard's database push path, it installs Supabase CLI (`supabase@latest`) as a devDependency before running `npx supabase db push`; this standalone command uses Drizzle Kit. See [DATABASE.md](../architecture/DATABASE.md).
+Creates the current Supabase SQL schema: 32 tables, indexes, RLS policies, SQL functions, and pgvector support. If you choose the setup wizard's database push path, it installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only after the dry-run succeeds. The standalone `npm run db:push` command uses Drizzle Kit. See [DATABASE.md](../architecture/DATABASE.md).
 
 ### Apply RLS
 

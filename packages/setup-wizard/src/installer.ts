@@ -1,163 +1,291 @@
 /**
  * =============================================================================
- * POST-SETUP INSTALLER (ASYNC)
+ * POST-SETUP INSTALLER
  * =============================================================================
  *
- * Handles npm install, optional Supabase schema push, and summary output.
- * Uses async spawn (no execSync) for non-blocking execution with streaming
- * output, error capture, and elapsed time reporting.
+ * Handles dependency installation, Supabase CLI installation, database dry-run,
+ * database push, and summary output as structured, resumable step results.
  *
  * =============================================================================
  */
 
 import * as p from "@clack/prompts";
-import { runCommand, formatElapsed } from "./exec.js";
+import { runCommand as defaultRunCommand, formatElapsed } from "./exec.js";
 import { CancelError } from "./errors.js";
-import type { SetupAnswers, PostSetupOptions } from "./types.js";
 import {
-  INSTALLING_DEPS,
-  INSTALL_SUCCESS,
-  INSTALL_FAIL,
-  SUPABASE_CLI_INSTALLING,
-  SUPABASE_CLI_INSTALLED,
-  SUPABASE_CLI_FAIL,
-  DB_PUSH_PROMPT,
-  DB_PUSHING,
-  DB_PUSH_SUCCESS,
+  detectPackageManager,
+  getAddDevCommand,
+  getInstallCommand,
+  getRunCommand,
+} from "./package-manager.js";
+import type { RunResult } from "./exec.js";
+import type { PackageManager, PostSetupOptions, SetupAnswers, StepResult } from "./types.js";
+import {
   DB_PUSH_FAIL,
+  DB_PUSH_PROMPT,
+  DB_PUSH_SUCCESS,
+  DB_PUSHING,
+  INSTALL_FAIL,
+  INSTALL_SUCCESS,
+  INSTALLING_DEPS,
   ORGS_PATCH_NOTE,
+  SUPABASE_CLI_FAIL,
+  SUPABASE_CLI_INSTALLED,
+  SUPABASE_CLI_INSTALLING,
   summaryBox,
 } from "./messages.js";
 
-// =============================================================================
-// NPM INSTALL (ASYNC)
-// =============================================================================
-
-export async function runNpmInstall(projectDir: string): Promise<boolean> {
-  const s = p.spinner();
-  s.start(INSTALLING_DEPS);
-  const result = await runCommand("npm", ["install"], {
-    cwd: projectDir,
-    timeout: 300_000, // 5 minutes
-  });
-
-  if (result.timedOut) {
-    s.stop(`${INSTALL_FAIL} (timed out after ${formatElapsed(result.elapsed)})`);
-    return false;
-  }
-
-  if (result.exitCode !== 0) {
-    s.stop(INSTALL_FAIL);
-    // Show last few lines of error output for diagnosis
-    const errorLines = result.stderr.trim().split("\n").slice(-5).join("\n");
-    if (errorLines) {
-      p.log.error(errorLines);
-    }
-    return false;
-  }
-
-  s.stop(`${INSTALL_SUCCESS} (${formatElapsed(result.elapsed)})`);
-  return true;
+export interface InstallerDependencies {
+  runCommand?: typeof defaultRunCommand;
+  confirmDbPush?: () => Promise<boolean>;
+  renderTasks?: boolean;
+  renderSummary?: boolean;
 }
 
-// =============================================================================
-// SUPABASE DB PUSH (ASYNC)
-// =============================================================================
-
-export async function runDbPush(projectDir: string): Promise<boolean> {
-  const shouldPush = await p.confirm({
-    message: DB_PUSH_PROMPT,
-    initialValue: true,
-  });
-
-  if (p.isCancel(shouldPush)) {
-    throw new CancelError();
-  }
-
-  if (!shouldPush) {
-    return false;
-  }
-
-  // Install Supabase CLI as a devDependency
-  const installSpinner = p.spinner();
-  installSpinner.start(SUPABASE_CLI_INSTALLING);
-
-  const installResult = await runCommand(
-    "npm",
-    ["install", "--save-dev", "supabase@latest"],
-    { cwd: projectDir, timeout: 120_000 },
+export async function runNpmInstall(
+  projectDir: string,
+  packageManager: PackageManager = detectPackageManager(projectDir),
+  deps: InstallerDependencies = {},
+): Promise<StepResult> {
+  const install = getInstallCommand(packageManager);
+  const result = await runCommandStep(
+    "install",
+    INSTALLING_DEPS,
+    `${INSTALL_SUCCESS}`,
+    `${INSTALL_FAIL}`,
+    projectDir,
+    install.command,
+    install.args,
+    300_000,
+    deps,
   );
 
-  if (installResult.exitCode !== 0 || installResult.timedOut) {
-    installSpinner.stop(SUPABASE_CLI_FAIL);
-    const errorLines = installResult.stderr.trim().split("\n").slice(-3).join("\n");
-    if (errorLines) {
-      p.log.error(errorLines);
-    }
-    return false;
-  }
-
-  installSpinner.stop(`${SUPABASE_CLI_INSTALLED} (${formatElapsed(installResult.elapsed)})`);
-
-  // Push schema
-  const s = p.spinner();
-  s.start(DB_PUSHING);
-
-  const pushResult = await runCommand("npx", ["supabase", "db", "push"], {
-    cwd: projectDir,
-    timeout: 180_000, // 3 minutes
-  });
-
-  if (pushResult.exitCode !== 0 || pushResult.timedOut) {
-    s.stop(DB_PUSH_FAIL);
-    const errorLines = pushResult.stderr.trim().split("\n").slice(-5).join("\n");
-    if (errorLines) {
-      p.log.error(errorLines);
-    }
-    return false;
-  }
-
-  s.stop(`${DB_PUSH_SUCCESS} (${formatElapsed(pushResult.elapsed)})`);
-  return true;
+  return result;
 }
 
-// =============================================================================
-// FULL POST-SETUP ORCHESTRATOR
-// =============================================================================
+export async function runDbPush(
+  projectDir: string,
+  options: {
+    packageManager?: PackageManager;
+    assumeYes?: boolean;
+  } = {},
+  deps: InstallerDependencies = {},
+): Promise<StepResult[]> {
+  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const shouldPush = (options.assumeYes ?? false)
+    ? true
+    : await confirmDbPush(deps);
+
+  if (!shouldPush) {
+    return [
+      {
+        phase: "db-push",
+        status: "skipped",
+        message: "Database push skipped.",
+      },
+    ];
+  }
+
+  const installCliCommand = getAddDevCommand(packageManager, "supabase@latest");
+  const cliInstall = await runCommandStep(
+    "supabase-link",
+    SUPABASE_CLI_INSTALLING,
+    SUPABASE_CLI_INSTALLED,
+    SUPABASE_CLI_FAIL,
+    projectDir,
+    installCliCommand.command,
+    installCliCommand.args,
+    120_000,
+    deps,
+  );
+
+  if (cliInstall.status === "failed") return [cliInstall];
+
+  const dryRunCommand = getRunCommand(packageManager, [
+    "supabase",
+    "db",
+    "push",
+    "--dry-run",
+  ]);
+  const dryRun = await runCommandStep(
+    "db-dry-run",
+    "Checking Supabase migrations...",
+    "Supabase migration dry-run passed.",
+    "Supabase migration dry-run failed.",
+    projectDir,
+    dryRunCommand.command,
+    dryRunCommand.args,
+    180_000,
+    deps,
+  );
+
+  if (dryRun.status === "failed") return [cliInstall, dryRun];
+
+  const pushCommand = getRunCommand(packageManager, ["supabase", "db", "push"]);
+  const push = await runCommandStep(
+    "db-push",
+    DB_PUSHING,
+    DB_PUSH_SUCCESS,
+    DB_PUSH_FAIL,
+    projectDir,
+    pushCommand.command,
+    pushCommand.args,
+    180_000,
+    deps,
+  );
+
+  return [cliInstall, dryRun, push];
+}
 
 export async function runPostSetup(
   projectDir: string,
   answers: SetupAnswers,
   options: PostSetupOptions,
-): Promise<void> {
-  // Step 1: npm install
+  deps: InstallerDependencies = {},
+): Promise<StepResult[]> {
+  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const results: StepResult[] = [];
+
   if (!options.skipInstall) {
-    await runNpmInstall(projectDir);
+    const install = await runNpmInstall(projectDir, packageManager, deps);
+    results.push(install);
+
+    if (install.status === "failed") {
+      maybeRenderSummary(projectDir, answers, options, deps);
+      return results;
+    }
+  } else {
+    results.push({
+      phase: "install",
+      status: "skipped",
+      message: "Dependency installation skipped.",
+    });
   }
 
-  // Step 2: Supabase schema push (only if keys are provided)
   const hasSupabaseKeys =
     answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] &&
     answers.apiKeys["SUPABASE_SECRET_KEY"];
 
   if (!options.skipDb && hasSupabaseKeys) {
-    await runDbPush(projectDir);
+    results.push(
+      ...(await runDbPush(
+        projectDir,
+        { packageManager, assumeYes: options.assumeYes },
+        deps,
+      )),
+    );
+  } else {
+    results.push({
+      phase: "db-push",
+      status: "skipped",
+      message: options.skipDb
+        ? "Database push skipped by flag."
+        : "Database push skipped because Supabase keys are missing.",
+    });
   }
 
-  // Step 2.5: Org patch note
   if (!answers.orgsEnabled) {
     p.log.warn(ORGS_PATCH_NOTE);
   }
 
-  // Step 3: Summary
-  const summary = summaryBox({
-    projectName: answers.projectName,
-    paymentProvider: answers.paymentProvider,
-    aiProvider: answers.aiProvider,
-    emailProvider: answers.emailProvider,
-    orgsEnabled: answers.orgsEnabled,
-    voiceEnabled: answers.voiceEnabled,
+  maybeRenderSummary(projectDir, answers, options, deps);
+  return results;
+}
+
+async function runCommandStep(
+  phase: StepResult["phase"],
+  startMessage: string,
+  successMessage: string,
+  failureMessage: string,
+  projectDir: string,
+  command: string,
+  args: string[],
+  timeout: number,
+  deps: InstallerDependencies,
+): Promise<StepResult> {
+  const renderTasks = deps.renderTasks ?? !deps.runCommand;
+  const spinner = renderTasks ? p.spinner({ indicator: "timer" }) : null;
+  spinner?.start(startMessage);
+
+  const runner = deps.runCommand ?? defaultRunCommand;
+  const result = await runner(command, args, {
+    cwd: projectDir,
+    timeout,
   });
 
-  p.note(summary, "Setup Complete");
+  if (result.exitCode !== 0 || result.timedOut) {
+    const message = result.timedOut
+      ? `${failureMessage} (timed out after ${formatElapsed(result.elapsed)})`
+      : failureMessage;
+    spinner?.error(message);
+    renderCommandError(result, renderTasks);
+
+    return {
+      phase,
+      status: "failed",
+      message,
+      elapsed: result.elapsed,
+      retryable: true,
+      error: summarizeCommandError(result),
+      remediation: `Run manually: ${[command, ...args].join(" ")}`,
+    };
+  }
+
+  const message = `${successMessage} (${formatElapsed(result.elapsed)})`;
+  spinner?.stop(message);
+
+  return {
+    phase,
+    status: "success",
+    message,
+    elapsed: result.elapsed,
+  };
+}
+
+async function confirmDbPush(deps: InstallerDependencies): Promise<boolean> {
+  if (deps.confirmDbPush) return deps.confirmDbPush();
+
+  const shouldPush = await p.confirm({
+    message: DB_PUSH_PROMPT,
+    initialValue: true,
+  });
+
+  if (p.isCancel(shouldPush)) throw new CancelError();
+  return shouldPush;
+}
+
+function maybeRenderSummary(
+  _projectDir: string,
+  answers: SetupAnswers,
+  options: PostSetupOptions,
+  deps: InstallerDependencies,
+): void {
+  const renderSummary = deps.renderSummary ?? options.renderSummary ?? true;
+  if (!renderSummary) return;
+
+  p.note(
+    summaryBox({
+      projectName: answers.projectName,
+      paymentProvider: answers.paymentProvider,
+      aiProvider: answers.aiProvider,
+      emailProvider: answers.emailProvider,
+      orgsEnabled: answers.orgsEnabled,
+      voiceEnabled: answers.voiceEnabled,
+    }),
+    "Setup Complete",
+  );
+}
+
+function renderCommandError(result: RunResult, renderTasks: boolean): void {
+  if (!renderTasks) return;
+
+  const lines = result.stderr.trim().split("\n").slice(-5).join("\n");
+  if (lines) p.log.error(lines);
+}
+
+function summarizeCommandError(result: RunResult): string {
+  const stderr = result.stderr.trim();
+  if (stderr) return stderr.split("\n").slice(-5).join("\n");
+  if (result.timedOut) return "Command timed out.";
+  return `Command exited with code ${result.exitCode ?? "unknown"}.`;
 }

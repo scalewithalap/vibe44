@@ -89,6 +89,8 @@ export interface PromptOptions {
   resumeFrom?: Partial<SetupAnswers>;
   /** Number of completed groups from checkpoint (0, 1, or 2) */
   resumeGroups?: number;
+  /** Project root used for checkpoint scoping */
+  projectDir?: string;
 }
 
 // =============================================================================
@@ -297,7 +299,13 @@ export async function runPrompts(
   projectNameArg?: string,
   options: PromptOptions = {},
 ): Promise<SetupAnswers> {
-  const { useDefaults = false, skipValidation = false, resumeFrom, resumeGroups = 0 } = options;
+  const {
+    useDefaults = false,
+    skipValidation = false,
+    resumeFrom,
+    resumeGroups = 0,
+    projectDir = resolve(process.cwd()),
+  } = options;
 
   if (useDefaults) {
     return {
@@ -307,8 +315,6 @@ export async function runPrompts(
       voiceProvider: "elevenlabs",
     };
   }
-
-  const projectDir = resolve(process.cwd());
 
   // ─── GROUP 1: PROJECT IDENTITY ────────────────────────────────────────
 

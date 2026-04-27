@@ -24,6 +24,31 @@ description: >-
 
 **Agent loop:** locate namespace → patch all locale files → update namespace references when routing changes → run parity scripts/type checks → report gaps.
 
+**Input schema:**
+
+```yaml
+task: string addition, string move, validation copy, email copy, or parity audit
+target: namespace, component, route, action, API response, or locale file
+constraints: supported locales, privacy boundary, and fallback behavior
+evidence: missing-key output, runtime error, design copy, or source string
+```
+
+**Output schema:**
+
+```yaml
+changed_surface: locale files and source references touched
+namespace: exact namespace and key path
+verification: parity/typecheck commands with pass/fail status
+residual_risk: untranslated product/legal wording requiring human review
+```
+
+**Deterministic constraints:**
+
+- Patch `en`, `es`, and `fr` together.
+- Keep backend diagnostics out of client-shipped catalogs.
+- Update namespace-routing references when moving keys.
+- Treat missing locale parity as a blocking defect.
+
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**
 >

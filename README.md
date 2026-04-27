@@ -443,7 +443,7 @@ Run the interactive setup wizard:
 npm run setup-wizard
 ```
 
-The wizard runs a **3-group flow**: project identity, infrastructure choices, and only the API keys required by your selected providers. It validates key formats against 20+ provider patterns, auto-generates `CSRF_SECRET` and `NEXT_AUTH_SECRET` development placeholders, writes `DATABASE_URL` as an empty Supabase connection-string slot, and creates two files:
+The wizard runs a source-controlled execution flow: preflight checks, project-scoped resume state, project identity, infrastructure choices, provider-specific API keys, generated app secrets, env-file planning, and optional post-setup commands. It validates key formats locally, generates high-entropy `CSRF_SECRET` and `NEXT_AUTH_SECRET` values when absent, leaves `DATABASE_URL` as a Supabase connection-string slot, and creates two files:
 
 - `.env.local` — your fully configured environment (with security secrets and `DATABASE_URL`)
 - `.env.local.example` — a reference copy with placeholder instructions
@@ -471,10 +471,12 @@ npm run setup-wizard -- --dry-run
 For CI/automated environments (not recommended for beginners):
 
 ```bash
-npm run setup-wizard -- --yes --overwrite --skip-install
+npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
 ```
 
-> 💡 If the wizard is interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed to `~/.vibe44/state.json` (API keys are never persisted). See [packages/setup-wizard/README.md](packages/setup-wizard/README.md) for full CLI reference.
+`--yes` accepts defaults. Existing `.env.local` files are merged unless `--overwrite` is passed. `--dry-run` prints redacted env previews and writes nothing unless `--show-secrets` is also passed.
+
+> 💡 If the wizard is interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted). See [packages/setup-wizard/README.md](packages/setup-wizard/README.md) for the exact execution flow.
 
 ### Step 3: Push Database Schema
 
@@ -482,7 +484,7 @@ npm run setup-wizard -- --yes --overwrite --skip-install
 npm run db:push
 ```
 
-Drizzle Kit pushes the schema to Supabase from the current codebase. If you let the setup wizard push the database during its post-setup flow, it first installs Supabase CLI (`supabase@latest`) as a devDependency and then runs `npx supabase db push`. Verify in Dashboard > Table Editor.
+Drizzle Kit pushes the schema to Supabase from the current codebase. If you let the setup wizard push the database during its post-setup flow, it first installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only if the dry-run succeeds. Verify in Dashboard > Table Editor.
 
 ### Step 4: Launch
 

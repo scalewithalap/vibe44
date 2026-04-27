@@ -24,6 +24,31 @@ description: >-
 
 **Agent loop:** inspect route/component inventory → reuse existing primitives → patch smallest UI surface → verify desktop/mobile and keyboard behavior → report evidence.
 
+**Input schema:**
+
+```yaml
+task: component, page, layout, chart, form, or accessibility change
+target: route, component path, screenshot, bug report, or design requirement
+constraints: locale, theme, responsiveness, motion, or interaction limits
+evidence: current UI code, screenshot, browser output, or failing test
+```
+
+**Output schema:**
+
+```yaml
+changed_surface: exact routes/components/providers touched
+ui_behavior: visible states, responsive behavior, and interaction behavior
+verification: browser/test/typecheck evidence with viewport notes when relevant
+residual_risk: unverified browsers, data states, or provider-driven UI states
+```
+
+**Deterministic constraints:**
+
+- Reuse existing primitives before creating components.
+- Keep every user-facing string in locale files.
+- Preserve dark-mode parity and 44px interactive targets.
+- Verify chart, image, and motion invariants when those surfaces change.
+
 > [!CAUTION]
 > **Top 7 Frontend Mistakes:**
 >

@@ -24,6 +24,31 @@ description: >-
 
 **Agent loop:** inspect graph/code → identify ownership and trust boundary → patch the smallest backend surface → run targeted tests/type checks → summarize evidence.
 
+**Input schema:**
+
+```yaml
+task: backend change, review, bug, or audit
+target: route, action, schema file, provider, service, or failing test
+constraints: security, migration, compatibility, or scope limits
+evidence: existing error output, code path, or doc reference when available
+```
+
+**Output schema:**
+
+```yaml
+changed_surface: exact backend files or reviewed files
+behavior: precise runtime behavior after the change
+verification: commands run with pass/fail status
+residual_risk: unverified provider/dashboard/network behavior
+```
+
+**Deterministic constraints:**
+
+- Resolve tables from `lib/db/schema/` or `supabase/schema.sql`; never infer columns.
+- Resolve env vars from config factories or `.env.example`; never introduce undocumented variables.
+- Resolve payment, email, AI, voice, and analytics integrations through their factories only.
+- Preserve idempotency and cache invalidation when touching mutations, webhooks, or billing sync.
+
 > [!CAUTION]
 > **Top 5 Mistakes That Cause Bugs:**
 >

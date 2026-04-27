@@ -279,22 +279,26 @@
 
 - **Fumadocs** — Serve MDX content from `content/` with OKLCH-themed CSS
 - **OpenAPI 3.0.3** — Deliver interactive API docs via Scalar UI
-- **3 SKILL.md** — Provide backend, frontend, and i18n architecture guides for AI agents
+- **4 SKILL.md** — Provide backend, frontend, graphify, and i18n architecture guides for AI agents
 - **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
 - **18 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
 - **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping
 - **Wizard Preset System** — Add 6 preset configurations (minimal, indie, starter, eu, agency, enterprise) for one-command setup via `--preset <name>`
 - **Wizard Env Import** — Support `--from-env <path>` to import API keys from existing `.env` files for migration and staging workflows
 - **Wizard Dry-Run Mode** — Preview generated `.env.local` and `.env.local.example` to stdout without writing to disk via `--dry-run`
-- **Wizard State Recovery** — Persist wizard progress to `~/.vibe44/state.json` after each prompt group; resume interrupted sessions with `--resume` (API keys are never persisted)
+- **Wizard State Recovery** — Persist project-scoped wizard progress to `~/.vibe44/setup-wizard/{projectHash}.json`; resume interrupted sessions with `--resume` while never storing API keys
 - **Wizard Conflict Resolution** — Detect existing `.env.local` and prompt for 4-strategy resolution: Merge (preserve values, add new keys), Backup & Overwrite (timestamped backup), Overwrite, or Abort
-- **Wizard CI/CD Support** — Combine `--yes --overwrite` for fully non-interactive pipelines; skip post-setup steps with `--skip-install` and `--skip-db`
+- **Wizard CI/CD Support** — Combine `--yes --overwrite` for fully non-interactive pipelines; merge existing env files by default in `--yes` mode and skip post-setup steps with `--skip-install` and `--skip-db`
 - **Wizard API Key Validation** — Validate 20+ API key formats (prefix, length, pattern) in real time without network calls via a provider-keyed validator registry
 - **Wizard Typed Error Hierarchy** — Implement `SetupWizardError` base class with `CancelError`, `FileSystemError`, `ValidationError`, and `TimeoutError` subclasses with remediation hints
 - **Wizard Env Parser + Merge Engine** — Parse `.env` files with comment/quote handling and merge new content preserving non-empty existing values
 - **Wizard Branded CLI** — Display Vibe44 ASCII art logo, color-coded provider status badges, and elapsed-time tracking in the summary output
-- **Wizard Async Spawn Wrapper** — Stream child process output with configurable timeout and typed error propagation
-- **Wizard Test Coverage** — Cover 81 test definitions across 7 test files (generator idempotency, presets, validation, state, errors, exec, env-parser)
+- **Wizard Async Spawn Wrapper** — Stream bounded child process output with configurable timeout, Windows command normalization, typed error classification, and output truncation metadata
+- **Wizard Preflight Checks** — Validate local project writability, Node.js version, package manager, `.env.local` conflict status, and Supabase config presence before prompts or writes
+- **Wizard Generated Secrets** — Generate high-entropy `CSRF_SECRET` and `NEXT_AUTH_SECRET` values when missing and redact sensitive env values in dry-run output by default
+- **Wizard Package Manager Awareness** — Detect npm, pnpm, yarn, and bun from package metadata or lockfiles and map install, add-dev, and exec commands without shell interpolation
+- **Wizard Supabase Safety Gate** — Run `supabase db push --dry-run` before `supabase db push` and preserve a checkpoint with remediation when post-setup fails
+- **Wizard Test Coverage** — Cover 99 test definitions across 12 test files, including state-machine, secrets, package-manager, preflight, installer, generator, presets, validation, state, errors, exec, and env-parser contracts
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
 ### 📢 Marketing Pages

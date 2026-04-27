@@ -25,6 +25,7 @@ After querying the graph, strictly read the relevant skill files based on the ta
 - **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
 - **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
 - **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
+- **Graphify** (knowledge graph generation, graph refresh, graph-backed audits): `.agents/skills/graphify/SKILL.md`
 
 Cross-reference `lib/config.ts`, `lib/config/`, `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql` for pricing tiers, feature flags, Drizzle models, and the full SQL schema. Read only the skills relevant to the current task — do not load all three for every request.
 
@@ -46,6 +47,7 @@ For every task, run this loop explicitly:
 - Use package scripts from `package.json`; do not invent commands.
 - Do not use network access unless a task needs current third-party docs or official API behavior.
 - Do not alter source code when the user asks for documentation-only changes.
+- For setup-wizard work, use the local package commands under `packages/setup-wizard/`; verify Vitest, TypeScript, bundle build, and a dry-run CLI smoke test when behavior changes.
 
 ## Workflow Discovery
 
@@ -159,3 +161,6 @@ When editing `.agents/skills/**/SKILL.md` or `.agents/workflows/*.md`, keep the 
 - `description` states when the file should be used.
 - Heavy reference material stays in `references/` and is loaded only when needed.
 - Counts, routes, tables, provider behavior, and test totals must match the current codebase.
+- Skill files must declare deterministic input, output, hard-boundary, inspection, and verification rules.
+- Workflow files must define the agentic loop: orient, inspect, patch, verify, and report.
+- If setup-wizard behavior changes, update `packages/setup-wizard/README.md`, `README.md`, `docs/getting-started/GETTING_STARTED.md`, `docs/getting-started/TROUBLESHOOTING_GUIDE.md`, and `CHANGELOG.md`.

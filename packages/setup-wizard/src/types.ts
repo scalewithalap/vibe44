@@ -26,6 +26,50 @@ export type EmailProvider = "resend" | "postmark" | "sendgrid" | "brevo";
 
 export type VoiceProvider = "elevenlabs" | "murf";
 
+export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
+
+export type WizardPhase =
+  | "preflight"
+  | "identity"
+  | "infrastructure"
+  | "secrets"
+  | "validate"
+  | "plan"
+  | "write-env"
+  | "install"
+  | "supabase-link"
+  | "db-dry-run"
+  | "db-push"
+  | "verify"
+  | "summary";
+
+export type StepStatus =
+  | "pending"
+  | "running"
+  | "success"
+  | "skipped"
+  | "degraded"
+  | "failed";
+
+export interface StepResult {
+  phase: WizardPhase;
+  status: StepStatus;
+  message: string;
+  elapsed?: number;
+  retryable?: boolean;
+  remediation?: string;
+  error?: string;
+}
+
+export interface SideEffect {
+  type: "file" | "backup" | "command";
+  phase: WizardPhase;
+  path?: string;
+  command?: string;
+  rollbackPath?: string;
+  createdAt: string;
+}
+
 // =============================================================================
 // WIZARD ANSWERS
 // =============================================================================
@@ -59,4 +103,8 @@ export interface WriteEnvOptions {
 export interface PostSetupOptions {
   skipInstall: boolean;
   skipDb: boolean;
+  packageManager?: PackageManager;
+  assumeYes?: boolean;
+  renderSummary?: boolean;
+  debug?: boolean;
 }

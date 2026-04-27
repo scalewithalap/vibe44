@@ -13,8 +13,10 @@ import { describe, it, expect, afterEach } from "vitest";
 import {
   generateEnvContent,
   generateEnvExampleContent,
-  writeEnvFiles,
   hasExistingEnvFile,
+  planEnvWrites,
+  redactEnvContent,
+  writeEnvFiles,
 } from "../generator.js";
 import {
   writeFileSync,
@@ -358,6 +360,49 @@ describe("writeEnvFiles — idempotency", () => {
     expect(content).toContain("sk_live_production_key");
     // Custom key should survive
     expect(content).toContain("CUSTOM_KEY=custom_value");
+  });
+});
+
+describe("env write planning", () => {
+  const testDir = join(tmpdir(), `setup-wizard-plan-${Date.now()}`);
+
+  afterEach(() => {
+    try {
+      rmSync(testDir, { recursive: true, force: true });
+    } catch {
+      /* ok */
+    }
+  });
+
+  it("redacts sensitive env values in dry-run previews", () => {
+    const content = [
+      "STRIPE_SECRET_KEY=sk_test_real_secret",
+      "NEXT_PUBLIC_APP_NAME=Demo",
+      "UPSTASH_REDIS_REST_TOKEN=token_1234567890",
+    ].join("\n");
+
+    const redacted = redactEnvContent(content);
+
+    expect(redacted).toContain("STRIPE_SECRET_KEY=sk_t...cret");
+    expect(redacted).toContain("NEXT_PUBLIC_APP_NAME=Demo");
+    expect(redacted).toContain("UPSTASH_REDIS_REST_TOKEN=toke...7890");
+  });
+
+  it("returns a redacted write plan without touching disk", () => {
+    mkdirSync(testDir, { recursive: true });
+    const answers = makeAnswers({
+      apiKeys: {
+        STRIPE_SECRET_KEY: "sk_test_real_secret",
+        CSRF_SECRET: "csrf_real_secret",
+      },
+    });
+
+    const plan = planEnvWrites(testDir, answers);
+
+    expect(plan.entries.map((entry) => entry.file)).toContain(".env.local");
+    expect(plan.redactedEnvContent).not.toContain("sk_test_real_secret");
+    expect(plan.redactedEnvContent).not.toContain("csrf_real_secret");
+    expect(existsSync(join(testDir, ".env.local"))).toBe(false);
   });
 });
 

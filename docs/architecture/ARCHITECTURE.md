@@ -121,7 +121,7 @@ locales/
 └── emails/               # Email content: en.ts, es.ts, fr.ts
 
 .agents/
-├── skills/               # 3 SKILL.md (backend, frontend, i18n)
+├── skills/               # 4 SKILL.md (backend, frontend, graphify, i18n)
 └── workflows/            # 18 step-by-step playbooks
 
 graphify-out/             # 🧠 Auto-generated AST knowledge graph for AI

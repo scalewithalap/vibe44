@@ -190,7 +190,7 @@ SKILL.md declares it. Every existing action reinforces it.
 
 ## ✅ Verification Checklist
 
-- [x] 3 SKILL.md files (backend, frontend, i18n) — comprehensive standards
+- [x] 4 SKILL.md files (backend, frontend, graphify, i18n) — comprehensive standards with deterministic input/output contracts
 - [x] 18 workflows — all major dev tasks covered with standardized frontmatter (`name`, `description`, `argument-hint`)
 - [x] 4 destructive workflows — `disable-model-invocation: true` prevents accidental agent execution
 - [x] System prompt — `.agents/rules/system-prompt.md` with `<investigate_before_answering>` XML-tagged anti-hallucination, progressive disclosure skill pointers, and verification mandate

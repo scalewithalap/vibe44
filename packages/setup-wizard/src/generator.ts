@@ -16,6 +16,7 @@ import type { ConflictAction } from "./messages.js";
 import { ORGS_PATCH_NOTE } from "./messages.js";
 import { FileSystemError } from "./errors.js";
 import { mergeEnvContent } from "./env-parser.js";
+import { isSensitiveEnvKey, redactSecretValue } from "./secrets.js";
 import {
   writeFileSync,
   mkdirSync,
@@ -107,11 +108,11 @@ function buildEnvLines(
   });
   lines.push({
     key: "CSRF_SECRET",
-    value: "dev_secret_csrf_do_not_use_in_prod",
+    value: k("CSRF_SECRET") || "dev_secret_csrf_do_not_use_in_prod",
   });
   lines.push({
     key: "NEXT_AUTH_SECRET",
-    value: "dev_secret_next_auth_do_not_use_in_prod",
+    value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod",
   });
   lines.push({ blank: true });
 
@@ -490,6 +491,79 @@ export interface WriteResult {
   backedUp: string[];
   merged: string[];
   skipped: string[];
+}
+
+export interface EnvWritePlanEntry {
+  file: string;
+  action: "create" | "overwrite" | "merge" | "backup" | "skip";
+  reason: string;
+}
+
+export interface EnvWritePlan {
+  entries: EnvWritePlanEntry[];
+  redactedEnvContent: string;
+  redactedExampleContent: string;
+}
+
+export function redactEnvContent(content: string): string {
+  return content
+    .split("\n")
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return line;
+
+      const eqIndex = line.indexOf("=");
+      if (eqIndex === -1) return line;
+
+      const key = line.slice(0, eqIndex).trim();
+      const value = line.slice(eqIndex + 1);
+      if (!isSensitiveEnvKey(key)) return line;
+
+      return `${line.slice(0, eqIndex + 1)}${redactSecretValue(value)}`;
+    })
+    .join("\n");
+}
+
+export function planEnvWrites(
+  projectDir: string,
+  answers: SetupAnswers,
+  options: WriteEnvOptions = {},
+  conflictAction?: ConflictAction,
+): EnvWritePlan {
+  const envPath = join(projectDir, ".env.local");
+  const examplePath = join(projectDir, ".env.local.example");
+  const action = existsSync(envPath)
+    ? conflictAction ?? (options.overwrite ? "overwrite" : "skip")
+    : "create";
+
+  const entries: EnvWritePlanEntry[] = [
+    {
+      file: ".env.local",
+      action: action === "abort" ? "skip" : action,
+      reason: existsSync(envPath)
+        ? ".env.local already exists."
+        : ".env.local will be created.",
+    },
+    {
+      file: ".env.local.example",
+      action: existsSync(examplePath) ? "overwrite" : "create",
+      reason: "Example env file contains placeholders only.",
+    },
+  ];
+
+  if (!answers.orgsEnabled) {
+    entries.push({
+      file: "lib/config/app.ts.patch",
+      action: "create",
+      reason: "Organizations disabled; manual config patch is required.",
+    });
+  }
+
+  return {
+    entries,
+    redactedEnvContent: redactEnvContent(generateEnvContent(answers)),
+    redactedExampleContent: generateEnvExampleContent(answers),
+  };
 }
 
 /**

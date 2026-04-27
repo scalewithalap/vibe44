@@ -80,6 +80,19 @@ Watch mode:
 npm test -- --watch
 ```
 
+### Setup Wizard Package
+
+Run these from `packages/setup-wizard/` when setup-wizard source, tests, package scripts, or `dist/index.js` change:
+
+```bash
+.\node_modules\.bin\vitest.cmd run
+.\node_modules\.bin\tsc.cmd --noEmit
+.\node_modules\.bin\tsup.cmd src/index.ts --format esm --clean
+node dist/index.js --dry-run --yes --skip-install --skip-db
+```
+
+Expected evidence: 12 setup-wizard test files pass, TypeScript exits 0, `dist/index.js` rebuilds, dry-run exits 0, sensitive env values remain redacted, and no `.env.local` / `.env.local.example` files are written.
+
 ## 4. E2E Tests (Playwright)
 
 // turbo

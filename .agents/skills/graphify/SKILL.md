@@ -8,6 +8,41 @@ trigger: /graphify
 
 Turn any folder of files into a navigable knowledge graph with community detection, an honest audit trail, and three outputs: interactive HTML, GraphRAG-ready JSON, and a plain-language GRAPH_REPORT.md.
 
+## Skill Contract
+
+**Input:** a repo path, file/folder corpus, GitHub URL, update request, graph query, shortest-path request, audit request, or generated graph artifact.
+
+**Output:** a deterministic graph action with exact input path, generated artifacts, skipped-sensitive count when present, command evidence, and a concise interpretation of extracted vs inferred relationships.
+
+**Hard boundaries:** do not expose skipped sensitive files, do not treat inferred edges as confirmed facts, do not run broad graph rebuilds when an incremental update satisfies the task, and do not overwrite graph artifacts outside `graphify-out/` unless the user explicitly requests it.
+
+**Agent loop:** detect corpus -> choose full/update/query/path mode -> run deterministic extraction or MCP query -> inspect generated report/graph output -> report artifacts, confidence, and follow-up commands.
+
+**Input schema:**
+
+```yaml
+task: build, update, query, path, explain, audit, or merge graph
+target: local path, GitHub URL, graph label, natural-language question, or graph artifact
+mode: default, deep, update, cluster-only, query, dfs, path, wiki, or mcp
+constraints: token budget, output formats, sensitive-file handling, or subfolder limits
+```
+
+**Output schema:**
+
+```yaml
+artifacts: graphify-out files created or read
+summary: corpus counts, command evidence, and graph confidence notes
+answers: node/edge/community findings with extracted vs inferred distinction
+residual_risk: skipped files, ambiguous edges, stale graph, or missing MCP availability
+```
+
+**Deterministic constraints:**
+
+- Prefer Graphify MCP tools for active repo queries when the server is available.
+- Prefer `graphify update .` after code changes instead of a full rebuild.
+- Read `GRAPH_REPORT.md` or `wiki/index.md` before making architecture claims from a graph.
+- Always distinguish EXTRACTED, INFERRED, and AMBIGUOUS edges in audit output.
+
 ## Usage
 
 ```

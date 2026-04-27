@@ -31,6 +31,7 @@ disable-model-invocation: true
 - Latest billing idempotency migration applied (`provider_subscription_id` and `provider_payment_id` unique indexes)
 - Payment provider webhooks configured
 - Analytics configured (`NEXT_PUBLIC_DATAFAST_WEBSITE_ID`, `NEXT_PUBLIC_DATAFAST_DOMAIN`)
+- If `packages/setup-wizard` changed, rebuild `packages/setup-wizard/dist/index.js` and run the dry-run smoke test before release.
 
 ## Vercel Deployment
 
@@ -89,3 +90,4 @@ railway run npm run db:push
 - [ ] Murf voice fetches reject private/metadata `audioFile` URLs if Murf is configured
 - [ ] Security headers present (Network → Response Headers)
 - [ ] CSP policy not blocking resources
+- [ ] Setup wizard dry-run succeeds without writing env files if the wizard package changed

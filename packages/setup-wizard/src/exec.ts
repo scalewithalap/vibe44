@@ -23,6 +23,12 @@ export interface RunOptions {
   timeout: number;
   /** Optional callback invoked for each line of stdout */
   onOutput?: (line: string) => void;
+  /** Optional callback invoked for each line of stderr */
+  onErrorOutput?: (line: string) => void;
+  /** Maximum captured stdout/stderr characters per stream */
+  maxBufferBytes?: number;
+  /** Abort the child process when this signal aborts */
+  signal?: AbortSignal;
 }
 
 export interface RunResult {
@@ -30,6 +36,8 @@ export interface RunResult {
   stdout: string;
   stderr: string;
   timedOut: boolean;
+  errorKind: "exit" | "spawn" | "timeout" | "aborted" | null;
+  outputTruncated: boolean;
   /** Wall-clock milliseconds */
   elapsed: number;
 }
@@ -50,21 +58,23 @@ export function runCommand(
     const startTime = performance.now();
     const stdoutChunks: string[] = [];
     const stderrChunks: string[] = [];
+    const maxBufferBytes = options.maxBufferBytes ?? 128_000;
     let timedOut = false;
+    let aborted = false;
+    let outputTruncated = false;
+    let settled = false;
 
-    // Use shell on Windows for npm/npx commands that need it
-    const isWindows = process.platform === "win32";
-    const needsShell = isWindows && /^(npm|npx)$/i.test(command);
+    const commandToRun = normalizeCommand(command);
 
-    const proc = spawn(command, args, {
+    const proc = spawn(commandToRun, args, {
       cwd: options.cwd,
       stdio: "pipe",
-      shell: needsShell,
+      shell: false,
     });
 
     proc.stdout.on("data", (chunk: Buffer) => {
       const text = chunk.toString();
-      stdoutChunks.push(text);
+      outputTruncated = appendBounded(stdoutChunks, text, maxBufferBytes) || outputTruncated;
       if (options.onOutput) {
         for (const line of text.split("\n").filter(Boolean)) {
           options.onOutput(line);
@@ -73,7 +83,13 @@ export function runCommand(
     });
 
     proc.stderr.on("data", (chunk: Buffer) => {
-      stderrChunks.push(chunk.toString());
+      const text = chunk.toString();
+      outputTruncated = appendBounded(stderrChunks, text, maxBufferBytes) || outputTruncated;
+      if (options.onErrorOutput) {
+        for (const line of text.split("\n").filter(Boolean)) {
+          options.onErrorOutput(line);
+        }
+      }
     });
 
     // Timeout handler: SIGTERM first, then force SIGKILL after 5s
@@ -89,24 +105,53 @@ export function runCommand(
       }, 5_000);
     }, options.timeout);
 
+    const onAbort = (): void => {
+      aborted = true;
+      proc.kill("SIGTERM");
+    };
+
+    if (options.signal) {
+      if (options.signal.aborted) {
+        onAbort();
+      } else {
+        options.signal.addEventListener("abort", onAbort, { once: true });
+      }
+    }
+
     proc.on("close", (code) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
       resolve({
         exitCode: code,
         stdout: stdoutChunks.join(""),
         stderr: stderrChunks.join(""),
         timedOut,
+        errorKind: timedOut
+          ? "timeout"
+          : aborted
+            ? "aborted"
+            : code && code !== 0
+              ? "exit"
+              : null,
+        outputTruncated,
         elapsed: performance.now() - startTime,
       });
     });
 
     proc.on("error", (err) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      options.signal?.removeEventListener("abort", onAbort);
       resolve({
         exitCode: 1,
         stdout: stdoutChunks.join(""),
         stderr: err.message,
         timedOut: false,
+        errorKind: "spawn",
+        outputTruncated,
         elapsed: performance.now() - startTime,
       });
     });
@@ -127,4 +172,26 @@ export function formatElapsed(ms: number): string {
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = Math.round(seconds % 60);
   return `${minutes}m ${remainingSeconds}s`;
+}
+
+function appendBounded(chunks: string[], text: string, maxBufferBytes: number): boolean {
+  const currentLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const remaining = maxBufferBytes - currentLength;
+
+  if (remaining <= 0) return true;
+  if (text.length <= remaining) {
+    chunks.push(text);
+    return false;
+  }
+
+  chunks.push(text.slice(0, remaining));
+  return true;
+}
+
+function normalizeCommand(command: string): string {
+  if (process.platform !== "win32") return command;
+  if (/^(npm|npx|pnpm|yarn|bun|bunx)$/i.test(command)) {
+    return `${command}.cmd`;
+  }
+  return command;
 }
