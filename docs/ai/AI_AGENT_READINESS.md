@@ -22,7 +22,7 @@ Every AI IDE that supports project-level instructions reads from `.agents/`. Thi
 │   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
 ├── skills/
 │   ├── backend/
-│   │   └── SKILL.md       ← Schema (32 tables), Server Actions, payments, auth, AI, security
+│   │   └── SKILL.md       ← Supabase SQL schema (32 tables), Server Actions, payments, auth, AI, security
 │   ├── frontend/
 │   │   └── SKILL.md       ← Design tokens, 57 components, motion physics, SSR/RSC rules
 │   └── i18n/
@@ -121,14 +121,14 @@ No magic strings. No unnamed constants. Every value traces to `lib/config.ts` or
 
 ### 4. Single Source of Truth
 
-| What       | Where                   | Controls                                    |
-| :--------- | :---------------------- | :------------------------------------------ |
-| App config | `lib/config.ts`         | Name, branding, features, billing, SEO      |
-| Pricing    | `lib/config/pricing.ts` | Plans, prices, limits, credits, rate limits |
-| Schema     | `lib/db/schema.ts`      | 32 tables (barrel from `lib/db/schema/`)    |
-| Design     | `app/globals.css`       | OKLCH, fonts, spacing, glass tokens         |
-| i18n       | `locales/frontend/`     | 14 sub-modules × 3 locales                  |
-| Flags      | `lib/config/app.ts`     | orgs, projects, i18n, affiliates            |
+| What       | Where                                      | Controls                                                    |
+| :--------- | :----------------------------------------- | :---------------------------------------------------------- |
+| App config | `lib/config.ts`                            | Name, branding, features, billing, SEO                      |
+| Pricing    | `lib/config/pricing.ts`                    | Plans, prices, limits, credits, rate limits                 |
+| Schema     | `supabase/schema.sql` + `lib/db/schema.ts` | 32 SQL tables; Drizzle domain barrel for app-managed models |
+| Design     | `app/globals.css`                          | OKLCH, fonts, spacing, glass tokens                         |
+| i18n       | `locales/frontend/`                        | 14 sub-modules × 3 locales                                  |
+| Flags      | `lib/config/app.ts`                        | orgs, projects, i18n, affiliates                            |
 
 AI never needs to search. Every constant has exactly one canonical location.
 
@@ -197,7 +197,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] Domain decomposition — average file <200 lines
 - [x] TypeScript strict — zero `any` across codebase
 - [x] Zod on all API/action boundaries
-- [x] Drizzle ORM — 32 tables, compile-time verified
+- [x] Supabase SQL + Drizzle ORM — 32-table SQL schema with compile-time Drizzle models for app code
 - [x] 4-layer comments — File → Section → Declaration → Inline
 - [x] Universal Adapters — Payments (5), Email (4), Analytics (9)
 - [x] Consistent naming — `snake_case` ↔ `camelCase` ↔ `PascalCase`

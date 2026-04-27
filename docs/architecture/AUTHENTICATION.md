@@ -7,7 +7,7 @@
 | Method              | Implementation                                       | MFA Enforced? |
 | :------------------ | :--------------------------------------------------- | :------------ |
 | Email + Password    | Supabase `signInWithPassword()`, Zod (min 8 chars)   | Yes           |
-| OAuth (5 providers) | Google, GitHub, Discord, Twitter/X, LinkedIn         | Yes           |
+| OAuth (enabled)  | Google, GitHub                                       | Yes           |
 | Magic Link          | Supabase `signInWithOtp()`, email delivery           | Yes           |
 | Passkey (WebAuthn)  | Challenge-response, 60s expiry,`passkeys` table      | Yes           |
 | TOTP MFA            | Authenticator app,`getAuthenticatorAssuranceLevel()` | —             |
@@ -60,12 +60,12 @@ if (nextLevel === "aal2" && currentLevel !== nextLevel) {
 }
 ```
 
-This ensures multi-layered enforcement: if a user has MFA enrolled, they **cannot** bypass it by using a magic link or OAuth provider that would normally only provide an `aal1` session.
+This ensures multi-layered enforcement: if a user has MFA enrolled, they **cannot** bypass it by using a magic link or enabled OAuth provider that would normally only provide an `aal1` session.
 
 Covers:
 
 - Email/password → MFA challenge before dashboard
-- OAuth (Google, GitHub, etc.) → MFA after callback
+- OAuth (Google, GitHub) → MFA after callback
 - Magic link → MFA after code exchange
 - Passkey → inline MFA after `verifyOtp()`
 
@@ -102,11 +102,11 @@ To prevent unauthorized MFA disablement on an active session, users must pass **
 ```
 "Add Passkey" in Settings → Security
     ↓
-/api/auth/passkey/register/options (60s challenge)
+/api/auth/passkey/register POST `{ "phase": "options" }`
     ↓
 Browser prompts biometric/security key
     ↓
-/api/auth/passkey/register/verify
+/api/auth/passkey/register POST `{ "phase": "verify", "response": ..., "friendlyName": ... }`
     ↓
 credential_id + public_key → passkeys table
 ```
@@ -116,11 +116,11 @@ credential_id + public_key → passkeys table
 ```
 "Sign in with Passkey"
     ↓
-/api/auth/passkey/login/options → challenge
+/api/auth/passkey/authenticate POST `{ "phase": "options" }` → challenge
     ↓
 Browser prompts biometric
     ↓
-/api/auth/passkey/login/verify → signature validated
+/api/auth/passkey/authenticate POST `{ "phase": "verify", "response": ... }` → signature validated
     ↓
 Supabase session created
     ↓
@@ -140,13 +140,15 @@ Redirect /dashboard
 
 ## 🌐 OAuth Configuration
 
-| Provider  | Callback URL              | Scopes                       |
+| Provider  | Callback URL              | Status                       |
 | :-------- | :------------------------ | :--------------------------- |
-| Google    | `{APP_URL}/auth/callback` | `email`, `profile`           |
-| GitHub    | `{APP_URL}/auth/callback` | `user:email`                 |
-| Discord   | `{APP_URL}/auth/callback` | `identify`, `email`          |
-| Twitter/X | `{APP_URL}/auth/callback` | `tweet.read`, `users.read`   |
-| LinkedIn  | `{APP_URL}/auth/callback` | `openid`, `profile`, `email` |
+| Google    | `{APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
+| GitHub    | `{APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
+| Discord   | `{APP_URL}/auth/callback` | Commented scaffold           |
+| Twitter/X | `{APP_URL}/auth/callback` | Commented scaffold           |
+| Apple     | `{APP_URL}/auth/callback` | Commented scaffold           |
+| Facebook  | `{APP_URL}/auth/callback` | Commented scaffold           |
+| LinkedIn  | `{APP_URL}/auth/callback` | Commented scaffold           |
 
 ### Setup
 
@@ -321,7 +323,7 @@ This ensures both controls are accessible on desktop, tablet, and mobile across 
 | Button Type                                          | Style                                                                                                                   |
 | :--------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | Primary Actions (Email Sign-in, Magic Link, Passkey) | `bg-primary text-primary-foreground` → hover: `hover:text-primary hover:bg-primary/5 hover:border hover:border-primary` |
-| OAuth Buttons (Google, GitHub, etc.)                 | `bg-background dark:bg-input/30` → hover: `hover:bg-accent dark:hover:bg-input/50`                                      |
+| OAuth Buttons (Google, GitHub enabled)               | `bg-background dark:bg-input/30` → hover: `hover:bg-accent dark:hover:bg-input/50`                                      |
 
 ### Mobile Logo Branding
 

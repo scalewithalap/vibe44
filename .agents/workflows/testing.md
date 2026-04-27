@@ -9,7 +9,14 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ tests.
+- Current unit test baseline: 74 files / 825+ test definitions.
+
+## Agent Execution Contract
+
+- **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
+- **Loop:** inspect Graphify/code first, read the relevant skill, patch the smallest allowed files, verify with the workflow command, then report evidence and residual risk.
+- **Tool constraints:** prefer `rg` for discovery, use existing package scripts, avoid network unless official current docs are required, and never edit unrelated files.
+- **Output:** changed files, commands run, pass/fail evidence, and any assumptions that remain unverified.
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
@@ -97,7 +104,7 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 74 files / 825+ tests
+### Unit Tests (`tests/unit/`) — 74 files / 825+ test definitions
 
 | Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
 | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
@@ -324,7 +331,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (74 files / 825+ tests)
+- [ ] All unit tests pass (74 files / 825+ test definitions)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Impersonation layout synchronization: Verify `--topbar-height` updates correctly and layout reflows without jitter during banner transitions

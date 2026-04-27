@@ -38,7 +38,7 @@
 
 ### 🔐 Authentication & Authorization
 
-- **Supabase Auth** — Handle email/password, magic links, and OAuth (Google, GitHub, Discord, Apple, Twitter+)
+- **Supabase Auth** — Handle email/password, magic links, passkeys, and enabled OAuth providers (Google, GitHub)
 - **RLS** — Enforce Row-Level Security policies on all 32 tables for data isolation
 - **Platform Super-Admin** — Use `role = 'super-admin'` in `profiles` for global management, distinct from org-level roles
 - **Organization RBAC** — Define Owner, Admin, and Member roles with hierarchical permissions
@@ -95,7 +95,7 @@
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
 - **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
-- **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 41+ public and authenticated API routes, including all Admin endpoints
+- **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 56+ public and authenticated API route files, including all Admin endpoints
 - **Data Minimization & Sanitization** — Strip raw Zod validation errors in API responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
 - **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
 - **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect platform infrastructure costs
@@ -179,7 +179,7 @@
 - **CSRF** — Enforce HMAC-bound double-submit cookie validation with user binding, future-timestamp guard, 1-hour expiry, `httpOnly` cookie, and auto-injection
 - **XSS** — Use `lib/security/xss.ts` input sanitization and per-request CSP nonces with `'strict-dynamic'`
 - **HSTS** — Enforce 2-year `max-age`, `includeSubDomains`, and `preload`
-- **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 41+ API handlers, including all Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
+- **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 56+ API route files, including all Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
 - **API Rate Limiting Extension** — Enforce rate limiting on public `docs-search` and `voice` GET endpoints to prevent resource exhaustion.
 - **Same-Origin Checkouts** — Implement `buildSameOriginUrl` in product checkout to prevent open-redirect vulnerabilities.
 - **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
@@ -226,7 +226,7 @@
 
 ### 🔧 Server Action Architecture
 
-- **`ActionResult` Type** — Use single canonical response type across all 27 server action files
+- **`ActionResult` Type** — Use single canonical response type across all 28 server action files
 - **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions. Standardize all Admin client instantiations to `createServiceRoleClient()`.
 - **Mutation Lifecycle** — Normalize audited actions to auth → Zod validation → Drizzle mutation → `revalidatePath()` / `revalidateTag(..., "max")`
 - **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and admin blog queries. Refactor queries to avoid `.select()` without field specifications.
@@ -277,7 +277,7 @@
 
 ### 📚 Documentation
 
-- **Fumadocs** — Serve content from `content/docs/` with OKLCH-themed CSS
+- **Fumadocs** — Serve MDX content from `content/` with OKLCH-themed CSS
 - **OpenAPI 3.0.3** — Deliver interactive API docs via Scalar UI
 - **3 SKILL.md** — Provide backend, frontend, and i18n architecture guides for AI agents
 - **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
@@ -328,7 +328,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Pass 825+ tests across 74 files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 825+ test definitions across 74 files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers

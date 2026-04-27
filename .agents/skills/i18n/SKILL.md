@@ -14,6 +14,16 @@ description: >-
 
 > **Knowledge Graph Context:** Use the Graphify MCP server to query the namespace routing table and component dependencies to locate the correct existing translation keys before creating new ones.
 
+### Skill Contract
+
+**Input:** a user-facing string change, validation message, transactional email copy, namespace move, new locale request, or missing-key report.
+
+**Output:** synchronized locale updates across `en`, `es`, and `fr`, a named namespace decision, and verification commands for key parity.
+
+**Hard boundaries:** never add a key to one locale only, never expose raw backend errors to users, never move namespaces without updating references, and never translate secrets, API keys, or internal diagnostics into client-shipped catalogs.
+
+**Agent loop:** locate namespace → patch all locale files → update namespace references when routing changes → run parity scripts/type checks → report gaps.
+
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**
 >

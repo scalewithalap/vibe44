@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 825+ across 74 files (826 current)       |
+| Unit Tests          | 825+ test definitions across 74 files    |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -26,7 +26,7 @@
 
 ### Audit Scope
 
-Every auth pathway: email/password, OAuth (5 providers), magic links, passkeys (WebAuthn), TOTP MFA, full session lifecycle (creation, refresh, destruction).
+Every enabled auth pathway: email/password, OAuth (Google/GitHub), magic links, passkeys (WebAuthn), TOTP MFA, full session lifecycle (creation, refresh, destruction).
 
 ### Findings
 
@@ -272,7 +272,7 @@ Limits defined in `lib/config/pricing.ts` — single source of truth.
 
 Beyond the edge middleware, an exhaustive inline `checkRateLimit(request)` higher-order function pattern enforces rate limiting at the route handler level.
 
-**Verified:** Enforced across 43+ public and authenticated API route handlers, including all Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
+**Verified:** Enforced across 56+ public and authenticated API route files, including Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
 
 ### Circuit Breaker
 

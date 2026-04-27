@@ -14,6 +14,16 @@ description: >-
 
 > **Knowledge Graph Context:** Use the Graphify MCP server to query database models, server actions, and API routes to map their dependencies before modifying backend logic.
 
+### Skill Contract
+
+**Input:** a concrete backend task, file path, failing test, route/action name, schema change request, payment/webhook change, or security concern.
+
+**Output:** a scoped implementation or review that names the touched backend surface, preserves existing factories and helpers, lists verification commands, and reports any unverified assumptions.
+
+**Hard boundaries:** do not edit UI copy without the i18n skill, do not bypass provider factories, do not invent env vars, and do not claim a provider/table/route exists until verified from code.
+
+**Agent loop:** inspect graph/code → identify ownership and trust boundary → patch the smallest backend surface → run targeted tests/type checks → summarize evidence.
+
 > [!CAUTION]
 > **Top 5 Mistakes That Cause Bugs:**
 >
@@ -54,7 +64,7 @@ description: >-
 | Payments   | Universal Adapter       | 5 providers (strategy pattern)                   |
 | Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
 | AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
-| Voice      | Universal Adapter       | TTS (29+ langs), STT (ElevenLabs/Murf)           |
+| Voice      | Universal Adapter       | TTS via ElevenLabs/Murf; STT requires ElevenLabs |
 | Queue      | Upstash QStash          | Background jobs, scheduled tasks                 |
 | Tasks      | Trigger.dev v4          | Cron jobs, retries, observability                |
 | Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
@@ -184,7 +194,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ## API Route Security Rules
 
 > [!IMPORTANT]
-> **Top 10 Rules (enforced across 78 API routes + 28 server action files):**
+> **Top 10 Rules (enforced across 64 API route files + 28 server action files):**
 >
 > 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
@@ -194,7 +204,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 6. **NEVER send PII to AI providers** — exclude `userId` and `email` from prompts
 > 7. **Validate forms with Zod** — NEVER use `as any` casts or unvalidated `FormData`
 > 8. **Use centralized `logActivity()`** — NEVER use raw `db.insert(activityLogs)`
-> 9. **Rate-limit ALL endpoints** — Implement `checkRateLimit(request)` early-return pattern across all 43+ public and authenticated API routes, including all Admin and User-management endpoints.
+> 9. **Rate-limit ALL endpoints** — Implement `checkRateLimit(request)` early-return pattern across all 56+ public and authenticated API route files, including all Admin and User-management endpoints.
 > 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`. Use index-optimized Drizzle queries (e.g. direct email lookup) instead of O(N) Supabase Admin API calls.
 > 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
 > 12. **Purchases Table Security** — The `purchases` table MUST restrict INSERT/UPDATE/DELETE to `service_role` only. All fulfillment and record creation happens via secure webhook handlers.
@@ -218,22 +228,22 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **MANDATORY:** NEVER define `ActionResult` or auth helpers locally. ALWAYS import from shared locations.
 
-| Utility                | Import                                                                                                                                            | Purpose                                                                |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------- |
-| `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                         |
-| `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                 |
-| `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                         |
-| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`               |
-| `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`          |
-| `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                 |
-| `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation       |
-| `CACHE_TTL`            | `@/lib/cache`                                                                                                                                     | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)          |
-| `getPricingTier()`     | `@/lib/config/pricing`                                                                                                                            | Returns tier config (limits, rate limits) for a given tier ID          |
-| **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed          |
-| **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping     |
-| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles       |
+| Utility                | Import                                                                                                                                            | Purpose                                                                                            |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
+| `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                                                     |
+| `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                                             |
+| `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                                                     |
+| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                           |
+| `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`                                      |
+| `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                                             |
+| `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation                                   |
+| `CACHE_TTL`            | `@/lib/cache`                                                                                                                                     | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)                                      |
+| `getPricingTier()`     | `@/lib/config/pricing`                                                                                                                            | Returns tier config (limits, rate limits) for a given tier ID                                      |
+| **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed                                      |
+| **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping                                 |
+| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles                                   |
 | **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for cleanup; fails closed before local deletion if provider cancellation fails |
-| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync            |
+| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync                                        |
 
 ---
 
@@ -365,7 +375,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 **Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
 **Admin Routes:** `/super-admin/*`, `/api/admin/*` → require `role === 'super-admin'`
 
-**Auth Methods:** Email/password, magic links, OAuth (Google, GitHub, Discord, Apple, Twitter+), Passkeys (WebAuthn), MFA (TOTP)
+**Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)
 
 **CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`
 
@@ -406,7 +416,7 @@ const TIER_LIMITS = {
 | Legal      | Provider-specific                | All 4              | `getAIProvider().generateStructuredOutput()` |
 | Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI      | `getEmbeddingProvider().generateEmbedding()` |
 | TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf AI | Unified adapter pattern                      |
-| STT        | Multi-provider                   | ElevenLabs/Murf AI | No auth (guests), diarization, event tagging |
+| STT        | ElevenLabs                       | ElevenLabs         | No auth (guests), diarization, event tagging |
 
 **Providers:**
 
@@ -561,7 +571,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 825+ tests.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 825+ test definitions.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 
@@ -617,7 +627,7 @@ This skill follows the Agent Skills progressive-disclosure model:
 NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 SUPABASE_SECRET_KEY, DATABASE_URL
 # App
-NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_APP_NAME
+NEXT_PUBLIC_APP_URL
 # Payment (choose one): PAYMENT_PROVIDER="stripe"|"polar"|"lemon-squeezy"|"dodo"|"creem"
 # Email: EMAIL_PROVIDER="sendgrid"|"resend"|"postmark"|"brevo"
 # AI: AI_PROVIDER="gemini"|"openai"|"anthropic"|"deepseek"

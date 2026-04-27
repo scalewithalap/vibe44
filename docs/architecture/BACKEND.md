@@ -201,7 +201,7 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 
 | Route                          | Method | Purpose                                                |
 | :----------------------------- | :----- | :----------------------------------------------------- |
-| `/api/auth/callback`           | GET    | OAuth/magic link exchange (PKCE)                       |
+| `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE) |
 | `/api/health`                  | GET    | Service health (DB, auth, payments)                    |
 | `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
 | `/api/rpc/[...path]`           | ALL    | oRPC typed API                                         |
@@ -213,7 +213,7 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                  |
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                |
 | `/api/chat`                    | POST   | AI chat (SSE streaming)                                                                |
-| `/api/voice/*`                 | POST   | TTS/STT (Universal Voice Adapter - ElevenLabs, Murf)                    |
+| `/api/voice/*`                 | POST   | Voice TTS via ElevenLabs/Murf; STT requires ElevenLabs                  |
 | `/api/admin/*`                 | ALL    | Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)         |
 
 ---

@@ -18,7 +18,26 @@ After querying the graph, strictly read the relevant skill files based on the ta
 - **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
 - **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
 
-Cross-reference `lib/config.ts` and `lib/db/schema.ts` for pricing tiers, feature flags, and table definitions. Read only the skills relevant to the current task — do not load all three for every request.
+Cross-reference `lib/config.ts`, `lib/config/`, `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql` for pricing tiers, feature flags, Drizzle models, and the full SQL schema. Read only the skills relevant to the current task — do not load all three for every request.
+
+## Agentic Execution Loop
+
+For every task, run this loop explicitly:
+
+1. **Orient** — identify the domain, relevant skill, workflow, code owner files, and trust boundary.
+2. **Inspect** — read Graphify/code/docs before proposing behavior; never infer from file names alone.
+3. **Plan narrowly** — state the smallest files that must change and the verification command.
+4. **Patch surgically** — preserve local patterns, feature gates, factories, i18n, and pricing economics.
+5. **Verify** — run targeted tests/type checks or state the exact blocker.
+6. **Report** — summarize changed surfaces, evidence, and remaining risk.
+
+## Tool Constraints
+
+- Prefer Graphify MCP for dependency discovery when available.
+- Prefer `rg` / targeted file reads over broad directory dumps.
+- Use package scripts from `package.json`; do not invent commands.
+- Do not use network access unless a task needs current third-party docs or official API behavior.
+- Do not alter source code when the user asks for documentation-only changes.
 
 ## Workflow Discovery
 
@@ -30,9 +49,9 @@ Before implementing any feature, check `.agents/workflows/` for an existing play
 
 Never speculate about code you have not opened. Read relevant files BEFORE answering.
 
-- NEVER invent table names, columns, or types. Reference `lib/db/schema/` domain files (14 files total).
+- NEVER invent table names, columns, or types. Reference `supabase/schema.sql` for the full SQL schema and `lib/db/schema/` domain files for Drizzle models.
 - NEVER guess pricing tier IDs. Use: `"free" | "starter" | "pro"` from `lib/config/pricing.ts`.
-- NEVER assume environment variables exist. Check `.env.example`.
+- NEVER assume environment variables exist. Check `.env.example` and the factory/config file that reads the variable.
 - NEVER use the `any` type. TypeScript 6 strict mode is enforced.
 - NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
 - NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
@@ -122,7 +141,7 @@ After completing implementation, verify your work:
 - Run `npx tsc --noEmit` to catch type errors
 - Run the relevant test suite if tests exist for the modified area
 - Confirm the build succeeds before marking work as complete
-- Current unit test baseline: 74 files / 825+ tests.
+- Current unit test baseline: 74 files / 825+ test definitions.
 
 ## Agent File Maintenance
 

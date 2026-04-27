@@ -14,6 +14,16 @@ description: >-
 
 > **Knowledge Graph Context:** Use the Graphify MCP server to discover existing UI components and their props to ensure high reuse and consistent design implementation before writing new React components.
 
+### Skill Contract
+
+**Input:** a UI task, page/component path, design issue, responsive bug, accessibility concern, chart/form/dashboard change, or marketing/auth/admin surface request.
+
+**Output:** a component-level patch that reuses existing primitives, preserves i18n boundaries, states responsive/accessibility verification, and names every altered route or component.
+
+**Hard boundaries:** do not hardcode user-facing strings, do not add new design systems, do not alter backend contracts without the backend skill, and do not document UI affordances that are not visible in `app/` or `components/`.
+
+**Agent loop:** inspect route/component inventory → reuse existing primitives → patch smallest UI surface → verify desktop/mobile and keyboard behavior → report evidence.
+
 > [!CAUTION]
 > **Top 7 Frontend Mistakes:**
 >

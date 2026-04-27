@@ -29,7 +29,11 @@ Run the interactive CLI wizard:
 npx setup-wizard
 ```
 
-The wizard walks you through 10 questions:
+The wizard runs a 3-group prompt flow:
+
+1. **Project Identity** — project slug, display name, and support email.
+2. **Infrastructure** — payment provider, AI provider, email provider, organization toggle, voice toggle, and voice provider when voice is enabled.
+3. **API Keys** — only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices.
 
 1. **Project Name** — your SaaS brand
 2. **Project URL** — production domain or `http://localhost:3000`
@@ -77,7 +81,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 npm run db:push
 ```
 
-Creates all 32 tables, indexes, and SQL functions. The setup wizard auto-installs Supabase CLI (`supabase@latest`) as a devDependency before pushing. See [DATABASE.md](../architecture/DATABASE.md).
+Creates the current Supabase SQL schema: 32 tables, indexes, RLS policies, SQL functions, and pgvector support. If you choose the setup wizard's database push path, it installs Supabase CLI (`supabase@latest`) as a devDependency before running `npx supabase db push`; this standalone command uses Drizzle Kit. See [DATABASE.md](../architecture/DATABASE.md).
 
 ### Apply RLS
 

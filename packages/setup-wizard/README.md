@@ -2,7 +2,7 @@
 
 > Interactive setup wizard for [Vibe44](https://vibe44.com) — configure your AI SaaS in minutes, not hours.
 
-Replaces manual `.env` file configuration with a guided wizard that collects your project info, selects providers, and generates everything you need to start building.
+Replaces manual `.env` file configuration with a guided wizard that collects your project info, selects providers, writes environment files, and optionally runs install + Supabase schema push from the current repository root.
 
 ## Quick Start
 
@@ -14,7 +14,9 @@ npm run setup-wizard
 
 ## How It Works
 
-The CLI runs a **3-step interactive wizard** powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
+The CLI runs in-place and executes this exact flow: Commander parses flags, `runPrompts()` collects answers, `writeEnvFiles()` writes generated files, and `runPostSetup()` optionally installs dependencies, prompts for database push, and prints a summary.
+
+The interactive prompt layer is a **3-group wizard** powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
 ### Step 1 — Project Identity
 
@@ -108,7 +110,7 @@ The wizard generates `.env.local` with the following sections, matching the stru
 
 | Section                        | Description                                                    |
 | ------------------------------ | -------------------------------------------------------------- |
-| **Application**                | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`                  |
+| **Application**                | `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME` (generated; runtime branding still comes from `lib/config/app.ts`) |
 | **Security**                   | `CSRF_SECRET`, `NEXT_AUTH_SECRET` (dev defaults)               |
 | **Environment**                | `NODE_ENV=development`                                         |
 | **Supabase**                   | Project URL, publishable key, secret key                       |
@@ -129,7 +131,7 @@ The wizard generates `.env.local` with the following sections, matching the stru
 | ------------------- | ------------------------------------------ |
 | `--skip-install`    | Skip the `npm install` step                |
 | `--skip-db`         | Skip Supabase schema push                  |
-| `--skip-validation` | Skip API key validation                    |
+| `--skip-validation` | Accepted by the CLI parser; no validation step runs in the current implementation |
 | `--yes`             | Accept all defaults (non-interactive / CI) |
 | `-v, --version`     | Print CLI version                          |
 | `-h, --help`        | Print usage information                    |
@@ -164,12 +166,15 @@ The generated `.env.local` includes pre-populated security fields:
 
 ## Post-Setup Steps
 
-After the wizard completes, it optionally:
+After the wizard writes files, `runPostSetup()` optionally:
 
-1. **Runs `npm install`** — installs all dependencies (skip with `--skip-install`)
-2. **Installs Supabase CLI** — runs `npm install --save-dev supabase@latest` automatically before schema push
-3. **Pushes Supabase schema** — runs `npx supabase db push` if Supabase keys are provided (skip with `--skip-db`)
-4. **Prints a summary** — shows your selected configuration and next steps
+1. **Runs `npm install`** — installs all dependencies unless `--skip-install` is set
+2. **Checks Supabase key presence** — requires `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY` before offering DB push
+3. **Prompts for schema push** — asks "Push database schema to Supabase now?" unless `--skip-db` is set or keys are missing
+4. **Installs Supabase CLI** — runs `npm install --save-dev supabase@latest` only after you accept the schema push prompt
+5. **Pushes Supabase schema** — runs `npx supabase db push`
+6. **Warns about org patching** — prints the manual `config.features.organizations = false` note when organizations were disabled
+7. **Prints a summary** — shows selected provider configuration and next steps
 
 > The CLI runs in-place — no `cd` navigation is required. Your `.env.local` is generated in the current directory.
 

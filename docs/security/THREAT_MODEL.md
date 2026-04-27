@@ -44,7 +44,7 @@ graph TB
 
 ## 1. 🔐 Authentication Flow
 
-**Scope:** Email + password, OAuth (Google/GitHub/Discord), magic link, passkeys, MFA (TOTP).
+**Scope:** Email + password, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), magic link, passkeys, MFA (TOTP).
 
 | Threat               | Category            | Mitigation                                                                   | Status |
 | :------------------- | :------------------ | :--------------------------------------------------------------------------- | :----- |

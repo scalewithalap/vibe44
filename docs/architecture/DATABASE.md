@@ -1,6 +1,6 @@
 # 🗄️ Database
 
-> PostgreSQL 15 via Supabase. 32 tables. Drizzle ORM. RLS on every table. pgvector for RAG.
+> PostgreSQL 15 via Supabase. 32 SQL tables. Drizzle ORM for app-managed models. RLS on every table. pgvector for RAG.
 
 ## 📋 Schema Overview
 

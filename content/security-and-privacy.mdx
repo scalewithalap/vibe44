@@ -1,6 +1,6 @@
 ---
 title: Security & Privacy
-description: How we protect your data — OWASP-compliant, RLS on all 29 tables, and comprehensive privacy practices.
+description: How we protect your data — OWASP-compliant, RLS on all 32 SQL tables, and comprehensive privacy practices.
 ---
 
 # Security & Privacy
@@ -17,7 +17,7 @@ Your data security is our top priority. This page outlines the measures we take 
 We use industry-standard authentication to keep your account safe:
 
 - **Email & Password** — Passwords are hashed using bcrypt; we never store plain-text passwords. A password strength meter helps you create strong passwords.
-- **Social Login** — Sign in with Google, GitHub, Discord, Apple, or Twitter via secure OAuth 2.0 flows.
+- **Social Login** — Sign in with Google or GitHub via secure OAuth 2.0 flows.
 - **Magic Links** — Passwordless email login with single-use links.
 - **Passkeys (WebAuthn)** — Passwordless biometric login using fingerprint or face recognition.
 - **Multi-Factor Authentication (MFA)** — Optional TOTP-based second factor via authenticator apps. When enabled, MFA is **enforced universally** — across email login, social login, magic links, and passkeys.
@@ -39,7 +39,7 @@ We use industry-standard authentication to keep your account safe:
 
 ## Access Control
 
-- **Row-Level Security (RLS)** — Database-level policies on **all 29 tables** ensure you can only access your own data. Even if a query is malformed, the database itself prevents unauthorized access.
+- **Row-Level Security (RLS)** — Database-level policies on **all 32 SQL tables** ensure you can only access your own data. Even if a query is malformed, the database itself prevents unauthorized access.
 - **Role-Based Permissions** — Organization features use role-based access (Owner, Admin, Member) to control who can do what. → [Full permissions table](/docs/organizations#roles--permissions)
 
 ## OWASP Compliance

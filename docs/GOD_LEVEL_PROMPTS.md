@@ -154,7 +154,7 @@ After completing implementation, verify your work:
 - Run `npx tsc --noEmit` to catch type errors
 - Run the relevant test suite if tests exist for the modified area
 - Confirm the build succeeds before marking work as complete
-- Current unit test baseline: 74 files / 825+ tests.
+- Current unit test baseline: 74 files / 825+ test definitions.
 
 ## Agent File Maintenance
 

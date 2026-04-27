@@ -1,6 +1,6 @@
 # Database Schema Reference (32 tables)
 
-> **Source of truth**: `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`). All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE.
+> **Source of truth**: `supabase/schema.sql` defines the full 32-table SQL schema; `lib/db/schema/` domain files (barrel: `lib/db/schema.ts`) define the Drizzle-managed application tables. All tables use UUID PKs, timestamptz, text over varchar. Hard deletes with CASCADE where explicitly declared.
 
 | Table                      | Purpose                       | Key Columns                                                           |
 | :------------------------- | :---------------------------- | :-------------------------------------------------------------------- |
@@ -35,11 +35,11 @@
 | `passkeys`                 | WebAuthn credentials          | `credential_id`, `public_key`, `counter`                              |
 | `webauthn_challenges`      | Challenge tokens (60s expiry) | `challenge`, `expires_at`                                             |
 | `auth_events`              | Retained security event log   | `event_type`, `user_id`, `ip_address`, `severity`, `metadata`         |
+| `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
 
 `activity_logs` are user-scoped and can cascade with profile deletion.
 Privacy-minimized audit facts that must survive deletion, including
 `account_deleted`, belong in `auth_events`.
-| `user_legal_consents`      | GDPR consent tracking         | `user_id`, `document_type`, `version`, `consented_at`                 |
 
 ## Critical SQL Functions
 

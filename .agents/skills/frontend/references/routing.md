@@ -6,9 +6,10 @@ This is the route reference for `.agents/skills/frontend/SKILL.md`. Update it wh
 
 ```
 app/
-├── (marketing)/          # Public: landing, pricing, blog, contact, docs (Fumadocs)
-├── (auth)/               # Login, signup, forgot-password, reset-password, magic-link, invite, verified
+├── (marketing)/          # Public: landing, pricing, blog, contact, legal, system
+├── (auth)/               # Login, signup, forgot-password, reset-password, invite, verified
 ├── (protected)/          # Dashboard, billing, super-admin, onboarding
+├── docs/                 # Fumadocs documentation site
 └── api/                  # API routes
 ```
 
@@ -18,7 +19,7 @@ app/
 | :---------------------------- | :--------------------------------------- |
 | `app/layout.tsx`              | Fonts, ThemeProvider, MotionProvider     |
 | `(marketing)/layout.tsx`      | Header, Footer                           |
-| `(marketing)/docs/layout.tsx` | Fumadocs DocsLayout (sidebar, search, TOC) |
+| `app/docs/layout.tsx`         | Fumadocs DocsLayout (sidebar, search, TOC) |
 | `(auth)/layout.tsx`           | Centered card layout                     |
 | `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
 
@@ -31,15 +32,16 @@ app/
 - `/blog` — Blog list + individual posts
 - `/contact` — Contact form
 - `/docs` — Fumadocs documentation site
-- `/waitlist` — Pre-launch signup
+- `/system` — Public health/status page
 
 ### Auth Routes
 
-- `/login` — Email/password + OAuth + Passkeys + MFA
+- `/login` — Email/password + Google/GitHub OAuth + Passkeys + MFA
 - `/signup` — Registration with email verification
 - `/forgot-password` — Password reset flow
 - `/reset-password` — New password form
-- `/magic-link` — Magic link confirmation
+- `/invite/[token]` — Organization invitation acceptance
+- `/verified` — Email verification success state
 
 ### Protected Routes
 
@@ -49,7 +51,7 @@ app/
 - `/dashboard/affiliate` — Affiliate dashboard
 - `/billing` — Subscription management
 - `/onboarding` — Multi-step user onboarding
-- `/admin` — Super-admin panel
+- `/super-admin` — Super-admin panel
 
 Billing and checkout return URLs must stay same-origin. Approved return paths are
 `/checkout/success`, `/pricing`, `/billing`, `/dashboard/settings`, and

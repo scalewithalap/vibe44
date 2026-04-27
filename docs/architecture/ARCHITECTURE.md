@@ -14,7 +14,7 @@
 | Payments        | Universal Adapter (5 providers)         | Strategy pattern, env var swap                      |
 | AI              | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek                 |
 | Embeddings      | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                     |
-| Voice           | Universal Adapter (2 providers)         | ElevenLabs, Murf AI (TTS + STT via Web Audio API)   |
+| Voice           | Universal Adapter (2 providers)         | ElevenLabs/Murf TTS; STT requires ElevenLabs        |
 | Email           | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                   |
 | Analytics       | Universal Adapter (9 providers)         | Swap via env var                                    |
 | Rate Limiting   | Upstash Redis                           | Edge middleware, circuit breaker                    |
@@ -85,7 +85,7 @@ app/
 │   │   └── settings/     # Profile, security (MFA/passkeys), notifications, activity
 │   └── super-admin/      # 16 admin module routes
 └── api/
-    ├── auth/callback/    # OAuth + magic link code exchange
+    ├── auth/callback/    # OAuth, magic link, password-reset code exchange
     ├── health/           # Service health endpoint
     ├── rpc/[...path]/    # oRPC handler (type-safe API)
     └── webhooks/         # Payment webhooks (stripe, polar, lemon-squeezy, dodo, creem)
@@ -191,7 +191,7 @@ Top-K context injected into AI provider prompt
     ↓
 getAIProvider().streamChat() responds (in detected language)
     ↓
-[Optional] Voice Provider (ElevenLabs / Murf) TTS → speech (29+ languages)
+[Optional] Voice Provider (ElevenLabs / Murf) TTS → speech; STT only when ElevenLabs is configured
     ↓
 Response → chat widget (Web Audio API)
 ```
