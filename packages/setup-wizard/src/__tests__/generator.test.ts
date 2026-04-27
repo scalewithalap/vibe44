@@ -9,9 +9,23 @@
  * =============================================================================
  */
 
-import { describe, it, expect } from "vitest";
-import { generateEnvContent, generateEnvExampleContent } from "../generator.js";
-import type { SetupAnswers } from "../prompts.js";
+import { describe, it, expect, afterEach } from "vitest";
+import {
+  generateEnvContent,
+  generateEnvExampleContent,
+  writeEnvFiles,
+  hasExistingEnvFile,
+} from "../generator.js";
+import {
+  writeFileSync,
+  existsSync,
+  readFileSync,
+  mkdirSync,
+  rmSync,
+} from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import type { SetupAnswers } from "../types.js";
 
 // =============================================================================
 // FIXTURES
@@ -27,6 +41,7 @@ function makeAnswers(overrides: Partial<SetupAnswers> = {}): SetupAnswers {
     emailProvider: "resend",
     orgsEnabled: true,
     voiceEnabled: false,
+    voiceProvider: "elevenlabs",
     apiKeys: {
       NEXT_PUBLIC_SUPABASE_URL: "https://test.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_pub_test",
@@ -240,5 +255,131 @@ describe("generateEnvExampleContent", () => {
     const content = generateEnvExampleContent(answers);
 
     expect(content).toContain("https://your-project.supabase.co");
+  });
+});
+
+// =============================================================================
+// IDEMPOTENCY TESTS
+// =============================================================================
+
+describe("writeEnvFiles — idempotency", () => {
+  const testDir = join(tmpdir(), `setup-wizard-test-${Date.now()}`);
+
+  afterEach(() => {
+    try {
+      rmSync(testDir, { recursive: true, force: true });
+    } catch {
+      /* ok */
+    }
+  });
+
+  function setup() {
+    mkdirSync(testDir, { recursive: true });
+    return makeAnswers();
+  }
+
+  it("dry-run returns file names without writing", () => {
+    const answers = setup();
+    const result = writeEnvFiles(testDir, answers, { dryRun: true });
+
+    expect(result.filesWritten).toContain(".env.local (dry-run)");
+    expect(existsSync(join(testDir, ".env.local"))).toBe(false);
+  });
+
+  it("creates .env.local and .env.local.example on fresh directory", () => {
+    const answers = setup();
+    const result = writeEnvFiles(testDir, answers);
+
+    expect(result.filesWritten).toContain(".env.local");
+    expect(result.filesWritten).toContain(".env.local.example");
+    expect(existsSync(join(testDir, ".env.local"))).toBe(true);
+    expect(existsSync(join(testDir, ".env.local.example"))).toBe(true);
+  });
+
+  it("abort skips writing when file exists", () => {
+    const answers = setup();
+    writeFileSync(join(testDir, ".env.local"), "EXISTING=value\n", "utf-8");
+
+    const result = writeEnvFiles(testDir, answers, {}, "abort");
+
+    expect(result.skipped).toContain(".env.local");
+    // Original content should be preserved
+    const content = readFileSync(join(testDir, ".env.local"), "utf-8");
+    expect(content).toBe("EXISTING=value\n");
+  });
+
+  it("overwrite replaces existing file", () => {
+    const answers = setup();
+    writeFileSync(join(testDir, ".env.local"), "OLD=value\n", "utf-8");
+
+    const result = writeEnvFiles(
+      testDir,
+      answers,
+      { overwrite: true },
+      "overwrite",
+    );
+
+    expect(result.filesWritten).toContain(".env.local");
+    const content = readFileSync(join(testDir, ".env.local"), "utf-8");
+    expect(content).not.toContain("OLD=value");
+    expect(content).toContain("STRIPE_SECRET_KEY");
+  });
+
+  it("backup creates timestamped copy before overwriting", () => {
+    const answers = setup();
+    writeFileSync(
+      join(testDir, ".env.local"),
+      "BACKUP_TEST=original\n",
+      "utf-8",
+    );
+
+    const result = writeEnvFiles(testDir, answers, {}, "backup");
+
+    expect(result.backedUp.length).toBe(1);
+    expect(result.backedUp[0]).toContain(".env.local.backup.");
+    // Backup file should contain original content
+    const backupContent = readFileSync(result.backedUp[0], "utf-8");
+    expect(backupContent).toBe("BACKUP_TEST=original\n");
+  });
+
+  it("merge preserves existing values and appends new keys", () => {
+    const answers = setup();
+    writeFileSync(
+      join(testDir, ".env.local"),
+      "STRIPE_SECRET_KEY=sk_live_production_key\nCUSTOM_KEY=custom_value\n",
+      "utf-8",
+    );
+
+    const result = writeEnvFiles(testDir, answers, {}, "merge");
+
+    expect(result.merged).toContain(".env.local");
+    const content = readFileSync(join(testDir, ".env.local"), "utf-8");
+    // Original value should be preserved
+    expect(content).toContain("sk_live_production_key");
+    // Custom key should survive
+    expect(content).toContain("CUSTOM_KEY=custom_value");
+  });
+});
+
+describe("hasExistingEnvFile", () => {
+  const testDir = join(tmpdir(), `setup-wizard-detect-${Date.now()}`);
+
+  afterEach(() => {
+    try {
+      rmSync(testDir, { recursive: true, force: true });
+    } catch {
+      /* ok */
+    }
+  });
+
+  it("returns false when no .env.local exists", () => {
+    mkdirSync(testDir, { recursive: true });
+    expect(hasExistingEnvFile(testDir)).toBe(false);
+  });
+
+  it("returns true when .env.local exists", () => {
+    mkdirSync(testDir, { recursive: true });
+    writeFileSync(join(testDir, ".env.local"), "KEY=val", "utf-8");
+    expect(hasExistingEnvFile(testDir)).toBe(true);
   });
 });

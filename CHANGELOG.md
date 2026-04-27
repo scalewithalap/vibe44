@@ -282,7 +282,19 @@
 - **3 SKILL.md** — Provide backend, frontend, and i18n architecture guides for AI agents
 - **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
 - **18 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
-- **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping.
+- **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping
+- **Wizard Preset System** — Add 6 preset configurations (minimal, indie, starter, eu, agency, enterprise) for one-command setup via `--preset <name>`
+- **Wizard Env Import** — Support `--from-env <path>` to import API keys from existing `.env` files for migration and staging workflows
+- **Wizard Dry-Run Mode** — Preview generated `.env.local` and `.env.local.example` to stdout without writing to disk via `--dry-run`
+- **Wizard State Recovery** — Persist wizard progress to `~/.vibe44/state.json` after each prompt group; resume interrupted sessions with `--resume` (API keys are never persisted)
+- **Wizard Conflict Resolution** — Detect existing `.env.local` and prompt for 4-strategy resolution: Merge (preserve values, add new keys), Backup & Overwrite (timestamped backup), Overwrite, or Abort
+- **Wizard CI/CD Support** — Combine `--yes --overwrite` for fully non-interactive pipelines; skip post-setup steps with `--skip-install` and `--skip-db`
+- **Wizard API Key Validation** — Validate 20+ API key formats (prefix, length, pattern) in real time without network calls via a provider-keyed validator registry
+- **Wizard Typed Error Hierarchy** — Implement `SetupWizardError` base class with `CancelError`, `FileSystemError`, `ValidationError`, and `TimeoutError` subclasses with remediation hints
+- **Wizard Env Parser + Merge Engine** — Parse `.env` files with comment/quote handling and merge new content preserving non-empty existing values
+- **Wizard Branded CLI** — Display Vibe44 ASCII art logo, color-coded provider status badges, and elapsed-time tracking in the summary output
+- **Wizard Async Spawn Wrapper** — Stream child process output with configurable timeout and typed error propagation
+- **Wizard Test Coverage** — Cover 81 test definitions across 7 test files (generator idempotency, presets, validation, state, errors, exec, env-parser)
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
 ### 📢 Marketing Pages

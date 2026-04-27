@@ -1,0 +1,11 @@
+# .graphifyignore
+
+.next/
+.source/
+node_modules/
+packages/setup-wizard/node_modules/
+packages/setup-wizard/dist/
+docs/
+.agents/
+.env.local
+graphify-out/*

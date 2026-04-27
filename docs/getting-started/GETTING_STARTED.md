@@ -29,22 +29,11 @@ Run the interactive CLI wizard:
 npx setup-wizard
 ```
 
-The wizard runs a 3-group prompt flow:
+The wizard runs a **3-group prompt flow** powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
 1. **Project Identity** — project slug, display name, and support email.
-2. **Infrastructure** — payment provider, AI provider, email provider, organization toggle, voice toggle, and voice provider when voice is enabled.
-3. **API Keys** — only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices.
-
-1. **Project Name** — your SaaS brand
-2. **Project URL** — production domain or `http://localhost:3000`
-3. **Supabase URL** — from Dashboard → Settings → API
-4. **Supabase Publishable Key** — `sb_publishable_...`
-5. **Supabase Secret Key** — `sb_secret_...`
-6. **Database URL** — PostgreSQL connection string
-7. **AI Provider** — Gemini, OpenAI, Anthropic, or DeepSeek
-8. **Email Provider** — SendGrid, Resend, Postmark, or Brevo
-9. **Payment Provider** — Stripe, Polar, LemonSqueezy, Dodo, or Creem
-10. **Analytics Provider** — DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, or Vemetric
+2. **Infrastructure** — payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
+3. **API Keys** — only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Each key is validated against 20+ format patterns in real time.
 
 The wizard generates two files:
 
@@ -53,13 +42,29 @@ The wizard generates two files:
 
 > The wizard runs in-place — no `cd` navigation is required.
 
+**Skip the interactive flow with presets:**
+
+```bash
+npx setup-wizard --preset indie       # Solo founder (Stripe + Gemini + Resend)
+npx setup-wizard --preset eu          # EU-optimized (Polar + Gemini + Brevo)
+npx setup-wizard --preset agency      # Full-featured (Stripe + OpenAI + SendGrid + voice)
+```
+
+**Import keys from an existing environment:**
+
+```bash
+npx setup-wizard --from-env .env.production
+```
+
 For CI/automated environments:
 
 ```bash
-npx setup-wizard --yes --skip-install
+npx setup-wizard --yes --overwrite --skip-install
 ```
 
-`--yes` accepts defaults. `--skip-install` skips `npm install`.
+`--yes` accepts defaults. `--overwrite` forces file replacement. `--skip-install` skips `npm install`.
+
+> 💡 If interrupted, resume with `npx setup-wizard --resume`. Progress is checkpointed to `~/.vibe44/state.json` (API keys are never persisted).
 
 Everything beyond Supabase is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
 

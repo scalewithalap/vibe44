@@ -18,8 +18,34 @@ import pc from "picocolors";
 export const BRAND = "setup-wizard";
 export const VERSION = "1.0.0";
 
-export const INTRO_BANNER = `${pc.bgCyan(pc.black(` ${BRAND} v${VERSION} `))}`;
+const LOGO = [
+  pc.cyan("  ╦  ╦ ╦ ╔╗  ╔═╗ ╦ ╦ ╦ ╦"),
+  pc.cyan("  ╚╗╔╝ ║ ╠╩╗ ║╣  ╚═╣ ╚═╣"),
+  pc.cyan("   ╚╝  ╩ ╚═╝ ╚═╝   ╩   ╩"),
+].join("\n");
+
+export const INTRO_BANNER = `\n${LOGO}\n${pc.dim(`  setup-wizard v${VERSION}`)}\n`;
 export const OUTRO_SUCCESS = `Problems? ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`;
+
+// =============================================================================
+// STEP PROGRESS
+// =============================================================================
+
+export function stepHeader(
+  current: number,
+  total: number,
+  label: string,
+): string {
+  return `${pc.dim(`[${current}/${total}]`)} ${pc.bold(label)}`;
+}
+
+export function keyProgress(
+  current: number,
+  total: number,
+  label: string,
+): string {
+  return `${pc.dim(`(${current}/${total})`)} ${label}`;
+}
 
 // =============================================================================
 // GROUP LABELS
@@ -239,6 +265,66 @@ export const DB_PUSH_FAIL =
 export const ORGS_PATCH_NOTE = `Apply this patch manually or set config.features.organizations = false in lib/config/app.ts`;
 
 // =============================================================================
+// IDEMPOTENCY / FILE CONFLICT
+// =============================================================================
+
+export const ENV_CONFLICT_MSG =
+  ".env.local already exists. What would you like to do?";
+export const ENV_CONFLICT_OPTIONS = [
+  {
+    value: "merge" as const,
+    label: "Merge",
+    hint: "Keep existing values, add new keys only",
+  },
+  {
+    value: "backup" as const,
+    label: "Backup & overwrite",
+    hint: "Save .env.local.backup.{timestamp}, then overwrite",
+  },
+  {
+    value: "overwrite" as const,
+    label: "Overwrite",
+    hint: "Replace the entire file",
+  },
+  {
+    value: "abort" as const,
+    label: "Abort",
+    hint: "Keep existing file, skip writing",
+  },
+] as const;
+
+export type ConflictAction = "merge" | "backup" | "overwrite" | "abort";
+
+// =============================================================================
+// RESUME / CHECKPOINT
+// =============================================================================
+
+export const RESUME_FOUND_MSG =
+  "Previous setup session found. Resume from where you left off?";
+export const RESUME_CLEARED = "Previous session cleared. Starting fresh.";
+
+// =============================================================================
+// VALIDATION
+// =============================================================================
+
+export const VALIDATION_HEADER = "Validating API key formats...";
+export const VALIDATION_PASS = "All API keys passed format validation.";
+export const VALIDATION_WARN =
+  "Some API keys have format issues (see above). You can fix them in .env.local later.";
+
+// =============================================================================
+// ELAPSED TIME
+// =============================================================================
+
+export function elapsedMessage(ms: number): string {
+  const seconds = ms / 1_000;
+  if (seconds < 60) return `Done in ${seconds.toFixed(1)}s`;
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.round(seconds % 60);
+  return `Done in ${minutes}m ${remainingSeconds}s`;
+}
+
+// =============================================================================
 // SUMMARY
 // =============================================================================
 
@@ -249,20 +335,28 @@ export function summaryBox(opts: {
   emailProvider: string;
   orgsEnabled: boolean;
   voiceEnabled: boolean;
+  apiKeyCount?: number;
+  validationPassed?: boolean;
 }): string {
+  const badge = (label: string, value: string, active = true) =>
+    `  ${pc.dim(label.padEnd(10))} ${active ? pc.green(value) : pc.yellow(value)}`;
+
+  const status = (enabled: boolean) =>
+    enabled ? pc.green("● enabled") : pc.dim("○ disabled");
+
   return [
     `✅ ${pc.bold(opts.projectName)} is ready.`,
     "",
-    `Payment:  ${opts.paymentProvider}`,
-    `AI:       ${opts.aiProvider}`,
-    `Email:    ${opts.emailProvider}`,
-    `Orgs:     ${opts.orgsEnabled ? "enabled" : "disabled"}`,
-    `Voice:    ${opts.voiceEnabled ? "enabled" : "disabled"}`,
+    badge("Payment", opts.paymentProvider),
+    badge("AI", opts.aiProvider),
+    badge("Email", opts.emailProvider),
+    `  ${pc.dim("Orgs".padEnd(10))} ${status(opts.orgsEnabled)}`,
+    `  ${pc.dim("Voice".padEnd(10))} ${status(opts.voiceEnabled)}`,
     "",
-    `Next steps:`,
-    `  1. npm run dev`,
-    `  2. Open ${pc.cyan("http://localhost:3000")}`,
+    `  ${pc.bold("Next steps:")}`,
+    `  ${pc.dim("1.")} npm run dev`,
+    `  ${pc.dim("2.")} Open ${pc.cyan("http://localhost:3000")}`,
     "",
-    `Docs: ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`,
+    `  ${pc.dim("Docs:")} ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`,
   ].join("\n");
 }

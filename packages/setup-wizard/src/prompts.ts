@@ -6,10 +6,27 @@
  * Three-group interactive wizard using @clack/prompts.
  * Exports `runPrompts()` — returns a typed `SetupAnswers` object.
  *
+ * Changes from v1:
+ *  - Types imported from ./types.ts (single source of truth)
+ *  - CancelError thrown instead of process.exit() (testable, composable)
+ *  - Step progress counter: [1/4] Project Identity
+ *  - API key counter: (3/8) STRIPE_SECRET_KEY
+ *  - Checkpoint support for --resume
+ *  - Validation integration via --skip-validation flag
+ *
  * =============================================================================
  */
 
 import * as p from "@clack/prompts";
+import type {
+  SetupAnswers,
+  PaymentProvider,
+  AiProvider,
+  EmailProvider,
+  VoiceProvider,
+} from "./types.js";
+import { CancelError } from "./errors.js";
+import { validateApiKeys } from "./validator.js";
 import {
   PROJECT_NAME_MSG,
   PROJECT_NAME_PLACEHOLDER,
@@ -31,35 +48,18 @@ import {
   VOICE_PROVIDERS,
   VOICE_ENABLED_NOTE,
   API_KEY_SKIP_HINT,
+
+  VALIDATION_PASS,
+  VALIDATION_WARN,
   apiKeyLabel,
+  stepHeader,
+  keyProgress,
 } from "./messages.js";
+import { saveCheckpoint } from "./state.js";
+import { resolve } from "node:path";
 
-// =============================================================================
-// TYPES
-// =============================================================================
-
-export type PaymentProvider =
-  | "stripe"
-  | "polar"
-  | "lemon-squeezy"
-  | "dodo"
-  | "creem";
-export type AiProvider = "gemini" | "openai" | "anthropic" | "deepseek";
-export type EmailProvider = "resend" | "postmark" | "sendgrid" | "brevo";
-export type VoiceProvider = "elevenlabs" | "murf";
-
-export interface SetupAnswers {
-  projectName: string;
-  displayName: string;
-  supportEmail: string;
-  paymentProvider: PaymentProvider;
-  aiProvider: AiProvider;
-  emailProvider: EmailProvider;
-  orgsEnabled: boolean;
-  voiceEnabled: boolean;
-  voiceProvider: VoiceProvider;
-  apiKeys: Record<string, string>;
-}
+// Re-export types for backward compatibility
+export type { SetupAnswers, PaymentProvider, AiProvider, EmailProvider, VoiceProvider };
 
 // =============================================================================
 // DEFAULTS
@@ -77,6 +77,19 @@ const DEFAULTS: SetupAnswers = {
   voiceProvider: "elevenlabs",
   apiKeys: {},
 };
+
+// =============================================================================
+// PROMPT OPTIONS
+// =============================================================================
+
+export interface PromptOptions {
+  useDefaults?: boolean;
+  skipValidation?: boolean;
+  /** Partial answers from a resumed checkpoint (groups 1+2 only) */
+  resumeFrom?: Partial<SetupAnswers>;
+  /** Number of completed groups from checkpoint (0, 1, or 2) */
+  resumeGroups?: number;
+}
 
 // =============================================================================
 // VALIDATION HELPERS
@@ -103,6 +116,14 @@ function toDisplayName(slug: string): string {
     .split("-")
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(" ");
+}
+
+// =============================================================================
+// CANCEL HANDLER
+// =============================================================================
+
+function onCancel(): never {
+  throw new CancelError();
 }
 
 // =============================================================================
@@ -266,14 +287,18 @@ function getRequiredApiKeys(
 // MAIN PROMPT RUNNER
 // =============================================================================
 
+const TOTAL_STEPS = 4; // Identity, Infrastructure, API Keys, Validation
+
 /**
  * Run the full interactive prompt sequence.
- * If `useDefaults` is true, skips all prompts and returns defaults.
+ * Throws CancelError if the user cancels — never calls process.exit().
  */
 export async function runPrompts(
   projectNameArg?: string,
-  useDefaults = false,
+  options: PromptOptions = {},
 ): Promise<SetupAnswers> {
+  const { useDefaults = false, skipValidation = false, resumeFrom, resumeGroups = 0 } = options;
+
   if (useDefaults) {
     return {
       ...DEFAULTS,
@@ -283,135 +308,214 @@ export async function runPrompts(
     };
   }
 
+  const projectDir = resolve(process.cwd());
+
   // ─── GROUP 1: PROJECT IDENTITY ────────────────────────────────────────
-  const identity = await p.group(
-    {
-      projectName: () =>
-        p.text({
-          message: PROJECT_NAME_MSG,
-          placeholder: PROJECT_NAME_PLACEHOLDER,
-          defaultValue: projectNameArg ?? PROJECT_NAME_PLACEHOLDER,
-          validate: validateProjectName,
-        }),
-      displayName: ({ results }: { results: { projectName?: string } }) =>
-        p.text({
-          message: DISPLAY_NAME_MSG,
-          defaultValue: toDisplayName(
-            (results.projectName as string) ?? PROJECT_NAME_PLACEHOLDER,
-          ),
-          placeholder: DISPLAY_NAME_HINT,
-        }),
-      supportEmail: () =>
-        p.text({
-          message: SUPPORT_EMAIL_MSG,
-          placeholder: "you@example.com",
-          validate: validateEmail,
-        }),
-    },
-    {
-      onCancel: () => {
-        p.cancel("Setup cancelled.");
-        process.exit(0);
+
+  let identityResult: {
+    projectName: string;
+    displayName: string;
+    supportEmail: string;
+  };
+
+  if (resumeGroups >= 1 && resumeFrom) {
+    // Restore from checkpoint
+    identityResult = {
+      projectName: resumeFrom.projectName ?? DEFAULTS.projectName,
+      displayName: resumeFrom.displayName ?? DEFAULTS.displayName,
+      supportEmail: resumeFrom.supportEmail ?? DEFAULTS.supportEmail,
+    };
+    p.log.info(`Restored: Project "${identityResult.projectName}"`);
+  } else {
+    p.log.step(stepHeader(1, TOTAL_STEPS, "Project Identity"));
+
+    const identity = await p.group(
+      {
+        projectName: () =>
+          p.text({
+            message: PROJECT_NAME_MSG,
+            placeholder: PROJECT_NAME_PLACEHOLDER,
+            defaultValue: projectNameArg ?? PROJECT_NAME_PLACEHOLDER,
+            validate: validateProjectName,
+          }),
+        displayName: ({ results }: { results: { projectName?: string } }) =>
+          p.text({
+            message: DISPLAY_NAME_MSG,
+            defaultValue: toDisplayName(
+              (results.projectName as string) ?? PROJECT_NAME_PLACEHOLDER,
+            ),
+            placeholder: DISPLAY_NAME_HINT,
+          }),
+        supportEmail: () =>
+          p.text({
+            message: SUPPORT_EMAIL_MSG,
+            placeholder: "you@example.com",
+            validate: validateEmail,
+          }),
       },
-    },
-  );
+      { onCancel },
+    );
+
+    identityResult = {
+      projectName: identity.projectName as string,
+      displayName: identity.displayName as string,
+      supportEmail: identity.supportEmail as string,
+    };
+
+    // Checkpoint after Group 1
+    saveCheckpoint(projectDir, 1, identityResult);
+  }
 
   // ─── GROUP 2: INFRASTRUCTURE ──────────────────────────────────────────
 
-  const infra = await p.group(
-    {
-      paymentProvider: () =>
-        p.select({
-          message: PAYMENT_PROVIDER_MSG,
-          options: [...PAYMENT_PROVIDERS],
-          initialValue: "stripe" as PaymentProvider,
-        }),
-      aiProvider: () =>
-        p.select({
-          message: AI_PROVIDER_MSG,
-          options: [...AI_PROVIDERS],
-          initialValue: "gemini" as AiProvider,
-        }),
-      emailProvider: () =>
-        p.select({
-          message: EMAIL_PROVIDER_MSG,
-          options: [...EMAIL_PROVIDERS],
-          initialValue: "resend" as EmailProvider,
-        }),
-      orgsEnabled: () =>
-        p.confirm({
-          message: ORGS_MSG,
-          initialValue: true,
-        }),
-      voiceEnabled: () =>
-        p.confirm({
-          message: VOICE_MSG,
-          initialValue: false,
-        }),
-      voiceProvider: ({ results }) =>
-        results.voiceEnabled
-          ? p.select({
-              message: VOICE_PROVIDER_MSG,
-              options: [...VOICE_PROVIDERS],
-              initialValue: "elevenlabs" as VoiceProvider,
-            })
-          : Promise.resolve("elevenlabs" as VoiceProvider),
-    },
-    {
-      onCancel: () => {
-        p.cancel("Setup cancelled.");
-        process.exit(0);
-      },
-    },
-  );
+  let infraResult: {
+    paymentProvider: PaymentProvider;
+    aiProvider: AiProvider;
+    emailProvider: EmailProvider;
+    orgsEnabled: boolean;
+    voiceEnabled: boolean;
+    voiceProvider: VoiceProvider;
+  };
 
-  // Show contextual notes
-  if (!infra.orgsEnabled) {
-    p.log.info(ORGS_DISABLED_NOTE);
-  }
-  if (infra.voiceEnabled) {
-    p.log.info(VOICE_ENABLED_NOTE);
+  if (resumeGroups >= 2 && resumeFrom) {
+    // Restore from checkpoint
+    infraResult = {
+      paymentProvider: resumeFrom.paymentProvider ?? DEFAULTS.paymentProvider,
+      aiProvider: resumeFrom.aiProvider ?? DEFAULTS.aiProvider,
+      emailProvider: resumeFrom.emailProvider ?? DEFAULTS.emailProvider,
+      orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
+      voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
+      voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
+    };
+    p.log.info(
+      `Restored: ${infraResult.paymentProvider} / ${infraResult.aiProvider} / ${infraResult.emailProvider}`,
+    );
+  } else {
+    p.log.step(stepHeader(2, TOTAL_STEPS, "Infrastructure"));
+
+    const infra = await p.group(
+      {
+        paymentProvider: () =>
+          p.select({
+            message: PAYMENT_PROVIDER_MSG,
+            options: [...PAYMENT_PROVIDERS],
+            initialValue: "stripe" as PaymentProvider,
+          }),
+        aiProvider: () =>
+          p.select({
+            message: AI_PROVIDER_MSG,
+            options: [...AI_PROVIDERS],
+            initialValue: "gemini" as AiProvider,
+          }),
+        emailProvider: () =>
+          p.select({
+            message: EMAIL_PROVIDER_MSG,
+            options: [...EMAIL_PROVIDERS],
+            initialValue: "resend" as EmailProvider,
+          }),
+        orgsEnabled: () =>
+          p.confirm({
+            message: ORGS_MSG,
+            initialValue: true,
+          }),
+        voiceEnabled: () =>
+          p.confirm({
+            message: VOICE_MSG,
+            initialValue: false,
+          }),
+        voiceProvider: ({ results }) =>
+          results.voiceEnabled
+            ? p.select({
+                message: VOICE_PROVIDER_MSG,
+                options: [...VOICE_PROVIDERS],
+                initialValue: "elevenlabs" as VoiceProvider,
+              })
+            : Promise.resolve("elevenlabs" as VoiceProvider),
+      },
+      { onCancel },
+    );
+
+    infraResult = {
+      paymentProvider: infra.paymentProvider as PaymentProvider,
+      aiProvider: infra.aiProvider as AiProvider,
+      emailProvider: infra.emailProvider as EmailProvider,
+      orgsEnabled: infra.orgsEnabled as boolean,
+      voiceEnabled: infra.voiceEnabled as boolean,
+      voiceProvider: infra.voiceProvider as VoiceProvider,
+    };
+
+    // Show contextual notes
+    if (!infraResult.orgsEnabled) {
+      p.log.info(ORGS_DISABLED_NOTE);
+    }
+    if (infraResult.voiceEnabled) {
+      p.log.info(VOICE_ENABLED_NOTE);
+    }
+
+    // Checkpoint after Group 2
+    saveCheckpoint(projectDir, 2, { ...identityResult, ...infraResult });
   }
 
   // ─── GROUP 3: API KEYS ────────────────────────────────────────────────
 
+  p.log.step(stepHeader(3, TOTAL_STEPS, "API Keys"));
+
   const requiredKeys = getRequiredApiKeys(
-    infra.paymentProvider as PaymentProvider,
-    infra.aiProvider as AiProvider,
-    infra.emailProvider as EmailProvider,
-    infra.voiceEnabled as boolean,
-    infra.voiceProvider as VoiceProvider,
+    infraResult.paymentProvider,
+    infraResult.aiProvider,
+    infraResult.emailProvider,
+    infraResult.voiceEnabled,
+    infraResult.voiceProvider,
   );
 
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
 
   const apiKeys: Record<string, string> = {};
+  const totalKeys = requiredKeys.length;
 
-  for (const field of requiredKeys) {
+  for (let i = 0; i < requiredKeys.length; i++) {
+    const field = requiredKeys[i];
     const value = await p.password({
-      message: field.label,
+      message: keyProgress(i + 1, totalKeys, field.label),
       mask: "*",
     });
 
     if (p.isCancel(value)) {
-      p.cancel("Setup cancelled.");
-      process.exit(0);
+      throw new CancelError();
     }
 
     // Accept empty string — never block on missing keys
     apiKeys[field.key] = value as string;
   }
 
+  // ─── STEP 4: VALIDATION ───────────────────────────────────────────────
+
+  if (!skipValidation) {
+    p.log.step(stepHeader(4, TOTAL_STEPS, "Validation"));
+
+    const results = validateApiKeys(apiKeys);
+    const failures = results.filter((r) => !r.valid && r.message !== "Skipped (empty)");
+
+    if (failures.length === 0) {
+      p.log.success(VALIDATION_PASS);
+    } else {
+      for (const f of failures) {
+        p.log.warn(`${f.key}: ${f.message}`);
+      }
+      p.log.warn(VALIDATION_WARN);
+    }
+  }
+
   return {
-    projectName: identity.projectName as string,
-    displayName: identity.displayName as string,
-    supportEmail: identity.supportEmail as string,
-    paymentProvider: infra.paymentProvider as PaymentProvider,
-    aiProvider: infra.aiProvider as AiProvider,
-    emailProvider: infra.emailProvider as EmailProvider,
-    orgsEnabled: infra.orgsEnabled as boolean,
-    voiceEnabled: infra.voiceEnabled as boolean,
-    voiceProvider: infra.voiceProvider as VoiceProvider,
+    projectName: identityResult.projectName,
+    displayName: identityResult.displayName,
+    supportEmail: identityResult.supportEmail,
+    paymentProvider: infraResult.paymentProvider,
+    aiProvider: infraResult.aiProvider,
+    emailProvider: infraResult.emailProvider,
+    orgsEnabled: infraResult.orgsEnabled,
+    voiceEnabled: infraResult.voiceEnabled,
+    voiceProvider: infraResult.voiceProvider,
     apiKeys,
   };
 }

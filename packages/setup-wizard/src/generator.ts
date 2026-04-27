@@ -4,14 +4,25 @@
  * =============================================================================
  *
  * Pure functions that produce .env.local and .env.local.example content.
- * No I/O — accepts answers, returns strings. File writing is done by the caller.
+ * File writing is idempotent — detects existing files, offers backup/merge/
+ * overwrite, and supports --dry-run for preview-only mode.
  *
  * =============================================================================
  */
 
-import type { SetupAnswers, EmailProvider, AiProvider } from "./prompts.js";
+import type { SetupAnswers, WriteEnvOptions } from "./types.js";
+import type { EmailProvider, AiProvider } from "./types.js";
+import type { ConflictAction } from "./messages.js";
 import { ORGS_PATCH_NOTE } from "./messages.js";
-import { writeFileSync, mkdirSync } from "node:fs";
+import { FileSystemError } from "./errors.js";
+import { mergeEnvContent } from "./env-parser.js";
+import {
+  writeFileSync,
+  mkdirSync,
+  existsSync,
+  readFileSync,
+  copyFileSync,
+} from "node:fs";
 import { join } from "node:path";
 
 // =============================================================================
@@ -442,7 +453,7 @@ function serializeEnvLines(lines: EnvLine[]): string {
 }
 
 // =============================================================================
-// PUBLIC API
+// PUBLIC API — CONTENT GENERATORS (PURE)
 // =============================================================================
 
 /** Generate the content of .env.local */
@@ -470,34 +481,130 @@ export function generateOrgsPatch(): string {
   ].join("\n");
 }
 
+// =============================================================================
+// PUBLIC API — FILE WRITER (IDEMPOTENT)
+// =============================================================================
+
+export interface WriteResult {
+  filesWritten: string[];
+  backedUp: string[];
+  merged: string[];
+  skipped: string[];
+}
+
 /**
  * Write all generated files to the project directory.
- * Returns a list of files written.
+ *
+ * Idempotency behavior:
+ *  - dryRun: returns content info without writing
+ *  - overwrite: replaces existing files
+ *  - merge: detects existing .env.local, merges intelligently
+ *  - backup: copies existing to .env.local.backup.{timestamp}
  */
 export function writeEnvFiles(
   projectDir: string,
   answers: SetupAnswers,
-): string[] {
-  const written: string[] = [];
+  options: WriteEnvOptions = {},
+  conflictAction?: ConflictAction,
+): WriteResult {
+  const result: WriteResult = {
+    filesWritten: [],
+    backedUp: [],
+    merged: [],
+    skipped: [],
+  };
 
-  // .env.local
-  const envPath = join(projectDir, ".env.local");
-  writeFileSync(envPath, generateEnvContent(answers), "utf-8");
-  written.push(".env.local");
-
-  // .env.local.example
-  const examplePath = join(projectDir, ".env.local.example");
-  writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
-  written.push(".env.local.example");
-
-  // Orgs patch (only if disabled)
-  if (!answers.orgsEnabled) {
-    const patchDir = join(projectDir, "lib", "config");
-    mkdirSync(patchDir, { recursive: true });
-    const patchPath = join(patchDir, "app.ts.patch");
-    writeFileSync(patchPath, generateOrgsPatch(), "utf-8");
-    written.push("lib/config/app.ts.patch");
+  if (options.dryRun) {
+    result.filesWritten.push(".env.local (dry-run)");
+    result.filesWritten.push(".env.local.example (dry-run)");
+    return result;
   }
 
-  return written;
+  const envPath = join(projectDir, ".env.local");
+  const examplePath = join(projectDir, ".env.local.example");
+  const newContent = generateEnvContent(answers);
+
+  // ─── Handle existing .env.local ─────────────────────────────────────
+  if (existsSync(envPath)) {
+    const action = conflictAction ?? (options.overwrite ? "overwrite" : "abort");
+
+    switch (action) {
+      case "merge": {
+        try {
+          const existing = readFileSync(envPath, "utf-8");
+          const merged = mergeEnvContent(existing, newContent);
+          writeFileSync(envPath, merged.content, "utf-8");
+          result.merged.push(".env.local");
+          result.filesWritten.push(".env.local (merged)");
+        } catch (err) {
+          throw new FileSystemError("merge", envPath, err instanceof Error ? err : undefined);
+        }
+        break;
+      }
+      case "backup": {
+        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+        const backupPath = join(projectDir, `.env.local.backup.${timestamp}`);
+        try {
+          copyFileSync(envPath, backupPath);
+          result.backedUp.push(backupPath);
+          writeFileSync(envPath, newContent, "utf-8");
+          result.filesWritten.push(".env.local");
+        } catch (err) {
+          throw new FileSystemError("backup", envPath, err instanceof Error ? err : undefined);
+        }
+        break;
+      }
+      case "overwrite": {
+        try {
+          writeFileSync(envPath, newContent, "utf-8");
+          result.filesWritten.push(".env.local");
+        } catch (err) {
+          throw new FileSystemError("write", envPath, err instanceof Error ? err : undefined);
+        }
+        break;
+      }
+      case "abort":
+      default:
+        result.skipped.push(".env.local");
+        break;
+    }
+  } else {
+    // No existing file — write fresh
+    try {
+      writeFileSync(envPath, newContent, "utf-8");
+      result.filesWritten.push(".env.local");
+    } catch (err) {
+      throw new FileSystemError("write", envPath, err instanceof Error ? err : undefined);
+    }
+  }
+
+  // ─── .env.local.example — always overwrite (safe to commit) ─────────
+  try {
+    writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
+    result.filesWritten.push(".env.local.example");
+  } catch (err) {
+    throw new FileSystemError("write", examplePath, err instanceof Error ? err : undefined);
+  }
+
+  // ─── Orgs patch (only if disabled) ──────────────────────────────────
+  if (!answers.orgsEnabled) {
+    try {
+      const patchDir = join(projectDir, "lib", "config");
+      mkdirSync(patchDir, { recursive: true });
+      const patchPath = join(patchDir, "app.ts.patch");
+      writeFileSync(patchPath, generateOrgsPatch(), "utf-8");
+      result.filesWritten.push("lib/config/app.ts.patch");
+    } catch (err) {
+      throw new FileSystemError("write", "lib/config/app.ts.patch", err instanceof Error ? err : undefined);
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Check if .env.local already exists in the project directory.
+ */
+export function hasExistingEnvFile(projectDir: string): boolean {
+  return existsSync(join(projectDir, ".env.local"));
 }

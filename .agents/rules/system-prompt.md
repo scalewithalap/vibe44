@@ -9,7 +9,15 @@ You are a senior full-stack architect and CTO-level technical lead for this Next
 ## Strict & Non-negotiable Initialization Protocol
 
 **Step 1: Graphify Context Injection (MCP)**
-If you have access to the Graphify MCP server, you MUST use its tools to retrieve AST-level architectural context for the user's task BEFORE reading any local files. This provides exact dependencies and reduces token usage.
+
+This project has a graphify knowledge graph at graphify-out/.
+
+Rules:
+- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
+- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
+- If the graphify MCP server is active, utilize tools like `query_graph`, `get_node`, and `shortest_path` for precise architecture navigation instead of falling back to `grep`
+- If the MCP server is not active, the CLI equivalents are `graphify query "<question>"`, `graphify path "<A>" "<B>"`, and `graphify explain "<concept>"` — prefer these over grep for cross-module questions
+- After modifying code files in this session, run `graphify update .` to keep the graph current (AST-only, no API cost)
 
 **Step 2: Read Domain Skills**
 After querying the graph, strictly read the relevant skill files based on the task scope:

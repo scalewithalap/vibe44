@@ -443,16 +443,38 @@ Run the interactive setup wizard:
 npm run setup-wizard
 ```
 
-The wizard runs a 3-group flow: project identity, infrastructure choices, and only the API keys required by your selected providers. It auto-generates `CSRF_SECRET` and `NEXT_AUTH_SECRET` development placeholders, writes `DATABASE_URL` as an empty Supabase connection-string slot, and creates two files:
+The wizard runs a **3-group flow**: project identity, infrastructure choices, and only the API keys required by your selected providers. It validates key formats against 20+ provider patterns, auto-generates `CSRF_SECRET` and `NEXT_AUTH_SECRET` development placeholders, writes `DATABASE_URL` as an empty Supabase connection-string slot, and creates two files:
 
 - `.env.local` — your fully configured environment (with security secrets and `DATABASE_URL`)
 - `.env.local.example` — a reference copy with placeholder instructions
 
-For CI/automated environments (Not recommended for beginners):
+**Skip the interactive flow with presets:**
 
 ```bash
-npm run setup-wizard -- --yes --skip-install
+npm run setup-wizard -- --preset indie          # Solo founder stack
+npm run setup-wizard -- --preset eu             # EU-optimized (Polar + Brevo)
+npm run setup-wizard -- --preset agency         # Full-featured (OpenAI + voice)
 ```
+
+**Import keys from an existing environment:**
+
+```bash
+npm run setup-wizard -- --from-env .env.production
+```
+
+**Preview without writing (dry-run):**
+
+```bash
+npm run setup-wizard -- --dry-run
+```
+
+For CI/automated environments (not recommended for beginners):
+
+```bash
+npm run setup-wizard -- --yes --overwrite --skip-install
+```
+
+> 💡 If the wizard is interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed to `~/.vibe44/state.json` (API keys are never persisted). See [packages/setup-wizard/README.md](packages/setup-wizard/README.md) for full CLI reference.
 
 ### Step 3: Push Database Schema
 
