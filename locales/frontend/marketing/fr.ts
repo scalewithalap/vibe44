@@ -512,7 +512,7 @@ const messages = {
       "6": {
         question: "Quelle est la pile technologique de base ?",
         answer:
-          "{company} fonctionne avec Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis et framer-motion.",
+          "{company} fonctionne avec Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis et Motion.",
       },
       "7": {
         question: "Fournissez-vous des mises à jour ?",

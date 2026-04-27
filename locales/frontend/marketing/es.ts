@@ -514,7 +514,7 @@ const messages = {
       "6": {
         question: "¿Cuál es el stack tecnológico principal?",
         answer:
-          "{company} funciona con Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis y framer-motion.",
+          "{company} funciona con Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis y Motion.",
       },
       "7": {
         question: "¿Proporcionan actualizaciones?",

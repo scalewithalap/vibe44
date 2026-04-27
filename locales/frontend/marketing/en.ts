@@ -514,7 +514,7 @@ const messages = {
       "6": {
         question: "What is the core technology stack?",
         answer:
-          "{company} runs on Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis, and framer-motion.",
+          "{company} runs on Next.js 16 (App Router), Supabase (PostgreSQL 15), Drizzle ORM, Tailwind v4, shadcn/ui, Upstash Redis, and Motion.",
       },
       "7": {
         question: "Do you provide updates?",
