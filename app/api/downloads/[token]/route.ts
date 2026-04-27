@@ -26,6 +26,7 @@ import { getDefaultTierId } from "@/lib/config/pricing";
 import { isDigitalProductsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -37,11 +38,12 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ token: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     // Feature flag check
     if (!isDigitalProductsEnabled()) {
       return NextResponse.json(
-        { error: "Digital products are not enabled" },
+        { error: t("featureDisabled") },
         { status: 403 },
       );
     }
@@ -56,7 +58,7 @@ export async function GET(
 
     if (!token || token.length < 10) {
       return NextResponse.json(
-        { error: "Invalid download token" },
+        { error: t("invalidRequest") },
         { status: 400 },
       );
     }
@@ -78,7 +80,7 @@ export async function GET(
     log.error("[Downloads] Unexpected error:", error);
     captureError(error, "download_file");
     return NextResponse.json(
-      { error: "Download failed. Please try again." },
+      { error: t("downloadFailed") },
       { status: 500 },
     );
   }

@@ -148,7 +148,7 @@ lib/payments/
 
 **Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods.
 
-**Paid product-name fallback:** Providers that cannot resolve a tier from metadata or price/product IDs call `mapProductNameToTier()` in `lib/payments/utils.ts`. The helper matches configured paid tier IDs and display names first, maps high-intent aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier, and falls back to the lowest paid tier for unknown paid provider names so completed one-time purchases are never downgraded to the default free tier. Each call emits a `[mapProductNameToTier]` warning so teams can replace string-based matching with metadata or configured IDs.
+**Paid product-name fallback:** Providers that cannot resolve a tier from metadata or price/product IDs call `mapProductNameToTier()` in `lib/payments/utils.ts`. The helper matches configured paid tier IDs and display names first, maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier, and falls back to the lowest paid tier for unknown paid provider names so completed one-time purchases are never downgraded to the default free tier. Each call emits a `[mapProductNameToTier]` warning so teams can replace string-based matching with metadata or configured IDs.
 
 **Webhook flow:**
 

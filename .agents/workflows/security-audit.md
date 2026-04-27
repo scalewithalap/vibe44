@@ -147,6 +147,12 @@ if (!logId) {
 - active `processing` rows under 5 minutes skip
 - `failed` and stale `processing` rows retry with `attempts + 1`
 
+Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email.
+
+QStash Triple-Guard constraints:
+- `QSTASH_ALLOW_DEV_BYPASS` MUST be strictly prohibited in production environments.
+- Background tasks MUST enforce cryptographic signature verification for all production ingress.
+
 ## 8. Rate Limiting
 
 ```typescript

@@ -40,6 +40,7 @@ import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { eq } from "drizzle-orm";
+import { buildSameOriginUrl } from "@/lib/security/redirects";
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +64,12 @@ const productCheckoutSchema = z.object({
  */
 export async function POST(request: NextRequest) {
   let createdUserId: string | null = null;
+  const tErrors = await getTranslations("Common.serverErrors");
   try {
     // Feature flag check
     if (!isDigitalProductsEnabled()) {
       return NextResponse.json(
-        { error: "Digital products are not enabled" },
+        { error: tErrors("featureDisabled") },
         { status: 403 },
       );
     }
@@ -99,7 +101,7 @@ export async function POST(request: NextRequest) {
     const product = getDigitalProduct(productId);
     if (!product || !product.isActive) {
       return NextResponse.json(
-        { error: "Product not found or not available" },
+        { error: tErrors("productNotFound") },
         { status: 404 },
       );
     }
@@ -141,13 +143,13 @@ export async function POST(request: NextRequest) {
           createError.status === 422;
 
         if (isExistingUser) {
-          const { data: listData } = await supabaseAdmin.auth.admin.listUsers({
-            page: 1,
-            perPage: 1000,
-          });
-          const existingUser = listData?.users?.find(
-            (u) => u.email === guestEmail,
-          );
+          // Look up existing user by email via profiles table (avoids pagination ceiling)
+          const [existingProfile] = await db
+            .select({ id: profiles.id })
+            .from(profiles)
+            .where(eq(profiles.email, guestEmail))
+            .limit(1);
+          const existingUser = existingProfile ?? null;
 
           if (existingUser) {
             userId = existingUser.id;
@@ -227,8 +229,7 @@ export async function POST(request: NextRequest) {
     } else {
       return NextResponse.json(
         {
-          error:
-            "Authentication required. Provide email and fullName for guest checkout.",
+          error: tErrors("authRequiredGuest"),
         },
         { status: 401 },
       );
@@ -240,15 +241,32 @@ export async function POST(request: NextRequest) {
 
     if (!priceId) {
       return NextResponse.json(
-        { error: `Product not configured for ${providerType}` },
+        { error: tErrors("productNotConfigured") },
         { status: 400 },
       );
     }
 
-    // 5. Build success/cancel URLs
+    // 5. Build success/cancel URLs (same-origin enforced)
     const baseUrl = config.app.url;
-    const successUrl = `${baseUrl}/checkout/success?type=product&id=${productId}${isGuest ? `&guest=true` : ""}${isNewAccount ? "&new=true" : ""}`;
-    const cancelUrl = `${baseUrl}/pricing?checkout=cancelled`;
+    const CHECKOUT_SUCCESS_PATHS = ["/checkout/success"] as const;
+    const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
+    const successUrl = buildSameOriginUrl(undefined, {
+      baseUrl,
+      fallbackPath: `/checkout/success?type=product&id=${productId}${isGuest ? "&guest=true" : ""}${isNewAccount ? "&new=true" : ""}`,
+      allowedPathPrefixes: CHECKOUT_SUCCESS_PATHS,
+    });
+    const cancelUrl = buildSameOriginUrl(undefined, {
+      baseUrl,
+      fallbackPath: "/pricing?checkout=cancelled",
+      allowedPathPrefixes: CHECKOUT_CANCEL_PATHS,
+    });
+
+    if (!successUrl || !cancelUrl) {
+      return NextResponse.json(
+        { error: tBilling("invalidInput") },
+        { status: 400 },
+      );
+    }
 
     // 6. Read referral cookie
     let referralId: string | undefined;
@@ -322,7 +340,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." },
+      { error: tErrors("unexpectedError") },
       { status: 500 },
     );
   }

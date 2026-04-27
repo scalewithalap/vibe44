@@ -59,6 +59,10 @@ Purchases for digital products generate a secure `download_token` in the `purcha
 
 This prevents completed one-time purchases from being under-granted as the default free tier.
 
+## Scalable Guest Lookups
+
+Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls. This guarantees high-performance webhook fulfillment.
+
 ## Webhook Idempotency (`lib/payments/db-sync.ts`)
 
 - `isWebhookEventProcessed(provider, eventId)` — success rows skip, active `processing` rows under 5 minutes skip

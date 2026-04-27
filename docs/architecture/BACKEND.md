@@ -288,7 +288,7 @@ Duplicate deliveries = zero duplicate mutations, while retryable failures remain
 
 ### Paid Product Name Mapping
 
-`mapProductNameToTier()` is a paid-provider fallback only. When metadata tier IDs and configured price/product IDs do not identify the tier, it matches paid tier IDs/display names from `PRICING_TIERS`, maps high-intent aliases (`premium`, `lifetime`, `agency`, `enterprise`) to the highest paid tier, and falls back to the lowest paid tier. It emits a `[mapProductNameToTier]` warning whenever this fallback is used. Do not change this fallback to `getDefaultTierId()` unless the product event is explicitly non-tier-granting, because that would under-grant a completed paid purchase.
+`mapProductNameToTier()` is a paid-provider fallback only. When metadata tier IDs and configured price/product IDs do not identify the tier, it matches paid tier IDs/display names from `PRICING_TIERS`, maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier, and falls back to the lowest paid tier. It emits a `[mapProductNameToTier]` warning whenever this fallback is used. Do not change this fallback to `getDefaultTierId()` unless the product event is explicitly non-tier-granting, because that would under-grant a completed paid purchase.
 
 ---
 
@@ -379,6 +379,7 @@ app/api/cron/
 - **XSS** — `escapeHtml()` sanitizes names before HTML injection
 - **Validated delivery** — `result.value.success` checked before stats
 - **Dynamic pricing** — plan names from `getPricingTier()`, never hardcoded
+- **QStash Security** — Local development bypass is restricted by `QSTASH_ALLOW_DEV_BYPASS`. In production (`NODE_ENV="production"`), the middleware strictly rejects all bypass attempts and demands cryptographic signature verification, preventing unauthorized background job execution.
 
 ---
 

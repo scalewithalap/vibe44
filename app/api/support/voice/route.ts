@@ -139,7 +139,13 @@ export async function POST(request: NextRequest) {
  * @param request - Next.js request object
  * @returns JSON response
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+  // Rate limit to prevent enumeration abuse (IP-based, free tier)
+  const rateLimitResult = await checkRateLimit(request, getDefaultTierId());
+  if (!rateLimitResult.success) {
+    return createRateLimitResponse(rateLimitResult);
+  }
+
   const voice = getVoiceProvider();
   return NextResponse.json({
     voices: voice.getAvailableVoices(),

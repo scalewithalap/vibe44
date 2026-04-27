@@ -116,6 +116,7 @@ export async function POST(request: Request) {
 > - Rely on `webhook_logs_provider_event_id_unique` with `onConflictDoUpdate()` for DB-level idempotency and retries
 > - Preserve retry states: `success` rows skip, active `processing` rows under 5 minutes skip, `failed` and stale `processing` retry with `attempts + 1`
 > - Guard `syncSubscriptionToDb` with `if (userId)` — prevents orphaned records
+> - Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email. Never use O(N) unpaginated Supabase Admin API calls.
 > - Use `crypto.timingSafeEqual` for HMAC — NEVER string `===`
 > - Use `captureError()` from `@sentry/nextjs` — NEVER raw `console.error`
 > - Use `log.debug()` / `log.warn()` — NEVER raw `console.log`

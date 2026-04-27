@@ -153,7 +153,7 @@ export const PRICING_TIERS = {
 
 1. Collects paid tiers from `PRICING_TIERS` and sorts them by monthly price ascending.
 2. Matches configured tier IDs and display names case-insensitively.
-3. Maps provider aliases `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier.
+3. Maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier without hardcoded keyword lists.
 4. Falls back to the lowest paid tier for unknown paid provider product names.
 
 It intentionally does not fall back to `getDefaultTierId()` unless no paid tiers exist, because this path runs after a paid provider event or checkout context and returning the free tier would under-grant a completed purchase.
@@ -227,7 +227,10 @@ the current browser session.
 
 ### Guest Checkout
 
-Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`, and the webhook links or creates the profile on completion.
+Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`. The webhook links or creates the profile on completion. 
+
+#### Scalable Guest Lookups
+The system implements O(1) indexed database queries against the `profiles` table to resolve guest identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls. This guarantees high-performance webhook fulfillment regardless of the total registered user count.
 
 ---
 

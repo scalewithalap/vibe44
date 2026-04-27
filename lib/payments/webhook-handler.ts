@@ -39,6 +39,14 @@ interface WebhookConfig {
  * 3. Delegates to the provider's `handleWebhook` method
  * 4. Returns standardized JSON response
  *
+ * IDEMPOTENCY NOTE:
+ * Each provider's `handleWebhook` implementation is responsible for calling
+ * `isWebhookEventProcessed`, `logWebhookEventStart`, and
+ * `logWebhookEventComplete` from `@/lib/payments/db-sync`. All 5 providers
+ * (Stripe, Polar, Lemon Squeezy, Dodo, Creem) consistently implement this
+ * pattern. A future refactor could centralize the claim/release lifecycle
+ * here in the dispatcher to guarantee the pattern for any new provider.
+ *
  * All errors are reported via `captureError` (Sentry) — no `console.log`.
  */
 export async function handleProviderWebhook(

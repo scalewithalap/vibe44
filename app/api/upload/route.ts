@@ -19,6 +19,7 @@ import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getTranslations } from "next-intl/server";
 
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
@@ -47,6 +48,7 @@ type AllowedBucket = (typeof config.storage.allowedBuckets)[number];
  * @returns JSON response
  */
 export async function POST(request: NextRequest) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     // Rate limit
     const rateLimitResult = await checkRateLimit(request);
@@ -57,7 +59,7 @@ export async function POST(request: NextRequest) {
     // Feature gate: uploads
     if (!isStorageEnabled()) {
       return NextResponse.json(
-        { error: "File uploads are not enabled" },
+        { error: t("featureDisabled") },
         { status: 403 },
       );
     }
@@ -69,7 +71,7 @@ export async function POST(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: t("unauthorized") }, { status: 401 });
     }
 
     // ── Parse & Validate ─────────────────────────────────────────────────
@@ -83,8 +85,7 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json(
         {
-          error:
-            "Invalid request. Required: { bucket, filename, contentType, fileSize }",
+          error: t("invalidRequest"),
         },
         { status: 400 },
       );
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
     // Validate bucket
     if (!config.storage.allowedBuckets.includes(bucket as AllowedBucket)) {
       return NextResponse.json(
-        { error: "Invalid storage bucket" },
+        { error: t("invalidBucket") },
         { status: 400 },
       );
     }
@@ -126,7 +127,7 @@ export async function POST(request: NextRequest) {
         if (fileSizeMB > storageLimitMB) {
           return NextResponse.json(
             {
-              error: `File exceeds storage limit. Your plan allows ${storageLimitMB} MB.`,
+              error: t("storageExceeded", { limit: storageLimitMB }),
             },
             { status: 403 },
           );
@@ -155,7 +156,7 @@ export async function POST(request: NextRequest) {
         if (currentUsageMB + fileSizeMB > storageLimitMB) {
           return NextResponse.json(
             {
-              error: `Storage limit exceeded. Used: ${Math.round(currentUsageMB)} MB / ${storageLimitMB} MB.`,
+              error: t("storageExceeded", { limit: storageLimitMB }),
             },
             { status: 403 },
           );
@@ -175,7 +176,7 @@ export async function POST(request: NextRequest) {
 
     if (!(allowedTypes as ReadonlyArray<string>).includes(contentType)) {
       return NextResponse.json(
-        { error: "Unsupported file type" },
+        { error: t("invalidFile", { types: allowedTypes.join(", ") }) },
         { status: 400 },
       );
     }
@@ -194,12 +195,12 @@ export async function POST(request: NextRequest) {
         : config.storage.maxFileSizeBytes;
 
     if (!Number.isInteger(fileSize) || fileSize <= 0) {
-      return NextResponse.json({ error: "Invalid file size" }, { status: 400 });
+      return NextResponse.json({ error: t("invalidRequest") }, { status: 400 });
     }
 
     if (fileSize > ABSOLUTE_MAX_BYTES) {
       return NextResponse.json(
-        { error: "File exceeds absolute maximum of 50MB" },
+        { error: t("fileTooLarge", { max: 50 }) },
         { status: 400 },
       );
     }
@@ -207,7 +208,7 @@ export async function POST(request: NextRequest) {
     if (fileSize > maxSize) {
       const maxMB = Math.round(maxSize / (1024 * 1024));
       return NextResponse.json(
-        { error: `File too large. Maximum ${maxMB}MB allowed.` },
+        { error: t("fileTooLarge", { max: maxMB }) },
         { status: 400 },
       );
     }
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest) {
       log.error("Presigned URL error:", error);
       captureError(error, "upload_presigned_url");
       return NextResponse.json(
-        { error: "Failed to generate upload URL" },
+        { error: t("generateUrlFailed") },
         { status: 500 },
       );
     }
@@ -243,9 +244,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     log.error("Upload API error:", error);
     captureError(error, "upload_api");
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
-    );
+      return NextResponse.json(
+        { error: t("uploadFailed") },
+        { status: 500 },
+      );
   }
 }

@@ -148,7 +148,7 @@ if (!parsed.success) {
 }
 ```
 
-**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. Client-facing API responses (e.g. `support/chat`) are explicitly sanitized to remove verbose Zod validation error strings, preventing internal schema structures from leaking.
+**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. Client-facing API responses (e.g. `support/chat`, `billing/product-checkout`, `upload`) are explicitly sanitized to remove verbose Zod validation error strings and use centralized i18n keys (`Common.serverErrors`), preventing internal schema structures or provider details from leaking.
 
 ### XSS Prevention in Emails
 
@@ -234,6 +234,10 @@ HMAC-bound double-submit cookie + future-timestamp guard + 1-hour token expiry:
 | `Permissions-Policy`        | Restrictive                                    | Unused browser API lockdown |
 | `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload` | HSTS                        |
 
+### Redirect Security
+
+All checkout and billing portal return URLs must be constructed using `buildSameOriginUrl()` from `@/lib/security/redirects`. This explicitly checks the given URL against the allowed application origin and a whitelist of valid return paths, thwarting open-redirect attacks that try to hijack the post-payment flow.
+
 ### Allowed Origins (Cross-Origin Resource Sharing)
 
 To mitigate Server-Side Request Forgery (SSRF) and restrict unauthorized asset loading, the `next.config.ts` explicitly defines allowed remote patterns for external resources (e.g., Supabase storage, Google user avatars). Allowed dev origins are strictly configured to prevent malicious domain loading.
@@ -258,7 +262,7 @@ Limits defined in `lib/config/pricing.ts` — single source of truth.
 
 Beyond the edge middleware, an exhaustive inline `checkRateLimit(request)` higher-order function pattern enforces rate limiting at the route handler level.
 
-**Verified:** Enforced across 41+ public and authenticated API route handlers, including all Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
+**Verified:** Enforced across 43+ public and authenticated API route handlers, including all Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
 
 ### Circuit Breaker
 

@@ -194,10 +194,11 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 6. **NEVER send PII to AI providers** — exclude `userId` and `email` from prompts
 > 7. **Validate forms with Zod** — NEVER use `as any` casts or unvalidated `FormData`
 > 8. **Use centralized `logActivity()`** — NEVER use raw `db.insert(activityLogs)`
-> 9. **Rate-limit ALL endpoints** — Implement `checkRateLimit(request)` early-return pattern across all 41+ public and authenticated API routes, including all Admin and User-management endpoints.
+> 9. **Rate-limit ALL endpoints** — Implement `checkRateLimit(request)` early-return pattern across all 43+ public and authenticated API routes, including all Admin and User-management endpoints.
 > 10. **Paginate ALL admin list queries** — cursor-based or offset-based, no unbounded `SELECT`. Use index-optimized Drizzle queries (e.g. direct email lookup) instead of O(N) Supabase Admin API calls.
 > 11. **Avatar Upload RLS Bypass** — Use `service_role` client in `api/user/avatar` to resolve storage `403` errors; MUST validate session identity BEFORE using privileged client.
 > 12. **Purchases Table Security** — The `purchases` table MUST restrict INSERT/UPDATE/DELETE to `service_role` only. All fulfillment and record creation happens via secure webhook handlers.
+> 13. **Redirect Security** — All checkout and billing portal return URLs MUST be constructed using `buildSameOriginUrl()` from `@/lib/security/redirects` to prevent open-redirect vulnerabilities.
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >
@@ -327,7 +328,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Registry-Driven Configuration:** All subscription tiers are centralized in `lib/config/pricing.ts` using the `TIER_IDS` registry. NEVER hardcode tier string literals ("starter", "pro") in equality checks or API logic.
 
-**Paid Product Name Mapping:** `mapProductNameToTier()` is a provider fallback for completed paid checkout/webhook contexts. It matches paid tier IDs/display names from `PRICING_TIERS`, maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier, falls back to the lowest paid tier, and emits a `[mapProductNameToTier]` warning whenever this string-based fallback runs. Do not return the default/free tier for unknown paid provider product names unless no paid tiers exist.
+**Paid Product Name Mapping:** `mapProductNameToTier()` is a provider fallback for completed paid checkout/webhook contexts. It matches paid tier IDs/display names from `PRICING_TIERS`, maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier, falls back to the lowest paid tier, and emits a `[mapProductNameToTier]` warning whenever this string-based fallback runs. Do not return the default/free tier for unknown paid provider product names unless no paid tiers exist.
 
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 

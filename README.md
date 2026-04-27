@@ -38,7 +38,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | 🎨**Generic UI**             | Users judge in ~50ms (Google research). Generic = "side project." | **Glassmorphism 2.0** — crystal surfaces, spring physics, tri-font typography, collapsible nested navigation, and fully localized marketing forms. Premium from pixel #1. |
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs/Murf Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                               |
-| 🔒**Security afterthought**  | ~47% of cyberattacks target small businesses (Verizon DBIR)       | **Enterprise security from Day 1** — RLS on 32 tables, edge + 41+ route-level rate limits, circuit breaker, OWASP Top 10 (2025) compliant.                                |
+| 🔒**Security afterthought**  | ~47% of cyberattacks target small businesses (Verizon DBIR)       | **Enterprise security from Day 1** — RLS on 32 tables, edge + 43+ route-level rate limits, circuit breaker, OWASP Top 10 (2025) compliant.                                |
 | 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agents/skills/` + `.agents/workflows/` = zero hallucination.                                                                            |
 
 ## 💎 Stack Value Breakdown
@@ -264,6 +264,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Webhook Verification** | HMAC-SHA256 signature validation                               | Forged webhook attacks                    |
 | **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings | SQLi, XSS, malformed data                 |
 | **Session Management**   | Supabase Auth with auto-refresh                                | Session hijacking, token expiry           |
+| **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)    | Unauthorized background job execution     |
 | **Step-Up Auth**         | Password re-verification for high-risk actions                 | Account takeover, unauthorized downgrades |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                 | MFA bypass                                |
 | **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding         | Cross-site request forgery                |

@@ -22,6 +22,7 @@ description: >-
 > 3. **Wrong namespace** — Using `useTranslations("Error")` when the key is under `Common.Error`. Check the [Namespace Routing Table](references/namespace-routing.md).
 > 4. **Missing `force-dynamic` on API routes** — Any API route calling `getTranslations()` MUST export `export const dynamic = "force-dynamic"`.
 > 5. **Using `t()` outside React/server context** — `useTranslations()` is client-only. `getTranslations()` is server-only. NEVER mix.
+> 6. **Exposing raw server errors** — All client-facing API responses (support, checkout, upload) MUST use centralized i18n keys (e.g., `Common.serverErrors.internalError`) rather than raw error messages or Zod schema details, preventing internal leakage.
 
 ---
 

@@ -229,7 +229,8 @@ Completed `success` rows skip, active `processing` rows under 5 minutes skip, an
 - [ ] Auth check (if not public)
 - [ ] Admin routes use `verifyAdmin()` before mutation logic
 - [ ] Drizzle queries select explicit fields only
-- [ ] Rate limiting (if public)
+- [ ] Rate limiting implemented via `checkRateLimit(request)`
+- [ ] Redirect URLs are secured using `buildSameOriginUrl()`
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
 - [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes to ensure correct data isolation

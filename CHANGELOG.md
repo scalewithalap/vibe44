@@ -84,8 +84,10 @@
 - **Lifetime Access Serialization** — Refactor the billing portal to accurately display lifetime purchases within active subscriptions dynamically
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
 - **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup
+- **Scalable Guest Lookups** — Optimize guest user lookups in product checkout by querying the `profiles` table directly to bypass 1,000-user pagination limits.
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
+- **Webhook Idempotency Documentation** — Formalize and document the `isWebhookEventProcessed → logWebhookEventStart → logWebhookEventComplete` idempotency pattern across all payment handlers.
 - **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
@@ -173,6 +175,9 @@
 - **XSS** — Use `lib/security/xss.ts` input sanitization and per-request CSP nonces with `'strict-dynamic'`
 - **HSTS** — Enforce 2-year `max-age`, `includeSubDomains`, and `preload`
 - **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 41+ API handlers, including all Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
+- **API Rate Limiting Extension** — Enforce rate limiting on public `docs-search` and `voice` GET endpoints to prevent resource exhaustion.
+- **Same-Origin Checkouts** — Implement `buildSameOriginUrl` in product checkout to prevent open-redirect vulnerabilities.
+- **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 - **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
@@ -235,6 +240,7 @@
 - **14 Sub-Modules** — Split `locales/frontend/` into domain-specific files with 40+ namespaces
 - **Full Coverage** — Translate marketing, auth, dashboard, admin, sidebar, email, and onboarding
 - **Global Translation Values** — Inject `company` and `app_name` via `i18n.ts` `getRequestConfig()`
+- **API Error Localization** — Standardize server error responses across upload, product checkout, and download routes by utilizing centralized `Common.serverErrors` i18n keys instead of hardcoded strings.
 - **100% Key Parity** — Maintain structural sync across EN, ES, and FR via verification scripts
 - **Error Contextualization** — Bifurcate `Error` namespace into `GlobalError` and `DashboardError`
 - **Feature Flag** — Provide `isI18nEnabled()` helper for locale UI gating
