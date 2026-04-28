@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: t("invalidRequest"), details: parsed.error.flatten() },
+        { error: t("invalidRequest") },
         { status: 400 },
       );
     }

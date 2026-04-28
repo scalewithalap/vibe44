@@ -203,9 +203,9 @@ shared helper from `@/lib/validations/query` before calling `.limit()`,
 `.offset()`, or enum filters. Never pass `Number(searchParams.get(...))`
 directly into Drizzle.
 
-Public client-facing routes must not return `parsed.error.flatten()` or raw
-provider exception text. Log validation details server-side and return a stable
-generic or translated error payload.
+Client-facing, developer, and admin routes must not return
+`parsed.error.flatten()` or raw provider exception text. Log validation details
+server-side and return a stable generic or translated error payload.
 
 Billing REST routes (`checkout`, `portal`, `cancel`, `subscription`) must resolve
 `getEffectiveUserId(user.id)` before billing reads or mutations so
@@ -275,7 +275,7 @@ Subscription and purchase sync must also respect provider-resource uniqueness:
 - [ ] CSRF-aware: authenticated mutating browser routes are covered by middleware and client calls send `X-CSRF-Token`
 - [ ] Upload-safe: signed upload URLs validate bucket, MIME, size, and MIME-derived extension
 - [ ] Health-safe: public health responses do not expose dependency names, secret names, or provider readiness details
-- [ ] Public validation errors do not include `parsed.error.flatten()` or raw provider details
+- [ ] Public, authenticated, developer, and admin validation errors do not include `parsed.error.flatten()` or raw provider details
 - [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
 - [ ] Payment sync remains idempotent at provider resource level
 - [ ] JSDoc documentation

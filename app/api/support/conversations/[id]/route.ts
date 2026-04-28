@@ -187,7 +187,6 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json(
         {
           error: tServerErrors("invalidRequest"),
-          details: parsed.error.flatten(),
         },
         { status: 400 },
       );

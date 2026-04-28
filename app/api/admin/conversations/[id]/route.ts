@@ -114,7 +114,6 @@ export async function PATCH(
       return NextResponse.json(
         {
           error: tAdmin("invalidStatus"),
-          details: parsed.error.flatten(),
         },
         { status: 400 },
       );

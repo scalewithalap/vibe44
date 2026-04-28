@@ -414,12 +414,13 @@ export function LoginForm() {
     } catch (error) {
       const message =
         error instanceof Error ? error.message : t("passkeyFailed");
+      const lowerMessage = message.toLowerCase();
       if (
-        !message.includes("cancelled") &&
-        !message.includes("canceled") &&
-        !message.includes("abort")
+        !lowerMessage.includes("cancelled") &&
+        !lowerMessage.includes("canceled") &&
+        !lowerMessage.includes("abort")
       ) {
-        toast.error(message);
+        toast.error(t("passkeyFailed"));
       }
     } finally {
       setIsPasskeyLoading(false);

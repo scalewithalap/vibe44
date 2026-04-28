@@ -113,22 +113,30 @@ async function getEmailProvider(): Promise<EmailProvider> {
     if (isProviderAvailable(requestedProvider)) {
       switch (requestedProvider) {
         case "postmark": {
-          const { postmarkProvider } = await import("./providers/postmark");
+          const { postmarkProvider } = await import(
+            "@/lib/email/providers/postmark"
+          );
           emailProvider = postmarkProvider;
           break;
         }
         case "resend": {
-          const { resendProvider } = await import("./providers/resend");
+          const { resendProvider } = await import(
+            "@/lib/email/providers/resend"
+          );
           emailProvider = resendProvider;
           break;
         }
         case "sendgrid": {
-          const { sendgridProvider } = await import("./providers/sendgrid");
+          const { sendgridProvider } = await import(
+            "@/lib/email/providers/sendgrid"
+          );
           emailProvider = sendgridProvider;
           break;
         }
         case "brevo": {
-          const { brevoProvider } = await import("./providers/brevo");
+          const { brevoProvider } = await import(
+            "@/lib/email/providers/brevo"
+          );
           emailProvider = brevoProvider;
           break;
         }
@@ -152,22 +160,30 @@ async function getEmailProvider(): Promise<EmailProvider> {
         );
         switch (fallback) {
           case "postmark": {
-            const { postmarkProvider } = await import("./providers/postmark");
+            const { postmarkProvider } = await import(
+              "@/lib/email/providers/postmark"
+            );
             emailProvider = postmarkProvider;
             break;
           }
           case "resend": {
-            const { resendProvider } = await import("./providers/resend");
+            const { resendProvider } = await import(
+              "@/lib/email/providers/resend"
+            );
             emailProvider = resendProvider;
             break;
           }
           case "sendgrid": {
-            const { sendgridProvider } = await import("./providers/sendgrid");
+            const { sendgridProvider } = await import(
+              "@/lib/email/providers/sendgrid"
+            );
             emailProvider = sendgridProvider;
             break;
           }
           case "brevo": {
-            const { brevoProvider } = await import("./providers/brevo");
+            const { brevoProvider } = await import(
+              "@/lib/email/providers/brevo"
+            );
             emailProvider = brevoProvider;
             break;
           }

@@ -292,7 +292,9 @@ describe("performAccountDeletion", () => {
 
     const result = await performAccountDeletion("user-7", "user@test.com");
     expect(result.success).toBe(false);
-    expect(result.error).toBe("DB connection lost");
+    expect(result.error).toBe(
+      "Account deletion failed. Please try again or contact support.",
+    );
   });
 
   it("should clean up all configured user storage folders", async () => {

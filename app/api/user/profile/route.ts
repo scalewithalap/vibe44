@@ -151,7 +151,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: t("invalidInput"), details: parsed.error.flatten() },
+        { error: t("invalidInput") },
         { status: 400 },
       );
     }

@@ -129,7 +129,7 @@ export async function PATCH(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: t("invalidRequest"), details: parsed.error.flatten() },
+        { error: t("invalidRequest") },
         { status: 400 },
       );
     }

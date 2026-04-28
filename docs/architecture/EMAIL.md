@@ -35,6 +35,28 @@ Switch providers with one env var. Zero code changes. If the primary provider fa
 
 ---
 
+## Provider Factory Contract
+
+`lib/email/index.ts` is the only application entrypoint for outbound email.
+Application code calls `sendEmail()` / `sendBatchEmails()`; it does not import
+provider SDKs or provider instances directly.
+
+`getEmailProvider()` lazy-loads provider adapters with canonical alias imports:
+
+```typescript
+await import("@/lib/email/providers/postmark");
+await import("@/lib/email/providers/resend");
+await import("@/lib/email/providers/sendgrid");
+await import("@/lib/email/providers/brevo");
+```
+
+Do not switch these dynamic imports back to relative paths. The alias import
+identity keeps runtime code, Vitest mocks, and provider fallback tests resolving
+the same modules and prevents unit tests from falling through to live network
+providers.
+
+---
+
 ## ⚙️ Configuration
 
 ```bash

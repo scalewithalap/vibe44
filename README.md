@@ -267,6 +267,7 @@ Security isn't a feature you add later. It's in every layer:
 | **CSP Headers**          | Nonce-based via `proxy.ts` + `'strict-dynamic'`                                            | XSS, code injection, clickjacking                        |
 | **Webhook Verification** | HMAC-SHA256 signature validation                                                           | Forged webhook attacks                                   |
 | **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings                             | SQLi, XSS, malformed data                                |
+| **Error Containment**    | Generic translated API/action failures; no Zod `flatten()` payloads or raw provider errors | Schema disclosure, noisy UX, support escalations         |
 | **Session Management**   | Supabase Auth with auto-refresh                                                            | Session hijacking, token expiry                          |
 | **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                | Unauthorized background job execution                    |
 | **Step-Up Auth**         | Password re-verification for high-risk actions                                             | Account takeover, unauthorized downgrades                |
@@ -394,7 +395,7 @@ Every technology choice is strategic:
 | **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                            |
 | **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                      |
 | **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                                       |
-| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 13 i18n-ready React Email templates.                                             |
+| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 13 i18n-ready React Email templates. Canonical provider imports keep tests isolated from live network providers. |
 | **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.                         |
 | **Embeddings** | `gemini-embedding-2-preview`                            | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                               |
 | **Voice**      | ElevenLabs + Murf AI + Web Audio API                    | High-quality TTS via both providers; STT requires ElevenLabs.                                                           |

@@ -258,7 +258,7 @@ export async function performAccountDeletion(
     captureError(error, "accountDeletion");
     return {
       success: false,
-      error: error instanceof Error ? error.message : "Account deletion failed",
+      error: "Account deletion failed. Please try again or contact support.",
     };
   }
 }

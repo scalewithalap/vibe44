@@ -223,12 +223,17 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 
 API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
 
-Client-facing API routes must not return `parsed.error.flatten()` or raw provider exceptions. Voice TTS/STT routes log validation details server-side and return stable generic payloads to prevent schema disclosure on public endpoints.
+API routes and Server Actions must not return `parsed.error.flatten()` or raw provider exceptions. User, support, developer, admin, checkout, upload, and voice surfaces return stable translated/domain errors; detailed validation failures stay in server logs and Sentry.
 
 REST billing routes mirror Server Action identity semantics. Checkout, portal,
 cancel, and subscription routes resolve `getEffectiveUserId(user.id)` before
 reading or mutating billing state so super-admin impersonation targets the
 effective account consistently.
+
+Account deletion delegates to `performAccountDeletion()`, which fails closed when
+subscription cancellation, storage cleanup, or Supabase Auth deletion fails. The
+service logs the underlying failure server-side and returns stable deletion
+failure copy to callers.
 
 User-facing support chat routes treat `conversationId` as an untrusted reference.
 Authenticated requests resolve it with `getConversationForUser()` and the

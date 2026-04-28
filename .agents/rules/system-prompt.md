@@ -99,13 +99,14 @@ API Routes:
 1. Auth/admin gate first unless public.
 2. Validate params, query, and body before Drizzle.
 3. Use explicit projections.
-4. Return generic/translated errors only.
+4. Return generic/translated errors only. Never return Zod `flatten()` payloads or raw provider exception text.
 
 Account deletion:
 
 - Use `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Cancel every active-like stored provider subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`) before storage, waitlist, profile, and Supabase Auth deletion.
 - Missing provider IDs, unsupported providers, cancellation failure, storage failure, or Auth deletion failure must fail closed.
+- Log root causes server-side and return stable account-deletion failure copy to callers.
 
 Waitlist:
 
@@ -132,7 +133,7 @@ Security-specific routes:
 Adapters:
 
 - Use `getAIProvider()` and `getEmbeddingProvider()`; never import AI SDKs directly.
-- Use `getEmailProvider()`; never import email SDKs directly.
+- Use `getEmailProvider()`; never import email SDKs directly. Email provider dynamic imports use canonical `@/lib/email/providers/*` module IDs.
 - Use `getVoiceProvider()`; never import voice SDKs directly.
 
 ## Verification

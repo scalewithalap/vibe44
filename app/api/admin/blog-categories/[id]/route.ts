@@ -86,7 +86,7 @@ export async function PATCH(
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest") },
         { status: 400 },
       );
     }

@@ -72,7 +72,6 @@ export async function createApiKey(input: CreateApiKeyInput) {
     return {
       success: false,
       error: t("invalidInput"),
-      details: parsed.error.flatten(),
     };
   }
 
@@ -251,7 +250,6 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
     return {
       success: false,
       error: t("invalidInput"),
-      details: parsed.error.flatten(),
     };
   }
 

@@ -288,7 +288,7 @@ describe("User Profile API", () => {
 
       expect(response.status).toBe(400);
       expect(body.error).toBe("invalidInput");
-      expect(body.details).toBeDefined();
+      expect(body.details).toBeUndefined();
     });
 
     it("should return 500 on unexpected error during update", async () => {

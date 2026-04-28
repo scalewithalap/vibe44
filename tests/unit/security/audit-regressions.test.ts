@@ -146,6 +146,43 @@ describe("security audit regressions", () => {
     expect(sttRoute).not.toContain("details: optionsParsed.error.flatten()");
   });
 
+  it("does not return Zod validation internals from API and action surfaces", () => {
+    const sources = [
+      read("app/api/user/profile/route.ts"),
+      read("app/api/user/onboarding/route.ts"),
+      read("app/api/support/conversations/route.ts"),
+      read("app/api/support/conversations/[id]/route.ts"),
+      read("app/api/developer/keys/route.ts"),
+      read("app/api/developer/keys/[id]/route.ts"),
+      read("app/api/admin/legal/route.ts"),
+      read("app/api/admin/knowledge-base/route.ts"),
+      read("app/api/admin/conversations/[id]/route.ts"),
+      read("app/api/admin/blog/route.ts"),
+      read("app/api/admin/blog/[id]/route.ts"),
+      read("app/api/admin/blog-categories/route.ts"),
+      read("app/api/admin/blog-categories/[id]/route.ts"),
+      read("app/actions/api-keys.ts"),
+    ];
+
+    for (const source of sources) {
+      expect(source).not.toContain("details: parsed.error.flatten()");
+    }
+  });
+
+  it("keeps raw backend failure messages out of launch-critical user toasts", () => {
+    const checkoutModal = read(
+      "components/marketing/interactive/guest-checkout-modal.tsx",
+    );
+    const loginForm = read("components/auth/forms/login-form.tsx");
+
+    expect(checkoutModal).not.toContain(
+      "toast.error(error instanceof Error ? error.message",
+    );
+    expect(checkoutModal).toContain('toast.error(t("errors.error"))');
+    expect(loginForm).not.toContain("toast.error(message)");
+    expect(loginForm).toContain('toast.error(t("passkeyFailed"))');
+  });
+
   it("keeps product checkout off unauthenticated email-to-profile binding", () => {
     const productCheckout = read("app/api/billing/product-checkout/route.ts");
 

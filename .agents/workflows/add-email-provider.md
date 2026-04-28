@@ -192,15 +192,21 @@ Edit `lib/email/index.ts`:
      return !!process.env.<PROVIDER>_API_KEY;
    ```
 
-3. Add dynamic import case to **both** the primary switch and fallback switch inside `getEmailProvider()`:
+3. Add dynamic import case to **both** the primary switch and fallback switch inside `getEmailProvider()` using the canonical alias module ID:
 
    ```typescript
    case "<provider>": {
-     const { <provider>Provider } = await import("./providers/<provider>");
+     const { <provider>Provider } = await import(
+       "@/lib/email/providers/<provider>"
+     );
      emailProvider = <provider>Provider;
      break;
    }
    ```
+
+   Do not use `./providers/<provider>` here. Runtime provider loading and Vitest
+   mocks must resolve the same module identity so unit tests never fall through
+   to live provider network calls.
 
 4. Add to `fallbackOrder` array (choose position based on reliability/speed preference)
 
@@ -282,7 +288,7 @@ npm test
 - [ ] React templates rendered via `render()` from `@react-email/components`
 - [ ] All `SendEmailOptions` fields mapped correctly per official docs
 - [ ] Batch respects provider's per-call limit with auto-chunking
-- [ ] Factory updated: `EmailProviderType`, `isProviderAvailable()`, both switch blocks in `getEmailProvider()`
+- [ ] Factory updated: `EmailProviderType`, `isProviderAvailable()`, both switch blocks in `getEmailProvider()` with canonical `@/lib/email/providers/*` imports
 - [ ] Fallback order includes new provider
 - [ ] Environment variables added to `.env.example` and `.env.local`
 - [ ] Error handling extracts provider-specific error messages

@@ -52,6 +52,7 @@
 - **Avatar System** — Use two-letter initials fallback, `profiles.avatarUrl` as primary source, and presigned upload via `service_role` client to bypass RLS
 - **Avatar Request Validation** — Validate avatar upload and confirmation bodies before privileged storage operations
 - **Auth Callback Degradation** — Parse URL error params and display localized toasts instead of raw errors
+- **Passkey Error Containment** — Display localized passkey failure copy while suppressing expected browser cancellation and abort messages
 - **Supabase Key Architecture** — Separate `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (client) and `SUPABASE_SECRET_KEY` (server) with independent rotation
 - **Password Management UI** — Integrate dedicated `/reset-password` navigation within the dashboard security settings for improved accessibility
 - **Step-Up Authentication** — Enforce mandatory identity re-verification (current password check) for high-risk actions such as accessing password reset or disabling MFA
@@ -74,6 +75,7 @@
 - **Billing Portal Return Synchronization** — Implement authenticated provider reconciliation via `syncBillingFromProvider()` to close race conditions when users return from customer portals prior to webhook delivery
 - **Same-Origin Redirect Control** — Build checkout success/cancel and billing portal return URLs from `config.app.url` with allowlisted paths, rejecting external return targets before provider session creation
 - **Billing Error Containment** — Return stable translated checkout and portal errors to clients while preserving provider diagnostics in server logs/Sentry
+- **Guest Checkout Error Containment** — Display stable localized checkout failure copy in the modal while preserving diagnostics in server logs/Sentry
 - **Creem Customer Portal Flow** — Provide localized UI warnings for Creem portal returns to instruct users on manual navigation
 - **Billing Data Decoupling** — Centralize tier management via `TIER_IDS` in `lib/config/pricing.ts`, completely decoupling the system from hardcoded string identifiers
 - **Paid Product Name Mapping** — Keep paid tier name mappings config-driven via `highIntentAliases` (e.g. `business`, `agency`, `enterprise`) resolve provider product names to the correct tier without hardcoded keyword lists
@@ -90,6 +92,7 @@
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
 - **Fail-Closed Account Deletion** — Cancel every active-like stored provider subscription before local profile, storage, waitlist, or auth deletion; stop deletion when any provider cancellation cannot complete
 - **Full Account Deletion Cleanup** — Delete user-owned storage objects across configured buckets, remove waitlist rows by email, and rely on Supabase Auth deletion to cascade profile removal after external cleanup succeeds
+- **Account Deletion Error Containment** — Return stable account-deletion failure copy from `performAccountDeletion()` while logging root causes server-side
 - **Payment Readiness Helper** — Validate selected-provider secrets and active paid-tier product IDs through `lib/payments/readiness.ts`, including `DODO_WEBHOOK_SECRET`
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
 - **Webhook Idempotency Documentation** — Formalize and document the `isWebhookEventProcessed → logWebhookEventStart → logWebhookEventComplete` idempotency pattern across all payment handlers.
@@ -98,7 +101,7 @@
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
 - **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
 - **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 56+ public and authenticated API route files, including all Admin endpoints
-- **Data Minimization & Sanitization** — Strip raw Zod validation errors in API responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
+- **Data Minimization & Sanitization** — Strip raw Zod validation errors across user, support, developer, admin, and API-key action responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
 - **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
 - **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect platform infrastructure costs
 - **Webhook Documentation Audit** — Synchronize `WEBHOOKS_SETUP.md` and `PAYMENTS.md` with the latest official API specifications; update event triggers and signature verification protocols
@@ -269,6 +272,7 @@
 - **i18n Content** — Use `getEmailContent(locale)` with per-locale catalogs
 - **Batch Optimization** — Chunk email sends automatically for SendGrid, Resend, and Postmark
 - **XSS-Safe** — Sanitize user names in HTML templates via `escapeHtml()`
+- **Provider Import Identity** — Load provider adapters through canonical `@/lib/email/providers/*` imports so runtime code, tests, and mocks resolve the same module identity
 - **Localized Transactional Emails** — Deliver waitlist approval and other transactional emails in the user's preferred language by persisting locale metadata during signup
 
 ### 📡 Real-Time
@@ -358,6 +362,7 @@
 - **Unit Tests (Vitest)** — Cover 850+ test definitions across 75+ unit test files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
+- **Security Regression Coverage** — Assert API/action surfaces do not return Zod `flatten()` details or raw checkout/passkey/provider error messages
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers
 - **Payment Tests** — Test all 5 webhook providers and db-sync factory
 - **Analytics Tests** — Verify token validation, SSR guards, and PII protection

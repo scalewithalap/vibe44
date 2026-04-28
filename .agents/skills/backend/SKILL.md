@@ -222,7 +222,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > [!IMPORTANT]
 > **Top 10 Rules (enforced across 64 API route files + 28 server action files):**
 >
-> 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API responses to prevent internal schema disclosure.
+> 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API and Server Action responses to prevent internal schema disclosure.
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
 > 3. **Select only required columns** — NEVER use `.select()` without explicit fields. Replace all insecure bare `.select()` queries with explicit column projections.
 > 4. **Guard env vars in factory clients** — throw if `SUPABASE_SECRET_KEY` missing
@@ -248,7 +248,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 **Billing REST route identity:** Checkout, portal, cancel, and subscription REST routes must resolve `getEffectiveUserId(user.id)` so impersonation behavior matches Server Actions.
 
-**Public validation hygiene:** Public API routes, including voice TTS/STT, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
+**Validation hygiene:** API routes and Server Actions, including user, support, developer, admin, checkout, upload, and voice surfaces, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
 
 ---
 
@@ -490,6 +490,8 @@ const TIER_LIMITS = {
 **Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (`sendgrid` | `resend` | `postmark` | `brevo`). Automatic fallback: SendGrid → Resend → Postmark → Brevo.
 
 **4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v5.0.4)
+
+**Provider imports:** `getEmailProvider()` lazy-loads adapters with canonical `@/lib/email/providers/*` imports. Do not use relative dynamic imports for provider adapters; Vitest mocks and runtime provider selection depend on matching module identity.
 
 **13 Templates:** welcome, passwordReset, subscriptionConfirmed, paymentReceipt, trialExpiring, contactNotification, purchaseConfirmation, waitlistApproved, onboardingDay3, orgMemberJoined, creditsLow, paymentFailed, weeklyDigest
 

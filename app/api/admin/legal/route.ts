@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: tAdmin("invalidDocType"), details: parsed.error.flatten() },
+        { error: tAdmin("invalidDocType") },
         { status: 400 },
       );
     }

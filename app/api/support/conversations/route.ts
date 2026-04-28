@@ -180,7 +180,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         {
           error: tServerErrors("invalidRequest"),
-          details: parsed.error.flatten(),
         },
         { status: 400 },
       );

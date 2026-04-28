@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: tAdmin("invalidRequest"), details: parsed.error.flatten() },
+        { error: tAdmin("invalidRequest") },
         { status: 400 },
       );
     }

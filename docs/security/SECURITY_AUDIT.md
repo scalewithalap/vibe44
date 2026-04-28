@@ -148,7 +148,7 @@ if (!parsed.success) {
 }
 ```
 
-**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. Client-facing API responses (e.g. `support/chat`, `support/voice`, `support/voice/stt`, `billing/product-checkout`, `upload`) are explicitly sanitized to remove verbose Zod validation error strings and use centralized i18n keys (`Common.serverErrors`), preventing internal schema structures or provider details from leaking.
+**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. API and Server Action responses across user, support, developer, admin, checkout, upload, and voice surfaces are sanitized to remove verbose Zod validation error strings and use centralized i18n/domain keys, preventing internal schema structures or provider details from leaking. Guest checkout, passkey login, and account deletion failures return stable user-facing messages while preserving root causes in server logs and Sentry.
 
 Upload signing validates bucket, declared MIME type, and size metadata before issuing a Supabase signed upload URL. Stored object extensions are derived from the validated MIME allowlist, not the client-provided filename, so `invoice.html` with `application/pdf` stores as `.pdf` or fails if no safe mapping exists. Production bucket MIME and size policies remain mandatory server-side enforcement for direct browser-to-storage uploads.
 
@@ -194,11 +194,11 @@ Billing state adds provider-resource idempotency below the webhook delivery laye
 
 ### Checkout Error Containment
 
-Checkout creation responses return generic translated errors (`checkoutCreateError`, `checkoutSessionError`) while provider details are captured server-side. This keeps provider exception text, account identifiers, and SDK diagnostics out of client-visible responses.
+Checkout creation responses return generic translated errors (`checkoutCreateError`, `checkoutSessionError`) while provider details are captured server-side. Guest checkout modals display the same stable localized failure copy instead of propagating thrown backend strings. This keeps provider exception text, account identifiers, and SDK diagnostics out of client-visible responses.
 
 ### Account Deletion Safety
 
-Permanent account deletion is fail-closed for paid users. The deletion service selects every active-like subscription row for the user and cancels each stored provider subscription before local destruction begins. If any provider subscription lacks a provider id, uses an unsupported provider, or fails cancellation, local profile, storage, waitlist, and auth deletion do not proceed. When deletion proceeds, user-owned storage objects are removed from configured buckets, waitlist PII is removed by email, and Supabase Auth deletion drives the profile cascade. The user remains recoverable when any critical external cleanup fails.
+Permanent account deletion is fail-closed for paid users. The deletion service selects every active-like subscription row for the user and cancels each stored provider subscription before local destruction begins. If any provider subscription lacks a provider id, uses an unsupported provider, or fails cancellation, local profile, storage, waitlist, and auth deletion do not proceed. When deletion proceeds, user-owned storage objects are removed from configured buckets, waitlist PII is removed by email, and Supabase Auth deletion drives the profile cascade. The user remains recoverable when any critical external cleanup fails. Unexpected deletion failures are logged with root-cause detail server-side while callers receive stable deletion failure copy.
 
 ---
 

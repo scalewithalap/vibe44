@@ -45,7 +45,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - Validate all input with Zod before Drizzle.
 - Validate route params, query params, and JSON bodies.
 - Use `z.enum()` before Drizzle `eq()` on status/filter params.
-- Never return `parsed.error.flatten()` or raw schema/provider details to clients.
+- Never return `parsed.error.flatten()` or raw schema/provider details from API routes or Server Actions.
 - Return generic/translated errors only.
 - Never use bare `.select()`; project explicit fields.
 - Never build SQL with string interpolation.
@@ -135,7 +135,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - [ ] No `as any` type casts.
 - [ ] AI prompts exclude PII.
 - [ ] Client-facing errors are generic/translated.
-- [ ] Public validation failures do not expose Zod internals.
+- [ ] Public, authenticated, developer, and admin validation failures do not expose Zod internals.
 
 ### Payments, Webhooks, And Deletion
 
