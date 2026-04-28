@@ -125,7 +125,7 @@ Payments:
 
 Security-specific routes:
 
-- Authenticated support-chat mutations require CSRF via `csrfFetch()` / `useOptionalCSRF()`. Guest chat may be public only with no session.
+- Authenticated public-page mutations, including support chat and organization invite acceptance, require CSRF via root `CSRFProvider` plus `csrfFetch()` / `useOptionalCSRF()`. Guest chat may be public only with no session.
 - Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
 - `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
 - Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.

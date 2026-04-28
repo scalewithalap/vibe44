@@ -91,8 +91,10 @@ const messages = {
       joiningAs: "Joining as",
       loginPrompt: "Please log in or sign up to accept this invitation.",
       accept: "Accept",
+      accepting: "Accepting...",
+      accepted: "Invitation accepted",
+      acceptFailed: "Failed to accept invitation",
       decline: "Decline",
-      alert: "Accept logic to be implemented",
     },
     emptyState: {
       title: "No Organizations.",

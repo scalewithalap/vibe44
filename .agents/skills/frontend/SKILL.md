@@ -50,7 +50,7 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 - Verify chart, image, and motion invariants when those surfaces change.
 - Document only UI affordances that are present in `app/` or `components/`.
 - Include viewport evidence for responsive changes instead of relying on visual assumptions.
-- Use `csrfFetch()` / `useOptionalCSRF()` for authenticated mutating `fetch()` calls, including support chat and upload flows.
+- Use root-provided `csrfFetch()` / `useOptionalCSRF()` for authenticated mutating `fetch()` calls, including public-page support chat, organization invite acceptance, and upload flows.
 - Keep end-user MDX instructional and UI-facing; do not expose backend storage, ORM, webhook, or middleware terminology unless the UI itself shows it.
 
 > [!CAUTION]
@@ -546,7 +546,7 @@ without the nonce can be blocked in production.
 - [ ] i18n: Translation keys, not hardcoded strings?
 - [ ] Type Safety: No `as any` — use union types or runtime guards?
 - [ ] Hook Deps: `useCallback`/`useEffect` closures complete (`t`, `config`)?
-- [ ] CSRF: Authenticated client `fetch()` to mutating endpoints uses `csrfFetch()` / `useOptionalCSRF()` so `X-CSRF-Token` is sent?
+- [ ] CSRF: Authenticated client `fetch()` to mutating endpoints uses root-provided `csrfFetch()` / `useOptionalCSRF()` so `X-CSRF-Token` is sent, including public-route components?
 - [ ] Keyboard: Enter key support on dialogs/modals? `CornerDownLeft` indicator?
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering?
 - [ ] Overlay Scrollability: Mobile overlays (menus, modals) use `max-h-[calc(100vh-*)]` + `overflow-y-auto` to prevent viewport overflow?

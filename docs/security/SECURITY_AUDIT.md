@@ -232,9 +232,11 @@ HMAC-bound double-submit cookie + future-timestamp guard + 1-hour token expiry:
 4. Server recomputes the HMAC with the authenticated user ID and rejects forged or cross-user tokens
 5. Future-timestamp guard rejects clock skew attacks
 6. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
-7. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` implements a specialized workaround. It dynamically seeds the `__csrf_token` cookie for authenticated users during the initial document request (page request) by appending a `Set-Cookie` header to the response. This ensures that client-side forms and mutations (using `csrfFetch`) have immediate access to a valid token without requiring a secondary client-side mount or page reload.
+7. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` dynamically seeds or refreshes the `__csrf_token` cookie for authenticated users during page requests, including public marketing and invite routes. Stale or cross-user tokens are rejected and replaced before Server Components read cookies.
+8. **Root Client Context**: `app/layout.tsx` reads the middleware-seeded cookie and wraps the application tree in `CSRFProvider`, making `csrfFetch()` available to authenticated client components rendered outside `(protected)`.
+9. **oRPC Transport Header**: The same-origin browser oRPC client reads the CSRF cookie and sends `X-CSRF-Token` for RPC calls through `/api/rpc`.
 
-**Verified:** All authenticated state-mutating requests are CSRF-protected. Token TTL and HMAC/user binding are enforced in `proxy.ts` middleware. `/api/support/chat` is not a global CSRF exemption; only guest chat requests without an authenticated session bypass CSRF so public support remains available.
+**Verified:** All authenticated state-mutating requests are CSRF-protected. Token TTL and HMAC/user binding are enforced in `proxy.ts` middleware. `/api/support/chat` is not a global CSRF exemption; only guest chat requests without an authenticated session bypass CSRF so public support remains available. Public authenticated flows such as organization invite acceptance use `csrfFetch()` and the root CSRF provider.
 
 ### Security Headers
 

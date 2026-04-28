@@ -148,4 +148,4 @@ Playwright projects:
 - [ ] Static scans document or eliminate `as any`, bare `.select()`, direct `config.features.*`, and Recharts missing `minWidth` / `minHeight`.
 - [ ] Billing idempotency tests cover duplicate provider subscription/payment IDs.
 - [ ] Public voice/STT API tests verify invalid payload responses do not expose Zod details.
-- [ ] Security audit regressions cover authenticated support CSRF, upload MIME-derived extension, public health minimalism, and signed impersonation cookies when those surfaces change.
+- [ ] Security audit regressions cover root CSRF provider coverage, authenticated support/invite CSRF, browser oRPC CSRF headers, upload MIME-derived extension, public health minimalism, and signed impersonation cookies when those surfaces change.

@@ -244,7 +244,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 **Support conversation ownership:** Treat client-provided `conversationId` as untrusted. Authenticated support-chat routes must resolve it with `getConversationForUser(conversationId, effectiveUserId)` before reading history, appending messages, broadcasting updates, changing status, or creating escalation tickets.
 
-**Support CSRF boundary:** `/api/support/chat` is not a blanket CSRF exemption. Authenticated support-chat mutations must include `X-CSRF-Token` through `csrfFetch()` / `useOptionalCSRF()`. Only unauthenticated guest chat requests may bypass CSRF so the public support entry point remains usable.
+**Public-page CSRF boundary:** `/api/support/chat` is not a blanket CSRF exemption. Authenticated browser mutations rendered from public routes, including support chat and organization invite acceptance, must include `X-CSRF-Token` through root `CSRFProvider` plus `csrfFetch()` / `useOptionalCSRF()`. Only unauthenticated guest chat requests may bypass CSRF so the public support entry point remains usable.
 
 **Billing REST route identity:** Checkout, portal, cancel, and subscription REST routes must resolve `getEffectiveUserId(user.id)` so impersonation behavior matches Server Actions.
 
@@ -404,14 +404,14 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Onboarding Metadata Sync (Waitlist):** During the authentication callback (`auth/callback/route.ts`), the system automatically synchronizes the `fullName` from the `waitlist_subscribers` table to the `profiles` table. This ensures that users see their correct name immediately on the onboarding screen, maintaining immediate onboarding parity without manual entry.
 
-**CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` includes a specialized workaround that dynamically seeds the `__csrf_token` cookie for authenticated users during the initial page request. This enables immediate access to state-mutating features without requiring a secondary client-side reload.
+**CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` seeds or refreshes the `__csrf_token` cookie for authenticated users during page requests, including public marketing and invite routes. `app/layout.tsx` reads that cookie and wraps the full client tree in `CSRFProvider`, so public-page authenticated mutations can use `csrfFetch()` without route-local providers.
 
 **Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
 **Admin Routes:** `/super-admin/*`, `/api/admin/*` → require `role === 'super-admin'`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`, and explicitly public voice/contact endpoints. `/api/support/chat` requires CSRF when a session exists; only guest chat without a user bypasses CSRF.
+**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`, and explicitly public voice/contact endpoints. `/api/support/chat` and `/api/invitations/[token]/accept` require CSRF when a session exists; only guest chat without a user bypasses CSRF. Same-origin browser oRPC calls attach `X-CSRF-Token` from the CSRF cookie when present.
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 

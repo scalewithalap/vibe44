@@ -194,7 +194,10 @@
 - **Upload Quota Fail-Closed** — Reject signed upload URL creation when profile quota lookup or storage usage enumeration cannot be trusted
 - **Upload Extension Derivation** — Derive storage object extensions from validated MIME type instead of client-provided filenames
 - **Signed Impersonation Context** — Sign `impersonation-context` cookies with HMAC and revalidate admin/target roles at read time
+- **Root CSRF Context** — Provide the middleware-seeded CSRF token from the root layout so authenticated public-page mutations can use `csrfFetch()` without route-local providers
+- **Browser oRPC CSRF** — Send `X-CSRF-Token` from the same-origin browser oRPC client when the CSRF cookie is present
 - **Authenticated Support CSRF** — Require CSRF for authenticated support chat mutations while preserving guest chat access
+- **Invite Acceptance CSRF** — Wire organization invitation acceptance through `csrfFetch()` on the public invite page and redirect accepted users to the organization dashboard
 - **Serializable Invitation Acceptance** — Execute organization invitation capacity checks and membership writes inside a serializable transaction
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.

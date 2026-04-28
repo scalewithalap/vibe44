@@ -49,10 +49,10 @@ proxy.ts (Edge Middleware)
     ├── Signed impersonation context propagation (1hr auto-expiry + read-time profile revalidation)
     ├── Waitlist Gating: unapproved users deleted via admin client
     ├── Waitlist Metadata Sync: fullName → profile (first login)
-    └── CSRF cookie seeding (immediate Server Component access)
+    └── CSRF cookie seeding/refresh for authenticated page requests
     ↓
 Next.js App Router
-    ├── Layout (fonts, ThemeProvider, MotionProvider, NextIntlClientProvider)
+    ├── Root layout (fonts, ThemeProvider, MotionProvider, NextIntlClientProvider, CSRFProvider)
     ├── Server Component (data fetching via Server Actions)
     └── Client Component (interactive UI, motion animations)
     ↓

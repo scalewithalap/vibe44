@@ -30,6 +30,28 @@ import { config } from "../config";
 /** Fully-typed client inferred from the server router */
 type Client = RouterClient<typeof router>;
 
+const CSRF_COOKIE_NAME = "__csrf_token";
+
+/**
+ * Reads the middleware-seeded CSRF cookie for same-origin browser RPC calls.
+ * The external client factory below intentionally does not use this helper.
+ */
+function getBrowserCSRFToken(): string | null {
+  if (typeof document === "undefined") return null;
+
+  const cookie = document.cookie
+    .split("; ")
+    .find((entry) => entry.startsWith(`${CSRF_COOKIE_NAME}=`));
+
+  if (!cookie) return null;
+
+  try {
+    return decodeURIComponent(cookie.split("=").slice(1).join("="));
+  } catch {
+    return cookie.split("=").slice(1).join("=");
+  }
+}
+
 // -----------------------------------------------------------------------------
 // LINK (transport layer)
 // -----------------------------------------------------------------------------
@@ -39,7 +61,8 @@ const link = new RPCLink({
   url: typeof window !== "undefined" ? "/api/rpc" : `${config.app.url}/api/rpc`,
   headers: async () => {
     if (typeof window !== "undefined") {
-      return {};
+      const csrfToken = getBrowserCSRFToken();
+      return csrfToken ? { "X-CSRF-Token": csrfToken } : {};
     }
     // Server-side: forward cookies for auth
     const { headers } = await import("next/headers");

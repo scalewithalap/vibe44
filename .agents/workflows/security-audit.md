@@ -86,7 +86,8 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - No `unsafe-eval` in production CSP.
 - CSRF tokens enforce HMAC/user binding and 1-hour TTL.
 - CSRF signing secret must exist in production through `CSRF_SECRET`, `NEXT_AUTH_SECRET`, or the documented fallback path.
-- Authenticated `/api/support/chat` mutations require CSRF; unauthenticated guest chat may remain public.
+- Authenticated page requests seed or refresh the CSRF cookie, and root `CSRFProvider` makes `csrfFetch()` available outside protected layouts.
+- Authenticated `/api/support/chat`, organization invite acceptance, and same-origin browser oRPC mutations require CSRF; unauthenticated guest chat may remain public.
 
 ### Uploads, SSRF, And Crypto
 

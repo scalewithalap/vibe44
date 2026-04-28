@@ -22,6 +22,7 @@ describe("security audit regressions", () => {
   it("does not exempt authenticated support and upload mutations from CSRF", () => {
     const proxy = read("proxy.ts");
     const useChat = read("hooks/use-chat.ts");
+    const rootLayout = read("app/layout.tsx");
     const csrfExactStart = proxy.indexOf("const CSRF_EXEMPT_EXACT = [");
     const csrfExactEnd = proxy.indexOf("];", csrfExactStart);
     const csrfExactBlock = proxy.slice(csrfExactStart, csrfExactEnd);
@@ -38,6 +39,45 @@ describe("security audit regressions", () => {
     expect(useChat).toContain("useOptionalCSRF");
     expect(useChat).toContain(
       "const supportChatFetch = isGuest ? fetch : csrfFetch",
+    );
+    expect(proxy).toContain('if (user && !pathname.startsWith("/api/"))');
+    expect(proxy).toContain("validateCSRFToken(existingCsrf, user.id)");
+    expect(rootLayout).toContain("CSRFProvider");
+    expect(rootLayout).toContain('get("__csrf_token")');
+    expect(rootLayout).toContain("<CSRFProvider token={csrfToken}>");
+    expect(rootLayout.indexOf("<CSRFProvider token={csrfToken}>")).toBeLessThan(
+      rootLayout.indexOf("<RootProvider"),
+    );
+  });
+
+  it("keeps public authenticated invite acceptance wired through CSRF", () => {
+    const inviteCard = read("components/dashboard/organization/invite-card.tsx");
+    const rootLayout = read("app/layout.tsx");
+    const acceptRoute = read("app/api/invitations/[token]/accept/route.ts");
+
+    expect(inviteCard).toContain("useOptionalCSRF");
+    expect(inviteCard).toContain("csrfFetch");
+    expect(inviteCard).toContain("handleAccept");
+    expect(inviteCard).toContain(
+      "`/api/invitations/${encodeURIComponent(token)}/accept`",
+    );
+    expect(inviteCard).not.toContain("alert(");
+    expect(inviteCard).not.toContain("Accept logic to be implemented");
+    expect(inviteCard).toContain('router.push("/dashboard/organization")');
+    expect(rootLayout.indexOf("<CSRFProvider token={csrfToken}>")).toBeLessThan(
+      rootLayout.indexOf("{children}"),
+    );
+    expect(acceptRoute).toContain("acceptInvitation(token)");
+  });
+
+  it("adds CSRF headers to same-origin browser oRPC calls", () => {
+    const rpcClient = read("lib/rpc/client.ts");
+
+    expect(rpcClient).toContain('const CSRF_COOKIE_NAME = "__csrf_token"');
+    expect(rpcClient).toContain("getBrowserCSRFToken");
+    expect(rpcClient).toContain('"X-CSRF-Token": csrfToken');
+    expect(rpcClient).not.toContain(
+      'if (typeof window !== "undefined") {\n      return {};',
     );
   });
 

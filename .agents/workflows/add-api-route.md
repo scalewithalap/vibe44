@@ -211,10 +211,10 @@ Billing REST routes (`checkout`, `portal`, `cancel`, `subscription`) must resolv
 `getEffectiveUserId(user.id)` before billing reads or mutations so
 impersonation semantics match Server Actions.
 
-Authenticated support routes must not rely on a global CSRF exemption. Mutating
-support calls from signed-in users must be made through `csrfFetch()` /
-`useOptionalCSRF()`; only unauthenticated guest chat may remain public without a
-CSRF token.
+Authenticated public-page routes must not rely on a global CSRF exemption.
+Mutating support calls, invite acceptance, and other signed-in browser calls
+must be made through root-provided `csrfFetch()` / `useOptionalCSRF()`; only
+unauthenticated guest chat may remain public without a CSRF token.
 
 Upload signing routes must validate bucket, MIME type, and declared size before
 issuing credentials. Derive object extensions from the validated MIME allowlist,

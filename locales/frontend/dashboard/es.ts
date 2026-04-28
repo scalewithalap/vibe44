@@ -94,8 +94,10 @@ const messages = {
       loginPrompt:
         "Por favor inicia sesión o regístrate para aceptar esta invitación.",
       accept: "Aceptar",
+      accepting: "Aceptando...",
+      accepted: "Invitación aceptada",
+      acceptFailed: "Error al aceptar la invitación",
       decline: "Rechazar",
-      alert: "Lógica de aceptación por implementar",
     },
     emptyState: {
       title: "No hay organizaciones.",

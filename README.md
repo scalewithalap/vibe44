@@ -113,7 +113,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 ### 🔄 Request Lifecycle
 
 1. **Browser** → Next.js route
-2. **Middleware** (`proxy.ts`) → IP ban → rate limit (fail-closed in production) → HMAC-bound CSRF (1-hour TTL) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
+2. **Middleware** (`proxy.ts`) → IP ban → rate limit (fail-closed in production) → HMAC-bound CSRF (1-hour TTL, authenticated page-route seeding) → session refresh → MFA enforcement (fail-closed) → feature flag redirect → route auth
 3. **Server Component** → renders with Supabase data (RLS-enforced isolation)
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
@@ -272,7 +272,7 @@ Security isn't a feature you add later. It's in every layer:
 | **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                | Unauthorized background job execution                    |
 | **Step-Up Auth**         | Password re-verification for high-risk actions                                             | Account takeover, unauthorized downgrades                |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                                             | MFA bypass                                               |
-| **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding; authenticated support chat uses `csrfFetch()` while guest chat remains public | Cross-site request forgery                               |
+| **CSRF Protection**      | HMAC-bound double-submit cookie with root-level client context, authenticated page-route token seeding, `csrfFetch()` for browser mutations, and same-origin oRPC CSRF headers; guest chat remains public only without a session | Cross-site request forgery                               |
 | **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time admin/target revalidation        | Local cookie tampering and stale target privilege drift   |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs | Server-Side Request Forgery                              |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                      | Cross-site scripting (XSS)                               |

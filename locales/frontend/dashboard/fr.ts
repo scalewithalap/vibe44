@@ -94,8 +94,10 @@ const messages = {
       loginPrompt:
         "Veuillez vous connecter ou vous inscrire pour accepter cette invitation.",
       accept: "Accepter",
+      accepting: "Acceptation...",
+      accepted: "Invitation acceptée",
+      acceptFailed: "Échec de l'acceptation de l'invitation",
       decline: "Refuser",
-      alert: "Logique d'acceptation à implémenter",
     },
     emptyState: {
       title: "Aucune organisation.",

@@ -165,7 +165,7 @@ Runs on every request before App Router:
 2. **Rate limiting** — Upstash Redis, per-tier from `lib/config/pricing.ts`
 3. **Circuit breaker** — auto IP ban after 5 violations
 4. **CSP nonce** — per-request, `strict-dynamic`
-5. **CSRF** — HMAC-bound double-submit cookie + user binding; authenticated support chat requires CSRF, guest chat is allowed only when no session exists
+5. **CSRF** — HMAC-bound double-submit cookie + user binding; authenticated page requests seed/refresh `__csrf_token`; root `CSRFProvider` exposes `csrfFetch()` to public and protected client surfaces; authenticated support chat and invite acceptance require CSRF, guest chat is allowed only when no session exists
 6. **Session refresh** — Supabase token rotation
 7. **MFA enforcement** — AAL2 check, redirect if not met (fail-closed on error)
 8. **Feature flags** — disabled modules → `/dashboard`
@@ -198,7 +198,7 @@ untrusted forwarding headers.
 
 The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no global CORS implementation in `proxy.ts` or `next.config.ts`.
 
-- **Internal Requests:** All frontend-to-backend communication (Server Actions, oRPC, and internal `fetch`) works seamlessly as they share the same origin.
+- **Internal Requests:** All frontend-to-backend communication (Server Actions, oRPC, and internal `fetch`) works on the same origin. Browser oRPC calls include `X-CSRF-Token` when the middleware-seeded CSRF cookie exists; mutating browser `fetch()` calls must use `csrfFetch()` unless the route is explicitly public.
 - **External Requests:** Cross-origin requests are blocked at the browser level, providing a secure "fail-closed" default against unauthorized third-party access.
 - **Exceptions:** Webhook endpoints (`/api/webhooks/*`) are exempt from CSRF but still follow same-origin rules for standard browser access.
 

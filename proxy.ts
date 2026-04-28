@@ -315,11 +315,16 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // Server Components cannot set cookies, so we generate the CSRF token here
   // in the middleware (which CAN set cookies) for authenticated users who
-  // don't yet have a valid __csrf_token cookie. Only runs on page requests
-  // (non-API) to avoid overhead on every API call.
-  if (user && isProtectedRoute && !pathname.startsWith("/api/")) {
+  // don't yet have a valid __csrf_token cookie. This must include public pages
+  // because the global support widget is mounted from the root layout and still
+  // sends authenticated chat mutations when a logged-in user visits marketing
+  // routes such as "/".
+  if (user && !pathname.startsWith("/api/")) {
     const existingCsrf = request.cookies.get("__csrf_token")?.value;
-    if (!existingCsrf) {
+    const existingCsrfIsValid =
+      !!existingCsrf && (await validateCSRFToken(existingCsrf, user.id));
+
+    if (!existingCsrfIsValid) {
       const csrfSecret =
         process.env.CSRF_SECRET || process.env.NEXT_AUTH_SECRET;
 

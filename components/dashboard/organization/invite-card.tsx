@@ -10,6 +10,8 @@
 
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -22,6 +24,8 @@ import {
 import { Check, X, Shield } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
+import { toast } from "sonner";
+import { useOptionalCSRF } from "@/components/providers/csrf-provider";
 
 interface InviteCardProps {
   token: string;
@@ -48,7 +52,38 @@ interface InviteCardProps {
  */
 export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
   const t = useTranslations("Organization.inviteCard");
-    const tCommon = useTranslations("Common");
+  const tCommon = useTranslations("Common");
+  const router = useRouter();
+  const { csrfFetch } = useOptionalCSRF();
+  const [isAccepting, setIsAccepting] = useState(false);
+
+  async function handleAccept() {
+    if (isAccepting) return;
+
+    setIsAccepting(true);
+    try {
+      const response = await csrfFetch(
+        `/api/invitations/${encodeURIComponent(token)}/accept`,
+        { method: "POST" },
+      );
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+      };
+
+      if (!response.ok) {
+        toast.error(data.error || t("acceptFailed"));
+        return;
+      }
+
+      toast.success(t("accepted"));
+      router.push("/dashboard/organization");
+      router.refresh();
+    } catch {
+      toast.error(t("acceptFailed"));
+    } finally {
+      setIsAccepting(false);
+    }
+  }
 
   return (
     <Card className="w-full max-w-md border-white/20 bg-white/40 dark:bg-black/40 backdrop-blur-xl shadow-sm">
@@ -99,17 +134,17 @@ export function InviteCard({ token, invite, currentUser }: InviteCardProps) {
             <div className="flex gap-3">
               <Button
                 className="flex-1 bg-green-600 hover:bg-green-700 text-white"
-                onClick={() => {
-                  // Handle accept
-                  alert(t("alert"));
-                }}
+                onClick={handleAccept}
+                disabled={isAccepting}
               >
                 <Check className="h-4 w-4 mr-2" />
-                {t("accept")}
+                {isAccepting ? t("accepting") : t("accept")}
               </Button>
               <Button
                 variant="outline"
                 className="flex-1 border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive hover:border-destructive/30"
+                onClick={() => router.push("/")}
+                disabled={isAccepting}
               >
                 <X className="h-4 w-4 mr-2" />
                 {t("decline")}

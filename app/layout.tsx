@@ -10,7 +10,7 @@
 
 import type { Metadata } from "next";
 import { Space_Grotesk, DM_Sans, Fragment_Mono } from "next/font/google";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { ThemeProvider } from "@/components/providers/theme-provider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
@@ -19,6 +19,7 @@ import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { LazyChatWidget as ChatWidget } from "@/components/support/public/lazy-chat-widget";
+import { CSRFProvider } from "@/components/providers/csrf-provider";
 import { config } from "@/lib/config";
 import { isAiChatEnabled, isVoiceEnabled, isSTTEnabled } from "@/lib/config";
 import "./globals.css";
@@ -105,6 +106,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const csrfToken = (await cookies()).get("__csrf_token")?.value ?? "";
   const locale = await getLocale();
   const messages = await getMessages();
 
@@ -135,28 +137,33 @@ export default async function RootLayout({
           storageKey="theme"
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <MotionProvider>
-              <RootProvider search={{ options: { api: "/api/docs-search" } }}>
-                {children}
-              </RootProvider>
-            </MotionProvider>
+            <CSRFProvider token={csrfToken}>
+              <MotionProvider>
+                <RootProvider search={{ options: { api: "/api/docs-search" } }}>
+                  {children}
+                </RootProvider>
+              </MotionProvider>
 
-            {/* Toast notifications */}
-            <Toaster
-              position="bottom-right"
-              toastOptions={{
-                duration: 4000,
-                classNames: {
-                  toast: "group border-border bg-background text-foreground",
-                  description: "text-muted-foreground",
-                  actionButton: "bg-primary text-primary-foreground",
-                  cancelButton: "bg-muted text-muted-foreground",
-                },
-              }}
-            />
-            {isAiChatEnabled() && (
-              <ChatWidget voiceEnabled={isVoiceEnabled()} sttEnabled={isSTTEnabled()} />
-            )}
+              {/* Toast notifications */}
+              <Toaster
+                position="bottom-right"
+                toastOptions={{
+                  duration: 4000,
+                  classNames: {
+                    toast: "group border-border bg-background text-foreground",
+                    description: "text-muted-foreground",
+                    actionButton: "bg-primary text-primary-foreground",
+                    cancelButton: "bg-muted text-muted-foreground",
+                  },
+                }}
+              />
+              {isAiChatEnabled() && (
+                <ChatWidget
+                  voiceEnabled={isVoiceEnabled()}
+                  sttEnabled={isSTTEnabled()}
+                />
+              )}
+            </CSRFProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>
