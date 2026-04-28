@@ -136,9 +136,13 @@ export async function POST(request: NextRequest) {
         // Estimate current storage usage from the user's folders across ALL allowed buckets
         const bucketUsages = await Promise.all(
           config.storage.allowedBuckets.map(async (b) => {
-            const { data: files } = await supabase.storage
+            const { data: files, error: listError } = await supabase.storage
               .from(b)
               .list(user.id, { limit: 1000 });
+
+            if (listError) {
+              throw listError;
+            }
 
             if (!files) return 0;
             return files.reduce(
@@ -163,9 +167,10 @@ export async function POST(request: NextRequest) {
         }
       }
     } catch (quotaError) {
-      // Non-blocking: log but don't reject the upload on quota-check failure
+      // Fail closed: if quota cannot be verified, do not mint an upload URL.
       log.error("[upload] Storage quota check failed:", quotaError);
       captureError(quotaError, "upload_quota_check");
+      return NextResponse.json({ error: t("uploadFailed") }, { status: 503 });
     }
 
     // Validate content type

@@ -96,7 +96,7 @@ graph TB
 | :--------------- | :-------------- | :------------------------------------------------------------------ | :----- |
 | Prompt injection | Tampering       | System prompt via `systemInstruction` (separated from user content) | ⚠️     |
 | KB poisoning     | Tampering       | Admin-only management (RLS)                                         | ✅     |
-| Credit farming   | DoS             | Per-tier rate limiting,`credits_used` tracking                      | ✅     |
+| Credit farming   | DoS             | Per-tier rate limiting via centralized client IP attribution,`credits_used` tracking | ✅     |
 | Conversation IDOR | Info Disclosure | `getConversationForUser()` verifies authenticated conversation ownership | ✅     |
 | PII in responses | Info Disclosure | System prompt instructs no PII disclosure                           | ⚠️     |
 | API key leak     | Info Disclosure | Server-side only, never in `NEXT_PUBLIC_*`                          | ✅     |
@@ -136,7 +136,7 @@ graph TB
 | Cross-org data access | Info Disclosure     | `active_org_id` scoping + RLS                       | ✅     |
 | Invitation forgery    | Spoofing            | Server-side token validation, single-use            | ✅     |
 | Org role escalation   | Privilege Elevation | Owner/admin permission required (server-side)       | ✅     |
-| Seat limit bypass     | DoS                 | Server-side seat count validation before member add | ✅     |
+| Seat limit bypass     | DoS                 | Serializable invitation acceptance transaction around capacity check and member add | ✅     |
 | Org billing leak      | Info Disclosure     | Billing filtered by org membership + RLS            | ✅     |
 
 **Residual Risks:**

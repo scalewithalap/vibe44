@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 825+ test definitions across 74 files    |
+| Unit Tests          | 835+ test definitions                    |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -196,7 +196,7 @@ Checkout creation responses return generic translated errors (`checkoutCreateErr
 
 ### Account Deletion Safety
 
-Permanent account deletion is fail-closed for paid users. If provider subscription cancellation fails, local profile, storage, and auth deletion do not proceed. The user remains recoverable, and the failed deletion can be retried after provider-side remediation.
+Permanent account deletion is fail-closed for paid users. If provider subscription cancellation fails, local profile, storage, and auth deletion do not proceed. When deletion proceeds, user-owned storage objects are removed from configured buckets, waitlist PII is removed by email, and Supabase Auth deletion drives the profile cascade. The user remains recoverable when any critical external cleanup fails.
 
 ---
 
@@ -288,8 +288,13 @@ When Redis is unavailable:
 
 Production rate limiting is enforced even if Redis credentials are missing. In
 that configuration the edge limiter attempts Redis and fails closed, and
-`/api/health` reports Redis as unhealthy so the deployment cannot be treated as
-launch-ready.
+authenticated health reports Redis as unhealthy so the deployment cannot be
+treated as launch-ready. The public `/api/health` endpoint exposes only minimal
+liveness metadata.
+
+Client IP attribution is centralized in `getClientIp()`. Forwarding headers are
+trusted only on Vercel or when `TRUST_PROXY_HEADERS=true` is set behind an
+ingress layer that strips untrusted forwarding headers.
 
 | Rate Limiter                   | Failure Mode    | Rationale                                         |
 | :----------------------------- | :-------------- | :------------------------------------------------ |
@@ -394,7 +399,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |    74 |  825+ | Actions, utilities, config, payments, auth, security, services |
+| Unit          | Vitest     |     - |  835+ | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
@@ -408,7 +413,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 ### CI Pipeline
 
 1. `npm run lint` — ESLint
-2. `npx tsc --noEmit` — TypeScript strict (zero `any`)
+2. `npm run type-check` - Application and setup-wizard TypeScript strict gates
 3. `npm run build` — Production build
 4. Tests must pass before merge
 5. `npm audit --audit-level=high` — Dependency scanning (A03)

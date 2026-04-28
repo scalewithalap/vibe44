@@ -68,7 +68,7 @@ describe("generateEnvContent", () => {
 
   it.each([
     ["stripe", "STRIPE_SECRET_KEY", "PAYMENT_PROVIDER=stripe"],
-    ["polar", "POLAR_ACCESS_TOKEN", "PAYMENT_PROVIDER=polar"],
+    ["polar", "POLAR_API_KEY", "PAYMENT_PROVIDER=polar"],
     ["lemon-squeezy", "LEMONSQUEEZY_API_KEY", "PAYMENT_PROVIDER=lemon-squeezy"],
     ["dodo", "DODO_API_KEY", "PAYMENT_PROVIDER=dodo"],
     ["creem", "CREEM_API_KEY", "PAYMENT_PROVIDER=creem"],
@@ -102,7 +102,7 @@ describe("generateEnvContent", () => {
       emailProvider: "postmark",
       apiKeys: {
         ...makeAnswers().apiKeys,
-        POLAR_ACCESS_TOKEN: "polar_test",
+        POLAR_API_KEY: "polar_test",
         OPENAI_API_KEY: "sk_test_openai",
         POSTMARK_API_KEY: "pm_test",
       },

@@ -31,6 +31,7 @@ import { db } from "@/lib/db";
 import { newsletterSubscribers } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { headers } from "next/headers";
+import { getClientIp } from "@/lib/utils";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { verifyAdmin } from "@/lib/admin";
@@ -93,10 +94,7 @@ export async function subscribeToNewsletter(
     // 2. Rate limit by IP to prevent spam signups
     if (isRateLimitingEnabled()) {
       const headersList = await headers();
-      const ip =
-        headersList.get("x-real-ip") ||
-        headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-        "unknown";
+      const ip = getClientIp({ headers: headersList }, "unknown");
       const rateLimitResult = await rateLimit(`newsletter:${ip}`, getDefaultTierId());
       if (!rateLimitResult.success) {
         const tCommon = await getTranslations("Common.serverErrors");

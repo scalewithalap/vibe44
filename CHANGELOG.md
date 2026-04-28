@@ -89,6 +89,8 @@
 - **Scalable Guest Lookups** — Optimize guest user lookups in product checkout by querying the `profiles` table directly to bypass 1,000-user pagination limits.
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
 - **Fail-Closed Account Deletion** — Stop local profile, storage, and auth deletion when an active subscription cannot be canceled at the provider, preserving paid account recovery instead of deleting local state first
+- **Full Account Deletion Cleanup** — Delete user-owned storage objects across configured buckets, remove waitlist rows by email, and rely on Supabase Auth deletion to cascade profile removal after external cleanup succeeds
+- **Payment Readiness Helper** — Validate selected-provider secrets and active paid-tier product IDs through `lib/payments/readiness.ts`, including `DODO_WEBHOOK_SECRET`
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
 - **Webhook Idempotency Documentation** — Formalize and document the `isWebhookEventProcessed → logWebhookEventStart → logWebhookEventComplete` idempotency pattern across all payment handlers.
 - **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
@@ -183,6 +185,10 @@
 - **API Rate Limiting Extension** — Enforce rate limiting on public `docs-search` and `voice` GET endpoints to prevent resource exhaustion.
 - **Same-Origin Checkouts** — Implement `buildSameOriginUrl` in product checkout to prevent open-redirect vulnerabilities.
 - **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
+- **Trusted Client IP Attribution** — Centralize client IP parsing in `getClientIp()` and trust forwarding headers only on Vercel or when `TRUST_PROXY_HEADERS=true`
+- **Minimal Public Health** — Restrict `/api/health` to public liveness metadata and keep dependency diagnostics behind authenticated admin health surfaces
+- **Upload Quota Fail-Closed** — Reject signed upload URL creation when profile quota lookup or storage usage enumeration cannot be trusted
+- **Serializable Invitation Acceptance** — Execute organization invitation capacity checks and membership writes inside a serializable transaction
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 - **Voice Error Sanitization** — Keep voice TTS/STT validation details in server logs only and return stable generic API errors to public clients.
@@ -283,6 +289,7 @@
 - **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
 - **18 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
 - **Project Setup Wizard** — Provide an interactive terminal setup wizard (`packages/setup-wizard`) via `@clack/prompts` for automated environment configuration and database bootstrapping
+- **Windows-Safe Root Wizard Runner** — Run setup-wizard install, build, and CLI execution sequentially without shell command chaining
 - **Wizard Preset System** — Add 6 preset configurations (minimal, indie, starter, eu, agency, enterprise) for one-command setup via `--preset <name>`
 - **Wizard Env Import** — Support `--from-env <path>` to import API keys from existing `.env` files for migration and staging workflows
 - **Wizard Dry-Run Mode** — Preview generated `.env.local` and `.env.local.example` to stdout without writing to disk via `--dry-run`
@@ -344,7 +351,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 825+ test definitions across 74 files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 835+ test definitions; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers
@@ -360,6 +367,7 @@
 - **Background Jobs** — Use Trigger.dev and QStash for event scheduling and cleanup
 - **Blog Schema** — Support `blog_categories` and `posts` with full RLS
 - **CI Pipeline** — Gate builds with quality jobs and run unit tests in parallel
+- **Workspace Type Check Wrapper** — Run application and setup-wizard TypeScript checks from `npm run type-check` without relying on shell-specific command chaining
 - **Dependabot** — Monitor npm weekly via `.github/dependabot.yml`
 - **QStash Isolation** — Decouple handlers from `app/api/` for better isolation
 

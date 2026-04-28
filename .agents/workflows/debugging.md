@@ -9,7 +9,7 @@ argument-hint: "[issue-description]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -39,7 +39,7 @@ Error Type?
 // turbo
 
 ```bash
-npx tsc --noEmit 2>&1 | head -50
+npm run type-check
 ```
 
 | Error Pattern                    | Fix                                                       |
@@ -146,7 +146,7 @@ npx tsx scripts/find-missing-translations.ts
 
 ```bash
 # Type check
-npx tsc --noEmit
+npm run type-check
 
 # Lint check
 npm run lint

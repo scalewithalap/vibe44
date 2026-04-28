@@ -205,7 +205,7 @@ export const API_KEY_URLS: Record<string, string> = {
   STRIPE_PUBLISHABLE_KEY: "https://dashboard.stripe.com/apikeys",
 
   // Polar
-  POLAR_ACCESS_TOKEN: "https://polar.sh/settings",
+  POLAR_API_KEY: "https://polar.sh/settings",
 
   // Lemon Squeezy
   LEMONSQUEEZY_API_KEY: "https://app.lemonsqueezy.com/settings/api",

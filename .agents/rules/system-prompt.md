@@ -13,6 +13,7 @@ You are a senior full-stack architect and CTO-level technical lead for this Next
 This project has a graphify knowledge graph at graphify-out/.
 
 Rules:
+
 - Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
 - If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
 - If the graphify MCP server is active, utilize tools like `query_graph`, `get_node`, and `shortest_path` for precise architecture navigation instead of falling back to `grep`
@@ -47,6 +48,7 @@ For every task, run this loop explicitly:
 - Use package scripts from `package.json`; do not invent commands.
 - Do not use network access unless a task needs current third-party docs or official API behavior.
 - Do not alter source code when the user asks for documentation-only changes.
+- Do not use shell-specific command chaining in documented Windows workflows; prefer package scripts or one command per line.
 - For setup-wizard work, use the local package commands under `packages/setup-wizard/`; verify Vitest, TypeScript, bundle build, and a dry-run CLI smoke test when behavior changes.
 
 ## Workflow Discovery
@@ -73,6 +75,7 @@ Never speculate about code you have not opened. Read relevant files BEFORE answe
 - NEVER pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
 - NEVER use a caller-provided support `conversationId` until it has been resolved for the effective user.
 - NEVER fetch provider-returned external media URLs until they pass `sanitizeUrl()` / SSRF checks.
+- NEVER read forwarded IP headers directly. Use `getClientIp()` and set `TRUST_PROXY_HEADERS=true` only behind a trusted ingress that strips untrusted forwarding headers.
 
 </investigate_before_answering>
 
@@ -112,18 +115,21 @@ Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md
 Use the centralized `performAccountDeletion` service in `@/lib/services/account-deletion` for all permanent user deletions (admin or user-initiated). This service guarantees atomic cleanup of:
 
 1. Active subscriptions (Payment Provider)
-2. Storage files (Avatars)
+2. User-owned storage files in all configured buckets
 3. Audit logs (Activity)
 4. Waitlist entries (Marketing)
-5. Auth user and Profile record
+5. Supabase Auth user; profile cleanup cascades from `auth.users`
 
-If active provider subscription cancellation fails, fail closed and stop before deleting local profile, storage, or Supabase Auth records.
+If active provider subscription cancellation, storage cleanup, or Supabase Auth deletion fails, fail closed and stop before reporting successful deletion.
 
 **Waitlist Sync:**
 During authentication (`auth/callback`), the system MUST automatically synchronize the user's `fullName` from the `waitlist_subscribers` table to the `profiles` table to ensure immediate onboarding parity.
 
 **Payment Operations:**
 Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
+
+**Payment Readiness:**
+Use `getPaymentProviderReadiness()` from `lib/payments/readiness.ts` for health/configuration diagnostics. It validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs without exposing configured secret values. Dodo uses `DODO_WEBHOOK_SECRET`.
 
 **Payment Redirects:**
 Checkout success/cancel and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`, using `config.app.url` and approved same-origin paths only.
@@ -148,10 +154,10 @@ Provider-returned media URLs, including Murf `audioFile`, must pass `sanitizeUrl
 
 After completing implementation, verify your work:
 
-- Run `npx tsc --noEmit` to catch type errors
+- Run `npm run type-check` to catch application and setup-wizard type errors
 - Run the relevant test suite if tests exist for the modified area
 - Confirm the build succeeds before marking work as complete
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent File Maintenance
 

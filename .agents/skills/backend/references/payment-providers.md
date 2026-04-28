@@ -33,7 +33,14 @@ Stripe, Polar, Lemon Squeezy, Dodo, Creem
 
 ## Cancellation Behavior
 
-All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion. If immediate provider cancellation fails during account deletion, stop before local profile, storage, or Supabase Auth deletion.
+All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion. If immediate provider cancellation, configured-bucket storage cleanup, or Supabase Auth deletion fails during account deletion, stop before reporting successful local deletion.
+
+## Payment Readiness
+
+Use `getPaymentProviderReadiness()` from `lib/payments/readiness.ts` for
+deployment health. It checks the selected provider's API key/access token,
+webhook secret, and active paid-tier price/product IDs without calling provider
+APIs or exposing secret values. Dodo uses `DODO_WEBHOOK_SECRET`.
 
 ## Redirect URL Control
 
@@ -52,7 +59,7 @@ Purchases for digital products generate a secure `download_token` in the `purcha
 `mapProductNameToTier()` is used only after metadata tier IDs and configured provider price/product IDs fail to identify the paid tier.
 
 - Matches paid tier IDs and display names from `PRICING_TIERS`
-- Maps `premium`, `lifetime`, `agency`, and `enterprise` to the highest paid tier
+- Maps config-driven `highIntentAliases` such as `business`, `agency`, and `enterprise` to the configured paid tier
 - Falls back to the lowest paid tier for unknown paid provider names
 - Falls back to `getDefaultTierId()` only when no paid tiers exist
 - Emits a `[mapProductNameToTier]` warning so provider integrations can migrate toward metadata `tierId` or configured provider IDs

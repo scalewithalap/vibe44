@@ -141,7 +141,7 @@ You acknowledge that the Software is a tool — a starting point for building yo
 - **Non-compliant with industry regulations**, including but not limited to HIPAA, PCI-DSS, FERPA, SOX, or similar regulatory frameworks applicable to the Licensee's industry
 - **Used for unauthorized surveillance**, data harvesting, or tracking without proper consent
 
-> 🔒 **Your compliance responsibility:** While the Software includes security features (RLS, fail-closed production rate limiting, Zod input validation, HMAC-bound CSRF protection, same-origin payment redirects, webhook and provider-resource idempotency, fail-closed paid account deletion, retained deletion audit events, and 825+ automated unit tests), achieving regulatory compliance (GDPR, HIPAA, PCI-DSS, etc.) for your specific End Product is **your responsibility**. The Software provides a strong foundation, but compliance depends on how you use it, what data you collect, and what industry you operate in.
+> 🔒 **Your compliance responsibility:** While the Software includes security features (RLS, fail-closed production rate limiting, Zod input validation, HMAC-bound CSRF protection, same-origin payment redirects, webhook and provider-resource idempotency, fail-closed paid account deletion, retained deletion audit events, and 835+ automated unit tests), achieving regulatory compliance (GDPR, HIPAA, PCI-DSS, etc.) for your specific End Product is **your responsibility**. The Software provides a strong foundation, but compliance depends on how you use it, what data you collect, and what industry you operate in.
 
 ### 4.2 Right to Verify Compliance
 

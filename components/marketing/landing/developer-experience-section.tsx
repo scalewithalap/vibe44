@@ -93,7 +93,7 @@ export function DeveloperExperience() {
   const adapterCodes = [
     `// Stripe Configuration\nexport const paymentProvider = new StripeAdapter({\n  apiKey: process.env.STRIPE_SECRET_KEY,\n  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET\n});`,
     `// Lemon Squeezy Config\nexport const paymentProvider = new LemonSqueezyAdapter({\n  apiKey: process.env.LEMONSQUEEZY_API_KEY,\n  webhookSecret: process.env.LS_WEBHOOK_SECRET\n});`,
-    `// Polar Configuration\nexport const paymentProvider = new PolarAdapter({\n  accessToken: process.env.POLAR_ACCESS_TOKEN,\n  webhookSecret: process.env.POLAR_WEBHOOK_SECRET\n});`,
+    `// Polar Configuration\nexport const paymentProvider = new PolarAdapter({\n  accessToken: process.env.POLAR_API_KEY,\n  webhookSecret: process.env.POLAR_WEBHOOK_SECRET\n});`,
   ];
 
   const [adapterIdx, setAdapterIdx] = useState(0);

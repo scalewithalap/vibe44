@@ -10,7 +10,7 @@ argument-hint: "[table-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -133,4 +133,4 @@ Create `app/actions/new-feature.ts` following the 4-step pattern (auth -> valida
 - [ ] Payment provider resource uniqueness verified for `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` when those IDs are present
 - [ ] Indexes added for frequently queried columns
 - [ ] Server actions created with 4-step pattern and cache revalidation
-- [ ] TypeScript compiles (`npx tsc --noEmit`)
+- [ ] TypeScript compiles (`npm run type-check`)

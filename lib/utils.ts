@@ -80,28 +80,41 @@ export function formatCompactCurrency(value: number): string {
  * Centralizes the logic for all rate-limiting and audit-logging call sites.
  *
  * SECURITY:
+ * - Ignores client-supplied proxy headers unless TRUST_PROXY_HEADERS=true or
+ *   the app is running on Vercel, where the platform owns the forwarding layer
  * - Validates IP format (IPv4 + IPv6) to reject spoofed garbage values
  * - Trims whitespace from forwarded headers
  * - Falls back to a safe default ("127.0.0.1") when no valid IP is found
  *
  * DEPLOYMENT:
- * - Vercel/Railway set x-forwarded-for automatically at the edge
- * - The LAST entry in x-forwarded-for is the most trustworthy (set by the
- *   nearest trusted reverse proxy), but Vercel/Cloudflare guarantee the
- *   first entry is the real client IP in their managed infrastructure.
- * - For self-hosted setups behind nginx, configure `proxy_set_header
- *   X-Real-IP $remote_addr;` and this utility will prefer x-real-ip.
+ * - Vercel is trusted automatically via VERCEL / VERCEL_ENV.
+ * - Self-hosted or Cloudflare deployments must set TRUST_PROXY_HEADERS=true
+ *   only after ingress strips untrusted incoming forwarding headers.
  *
  * @module lib/utils/client-ip
  * =============================================================================
  */
 
-import type { NextRequest } from "next/server";
+type HeadersLike = {
+  get(name: string): string | null;
+};
+
+type RequestLike = {
+  headers: HeadersLike;
+};
 
 // IPv4: 1.2.3.4
 // IPv6: ::1, fe80::1, 2001:db8::1, etc.
 const IPV4_REGEX = /^\d{1,3}(\.\d{1,3}){3}$/;
 const IPV6_CHARS = /^[0-9a-fA-F:]+$/;
+
+function isValidIpv4(ip: string): boolean {
+  if (!IPV4_REGEX.test(ip)) return false;
+  return ip.split(".").every((part) => {
+    const value = Number(part);
+    return Number.isInteger(value) && value >= 0 && value <= 255;
+  });
+}
 
 /**
  * Structural IPv6 validation — accepts all standard forms
@@ -121,19 +134,27 @@ function isValidIpv6(ip: string): boolean {
 function isValidIp(ip: string): boolean {
   const trimmed = ip.trim();
   if (trimmed.length === 0 || trimmed.length > 45) return false; // Max IPv6 length
-  return IPV4_REGEX.test(trimmed) || isValidIpv6(trimmed);
+  return isValidIpv4(trimmed) || isValidIpv6(trimmed);
+}
+
+export function shouldTrustProxyHeaders(): boolean {
+  return (
+    process.env.TRUST_PROXY_HEADERS === "true" ||
+    process.env.VERCEL === "1" ||
+    !!process.env.VERCEL_ENV
+  );
 }
 
 /**
  * Extract the client IP address from a Next.js request.
  *
  * Priority order:
- * 1. `x-real-ip` header (set by Vercel Edge / nginx / reverse proxies)
- * 2. `x-forwarded-for` header (first entry, set by CDN/load balancer)
- * 3. Fallback: "127.0.0.1"
+ * 1. `cf-connecting-ip` header
+ * 2. `x-real-ip` header
+ * 3. `x-forwarded-for` header (first entry)
+ * 4. Fallback: "127.0.0.1"
  *
- * All extracted values are validated against IP format regex to prevent
- * header spoofing with malicious payloads.
+ * Proxy headers are ignored unless the deployment explicitly trusts its ingress.
  *
  * @example
  * ```ts
@@ -146,16 +167,25 @@ function isValidIp(ip: string): boolean {
  * ```
  */
 export function getClientIp(
-  request: NextRequest,
+  request: RequestLike,
   fallback: string = "127.0.0.1",
 ): string {
-  // 1. x-real-ip (most trustworthy single-value header from reverse proxy)
+  if (!shouldTrustProxyHeaders()) {
+    return fallback;
+  }
+
+  const cloudflareIp = request.headers.get("cf-connecting-ip");
+  if (cloudflareIp && isValidIp(cloudflareIp)) {
+    return cloudflareIp.trim();
+  }
+
+  // x-real-ip is a trustworthy single-value header only behind a trusted proxy.
   const realIp = request.headers.get("x-real-ip");
   if (realIp && isValidIp(realIp)) {
     return realIp.trim();
   }
 
-  // 2. x-forwarded-for (first entry = client IP in managed infra)
+  // x-forwarded-for first entry is the client IP in managed proxy deployments.
   const forwardedFor = request.headers.get("x-forwarded-for");
   if (forwardedFor) {
     const firstIp = forwardedFor.split(",")[0]?.trim();

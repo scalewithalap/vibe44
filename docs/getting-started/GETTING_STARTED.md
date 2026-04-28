@@ -29,6 +29,10 @@ Run the interactive CLI wizard:
 npm run setup-wizard
 ```
 
+The root command runs the setup wizard through a Node wrapper that executes each
+step sequentially without shell command chaining, so it works in Windows PowerShell and POSIX
+shells.
+
 The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
 1. **Preflight** - verify project writability, Node.js `>=20`, package-manager detection, `.env.local` conflict status, and Supabase config presence.
@@ -146,7 +150,7 @@ npm run dev
 npm run dev          # Dev server
 npm run build        # Production build
 npm run start        # Production server
-npm run type-check   # TypeScript validation
+npm run type-check   # Application + setup-wizard TypeScript validation
 
 # Database
 npm run db:push      # Push schema

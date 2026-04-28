@@ -49,9 +49,9 @@ Ready for more features? Upgrading is instant:
 4. Click **Save**.
 
 When you return from the payment provider's customer portal, the Billing page
-immediately reconciles the latest provider subscription state and refreshes your
-plan, cancellation, renewal, and payment-method details. Provider webhooks remain
-the authoritative background sync for changes made outside the current session.
+refreshes your latest subscription, cancellation, renewal, and payment-method
+details. Changes made outside your current browser session continue to sync in
+the background.
 
 ## Viewing Invoices
 
@@ -65,7 +65,7 @@ Some plans support **usage-based credits** for on-demand features:
 
 - Credits are deducted automatically when you use credit-based features.
 - Your remaining balance is visible on the Billing page.
-- Credits are managed atomically — no double-spending or race conditions.
+- Credits are protected from double-spending when multiple actions happen at the same time.
 
 > **Note:** Credits and subscriptions operate independently. You can use one, both, or neither.
 

@@ -9,7 +9,7 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -27,7 +27,7 @@ argument-hint: "[test-type]"
 // turbo
 
 ```bash
-npx tsc --noEmit
+npm run type-check
 ```
 
 ## 2. Linting
@@ -117,7 +117,7 @@ npx playwright test tests/e2e/auth.spec.ts
 
 ## 5. Test Inventory
 
-### Unit Tests (`tests/unit/`) — 74 files / 825+ test definitions
+### Unit Tests (`tests/unit/`) — 835+ test definitions
 
 | Category    | Tests                                                                                                                                                                                                                                                                                                                              | Dir            |
 | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- |
@@ -329,7 +329,9 @@ const mockMfaListFactors = vi.fn().mockResolvedValue({
 // turbo
 
 ```bash
-npx tsc --noEmit && npm run lint && npm test
+npm run type-check
+npm run lint
+npm test
 ```
 
 ## 9. Coverage
@@ -344,7 +346,7 @@ npm test -- --coverage
 
 - [ ] All TypeScript types pass
 - [ ] All lint rules pass
-- [ ] All unit tests pass (74 files / 825+ test definitions)
+- [ ] All unit tests pass (835+ test definitions)
 - [ ] All E2E tests pass (9 spec files across 2 Playwright projects)
 - [ ] No console errors in browser
 - [ ] Impersonation layout synchronization: Verify `--topbar-height` updates correctly and layout reflows without jitter during banner transitions

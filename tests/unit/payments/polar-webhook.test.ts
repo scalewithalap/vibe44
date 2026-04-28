@@ -12,7 +12,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock environment
-vi.stubEnv("POLAR_ACCESS_TOKEN", "test_polar_token");
+vi.stubEnv("POLAR_API_KEY", "test_polar_token");
 vi.stubEnv("POLAR_WEBHOOK_SECRET", "whsec_test_polar_secret");
 vi.stubEnv("POLAR_ORGANIZATION_ID", "org_test_123");
 

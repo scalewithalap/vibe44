@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 825+ unit tests across 74 files + E2E coverage      |
+| Testing         | Vitest + Playwright                     | 835+ unit tests + E2E coverage      |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -137,6 +137,7 @@ graphify-out/             # 🧠 Auto-generated AST knowledge graph for AI
 lib/payments/
 ├── types.ts              # PaymentProvider interface contract
 ├── index.ts              # Factory: getPaymentProvider() reads PAYMENT_PROVIDER env var
+├── readiness.ts          # Selected-provider env and paid-tier product readiness
 ├── utils.ts              # mapProductNameToTier(), shared helpers
 └── providers/
     ├── stripe.ts
@@ -146,7 +147,7 @@ lib/payments/
     └── creem.ts
 ```
 
-**Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods.
+**Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods. `getPaymentProviderReadiness()` validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs for admin health without exposing secret values.
 
 **Paid product-name fallback:** Providers that cannot resolve a tier from metadata or price/product IDs call `mapProductNameToTier()` in `lib/payments/utils.ts`. The helper matches configured paid tier IDs and display names first, maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier, and falls back to the lowest paid tier for unknown paid provider names so completed one-time purchases are never downgraded to the default free tier. Each call emits a `[mapProductNameToTier]` warning so teams can replace string-based matching with metadata or configured IDs.
 
@@ -172,7 +173,7 @@ syncSubscriptionToDb() / savePurchase() — provider-resource upsert/dedup + pro
 - **Same-Origin Redirects:** Checkout success/cancel and portal return URLs are built with `lib/security/redirects.ts` from `config.app.url` plus allowlisted paths. External redirect targets are rejected before provider session creation.
 - **Provider Resource Idempotency:** `subscriptions(provider, provider_subscription_id)` and `purchases(provider, provider_payment_id)` are unique when provider IDs are present, preventing duplicate entitlements after webhook retries or concurrent deliveries.
 - **Billing Identity Parity:** REST checkout, portal, cancel, and subscription routes use `getEffectiveUserId()` so impersonated admin flows target the same account as Server Actions.
-- **Fail-Closed Paid Deletion:** Account deletion stops before local profile/auth removal if immediate provider subscription cancellation fails.
+- **Fail-Closed Paid Deletion:** Account deletion stops before local profile/auth/storage removal if immediate provider subscription cancellation, configured-bucket storage cleanup, or Auth deletion fails.
 - **Dynamic Usage Limits:** Renders tier constraints (projects, team members, API requests, storage) directly from central pricing configs without hardcoded fallbacks.
 - **Upgrade Guard Hardening:** Intelligently hides "Upgrade Plan" buttons exclusively for users already on the most expensive plan.
 

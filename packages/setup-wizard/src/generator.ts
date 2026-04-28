@@ -36,7 +36,7 @@ const PLACEHOLDERS: Record<string, string> = {
   SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
   STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
   STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
-  POLAR_ACCESS_TOKEN: "your_polar_access_token_here",
+  POLAR_API_KEY: "your_POLAR_API_KEY_here",
   LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
   LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
   DODO_API_KEY: "your_dodo_api_key_here",
@@ -199,7 +199,7 @@ function buildEnvLines(
       lines.push({ key: "STRIPE_TIER_THREE_LIFETIME_PRICE_ID", value: "" });
       break;
     case "polar":
-      lines.push({ key: "POLAR_ACCESS_TOKEN", value: k("POLAR_ACCESS_TOKEN") });
+      lines.push({ key: "POLAR_API_KEY", value: k("POLAR_API_KEY") });
       lines.push({ key: "POLAR_ENVIRONMENT", value: "sandbox" });
       lines.push({ key: "POLAR_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "POLAR_ORGANIZATION_ID", value: "" });
@@ -246,7 +246,7 @@ function buildEnvLines(
     case "dodo":
       lines.push({ key: "DODO_API_KEY", value: k("DODO_API_KEY") });
       lines.push({ key: "DODO_ENVIRONMENT", value: "test_mode" });
-      lines.push({ key: "DODO_WEBHOOK_KEY", value: "" });
+      lines.push({ key: "DODO_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "DODO_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
@@ -533,7 +533,7 @@ export function planEnvWrites(
   const envPath = join(projectDir, ".env.local");
   const examplePath = join(projectDir, ".env.local.example");
   const action = existsSync(envPath)
-    ? conflictAction ?? (options.overwrite ? "overwrite" : "skip")
+    ? (conflictAction ?? (options.overwrite ? "overwrite" : "skip"))
     : "create";
 
   const entries: EnvWritePlanEntry[] = [
@@ -600,7 +600,8 @@ export function writeEnvFiles(
 
   // ─── Handle existing .env.local ─────────────────────────────────────
   if (existsSync(envPath)) {
-    const action = conflictAction ?? (options.overwrite ? "overwrite" : "abort");
+    const action =
+      conflictAction ?? (options.overwrite ? "overwrite" : "abort");
 
     switch (action) {
       case "merge": {
@@ -611,7 +612,11 @@ export function writeEnvFiles(
           result.merged.push(".env.local");
           result.filesWritten.push(".env.local (merged)");
         } catch (err) {
-          throw new FileSystemError("merge", envPath, err instanceof Error ? err : undefined);
+          throw new FileSystemError(
+            "merge",
+            envPath,
+            err instanceof Error ? err : undefined,
+          );
         }
         break;
       }
@@ -624,7 +629,11 @@ export function writeEnvFiles(
           writeFileSync(envPath, newContent, "utf-8");
           result.filesWritten.push(".env.local");
         } catch (err) {
-          throw new FileSystemError("backup", envPath, err instanceof Error ? err : undefined);
+          throw new FileSystemError(
+            "backup",
+            envPath,
+            err instanceof Error ? err : undefined,
+          );
         }
         break;
       }
@@ -633,7 +642,11 @@ export function writeEnvFiles(
           writeFileSync(envPath, newContent, "utf-8");
           result.filesWritten.push(".env.local");
         } catch (err) {
-          throw new FileSystemError("write", envPath, err instanceof Error ? err : undefined);
+          throw new FileSystemError(
+            "write",
+            envPath,
+            err instanceof Error ? err : undefined,
+          );
         }
         break;
       }
@@ -648,7 +661,11 @@ export function writeEnvFiles(
       writeFileSync(envPath, newContent, "utf-8");
       result.filesWritten.push(".env.local");
     } catch (err) {
-      throw new FileSystemError("write", envPath, err instanceof Error ? err : undefined);
+      throw new FileSystemError(
+        "write",
+        envPath,
+        err instanceof Error ? err : undefined,
+      );
     }
   }
 
@@ -657,7 +674,11 @@ export function writeEnvFiles(
     writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
     result.filesWritten.push(".env.local.example");
   } catch (err) {
-    throw new FileSystemError("write", examplePath, err instanceof Error ? err : undefined);
+    throw new FileSystemError(
+      "write",
+      examplePath,
+      err instanceof Error ? err : undefined,
+    );
   }
 
   // ─── Orgs patch (only if disabled) ──────────────────────────────────
@@ -669,7 +690,11 @@ export function writeEnvFiles(
       writeFileSync(patchPath, generateOrgsPatch(), "utf-8");
       result.filesWritten.push("lib/config/app.ts.patch");
     } catch (err) {
-      throw new FileSystemError("write", "lib/config/app.ts.patch", err instanceof Error ? err : undefined);
+      throw new FileSystemError(
+        "write",
+        "lib/config/app.ts.patch",
+        err instanceof Error ? err : undefined,
+      );
     }
   }
 

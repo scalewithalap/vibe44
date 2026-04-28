@@ -59,7 +59,7 @@ function getDodoClient(): DodoPayments {
 
     dodoClient = new DodoPayments({
       bearerToken: apiKey,
-      webhookKey: process.env.DODO_WEBHOOK_KEY,
+      webhookKey: process.env.DODO_WEBHOOK_SECRET,
       environment: isLiveMode ? "live_mode" : "test_mode",
       timeout: 45_000, // 45s timeout — prevents indefinite hangs
     });
@@ -262,10 +262,10 @@ export class DodoProvider implements PaymentProvider {
     let logId: string | null = null;
 
     try {
-      const webhookKey = process.env.DODO_WEBHOOK_KEY;
+      const webhookKey = process.env.DODO_WEBHOOK_SECRET;
 
       if (!webhookKey) {
-        throw new Error("DODO_WEBHOOK_KEY is not configured");
+        throw new Error("DODO_WEBHOOK_SECRET is not configured");
       }
 
       // Extract signature from headers object or use directly
@@ -318,7 +318,9 @@ export class DodoProvider implements PaymentProvider {
       });
       if (!logId) {
         const mappedType = mapDodoEventType(eventType);
-        log.debug(`[DodoProvider] Skipping claimed duplicate event: ${eventId}`);
+        log.debug(
+          `[DodoProvider] Skipping claimed duplicate event: ${eventId}`,
+        );
         return {
           success: true,
           eventType: mappedType === "unknown" ? undefined : mappedType,

@@ -32,6 +32,10 @@ import {
 import { isOrganizationsEnabled } from "@/lib/config/app";
 import { getDefaultTierId } from "@/lib/config/pricing";
 
+type AcceptInvitationTxResult =
+  | { success: true; data: { orgId: string; orgName: string } }
+  | { success: false; error: string };
+
 // -----------------------------------------------------------------------------
 // CREATE INVITATION
 // -----------------------------------------------------------------------------
@@ -454,117 +458,131 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
   try {
     const effectiveUserId = await getEffectiveUserId(user.id);
 
-    const [invitation] = await db
-      .select({
-        invitation: orgInvitations,
-        org: organizations,
-      })
-      .from(orgInvitations)
-      .innerJoin(organizations, eq(orgInvitations.orgId, organizations.id))
-      .where(eq(orgInvitations.token, token));
+    const txResult = await db.transaction(
+      async (tx): Promise<AcceptInvitationTxResult> => {
+        const [invitation] = await tx
+          .select({
+            invitation: orgInvitations,
+            org: organizations,
+          })
+          .from(orgInvitations)
+          .innerJoin(organizations, eq(orgInvitations.orgId, organizations.id))
+          .where(eq(orgInvitations.token, token));
 
-    if (!invitation) {
-      return { success: false, error: "Invitation not found" };
-    }
+        if (!invitation) {
+          return { success: false, error: "Invitation not found" };
+        }
 
-    if (invitation.invitation.status !== "pending") {
-      return {
-        success: false,
-        error: `Invitation has been ${invitation.invitation.status}`,
-      };
-    }
+        if (invitation.invitation.status !== "pending") {
+          return {
+            success: false,
+            error: `Invitation has been ${invitation.invitation.status}`,
+          };
+        }
 
-    if (new Date() > invitation.invitation.expiresAt) {
-      await db
-        .update(orgInvitations)
-        .set({ status: "expired" })
-        .where(eq(orgInvitations.id, invitation.invitation.id));
-      return { success: false, error: tOrg("inviteExpired") };
-    }
+        if (new Date() > invitation.invitation.expiresAt) {
+          await tx
+            .update(orgInvitations)
+            .set({ status: "expired" })
+            .where(eq(orgInvitations.id, invitation.invitation.id));
+          return { success: false, error: tOrg("inviteExpired") };
+        }
 
-    if (
-      effectiveUserId &&
-      invitation.invitation.email.toLowerCase() !==
-        (await db
+        const [inviteeProfile] = await tx
           .select({ email: profiles.email })
           .from(profiles)
           .where(eq(profiles.id, effectiveUserId))
-          .limit(1)
-          .then((res) => res[0]?.email?.toLowerCase()))
-    ) {
-      return {
-        success: false,
-        error: tOrg("inviteEmailMismatch", {
-          email: invitation.invitation.email,
-        }),
-      };
+          .limit(1);
+
+        if (
+          invitation.invitation.email.toLowerCase() !==
+          inviteeProfile?.email?.toLowerCase()
+        ) {
+          return {
+            success: false,
+            error: tOrg("inviteEmailMismatch", {
+              email: invitation.invitation.email,
+            }),
+          };
+        }
+
+        const [memberCount] = await tx
+          .select({ count: count() })
+          .from(orgMembers)
+          .where(eq(orgMembers.orgId, invitation.org.id));
+
+        const [ownerProfile] = await tx
+          .select({ subscriptionTier: profiles.subscriptionTier })
+          .from(profiles)
+          .where(eq(profiles.id, invitation.org.ownerId));
+
+        const ownerTier = ownerProfile?.subscriptionTier || getDefaultTierId();
+        const tierLimit = getMaxMembersForTier(ownerTier);
+        const effectiveLimit =
+          invitation.org.seatCount && invitation.org.seatCount > tierLimit
+            ? invitation.org.seatCount
+            : tierLimit;
+
+        if ((memberCount?.count ?? 0) >= effectiveLimit) {
+          return { success: false, error: tOrg("memberCapacityReached") };
+        }
+
+        const [existingMember] = await tx
+          .select({ id: orgMembers.id })
+          .from(orgMembers)
+          .where(
+            and(
+              eq(orgMembers.orgId, invitation.org.id),
+              eq(orgMembers.userId, effectiveUserId),
+            ),
+          );
+
+        if (existingMember) {
+          await tx
+            .update(orgInvitations)
+            .set({ status: "accepted", acceptedAt: new Date() })
+            .where(eq(orgInvitations.id, invitation.invitation.id));
+
+          return { success: false, error: tOrg("alreadyMember") };
+        }
+
+        await tx.insert(orgMembers).values({
+          orgId: invitation.org.id,
+          userId: effectiveUserId,
+          role: invitation.invitation.role,
+          invitedBy: invitation.invitation.invitedBy,
+        });
+
+        await tx
+          .update(profiles)
+          .set({ activeOrgId: invitation.org.id, updatedAt: new Date() })
+          .where(eq(profiles.id, effectiveUserId));
+
+        await tx
+          .update(orgInvitations)
+          .set({ status: "accepted", acceptedAt: new Date() })
+          .where(eq(orgInvitations.id, invitation.invitation.id));
+
+        return {
+          success: true,
+          data: { orgId: invitation.org.id, orgName: invitation.org.name },
+        };
+      },
+      { isolationLevel: "serializable" },
+    );
+
+    if (!txResult.success) {
+      return txResult;
     }
 
-    const [memberCount] = await db
-      .select({ count: count() })
-      .from(orgMembers)
-      .where(eq(orgMembers.orgId, invitation.org.id));
-
-    // Derive the limit from the owner's CURRENT subscription tier
-    const [ownerProfile] = await db
-      .select({ subscriptionTier: profiles.subscriptionTier })
-      .from(profiles)
-      .where(eq(profiles.id, invitation.org.ownerId));
-
-    const ownerTier = ownerProfile?.subscriptionTier || getDefaultTierId();
-    const tierLimit = getMaxMembersForTier(ownerTier);
-
-    const effectiveLimit =
-      invitation.org.seatCount && invitation.org.seatCount > tierLimit
-        ? invitation.org.seatCount
-        : tierLimit;
-
-    if ((memberCount?.count ?? 0) >= effectiveLimit) {
-      return { success: false, error: tOrg("memberCapacityReached") };
-    }
-
-    const [existingMember] = await db
-      .select({ id: orgMembers.id })
-      .from(orgMembers)
-      .where(
-        and(
-          eq(orgMembers.orgId, invitation.org.id),
-          eq(orgMembers.userId, effectiveUserId),
-        ),
-      );
-
-    if (existingMember) {
-      await db
-        .update(orgInvitations)
-        .set({ status: "accepted", acceptedAt: new Date() })
-        .where(eq(orgInvitations.id, invitation.invitation.id));
-
-      return { success: false, error: tOrg("alreadyMember") };
-    }
-
-    await db.insert(orgMembers).values({
-      orgId: invitation.org.id,
-      userId: effectiveUserId,
-      role: invitation.invitation.role,
-      invitedBy: invitation.invitation.invitedBy,
-    });
-
-    await db
-      .update(profiles)
-      .set({ activeOrgId: invitation.org.id, updatedAt: new Date() })
-      .where(eq(profiles.id, effectiveUserId));
-
-    await db
-      .update(orgInvitations)
-      .set({ status: "accepted", acceptedAt: new Date() })
-      .where(eq(orgInvitations.id, invitation.invitation.id));
+    const { orgId, orgName } = txResult.data;
 
     await logActivity({
       userId: user.id,
       action: "signup",
-      description: `Joined organization: ${invitation.org.name}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      description: `Joined organization: ${orgName}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
       metadata: {
-        orgId: invitation.org.id,
+        orgId,
         targetUserId: effectiveUserId,
         isImpersonating: user.id !== effectiveUserId,
       },
@@ -574,8 +592,8 @@ export async function acceptInvitation(token: string): Promise<ActionResult> {
       await logActivity({
         userId: effectiveUserId,
         action: "signup",
-        description: `Joined organization: ${invitation.org.name} (via administrator)`,
-        metadata: { orgId: invitation.org.id },
+        description: `Joined organization: ${orgName} (via administrator)`,
+        metadata: { orgId },
       });
     }
 

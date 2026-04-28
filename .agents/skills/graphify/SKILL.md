@@ -1,7 +1,8 @@
 ---
 name: graphify
-description: "any input (code, docs, papers, images) - knowledge graph - clustered communities - HTML + JSON + audit report"
-trigger: /graphify
+description: >-
+  Use when building, updating, querying, auditing, or interpreting a Graphify
+  knowledge graph from code, docs, papers, images, or generated graph artifacts.
 ---
 
 # /graphify

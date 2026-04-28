@@ -33,6 +33,7 @@ import { captureError } from "@/lib/system/sentry";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getClientIp } from "@/lib/utils";
 import {
   setImpersonationCookie,
   clearImpersonationCookie,
@@ -126,10 +127,7 @@ export async function startImpersonationAction(
 
     // 6. Get request metadata for audit
     const headersList = await headers();
-    const ipAddress =
-      headersList.get("x-real-ip") ??
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown";
+    const ipAddress = getClientIp({ headers: headersList }, "unknown");
     const userAgent = headersList.get("user-agent") ?? "unknown";
 
     // 7. Set impersonation cookie
@@ -198,10 +196,7 @@ export async function stopImpersonationAction(): Promise<ActionResult> {
 
     // 3. Get request metadata for audit
     const headersList = await headers();
-    const ipAddress =
-      headersList.get("x-real-ip") ??
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "unknown";
+    const ipAddress = getClientIp({ headers: headersList }, "unknown");
     const userAgent = headersList.get("user-agent") ?? "unknown";
 
     // 4. Calculate session duration

@@ -19,6 +19,12 @@ vi.stubEnv("npm_package_version", "1.2.3");
 vi.stubEnv("PAYMENT_PROVIDER", "stripe");
 vi.stubEnv("STRIPE_SECRET_KEY", "sk_test_123");
 vi.stubEnv("STRIPE_WEBHOOK_SECRET", "whsec_test_123");
+vi.stubEnv("STRIPE_TIER_TWO_MONTHLY_PRICE_ID", "price_starter_monthly");
+vi.stubEnv("STRIPE_TIER_TWO_YEARLY_PRICE_ID", "price_starter_yearly");
+vi.stubEnv("STRIPE_TIER_TWO_LIFETIME_PRICE_ID", "price_starter_lifetime");
+vi.stubEnv("STRIPE_TIER_THREE_MONTHLY_PRICE_ID", "price_pro_monthly");
+vi.stubEnv("STRIPE_TIER_THREE_YEARLY_PRICE_ID", "price_pro_yearly");
+vi.stubEnv("STRIPE_TIER_THREE_LIFETIME_PRICE_ID", "price_pro_lifetime");
 vi.stubEnv("QSTASH_TOKEN", "qst_test_123");
 vi.stubEnv("QSTASH_CURRENT_SIGNING_KEY", "qsk_current");
 vi.stubEnv("QSTASH_NEXT_SIGNING_KEY", "qsk_next");
@@ -66,10 +72,7 @@ describe("Health Check API Route", () => {
     expect(response.status).toBe(200);
     expect(body.status).toBe("healthy");
     expect(body.version).toBe("1.2.3");
-    expect(body.dependencies.database.status).toBe("healthy");
-    expect(body.dependencies.database.latencyMs).toBeTypeOf("number");
-    expect(body.dependencies.paymentProvider.status).toBe("healthy");
-    expect(body.dependencies.qstash.status).toBe("healthy");
+    expect(body.dependencies).toBeUndefined();
   });
 
   it("should return 503 when database is unhealthy", async () => {
@@ -86,8 +89,7 @@ describe("Health Check API Route", () => {
 
     expect(response.status).toBe(503);
     expect(body.status).toBe("unhealthy");
-    expect(body.dependencies.database.status).toBe("unhealthy");
-    expect(body.dependencies.database.message).toBe("Database unreachable");
+    expect(body.dependencies).toBeUndefined();
   });
 
   it("should report unhealthy when Redis is unconfigured", async () => {
@@ -101,8 +103,7 @@ describe("Health Check API Route", () => {
 
     expect(response.status).toBe(503);
     expect(body.status).toBe("unhealthy");
-    expect(body.dependencies.redis.status).toBe("unhealthy");
-    expect(body.dependencies.redis.message).toBe("Redis not configured");
+    expect(body.dependencies).toBeUndefined();
   });
 
   it("should report unhealthy payment provider when env vars are missing", async () => {
@@ -118,7 +119,27 @@ describe("Health Check API Route", () => {
 
     expect(response.status).toBe(503);
     expect(body.status).toBe("unhealthy");
-    expect(body.dependencies.paymentProvider.status).toBe("unhealthy");
+    expect(body.dependencies).toBeUndefined();
+  });
+
+  it("should not expose internal dependency details on the public health endpoint", async () => {
+    mockExecute.mockRejectedValue(new Error("Connection refused"));
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "");
+
+    const { GET } = await import("@/app/api/health/route");
+    const response = await GET();
+    const body = await response.json();
+
+    expect(response.status).toBe(503);
+    expect(body).toEqual({
+      status: "unhealthy",
+      timestamp: expect.any(String),
+      version: "1.2.3",
+      uptime: expect.any(Number),
+    });
+    expect(JSON.stringify(body)).not.toContain("Database unreachable");
+    expect(JSON.stringify(body)).not.toContain("STRIPE_SECRET_KEY");
   });
 
   it("should include uptime in seconds", async () => {

@@ -88,7 +88,7 @@ Read: [SKILL.md sections + source files]
 
 ## Verification
 
-- [ ] TypeScript: npx tsc --noEmit
+- [ ] TypeScript: npm run type-check
 - [ ] Lint: npm run lint
 - [ ] [Feature-specific checks]
 ```

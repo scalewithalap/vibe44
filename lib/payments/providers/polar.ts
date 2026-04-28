@@ -9,7 +9,7 @@
  * other payment providers.
  *
  * REQUIRED ENVIRONMENT VARIABLES:
- * - POLAR_ACCESS_TOKEN: Your Polar API access token
+ * - POLAR_API_KEY: Your Polar API access token
  * - POLAR_WEBHOOK_SECRET: Webhook signing secret
  * - POLAR_ORGANIZATION_ID: Your Polar organization ID (optional)
  *
@@ -71,10 +71,10 @@ let polarClient: Polar | null = null;
 
 function getPolarClient(): Polar {
   if (!polarClient) {
-    const accessToken = process.env.POLAR_ACCESS_TOKEN;
+    const accessToken = process.env.POLAR_API_KEY;
     if (!accessToken) {
       throw new Error(
-        "[PolarProvider] POLAR_ACCESS_TOKEN environment variable is not set",
+        "[PolarProvider] POLAR_API_KEY environment variable is not set",
       );
     }
     const isSandbox = process.env.POLAR_ENVIRONMENT !== "production";
@@ -268,7 +268,8 @@ export class PolarProvider implements PaymentProvider {
       const entityId = (eventData.id as string) || "";
       const deliveryId = headersObj["webhook-id"];
       const eventId =
-        deliveryId || (entityId ? `${eventType}:${entityId}` : `${eventType}_${Date.now()}`);
+        deliveryId ||
+        (entityId ? `${eventType}:${entityId}` : `${eventType}_${Date.now()}`);
 
       // IDEMPOTENCY CHECK: Prevent duplicate processing
       const alreadyProcessed = await isWebhookEventProcessed("polar", eventId);
@@ -288,7 +289,9 @@ export class PolarProvider implements PaymentProvider {
         payload: payloadString,
       });
       if (!logId) {
-        log.debug(`[PolarProvider] Skipping claimed duplicate event: ${eventId}`);
+        log.debug(
+          `[PolarProvider] Skipping claimed duplicate event: ${eventId}`,
+        );
         return {
           success: true,
           eventType: this.mapPolarEventType(eventType),
@@ -501,14 +504,9 @@ export class PolarProvider implements PaymentProvider {
       try {
         const { resetUsage } = await import("@/lib/billing/usage");
         await resetUsage(userId);
-        log.debug(
-          `[PolarProvider] Replenished credits for user ${userId}`,
-        );
+        log.debug(`[PolarProvider] Replenished credits for user ${userId}`);
       } catch (creditError) {
-        log.error(
-          "[PolarProvider] Failed to replenish credits:",
-          creditError,
-        );
+        log.error("[PolarProvider] Failed to replenish credits:", creditError);
         captureError(creditError, "polar_credit_replenish_error");
       }
     }

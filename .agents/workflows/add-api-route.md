@@ -9,7 +9,7 @@ argument-hint: "[route-path]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -167,9 +167,10 @@ export async function POST(request: NextRequest) {
 
 ```typescript
 import { rateLimit, applyCircuitBreaker } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/utils";
 
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get("x-forwarded-for") || "unknown";
+  const ip = getClientIp(request) || "unknown";
   if (await applyCircuitBreaker(ip)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }

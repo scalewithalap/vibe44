@@ -21,6 +21,8 @@ const {
   mockValues,
   mockDelete,
   mockDeleteWhere,
+  mockStorageFrom,
+  mockStorageList,
   mockStorageRemove,
   mockDeleteUser,
   mockCancelSubscription,
@@ -30,6 +32,8 @@ const {
   mockValues: vi.fn(),
   mockDelete: vi.fn(),
   mockDeleteWhere: vi.fn(),
+  mockStorageFrom: vi.fn(),
+  mockStorageList: vi.fn(),
   mockStorageRemove: vi.fn(),
   mockDeleteUser: vi.fn(),
   mockCancelSubscription: vi.fn(),
@@ -64,9 +68,17 @@ vi.mock("drizzle-orm", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createServiceRoleClient: vi.fn(() => ({
     storage: {
-      from: vi.fn().mockReturnValue({ remove: mockStorageRemove }),
+      from: mockStorageFrom,
     },
   })),
+}));
+
+vi.mock("@/lib/config", () => ({
+  config: {
+    storage: {
+      allowedBuckets: ["post-images", "avatars", "support-attachments"],
+    },
+  },
 }));
 
 vi.mock("@/lib/supabase/admin", () => ({
@@ -105,6 +117,17 @@ describe("performAccountDeletion", () => {
     mockValues.mockResolvedValue(undefined);
     mockDelete.mockReturnValue({ where: mockDeleteWhere });
     mockDeleteWhere.mockResolvedValue(undefined);
+    mockStorageFrom.mockReturnValue({
+      list: mockStorageList,
+      remove: mockStorageRemove,
+    });
+    mockStorageList.mockResolvedValue({
+      data: [
+        { name: "first.png", metadata: { size: 100 } },
+        { name: "second.pdf", metadata: { size: 200 } },
+      ],
+      error: null,
+    });
     mockStorageRemove.mockResolvedValue({ error: null });
     mockDeleteUser.mockResolvedValue({ error: null });
     mockCancelSubscription.mockResolvedValue(undefined);
@@ -116,7 +139,7 @@ describe("performAccountDeletion", () => {
     const result = await performAccountDeletion("user-1", "user@test.com");
     expect(result.success).toBe(true);
     expect(mockInsert).toHaveBeenCalled(); // Activity + retained auth audit logs
-    expect(mockDelete).toHaveBeenCalled(); // Profile delete
+    expect(mockDelete).not.toHaveBeenCalledWith({ id: "id" });
     expect(mockDeleteUser).toHaveBeenCalledWith("user-1");
     expect(mockCancelSubscription).not.toHaveBeenCalled();
   });
@@ -176,22 +199,31 @@ describe("performAccountDeletion", () => {
     expect(mockCancelSubscription).not.toHaveBeenCalled();
   });
 
-  it("should continue even if storage cleanup fails", async () => {
+  it("should block deletion if storage cleanup fails", async () => {
     mockFindFirst.mockResolvedValue(null);
     mockStorageRemove.mockRejectedValue(new Error("Storage unavailable"));
 
     const result = await performAccountDeletion("user-5", "user@test.com");
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
+    expect(result.error).toBe(
+      "Could not remove all stored files. Please try again or contact support.",
+    );
+    expect(mockDeleteUser).not.toHaveBeenCalled();
+    expect(mockDelete).not.toHaveBeenCalledWith({ id: "id" });
   });
 
-  it("should continue even if auth user deletion fails", async () => {
+  it("should block deletion if auth user deletion fails", async () => {
     mockFindFirst.mockResolvedValue(null);
     mockDeleteUser.mockResolvedValue({
       error: { message: "Auth service down" },
     });
 
     const result = await performAccountDeletion("user-6", "user@test.com");
-    expect(result.success).toBe(true);
+    expect(result.success).toBe(false);
+    expect(result.error).toBe(
+      "Could not delete authentication record. Please try again or contact support.",
+    );
+    expect(mockDelete).not.toHaveBeenCalledWith({ id: "id" });
   });
 
   it("should return failure when a critical step throws", async () => {
@@ -204,14 +236,18 @@ describe("performAccountDeletion", () => {
     expect(result.error).toBe("DB connection lost");
   });
 
-  it("should clean up avatar files in storage", async () => {
+  it("should clean up all configured user storage folders", async () => {
     mockFindFirst.mockResolvedValue(null);
 
     await performAccountDeletion("user-8", "user@test.com");
+    expect(mockStorageFrom).toHaveBeenCalledWith("post-images");
+    expect(mockStorageFrom).toHaveBeenCalledWith("avatars");
+    expect(mockStorageFrom).toHaveBeenCalledWith("support-attachments");
+    expect(mockStorageList).toHaveBeenCalledTimes(3);
+    expect(mockStorageList).toHaveBeenCalledWith("user-8", { limit: 1000 });
     expect(mockStorageRemove).toHaveBeenCalledWith([
-      "user-8/avatar.jpg",
-      "user-8/avatar.png",
-      "user-8/avatar.webp",
+      "user-8/first.png",
+      "user-8/second.pdf",
     ]);
   });
 });

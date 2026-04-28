@@ -8,7 +8,7 @@
 
 | Issue               | Fix                                               |
 | :------------------ | :------------------------------------------------ |
-| Port in use         | `npx kill-port 3000 && npm run dev`               |
+| Port in use         | Run `npx kill-port 3000`, then `npm run dev`      |
 | TypeScript errors   | `npm run type-check`                              |
 | DB out of sync      | `npm run db:push`                                 |
 | Build fails         | Check `.env.local`, `npm run build` locally       |
@@ -45,8 +45,9 @@ The setup wizard checkpoints each project under `~/.vibe44/setup-wizard/{project
 Error: listen EADDRINUSE: address already in use :::3000
 ```
 
-```bash
-npx kill-port 3000 && npm run dev
+```powershell
+npx kill-port 3000
+npm run dev
 ```
 
 ### Node Version
@@ -197,7 +198,7 @@ ngrok http 3000  # All others
 | Switcher not visible     | `isI18nEnabled()` returns `true` in `lib/config/app.ts` |
 | Translations not loading | Check `locales/frontend/{locale}.ts`                 |
 | Wrong namespace          | `useTranslations('namespace')` matches top-level key |
-| Cache stale              | `rm -rf .next && npm run dev`                        |
+| Cache stale              | Remove `.next`, then run `npm run dev`               |
 
 ---
 

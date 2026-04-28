@@ -48,6 +48,8 @@ residual_risk: untranslated product/legal wording requiring human review
 - Keep backend diagnostics out of client-shipped catalogs.
 - Update namespace-routing references when moving keys.
 - Treat missing locale parity as a blocking defect.
+- Keep end-user docs instructional and avoid internal architecture terms unless the UI exposes them.
+- Do not translate secrets, env variable names, provider tokens, or operator-only diagnostics into user-facing copy.
 
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**

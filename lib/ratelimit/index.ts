@@ -19,9 +19,10 @@
  * USAGE:
  * ```ts
  * import { edgeRateLimit, isIPBanned, banIP } from '@/lib/ratelimit';
+ * import { getClientIp } from '@/lib/utils';
  *
  * // In middleware - runs before auth
- * const ip = request.headers.get('x-forwarded-for') ?? '127.0.0.1';
+ * const ip = getClientIp(request);
  *
  * if (await isIPBanned(ip)) {
  *   return new Response('Forbidden', { status: 403 });
@@ -322,7 +323,7 @@ export async function rateLimit(
  * @example
  * ```ts
  * // In proxy.ts
- * const ip = request.headers.get('x-forwarded-for')?.split(',')[0] ?? '127.0.0.1';
+ * const ip = getClientIp(request);
  * const result = await edgeRateLimit(ip);
  * if (!result.success) {
  *   await recordViolation(ip); // Track for circuit breaker

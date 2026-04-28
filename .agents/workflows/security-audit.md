@@ -9,7 +9,7 @@ argument-hint: "[scope]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -166,8 +166,9 @@ QStash Triple-Guard constraints:
 
 ```typescript
 import { rateLimit, applyCircuitBreaker } from "@/lib/ratelimit";
+import { getClientIp } from "@/lib/utils";
 
-const ip = request.headers.get("x-forwarded-for") || "unknown";
+const ip = getClientIp(request) || "unknown";
 if (await applyCircuitBreaker(ip))
   return NextResponse.json({ error: "Blocked" }, { status: 429 });
 const { success } = await rateLimit(ip);
@@ -179,7 +180,8 @@ if (!success)
 
 - [ ] `rateLimit()` (tier-based) fails open when Redis unavailable (availability over strictness)
 - [ ] `edgeRateLimit()` (middleware) fails closed in production when Redis is missing or unavailable (security-critical path)
-- [ ] `/api/health` reports Redis unhealthy when production rate limiting is not configured
+- [ ] Authenticated health reports Redis unhealthy when production rate limiting is not configured
+- [ ] Public `/api/health` exposes no dependency names or missing env vars
 
 ## 9. Environment Variables
 

@@ -9,7 +9,7 @@ disable-model-invocation: true
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -81,7 +81,8 @@ railway run npm run db:push
 - [ ] Duplicate provider subscription/payment IDs do not create duplicate billing rows
 - [ ] Creem sandbox webhooks include durable `event.id` values
 - [ ] Rate limiting active
-- [ ] `/api/health` reports Redis healthy
+- [ ] `/api/health` returns minimal public liveness metadata
+- [ ] Authenticated `/system` health reports Redis and payment readiness healthy
 - [ ] Checkout and billing portal returns stay on the production domain
 - [ ] Email sending works (welcome, magic link)
 - [ ] Analytics tracking pageviews

@@ -48,7 +48,6 @@ import {
   VOICE_PROVIDERS,
   VOICE_ENABLED_NOTE,
   API_KEY_SKIP_HINT,
-
   VALIDATION_PASS,
   VALIDATION_WARN,
   apiKeyLabel,
@@ -59,7 +58,13 @@ import { saveCheckpoint } from "./state.js";
 import { resolve } from "node:path";
 
 // Re-export types for backward compatibility
-export type { SetupAnswers, PaymentProvider, AiProvider, EmailProvider, VoiceProvider };
+export type {
+  SetupAnswers,
+  PaymentProvider,
+  AiProvider,
+  EmailProvider,
+  VoiceProvider,
+};
 
 // =============================================================================
 // DEFAULTS
@@ -172,8 +177,8 @@ function getRequiredApiKeys(
       break;
     case "polar":
       fields.push({
-        key: "POLAR_ACCESS_TOKEN",
-        label: apiKeyLabel("POLAR_ACCESS_TOKEN"),
+        key: "POLAR_API_KEY",
+        label: apiKeyLabel("POLAR_API_KEY"),
       });
       break;
     case "lemon-squeezy":
@@ -500,7 +505,9 @@ export async function runPrompts(
     p.log.step(stepHeader(4, TOTAL_STEPS, "Validation"));
 
     const results = validateApiKeys(apiKeys);
-    const failures = results.filter((r) => !r.valid && r.message !== "Skipped (empty)");
+    const failures = results.filter(
+      (r) => !r.valid && r.message !== "Skipped (empty)",
+    );
 
     if (failures.length === 0) {
       p.log.success(VALIDATION_PASS);

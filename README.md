@@ -154,7 +154,8 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 - ✅ Same-origin checkout/portal redirects via allowlisted return paths
 - ✅ Generic billing API errors with provider details retained server-side
 - ✅ Impersonation-aware REST billing routes via `getEffectiveUserId()` parity with Server Actions
-- ✅ Fail-closed paid account deletion — local profile/auth deletion stops if immediate provider cancellation fails
+- ✅ Provider readiness checks — selected-provider secrets and active paid-tier product IDs validated from one helper
+- ✅ Fail-closed paid account deletion — provider cancellation, storage cleanup, waitlist cleanup, and Auth deletion must succeed before local destruction completes
 - ✅ Guest Checkout — friction-free payments without account creation
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
 - ✅ Lifetime Access Rendering — Dynamic active subscription state for lifetime purchases
@@ -373,7 +374,7 @@ Built-in team/org system with role-based access:
 - 🔑 **API Key Management** — Secure developer keys with SHA-256 hashing, scopes, rate limits, and usage tracking
 - 📊 **Usage Analytics** — `api_usage_logs` for tracking API consumption, status codes, and latency
 - 📖 **API Documentation** — OpenAPI 3.0.3 with Scalar interactive docs
-- 🩺 **Health Endpoint** — `/api/health` with service status checks
+- 🩺 **Health Endpoint** — `/api/health` exposes minimal public liveness; authenticated admin health shows dependency readiness
 - 🔄 **Onboarding Flow** — Multi-step wizard with Enter key progression, `useCallback`-stabilized refs, dynamic `config.app.shortName` branding
 - ♻ **Keyboard Accessibility** — Enter key on all dialogs/modals/forms, `CornerDownLeft` indicators, keyboard-only operation across entire app
 - 🔍 **i18n Validation** — `find-missing-locale-keys.ts` + `find-missing-translations.ts` with automated reporting
@@ -484,7 +485,7 @@ npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
 npm run db:push
 ```
 
-Drizzle Kit pushes the schema to Supabase from the current codebase. If you let the setup wizard push the database during its post-setup flow, it first installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only if the dry-run succeeds. Verify in Dashboard > Table Editor.
+Drizzle Kit pushes the schema to Supabase from the current codebase. If you let the setup wizard push the database during its post-setup flow, it first installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only if the dry-run succeeds. The root setup wrapper runs these steps sequentially without shell chaining so it works in Windows PowerShell. Verify in Dashboard > Table Editor.
 
 ### Step 4: Launch
 
@@ -535,7 +536,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)
-  /api                     # 🌐 API Routes (21 directories, 64 route files)
+    /api                     # 🌐 API Routes (REST, webhooks, admin, billing, support, upload)
     /webhooks              #    Payment webhook handlers
     /admin                 #    Admin-only endpoints
     /billing               #    Checkout, portal, subscription
@@ -565,6 +566,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 /lib
   /payments                # 💳 Universal Payment Adapter
     /providers             #    Stripe, Polar, LemonSqueezy, Dodo, Creem
+    /readiness.ts          #    Selected-provider environment and product ID readiness
     /types.ts              #    PaymentProvider interface contract
   /ai                      # 🧠 Universal AI Adapter — 4 providers + RAG utilities
   /db                      # 🗄️ Drizzle schema barrel + domain files; raw Supabase SQL defines 32 tables
@@ -648,7 +650,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 825+ unit tests + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   | ✅ 835+ unit tests + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

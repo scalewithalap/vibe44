@@ -10,9 +10,15 @@ import { resolve as resolve2 } from "path";
 import pc from "picocolors";
 var VERSION = "1.0.0";
 var LOGO = [
-  pc.cyan("  \u2566  \u2566 \u2566 \u2554\u2557  \u2554\u2550\u2557 \u2566 \u2566 \u2566 \u2566"),
-  pc.cyan("  \u255A\u2557\u2554\u255D \u2551 \u2560\u2569\u2557 \u2551\u2563  \u255A\u2550\u2563 \u255A\u2550\u2563"),
-  pc.cyan("   \u255A\u255D  \u2569 \u255A\u2550\u255D \u255A\u2550\u255D   \u2569   \u2569")
+  pc.cyan(
+    "  \u2566  \u2566 \u2566 \u2554\u2557  \u2554\u2550\u2557 \u2566 \u2566 \u2566 \u2566",
+  ),
+  pc.cyan(
+    "  \u255A\u2557\u2554\u255D \u2551 \u2560\u2569\u2557 \u2551\u2563  \u255A\u2550\u2563 \u255A\u2550\u2563",
+  ),
+  pc.cyan(
+    "   \u255A\u255D  \u2569 \u255A\u2550\u255D \u255A\u2550\u255D   \u2569   \u2569",
+  ),
 ].join("\n");
 var INTRO_BANNER = `
 ${LOGO}
@@ -27,7 +33,8 @@ function keyProgress(current, total, label) {
 }
 var PROJECT_NAME_MSG = "Project name";
 var PROJECT_NAME_PLACEHOLDER = "my-saas";
-var PROJECT_NAME_VALIDATION_ERROR = "Must be lowercase alphanumeric + hyphens only, max 50 chars.";
+var PROJECT_NAME_VALIDATION_ERROR =
+  "Must be lowercase alphanumeric + hyphens only, max 50 chars.";
 var DISPLAY_NAME_MSG = "App display name";
 var DISPLAY_NAME_HINT = "Used in browser tab, emails, and marketing";
 var SUPPORT_EMAIL_MSG = "Support email address";
@@ -37,74 +44,74 @@ var PAYMENT_PROVIDERS = [
   {
     value: "stripe",
     label: "Stripe",
-    hint: "Global standard, best ecosystem"
+    hint: "Global standard, best ecosystem",
   },
   {
     value: "polar",
     label: "Polar",
-    hint: "EU-friendly, Merchant of Record (recommended for EU founders)"
+    hint: "EU-friendly, Merchant of Record (recommended for EU founders)",
   },
   {
     value: "lemon-squeezy",
     label: "Lemon Squeezy",
-    hint: "Simple, all-in-one MoR"
+    hint: "Simple, all-in-one MoR",
   },
   {
     value: "dodo",
     label: "Dodo",
-    hint: "Emerging markets + global"
+    hint: "Emerging markets + global",
   },
   {
     value: "creem",
     label: "Creem",
-    hint: "Simplified setup, indie-friendly"
-  }
+    hint: "Simplified setup, indie-friendly",
+  },
 ];
 var AI_PROVIDER_MSG = "AI provider";
 var AI_PROVIDERS = [
   {
     value: "gemini",
     label: "Gemini",
-    hint: "Built-in RAG + embeddings, recommended"
+    hint: "Built-in RAG + embeddings, recommended",
   },
   {
     value: "openai",
     label: "OpenAI",
-    hint: "GPT-4o-mini, requires separate embedding config"
+    hint: "GPT-4o-mini, requires separate embedding config",
   },
   {
     value: "anthropic",
     label: "Anthropic",
-    hint: "Claude Sonnet, requires Gemini/OpenAI for embeddings"
+    hint: "Claude Sonnet, requires Gemini/OpenAI for embeddings",
   },
   {
     value: "deepseek",
     label: "DeepSeek",
-    hint: "DeepSeek Chat, requires Gemini/OpenAI for embeddings"
-  }
+    hint: "DeepSeek Chat, requires Gemini/OpenAI for embeddings",
+  },
 ];
 var EMAIL_PROVIDER_MSG = "Email provider";
 var EMAIL_PROVIDERS = [
   {
     value: "resend",
     label: "Resend",
-    hint: "Modern, developer-first"
+    hint: "Modern, developer-first",
   },
   {
     value: "postmark",
     label: "Postmark",
-    hint: "Best deliverability"
+    hint: "Best deliverability",
   },
   {
     value: "sendgrid",
     label: "SendGrid",
-    hint: "High-volume, Twilio-backed"
+    hint: "High-volume, Twilio-backed",
   },
   {
     value: "brevo",
     label: "Brevo",
-    hint: "All-in-one marketing + transactional"
-  }
+    hint: "All-in-one marketing + transactional",
+  },
 ];
 var ORGS_MSG = "Enable multi-tenancy / organizations?";
 var ORGS_DISABLED_NOTE = "You can enable this later via lib/config/app.ts";
@@ -114,16 +121,18 @@ var VOICE_PROVIDERS = [
   {
     value: "elevenlabs",
     label: "ElevenLabs",
-    hint: "Premium TTS + STT (Diarization, Event Tagging)"
+    hint: "Premium TTS + STT (Diarization, Event Tagging)",
   },
   {
     value: "murf",
     label: "Murf AI",
-    hint: "High-quality realistic voices"
-  }
+    hint: "High-quality realistic voices",
+  },
 ];
-var VOICE_ENABLED_NOTE = "Requires API keys \u2014 add them after setup or enter now";
-var API_KEY_SKIP_HINT = "Press Enter to skip \u2014 you can add this to .env.local later.";
+var VOICE_ENABLED_NOTE =
+  "Requires API keys \u2014 add them after setup or enter now";
+var API_KEY_SKIP_HINT =
+  "Press Enter to skip \u2014 you can add this to .env.local later.";
 var API_KEY_URLS = {
   // Supabase
   NEXT_PUBLIC_SUPABASE_URL: "https://supabase.com/dashboard",
@@ -133,7 +142,7 @@ var API_KEY_URLS = {
   STRIPE_SECRET_KEY: "https://dashboard.stripe.com/apikeys",
   STRIPE_PUBLISHABLE_KEY: "https://dashboard.stripe.com/apikeys",
   // Polar
-  POLAR_ACCESS_TOKEN: "https://polar.sh/settings",
+  POLAR_API_KEY: "https://polar.sh/settings",
   // Lemon Squeezy
   LEMONSQUEEZY_API_KEY: "https://app.lemonsqueezy.com/settings/api",
   LEMONSQUEEZY_STORE_ID: "https://app.lemonsqueezy.com/settings/api",
@@ -156,7 +165,7 @@ var API_KEY_URLS = {
   MURFAI_API_KEY: "https://murf.ai/api/api-keys",
   // Upstash
   UPSTASH_REDIS_REST_URL: "https://console.upstash.com/redis",
-  UPSTASH_REDIS_REST_TOKEN: "https://console.upstash.com/redis"
+  UPSTASH_REDIS_REST_TOKEN: "https://console.upstash.com/redis",
 };
 function apiKeyLabel(key) {
   return `${key}  ${pc.dim(`\u2192 ${API_KEY_URLS[key] ?? ""}`)}`;
@@ -166,7 +175,8 @@ var INSTALL_SUCCESS = "Dependencies installed.";
 var INSTALL_FAIL = "npm install failed. Run it manually after setup.";
 var SUPABASE_CLI_INSTALLING = "Installing Supabase CLI...";
 var SUPABASE_CLI_INSTALLED = "Supabase CLI installed.";
-var SUPABASE_CLI_FAIL = "Supabase CLI installation failed. Run manually: npm install --save-dev supabase@latest";
+var SUPABASE_CLI_FAIL =
+  "Supabase CLI installation failed. Run manually: npm install --save-dev supabase@latest";
 var DB_PUSH_PROMPT = "Push database schema to Supabase now?";
 var DB_PUSHING = "Pushing schema to Supabase...";
 var DB_PUSH_SUCCESS = "Database schema pushed.";
@@ -177,28 +187,30 @@ var ENV_CONFLICT_OPTIONS = [
   {
     value: "merge",
     label: "Merge",
-    hint: "Keep existing values, add new keys only"
+    hint: "Keep existing values, add new keys only",
   },
   {
     value: "backup",
     label: "Backup & overwrite",
-    hint: "Save .env.local.backup.{timestamp}, then overwrite"
+    hint: "Save .env.local.backup.{timestamp}, then overwrite",
   },
   {
     value: "overwrite",
     label: "Overwrite",
-    hint: "Replace the entire file"
+    hint: "Replace the entire file",
   },
   {
     value: "abort",
     label: "Abort",
-    hint: "Keep existing file, skip writing"
-  }
+    hint: "Keep existing file, skip writing",
+  },
 ];
-var RESUME_FOUND_MSG = "Previous setup session found. Resume from where you left off?";
+var RESUME_FOUND_MSG =
+  "Previous setup session found. Resume from where you left off?";
 var RESUME_CLEARED = "Previous session cleared. Starting fresh.";
 var VALIDATION_PASS = "All API keys passed format validation.";
-var VALIDATION_WARN = "Some API keys have format issues (see above). You can fix them in .env.local later.";
+var VALIDATION_WARN =
+  "Some API keys have format issues (see above). You can fix them in .env.local later.";
 function elapsedMessage(ms) {
   const seconds = ms / 1e3;
   if (seconds < 60) return `Done in ${seconds.toFixed(1)}s`;
@@ -207,8 +219,10 @@ function elapsedMessage(ms) {
   return `Done in ${minutes}m ${remainingSeconds}s`;
 }
 function summaryBox(opts) {
-  const badge = (label, value, active = true) => `  ${pc.dim(label.padEnd(10))} ${active ? pc.green(value) : pc.yellow(value)}`;
-  const status = (enabled) => enabled ? pc.green("\u25CF enabled") : pc.dim("\u25CB disabled");
+  const badge = (label, value, active = true) =>
+    `  ${pc.dim(label.padEnd(10))} ${active ? pc.green(value) : pc.yellow(value)}`;
+  const status = (enabled) =>
+    enabled ? pc.green("\u25CF enabled") : pc.dim("\u25CB disabled");
   return [
     `\u2705 ${pc.bold(opts.projectName)} is ready.`,
     "",
@@ -222,7 +236,7 @@ function summaryBox(opts) {
     `  ${pc.dim("1.")} npm run dev`,
     `  ${pc.dim("2.")} Open ${pc.cyan("http://localhost:3000")}`,
     "",
-    `  ${pc.dim("Docs:")} ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`
+    `  ${pc.dim("Docs:")} ${pc.underline(pc.cyan("https://vibe44.com/docs"))}`,
   ].join("\n");
 }
 
@@ -248,7 +262,7 @@ var FileSystemError = class extends SetupWizardError {
     super(
       `Failed to ${operation} "${path}"${cause ? `: ${cause.message}` : ""}`,
       "FS_ERROR",
-      `Check file permissions and available disk space. Path: ${path}`
+      `Check file permissions and available disk space. Path: ${path}`,
     );
   }
 };
@@ -262,15 +276,20 @@ var FORMAT_VALIDATORS = {
     return {
       key: "NEXT_PUBLIC_SUPABASE_URL",
       valid,
-      message: valid ? void 0 : "Must be a valid Supabase URL (https://your-project.supabase.co)"
+      message: valid
+        ? void 0
+        : "Must be a valid Supabase URL (https://your-project.supabase.co)",
     };
   },
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: (value) => {
-    const valid = value.startsWith("sb_publishable_") || value.startsWith("eyJ");
+    const valid =
+      value.startsWith("sb_publishable_") || value.startsWith("eyJ");
     return {
       key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sb_publishable_ or be a valid JWT"
+      message: valid
+        ? void 0
+        : "Must start with sb_publishable_ or be a valid JWT",
     };
   },
   SUPABASE_SECRET_KEY: (value) => {
@@ -278,7 +297,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "SUPABASE_SECRET_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sb_secret_ or be a valid JWT"
+      message: valid ? void 0 : "Must start with sb_secret_ or be a valid JWT",
     };
   },
   // ─── Stripe ────────────────────────────────────────────────────────────
@@ -287,7 +306,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "STRIPE_SECRET_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sk_test_ or sk_live_"
+      message: valid ? void 0 : "Must start with sk_test_ or sk_live_",
     };
   },
   STRIPE_PUBLISHABLE_KEY: (value) => {
@@ -295,16 +314,16 @@ var FORMAT_VALIDATORS = {
     return {
       key: "STRIPE_PUBLISHABLE_KEY",
       valid,
-      message: valid ? void 0 : "Must start with pk_test_ or pk_live_"
+      message: valid ? void 0 : "Must start with pk_test_ or pk_live_",
     };
   },
   // ─── Polar ─────────────────────────────────────────────────────────────
-  POLAR_ACCESS_TOKEN: (value) => {
+  POLAR_API_KEY: (value) => {
     const valid = value.length >= 20;
     return {
-      key: "POLAR_ACCESS_TOKEN",
+      key: "POLAR_API_KEY",
       valid,
-      message: valid ? void 0 : "Token appears too short (min 20 chars)"
+      message: valid ? void 0 : "Token appears too short (min 20 chars)",
     };
   },
   // ─── Lemon Squeezy ────────────────────────────────────────────────────
@@ -313,7 +332,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "LEMONSQUEEZY_API_KEY",
       valid,
-      message: valid ? void 0 : "API key appears too short (min 20 chars)"
+      message: valid ? void 0 : "API key appears too short (min 20 chars)",
     };
   },
   LEMONSQUEEZY_STORE_ID: (value) => {
@@ -321,7 +340,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "LEMONSQUEEZY_STORE_ID",
       valid,
-      message: valid ? void 0 : "Store ID must be numeric"
+      message: valid ? void 0 : "Store ID must be numeric",
     };
   },
   // ─── Dodo ──────────────────────────────────────────────────────────────
@@ -330,7 +349,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "DODO_API_KEY",
       valid,
-      message: valid ? void 0 : "API key appears too short"
+      message: valid ? void 0 : "API key appears too short",
     };
   },
   // ─── Creem ─────────────────────────────────────────────────────────────
@@ -339,7 +358,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "CREEM_API_KEY",
       valid,
-      message: valid ? void 0 : "API key appears too short"
+      message: valid ? void 0 : "API key appears too short",
     };
   },
   // ─── AI: Gemini ────────────────────────────────────────────────────────
@@ -348,7 +367,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "GEMINI_API_KEY",
       valid,
-      message: valid ? void 0 : "Gemini API keys typically start with AIza"
+      message: valid ? void 0 : "Gemini API keys typically start with AIza",
     };
   },
   // ─── AI: OpenAI ────────────────────────────────────────────────────────
@@ -357,7 +376,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "OPENAI_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sk-"
+      message: valid ? void 0 : "Must start with sk-",
     };
   },
   // ─── AI: Anthropic ─────────────────────────────────────────────────────
@@ -366,7 +385,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "ANTHROPIC_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sk-ant-"
+      message: valid ? void 0 : "Must start with sk-ant-",
     };
   },
   // ─── AI: DeepSeek ──────────────────────────────────────────────────────
@@ -375,7 +394,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "DEEPSEEK_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with sk-"
+      message: valid ? void 0 : "Must start with sk-",
     };
   },
   // ─── Email: Resend ─────────────────────────────────────────────────────
@@ -384,7 +403,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "RESEND_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with re_"
+      message: valid ? void 0 : "Must start with re_",
     };
   },
   // ─── Email: Postmark ───────────────────────────────────────────────────
@@ -393,7 +412,9 @@ var FORMAT_VALIDATORS = {
     return {
       key: "POSTMARK_API_KEY",
       valid,
-      message: valid ? void 0 : "Must be a valid Postmark server token (UUID format)"
+      message: valid
+        ? void 0
+        : "Must be a valid Postmark server token (UUID format)",
     };
   },
   // ─── Email: SendGrid ───────────────────────────────────────────────────
@@ -402,7 +423,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "SENDGRID_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with SG."
+      message: valid ? void 0 : "Must start with SG.",
     };
   },
   // ─── Email: Brevo ──────────────────────────────────────────────────────
@@ -411,7 +432,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "BREVO_API_KEY",
       valid,
-      message: valid ? void 0 : "Must start with xkeysib-"
+      message: valid ? void 0 : "Must start with xkeysib-",
     };
   },
   // ─── Voice: ElevenLabs ─────────────────────────────────────────────────
@@ -420,7 +441,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "ELEVENLABS_API_KEY",
       valid,
-      message: valid ? void 0 : "API key appears too short"
+      message: valid ? void 0 : "API key appears too short",
     };
   },
   // ─── Voice: Murf AI ────────────────────────────────────────────────────
@@ -429,7 +450,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "MURFAI_API_KEY",
       valid,
-      message: valid ? void 0 : "API key appears too short"
+      message: valid ? void 0 : "API key appears too short",
     };
   },
   // ─── Upstash ───────────────────────────────────────────────────────────
@@ -438,7 +459,7 @@ var FORMAT_VALIDATORS = {
     return {
       key: "UPSTASH_REDIS_REST_URL",
       valid,
-      message: valid ? void 0 : "Must be a valid Upstash Redis URL"
+      message: valid ? void 0 : "Must be a valid Upstash Redis URL",
     };
   },
   UPSTASH_REDIS_REST_TOKEN: (value) => {
@@ -446,9 +467,9 @@ var FORMAT_VALIDATORS = {
     return {
       key: "UPSTASH_REDIS_REST_TOKEN",
       valid,
-      message: valid ? void 0 : "Token appears too short"
+      message: valid ? void 0 : "Token appears too short",
     };
-  }
+  },
 };
 function validateApiKey(key, value) {
   if (!value || value.trim() === "") {
@@ -476,13 +497,18 @@ import {
   readFileSync,
   renameSync,
   unlinkSync,
-  writeFileSync
+  writeFileSync,
 } from "fs";
 import { createHash, randomUUID } from "crypto";
 import { homedir } from "os";
 import { join } from "path";
 var LEGACY_STATE_FILE = join(homedir(), ".vibe44", "state.json");
-function saveCheckpoint(projectDir, completedGroups, partialAnswers, options = {}) {
+function saveCheckpoint(
+  projectDir,
+  completedGroups,
+  partialAnswers,
+  options = {},
+) {
   const stateDir = getStateDir();
   mkdirSync(stateDir, { recursive: true });
   const safeAnswers = { ...partialAnswers };
@@ -490,14 +516,15 @@ function saveCheckpoint(projectDir, completedGroups, partialAnswers, options = {
   const checkpoint = {
     version: 2,
     runId: randomUUID(),
-    timestamp: (/* @__PURE__ */ new Date()).toISOString(),
+    timestamp: /* @__PURE__ */ new Date().toISOString(),
     projectDir,
     phase: options.phase ?? phaseFromCompletedGroups(completedGroups),
     completedGroups,
-    completedPhases: options.completedPhases ?? phasesFromCompletedGroups(completedGroups),
+    completedPhases:
+      options.completedPhases ?? phasesFromCompletedGroups(completedGroups),
     sideEffects: options.sideEffects ?? [],
     failures: options.failures ?? [],
-    partialAnswers: safeAnswers
+    partialAnswers: safeAnswers,
   };
   atomicWrite(getStateFile(projectDir), JSON.stringify(checkpoint, null, 2));
 }
@@ -528,13 +555,19 @@ function hasCheckpoint(projectDir) {
   return loadCheckpoint() !== null;
 }
 function getStateDir() {
-  return process.env.SETUP_WIZARD_STATE_DIR ?? join(homedir(), ".vibe44", "setup-wizard");
+  return (
+    process.env.SETUP_WIZARD_STATE_DIR ??
+    join(homedir(), ".vibe44", "setup-wizard")
+  );
 }
 function getStateFile(projectDir) {
   return join(getStateDir(), `${hashProjectDir(projectDir)}.json`);
 }
 function hashProjectDir(projectDir) {
-  return createHash("sha256").update(projectDir.trim().toLowerCase()).digest("hex").slice(0, 24);
+  return createHash("sha256")
+    .update(projectDir.trim().toLowerCase())
+    .digest("hex")
+    .slice(0, 24);
 }
 function atomicWrite(filePath, content) {
   const tempPath = `${filePath}.${process.pid}.tmp`;
@@ -557,7 +590,11 @@ function readCheckpoint(filePath, expectedProjectDir) {
 function loadMostRecentScopedCheckpoint() {
   const stateDir = getStateDir();
   if (!existsSync(stateDir)) return null;
-  const checkpoints = readdirSync(stateDir).filter((file) => file.endsWith(".json")).map((file) => readCheckpoint(join(stateDir, file))).filter((checkpoint) => checkpoint !== null).sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  const checkpoints = readdirSync(stateDir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => readCheckpoint(join(stateDir, file)))
+    .filter((checkpoint) => checkpoint !== null)
+    .sort((a, b) => b.timestamp.localeCompare(a.timestamp));
   return checkpoints[0] ?? null;
 }
 function removeIfExists(path) {
@@ -588,7 +625,7 @@ var DEFAULTS = {
   orgsEnabled: true,
   voiceEnabled: false,
   voiceProvider: "elevenlabs",
-  apiKeys: {}
+  apiKeys: {},
 };
 var PROJECT_NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
 function validateProjectName(value) {
@@ -604,7 +641,10 @@ function validateEmail(value) {
   return void 0;
 }
 function toDisplayName(slug) {
-  return slug.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return slug
+    .split("-")
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
 }
 function onCancel() {
   throw new CancelError();
@@ -614,13 +654,13 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
   fields.push(
     {
       key: "NEXT_PUBLIC_SUPABASE_URL",
-      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_URL")
+      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_URL"),
     },
     {
       key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
+      label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
     },
-    { key: "SUPABASE_SECRET_KEY", label: apiKeyLabel("SUPABASE_SECRET_KEY") }
+    { key: "SUPABASE_SECRET_KEY", label: apiKeyLabel("SUPABASE_SECRET_KEY") },
   );
   switch (payment) {
     case "stripe":
@@ -628,26 +668,26 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
         { key: "STRIPE_SECRET_KEY", label: apiKeyLabel("STRIPE_SECRET_KEY") },
         {
           key: "STRIPE_PUBLISHABLE_KEY",
-          label: apiKeyLabel("STRIPE_PUBLISHABLE_KEY")
-        }
+          label: apiKeyLabel("STRIPE_PUBLISHABLE_KEY"),
+        },
       );
       break;
     case "polar":
       fields.push({
-        key: "POLAR_ACCESS_TOKEN",
-        label: apiKeyLabel("POLAR_ACCESS_TOKEN")
+        key: "POLAR_API_KEY",
+        label: apiKeyLabel("POLAR_API_KEY"),
       });
       break;
     case "lemon-squeezy":
       fields.push(
         {
           key: "LEMONSQUEEZY_API_KEY",
-          label: apiKeyLabel("LEMONSQUEEZY_API_KEY")
+          label: apiKeyLabel("LEMONSQUEEZY_API_KEY"),
         },
         {
           key: "LEMONSQUEEZY_STORE_ID",
-          label: apiKeyLabel("LEMONSQUEEZY_STORE_ID")
-        }
+          label: apiKeyLabel("LEMONSQUEEZY_STORE_ID"),
+        },
       );
       break;
     case "dodo":
@@ -656,7 +696,7 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
     case "creem":
       fields.push({
         key: "CREEM_API_KEY",
-        label: apiKeyLabel("CREEM_API_KEY")
+        label: apiKeyLabel("CREEM_API_KEY"),
       });
       break;
   }
@@ -664,25 +704,25 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
     case "gemini":
       fields.push({
         key: "GEMINI_API_KEY",
-        label: apiKeyLabel("GEMINI_API_KEY")
+        label: apiKeyLabel("GEMINI_API_KEY"),
       });
       break;
     case "openai":
       fields.push({
         key: "OPENAI_API_KEY",
-        label: apiKeyLabel("OPENAI_API_KEY")
+        label: apiKeyLabel("OPENAI_API_KEY"),
       });
       break;
     case "anthropic":
       fields.push({
         key: "ANTHROPIC_API_KEY",
-        label: apiKeyLabel("ANTHROPIC_API_KEY")
+        label: apiKeyLabel("ANTHROPIC_API_KEY"),
       });
       break;
     case "deepseek":
       fields.push({
         key: "DEEPSEEK_API_KEY",
-        label: apiKeyLabel("DEEPSEEK_API_KEY")
+        label: apiKeyLabel("DEEPSEEK_API_KEY"),
       });
       break;
   }
@@ -690,25 +730,25 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
     case "resend":
       fields.push({
         key: "RESEND_API_KEY",
-        label: apiKeyLabel("RESEND_API_KEY")
+        label: apiKeyLabel("RESEND_API_KEY"),
       });
       break;
     case "postmark":
       fields.push({
         key: "POSTMARK_API_KEY",
-        label: apiKeyLabel("POSTMARK_API_KEY")
+        label: apiKeyLabel("POSTMARK_API_KEY"),
       });
       break;
     case "sendgrid":
       fields.push({
         key: "SENDGRID_API_KEY",
-        label: apiKeyLabel("SENDGRID_API_KEY")
+        label: apiKeyLabel("SENDGRID_API_KEY"),
       });
       break;
     case "brevo":
       fields.push({
         key: "BREVO_API_KEY",
-        label: apiKeyLabel("BREVO_API_KEY")
+        label: apiKeyLabel("BREVO_API_KEY"),
       });
       break;
   }
@@ -716,24 +756,24 @@ function getRequiredApiKeys(payment, ai, email, voice, voiceProvider) {
     if (voiceProvider === "elevenlabs") {
       fields.push({
         key: "ELEVENLABS_API_KEY",
-        label: apiKeyLabel("ELEVENLABS_API_KEY")
+        label: apiKeyLabel("ELEVENLABS_API_KEY"),
       });
     } else if (voiceProvider === "murf") {
       fields.push({
         key: "MURFAI_API_KEY",
-        label: apiKeyLabel("MURFAI_API_KEY")
+        label: apiKeyLabel("MURFAI_API_KEY"),
       });
     }
   }
   fields.push(
     {
       key: "UPSTASH_REDIS_REST_URL",
-      label: apiKeyLabel("UPSTASH_REDIS_REST_URL")
+      label: apiKeyLabel("UPSTASH_REDIS_REST_URL"),
     },
     {
       key: "UPSTASH_REDIS_REST_TOKEN",
-      label: apiKeyLabel("UPSTASH_REDIS_REST_TOKEN")
-    }
+      label: apiKeyLabel("UPSTASH_REDIS_REST_TOKEN"),
+    },
   );
   return fields;
 }
@@ -744,14 +784,14 @@ async function runPrompts(projectNameArg, options = {}) {
     skipValidation = false,
     resumeFrom,
     resumeGroups = 0,
-    projectDir = resolve(process.cwd())
+    projectDir = resolve(process.cwd()),
   } = options;
   if (useDefaults) {
     return {
       ...DEFAULTS,
       projectName: projectNameArg ?? DEFAULTS.projectName,
       displayName: toDisplayName(projectNameArg ?? DEFAULTS.projectName),
-      voiceProvider: "elevenlabs"
+      voiceProvider: "elevenlabs",
     };
   }
   let identityResult;
@@ -759,38 +799,41 @@ async function runPrompts(projectNameArg, options = {}) {
     identityResult = {
       projectName: resumeFrom.projectName ?? DEFAULTS.projectName,
       displayName: resumeFrom.displayName ?? DEFAULTS.displayName,
-      supportEmail: resumeFrom.supportEmail ?? DEFAULTS.supportEmail
+      supportEmail: resumeFrom.supportEmail ?? DEFAULTS.supportEmail,
     };
     p.log.info(`Restored: Project "${identityResult.projectName}"`);
   } else {
     p.log.step(stepHeader(1, TOTAL_STEPS, "Project Identity"));
     const identity = await p.group(
       {
-        projectName: () => p.text({
-          message: PROJECT_NAME_MSG,
-          placeholder: PROJECT_NAME_PLACEHOLDER,
-          defaultValue: projectNameArg ?? PROJECT_NAME_PLACEHOLDER,
-          validate: validateProjectName
-        }),
-        displayName: ({ results }) => p.text({
-          message: DISPLAY_NAME_MSG,
-          defaultValue: toDisplayName(
-            results.projectName ?? PROJECT_NAME_PLACEHOLDER
-          ),
-          placeholder: DISPLAY_NAME_HINT
-        }),
-        supportEmail: () => p.text({
-          message: SUPPORT_EMAIL_MSG,
-          placeholder: "you@example.com",
-          validate: validateEmail
-        })
+        projectName: () =>
+          p.text({
+            message: PROJECT_NAME_MSG,
+            placeholder: PROJECT_NAME_PLACEHOLDER,
+            defaultValue: projectNameArg ?? PROJECT_NAME_PLACEHOLDER,
+            validate: validateProjectName,
+          }),
+        displayName: ({ results }) =>
+          p.text({
+            message: DISPLAY_NAME_MSG,
+            defaultValue: toDisplayName(
+              results.projectName ?? PROJECT_NAME_PLACEHOLDER,
+            ),
+            placeholder: DISPLAY_NAME_HINT,
+          }),
+        supportEmail: () =>
+          p.text({
+            message: SUPPORT_EMAIL_MSG,
+            placeholder: "you@example.com",
+            validate: validateEmail,
+          }),
       },
-      { onCancel }
+      { onCancel },
     );
     identityResult = {
       projectName: identity.projectName,
       displayName: identity.displayName,
-      supportEmail: identity.supportEmail
+      supportEmail: identity.supportEmail,
     };
     saveCheckpoint(projectDir, 1, identityResult);
   }
@@ -802,45 +845,53 @@ async function runPrompts(projectNameArg, options = {}) {
       emailProvider: resumeFrom.emailProvider ?? DEFAULTS.emailProvider,
       orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
-      voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider
+      voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
     };
     p.log.info(
-      `Restored: ${infraResult.paymentProvider} / ${infraResult.aiProvider} / ${infraResult.emailProvider}`
+      `Restored: ${infraResult.paymentProvider} / ${infraResult.aiProvider} / ${infraResult.emailProvider}`,
     );
   } else {
     p.log.step(stepHeader(2, TOTAL_STEPS, "Infrastructure"));
     const infra = await p.group(
       {
-        paymentProvider: () => p.select({
-          message: PAYMENT_PROVIDER_MSG,
-          options: [...PAYMENT_PROVIDERS],
-          initialValue: "stripe"
-        }),
-        aiProvider: () => p.select({
-          message: AI_PROVIDER_MSG,
-          options: [...AI_PROVIDERS],
-          initialValue: "gemini"
-        }),
-        emailProvider: () => p.select({
-          message: EMAIL_PROVIDER_MSG,
-          options: [...EMAIL_PROVIDERS],
-          initialValue: "resend"
-        }),
-        orgsEnabled: () => p.confirm({
-          message: ORGS_MSG,
-          initialValue: true
-        }),
-        voiceEnabled: () => p.confirm({
-          message: VOICE_MSG,
-          initialValue: false
-        }),
-        voiceProvider: ({ results }) => results.voiceEnabled ? p.select({
-          message: VOICE_PROVIDER_MSG,
-          options: [...VOICE_PROVIDERS],
-          initialValue: "elevenlabs"
-        }) : Promise.resolve("elevenlabs")
+        paymentProvider: () =>
+          p.select({
+            message: PAYMENT_PROVIDER_MSG,
+            options: [...PAYMENT_PROVIDERS],
+            initialValue: "stripe",
+          }),
+        aiProvider: () =>
+          p.select({
+            message: AI_PROVIDER_MSG,
+            options: [...AI_PROVIDERS],
+            initialValue: "gemini",
+          }),
+        emailProvider: () =>
+          p.select({
+            message: EMAIL_PROVIDER_MSG,
+            options: [...EMAIL_PROVIDERS],
+            initialValue: "resend",
+          }),
+        orgsEnabled: () =>
+          p.confirm({
+            message: ORGS_MSG,
+            initialValue: true,
+          }),
+        voiceEnabled: () =>
+          p.confirm({
+            message: VOICE_MSG,
+            initialValue: false,
+          }),
+        voiceProvider: ({ results }) =>
+          results.voiceEnabled
+            ? p.select({
+                message: VOICE_PROVIDER_MSG,
+                options: [...VOICE_PROVIDERS],
+                initialValue: "elevenlabs",
+              })
+            : Promise.resolve("elevenlabs"),
       },
-      { onCancel }
+      { onCancel },
     );
     infraResult = {
       paymentProvider: infra.paymentProvider,
@@ -848,7 +899,7 @@ async function runPrompts(projectNameArg, options = {}) {
       emailProvider: infra.emailProvider,
       orgsEnabled: infra.orgsEnabled,
       voiceEnabled: infra.voiceEnabled,
-      voiceProvider: infra.voiceProvider
+      voiceProvider: infra.voiceProvider,
     };
     if (!infraResult.orgsEnabled) {
       p.log.info(ORGS_DISABLED_NOTE);
@@ -864,7 +915,7 @@ async function runPrompts(projectNameArg, options = {}) {
     infraResult.aiProvider,
     infraResult.emailProvider,
     infraResult.voiceEnabled,
-    infraResult.voiceProvider
+    infraResult.voiceProvider,
   );
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
   const apiKeys = {};
@@ -873,7 +924,7 @@ async function runPrompts(projectNameArg, options = {}) {
     const field = requiredKeys[i];
     const value = await p.password({
       message: keyProgress(i + 1, totalKeys, field.label),
-      mask: "*"
+      mask: "*",
     });
     if (p.isCancel(value)) {
       throw new CancelError();
@@ -883,7 +934,9 @@ async function runPrompts(projectNameArg, options = {}) {
   if (!skipValidation) {
     p.log.step(stepHeader(4, TOTAL_STEPS, "Validation"));
     const results = validateApiKeys(apiKeys);
-    const failures = results.filter((r) => !r.valid && r.message !== "Skipped (empty)");
+    const failures = results.filter(
+      (r) => !r.valid && r.message !== "Skipped (empty)",
+    );
     if (failures.length === 0) {
       p.log.success(VALIDATION_PASS);
     } else {
@@ -903,7 +956,7 @@ async function runPrompts(projectNameArg, options = {}) {
     orgsEnabled: infraResult.orgsEnabled,
     voiceEnabled: infraResult.voiceEnabled,
     voiceProvider: infraResult.voiceProvider,
-    apiKeys
+    apiKeys,
   };
 }
 
@@ -918,7 +971,10 @@ function parseEnvString(content) {
     if (eqIndex === -1) continue;
     const key = trimmed.slice(0, eqIndex).trim();
     let value = trimmed.slice(eqIndex + 1).trim();
-    if (value.startsWith('"') && value.endsWith('"') || value.startsWith("'") && value.endsWith("'")) {
+    if (
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
+    ) {
       value = value.slice(1, -1);
     }
     entries[key] = value;
@@ -950,7 +1006,8 @@ function mergeEnvContent(existingContent, newContent) {
     result = result.replace(regex, `$1=${newEntries[key]}`);
   }
   if (added.length > 0) {
-    result += "\n\n# \u2500\u2500\u2500 Added by setup-wizard \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n";
+    result +=
+      "\n\n# \u2500\u2500\u2500 Added by setup-wizard \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n";
     for (const key of added) {
       result += `${key}=${newEntries[key]}
 `;
@@ -983,7 +1040,13 @@ function redactSecretValue(value) {
   return `${value.slice(0, 4)}...${value.slice(-4)}`;
 }
 function isSensitiveEnvKey(key) {
-  return key.includes("SECRET") || key.includes("TOKEN") || key.includes("API_KEY") || key.endsWith("_KEY") || key.includes("PASSWORD");
+  return (
+    key.includes("SECRET") ||
+    key.includes("TOKEN") ||
+    key.includes("API_KEY") ||
+    key.endsWith("_KEY") ||
+    key.includes("PASSWORD")
+  );
 }
 
 // src/generator.ts
@@ -992,7 +1055,7 @@ import {
   mkdirSync as mkdirSync2,
   existsSync as existsSync2,
   readFileSync as readFileSync3,
-  copyFileSync
+  copyFileSync,
 } from "fs";
 import { join as join2 } from "path";
 var PLACEHOLDERS = {
@@ -1001,7 +1064,7 @@ var PLACEHOLDERS = {
   SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
   STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
   STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
-  POLAR_ACCESS_TOKEN: "your_polar_access_token_here",
+  POLAR_API_KEY: "your_POLAR_API_KEY_here",
   LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
   LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
   DODO_API_KEY: "your_dodo_api_key_here",
@@ -1017,7 +1080,7 @@ var PLACEHOLDERS = {
   ELEVENLABS_API_KEY: "your_elevenlabs_api_key_here",
   MURFAI_API_KEY: "your_murfai_api_key_here",
   UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
-  UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here"
+  UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
 };
 function buildEnvLines(answers, usePlaceholders) {
   const k = (key) => {
@@ -1028,78 +1091,91 @@ function buildEnvLines(answers, usePlaceholders) {
   };
   const lines = [];
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " APPLICATION" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ key: "NEXT_PUBLIC_APP_URL", value: "http://localhost:3000" });
   lines.push({ key: "NEXT_PUBLIC_APP_NAME", value: answers.displayName });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " SECURITY" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({
-    comment: " Generate strong secrets for production: openssl rand -base64 32"
+    comment: " Generate strong secrets for production: openssl rand -base64 32",
   });
   lines.push({
     key: "CSRF_SECRET",
-    value: k("CSRF_SECRET") || "dev_secret_csrf_do_not_use_in_prod"
+    value: k("CSRF_SECRET") || "dev_secret_csrf_do_not_use_in_prod",
   });
   lines.push({
     key: "NEXT_AUTH_SECRET",
-    value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod"
+    value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod",
   });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " ENVIRONMENT" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ key: "NODE_ENV", value: "development" });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " SUPABASE" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({
     key: "NEXT_PUBLIC_SUPABASE_URL",
-    value: k("NEXT_PUBLIC_SUPABASE_URL")
+    value: k("NEXT_PUBLIC_SUPABASE_URL"),
   });
   lines.push({
     key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-    value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY")
+    value: k("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
   });
   lines.push({ key: "SUPABASE_SECRET_KEY", value: k("SUPABASE_SECRET_KEY") });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " DATABASE" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({
-    comment: " Get from: Supabase Dashboard > Settings > Database > Connection string"
+    comment:
+      " Get from: Supabase Dashboard > Settings > Database > Connection string",
   });
   lines.push({ key: "DATABASE_URL", value: "" });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " PAYMENT PROVIDER" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ key: "PAYMENT_PROVIDER", value: answers.paymentProvider });
   lines.push({ blank: true });
@@ -1108,10 +1184,10 @@ function buildEnvLines(answers, usePlaceholders) {
       lines.push({ key: "STRIPE_SECRET_KEY", value: k("STRIPE_SECRET_KEY") });
       lines.push({
         key: "STRIPE_PUBLISHABLE_KEY",
-        value: k("STRIPE_PUBLISHABLE_KEY")
+        value: k("STRIPE_PUBLISHABLE_KEY"),
       });
       lines.push({
-        comment: " Add webhook secret and price IDs from your Stripe dashboard"
+        comment: " Add webhook secret and price IDs from your Stripe dashboard",
       });
       lines.push({ key: "STRIPE_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "STRIPE_TIER_TWO_MONTHLY_PRICE_ID", value: "" });
@@ -1122,7 +1198,7 @@ function buildEnvLines(answers, usePlaceholders) {
       lines.push({ key: "STRIPE_TIER_THREE_LIFETIME_PRICE_ID", value: "" });
       break;
     case "polar":
-      lines.push({ key: "POLAR_ACCESS_TOKEN", value: k("POLAR_ACCESS_TOKEN") });
+      lines.push({ key: "POLAR_API_KEY", value: k("POLAR_API_KEY") });
       lines.push({ key: "POLAR_ENVIRONMENT", value: "sandbox" });
       lines.push({ key: "POLAR_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "POLAR_ORGANIZATION_ID", value: "" });
@@ -1136,40 +1212,40 @@ function buildEnvLines(answers, usePlaceholders) {
     case "lemon-squeezy":
       lines.push({
         key: "LEMONSQUEEZY_API_KEY",
-        value: k("LEMONSQUEEZY_API_KEY")
+        value: k("LEMONSQUEEZY_API_KEY"),
       });
       lines.push({
         key: "LEMONSQUEEZY_STORE_ID",
-        value: k("LEMONSQUEEZY_STORE_ID")
+        value: k("LEMONSQUEEZY_STORE_ID"),
       });
       lines.push({ key: "LEMONSQUEEZY_TEST_MODE", value: "true" });
       lines.push({ key: "LEMONSQUEEZY_WEBHOOK_SECRET", value: "" });
       lines.push({
         key: "LEMONSQUEEZY_TIER_TWO_MONTHLY_VARIANT_ID",
-        value: ""
+        value: "",
       });
       lines.push({ key: "LEMONSQUEEZY_TIER_TWO_YEARLY_VARIANT_ID", value: "" });
       lines.push({
         key: "LEMONSQUEEZY_TIER_TWO_LIFETIME_VARIANT_ID",
-        value: ""
+        value: "",
       });
       lines.push({
         key: "LEMONSQUEEZY_TIER_THREE_MONTHLY_VARIANT_ID",
-        value: ""
+        value: "",
       });
       lines.push({
         key: "LEMONSQUEEZY_TIER_THREE_YEARLY_VARIANT_ID",
-        value: ""
+        value: "",
       });
       lines.push({
         key: "LEMONSQUEEZY_TIER_THREE_LIFETIME_VARIANT_ID",
-        value: ""
+        value: "",
       });
       break;
     case "dodo":
       lines.push({ key: "DODO_API_KEY", value: k("DODO_API_KEY") });
       lines.push({ key: "DODO_ENVIRONMENT", value: "test_mode" });
-      lines.push({ key: "DODO_WEBHOOK_KEY", value: "" });
+      lines.push({ key: "DODO_WEBHOOK_SECRET", value: "" });
       lines.push({ key: "DODO_TIER_TWO_MONTHLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_YEARLY_PRODUCT_ID", value: "" });
       lines.push({ key: "DODO_TIER_TWO_LIFETIME_PRODUCT_ID", value: "" });
@@ -1191,22 +1267,24 @@ function buildEnvLines(answers, usePlaceholders) {
   }
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " EMAIL PROVIDER" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ key: "EMAIL_PROVIDER", value: answers.emailProvider });
   const emailKeyMap = {
     resend: "RESEND_API_KEY",
     postmark: "POSTMARK_API_KEY",
     sendgrid: "SENDGRID_API_KEY",
-    brevo: "BREVO_API_KEY"
+    brevo: "BREVO_API_KEY",
   };
   lines.push({
     key: emailKeyMap[answers.emailProvider],
-    value: k(emailKeyMap[answers.emailProvider])
+    value: k(emailKeyMap[answers.emailProvider]),
   });
   lines.push({ key: "EMAIL_FROM", value: `noreply@yourdomain.com` });
   lines.push({ key: "EMAIL_FROM_NAME", value: answers.displayName });
@@ -1214,11 +1292,13 @@ function buildEnvLines(answers, usePlaceholders) {
   lines.push({ key: "SECURITY_ALERT_EMAIL", value: answers.supportEmail });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " AI SERVICES" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ key: "AI_PROVIDER", value: answers.aiProvider });
   if (answers.aiProvider === "anthropic" || answers.aiProvider === "deepseek") {
@@ -1228,20 +1308,22 @@ function buildEnvLines(answers, usePlaceholders) {
     gemini: "GEMINI_API_KEY",
     openai: "OPENAI_API_KEY",
     anthropic: "ANTHROPIC_API_KEY",
-    deepseek: "DEEPSEEK_API_KEY"
+    deepseek: "DEEPSEEK_API_KEY",
   };
   lines.push({
     key: aiKeyMap[answers.aiProvider],
-    value: k(aiKeyMap[answers.aiProvider])
+    value: k(aiKeyMap[answers.aiProvider]),
   });
   if (answers.voiceEnabled) {
     lines.push({ blank: true });
     lines.push({
-      comment: "=============================================================================="
+      comment:
+        "==============================================================================",
     });
     lines.push({ comment: " VOICE PROVIDER" });
     lines.push({
-      comment: "=============================================================================="
+      comment:
+        "==============================================================================",
     });
     lines.push({ key: "VOICE_PROVIDER", value: answers.voiceProvider });
     if (answers.voiceProvider === "murf") {
@@ -1252,32 +1334,37 @@ function buildEnvLines(answers, usePlaceholders) {
   }
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " ANALYTICS (Universal Adapter)" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({
-    comment: " Provider: datafast | google | mixpanel | posthog | plausible | pirsch | umami | vercel | vemetric"
+    comment:
+      " Provider: datafast | google | mixpanel | posthog | plausible | pirsch | umami | vercel | vemetric",
   });
   lines.push({ comment: " NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast" });
   lines.push({ comment: " NEXT_PUBLIC_DATAFAST_WEBSITE_ID=dfid_..." });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " UPSTASH (Rate Limiting & Scheduled Tasks)" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({
     key: "UPSTASH_REDIS_REST_URL",
-    value: k("UPSTASH_REDIS_REST_URL")
+    value: k("UPSTASH_REDIS_REST_URL"),
   });
   lines.push({
     key: "UPSTASH_REDIS_REST_TOKEN",
-    value: k("UPSTASH_REDIS_REST_TOKEN")
+    value: k("UPSTASH_REDIS_REST_TOKEN"),
   });
   lines.push({ blank: true });
   lines.push({ comment: " QStash (for scheduled background tasks)" });
@@ -1287,11 +1374,13 @@ function buildEnvLines(answers, usePlaceholders) {
   lines.push({ comment: " QSTASH_NEXT_SIGNING_KEY=" });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " SENTRY (Error Monitoring & Performance)" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " Get DSN from: https://sentry.io" });
   lines.push({ comment: " SENTRY_DSN=" });
@@ -1301,21 +1390,25 @@ function buildEnvLines(answers, usePlaceholders) {
   lines.push({ comment: " NEXT_PUBLIC_SENTRY_SEND_PII=false" });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " TRIGGER.DEV (Background Jobs)" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " Get project ID from: https://cloud.trigger.dev" });
   lines.push({ comment: " TRIGGER_PROJECT_ID=proj_..." });
   lines.push({ blank: true });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " END-TO-END TESTING (Playwright)" });
   lines.push({
-    comment: "=============================================================================="
+    comment:
+      "==============================================================================",
   });
   lines.push({ comment: " TEST_USER_EMAIL=" });
   lines.push({ comment: " TEST_USER_PASSWORD=" });
@@ -1323,12 +1416,14 @@ function buildEnvLines(answers, usePlaceholders) {
   return lines;
 }
 function serializeEnvLines(lines) {
-  return lines.map((line) => {
-    if (line.blank) return "";
-    if (line.comment != null) return `# ${line.comment}`;
-    if (line.key != null) return `${line.key}=${line.value ?? ""}`;
-    return "";
-  }).join("\n");
+  return lines
+    .map((line) => {
+      if (line.blank) return "";
+      if (line.comment != null) return `# ${line.comment}`;
+      if (line.key != null) return `${line.key}=${line.value ?? ""}`;
+      return "";
+    })
+    .join("\n");
 }
 function generateEnvContent(answers) {
   const lines = buildEnvLines(answers, false);
@@ -1346,48 +1441,55 @@ function generateOrgsPatch() {
     "// Replace with:",
     "//   organizations: false,",
     "",
-    ORGS_PATCH_NOTE
+    ORGS_PATCH_NOTE,
   ].join("\n");
 }
 function redactEnvContent(content) {
-  return content.split("\n").map((line) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) return line;
-    const eqIndex = line.indexOf("=");
-    if (eqIndex === -1) return line;
-    const key = line.slice(0, eqIndex).trim();
-    const value = line.slice(eqIndex + 1);
-    if (!isSensitiveEnvKey(key)) return line;
-    return `${line.slice(0, eqIndex + 1)}${redactSecretValue(value)}`;
-  }).join("\n");
+  return content
+    .split("\n")
+    .map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) return line;
+      const eqIndex = line.indexOf("=");
+      if (eqIndex === -1) return line;
+      const key = line.slice(0, eqIndex).trim();
+      const value = line.slice(eqIndex + 1);
+      if (!isSensitiveEnvKey(key)) return line;
+      return `${line.slice(0, eqIndex + 1)}${redactSecretValue(value)}`;
+    })
+    .join("\n");
 }
 function planEnvWrites(projectDir, answers, options = {}, conflictAction) {
   const envPath = join2(projectDir, ".env.local");
   const examplePath = join2(projectDir, ".env.local.example");
-  const action = existsSync2(envPath) ? conflictAction ?? (options.overwrite ? "overwrite" : "skip") : "create";
+  const action = existsSync2(envPath)
+    ? (conflictAction ?? (options.overwrite ? "overwrite" : "skip"))
+    : "create";
   const entries = [
     {
       file: ".env.local",
       action: action === "abort" ? "skip" : action,
-      reason: existsSync2(envPath) ? ".env.local already exists." : ".env.local will be created."
+      reason: existsSync2(envPath)
+        ? ".env.local already exists."
+        : ".env.local will be created.",
     },
     {
       file: ".env.local.example",
       action: existsSync2(examplePath) ? "overwrite" : "create",
-      reason: "Example env file contains placeholders only."
-    }
+      reason: "Example env file contains placeholders only.",
+    },
   ];
   if (!answers.orgsEnabled) {
     entries.push({
       file: "lib/config/app.ts.patch",
       action: "create",
-      reason: "Organizations disabled; manual config patch is required."
+      reason: "Organizations disabled; manual config patch is required.",
     });
   }
   return {
     entries,
     redactedEnvContent: redactEnvContent(generateEnvContent(answers)),
-    redactedExampleContent: generateEnvExampleContent(answers)
+    redactedExampleContent: generateEnvExampleContent(answers),
   };
 }
 function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
@@ -1395,7 +1497,7 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
     filesWritten: [],
     backedUp: [],
     merged: [],
-    skipped: []
+    skipped: [],
   };
   if (options.dryRun) {
     result.filesWritten.push(".env.local (dry-run)");
@@ -1406,7 +1508,8 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
   const examplePath = join2(projectDir, ".env.local.example");
   const newContent = generateEnvContent(answers);
   if (existsSync2(envPath)) {
-    const action = conflictAction ?? (options.overwrite ? "overwrite" : "abort");
+    const action =
+      conflictAction ?? (options.overwrite ? "overwrite" : "abort");
     switch (action) {
       case "merge": {
         try {
@@ -1416,12 +1519,18 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
           result.merged.push(".env.local");
           result.filesWritten.push(".env.local (merged)");
         } catch (err) {
-          throw new FileSystemError("merge", envPath, err instanceof Error ? err : void 0);
+          throw new FileSystemError(
+            "merge",
+            envPath,
+            err instanceof Error ? err : void 0,
+          );
         }
         break;
       }
       case "backup": {
-        const timestamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
+        const timestamp = /* @__PURE__ */ new Date()
+          .toISOString()
+          .replace(/[:.]/g, "-");
         const backupPath = join2(projectDir, `.env.local.backup.${timestamp}`);
         try {
           copyFileSync(envPath, backupPath);
@@ -1429,7 +1538,11 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
           writeFileSync2(envPath, newContent, "utf-8");
           result.filesWritten.push(".env.local");
         } catch (err) {
-          throw new FileSystemError("backup", envPath, err instanceof Error ? err : void 0);
+          throw new FileSystemError(
+            "backup",
+            envPath,
+            err instanceof Error ? err : void 0,
+          );
         }
         break;
       }
@@ -1438,7 +1551,11 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
           writeFileSync2(envPath, newContent, "utf-8");
           result.filesWritten.push(".env.local");
         } catch (err) {
-          throw new FileSystemError("write", envPath, err instanceof Error ? err : void 0);
+          throw new FileSystemError(
+            "write",
+            envPath,
+            err instanceof Error ? err : void 0,
+          );
         }
         break;
       }
@@ -1452,14 +1569,22 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
       writeFileSync2(envPath, newContent, "utf-8");
       result.filesWritten.push(".env.local");
     } catch (err) {
-      throw new FileSystemError("write", envPath, err instanceof Error ? err : void 0);
+      throw new FileSystemError(
+        "write",
+        envPath,
+        err instanceof Error ? err : void 0,
+      );
     }
   }
   try {
     writeFileSync2(examplePath, generateEnvExampleContent(answers), "utf-8");
     result.filesWritten.push(".env.local.example");
   } catch (err) {
-    throw new FileSystemError("write", examplePath, err instanceof Error ? err : void 0);
+    throw new FileSystemError(
+      "write",
+      examplePath,
+      err instanceof Error ? err : void 0,
+    );
   }
   if (!answers.orgsEnabled) {
     try {
@@ -1469,7 +1594,11 @@ function writeEnvFiles(projectDir, answers, options = {}, conflictAction) {
       writeFileSync2(patchPath, generateOrgsPatch(), "utf-8");
       result.filesWritten.push("lib/config/app.ts.patch");
     } catch (err) {
-      throw new FileSystemError("write", "lib/config/app.ts.patch", err instanceof Error ? err : void 0);
+      throw new FileSystemError(
+        "write",
+        "lib/config/app.ts.patch",
+        err instanceof Error ? err : void 0,
+      );
     }
   }
   return result;
@@ -1497,11 +1626,12 @@ function runCommand(command, args, options) {
     const proc = spawn(commandToRun, args, {
       cwd: options.cwd,
       stdio: "pipe",
-      shell: false
+      shell: false,
     });
     proc.stdout.on("data", (chunk) => {
       const text2 = chunk.toString();
-      outputTruncated = appendBounded(stdoutChunks, text2, maxBufferBytes) || outputTruncated;
+      outputTruncated =
+        appendBounded(stdoutChunks, text2, maxBufferBytes) || outputTruncated;
       if (options.onOutput) {
         for (const line of text2.split("\n").filter(Boolean)) {
           options.onOutput(line);
@@ -1510,7 +1640,8 @@ function runCommand(command, args, options) {
     });
     proc.stderr.on("data", (chunk) => {
       const text2 = chunk.toString();
-      outputTruncated = appendBounded(stderrChunks, text2, maxBufferBytes) || outputTruncated;
+      outputTruncated =
+        appendBounded(stderrChunks, text2, maxBufferBytes) || outputTruncated;
       if (options.onErrorOutput) {
         for (const line of text2.split("\n").filter(Boolean)) {
           options.onErrorOutput(line);
@@ -1523,8 +1654,7 @@ function runCommand(command, args, options) {
       setTimeout(() => {
         try {
           proc.kill("SIGKILL");
-        } catch {
-        }
+        } catch {}
       }, 5e3);
     }, options.timeout);
     const onAbort = () => {
@@ -1548,9 +1678,15 @@ function runCommand(command, args, options) {
         stdout: stdoutChunks.join(""),
         stderr: stderrChunks.join(""),
         timedOut,
-        errorKind: timedOut ? "timeout" : aborted ? "aborted" : code && code !== 0 ? "exit" : null,
+        errorKind: timedOut
+          ? "timeout"
+          : aborted
+            ? "aborted"
+            : code && code !== 0
+              ? "exit"
+              : null,
         outputTruncated,
-        elapsed: performance.now() - startTime
+        elapsed: performance.now() - startTime,
       });
     });
     proc.on("error", (err) => {
@@ -1565,7 +1701,7 @@ function runCommand(command, args, options) {
         timedOut: false,
         errorKind: "spawn",
         outputTruncated,
-        elapsed: performance.now() - startTime
+        elapsed: performance.now() - startTime,
       });
     });
   });
@@ -1607,12 +1743,14 @@ function detectPackageManager(projectDir) {
       const pkg = JSON.parse(readFileSync4(packageJsonPath, "utf-8"));
       const declared = pkg.packageManager?.split("@")[0];
       if (isPackageManager(declared)) return declared;
-    } catch {
-    }
+    } catch {}
   }
   if (existsSync3(join3(projectDir, "pnpm-lock.yaml"))) return "pnpm";
   if (existsSync3(join3(projectDir, "yarn.lock"))) return "yarn";
-  if (existsSync3(join3(projectDir, "bun.lockb")) || existsSync3(join3(projectDir, "bun.lock"))) {
+  if (
+    existsSync3(join3(projectDir, "bun.lockb")) ||
+    existsSync3(join3(projectDir, "bun.lock"))
+  ) {
     return "bun";
   }
   return "npm";
@@ -1647,11 +1785,17 @@ function getRunCommand(manager, args) {
   }
 }
 function isPackageManager(value) {
-  return value === "npm" || value === "pnpm" || value === "yarn" || value === "bun";
+  return (
+    value === "npm" || value === "pnpm" || value === "yarn" || value === "bun"
+  );
 }
 
 // src/installer.ts
-async function runNpmInstall(projectDir, packageManager = detectPackageManager(projectDir), deps = {}) {
+async function runNpmInstall(
+  projectDir,
+  packageManager = detectPackageManager(projectDir),
+  deps = {},
+) {
   const install = getInstallCommand(packageManager);
   const result = await runCommandStep(
     "install",
@@ -1662,20 +1806,22 @@ async function runNpmInstall(projectDir, packageManager = detectPackageManager(p
     install.command,
     install.args,
     3e5,
-    deps
+    deps,
   );
   return result;
 }
 async function runDbPush(projectDir, options = {}, deps = {}) {
-  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
-  const shouldPush = options.assumeYes ?? false ? true : await confirmDbPush(deps);
+  const packageManager =
+    options.packageManager ?? detectPackageManager(projectDir);
+  const shouldPush =
+    (options.assumeYes ?? false) ? true : await confirmDbPush(deps);
   if (!shouldPush) {
     return [
       {
         phase: "db-push",
         status: "skipped",
-        message: "Database push skipped."
-      }
+        message: "Database push skipped.",
+      },
     ];
   }
   const installCliCommand = getAddDevCommand(packageManager, "supabase@latest");
@@ -1688,14 +1834,14 @@ async function runDbPush(projectDir, options = {}, deps = {}) {
     installCliCommand.command,
     installCliCommand.args,
     12e4,
-    deps
+    deps,
   );
   if (cliInstall.status === "failed") return [cliInstall];
   const dryRunCommand = getRunCommand(packageManager, [
     "supabase",
     "db",
     "push",
-    "--dry-run"
+    "--dry-run",
   ]);
   const dryRun = await runCommandStep(
     "db-dry-run",
@@ -1706,7 +1852,7 @@ async function runDbPush(projectDir, options = {}, deps = {}) {
     dryRunCommand.command,
     dryRunCommand.args,
     18e4,
-    deps
+    deps,
   );
   if (dryRun.status === "failed") return [cliInstall, dryRun];
   const pushCommand = getRunCommand(packageManager, ["supabase", "db", "push"]);
@@ -1719,12 +1865,13 @@ async function runDbPush(projectDir, options = {}, deps = {}) {
     pushCommand.command,
     pushCommand.args,
     18e4,
-    deps
+    deps,
   );
   return [cliInstall, dryRun, push];
 }
 async function runPostSetup(projectDir, answers, options, deps = {}) {
-  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const packageManager =
+    options.packageManager ?? detectPackageManager(projectDir);
   const results = [];
   if (!options.skipInstall) {
     const install = await runNpmInstall(projectDir, packageManager, deps);
@@ -1737,23 +1884,27 @@ async function runPostSetup(projectDir, answers, options, deps = {}) {
     results.push({
       phase: "install",
       status: "skipped",
-      message: "Dependency installation skipped."
+      message: "Dependency installation skipped.",
     });
   }
-  const hasSupabaseKeys = answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] && answers.apiKeys["SUPABASE_SECRET_KEY"];
+  const hasSupabaseKeys =
+    answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] &&
+    answers.apiKeys["SUPABASE_SECRET_KEY"];
   if (!options.skipDb && hasSupabaseKeys) {
     results.push(
-      ...await runDbPush(
+      ...(await runDbPush(
         projectDir,
         { packageManager, assumeYes: options.assumeYes },
-        deps
-      )
+        deps,
+      )),
     );
   } else {
     results.push({
       phase: "db-push",
       status: "skipped",
-      message: options.skipDb ? "Database push skipped by flag." : "Database push skipped because Supabase keys are missing."
+      message: options.skipDb
+        ? "Database push skipped by flag."
+        : "Database push skipped because Supabase keys are missing.",
     });
   }
   if (!answers.orgsEnabled) {
@@ -1762,17 +1913,29 @@ async function runPostSetup(projectDir, answers, options, deps = {}) {
   maybeRenderSummary(projectDir, answers, options, deps);
   return results;
 }
-async function runCommandStep(phase, startMessage, successMessage, failureMessage, projectDir, command, args, timeout, deps) {
+async function runCommandStep(
+  phase,
+  startMessage,
+  successMessage,
+  failureMessage,
+  projectDir,
+  command,
+  args,
+  timeout,
+  deps,
+) {
   const renderTasks = deps.renderTasks ?? !deps.runCommand;
   const spinner2 = renderTasks ? p2.spinner({ indicator: "timer" }) : null;
   spinner2?.start(startMessage);
   const runner = deps.runCommand ?? runCommand;
   const result = await runner(command, args, {
     cwd: projectDir,
-    timeout
+    timeout,
   });
   if (result.exitCode !== 0 || result.timedOut) {
-    const message2 = result.timedOut ? `${failureMessage} (timed out after ${formatElapsed(result.elapsed)})` : failureMessage;
+    const message2 = result.timedOut
+      ? `${failureMessage} (timed out after ${formatElapsed(result.elapsed)})`
+      : failureMessage;
     spinner2?.error(message2);
     renderCommandError(result, renderTasks);
     return {
@@ -1782,7 +1945,7 @@ async function runCommandStep(phase, startMessage, successMessage, failureMessag
       elapsed: result.elapsed,
       retryable: true,
       error: summarizeCommandError(result),
-      remediation: `Run manually: ${[command, ...args].join(" ")}`
+      remediation: `Run manually: ${[command, ...args].join(" ")}`,
     };
   }
   const message = `${successMessage} (${formatElapsed(result.elapsed)})`;
@@ -1791,14 +1954,14 @@ async function runCommandStep(phase, startMessage, successMessage, failureMessag
     phase,
     status: "success",
     message,
-    elapsed: result.elapsed
+    elapsed: result.elapsed,
   };
 }
 async function confirmDbPush(deps) {
   if (deps.confirmDbPush) return deps.confirmDbPush();
   const shouldPush = await p2.confirm({
     message: DB_PUSH_PROMPT,
-    initialValue: true
+    initialValue: true,
   });
   if (p2.isCancel(shouldPush)) throw new CancelError();
   return shouldPush;
@@ -1813,9 +1976,9 @@ function maybeRenderSummary(_projectDir, answers, options, deps) {
       aiProvider: answers.aiProvider,
       emailProvider: answers.emailProvider,
       orgsEnabled: answers.orgsEnabled,
-      voiceEnabled: answers.voiceEnabled
+      voiceEnabled: answers.voiceEnabled,
     }),
-    "Setup Complete"
+    "Setup Complete",
   );
 }
 function renderCommandError(result, renderTasks) {
@@ -1835,69 +1998,75 @@ var PRESETS = {
   minimal: {
     id: "minimal",
     label: "Minimal",
-    description: "Bare-bones setup \u2014 Stripe + Gemini + Resend, no orgs, no voice",
+    description:
+      "Bare-bones setup \u2014 Stripe + Gemini + Resend, no orgs, no voice",
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",
     orgsEnabled: false,
     voiceEnabled: false,
-    voiceProvider: "elevenlabs"
+    voiceProvider: "elevenlabs",
   },
   indie: {
     id: "indie",
     label: "Indie Hacker",
-    description: "Solo founder stack \u2014 Stripe + Gemini + Resend, orgs enabled",
+    description:
+      "Solo founder stack \u2014 Stripe + Gemini + Resend, orgs enabled",
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",
     orgsEnabled: true,
     voiceEnabled: false,
-    voiceProvider: "elevenlabs"
+    voiceProvider: "elevenlabs",
   },
   starter: {
     id: "starter",
     label: "Starter",
-    description: "Quick start \u2014 Polar (MoR) + Gemini + Resend, orgs enabled",
+    description:
+      "Quick start \u2014 Polar (MoR) + Gemini + Resend, orgs enabled",
     paymentProvider: "polar",
     aiProvider: "gemini",
     emailProvider: "resend",
     orgsEnabled: true,
     voiceEnabled: false,
-    voiceProvider: "elevenlabs"
+    voiceProvider: "elevenlabs",
   },
   eu: {
     id: "eu",
     label: "EU Founder",
-    description: "EU-optimized \u2014 Polar (MoR) + Gemini + Brevo, GDPR-friendly",
+    description:
+      "EU-optimized \u2014 Polar (MoR) + Gemini + Brevo, GDPR-friendly",
     paymentProvider: "polar",
     aiProvider: "gemini",
     emailProvider: "brevo",
     orgsEnabled: true,
     voiceEnabled: false,
-    voiceProvider: "elevenlabs"
+    voiceProvider: "elevenlabs",
   },
   agency: {
     id: "agency",
     label: "Agency",
-    description: "Full-featured \u2014 Stripe + OpenAI + SendGrid, orgs + voice enabled",
+    description:
+      "Full-featured \u2014 Stripe + OpenAI + SendGrid, orgs + voice enabled",
     paymentProvider: "stripe",
     aiProvider: "openai",
     emailProvider: "sendgrid",
     orgsEnabled: true,
     voiceEnabled: true,
-    voiceProvider: "elevenlabs"
+    voiceProvider: "elevenlabs",
   },
   enterprise: {
     id: "enterprise",
     label: "Enterprise",
-    description: "Enterprise-grade \u2014 Stripe + Anthropic + Postmark, orgs + voice",
+    description:
+      "Enterprise-grade \u2014 Stripe + Anthropic + Postmark, orgs + voice",
     paymentProvider: "stripe",
     aiProvider: "anthropic",
     emailProvider: "postmark",
     orgsEnabled: true,
     voiceEnabled: true,
-    voiceProvider: "elevenlabs"
-  }
+    voiceProvider: "elevenlabs",
+  },
 };
 function getPreset(name) {
   return PRESETS[name.toLowerCase()] ?? null;
@@ -1916,11 +2085,13 @@ function applyPreset(preset, projectName, displayName, supportEmail) {
     orgsEnabled: preset.orgsEnabled,
     voiceEnabled: preset.voiceEnabled,
     voiceProvider: preset.voiceProvider,
-    apiKeys: {}
+    apiKeys: {},
   };
 }
 function formatPresetHelp() {
-  return Object.values(PRESETS).map((p4) => `  ${p4.id.padEnd(12)} ${p4.description}`).join("\n");
+  return Object.values(PRESETS)
+    .map((p4) => `  ${p4.id.padEnd(12)} ${p4.description}`)
+    .join("\n");
 }
 
 // src/preflight.ts
@@ -1936,7 +2107,7 @@ function runPreflight(projectDir) {
   return {
     ready: checks.every((check) => check.status !== "fail"),
     packageManager,
-    checks
+    checks,
   };
 }
 function checkProjectDir(projectDir) {
@@ -1946,7 +2117,7 @@ function checkProjectDir(projectDir) {
       label: "Project directory",
       status: "fail",
       message: `Project directory does not exist: ${projectDir}`,
-      remediation: "Run the wizard from an existing project root."
+      remediation: "Run the wizard from an existing project root.",
     };
   }
   try {
@@ -1955,7 +2126,7 @@ function checkProjectDir(projectDir) {
       id: "project-dir",
       label: "Project directory",
       status: "pass",
-      message: "Project directory is writable."
+      message: "Project directory is writable.",
     };
   } catch {
     return {
@@ -1963,7 +2134,7 @@ function checkProjectDir(projectDir) {
       label: "Project directory",
       status: "fail",
       message: `Project directory is not writable: ${projectDir}`,
-      remediation: "Check file permissions or run from a writable checkout."
+      remediation: "Check file permissions or run from a writable checkout.",
     };
   }
 }
@@ -1974,7 +2145,7 @@ function checkNodeVersion() {
       id: "node-version",
       label: "Node.js",
       status: "pass",
-      message: `Node ${process.versions.node} is supported.`
+      message: `Node ${process.versions.node} is supported.`,
     };
   }
   return {
@@ -1982,7 +2153,7 @@ function checkNodeVersion() {
     label: "Node.js",
     status: "fail",
     message: `Node ${process.versions.node} is not supported.`,
-    remediation: "Install Node.js 20 or newer."
+    remediation: "Install Node.js 20 or newer.",
   };
 }
 function checkEnvConflict(projectDir) {
@@ -1991,14 +2162,15 @@ function checkEnvConflict(projectDir) {
       id: "env-conflict",
       label: ".env.local",
       status: "warn",
-      message: ".env.local already exists; the wizard will ask how to merge or back it up."
+      message:
+        ".env.local already exists; the wizard will ask how to merge or back it up.",
     };
   }
   return {
     id: "env-conflict",
     label: ".env.local",
     status: "pass",
-    message: "No existing .env.local conflict."
+    message: "No existing .env.local conflict.",
   };
 }
 function checkSupabaseConfig(projectDir) {
@@ -2007,15 +2179,17 @@ function checkSupabaseConfig(projectDir) {
       id: "supabase-config",
       label: "Supabase config",
       status: "pass",
-      message: "Supabase config is present."
+      message: "Supabase config is present.",
     };
   }
   return {
     id: "supabase-config",
     label: "Supabase config",
     status: "warn",
-    message: "No supabase/config.toml found; database push may require supabase init/link first.",
-    remediation: "Run supabase init and supabase link before pushing remote migrations."
+    message:
+      "No supabase/config.toml found; database push may require supabase init/link first.",
+    remediation:
+      "Run supabase init and supabase link before pushing remote migrations.",
   };
 }
 
@@ -2025,10 +2199,38 @@ process.on("SIGINT", () => {
   process.exit(130);
 });
 var program = new Command();
-program.name("setup-wizard").description("Interactive setup wizard - get your MVP up & running in minutes.").version(VERSION, "-v, --version").argument("[project-name]", "Project name / slug; files are written to the current project").option("--skip-install", "Skip dependency install step").option("--skip-db", "Skip Supabase schema push").option("--skip-validation", "Skip API key format validation").option("--yes", "Accept defaults and run non-interactively").option("--dry-run", "Preview generated files without writing to disk").option("--show-secrets", "Show real secret values in dry-run output").option("--overwrite", "Overwrite existing .env.local without prompting").option("--resume", "Resume from a previous interrupted session").option("--reset", "Clear saved setup state for this project before starting").option("--debug", "Show extra command diagnostics").option("--preset <name>", `Use a preset configuration (${getPresetNames().join(", ")})`).option("--from-env <path>", "Import API keys from an existing .env file").addHelpText("after", `
+program
+  .name("setup-wizard")
+  .description(
+    "Interactive setup wizard - get your MVP up & running in minutes.",
+  )
+  .version(VERSION, "-v, --version")
+  .argument(
+    "[project-name]",
+    "Project name / slug; files are written to the current project",
+  )
+  .option("--skip-install", "Skip dependency install step")
+  .option("--skip-db", "Skip Supabase schema push")
+  .option("--skip-validation", "Skip API key format validation")
+  .option("--yes", "Accept defaults and run non-interactively")
+  .option("--dry-run", "Preview generated files without writing to disk")
+  .option("--show-secrets", "Show real secret values in dry-run output")
+  .option("--overwrite", "Overwrite existing .env.local without prompting")
+  .option("--resume", "Resume from a previous interrupted session")
+  .option("--reset", "Clear saved setup state for this project before starting")
+  .option("--debug", "Show extra command diagnostics")
+  .option(
+    "--preset <name>",
+    `Use a preset configuration (${getPresetNames().join(", ")})`,
+  )
+  .option("--from-env <path>", "Import API keys from an existing .env file")
+  .addHelpText(
+    "after",
+    `
 Available presets:
-${formatPresetHelp()}`).action(
-  async (projectNameArg, options) => {
+${formatPresetHelp()}`,
+  )
+  .action(async (projectNameArg, options) => {
     const startTime = performance.now();
     const projectDir = resolve2(process.cwd());
     try {
@@ -2045,20 +2247,26 @@ ${formatPresetHelp()}`).action(
         throw new SetupWizardError(
           "Preflight failed.",
           "PREFLIGHT_FAILED",
-          preflight.checks.filter((check) => check.status === "fail").map((check) => check.remediation ?? check.message).join(" ")
+          preflight.checks
+            .filter((check) => check.status === "fail")
+            .map((check) => check.remediation ?? check.message)
+            .join(" "),
         );
       }
       const { resumeFrom, resumeGroups } = await resolveResumeState(
         projectDir,
         Boolean(options.resume),
-        Boolean(options.yes)
+        Boolean(options.yes),
       );
       let answers = await collectAnswers(projectNameArg, projectDir, options, {
         resumeFrom,
-        resumeGroups
+        resumeGroups,
       });
       if (Object.keys(importedKeys).length > 0) {
-        answers = { ...answers, apiKeys: { ...answers.apiKeys, ...importedKeys } };
+        answers = {
+          ...answers,
+          apiKeys: { ...answers.apiKeys, ...importedKeys },
+        };
       }
       answers = ensureGeneratedSecrets(answers);
       if (options.dryRun) {
@@ -2070,38 +2278,38 @@ ${formatPresetHelp()}`).action(
       const conflictAction = await resolveEnvConflict(
         projectDir,
         Boolean(options.overwrite),
-        Boolean(options.yes)
+        Boolean(options.yes),
       );
       const writeResult = writeEnvFiles(
         projectDir,
         answers,
         { dryRun: false, overwrite: options.overwrite },
-        conflictAction
+        conflictAction,
       );
       renderWriteResult(writeResult);
-      const setupResults = await runPostSetup(
-        projectDir,
-        answers,
-        {
-          skipInstall: options.skipInstall ?? false,
-          skipDb: options.skipDb ?? false,
-          packageManager: preflight.packageManager,
-          assumeYes: options.yes ?? false,
-          debug: options.debug ?? false
-        }
+      const setupResults = await runPostSetup(projectDir, answers, {
+        skipInstall: options.skipInstall ?? false,
+        skipDb: options.skipDb ?? false,
+        packageManager: preflight.packageManager,
+        assumeYes: options.yes ?? false,
+        debug: options.debug ?? false,
+      });
+      const failures = setupResults.filter(
+        (result) => result.status === "failed",
       );
-      const failures = setupResults.filter((result) => result.status === "failed");
       if (failures.length > 0) {
         saveCheckpoint(projectDir, 2, answers, {
           phase: failures[0]?.phase ?? "install",
-          failures
+          failures,
         });
         renderFailures(failures);
         process.exitCode = 1;
         return;
       }
       clearCheckpoint(projectDir);
-      p3.outro(`${elapsedMessage(performance.now() - startTime)}  ${OUTRO_SUCCESS}`);
+      p3.outro(
+        `${elapsedMessage(performance.now() - startTime)}  ${OUTRO_SUCCESS}`,
+      );
     } catch (err) {
       if (err instanceof CancelError) {
         p3.cancel("Setup cancelled.");
@@ -2116,8 +2324,7 @@ ${formatPresetHelp()}`).action(
       console.error(err);
       process.exit(1);
     }
-  }
-);
+  });
 program.parse();
 function validatePresetOption(presetName) {
   if (!presetName) return;
@@ -2125,7 +2332,7 @@ function validatePresetOption(presetName) {
   throw new SetupWizardError(
     `Unknown preset "${presetName}".`,
     "UNKNOWN_PRESET",
-    `Available presets: ${getPresetNames().join(", ")}`
+    `Available presets: ${getPresetNames().join(", ")}`,
   );
 }
 function loadImportedKeys(fromEnv) {
@@ -2135,7 +2342,7 @@ function loadImportedKeys(fromEnv) {
     throw new SetupWizardError(
       `File not found: ${envPath}`,
       "FROM_ENV_NOT_FOUND",
-      "Pass a valid .env file path."
+      "Pass a valid .env file path.",
     );
   }
   const imported = parseEnvFile(envPath);
@@ -2149,22 +2356,22 @@ async function resolveResumeState(projectDir, resumeRequested, assumeYes) {
   if (!checkpoint) return { resumeGroups: 0 };
   if (assumeYes || resumeRequested) {
     p3.log.info(
-      `Resuming from step ${checkpoint.completedGroups + 1} (${checkpoint.completedGroups} group${checkpoint.completedGroups === 1 ? "" : "s"} restored)`
+      `Resuming from step ${checkpoint.completedGroups + 1} (${checkpoint.completedGroups} group${checkpoint.completedGroups === 1 ? "" : "s"} restored)`,
     );
     return {
       resumeFrom: checkpoint.partialAnswers,
-      resumeGroups: checkpoint.completedGroups
+      resumeGroups: checkpoint.completedGroups,
     };
   }
   const shouldResume = await p3.confirm({
     message: RESUME_FOUND_MSG,
-    initialValue: true
+    initialValue: true,
   });
   if (p3.isCancel(shouldResume)) throw new CancelError();
   if (shouldResume) {
     return {
       resumeFrom: checkpoint.partialAnswers,
-      resumeGroups: checkpoint.completedGroups
+      resumeGroups: checkpoint.completedGroups,
     };
   }
   clearCheckpoint(projectDir);
@@ -2175,9 +2382,12 @@ async function collectAnswers(projectNameArg, projectDir, options, resume) {
   if (options.preset) {
     const preset = getPreset(options.preset);
     const projectName = projectNameArg ?? "my-saas";
-    const displayName = projectName.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+    const displayName = projectName
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
     p3.log.info(
-      `Using preset: ${preset.label} (${preset.paymentProvider}/${preset.aiProvider}/${preset.emailProvider})`
+      `Using preset: ${preset.label} (${preset.paymentProvider}/${preset.aiProvider}/${preset.emailProvider})`,
     );
     return applyPreset(preset, projectName, displayName, "support@example.com");
   }
@@ -2186,7 +2396,7 @@ async function collectAnswers(projectNameArg, projectDir, options, resume) {
     skipValidation: options.skipValidation,
     resumeFrom: resume.resumeFrom,
     resumeGroups: resume.resumeGroups,
-    projectDir
+    projectDir,
   });
 }
 async function resolveEnvConflict(projectDir, overwrite, assumeYes) {
@@ -2195,7 +2405,7 @@ async function resolveEnvConflict(projectDir, overwrite, assumeYes) {
   if (assumeYes) return "merge";
   const action = await p3.select({
     message: ENV_CONFLICT_MSG,
-    options: [...ENV_CONFLICT_OPTIONS]
+    options: [...ENV_CONFLICT_OPTIONS],
   });
   if (p3.isCancel(action)) throw new CancelError();
   return action;
@@ -2215,15 +2425,23 @@ function renderDryRun(projectDir, answers, showSecrets) {
     p3.log.info(`${entry.action}: ${entry.file} (${entry.reason})`);
   }
   console.log("\n-- .env.local --------------------------------\n");
-  console.log(showSecrets ? generateEnvContent(answers) : plan.redactedEnvContent);
+  console.log(
+    showSecrets ? generateEnvContent(answers) : plan.redactedEnvContent,
+  );
   console.log("\n-- .env.local.example ------------------------\n");
-  console.log(showSecrets ? generateEnvExampleContent(answers) : plan.redactedExampleContent);
+  console.log(
+    showSecrets
+      ? generateEnvExampleContent(answers)
+      : plan.redactedExampleContent,
+  );
 }
 function renderWriteResult(writeResult) {
-  for (const file of writeResult.filesWritten) p3.log.success(`Created ${file}`);
+  for (const file of writeResult.filesWritten)
+    p3.log.success(`Created ${file}`);
   for (const file of writeResult.merged) p3.log.info(`Merged ${file}`);
   for (const file of writeResult.backedUp) p3.log.info(`Backed up -> ${file}`);
-  for (const file of writeResult.skipped) p3.log.warn(`Skipped ${file} (already exists)`);
+  for (const file of writeResult.skipped)
+    p3.log.warn(`Skipped ${file} (already exists)`);
 }
 function renderFailures(failures) {
   p3.log.error("Setup completed with failed post-setup steps.");

@@ -14,6 +14,11 @@ From the root of a downloaded Vibe44 repository:
 npm run setup-wizard
 ```
 
+The root command executes `scripts/setup-wizard.mjs`, which runs dependency
+installation, package build, and the compiled CLI as separate child processes.
+It does not use shell command chaining, so the same command works in Windows
+PowerShell, cmd.exe, and POSIX shells.
+
 Use a preset and import existing keys:
 
 ```bash
@@ -193,6 +198,10 @@ Focused suites:
 npm run test:contracts
 npm run test:installer
 ```
+
+The root repository gate also runs this package's TypeScript check through
+`scripts/type-check.mjs`, so setup-wizard type drift blocks the same launch gate
+as the application.
 
 ## Source Map
 

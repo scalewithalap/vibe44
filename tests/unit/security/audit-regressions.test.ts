@@ -30,6 +30,27 @@ describe("security audit regressions", () => {
     expect(proxy).toContain('"/api/support/voice/stt"');
   });
 
+  it("uses the shared client-IP utility instead of raw forwarded headers in middleware", () => {
+    const proxy = read("proxy.ts");
+    const rateLimit = read("lib/ratelimit/with-rate-limit.ts");
+
+    expect(proxy).toContain("getClientIp(request)");
+    expect(proxy).not.toContain('headers.get("x-forwarded-for")');
+    expect(proxy).not.toContain('headers.get("cf-connecting-ip")');
+    expect(rateLimit).toContain("getClientIp(request");
+    expect(rateLimit).not.toContain('headers.get("x-real-ip")');
+    expect(rateLimit).not.toContain('headers.get("x-forwarded-for")');
+  });
+
+  it("keeps proxy header trust explicit and documented", () => {
+    const utils = read("lib/utils.ts");
+    const envExample = read(".env.example");
+
+    expect(utils).toContain("TRUST_PROXY_HEADERS");
+    expect(utils).toContain("shouldTrustProxyHeaders");
+    expect(envExample).toContain("TRUST_PROXY_HEADERS=false");
+  });
+
   it("uses the active Drizzle AI conversation schema in support conversation routes", () => {
     const listRoute = read("app/api/support/conversations/route.ts");
     const detailRoute = read("app/api/support/conversations/[id]/route.ts");
@@ -140,6 +161,42 @@ describe("security audit regressions", () => {
 
     expect(productionRules).not.toContain('"@typescript-eslint/no-explicit-any": "off"');
     expect(eslintConfig).toContain('"@typescript-eslint/no-explicit-any": "error"');
+  });
+
+  it("runs setup-wizard type-checking from the root type-check gate", () => {
+    const packageJson = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    const runner = read("scripts/type-check.mjs");
+
+    expect(packageJson.scripts["type-check"]).toBe(
+      "node scripts/type-check.mjs",
+    );
+    expect(packageJson.scripts["type-check"]).not.toContain("&&");
+    expect(runner).toContain("type-check:app");
+    expect(runner).toContain("type-check:setup-wizard");
+  });
+
+  it("keeps root package scripts PowerShell-safe by avoiding shell chaining", () => {
+    const packageJson = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+
+    for (const [name, script] of Object.entries(packageJson.scripts)) {
+      expect(script, name).not.toContain("&&");
+    }
+    expect(packageJson.scripts["setup-wizard"]).toBe(
+      "node scripts/setup-wizard.mjs",
+    );
+  });
+
+  it("accepts organization invitations inside a database transaction", () => {
+    const invitations = read("app/actions/organization/invitations.ts");
+    const acceptStart = invitations.indexOf("export async function acceptInvitation");
+    const acceptSource = invitations.slice(acceptStart);
+
+    expect(acceptSource).toContain("db.transaction");
+    expect(acceptSource).toContain("isolationLevel: \"serializable\"");
   });
 
   it("uses auth before validation in representative server actions", () => {

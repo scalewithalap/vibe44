@@ -42,6 +42,7 @@ import { logAuthEvent } from "@/lib/security/alerts";
 import { config as appConfig } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { validateCSRFToken } from "@/lib/auth/csrf";
+import { getClientIp } from "@/lib/utils";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -147,10 +148,7 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // 0. Extract Client IP (for rate limiting)
   // ---------------------------------------------------------------------------
-  const forwarded = request.headers.get("x-forwarded-for");
-  const clientIP = forwarded
-    ? forwarded.split(",")[0].trim()
-    : (request.headers.get("cf-connecting-ip") ?? "127.0.0.1");
+  const clientIP = getClientIp(request);
 
   // ---------------------------------------------------------------------------
   // 1. IP Ban Check (Circuit Breaker) - BEFORE everything else

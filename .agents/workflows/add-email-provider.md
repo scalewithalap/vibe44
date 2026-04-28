@@ -9,7 +9,7 @@ argument-hint: "[provider-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 74 files / 825+ test definitions.
+- Current unit test baseline: 835+ test definitions.
 
 ## Agent Execution Contract
 
@@ -286,4 +286,4 @@ npm test
 - [ ] Fallback order includes new provider
 - [ ] Environment variables added to `.env.example` and `.env.local`
 - [ ] Error handling extracts provider-specific error messages
-- [ ] `npx tsc --noEmit` passes with zero errors
+- [ ] `npm run type-check` passes with zero errors

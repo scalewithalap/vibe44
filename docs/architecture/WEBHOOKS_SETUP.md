@@ -114,7 +114,9 @@ allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
 - `subscription.on_hold`
 - `subscription.expired`
 
-**After setup:** Copy Webhook Secret → `DODO_WEBHOOK_KEY`
+**After setup:** Copy Webhook Secret → `DODO_WEBHOOK_SECRET`
+
+`DODO_WEBHOOK_SECRET` is the canonical Dodo webhook variable.
 
 ---
 
@@ -152,12 +154,12 @@ allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
 
 Every provider handler records delivery state in `webhook_logs` using the `(provider, event_id)` partial unique index where `event_id IS NOT NULL`.
 
-| Existing row state | Behavior |
-| :----------------- | :------- |
-| `success` | Skip; event is already processed |
+| Existing row state               | Behavior                            |
+| :------------------------------- | :---------------------------------- |
+| `success`                        | Skip; event is already processed    |
 | `processing` under 5 minutes old | Skip; another request owns the work |
-| stale `processing` | Reuse row and increment `attempts` |
-| `failed` | Reuse row and increment `attempts` |
+| stale `processing`               | Reuse row and increment `attempts`  |
+| `failed`                         | Reuse row and increment `attempts`  |
 
 This keeps provider retries safe without losing retryability after transient failures.
 
@@ -167,6 +169,14 @@ Provider resource IDs are also unique at the billing-state layer:
 - `purchases(provider, provider_payment_id)` prevents duplicate one-time purchase rows and lets `savePurchase()` return the existing purchase as idempotent success.
 
 Creem events must include a durable provider event ID (`event.id`). The handler rejects payloads without that ID instead of generating a timestamp-based fallback, because generated IDs would turn every retry into a new event.
+
+## Payment Readiness
+
+Internal health uses `lib/payments/readiness.ts` to validate the selected
+provider's API key/access token, webhook secret, and active paid-tier
+price/product IDs. A webhook secret alone is not enough for launch readiness:
+checkout still fails if the selected provider's tier product identifiers are
+missing.
 
 ## 🔄 Local Testing
 

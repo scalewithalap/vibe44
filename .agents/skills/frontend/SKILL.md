@@ -48,6 +48,8 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 - Keep every user-facing string in locale files.
 - Preserve dark-mode parity and 44px interactive targets.
 - Verify chart, image, and motion invariants when those surfaces change.
+- Document only UI affordances that are present in `app/` or `components/`.
+- Include viewport evidence for responsive changes instead of relying on visual assumptions.
 
 > [!CAUTION]
 > **Top 7 Frontend Mistakes:**

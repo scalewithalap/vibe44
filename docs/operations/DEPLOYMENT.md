@@ -40,6 +40,7 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `SENTRY_DSN` + `SENTRY_AUTH_TOKEN` | Error monitoring   |
 | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | Analytics          |
 | `NEXT_PUBLIC_USE_MOCK_DATA`        | Demo dashboard data; keep `false` for production |
+| `TRUST_PROXY_HEADERS`              | Optional. Set `true` only when your ingress strips untrusted forwarding headers before requests reach Next.js. Vercel deployments do not need it. |
 
 Production health checks report Redis as unhealthy when Upstash credentials are
 missing. Do not launch public support, voice, checkout, or authenticated routes
@@ -113,12 +114,13 @@ Same env vars as above.
 | Payments  | Test checkout (provider test mode)   |
 | Redirects | Confirm checkout and portal returns stay on your configured domain |
 | Billing idempotency | Replay duplicate sandbox webhooks and confirm duplicate provider subscription/payment IDs do not create duplicate rows |
-| Account deletion | Force provider cancellation failure in test mode and confirm local profile/auth deletion stops |
+| Account deletion | Force provider cancellation failure in test mode and confirm local profile/auth/storage deletion stops |
+| Proxy identity | Confirm spoofed `x-forwarded-for` does not bypass rate limits unless a trusted ingress overwrites it |
 | Voice security | Exercise Murf TTS and confirm invalid/private `audioFile` URLs are rejected server-side |
 | AI chat   | Send test message                    |
 | Webhooks  | Configure URLs in provider dashboard |
 | Email     | Contact form → verify delivery       |
-| Health    | Visit /system and GET /api/health → 200 |
+| Health    | Visit `/system` for dependency detail; confirm `GET /api/health` returns only public liveness metadata |
 
 ### Webhook URLs
 

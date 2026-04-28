@@ -12,6 +12,7 @@ import { publicProcedure } from "../server";
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
+import { getPaymentProviderReadiness } from "@/lib/payments/readiness";
 
 // -----------------------------------------------------------------------------
 // SCHEMAS
@@ -100,25 +101,18 @@ async function checkRedis(t: HealthTranslator): Promise<DependencyStatus> {
 async function checkPaymentProvider(
   t: HealthTranslator,
 ): Promise<DependencyStatus> {
-  const provider = process.env.PAYMENT_PROVIDER || "stripe";
-  const requiredEnvVars: Record<string, string[]> = {
-    stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
-    polar: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET"],
-    "lemon-squeezy": ["LEMONSQUEEZY_API_KEY", "LEMONSQUEEZY_WEBHOOK_SECRET"],
-    dodo: ["DODO_API_KEY", "DODO_WEBHOOK_KEY"],
-    creem: ["CREEM_API_KEY", "CREEM_WEBHOOK_SECRET"],
-  };
-  const vars = requiredEnvVars[provider] || requiredEnvVars.stripe;
-  const missing = vars.filter((v) => !process.env[v]);
-  if (missing.length > 0) {
+  const readiness = getPaymentProviderReadiness();
+  if (readiness.missingEnvVars.length > 0) {
     return {
       status: "unhealthy",
-      message: t("missingEnvVars", { vars: missing.join(", ") }),
+      message: t("missingEnvVars", {
+        vars: readiness.missingEnvVars.join(", "),
+      }),
     };
   }
   return {
     status: "healthy",
-    message: t("providerActive", { provider }),
+    message: t("providerActive", { provider: readiness.provider }),
   };
 }
 

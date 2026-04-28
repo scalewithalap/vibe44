@@ -26,6 +26,7 @@ import { db } from "@/lib/db";
 import { contactSubmissions } from "@/lib/db/schema";
 import { desc, eq, sql } from "drizzle-orm";
 import { headers, cookies } from "next/headers";
+import { getClientIp } from "@/lib/utils";
 import { revalidatePath } from "next/cache";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
@@ -94,18 +95,15 @@ export async function submitContactForm(input: {
     // 2. Extract Metadata (IP, Browser, OS)
     const headersList = await headers();
     const userAgent = headersList.get("user-agent") || "unknown";
-    const ip =
-      headersList.get("x-real-ip") ||
-      headersList.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      "unknown";
- 
+    const ip = getClientIp({ headers: headersList }, "unknown");
+
     // Simple UA parsing (no dependencies)
     let browser = "Other";
     if (userAgent.includes("Firefox")) browser = "Firefox";
     else if (userAgent.includes("Edg")) browser = "Edge";
     else if (userAgent.includes("Chrome")) browser = "Chrome";
     else if (userAgent.includes("Safari")) browser = "Safari";
- 
+
     let os = "Other";
     if (userAgent.includes("Windows")) os = "Windows";
     else if (userAgent.includes("Mac OS X")) os = "macOS";
@@ -116,7 +114,10 @@ export async function submitContactForm(input: {
 
     // 3. Rate limit by IP
     if (isRateLimitingEnabled()) {
-      const rateLimitResult = await rateLimit(`contact:${ip}`, getDefaultTierId());
+      const rateLimitResult = await rateLimit(
+        `contact:${ip}`,
+        getDefaultTierId(),
+      );
 
       if (!rateLimitResult.success) {
         const tCommon = await getTranslations("Common.serverErrors");
@@ -142,7 +143,7 @@ export async function submitContactForm(input: {
       .returning({ id: contactSubmissions.id });
 
     // 4. Send admin notification email (fire-and-forget)
-    const adminEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+    const adminEmail = process.env.PUBLIC_SUPPORT_EMAIL;
     if (adminEmail) {
       // Read user's locale preference for i18n email content
       const cookieStore = await cookies();

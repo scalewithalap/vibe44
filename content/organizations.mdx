@@ -32,6 +32,9 @@ You're automatically assigned the **Owner** role for any organization you create
 
 The invited person receives an email with a link to join your organization. The invitation expires after 7 days.
 
+If the organization reaches its seat limit before the invitation is accepted,
+the invite cannot be accepted until you remove a member or upgrade the plan.
+
 ## Roles & Permissions
 
 | Permission          | Owner | Admin | Member |
@@ -63,6 +66,7 @@ If seat-based billing is enabled, your organization is billed per member:
 - Each member in the organization counts as a **seat**.
 - Your plan tier determines the maximum number of seats.
 - When you reach the seat limit, you'll need to [upgrade your plan](/docs/billing) or remove a member to invite someone new.
+- Seat availability is checked again when an invitation is accepted, so concurrent joins cannot exceed the plan limit.
 
 > **Note:** Seat billing is automatically disabled if organizations are disabled in the platform configuration.
 

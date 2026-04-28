@@ -9,7 +9,7 @@
  * =============================================================================
  */
 
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { getClientIp } from "@/lib/utils";
 
 // Helper to create a mock NextRequest with specified headers
@@ -28,7 +28,24 @@ function mockRequest(headers: Record<string, string> = {}): {
 // =============================================================================
 
 describe("getClientIp", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("should ignore spoofable proxy headers unless proxy trust is explicitly enabled", () => {
+    const req = mockRequest({
+      "x-real-ip": "10.0.0.1",
+      "x-forwarded-for": "203.0.113.50, 70.41.3.18",
+    });
+
+    expect(getClientIp(req as any)).toBe("127.0.0.1");
+  });
+
   describe("header priority", () => {
+    beforeEach(() => {
+      vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+    });
+
     it("should prefer x-real-ip over x-forwarded-for", () => {
       const req = mockRequest({
         "x-real-ip": "10.0.0.1",
@@ -72,6 +89,10 @@ describe("getClientIp", () => {
   // ===========================================================================
 
   describe("spoofing prevention", () => {
+    beforeEach(() => {
+      vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+    });
+
     it("should reject HTML/script injection in x-real-ip", () => {
       const req = mockRequest({
         "x-real-ip": '<script>alert("xss")</script>',
@@ -115,6 +136,10 @@ describe("getClientIp", () => {
   // ===========================================================================
 
   describe("IPv6 support", () => {
+    beforeEach(() => {
+      vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+    });
+
     it("should accept loopback IPv6 ::1", () => {
       const req = mockRequest({ "x-real-ip": "::1" });
 
@@ -135,6 +160,10 @@ describe("getClientIp", () => {
   // ===========================================================================
 
   describe("whitespace handling", () => {
+    beforeEach(() => {
+      vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+    });
+
     it("should trim whitespace from x-real-ip", () => {
       const req = mockRequest({ "x-real-ip": "  10.0.0.1  " });
 

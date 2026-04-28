@@ -19,6 +19,7 @@ import { eq, and } from "drizzle-orm";
 import { edgeRateLimit } from "@/lib/ratelimit";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getClientIp } from "@/lib/utils";
 
 // -----------------------------------------------------------------------------
 // GET — Fetch published legal document
@@ -26,8 +27,7 @@ import { captureError } from "@/lib/system/sentry";
 
 export async function GET(req: NextRequest) {
   // Rate limit by IP — generous for public legal pages
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "127.0.0.1";
+  const ip = getClientIp(req);
   const rateLimitResult = await edgeRateLimit(ip);
 
   if (!rateLimitResult.success) {

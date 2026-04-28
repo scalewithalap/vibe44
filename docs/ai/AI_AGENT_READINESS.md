@@ -14,7 +14,7 @@ This codebase eliminates this asymmetry by design.
 
 ## 📁 The `.agents/` Directory
 
-Every AI IDE that supports project-level instructions reads from `.agents/`. This codebase ships two subsystems: **Skills** (standards) and **Workflows** (playbooks).
+Every AI IDE that supports project-level instructions reads from `.agents/`. This codebase ships two subsystems: **Skills** (standards) and **Workflows** (playbooks). The active skill set is backend, frontend, graphify, and i18n.
 
 ```
 .agents/
@@ -205,7 +205,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] i18n validation scripts — automated parity checks
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
-- [x] 825+ unit tests across 74 files + 9 E2E suites — AI output validated
+- [x] 835+ unit tests + 9 E2E suites — AI output validated
 - [x] Graphify knowledge graph — 1,721 nodes, 2,803 edges, 382 communities ([setup guide](./GRAPHIFY.md))
 
 ---

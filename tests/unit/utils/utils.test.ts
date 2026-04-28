@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { cn, formatCurrency, getClientIp } from "@/lib/utils";
 import type { NextRequest } from "next/server";
 
@@ -92,6 +92,23 @@ function mockRequest(headers: Record<string, string> = {}): NextRequest {
 }
 
 describe("getClientIp", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("should ignore proxy IP headers by default", () => {
+    const req = mockRequest({
+      "x-real-ip": "203.0.113.50",
+      "x-forwarded-for": "198.51.100.1, 10.0.0.1",
+    });
+    expect(getClientIp(req)).toBe("127.0.0.1");
+  });
+
+  describe("trusted proxy mode", () => {
+    beforeEach(() => {
+      vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+    });
+
   it("should prefer x-real-ip when present", () => {
     const req = mockRequest({
       "x-real-ip": "203.0.113.50",
@@ -152,6 +169,7 @@ describe("getClientIp", () => {
   it("should reject overly long x-real-ip values", () => {
     const req = mockRequest({ "x-real-ip": "a".repeat(50) });
     expect(getClientIp(req)).toBe("127.0.0.1");
+  });
   });
 });
 

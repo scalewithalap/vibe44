@@ -93,15 +93,15 @@ Exporting administrative data (Support Tickets, Contacts, Newsletter) is standar
 #### Centralized Account Deletion
 The system implements a mandatory single-entry-point for permanent account destruction via `performAccountDeletion(userId, email)` in `lib/services/account-deletion.ts`.
 
-- **Atomicity**: The service ensures all linked resources are cleared before final auth deletion.
+- **Fail-closed ordering**: The service completes external and storage cleanup before final Auth deletion. Any critical failure returns a failed result and stops local destruction.
 - **Fail-closed billing safety**: If the user has an active provider subscription and immediate provider cancellation fails, the service returns a failed deletion result before deleting profile, storage, or Supabase Auth records.
 - **Cleanup Chain**:
     1.  **Billing**: Cancels active subscriptions at the payment provider.
-    2.  **Storage**: Deletes all user-owned files (avatars, etc.) from Supabase buckets.
+    2.  **Storage**: Deletes all user-owned files under the user prefix from every configured Supabase Storage bucket.
     3.  **Logs**: Purges user-scoped activity logs while writing a retained, privacy-minimized `auth_events.account_deleted` audit event.
     4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
-    5.  **Profile**: Deletes the `profiles` record.
-    6.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
+    5.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
+    6.  **Profile**: Cascades from the `auth.users` deletion and is not treated as an independent best-effort cleanup.
 
 ---
 
@@ -175,7 +175,10 @@ Runs on every request before App Router:
 
 Production deployments treat the edge limiter as security-critical: if Upstash
 Redis credentials are missing or unavailable outside development, middleware
-fails closed and `/api/health` reports Redis as unhealthy.
+fails closed and internal health reports Redis as unhealthy. Client IP parsing
+must go through `getClientIp()`; forwarding headers are trusted only on Vercel
+or when `TRUST_PROXY_HEADERS=true` is set behind an ingress layer that strips
+untrusted forwarding headers.
 
 ### Route Classification
 
@@ -202,7 +205,7 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | Route                          | Method | Purpose                                                |
 | :----------------------------- | :----- | :----------------------------------------------------- |
 | `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE) |
-| `/api/health`                  | GET    | Service health (DB, auth, payments)                    |
+| `/api/health`                  | GET    | Minimal public liveness metadata                        |
 | `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
 | `/api/rpc/[...path]`           | ALL    | oRPC typed API                                         |
 | `/api/webhooks/stripe`         | POST   | Stripe webhooks                                        |
@@ -344,6 +347,10 @@ For high-integrity operations where a TOCTOU (Time-of-Check-Time-of-Use) race co
 **Example (Affiliate Payout):**
 In `requestPayout()`, the sequence of reading `pendingEarnings` → updating earnings to zero → inserting a payout record is wrapped in a serializable transaction. This ensures that concurrent credits from webhooks do not get lost in the read/write window.
 
+Organization invitation acceptance uses the same isolation level for the
+capacity check, member insert, profile update, and invitation status update.
+This prevents concurrent invite accepts from exceeding the owner's seat limit.
+
 ```typescript
 await db.transaction(async (tx) => {
   // 1. Read inside the serializable snapshot
@@ -401,23 +408,21 @@ app/api/cron/
 
 ## 🏥 Health Check
 
-`GET /api/health`:
+`GET /api/health` is intentionally minimal and public:
 
 ```json
 {
   "status": "healthy",
-  "services": {
-    "database": "connected",
-    "auth": "connected",
-    "payments": "configured",
-    "email": "configured",
-    "ai": "configured",
-    "analytics": "configured"
-  }
+  "timestamp": "2026-04-28T00:00:00.000Z",
+  "version": "1.0.0",
+  "uptime": 123.45
 }
 ```
 
-Missing env var → `"not_configured"`, not failure.
+Detailed dependency diagnostics, including Redis and payment readiness, belong
+to authenticated admin and oRPC health surfaces. Payment readiness comes from
+`lib/payments/readiness.ts` and reports missing variable names without exposing
+secret values.
 
 ### System Metrics (systeminformation)
 

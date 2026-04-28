@@ -25,7 +25,7 @@ App code never references a specific provider. Factory pattern abstracts the ent
 | Stripe        | `stripe`        | Stripe Node SDK | No  | `STRIPE_WEBHOOK_SECRET`       |
 | Polar         | `polar`         | `@polar-sh/sdk` | Yes | `POLAR_WEBHOOK_SECRET`        |
 | Lemon Squeezy | `lemon-squeezy` | REST + HMAC     | Yes | `LEMONSQUEEZY_WEBHOOK_SECRET` |
-| Dodo Payments | `dodo`          | REST + HMAC     | Yes | `DODO_WEBHOOK_KEY`            |
+| Dodo Payments | `dodo`          | REST + HMAC     | Yes | `DODO_WEBHOOK_SECRET`         |
 | Creem         | `creem`         | REST + HMAC     | Yes | `CREEM_WEBHOOK_SECRET`        |
 
 > **MoR = Merchant of Record.** Polar, Lemon Squeezy, Dodo, Creem handle tax, invoicing, and compliance. Stripe requires you to handle these (or use Stripe Tax).
@@ -80,6 +80,26 @@ interface PaymentProvider {
 **Deletion safety:** Account deletion is fail-closed for paid users. If an active subscription cannot be canceled immediately at the provider, `performAccountDeletion()` returns a failed result before profile, storage, or Supabase Auth deletion. Local user data is deleted only after provider cancellation succeeds or when no active provider subscription exists.
 
 Full types in `lib/payments/types.ts`.
+
+---
+
+## Payment Readiness
+
+`lib/payments/readiness.ts` is the single source of truth for deployment-time
+payment configuration checks. It reads `PAYMENT_PROVIDER`, normalizes the
+selected provider, and returns the missing environment variable names required
+for that provider.
+
+The readiness helper checks:
+
+- provider API key/access token;
+- provider webhook secret, including `DODO_WEBHOOK_SECRET`;
+- active paid-tier monthly and yearly price/product IDs when subscriptions are enabled;
+- active paid-tier lifetime price/product IDs when lifetime purchases are enabled.
+
+It does not call provider APIs and never returns configured secret values.
+Detailed dependency readiness belongs to authenticated admin/oRPC health
+surfaces. The public `/api/health` route only returns minimal liveness metadata.
 
 ---
 
@@ -235,9 +255,10 @@ the current browser session.
 
 ### Guest Checkout
 
-Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`. The webhook links or creates the profile on completion. 
+Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`. The webhook links or creates the profile on completion.
 
 #### Scalable Guest Lookups
+
 The system implements O(1) indexed database queries against the `profiles` table to resolve guest identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls. This guarantees high-performance webhook fulfillment regardless of the total registered user count.
 
 ---

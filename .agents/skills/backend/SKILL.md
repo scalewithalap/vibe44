@@ -47,6 +47,7 @@ residual_risk: unverified provider/dashboard/network behavior
 - Resolve tables from `lib/db/schema/` or `supabase/schema.sql`; never infer columns.
 - Resolve env vars from config factories or `.env.example`; never introduce undocumented variables.
 - Resolve payment, email, AI, voice, and analytics integrations through their factories only.
+- Resolve client IPs only through `getClientIp()`; never read `x-forwarded-for` or `x-real-ip` directly.
 - Preserve idempotency and cache invalidation when touching mutations, webhooks, or billing sync.
 
 > [!CAUTION]
@@ -267,7 +268,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed                                      |
 | **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping                                 |
 | **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles                                   |
-| **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for cleanup; fails closed before local deletion if provider cancellation fails |
+| **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for cleanup; fails closed before local deletion if provider cancellation, configured-bucket storage cleanup, or Auth deletion fails |
 | **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync                                        |
 
 ---
@@ -373,6 +374,8 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Quick access:** `getPaymentProvider()` factory reads `PAYMENT_PROVIDER` env var. NEVER import provider SDKs directly.
 
+**Payment readiness:** `getPaymentProviderReadiness()` in `lib/payments/readiness.ts` validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs. It must remain side-effect free and must not expose configured secret values. Dodo uses `DODO_WEBHOOK_SECRET`.
+
 **Lifetime-First Entitlement:** The billing engine (`getBillingData` and `resolveEffectiveTier`) strictly prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
 
 **Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
@@ -387,7 +390,9 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 ## Authentication & Middleware
 
-**Middleware pipeline** (`proxy.ts`): IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
+**Middleware pipeline** (`proxy.ts`): trusted client IP attribution via `getClientIp()` → IP ban → Rate limit (Upstash) → CSRF (1-hour TTL) → Auth (Supabase) → AAL enforcement → Feature flag redirect
+
+**Client IP contract:** Forwarding headers are trusted only on Vercel or when `TRUST_PROXY_HEADERS=true`. Set that variable only behind an ingress layer that strips untrusted `x-forwarded-for`, `x-real-ip`, and `cf-connecting-ip` headers.
 
 **MFA AAL Enforcement:** The root middleware implements a sophisticated security gate that detects if a user is at `aal1` but has `aal2` (MFA) enrolled. It forces a redirection to the login challenge (`/login?mfa=pending`), ensuring multi-layered enforcement regardless of the initial authentication vector.
 
@@ -402,7 +407,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`
+**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`, and documented public support/contact endpoints that have their own rate-limit and validation boundaries.
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
@@ -596,7 +601,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **74 files, 825+ test definitions.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **835+ test definitions.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

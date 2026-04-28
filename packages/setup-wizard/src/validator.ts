@@ -26,10 +26,7 @@ export interface ValidationResult {
 
 const URL_RE = /^https?:\/\/.+/;
 
-const FORMAT_VALIDATORS: Record<
-  string,
-  (value: string) => ValidationResult
-> = {
+const FORMAT_VALIDATORS: Record<string, (value: string) => ValidationResult> = {
   // ─── Supabase ──────────────────────────────────────────────────────────
   NEXT_PUBLIC_SUPABASE_URL: (value) => {
     const valid = URL_RE.test(value) && value.includes("supabase");
@@ -42,7 +39,8 @@ const FORMAT_VALIDATORS: Record<
     };
   },
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: (value) => {
-    const valid = value.startsWith("sb_publishable_") || value.startsWith("eyJ");
+    const valid =
+      value.startsWith("sb_publishable_") || value.startsWith("eyJ");
     return {
       key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
       valid,
@@ -81,10 +79,10 @@ const FORMAT_VALIDATORS: Record<
   },
 
   // ─── Polar ─────────────────────────────────────────────────────────────
-  POLAR_ACCESS_TOKEN: (value) => {
+  POLAR_API_KEY: (value) => {
     const valid = value.length >= 20;
     return {
-      key: "POLAR_ACCESS_TOKEN",
+      key: "POLAR_API_KEY",
       valid,
       message: valid ? undefined : "Token appears too short (min 20 chars)",
     };
@@ -134,9 +132,7 @@ const FORMAT_VALIDATORS: Record<
     return {
       key: "GEMINI_API_KEY",
       valid,
-      message: valid
-        ? undefined
-        : "Gemini API keys typically start with AIza",
+      message: valid ? undefined : "Gemini API keys typically start with AIza",
     };
   },
 

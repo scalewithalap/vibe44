@@ -12,7 +12,7 @@
  * =============================================================================
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 
 // =============================================================================
@@ -51,6 +51,11 @@ function makeRequest(ip = "127.0.0.1"): NextRequest {
 describe("checkRateLimit", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    vi.stubEnv("TRUST_PROXY_HEADERS", "true");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it("should return success passthrough when rate limiting is disabled", async () => {

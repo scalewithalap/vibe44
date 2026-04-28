@@ -17,6 +17,7 @@
 
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
+import { getPaymentProviderReadiness } from "@/lib/payments/readiness";
 
 // =============================================================================
 // TYPES
@@ -135,29 +136,18 @@ export async function checkRedis(): Promise<DependencyStatus> {
  * Doesn't make API calls to avoid rate limits.
  */
 export async function checkPaymentProvider(): Promise<DependencyStatus> {
-  const provider = process.env.PAYMENT_PROVIDER || "stripe";
+  const readiness = getPaymentProviderReadiness();
 
-  const requiredEnvVars: Record<string, string[]> = {
-    stripe: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
-    polar: ["POLAR_ACCESS_TOKEN", "POLAR_WEBHOOK_SECRET"],
-    "lemon-squeezy": ["LEMONSQUEEZY_API_KEY", "LEMONSQUEEZY_WEBHOOK_SECRET"],
-    dodo: ["DODO_API_KEY", "DODO_WEBHOOK_SECRET"],
-    creem: ["CREEM_API_KEY", "CREEM_WEBHOOK_SECRET"],
-  };
-
-  const vars = requiredEnvVars[provider] || requiredEnvVars.stripe;
-  const missing = vars.filter((v) => !process.env[v]);
-
-  if (missing.length > 0) {
+  if (readiness.missingEnvVars.length > 0) {
     return {
       status: "unhealthy",
-      message: `Missing env vars: ${missing.join(", ")}`,
+      message: `Missing env vars: ${readiness.missingEnvVars.join(", ")}`,
     };
   }
 
   return {
     status: "healthy",
-    message: `Provider: ${provider}`,
+    message: `Provider: ${readiness.provider}`,
   };
 }
 
