@@ -43,6 +43,10 @@ import { config as appConfig } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { validateCSRFToken } from "@/lib/auth/csrf";
 import { getClientIp } from "@/lib/utils";
+import {
+  IMPERSONATION_COOKIE_NAME,
+  verifySignedImpersonationCookieValue,
+} from "@/lib/admin/impersonation-cookie";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -205,7 +209,6 @@ export async function proxy(request: NextRequest) {
     "/api/affiliate/track",
     "/api/billing/guest-checkout",
     "/api/billing/product-checkout",
-    "/api/support/chat",
     "/api/support/voice",
     "/api/support/transcribe",
     "/api/support/voice/stt",
@@ -218,14 +221,16 @@ export async function proxy(request: NextRequest) {
     CSRF_EXEMPT_PREFIXES.some((p) => pathname.startsWith(p)) ||
     CSRF_EXEMPT_EXACT.includes(pathname);
 
-  const requiresCSRFValidation = isMutatingApiRequest && !isCSRFExempt;
-
   // ---------------------------------------------------------------------------
   // 3. Refresh the session (keeps auth tokens fresh)
   // ---------------------------------------------------------------------------
   const sessionResult = await updateSession(request);
   let supabaseResponse = sessionResult.supabaseResponse;
   const { user, supabase } = sessionResult;
+
+  const isGuestSupportChatRequest = pathname === "/api/support/chat" && !user;
+  const requiresCSRFValidation =
+    isMutatingApiRequest && !isCSRFExempt && !isGuestSupportChatRequest;
 
   if (requiresCSRFValidation) {
     const csrfHeader = request.headers.get("X-CSRF-Token");
@@ -518,46 +523,27 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // 7b. Impersonation context propagation
   // ---------------------------------------------------------------------------
-  // Read impersonation cookie and set headers for server components/actions.
-  // Auto-clear expired cookies (>1 hour).
+  // Read signed impersonation cookie and set headers for server components/actions.
   const impersonationCookie = request.cookies.get(
-    "impersonation-context",
+    IMPERSONATION_COOKIE_NAME,
   )?.value;
   if (impersonationCookie && user && profile?.role === "super-admin") {
-    try {
-      const impersonation = JSON.parse(impersonationCookie) as {
-        targetUserId?: string;
-        targetEmail?: string;
-        adminUserId?: string;
-        startedAt?: string;
-      };
+    const impersonation =
+      verifySignedImpersonationCookieValue(impersonationCookie);
 
-      const elapsed = impersonation.startedAt
-        ? Date.now() - new Date(impersonation.startedAt).getTime()
-        : Infinity;
-
-      if (elapsed > 3600000) {
-        // Expired — clear the cookie
-        supabaseResponse.headers.append(
-          "Set-Cookie",
-          "impersonation-context=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
-        );
-      } else if (impersonation.targetUserId && impersonation.targetEmail) {
-        // Valid — set downstream headers
-        supabaseResponse.headers.set(
-          "x-impersonating-user-id",
-          impersonation.targetUserId,
-        );
-        supabaseResponse.headers.set(
-          "x-impersonating-email",
-          impersonation.targetEmail,
-        );
-      }
-    } catch {
-      // Malformed cookie — clear it
+    if (!impersonation || impersonation.adminUserId !== user.id) {
       supabaseResponse.headers.append(
         "Set-Cookie",
-        "impersonation-context=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict",
+        `${IMPERSONATION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict`,
+      );
+    } else {
+      supabaseResponse.headers.set(
+        "x-impersonating-user-id",
+        impersonation.targetUserId,
+      );
+      supabaseResponse.headers.set(
+        "x-impersonating-email",
+        impersonation.targetEmail,
       );
     }
   }

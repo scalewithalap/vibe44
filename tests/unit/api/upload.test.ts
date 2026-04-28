@@ -180,4 +180,24 @@ describe("POST /api/upload", () => {
     expect(await response.json()).toMatchObject({ error: "uploadFailed" });
     expect(mockCreateSignedUploadUrl).not.toHaveBeenCalled();
   });
+
+  it("derives the storage object extension from validated content type", async () => {
+    const { POST } = await import("@/app/api/upload/route");
+    const response = await POST(
+      request({
+        bucket: "support-attachments",
+        filename: "invoice.html",
+        contentType: "application/pdf",
+        fileSize: 1024,
+      }) as any,
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockCreateSignedUploadUrl).toHaveBeenCalledWith(
+      expect.stringMatching(/^user-123\/\d+-abcdefg\.pdf$/),
+    );
+    expect(mockCreateSignedUploadUrl).not.toHaveBeenCalledWith(
+      expect.stringContaining(".html"),
+    );
+  });
 });

@@ -33,7 +33,7 @@ Stripe, Polar, Lemon Squeezy, Dodo, Creem
 
 ## Cancellation Behavior
 
-All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion. If immediate provider cancellation, configured-bucket storage cleanup, or Supabase Auth deletion fails during account deletion, stop before reporting successful local deletion.
+All 5 providers cancel at period end by default. Immediate cancellation (`{ immediate: true }`) only for account deletion. Account deletion selects every active-like stored subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`), resolves the stored provider, and cancels each provider subscription before local deletion. If a provider subscription is missing an ID, uses an unsupported provider, fails cancellation, or if configured-bucket storage cleanup / Supabase Auth deletion fails, stop before reporting successful local deletion.
 
 ## Payment Readiness
 
@@ -53,6 +53,10 @@ arbitrary external URLs from a request body to a provider.
 ## Digital Product Fulfillment
 
 Purchases for digital products generate a secure `download_token` in the `purchases` table with a configurable `download_expires_at` (72h default). Serving logic: `app/api/downloads/[token]`.
+
+## Guest Checkout Provisioning
+
+Public guest-checkout routes create provider checkout sessions only. Subscription account creation/provisioning happens after verified webhook confirmation. One-time digital product guests are fulfilled by receipt email and tokenized download access, not by granting a subscription tier during the public checkout request.
 
 ## Paid Product Name Mapping
 

@@ -85,10 +85,10 @@
 - **Durable Creem Event IDs** — Reject Creem webhook payloads without a durable `event.id`, preventing timestamp-generated IDs from bypassing retry-safe webhook deduplication
 - **Lifetime Access Serialization** — Refactor the billing portal to accurately display lifetime purchases within active subscriptions dynamically
 - **Invoice PDF Service** — Generate, store, and serve PDF invoices dynamically across all 5 providers
-- **Guest Checkout** — Allow unauthenticated purchases with post-payment account linking and orphan record cleanup
-- **Scalable Guest Lookups** — Optimize guest user lookups in product checkout by querying the `profiles` table directly to bypass 1,000-user pagination limits.
+- **Guest Checkout Provisioning** — Create public checkout sessions without pre-creating confirmed users; provision subscription buyers only from verified webhook completion and fulfill guest digital products by email/token
+- **Scalable Guest Resolution** — Resolve verified subscription checkout buyers through provider metadata, customer IDs, and indexed profile email lookups inside webhook sync
 - **Graceful Cancellation** — Default all providers to cancel-at-period-end; immediate cancellation only for account deletion
-- **Fail-Closed Account Deletion** — Stop local profile, storage, and auth deletion when an active subscription cannot be canceled at the provider, preserving paid account recovery instead of deleting local state first
+- **Fail-Closed Account Deletion** — Cancel every active-like stored provider subscription before local profile, storage, waitlist, or auth deletion; stop deletion when any provider cancellation cannot complete
 - **Full Account Deletion Cleanup** — Delete user-owned storage objects across configured buckets, remove waitlist rows by email, and rely on Supabase Auth deletion to cascade profile removal after external cleanup succeeds
 - **Payment Readiness Helper** — Validate selected-provider secrets and active paid-tier product IDs through `lib/payments/readiness.ts`, including `DODO_WEBHOOK_SECRET`
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
@@ -187,7 +187,11 @@
 - **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
 - **Trusted Client IP Attribution** — Centralize client IP parsing in `getClientIp()` and trust forwarding headers only on Vercel or when `TRUST_PROXY_HEADERS=true`
 - **Minimal Public Health** — Restrict `/api/health` to public liveness metadata and keep dependency diagnostics behind authenticated admin health surfaces
+- **Minimal Public RPC Health** — Restrict public oRPC health to the same aggregate liveness shape and expose dependency readiness only through admin procedures
 - **Upload Quota Fail-Closed** — Reject signed upload URL creation when profile quota lookup or storage usage enumeration cannot be trusted
+- **Upload Extension Derivation** — Derive storage object extensions from validated MIME type instead of client-provided filenames
+- **Signed Impersonation Context** — Sign `impersonation-context` cookies with HMAC and revalidate admin/target roles at read time
+- **Authenticated Support CSRF** — Require CSRF for authenticated support chat mutations while preserving guest chat access
 - **Serializable Invitation Acceptance** — Execute organization invitation capacity checks and membership writes inside a serializable transaction
 - **Webhook Verification** — Verify HMAC-SHA256 per provider; Creem uses `timingSafeEqual` with idempotency via `webhook_logs`
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
@@ -208,7 +212,7 @@
 
 - ✅ **A01 — Broken Access Control** — Block SSRF via `lib/security/ssrf.ts` with 25+ unit tests
 - ✅ **A02 — Security Misconfiguration** — Validate env at build-time; run 9 HTTP header tests
-- ✅ **A03 — Supply Chain** — Run `npm audit` in CI; maintain CycloneDX SBOM and Dependabot
+- ✅ **A03 — Supply Chain** — Run `npm run security:audit` in CI; maintain CycloneDX SBOM and Dependabot
 - ✅ **A04 — Cryptographic Failures** — `lib/security/crypto.ts` replaces all `Math.random()` in server code
 - ✅ **A05 — SSRF** — Audit LLM prompt injection; defense-in-depth via `ssrf.ts`
 - ✅ **A06 — Insecure Design** — Maintain STRIDE threat model with 6 abuse case scenarios
@@ -305,7 +309,7 @@
 - **Wizard Generated Secrets** — Generate high-entropy `CSRF_SECRET` and `NEXT_AUTH_SECRET` values when missing and redact sensitive env values in dry-run output by default
 - **Wizard Package Manager Awareness** — Detect npm, pnpm, yarn, and bun from package metadata or lockfiles and map install, add-dev, and exec commands without shell interpolation
 - **Wizard Supabase Safety Gate** — Run `supabase db push --dry-run` before `supabase db push` and preserve a checkpoint with remediation when post-setup fails
-- **Wizard Test Coverage** — Cover 99 test definitions across 12 test files, including state-machine, secrets, package-manager, preflight, installer, generator, presets, validation, state, errors, exec, and env-parser contracts
+- **Wizard Test Coverage** — Cover setup-wizard state-machine, secrets, package-manager, preflight, installer, generator, presets, validation, state, errors, exec, and env-parser contracts
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
 ### 📢 Marketing Pages
@@ -351,7 +355,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 835+ test definitions; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 850+ test definitions across 75+ unit test files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Tests** — Verify SSRF, cryptographic security, and CSP headers

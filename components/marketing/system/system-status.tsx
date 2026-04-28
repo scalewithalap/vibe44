@@ -48,7 +48,7 @@ interface HealthResponse {
   timestamp: string;
   version: string;
   uptime: number;
-  dependencies: {
+  dependencies?: {
     database: DependencyStatus;
     redis: DependencyStatus;
     paymentProvider: DependencyStatus;
@@ -212,8 +212,8 @@ export function SystemStatus() {
           icon={<Database className="w-5 h-5" />}
           title={t("services.db")}
           description={t("services.dbDesc")}
-          status={data?.dependencies.database.status}
-          latency={data?.dependencies.database.latencyMs}
+          status={data?.dependencies?.database.status}
+          latency={data?.dependencies?.database.latencyMs}
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
@@ -226,8 +226,8 @@ export function SystemStatus() {
           icon={<Zap className="w-5 h-5" />}
           title={t("services.cache")}
           description={t("services.cacheDesc")}
-          status={data?.dependencies.redis.status}
-          latency={data?.dependencies.redis.latencyMs}
+          status={data?.dependencies?.redis.status}
+          latency={data?.dependencies?.redis.latencyMs}
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
@@ -240,8 +240,8 @@ export function SystemStatus() {
           icon={<CreditCard className="w-5 h-5" />}
           title={t("services.payments")}
           description={t("services.paymentsDesc")}
-          status={data?.dependencies.paymentProvider.status}
-          latency={data?.dependencies.paymentProvider.latencyMs}
+          status={data?.dependencies?.paymentProvider.status}
+          latency={data?.dependencies?.paymentProvider.latencyMs}
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),
@@ -254,8 +254,8 @@ export function SystemStatus() {
           icon={<Clock className="w-5 h-5" />}
           title={t("services.queue")}
           description={t("services.queueDesc")}
-          status={data?.dependencies.qstash.status}
-          latency={data?.dependencies.qstash.latencyMs}
+          status={data?.dependencies?.qstash.status}
+          latency={data?.dependencies?.qstash.latencyMs}
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),

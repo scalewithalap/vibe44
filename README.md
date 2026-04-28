@@ -155,8 +155,8 @@ PAYMENT_PROVIDER=polar  # Was "stripe". Done.
 - ✅ Generic billing API errors with provider details retained server-side
 - ✅ Impersonation-aware REST billing routes via `getEffectiveUserId()` parity with Server Actions
 - ✅ Provider readiness checks — selected-provider secrets and active paid-tier product IDs validated from one helper
-- ✅ Fail-closed paid account deletion — provider cancellation, storage cleanup, waitlist cleanup, and Auth deletion must succeed before local destruction completes
-- ✅ Guest Checkout — friction-free payments without account creation
+- ✅ Fail-closed paid account deletion — every active-like provider subscription is canceled by stored provider before storage, waitlist, profile, or Auth deletion proceeds
+- ✅ Guest Checkout — public checkout creates provider sessions only; subscription users are provisioned from verified webhook completion, and digital products use email/token fulfillment
 - ✅ Subscription Cancellation — AlertDialog with "Canceling" badge + period-end banner
 - ✅ Lifetime Access Rendering — Dynamic active subscription state for lifetime purchases
 - ✅ Atomic credit deduction with PostgreSQL `FOR UPDATE` row locking
@@ -271,7 +271,8 @@ Security isn't a feature you add later. It's in every layer:
 | **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                | Unauthorized background job execution                    |
 | **Step-Up Auth**         | Password re-verification for high-risk actions                                             | Account takeover, unauthorized downgrades                |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                                             | MFA bypass                                               |
-| **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding                                     | Cross-site request forgery                               |
+| **CSRF Protection**      | HMAC-bound double-submit cookie with SSR token seeding; authenticated support chat uses `csrfFetch()` while guest chat remains public | Cross-site request forgery                               |
+| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time admin/target revalidation        | Local cookie tampering and stale target privilege drift   |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs | Server-Side Request Forgery                              |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                      | Cross-site scripting (XSS)                               |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code                             | Predictable token generation                             |
@@ -279,7 +280,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                                              | Privilege escalation                                     |
 | **Cursor Pagination**    | All admin queries cursor-based                                                             | Memory exhaustion                                        |
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK                                   | User-fabricated or negative invoices                     |
-| **Storage Scoping**      | `post-images` INSERT scoped to user folder                                                 | Cross-user file uploads                                  |
+| **Storage Scoping**      | `post-images` INSERT scoped to user folder; upload object extensions derive from validated MIME type | Cross-user file uploads and active-content confusion      |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                        | Deploying broken code                                    |
 | **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards + fail-closed paid account deletion            | Prevents accidental data loss and paid entitlement drift |
 | **Resource Gating**      | Tier-based limits enforced in UI + server-side                                             | Prevents resource exhaustion                             |
@@ -292,7 +293,7 @@ Security isn't a feature you add later. It's in every layer:
 | :-------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | **A01** Broken Access Control     | SSRF validator (`lib/security/ssrf.ts`) — blocks private IPs, cloud metadata, non-HTTP schemes; 25+ unit tests |
 | **A02** Security Misconfiguration | Build-time env validation (`scripts/validate-config.ts`); 9 HTTP header tests                                  |
-| **A03** Supply Chain              | `npm audit --audit-level=high` in CI; CycloneDX SBOM; Dependabot; `.npmrc` audit config                        |
+| **A03** Supply Chain              | `npm run security:audit` in CI; CycloneDX SBOM via `npm run sbom`; Dependabot; `.npmrc` audit config            |
 | **A04** Cryptographic Failures    | `lib/security/crypto.ts` replaces all `Math.random()` in server code; 12-secret key rotation                   |
 | **A05** SSRF                      | LLM prompt injection audit; SSRF defense-in-depth via `ssrf.ts`                                                |
 | **A06** Insecure Design           | STRIDE threat model with 6 abuse case scenarios                                                                |
@@ -374,7 +375,7 @@ Built-in team/org system with role-based access:
 - 🔑 **API Key Management** — Secure developer keys with SHA-256 hashing, scopes, rate limits, and usage tracking
 - 📊 **Usage Analytics** — `api_usage_logs` for tracking API consumption, status codes, and latency
 - 📖 **API Documentation** — OpenAPI 3.0.3 with Scalar interactive docs
-- 🩺 **Health Endpoint** — `/api/health` exposes minimal public liveness; authenticated admin health shows dependency readiness
+- 🩺 **Health Endpoint** — `/api/health` and public oRPC health expose minimal liveness; admin-only health surfaces show dependency readiness
 - 🔄 **Onboarding Flow** — Multi-step wizard with Enter key progression, `useCallback`-stabilized refs, dynamic `config.app.shortName` branding
 - ♻ **Keyboard Accessibility** — Enter key on all dialogs/modals/forms, `CornerDownLeft` indicators, keyboard-only operation across entire app
 - 🔍 **i18n Validation** — `find-missing-locale-keys.ts` + `find-missing-translations.ts` with automated reporting
@@ -650,7 +651,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 835+ unit tests + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   | ✅ 850+ test definitions across 75+ unit test files + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

@@ -59,6 +59,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
   mapPriceIdToTier,
+  resolveCheckoutUserId,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { isValidTierId } from "@/lib/config/pricing";
@@ -153,9 +154,10 @@ export class LemonSqueezyProvider implements PaymentProvider {
       }
 
       // Build custom data with userId and optional referralId
-      const customData: Record<string, string> = {
-        userId: params.userId,
-      };
+      const customData: Record<string, string> = { ...params.metadata };
+      if (params.userId) {
+        customData.userId = params.userId;
+      }
       if (params.referralId) {
         customData.referralId = params.referralId;
       }
@@ -470,11 +472,17 @@ export class LemonSqueezyProvider implements PaymentProvider {
   }): Promise<WebhookResult> {
     const attrs = event.data.attributes;
     const customerId = String(attrs.customer_id);
+    const customData = event.meta.custom_data as
+      | Record<string, string>
+      | undefined;
 
-    // Try metadata first, then fall back to customer lookup
-    const userId =
-      event.meta.custom_data?.userId ??
-      (await getUserIdByCustomerId(customerId));
+    const userId = await resolveCheckoutUserId({
+      userId: customData?.userId,
+      customerId,
+      metadata: customData,
+      email: String(attrs.user_email || "") || customData?.guestEmail,
+      fullName: customData?.guestName,
+    });
 
     if (!userId) {
       log.warn(
@@ -528,9 +536,16 @@ export class LemonSqueezyProvider implements PaymentProvider {
   }): Promise<WebhookResult> {
     const attrs = event.data.attributes;
     const customerId = String(attrs.customer_id);
-    const userId =
-      event.meta.custom_data?.userId ??
-      (await getUserIdByCustomerId(customerId));
+    const customData = event.meta.custom_data as
+      | Record<string, string>
+      | undefined;
+    const userId = await resolveCheckoutUserId({
+      userId: customData?.userId,
+      customerId,
+      metadata: customData,
+      email: String(attrs.user_email || "") || customData?.guestEmail,
+      fullName: customData?.guestName,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -565,9 +580,15 @@ export class LemonSqueezyProvider implements PaymentProvider {
   }): Promise<WebhookResult> {
     const attrs = event.data.attributes;
     const customerId = String(attrs.customer_id);
-    const userId =
-      event.meta.custom_data?.userId ??
-      (await getUserIdByCustomerId(customerId));
+    const customData = event.meta.custom_data as
+      | Record<string, string>
+      | undefined;
+    const userId = await resolveCheckoutUserId({
+      userId: customData?.userId,
+      customerId,
+      metadata: customData,
+      allowGuestProvisioning: false,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -612,9 +633,15 @@ export class LemonSqueezyProvider implements PaymentProvider {
   }): Promise<WebhookResult> {
     const attrs = event.data.attributes;
     const customerId = String(attrs.customer_id);
-    const userId =
-      event.meta.custom_data?.userId ??
-      (await getUserIdByCustomerId(customerId));
+    const customData = event.meta.custom_data as
+      | Record<string, string>
+      | undefined;
+    const userId = await resolveCheckoutUserId({
+      userId: customData?.userId,
+      customerId,
+      metadata: customData,
+      allowGuestProvisioning: false,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -745,15 +772,20 @@ export class LemonSqueezyProvider implements PaymentProvider {
     const attrs = event.data.attributes;
     const customerId = String(attrs.customer_id);
     const userEmail = String(attrs.user_email || "");
-    const referralId = event.meta.custom_data?.referralId;
+    const customData = event.meta.custom_data as
+      | Record<string, string>
+      | undefined;
+    const referralId = customData?.referralId;
+    const userId = await resolveCheckoutUserId({
+      userId: customData?.userId,
+      customerId,
+      metadata: customData,
+      email: userEmail || customData?.guestEmail || customData?.email,
+      fullName: customData?.guestName,
+      allowGuestProvisioning: false,
+    });
 
-    // Try metadata first, then fall back to customer lookup
-    let userId = event.meta.custom_data?.userId;
-    if (!userId) {
-      userId = (await getUserIdByCustomerId(customerId)) ?? undefined;
-    }
-
-    if (!userId) {
+    if (!userId && !customData?.productId) {
       log.warn(
         "[LemonSqueezyProvider] No userId found for order webhook. " +
           `Customer ID: ${customerId}, Email: ${userEmail}. ` +
@@ -767,8 +799,9 @@ export class LemonSqueezyProvider implements PaymentProvider {
     }
 
     try {
-      // 1. Save customer ID mapping for future lookups
-      await saveCustomerId(userId, customerId);
+      if (userId) {
+        await saveCustomerId(userId, customerId);
+      }
 
       // 2. Determine the tier to grant based on variant/product
       const variantId = String(attrs.variant_id || "");
@@ -777,7 +810,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
       // 2. Variant ID → tier map (configuration-based, no string matching)
       // 3. Product name matching (last resort fallback)
-      const metadataTierId = event.meta.custom_data?.tierId;
+      const metadataTierId = customData?.tierId;
 
       let tierToGrant: string;
       if (metadataTierId && isValidTierId(metadataTierId)) {
@@ -796,19 +829,19 @@ export class LemonSqueezyProvider implements PaymentProvider {
         providerPaymentId: event.data.id,
         providerCustomerId: customerId,
         // Digital products do NOT grant a tier — only lifetime plan purchases do
-        tierGranted: event.meta.custom_data?.productId ? null : tierToGrant,
+        tierGranted: customData?.productId ? null : tierToGrant,
         amount,
         currency: String(attrs.currency || "usd"),
         productName: String(attrs.product_name || "One-time purchase"),
         referralId,
-        productId: event.meta.custom_data?.productId,
+        productId: customData?.productId,
         email: String(attrs.user_email || "") || undefined,
       });
 
       // 4. Only update profile tier for TIER-GRANTING purchases (lifetime plans).
       // Digital product purchases (with custom_data.productId) are NOT tier-granting
       // — they only create purchase records with download tokens.
-      if (!event.meta.custom_data?.productId) {
+      if (userId && !customData?.productId) {
         await updateProfileSubscription({
           userId,
           subscriptionTier: tierToGrant,
@@ -819,7 +852,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       }
 
       log.debug(
-        `[LemonSqueezyProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+        `[LemonSqueezyProvider] Granted "${tierToGrant}" tier to ${userId ?? "guest"} ` +
           `for order ${event.data.id} (variant: ${variantId})`,
       );
 
@@ -829,7 +862,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
       }
 
       // 6. Create invoice record for the purchase
-      if (amount > 0) {
+      if (userId && amount > 0) {
         try {
           const { createInvoice } = await import("@/lib/invoices");
           await createInvoice({
@@ -855,7 +888,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
         success: true,
         eventType: "purchase.completed",
         customerId,
-        userId,
+        userId: userId ?? undefined,
         referralId,
         paymentAmount: amount > 0 ? amount : undefined,
       };

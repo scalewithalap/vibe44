@@ -27,11 +27,11 @@ import {
   isWebhookEventProcessed,
   logWebhookEventStart,
   logWebhookEventComplete,
-  getUserIdByCustomerId,
   getCustomerIdByUserId,
   savePurchase,
   convertAffiliateReferral,
   saveCustomerId,
+  resolveCheckoutUserId,
 } from "../db-sync";
 import { PRICING_TIERS } from "@/lib/config";
 import { isValidTierId, getDefaultTierId } from "@/lib/config/pricing";
@@ -184,10 +184,10 @@ export class DodoProvider implements PaymentProvider {
       const client = getDodoClient();
 
       // Build metadata with userId and optional referralId
-      const metadata: Record<string, string> = {
-        userId: params.userId,
-        ...params.metadata,
-      };
+      const metadata: Record<string, string> = { ...params.metadata };
+      if (params.userId) {
+        metadata.userId = params.userId;
+      }
       if (params.referralId) {
         metadata.referralId = params.referralId;
       }
@@ -397,12 +397,18 @@ export class DodoProvider implements PaymentProvider {
     const subscriptionId = data.subscription_id as string;
     const customerId = extractCustomerId(data);
     const productId = data.product_id as string;
-    const metadataUserId =
-      (data.metadata as Record<string, string>)?.userId || undefined;
-
-    // Resolve userId: prefer metadata, fallback to DB lookup
+    const metadata = data.metadata as Record<string, string> | undefined;
     const userId =
-      metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email:
+          (data.customer_email as string | undefined) ??
+          (data.email as string | undefined) ??
+          metadata?.guestEmail,
+        fullName: metadata?.guestName,
+      })) ?? "";
 
     const tier = resolveProductIdToTier(productId || "");
 
@@ -450,11 +456,18 @@ export class DodoProvider implements PaymentProvider {
     const subscriptionId = data.subscription_id as string;
     const customerId = extractCustomerId(data);
     const productId = data.product_id as string;
-    const metadataUserId =
-      (data.metadata as Record<string, string>)?.userId || undefined;
-
+    const metadata = data.metadata as Record<string, string> | undefined;
     const userId =
-      metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email:
+          (data.customer_email as string | undefined) ??
+          (data.email as string | undefined) ??
+          metadata?.guestEmail,
+        fullName: metadata?.guestName,
+      })) ?? "";
 
     const tier = resolveProductIdToTier(productId || "");
 
@@ -502,11 +515,14 @@ export class DodoProvider implements PaymentProvider {
     const subscriptionId = data.subscription_id as string;
     const customerId = extractCustomerId(data);
     const productId = data.product_id as string;
-    const metadataUserId =
-      (data.metadata as Record<string, string>)?.userId || undefined;
-
+    const metadata = data.metadata as Record<string, string> | undefined;
     const userId =
-      metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        allowGuestProvisioning: false,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -551,11 +567,14 @@ export class DodoProvider implements PaymentProvider {
     const subscriptionId = data.subscription_id as string;
     const customerId = extractCustomerId(data);
     const productId = data.product_id as string;
-    const metadataUserId =
-      (data.metadata as Record<string, string>)?.userId || undefined;
-
+    const metadata = data.metadata as Record<string, string> | undefined;
     const userId =
-      metadataUserId || (await getUserIdByCustomerId(customerId)) || "";
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        allowGuestProvisioning: false,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -599,16 +618,23 @@ export class DodoProvider implements PaymentProvider {
     const productId = data.product_id as string;
     const paymentId = (data.payment_id as string) || (data.id as string) || "";
 
-    // Resolve userId from metadata or customer lookup
-    const metadataUserId = metadata?.userId;
-    const userId =
-      metadataUserId || (await getUserIdByCustomerId(customerId)) || undefined;
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      email:
+        (data.customer_email as string | undefined) ||
+        (data.email as string | undefined) ||
+        metadata?.guestEmail ||
+        metadata?.email,
+      fullName: metadata?.guestName,
+      allowGuestProvisioning: !isOneTime,
+    });
 
     // For one-time payments, grant tier access and save purchase record
-    if (isOneTime && userId) {
+    if (isOneTime && (userId || metadata?.productId)) {
       try {
-        // Save customer ID mapping
-        if (customerId) {
+        if (userId && customerId) {
           await saveCustomerId(userId, customerId);
         }
 
@@ -650,7 +676,7 @@ export class DodoProvider implements PaymentProvider {
         // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
         // Digital product purchases (with metadata.productId) are NOT tier-granting
         // — they only create purchase records with download tokens.
-        if (!metadata?.productId) {
+        if (userId && !metadata?.productId) {
           await updateProfileSubscription({
             userId,
             subscriptionTier: tierToGrant,
@@ -666,7 +692,7 @@ export class DodoProvider implements PaymentProvider {
         }
 
         // Create invoice record
-        if (amount > 0) {
+        if (userId && amount > 0) {
           try {
             const { createInvoice } = await import("@/lib/invoices");
             await createInvoice({
@@ -693,14 +719,14 @@ export class DodoProvider implements PaymentProvider {
 
         log.debug(
           `[DodoProvider] One-time payment succeeded: granted "${tierToGrant}" ` +
-            `to user ${userId} (payment: ${paymentId})`,
+            `to ${userId ?? "guest"} (payment: ${paymentId})`,
         );
 
         return {
           success: true,
           eventType: "purchase.completed",
           customerId: customerId || undefined,
-          userId,
+          userId: userId ?? undefined,
           referralId,
           paymentAmount: amount,
         };

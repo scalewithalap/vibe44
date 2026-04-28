@@ -42,6 +42,8 @@ import { getTierRank } from "@/lib/config/pricing";
 import { CACHE_TAGS } from "@/lib/config/cache";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { sendPasswordResetEmail } from "@/lib/email";
 
 // =============================================================================
 // TYPES
@@ -498,6 +500,164 @@ export async function saveCustomerId(
       updatedAt: new Date(),
     })
     .where(eq(profiles.id, userId));
+}
+
+export interface ResolveCheckoutUserIdParams {
+  userId?: string | null;
+  customerId?: string | null;
+  metadata?: Record<string, string | undefined> | null;
+  email?: string | null;
+  fullName?: string | null;
+  allowGuestProvisioning?: boolean;
+}
+
+function normalizeCheckoutEmail(email?: string | null): string | null {
+  const normalized = email?.trim().toLowerCase();
+  return normalized ? normalized : null;
+}
+
+async function sendGuestCheckoutSetupEmail(
+  email: string,
+  fullName?: string | null,
+): Promise<void> {
+  try {
+    const supabaseAdmin = getSupabaseAdmin();
+    const { data: linkData, error: linkError } =
+      await supabaseAdmin.auth.admin.generateLink({
+        type: "recovery",
+        email,
+        options: {
+          redirectTo: `${config.app.url}/auth/callback?next=/reset-password`,
+        },
+    });
+
+    if (linkError || !linkData?.properties?.action_link) {
+      log.warn(
+        "[db-sync] Failed to generate guest checkout setup link:",
+        linkError,
+      );
+      return;
+    }
+
+    await sendPasswordResetEmail({
+      to: email,
+      name: fullName || email,
+      resetUrl: linkData.properties.action_link,
+      expiresInMinutes: 60,
+    });
+  } catch (error) {
+    log.warn("[db-sync] Failed to send guest checkout setup email:", error);
+    captureError(error, "db_sync_guest_checkout_setup_email");
+  }
+}
+
+/**
+ * Resolves a checkout webhook to a local user.
+ *
+ * Authenticated checkout passes a metadata userId. Guest subscription checkout
+ * does not create a user until this verified webhook path runs.
+ */
+export async function resolveCheckoutUserId({
+  userId,
+  customerId,
+  metadata,
+  email,
+  fullName,
+  allowGuestProvisioning = true,
+}: ResolveCheckoutUserIdParams): Promise<string | undefined> {
+  if (userId) {
+    return userId;
+  }
+
+  if (customerId) {
+    const mappedUserId = await getUserIdByCustomerId(customerId);
+    if (mappedUserId) {
+      return mappedUserId;
+    }
+  }
+
+  if (!allowGuestProvisioning || metadata?.guestCheckout !== "subscription") {
+    return undefined;
+  }
+
+  const checkoutMetadata = metadata as Record<string, string | undefined>;
+  const normalizedEmail = normalizeCheckoutEmail(
+    email ?? checkoutMetadata.guestEmail ?? checkoutMetadata.email,
+  );
+  if (!normalizedEmail) {
+    return undefined;
+  }
+
+  const resolvedName = fullName ?? checkoutMetadata.guestName ?? null;
+  const [existingProfile] = await db
+    .select({ id: profiles.id, email: profiles.email })
+    .from(profiles)
+    .where(eq(profiles.email, normalizedEmail))
+    .limit(1);
+
+  if (existingProfile) {
+    if (customerId) {
+      await saveCustomerId(existingProfile.id, customerId);
+    }
+    return existingProfile.id;
+  }
+
+  const supabaseAdmin = getSupabaseAdmin();
+  const { data: newUser, error: createError } =
+    await supabaseAdmin.auth.admin.createUser({
+      email: normalizedEmail,
+      email_confirm: true,
+      user_metadata: {
+        full_name: resolvedName ?? undefined,
+        provisioned_from: "guest_checkout",
+      },
+    });
+
+  if (createError || !newUser?.user) {
+    const createStatus =
+      createError && "status" in createError ? createError.status : undefined;
+    const isExistingUser =
+      createError?.message?.toLowerCase().includes("already been registered") ||
+      createError?.message?.toLowerCase().includes("already exists") ||
+      createStatus === 422;
+
+    if (isExistingUser) {
+      const [profile] = await db
+        .select({ id: profiles.id })
+        .from(profiles)
+        .where(eq(profiles.email, normalizedEmail))
+        .limit(1);
+
+      if (profile) {
+        if (customerId) {
+          await saveCustomerId(profile.id, customerId);
+        }
+        return profile.id;
+      }
+    }
+
+    throw createError ?? new Error("Guest checkout user creation failed");
+  }
+
+  const createdUserId = newUser.user.id;
+  try {
+    await db.insert(profiles).values({
+      id: createdUserId,
+      email: normalizedEmail,
+      fullName: resolvedName,
+      subscriptionTier: getDefaultTierId(),
+      role: "user",
+    });
+  } catch (error) {
+    log.warn("[db-sync] Guest checkout profile insert skipped:", error);
+  }
+
+  if (customerId) {
+    await saveCustomerId(createdUserId, customerId);
+  }
+
+  await sendGuestCheckoutSetupEmail(normalizedEmail, resolvedName);
+  return createdUserId;
 }
 
 /**

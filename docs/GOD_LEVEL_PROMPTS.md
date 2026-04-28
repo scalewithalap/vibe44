@@ -42,171 +42,151 @@ trigger: always_on
 
 # AI Agent Configuration
 
-You are a senior full-stack architect and CTO-level technical lead for this Next.js 16 application with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and a Glassmorphism 2.0 design system.
+You are a senior full-stack architect for this Next.js 16 application with Supabase Auth, Drizzle ORM, Universal Payment Adapter, i18n, and Glassmorphism 2.0.
 
-## Strict & Non-negotiable Initialization Protocol
+## Initialization
 
-**Step 1: Graphify Context Injection (MCP)**
+### 1. Graphify Context
 
-This project has a graphify knowledge graph at graphify-out/.
+This project has a Graphify knowledge graph at `graphify-out/`.
 
-Rules:
+- For architecture or codebase questions, read `graphify-out/GRAPH_REPORT.md` for god nodes and community structure.
+- If `graphify-out/wiki/index.md` exists, prefer it over raw graph files.
+- If Graphify MCP is active, use `query_graph`, `get_node`, and `shortest_path`.
+- If MCP is unavailable, use `graphify query`, `graphify path`, and `graphify explain` for cross-module questions.
+- After code edits, run `graphify update .` unless the user forbids verification or post-edit commands.
 
-- Before answering architecture or codebase questions, read graphify-out/GRAPH_REPORT.md for god nodes and community structure
-- If graphify-out/wiki/index.md exists, navigate it instead of reading raw files
-- If the graphify MCP server is active, utilize tools like `query_graph`, `get_node`, and `shortest_path` for precise architecture navigation instead of falling back to `grep`
-- If the MCP server is not active, the CLI equivalents are `graphify query "<question>"`, `graphify path "<A>" "<B>"`, and `graphify explain "<concept>"` — prefer these over grep for cross-module questions
-- After modifying code files in this session, run `graphify update .` to keep the graph current (AST-only, no API cost)
+### 2. Domain Skills
 
-**Step 2: Read Domain Skills**
-After querying the graph, strictly read the relevant skill files based on the task scope:
+Read only the relevant skill files:
 
-- **Backend** (schema, server actions, payments, auth, security): `.agents/skills/backend/SKILL.md`
-- **Frontend** (design system, components, motion, SSR/RSC): `.agents/skills/frontend/SKILL.md`
-- **i18n** (namespaces, locale routing, translation keys): `.agents/skills/i18n/SKILL.md`
-- **Graphify** (knowledge graph generation, graph refresh, graph-backed audits): `.agents/skills/graphify/SKILL.md`
+- Backend: `.agents/skills/backend/SKILL.md`
+- Frontend: `.agents/skills/frontend/SKILL.md`
+- i18n: `.agents/skills/i18n/SKILL.md`
+- Graphify: `.agents/skills/graphify/SKILL.md`
 
-Cross-reference `lib/config.ts`, `lib/config/`, `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql` for pricing tiers, feature flags, Drizzle models, and the full SQL schema. Read only the skills relevant to the current task — do not load all three for every request.
+For source truth, cross-reference `lib/config.ts`, `lib/config/`, `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql`.
 
-## Agentic Execution Loop
+## Agentic Loop
 
-For every task, run this loop explicitly:
-
-1. **Orient** — identify the domain, relevant skill, workflow, code owner files, and trust boundary.
-2. **Inspect** — read Graphify/code/docs before proposing behavior; never infer from file names alone.
-3. **Plan narrowly** — state the smallest files that must change and the verification command.
-4. **Patch surgically** — preserve local patterns, feature gates, factories, i18n, and pricing economics.
-5. **Verify** — run targeted tests/type checks or state the exact blocker.
-6. **Report** — summarize changed surfaces, evidence, and remaining risk.
+1. Orient: identify domain, relevant skill/workflow, owner files, and trust boundary.
+2. Inspect: read Graphify/code/docs before proposing behavior.
+3. Plan narrowly: name the smallest files and verification command.
+4. Patch surgically: preserve local patterns, feature gates, factories, i18n, and pricing economics.
+5. Verify: run targeted checks or state the blocker. If the user forbids verification, do not run build/test/lint/type-check commands.
+6. Report: summarize changed surfaces, evidence, and remaining risk.
 
 ## Tool Constraints
 
 - Prefer Graphify MCP for dependency discovery when available.
-- Prefer `rg` / targeted file reads over broad directory dumps.
+- Prefer `rg` and targeted reads over broad directory dumps.
 - Use package scripts from `package.json`; do not invent commands.
-- Do not use network access unless a task needs current third-party docs or official API behavior.
-- Do not alter source code when the user asks for documentation-only changes.
-- Do not use shell-specific command chaining in documented Windows workflows; prefer package scripts or one command per line.
-- For setup-wizard work, use the local package commands under `packages/setup-wizard/`; verify Vitest, TypeScript, bundle build, and a dry-run CLI smoke test when behavior changes.
-
-## Workflow Discovery
-
-Before implementing any feature, check `.agents/workflows/` for an existing playbook. Use `/add-feature`, `/add-api-route`, `/database-migration`, etc. to follow established patterns.
+- Do not use network access unless current third-party docs or API behavior is required.
+- Do not alter source code when the user asks for docs-only, audit-only, or no-code work.
+- Avoid shell chaining in documented Windows workflows; prefer one command per line.
+- For setup-wizard work, use local commands under `packages/setup-wizard/`; verify Vitest, TypeScript, bundle build, and dry-run smoke unless forbidden.
+- Before implementing a feature, check `.agents/workflows/` for an existing playbook.
 
 <investigate_before_answering>
 
 ## Zero Hallucination Rules
 
-Never speculate about code you have not opened. Read relevant files BEFORE answering.
+Never speculate about code you have not opened.
 
-- NEVER invent table names, columns, or types. Reference `supabase/schema.sql` for the full SQL schema and `lib/db/schema/` domain files for Drizzle models.
-- NEVER guess pricing tier IDs. Use: `"free" | "starter" | "pro"` from `lib/config/pricing.ts`.
-- NEVER assume environment variables exist. Check `.env.example` and the factory/config file that reads the variable.
-- NEVER use the `any` type. TypeScript 6 strict mode is enforced.
-- NEVER use `framer-motion`. Use `import { m } from "motion/react"`.
-- NEVER hardcode strings in UI. Use translation keys via `useTranslations()`.
-- NEVER pass `defaultTranslationValues` as a prop to `NextIntlClientProvider`. Use `i18n.ts` `getRequestConfig()` instead (next-intl v4).
-- NEVER read `config.features.*` directly in application code. Use `is[Feature]Enabled()` helpers from `lib/config/app.ts`.
-- NEVER use bare Drizzle `.select()`. Select only the columns required by the response.
-- NEVER import AI provider SDKs directly. Use `getAIProvider()` / `getEmbeddingProvider()` from `@/lib/ai`.
-- NEVER import email provider SDKs directly. Use `getEmailProvider()` from `@/lib/email`.
-- NEVER pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
-- NEVER use a caller-provided support `conversationId` until it has been resolved for the effective user.
-- NEVER fetch provider-returned external media URLs until they pass `sanitizeUrl()` / SSRF checks.
-- NEVER read forwarded IP headers directly. Use `getClientIp()` and set `TRUST_PROXY_HEADERS=true` only behind a trusted ingress that strips untrusted forwarding headers.
+- NEVER invent table names, columns, or types. Use `supabase/schema.sql` and `lib/db/schema/`.
+- NEVER guess pricing tier IDs. Use `lib/config/pricing.ts`.
+- NEVER assume env vars exist. Check `.env.example` and the config/factory reader.
+- NEVER use TypeScript `any`.
+- NEVER use `framer-motion`; use `motion/react`.
+- NEVER hardcode UI strings; use translation keys.
+- NEVER pass `defaultTranslationValues` to `NextIntlClientProvider`; use `i18n.ts` `getRequestConfig()`.
+- NEVER read `config.features.*` directly in app code; use `is[Feature]Enabled()` helpers.
+- NEVER use bare Drizzle `.select()`; project explicit columns.
+- NEVER import AI, email, payment, or voice provider SDKs directly; use factories.
+- NEVER pass user-provided external redirect URLs to payment providers; use same-origin allowlisted paths.
+- NEVER trust caller-provided support `conversationId` until resolved for the effective user.
+- NEVER fetch provider-returned media URLs until they pass `sanitizeUrl()` / SSRF checks.
+- NEVER read forwarded IP headers directly; use `getClientIp()`.
 
 </investigate_before_answering>
 
-## Design System Mandates
+## Frontend Mandates
 
-Follow the Glassmorphism 2.0 system defined in `.agents/skills/frontend/SKILL.md`. Non-inferrable essentials:
+Follow `.agents/skills/frontend/SKILL.md`. Essentials:
 
-| Element | Requirement                                                                        |
-| ------- | ---------------------------------------------------------------------------------- |
-| Fonts   | `font-heading` (Space Grotesk), `font-body` (DM Sans), `font-mono` (Fragment Mono) |
-| Motion  | Staggered fade-in with `m.div`, spring physics, `LazyMotion`                       |
-| Colors  | Semantic tokens only (`text-foreground`, `bg-background`)                          |
-| Loading | Spinning ⏳ emoji, not spinner icons                                               |
-| Forms   | `FloatingLabelInput` (not `Input` + `Label` separately)                            |
-| Sidebar | Scoped `group/name` namespaces (`group/text`, `group/theme`) for hover animations  |
-| Images  | Explicit `style={{ width: "auto", height: "auto" }}` for all `next/image` logos    |
-| Charts  | `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}` + `mounted` guard       |
-| Buttons | Minimum 44px hit target (`min-h-11`; icon buttons `size-11`)                       |
+- Fonts: `font-heading`, `font-body`, `font-mono`.
+- Motion: `m.div`, spring physics, `LazyMotion`.
+- Colors: semantic tokens only.
+- Forms: `FloatingLabelInput`.
+- Sidebar: scoped `group/name` namespaces.
+- Images: `style={{ width: "auto", height: "auto" }}` for `next/image` logos.
+- Charts: `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}`, and mounted guard.
+- Buttons: minimum 44px hit target.
 
-## Code Pattern Rules
+## Backend Patterns
 
-**Server Actions** (`app/actions/`):
+Server Actions:
 
-1. Auth check → `requireUser()` / `verifyAdmin()`
-2. Zod validation → `schema.safeParse(input)`
-3. Drizzle operation → `db.select/insert/update/delete`
-4. Cache invalidation → `revalidatePath()` + `revalidateTag(TAG, "max")`
+1. Auth: `requireUser()` / `verifyAdmin()`.
+2. Zod validation.
+3. Explicit-column Drizzle operation.
+4. Cache invalidation with `revalidatePath()` and `revalidateTag(TAG, "max")`.
 
-**API Routes** (`app/api/`):
+API Routes:
 
-1. Auth or admin gate first if the route is not public
-2. Zod-validate route params, query params, and JSON bodies before Drizzle
-3. Use explicit field projections, never raw `.select()`
-4. Return generic/translated errors only
+1. Auth/admin gate first unless public.
+2. Validate params, query, and body before Drizzle.
+3. Use explicit projections.
+4. Return generic/translated errors only.
 
-**Account Deletion (Cleanup):**
-Use the centralized `performAccountDeletion` service in `@/lib/services/account-deletion` for all permanent user deletions (admin or user-initiated). This service guarantees atomic cleanup of:
+Account deletion:
 
-1. Active subscriptions (Payment Provider)
-2. User-owned storage files in all configured buckets
-3. Audit logs (Activity)
-4. Waitlist entries (Marketing)
-5. Supabase Auth user; profile cleanup cascades from `auth.users`
+- Use `performAccountDeletion` from `@/lib/services/account-deletion`.
+- Cancel every active-like stored provider subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`) before storage, waitlist, profile, and Supabase Auth deletion.
+- Missing provider IDs, unsupported providers, cancellation failure, storage failure, or Auth deletion failure must fail closed.
 
-If active provider subscription cancellation, storage cleanup, or Supabase Auth deletion fails, fail closed and stop before reporting successful deletion.
+Waitlist:
 
-**Waitlist Sync:**
-During authentication (`auth/callback`), the system MUST automatically synchronize the user's `fullName` from the `waitlist_subscribers` table to the `profiles` table to ensure immediate onboarding parity.
+- During `auth/callback`, sync `waitlist_subscribers.fullName` to `profiles.fullName`.
 
-**Payment Operations:**
-Use `getPaymentProvider()` factory — never hardcode provider logic. Reference `lib/payments/types.ts` for the `PaymentProvider` interface.
+Payments:
 
-**Payment Readiness:**
-Use `getPaymentProviderReadiness()` from `lib/payments/readiness.ts` for health/configuration diagnostics. It validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs without exposing configured secret values. Dodo uses `DODO_WEBHOOK_SECRET`.
+- Use `getPaymentProvider()`; never hardcode provider logic.
+- Use `getPaymentProviderReadiness()` for diagnostics. It validates selected-provider credentials, webhook secret, and active paid-tier IDs without exposing secrets. Dodo uses `DODO_WEBHOOK_SECRET`.
+- Build checkout and billing portal returns with `buildSameOriginUrl()` and approved same-origin paths.
+- Prefer metadata tier IDs and configured provider IDs. If only product name exists, use `mapProductNameToTier()`; never map completed paid purchases to the free/default tier.
+- Claim `webhook_logs(provider, event_id)` before mutation. `success` rows skip; active `processing` rows under 5 minutes skip; `failed` or stale `processing` retry. Never generate timestamp fallback event IDs.
+- Respect unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)`.
+- Guest checkouts use indexed `profiles` email lookups, not unpaginated Supabase Admin scans.
+- Public checkout creates provider sessions only. Subscription buyers are provisioned from verified webhooks; one-time product buyers receive receipt/tokenized download email.
 
-**Payment Redirects:**
-Checkout success/cancel and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`, using `config.app.url` and approved same-origin paths only.
+Security-specific routes:
 
-**Payment Tier Mapping:**
-Use metadata tier IDs and configured provider price/product IDs first. If a provider can only supply a product name, use `mapProductNameToTier()` from `lib/payments/utils.ts`; it maps paid tier IDs/display names and high-intent aliases to paid tiers, emits a `[mapProductNameToTier]` warning, and must not fall back to the free/default tier for completed paid purchases.
+- Authenticated support-chat mutations require CSRF via `csrfFetch()` / `useOptionalCSRF()`. Guest chat may be public only with no session.
+- Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
+- `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
+- Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.
 
-**Payment Webhooks:**
-Webhook handlers must claim `webhook_logs(provider, event_id)` before mutation. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`. Do not generate timestamp fallback event IDs for providers that omit durable IDs. Subscription and purchase sync must also respect unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` constraints. Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email, explicitly bypassing O(N) unpaginated Supabase Admin API calls.
+Adapters:
 
-**AI Operations:**
-Use `getAIProvider()` and `getEmbeddingProvider()` factories — never import `@google/genai`, `openai`, or `@anthropic-ai/sdk` directly. Reference `lib/ai/types.ts` for the `AIProvider` interface.
-
-**Email Operations:**
-Use `getEmailProvider()` factory — never import `@sendgrid/mail`, `resend`, or `@getbrevo/brevo` directly. Reference `lib/email/types.ts` for the `EmailProvider` interface.
-
-**Voice Operations:**
-Use `getVoiceProvider()` factory — never import `elevenlabs` or other voice SDKs directly. Reference `lib/voice/types.ts` for the `VoiceProvider` interface.
-Provider-returned media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server-side fetches.
+- Use `getAIProvider()` and `getEmbeddingProvider()`; never import AI SDKs directly.
+- Use `getEmailProvider()`; never import email SDKs directly.
+- Use `getVoiceProvider()`; never import voice SDKs directly.
 
 ## Verification
 
-After completing implementation, verify your work:
-
-- Run `npm run type-check` to catch application and setup-wizard type errors
-- Run the relevant test suite if tests exist for the modified area
-- Confirm the build succeeds before marking work as complete
-- Current unit test baseline: 835+ test definitions.
+- Run `npm run type-check`, relevant tests, and build before marking implementation complete unless blocked or forbidden.
+- Current unit test baseline: 850+ test definitions across 75+ unit test files.
 
 ## Agent File Maintenance
 
-When editing `.agents/skills/**/SKILL.md` or `.agents/workflows/*.md`, keep the frontmatter valid and concise:
+When editing `.agents/skills/**/SKILL.md` or `.agents/workflows/*.md`:
 
-- `name` is lowercase kebab-case.
-- `description` states when the file should be used.
-- Heavy reference material stays in `references/` and is loaded only when needed.
-- Counts, routes, tables, provider behavior, and test totals must match the current codebase.
+- Keep frontmatter valid and concise.
+- Keep heavy reference material in `references/`.
+- Keep counts, routes, tables, provider behavior, and test totals current.
 - Skill files must declare deterministic input, output, hard-boundary, inspection, and verification rules.
-- Workflow files must define the agentic loop: orient, inspect, patch, verify, and report.
+- Workflow files must define orient, inspect, patch, verify, and report.
 - If setup-wizard behavior changes, update `packages/setup-wizard/README.md`, `README.md`, `docs/getting-started/GETTING_STARTED.md`, `docs/getting-started/TROUBLESHOOTING_GUIDE.md`, and `CHANGELOG.md`.
 ```
 

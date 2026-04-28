@@ -169,7 +169,7 @@ export const messages = {
       },
       placeholders: {},
       disclaimer:
-        "Crearemos una cuenta segura para ti. Recibirás un correo para establecer tu contraseña después del pago.",
+        "Las cuentas de suscripción se crean después de confirmar el pago. El acceso a compras únicas se entrega por correo.",
       submit: "Proceder al Pago",
       processing: "Procesando...",
       loginLink: "¿Ya tienes cuenta? Iniciar Sesión",
@@ -188,7 +188,7 @@ export const messages = {
       guest: {
         title: "Revisa tu correo",
         description:
-          "Hemos enviado un enlace para restablecer tu contraseña a tu correo. Por favor establece tu contraseña para acceder a tu panel de cuenta de forma segura.",
+          "Si compraste una suscripción, usa el correo de configuración de cuenta enviado después de confirmar el pago. Los recibos y descargas de compras únicas se envían por separado.",
       },
       invalid: {
         title: "No hay pago activo",

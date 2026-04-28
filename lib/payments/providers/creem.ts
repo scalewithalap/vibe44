@@ -40,7 +40,6 @@ import type {
 import {
   saveCustomerId,
   getCustomerIdByUserId,
-  getUserIdByCustomerId,
   savePurchase,
   convertAffiliateReferral,
   syncSubscriptionToDb,
@@ -48,6 +47,7 @@ import {
   isWebhookEventProcessed,
   logWebhookEventStart,
   logWebhookEventComplete,
+  resolveCheckoutUserId,
 } from "../db-sync";
 import {
   isValidTierId,
@@ -199,9 +199,10 @@ export class CreemProvider implements PaymentProvider {
 
   async createCheckoutSession(params: CheckoutParams): Promise<CheckoutResult> {
     try {
-      const metadata: Record<string, string> = {
-        userId: params.userId,
-      };
+      const metadata: Record<string, string> = { ...params.metadata };
+      if (params.userId) {
+        metadata.userId = params.userId;
+      }
       if (params.referralId) {
         metadata.referralId = params.referralId;
       }
@@ -218,7 +219,7 @@ export class CreemProvider implements PaymentProvider {
         body: JSON.stringify({
           product_id: params.priceId,
           success_url: params.successUrl,
-          request_id: `checkout-${params.userId}-${Date.now()}`,
+          request_id: `checkout-${params.userId ?? "guest"}-${Date.now()}`,
           metadata,
           ...(params.email && {
             customer: { email: params.email },
@@ -480,10 +481,19 @@ export class CreemProvider implements PaymentProvider {
       | { id: string; amount: number; currency?: string }
       | undefined;
 
-    const userId = metadata?.userId || "";
     const referralId = metadata?.referralId;
     const customerId = customer?.id || "";
     const productId = product?.id || "";
+    const isOneTime = !subscription;
+    const userId =
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email: customer?.email || metadata?.guestEmail || metadata?.email,
+        fullName: metadata?.guestName,
+        allowGuestProvisioning: !isOneTime,
+      })) ?? "";
 
     // Determine tier using a reliability cascade:
     // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
@@ -500,12 +510,12 @@ export class CreemProvider implements PaymentProvider {
     log.debug(
       `[CreemProvider] Checkout completed: tier=${tier}, userId=${userId}`,
     );
-    const isOneTime = !subscription;
-
     // For one-time payments, save purchase record (required for download tokens)
-    if (isOneTime && userId && customerId) {
+    if (isOneTime && (userId || metadata?.productId) && customerId) {
       try {
-        await saveCustomerId(userId, customerId);
+        if (userId) {
+          await saveCustomerId(userId, customerId);
+        }
 
         const amount = order?.amount ?? 0;
         const productName =
@@ -514,7 +524,7 @@ export class CreemProvider implements PaymentProvider {
         // Save purchase record FIRST so resolveEffectiveTier() can see it
         // when computing the highest entitlement during the profile update.
         await savePurchase({
-          userId,
+          userId: userId || undefined,
           provider: "creem",
           providerPaymentId: order?.id || "",
           providerCustomerId: customerId,
@@ -531,7 +541,7 @@ export class CreemProvider implements PaymentProvider {
         // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
         // Digital product purchases (with metadata.productId) are NOT tier-granting
         // — they only create purchase records with download tokens.
-        if (!metadata?.productId) {
+        if (userId && !metadata?.productId) {
           await updateProfileSubscription({
             userId,
             subscriptionTier: tier,
@@ -546,7 +556,7 @@ export class CreemProvider implements PaymentProvider {
         }
 
         // Create invoice record
-        if (amount > 0) {
+        if (userId && amount > 0) {
           try {
             const { createInvoice } = await import("@/lib/invoices");
             await createInvoice({
@@ -612,10 +622,14 @@ export class CreemProvider implements PaymentProvider {
     const productId = product?.id || "";
     const tier = resolveProductIdToTier(productId);
 
-    // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
-      metadata?.userId ||
-      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email: metadata?.guestEmail || metadata?.email,
+        fullName: metadata?.guestName,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -684,10 +698,14 @@ export class CreemProvider implements PaymentProvider {
       | { amount: number }
       | undefined;
 
-    // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
-      metadata?.userId ||
-      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email: metadata?.guestEmail || metadata?.email,
+        fullName: metadata?.guestName,
+      })) ?? "";
 
     // Sync subscription renewal to DB
     if (userId) {
@@ -745,10 +763,13 @@ export class CreemProvider implements PaymentProvider {
     const customerId = customer?.id || "";
     const productId = product?.id || "";
 
-    // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
-      metadata?.userId ||
-      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        allowGuestProvisioning: false,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -802,10 +823,14 @@ export class CreemProvider implements PaymentProvider {
       eventType === "subscription.scheduled_cancel" ||
       data.canceled_at != null;
 
-    // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
-      metadata?.userId ||
-      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        email: metadata?.guestEmail || metadata?.email,
+        fullName: metadata?.guestName,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -863,10 +888,13 @@ export class CreemProvider implements PaymentProvider {
     const mappedStatus: SubscriptionStatus =
       status === "unpaid" ? "unpaid" : "past_due";
 
-    // Resolve userId: prefer metadata, fallback to DB lookup
     const userId =
-      metadata?.userId ||
-      (customerId ? ((await getUserIdByCustomerId(customerId)) ?? "") : "");
+      (await resolveCheckoutUserId({
+        userId: metadata?.userId,
+        customerId,
+        metadata,
+        allowGuestProvisioning: false,
+      })) ?? "";
 
     if (userId) {
       await syncSubscriptionToDb({

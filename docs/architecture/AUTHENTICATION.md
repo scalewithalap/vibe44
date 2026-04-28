@@ -229,7 +229,7 @@ Stored in `org_members.role`. Independent of platform roles.
 ### Super-Admin Protections
 
 - Self-shielding — cannot be deleted via admin UI
-- Impersonation — cookie-based, 1h auto-expiry, context propagation via `x-impersonating-*` headers, `getEffectiveUserId()` isolation
+- Impersonation — HMAC-signed cookie-based context, 1h auto-expiry, read-time admin/target revalidation, context propagation via `x-impersonating-*` headers, `getEffectiveUserId()` isolation. Signing uses `IMPERSONATION_COOKIE_SECRET`, falling back to `NEXT_AUTH_SECRET` or `CSRF_SECRET`.
 - All actions → `activity_logs` (36 typed categories)
 - Every admin page checks `role === 'super-admin'`
 

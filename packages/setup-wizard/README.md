@@ -54,9 +54,10 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
 8. Collect answers from one source:
    - `--preset` returns preset answers without prompts;
    - `--yes` returns defaults without prompts;
-   - otherwise `runPrompts()` executes the Clack prompt groups and saves progress after each group.
-9. Merge imported env keys over collected answers.
-10. Generate `CSRF_SECRET` and `NEXT_AUTH_SECRET` when missing. Existing imported or prompted values are preserved.
+   - otherwise `runPrompts()` executes the Clack flow: group 1 project identity, group 2 infrastructure, group 3 API keys, then step 4 local key-format validation.
+   - checkpoints are saved after groups 1 and 2 only. API keys are never persisted to checkpoint state.
+9. Merge imported env keys over collected answers. Imported keys override prompted/default `apiKeys` values only.
+10. Generate `CSRF_SECRET` and `NEXT_AUTH_SECRET` when missing. Existing imported or prompted values are preserved. The wizard does not generate `IMPERSONATION_COOKIE_SECRET`; production impersonation signing can use `NEXT_AUTH_SECRET` or `CSRF_SECRET` unless a separate key is configured.
 11. If `--dry-run` is set:
     - build the env write plan;
     - print `.env.local` and `.env.local.example`;

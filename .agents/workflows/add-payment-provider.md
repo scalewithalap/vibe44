@@ -9,7 +9,7 @@ argument-hint: "[provider-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 835+ test definitions.
+- Current unit test baseline: 850+ test definitions across 75+ unit test files.
 
 ## Agent Execution Contract
 
@@ -125,6 +125,7 @@ export async function POST(request: Request) {
 > - Preserve provider-resource idempotency: `syncSubscriptionToDb()` upserts by `(provider, provider_subscription_id)` and `savePurchase()` returns existing purchases for duplicate `(provider, provider_payment_id)`
 > - Guard `syncSubscriptionToDb` with `if (userId)` — prevents orphaned records
 > - Guest checkouts MUST use O(1) indexed database queries against the `profiles` table to resolve identities by email. Never use O(N) unpaginated Supabase Admin API calls.
+> - Public checkout routes create provider sessions only; subscription provisioning happens after verified webhook confirmation, while one-time digital products use email/token fulfillment.
 > - Use `crypto.timingSafeEqual` for HMAC — NEVER string `===`
 > - Use `captureError()` from `@sentry/nextjs` — NEVER raw `console.error`
 > - Use `log.debug()` / `log.warn()` — NEVER raw `console.log`
@@ -168,7 +169,7 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] Customer IDs persisted via `saveCustomerId`
 - [ ] `logWebhookEventComplete()` runs on both success and failure paths
 - [ ] `cancelSubscription()` supports `immediate` parameter
-- [ ] Account deletion path fails closed if immediate provider cancellation fails
+- [ ] Account deletion path cancels every active-like stored provider subscription and fails closed if any immediate provider cancellation fails
 - [ ] `resolveProductIdToTier()` fallback returns `getDefaultTierId()` or `TIER_IDS.TIER_ONE`
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Checkout and portal return URLs are same-origin and allowlisted before provider calls

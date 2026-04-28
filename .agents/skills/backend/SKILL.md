@@ -244,6 +244,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 **Support conversation ownership:** Treat client-provided `conversationId` as untrusted. Authenticated support-chat routes must resolve it with `getConversationForUser(conversationId, effectiveUserId)` before reading history, appending messages, broadcasting updates, changing status, or creating escalation tickets.
 
+**Support CSRF boundary:** `/api/support/chat` is not a blanket CSRF exemption. Authenticated support-chat mutations must include `X-CSRF-Token` through `csrfFetch()` / `useOptionalCSRF()`. Only unauthenticated guest chat requests may bypass CSRF so the public support entry point remains usable.
+
 **Billing REST route identity:** Checkout, portal, cancel, and subscription REST routes must resolve `getEffectiveUserId(user.id)` so impersonation behavior matches Server Actions.
 
 **Public validation hygiene:** Public API routes, including voice TTS/STT, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
@@ -254,22 +256,22 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 > ⚠️ **MANDATORY:** NEVER define `ActionResult` or auth helpers locally. ALWAYS import from shared locations.
 
-| Utility                | Import                                                                                                                                            | Purpose                                                                                            |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
-| `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                                                     |
-| `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                                             |
-| `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                                                     |
-| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                           |
-| `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`                                      |
-| `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                                             |
-| `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation                                   |
-| `CACHE_TTL`            | `@/lib/cache`                                                                                                                                     | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)                                      |
-| `getPricingTier()`     | `@/lib/config/pricing`                                                                                                                            | Returns tier config (limits, rate limits) for a given tier ID                                      |
-| **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed                                      |
-| **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping                                 |
-| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles                                   |
+| Utility                | Import                                                                                                                                            | Purpose                                                                                                                                                 |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                                                                                                          |
+| `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                                                                                                  |
+| `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                                                                                                          |
+| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                |
+| `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`                                                                                           |
+| `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                                                                                                  |
+| `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation                                                                                        |
+| `CACHE_TTL`            | `@/lib/cache`                                                                                                                                     | Predefined TTL:`short` (60s), `medium` (300s), `long` (3600s)                                                                                           |
+| `getPricingTier()`     | `@/lib/config/pricing`                                                                                                                            | Returns tier config (limits, rate limits) for a given tier ID                                                                                           |
+| **Defensive Deletion** | `@/app/actions/support-tickets`                                                                                                                   | Tickets MUST be archived before permanent deletion is allowed                                                                                           |
+| **CSV Data Export**    | Frontend-driven Blob stream                                                                                                                       | Standardized pattern for admin data extraction with quote escaping                                                                                      |
+| **Identity Lookup**    | `db.select({ id: profiles.id, fullName: profiles.fullName, avatarUrl: profiles.avatarUrl }).from(profiles).where(eq(profiles.email, inputEmail))` | Links admin dashboard records to official Supabase user profiles                                                                                        |
 | **Account Deletion**   | `performAccountDeletion(userId, email)`                                                                                                           | Centralized service for cleanup; fails closed before local deletion if provider cancellation, configured-bucket storage cleanup, or Auth deletion fails |
-| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync                                        |
+| **Waitlist Metadata**  | `checkWaitlistApproval(email)`                                                                                                                    | Returns approval status and fullName for auth-callback sync                                                                                             |
 
 ---
 
@@ -382,6 +384,8 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Same-Origin Provider Redirects:** Checkout success/cancel URLs and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`. Accept only same-origin paths on the approved allowlist; reject arbitrary external URLs before calling a provider.
 
+**Guest Checkout Provisioning:** Public checkout routes may create provider sessions without an existing authenticated app account. Subscription users are created/provisioned only after verified webhook confirmation. Digital product guests are fulfilled by email and tokenized download access; never pre-grant subscription tiers from the public checkout request.
+
 **Webhook Idempotency Contract:** `logWebhookEventStart()` claims `(provider, event_id)` with Drizzle `onConflictDoUpdate()` against the partial unique index where `event_id IS NOT NULL`. Completed `success` rows skip, active `processing` rows under 5 minutes skip, and `failed` or stale `processing` rows retry with `attempts + 1`.
 
 **Digital Product Fulfillment:** Purchases of digital products trigger the generation of a unique, secure `download_token` stored in the `purchases` table. This token supports a robust fulfillment logic with configurable `download_expires_at` (default: 72 hours) and ownership-verified delivery via `app/api/downloads/[token]`. All mutations to the `purchases` table are locked to `service_role` only. Digital product purchases explicitly bypass active subscription tiers by forcing `tierGranted: null` in the provider adapters, ensuring one-time purchases never accidentally downgrade or overwrite a user's subscription.
@@ -407,7 +411,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)
 
-**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`, and documented public support/contact endpoints that have their own rate-limit and validation boundaries.
+**CSRF:** HMAC-bound double-submit cookie (HttpOnly, 1-hour token expiry, authenticated user binding). Exempt: `/api/webhooks/*`, `/api/auth/*`, `/api/health`, `/api/qstash`, `/api/waitlist`, `/api/affiliate/track`, `/api/billing/guest-checkout`, `/api/billing/product-checkout`, and explicitly public voice/contact endpoints. `/api/support/chat` requires CSRF when a session exists; only guest chat without a user bypasses CSRF.
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
@@ -526,7 +530,7 @@ const TIER_LIMITS = {
 
 ## Admin Impersonation
 
-Cookie-based context-switch. 1-hour auto-expiry, full audit trail.
+HMAC-signed cookie-based context switch. 1-hour auto-expiry, read-time admin/target revalidation, full audit trail.
 
 ```typescript
 import { getEffectiveUserId } from "@/lib/admin/impersonation";
@@ -548,6 +552,12 @@ const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 
 ---
 
+## Upload Safety
+
+Signed upload URL routes must validate bucket, MIME type, and declared size before issuing storage credentials. Object key extensions must be derived from the validated MIME allowlist, never from `File.name` or another client-provided filename. Treat browser-to-storage bucket policies for MIME type and size as mandatory defense in depth, not as a replacement for route validation.
+
+---
+
 ## Feature Gating
 
 ALWAYS use `is[Feature]Enabled()` helpers from `lib/config/app.ts`. NEVER check `config.features.*` directly.
@@ -560,7 +570,7 @@ Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled(
 
 Additive layer — coexists with Server Actions and API routes.
 
-**3 Procedure Types:** `publicProcedure` (no auth), `protectedProcedure` (JWT + profile), `adminProcedure` (super-admin)
+**3 Procedure Types:** `publicProcedure` (no auth; aggregate public health only), `protectedProcedure` (JWT + profile), `adminProcedure` (super-admin dependency health and admin operations)
 **6 Routers:** health, user, developer, billing, support, admin
 
 ```typescript
@@ -601,7 +611,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **835+ test definitions.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **850+ test definitions across 75+ unit test files.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

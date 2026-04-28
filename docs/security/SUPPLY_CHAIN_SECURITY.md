@@ -8,7 +8,7 @@
 
 1. **New deps** — review: package size, maintenance status, license (MIT/Apache 2.0/ISC), download count, CVEs
 2. **Security-critical** (auth, crypto, payment SDKs) — pinned to exact versions, no `^` or `~`
-3. **Transitive risks** — `npm audit` in CI + weekly Dependabot scans
+3. **Transitive risks** — `npm run security:audit` in CI + weekly Dependabot scans
 
 ### Approved Packages
 
@@ -38,7 +38,7 @@
 
 | Control            | Tool                            | Trigger                         |
 | :----------------- | :------------------------------ | :------------------------------ |
-| Vulnerability scan | `npm audit --audit-level=high`  | Every CI run                    |
+| Vulnerability scan | `npm run security:audit`        | Every CI run                    |
 | SBOM generation    | `@cyclonedx/cyclonedx-npm`      | Every CI run (90-day retention) |
 | Dependency updates | Dependabot                      | Weekly PRs                      |
 | Lockfile integrity | `npm ci` (not `npm install`)    | Every CI run                    |

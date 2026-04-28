@@ -70,6 +70,9 @@ vi.mock("@/lib/payments/db-sync", () => ({
   savePurchase: vi.fn().mockResolvedValue(undefined),
   convertAffiliateReferral: vi.fn().mockResolvedValue(undefined),
   saveCustomerId: vi.fn().mockResolvedValue(undefined),
+  resolveCheckoutUserId: vi.fn(async (params: { userId?: string }) =>
+    params.userId ?? "user_789",
+  ),
 }));
 
 vi.mock("@/lib/system/sentry", () => ({

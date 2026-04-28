@@ -167,7 +167,7 @@ export const messages = {
       },
       placeholders: {},
       disclaimer:
-        "We'll create a secure account for you. You'll receive an email to set your password after checkout.",
+        "Subscription accounts are created after payment is confirmed. One-time purchase access is delivered by email.",
       submit: "Proceed to Payment",
       processing: "Processing...",
       loginLink: "Already have an account? Log in",
@@ -186,7 +186,7 @@ export const messages = {
       guest: {
         title: "Check your email",
         description:
-          "We've sent a password reset link to your email. Please set your password to access your account dashboard securely.",
+          "If you purchased a subscription, use the account setup email sent after payment confirmation. One-time purchase receipts and downloads are sent separately.",
       },
       invalid: {
         title: "No Active Checkout",

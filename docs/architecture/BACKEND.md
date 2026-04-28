@@ -94,7 +94,7 @@ Exporting administrative data (Support Tickets, Contacts, Newsletter) is standar
 The system implements a mandatory single-entry-point for permanent account destruction via `performAccountDeletion(userId, email)` in `lib/services/account-deletion.ts`.
 
 - **Fail-closed ordering**: The service completes external and storage cleanup before final Auth deletion. Any critical failure returns a failed result and stops local destruction.
-- **Fail-closed billing safety**: If the user has an active provider subscription and immediate provider cancellation fails, the service returns a failed deletion result before deleting profile, storage, or Supabase Auth records.
+- **Fail-closed billing safety**: If any active-like stored provider subscription cannot be matched to a provider subscription ID or immediately canceled, the service returns a failed deletion result before deleting profile, storage, waitlist, or Supabase Auth records.
 - **Cleanup Chain**:
     1.  **Billing**: Cancels active subscriptions at the payment provider.
     2.  **Storage**: Deletes all user-owned files under the user prefix from every configured Supabase Storage bucket.
@@ -139,7 +139,7 @@ lib/rpc/
 
 | Procedure            | Auth        | Use Case       |
 | :------------------- | :---------- | :------------- |
-| `publicProcedure`    | No          | Public, health |
+| `publicProcedure`    | No          | Public, aggregate health |
 | `protectedProcedure` | Yes         | User data      |
 | `adminProcedure`     | Yes + Admin | Admin ops      |
 
@@ -165,12 +165,12 @@ Runs on every request before App Router:
 2. **Rate limiting** — Upstash Redis, per-tier from `lib/config/pricing.ts`
 3. **Circuit breaker** — auto IP ban after 5 violations
 4. **CSP nonce** — per-request, `strict-dynamic`
-5. **CSRF** — HMAC-bound double-submit cookie + user binding
+5. **CSRF** — HMAC-bound double-submit cookie + user binding; authenticated support chat requires CSRF, guest chat is allowed only when no session exists
 6. **Session refresh** — Supabase token rotation
 7. **MFA enforcement** — AAL2 check, redirect if not met (fail-closed on error)
 8. **Feature flags** — disabled modules → `/dashboard`
 9. **Header injection** — `x-pathname`, `x-org-id`, `x-nonce`, `x-impersonating-*`
-10. **Impersonation context** — parses cookie, 1-hour auto-expiry tracking
+10. **Impersonation context** — verifies signed cookie, 1-hour auto-expiry tracking, and read-time admin/target revalidation
 11. **Locale negotiation** — Accept-Language detection + `NEXT_LOCALE` cookie persistence
 
 Production deployments treat the edge limiter as security-critical: if Upstash
@@ -207,7 +207,7 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE) |
 | `/api/health`                  | GET    | Minimal public liveness metadata                        |
 | `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
-| `/api/rpc/[...path]`           | ALL    | oRPC typed API                                         |
+| `/api/rpc/[...path]`           | ALL    | oRPC typed API; public health is aggregate-only, dependency health is admin-only |
 | `/api/webhooks/stripe`         | POST   | Stripe webhooks                                        |
 | `/api/webhooks/polar`          | POST   | Polar webhooks                                         |
 | `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                 |
@@ -408,7 +408,7 @@ app/api/cron/
 
 ## 🏥 Health Check
 
-`GET /api/health` is intentionally minimal and public:
+`GET /api/health` and public oRPC health are intentionally minimal and public:
 
 ```json
 {
@@ -420,7 +420,7 @@ app/api/cron/
 ```
 
 Detailed dependency diagnostics, including Redis and payment readiness, belong
-to authenticated admin and oRPC health surfaces. Payment readiness comes from
+to authenticated admin-only health surfaces. Payment readiness comes from
 `lib/payments/readiness.ts` and reports missing variable names without exposing
 secret values.
 

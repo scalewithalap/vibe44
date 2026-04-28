@@ -58,8 +58,8 @@ export interface CheckoutParams {
   /** ID of the pricing tier to purchase */
   priceId: string;
 
-  /** Internal user ID (maps to profiles.id) */
-  userId: string;
+  /** Internal user ID (maps to profiles.id). Omitted for true guest checkout. */
+  userId?: string;
 
   /** User's email for receipt */
   email: string;

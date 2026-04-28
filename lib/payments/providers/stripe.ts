@@ -48,6 +48,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
   mapPriceIdToTier,
+  resolveCheckoutUserId,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { isValidTierId } from "@/lib/config/pricing";
@@ -121,9 +122,8 @@ export class StripeProvider implements PaymentProvider {
     try {
       const stripe = getStripeClient();
 
-      // Get or create customer
       let customerId = params.customerId;
-      if (!customerId) {
+      if (!customerId && params.userId) {
         customerId = await this.getOrCreateCustomer(
           params.userId,
           params.email,
@@ -133,11 +133,10 @@ export class StripeProvider implements PaymentProvider {
       // Determine checkout mode
       const mode = params.mode ?? "subscription";
 
-      // Build metadata with referralId for affiliate tracking
-      const metadata: Record<string, string> = {
-        userId: params.userId,
-        ...params.metadata,
-      };
+      const metadata: Record<string, string> = { ...params.metadata };
+      if (params.userId) {
+        metadata.userId = params.userId;
+      }
       if (params.referralId) {
         metadata.referralId = params.referralId;
       }
@@ -145,7 +144,6 @@ export class StripeProvider implements PaymentProvider {
       // Build checkout session config
       const sessionConfig: Stripe.Checkout.SessionCreateParams = {
         mode,
-        customer: customerId,
         line_items: [
           {
             price: params.priceId,
@@ -156,6 +154,11 @@ export class StripeProvider implements PaymentProvider {
         cancel_url: params.cancelUrl,
         metadata,
       };
+      if (customerId) {
+        sessionConfig.customer = customerId;
+      } else {
+        sessionConfig.customer_email = params.email;
+      }
 
       // Subscription-specific config
       if (mode === "subscription") {
@@ -382,19 +385,32 @@ export class StripeProvider implements PaymentProvider {
   private async handleCheckoutCompleted(
     session: Stripe.Checkout.Session,
   ): Promise<WebhookResult> {
-    const userId = session.metadata?.userId;
+    const metadata = session.metadata;
     const referralId = session.metadata?.referralId;
     const customerId =
       typeof session.customer === "string"
         ? session.customer
         : session.customer?.id;
 
-    if (!userId || !customerId) {
+    if (!customerId) {
       return {
         success: false,
-        error: "Missing userId or customerId in checkout session",
+        error: "Missing customerId in checkout session",
       };
     }
+
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      email:
+        session.customer_details?.email ??
+        session.customer_email ??
+        metadata?.guestEmail ??
+        metadata?.email,
+      fullName: metadata?.guestName,
+      allowGuestProvisioning: session.mode === "subscription",
+    });
 
     const stripe = getStripeClient();
 
@@ -410,6 +426,13 @@ export class StripeProvider implements PaymentProvider {
         return {
           success: false,
           error: "Missing subscription ID in subscription checkout",
+        };
+      }
+
+      if (!userId) {
+        return {
+          success: false,
+          error: "Missing userId in subscription checkout",
         };
       }
 
@@ -469,7 +492,7 @@ export class StripeProvider implements PaymentProvider {
    */
   private async grantOneTimePaymentAccess(
     session: Stripe.Checkout.Session,
-    userId: string,
+    userId: string | undefined,
     customerId: string,
     referralId?: string,
   ): Promise<void> {
@@ -477,8 +500,9 @@ export class StripeProvider implements PaymentProvider {
     const digitalProductId = session.metadata?.productId;
     const stripe = getStripeClient();
 
-    // Save customer ID mapping
-    await saveCustomerId(userId, customerId);
+    if (userId) {
+      await saveCustomerId(userId, customerId);
+    }
 
     // Get line items to determine what was purchased
     const lineItems = await stripe.checkout.sessions.listLineItems(session.id);
@@ -519,13 +543,18 @@ export class StripeProvider implements PaymentProvider {
       productName: firstItem?.description || "One-time purchase",
       referralId,
       productId: digitalProductId,
-      email: session.customer_details?.email || undefined,
+      email:
+        session.customer_details?.email ||
+        session.customer_email ||
+        session.metadata?.guestEmail ||
+        session.metadata?.email ||
+        undefined,
     });
 
     // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
     // Digital product purchases (with productId) are NOT tier-granting events —
     // they only create purchase records with download tokens.
-    if (!digitalProductId) {
+    if (userId && !digitalProductId) {
       await updateProfileSubscription({
         userId,
         subscriptionTier: tierToGrant,
@@ -536,7 +565,7 @@ export class StripeProvider implements PaymentProvider {
     }
 
     log.debug(
-      `[StripeProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+      `[StripeProvider] Granted "${tierToGrant}" tier to ${userId ?? "guest"} ` +
         `for one-time payment ${session.id} (source: ${metadataTierId ? "metadata" : lineItemPriceId ? "priceId" : "productName"})`,
     );
 
@@ -546,7 +575,7 @@ export class StripeProvider implements PaymentProvider {
     }
 
     // Create invoice record
-    if (amount > 0) {
+    if (userId && amount > 0) {
       try {
         const { createInvoice } = await import("@/lib/invoices");
         await createInvoice({
@@ -581,8 +610,13 @@ export class StripeProvider implements PaymentProvider {
         ? subscription.customer
         : subscription.customer.id;
 
-    // Get user ID from customer
-    const userId = await getUserIdByCustomerId(customerId);
+    const userId = await resolveCheckoutUserId({
+      userId: subscription.metadata?.userId,
+      customerId,
+      metadata: subscription.metadata,
+      email: subscription.metadata?.guestEmail ?? subscription.metadata?.email,
+      fullName: subscription.metadata?.guestName,
+    });
 
     if (!userId) {
       // User not found in our DB - may be a new customer
@@ -630,7 +664,12 @@ export class StripeProvider implements PaymentProvider {
         ? subscription.customer
         : subscription.customer.id;
 
-    const userId = await getUserIdByCustomerId(customerId);
+    const userId = await resolveCheckoutUserId({
+      userId: subscription.metadata?.userId,
+      customerId,
+      metadata: subscription.metadata,
+      allowGuestProvisioning: false,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({

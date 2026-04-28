@@ -31,7 +31,8 @@ import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
+import type { PaymentProviderType, SubscriptionStatus } from "@/lib/payments";
 
 // =============================================================================
 // TYPES
@@ -42,6 +43,26 @@ export interface AccountDeletionResult {
   success: boolean;
   /** Present only when `success` is `false`. */
   error?: string;
+}
+
+const CANCELLABLE_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
+  "active",
+  "trialing",
+  "past_due",
+  "unpaid",
+  "paused",
+];
+
+const PAYMENT_PROVIDER_TYPES = new Set<PaymentProviderType>([
+  "stripe",
+  "polar",
+  "lemon-squeezy",
+  "dodo",
+  "creem",
+]);
+
+function isPaymentProviderType(value: string): value is PaymentProviderType {
+  return PAYMENT_PROVIDER_TYPES.has(value as PaymentProviderType);
 }
 
 // =============================================================================
@@ -99,20 +120,49 @@ export async function performAccountDeletion(
     // -------------------------------------------------------------------------
     // Step 1: Cancel active subscriptions
     // -------------------------------------------------------------------------
-    const activeSubscription = await db.query.subscriptions.findFirst({
-      where: eq(subscriptions.userId, userId),
+    const activeSubscriptions = await db.query.subscriptions.findMany({
+      where: and(
+        eq(subscriptions.userId, userId),
+        inArray(subscriptions.status, CANCELLABLE_SUBSCRIPTION_STATUSES),
+      ),
+      columns: {
+        id: true,
+        provider: true,
+        providerSubscriptionId: true,
+        status: true,
+      },
     });
 
-    if (
-      activeSubscription &&
-      activeSubscription.status === "active" &&
-      activeSubscription.providerSubscriptionId
-    ) {
+    for (const subscription of activeSubscriptions) {
+      if (!subscription.providerSubscriptionId) {
+        log.error(
+          "Active subscription is missing a provider subscription ID:",
+          subscription.id,
+        );
+        return {
+          success: false,
+          error:
+            "Could not cancel active subscription. Please contact support before deleting your account.",
+        };
+      }
+
+      if (!isPaymentProviderType(subscription.provider)) {
+        log.error(
+          "Active subscription has an unsupported payment provider:",
+          subscription.provider,
+        );
+        return {
+          success: false,
+          error:
+            "Could not cancel active subscription. Please contact support before deleting your account.",
+        };
+      }
+
       try {
-        const { getPaymentProvider } = await import("@/lib/payments");
-        const provider = await getPaymentProvider();
+        const { getPaymentProviderByType } = await import("@/lib/payments");
+        const provider = await getPaymentProviderByType(subscription.provider);
         await provider.cancelSubscription(
-          activeSubscription.providerSubscriptionId,
+          subscription.providerSubscriptionId,
           true,
         );
       } catch (subError) {

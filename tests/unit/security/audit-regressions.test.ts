@@ -21,13 +21,39 @@ function read(path: string): string {
 describe("security audit regressions", () => {
   it("does not exempt authenticated support and upload mutations from CSRF", () => {
     const proxy = read("proxy.ts");
+    const useChat = read("hooks/use-chat.ts");
+    const csrfExactStart = proxy.indexOf("const CSRF_EXEMPT_EXACT = [");
+    const csrfExactEnd = proxy.indexOf("];", csrfExactStart);
+    const csrfExactBlock = proxy.slice(csrfExactStart, csrfExactEnd);
 
     expect(proxy).not.toContain('"/api/support/"');
     expect(proxy).not.toContain('"/api/upload"');
-    expect(proxy).toContain('"/api/support/chat"');
+    expect(csrfExactBlock).not.toContain('"/api/support/chat"');
     expect(proxy).toContain('"/api/support/voice"');
     expect(proxy).toContain('"/api/support/transcribe"');
     expect(proxy).toContain('"/api/support/voice/stt"');
+    expect(proxy).toContain('pathname === "/api/support/chat" && !user');
+    expect(proxy).toContain("isGuestSupportChatRequest");
+    expect(proxy).toContain("!isGuestSupportChatRequest");
+    expect(useChat).toContain("useOptionalCSRF");
+    expect(useChat).toContain(
+      "const supportChatFetch = isGuest ? fetch : csrfFetch",
+    );
+  });
+
+  it("requires signed impersonation cookies in middleware and server helpers", () => {
+    const proxy = read("proxy.ts");
+    const impersonation = read("lib/admin/impersonation.ts");
+    const cookie = read("lib/admin/impersonation-cookie.ts");
+
+    expect(proxy).toContain("verifySignedImpersonationCookieValue");
+    expect(proxy).not.toContain("JSON.parse(impersonationCookie");
+    expect(impersonation).toContain("signImpersonationPayload");
+    expect(impersonation).toContain("verifySignedImpersonationCookieValue");
+    expect(impersonation).toContain("adminProfile.role !== \"super-admin\"");
+    expect(impersonation).toContain("targetProfile.role === \"super-admin\"");
+    expect(cookie).toContain("createHmac(\"sha256\"");
+    expect(cookie).toContain("timingSafeEqual");
   });
 
   it("uses the shared client-IP utility instead of raw forwarded headers in middleware", () => {
@@ -120,11 +146,43 @@ describe("security audit regressions", () => {
     expect(sttRoute).not.toContain("details: optionsParsed.error.flatten()");
   });
 
-  it("keeps product checkout on direct profile lookup instead of paginated auth list", () => {
+  it("keeps product checkout off unauthenticated email-to-profile binding", () => {
     const productCheckout = read("app/api/billing/product-checkout/route.ts");
 
     expect(productCheckout).not.toContain("listUsers");
-    expect(productCheckout).toContain("eq(profiles.email, guestEmail)");
+    expect(productCheckout).not.toContain("eq(profiles.email, guestEmail)");
+    expect(productCheckout).toContain("eq(profiles.id, userId)");
+  });
+
+  it("defers guest checkout user provisioning until verified webhooks", () => {
+    const guestCheckout = read("app/api/billing/guest-checkout/route.ts");
+    const productCheckout = read("app/api/billing/product-checkout/route.ts");
+    const dbSync = read("lib/payments/db-sync.ts");
+
+    for (const source of [guestCheckout, productCheckout]) {
+      expect(source).not.toContain("auth.admin.createUser");
+      expect(source).not.toContain("sendPasswordResetEmail");
+      expect(source).not.toContain("generateLink");
+      expect(source).not.toContain("existingProfile");
+    }
+
+    expect(guestCheckout).toContain('guestCheckout: "subscription"');
+    expect(productCheckout).toContain('guestCheckout: "product"');
+    expect(dbSync).toContain("export async function resolveCheckoutUserId");
+    expect(dbSync).toContain('metadata?.guestCheckout !== "subscription"');
+    expect(dbSync).toContain("auth.admin.createUser");
+  });
+
+  it("keeps public oRPC health output aggregate-only", () => {
+    const healthRouter = read("lib/rpc/routers/health.ts");
+
+    expect(healthRouter).toContain("PublicHealthResponseSchema");
+    expect(healthRouter).toContain("DetailedHealthResponseSchema");
+    expect(healthRouter).toContain("export const details = adminProcedure");
+    expect(healthRouter).toContain("export const get = publicProcedure");
+    expect(healthRouter).toContain("const { dependencies: _dependencies");
+    expect(healthRouter).not.toContain("database: checkDatabaseHealth");
+    expect(healthRouter).not.toContain("publicProcedure\n  .output(DetailedHealthResponseSchema)");
   });
 
   it("enforces chart ResponsiveContainer zero-dimension guards", () => {
@@ -188,6 +246,23 @@ describe("security audit regressions", () => {
     expect(packageJson.scripts["setup-wizard"]).toBe(
       "node scripts/setup-wizard.mjs",
     );
+  });
+
+  it("keeps dependency vulnerability and SBOM gates explicit in CI", () => {
+    const packageJson = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    const ci = read(".github/workflows/ci.yml");
+
+    expect(packageJson.scripts["security:audit"]).toBe(
+      "npm audit --omit=dev --audit-level=high",
+    );
+    expect(packageJson.scripts["sbom"]).toBe(
+      "cyclonedx-npm --output-file sbom.json --output-reproducible",
+    );
+    expect(ci).toContain("npm run security:audit");
+    expect(ci).toContain("npm run sbom");
+    expect(ci).not.toContain("npx -y @cyclonedx/cyclonedx-npm");
   });
 
   it("accepts organization invitations inside a database transaction", () => {

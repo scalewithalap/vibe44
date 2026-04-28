@@ -50,6 +50,8 @@ residual_risk: untranslated product/legal wording requiring human review
 - Treat missing locale parity as a blocking defect.
 - Keep end-user docs instructional and avoid internal architecture terms unless the UI exposes them.
 - Do not translate secrets, env variable names, provider tokens, or operator-only diagnostics into user-facing copy.
+- Describe guest checkout in user terms: subscription buyers receive account setup after payment confirmation; one-time product buyers receive receipt/download access by email.
+- Describe account deletion in user terms: deletion pauses when an active paid subscription cannot be canceled first.
 
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**
@@ -60,6 +62,7 @@ residual_risk: untranslated product/legal wording requiring human review
 > 4. **Missing `force-dynamic` on API routes** — Any API route calling `getTranslations()` MUST export `export const dynamic = "force-dynamic"`.
 > 5. **Using `t()` outside React/server context** — `useTranslations()` is client-only. `getTranslations()` is server-only. NEVER mix.
 > 6. **Exposing raw server errors** — All client-facing API responses (support, checkout, upload) MUST use centralized i18n keys (e.g., `Common.serverErrors.internalError`) rather than raw error messages or Zod schema details, preventing internal leakage.
+> 7. **Leaking implementation terms in docs** — End-user MDX must not mention Drizzle, Server Actions, webhook handlers, middleware internals, or storage policy names. Translate those mechanisms into clear UI instructions.
 
 ---
 

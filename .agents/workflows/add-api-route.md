@@ -9,7 +9,7 @@ argument-hint: "[route-path]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 835+ test definitions.
+- Current unit test baseline: 850+ test definitions across 75+ unit test files.
 
 ## Agent Execution Contract
 
@@ -211,6 +211,19 @@ Billing REST routes (`checkout`, `portal`, `cancel`, `subscription`) must resolv
 `getEffectiveUserId(user.id)` before billing reads or mutations so
 impersonation semantics match Server Actions.
 
+Authenticated support routes must not rely on a global CSRF exemption. Mutating
+support calls from signed-in users must be made through `csrfFetch()` /
+`useOptionalCSRF()`; only unauthenticated guest chat may remain public without a
+CSRF token.
+
+Upload signing routes must validate bucket, MIME type, and declared size before
+issuing credentials. Derive object extensions from the validated MIME allowlist,
+not from the client-provided filename.
+
+Public health routes must expose aggregate liveness only. Dependency readiness,
+missing-secret details, Redis state, and payment readiness belong behind
+authenticated admin/oRPC health surfaces.
+
 ## 7. Payment Webhook Idempotency
 
 Payment webhooks must go through the Universal Payment Adapter. Provider implementations claim the idempotency row before mutations:
@@ -259,6 +272,9 @@ Subscription and purchase sync must also respect provider-resource uniqueness:
 - [ ] Error handling with proper status codes
 - [ ] API usage logging (if external/monitored)
 - [ ] Impersonation-aware: `getEffectiveUserId(user.id)` for data-fetching routes to ensure correct data isolation
+- [ ] CSRF-aware: authenticated mutating browser routes are covered by middleware and client calls send `X-CSRF-Token`
+- [ ] Upload-safe: signed upload URLs validate bucket, MIME, size, and MIME-derived extension
+- [ ] Health-safe: public health responses do not expose dependency names, secret names, or provider readiness details
 - [ ] Public validation errors do not include `parsed.error.flatten()` or raw provider details
 - [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
 - [ ] Payment sync remains idempotent at provider resource level

@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 835+ test definitions                    |
+| Unit Tests          | 850+ test definitions across 75+ unit test files |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -98,7 +98,7 @@ effective user.
 ### Super-Admin Protection
 
 - Self-shielding — super-admin accounts cannot be deleted via admin UI
-- Impersonation — cookie-based tokens, 1-hour auto-expiry, audit trail
+- Impersonation — HMAC-signed cookie context, 1-hour auto-expiry, read-time admin/target revalidation, audit trail
 - Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
 - `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
 - Layout Synchronization — Reactive CSS variables (`--topbar-height`) manage real-time UI reflow across decoupled components (Sidebar, Banner) to eliminate jitter during session transitions
@@ -150,6 +150,8 @@ if (!parsed.success) {
 
 **Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. Client-facing API responses (e.g. `support/chat`, `support/voice`, `support/voice/stt`, `billing/product-checkout`, `upload`) are explicitly sanitized to remove verbose Zod validation error strings and use centralized i18n keys (`Common.serverErrors`), preventing internal schema structures or provider details from leaking.
 
+Upload signing validates bucket, declared MIME type, and size metadata before issuing a Supabase signed upload URL. Stored object extensions are derived from the validated MIME allowlist, not the client-provided filename, so `invoice.html` with `application/pdf` stores as `.pdf` or fails if no safe mapping exists. Production bucket MIME and size policies remain mandatory server-side enforcement for direct browser-to-storage uploads.
+
 ### XSS Prevention in Emails
 
 `escapeHtml()` sanitizes user-provided data (`user.fullName`) before HTML email template injection.
@@ -196,7 +198,7 @@ Checkout creation responses return generic translated errors (`checkoutCreateErr
 
 ### Account Deletion Safety
 
-Permanent account deletion is fail-closed for paid users. If provider subscription cancellation fails, local profile, storage, and auth deletion do not proceed. When deletion proceeds, user-owned storage objects are removed from configured buckets, waitlist PII is removed by email, and Supabase Auth deletion drives the profile cascade. The user remains recoverable when any critical external cleanup fails.
+Permanent account deletion is fail-closed for paid users. The deletion service selects every active-like subscription row for the user and cancels each stored provider subscription before local destruction begins. If any provider subscription lacks a provider id, uses an unsupported provider, or fails cancellation, local profile, storage, waitlist, and auth deletion do not proceed. When deletion proceeds, user-owned storage objects are removed from configured buckets, waitlist PII is removed by email, and Supabase Auth deletion drives the profile cascade. The user remains recoverable when any critical external cleanup fails.
 
 ---
 
@@ -232,7 +234,7 @@ HMAC-bound double-submit cookie + future-timestamp guard + 1-hour token expiry:
 6. Token expiry enforcement — tokens older than 1 hour are rejected (prevents replay)
 7. **Cookie Seeding Protocol**: To resolve the Next.js Server Component limitation (which prevents setting cookies during RSC rendering), `proxy.ts` implements a specialized workaround. It dynamically seeds the `__csrf_token` cookie for authenticated users during the initial document request (page request) by appending a `Set-Cookie` header to the response. This ensures that client-side forms and mutations (using `csrfFetch`) have immediate access to a valid token without requiring a secondary client-side mount or page reload.
 
-**Verified:** All state-mutating requests are CSRF-protected. Token TTL and HMAC/user binding are enforced in `proxy.ts` middleware.
+**Verified:** All authenticated state-mutating requests are CSRF-protected. Token TTL and HMAC/user binding are enforced in `proxy.ts` middleware. `/api/support/chat` is not a global CSRF exemption; only guest chat requests without an authenticated session bypass CSRF so public support remains available.
 
 ### Security Headers
 
@@ -399,7 +401,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |     - |  835+ | Actions, utilities, config, payments, auth, security, services |
+| Unit          | Vitest     |  75+ |  850+ | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
@@ -416,7 +418,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 2. `npm run type-check` - Application and setup-wizard TypeScript strict gates
 3. `npm run build` — Production build
 4. Tests must pass before merge
-5. `npm audit --audit-level=high` — Dependency scanning (A03)
+5. `npm run security:audit` — Production dependency scanning (A03)
 6. CycloneDX SBOM generation + GitHub Actions artifact
 7. Dependabot for automated security PRs
 

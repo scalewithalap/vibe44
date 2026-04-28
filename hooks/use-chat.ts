@@ -30,6 +30,7 @@ import { API_ROUTES } from "@/lib/constants/api-routes";
 import { STORAGE_KEYS } from "@/lib/constants/storage";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
+import { useOptionalCSRF } from "@/components/providers/csrf-provider";
 
 // =============================================================================
 // GUEST CHAT LOCALSTORAGE TYPES & HELPERS
@@ -147,6 +148,7 @@ export function useChat(): UseChatReturn {
   const t = useTranslations("Support.chat");
   const tCommon = useTranslations("Common");
   const tError = useTranslations("Support.chat.error");
+  const { csrfFetch } = useOptionalCSRF();
 
   // ---------------------------------------------------------------------------
   // STATE
@@ -802,7 +804,8 @@ export function useChat(): UseChatReturn {
           requestBody.forceNew = true;
         }
 
-        const response = await fetch(API_ROUTES.SUPPORT_CHAT, {
+        const supportChatFetch = isGuest ? fetch : csrfFetch;
+        const response = await supportChatFetch(API_ROUTES.SUPPORT_CHAT, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(requestBody),
@@ -992,6 +995,7 @@ export function useChat(): UseChatReturn {
       pendingEscalation,
       pendingOfflineTicket,
       speakingMessageId,
+      csrfFetch,
       tError,
     ],
   );

@@ -28,13 +28,13 @@ We use industry-standard authentication to keep your account safe:
 ## Security Hardening
 
 - **Content Security Policy (CSP)** — Nonce-based CSP with `strict-dynamic` prevents cross-site scripting (XSS) attacks.
-- **CSRF Protection** — Double-submit cookie pattern protects all form submissions against cross-site request forgery.
+- **Form and Account Change Protection** — Security checks help prevent other websites from submitting account, billing, upload, or support actions as you.
 - **HSTS** — Strict Transport Security with a 2-year max-age, including subdomains and preload.
-- **Edge Rate Limiting** — Redis-based rate limiting at the middleware layer blocks brute-force and DDoS attempts.
+- **Abuse Protection** — Automated limits help block brute-force attempts and high-volume abuse.
 - **Circuit Breaker** — Automatic IP banning after repeated rate limit violations (5 strikes → temporary ban).
 - **Payment Event Verification** — Payment updates are verified before they can change billing status.
-- **Input Validation** — All user inputs are validated server-side before processing. Invalid or malformed data is rejected before reaching the database.
-- **SSRF Protection** — Server-side request forgery defense blocks access to private IPs, cloud metadata endpoints, and non-HTTP schemes.
+- **Input Validation** — The app checks submitted forms, uploads, and requests before accepting them. Invalid or malformed data is rejected.
+- **Safe External Requests** — When the app needs to retrieve external media, it blocks unsafe private-network and unsupported URL targets.
 - **Step-Up Authentication** — High-risk actions (such as password changes or MFA disablement) require identity re-verification using your current password to prevent unauthorized account takeover.
 
 ## Access Control
@@ -49,8 +49,8 @@ The platform is audited against the **OWASP Top 10 (2025)** security risks with 
 - ✅ Broken Access Control — Database-level enforcement on all tables
 - ✅ Security Misconfiguration — Build-time environment validation
 - ✅ Supply Chain — Automated dependency auditing
-- ✅ Cryptographic Failures — Secure random generation for all server-side operations
-- ✅ SSRF — Defense-in-depth with private IP blocking
+- ✅ Cryptographic Failures — Secure random generation for sensitive operations
+- ✅ Unsafe external requests — Defense-in-depth blocks unsafe network targets
 - ✅ Insecure Design — Threat model with abuse case scenarios
 - ✅ Auth Failures — Password strength meter + universal MFA enforcement
 - ✅ Data Integrity — Subresource integrity on external scripts

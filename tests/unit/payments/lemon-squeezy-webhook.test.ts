@@ -91,6 +91,9 @@ vi.mock("@/lib/payments/db-sync", () => ({
   isWebhookEventProcessed: vi.fn().mockResolvedValue(false),
   logWebhookEventStart: vi.fn().mockResolvedValue("log_ls_123"),
   logWebhookEventComplete: vi.fn().mockResolvedValue(undefined),
+  resolveCheckoutUserId: vi.fn(async (params: { userId?: string }) =>
+    params.userId ?? "user_123",
+  ),
 }));
 
 // Mock invoice service — prevents real DB import during subscription_payment_success

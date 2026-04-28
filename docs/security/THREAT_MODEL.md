@@ -49,7 +49,7 @@ graph TB
 | Threat               | Category            | Mitigation                                                                   | Status |
 | :------------------- | :------------------ | :--------------------------------------------------------------------------- | :----- |
 | Credential stuffing  | Spoofing            | Edge rate limiting (60 req/min/IP), circuit breaker (5 violations → 24h ban) | ✅     |
-| Session hijacking    | Spoofing            | httpOnly + Secure + SameSite=Lax cookies, CSRF double-submit                 | ✅     |
+| Session hijacking    | Spoofing            | httpOnly + Secure + SameSite=Lax cookies, HMAC-bound CSRF token validation   | ✅     |
 | Account takeover     | Spoofing            | Step-up authentication (re-verification) for high-risk actions (password, MFA) | ✅     |
 | MFA bypass via OAuth | Spoofing            | Universal MFA in middleware — AAL1→AAL2 on all auth methods                  | ✅     |
 | Password brute force | Spoofing            | Argon2id (Supabase), failed attempts →`auth_events`                          | ✅     |
@@ -116,7 +116,7 @@ graph TB
 | Threat                    | Category            | Mitigation                                            | Status |
 | :------------------------ | :------------------ | :---------------------------------------------------- | :----- |
 | Unauthorized admin access | Spoofing            | Middleware-level `profiles.role` check                | ✅     |
-| Impersonation abuse       | Repudiation         | Logged with admin ID, target ID, timestamp; 1h expiry | ✅     |
+| Impersonation abuse       | Repudiation         | HMAC-signed context cookie; logged with admin ID, target ID, timestamp; 1h expiry; read-time admin/target revalidation | ✅     |
 | Mass data modification    | Tampering           | Append-only `activity_logs` + `auth_events`           | ✅     |
 | Admin session theft       | Spoofing            | Same session security + admin-only cookie scope       | ✅     |
 | Privilege escalation      | Privilege Elevation | RLS `IS NOT DISTINCT FROM` prevents self-role change  | ✅     |
@@ -186,7 +186,7 @@ graph TB
 | Attribute    | Detail                                                                                                 |
 | :----------- | :----------------------------------------------------------------------------------------------------- |
 | **Scenario** | Disproportionate compute/storage consumption                                                           |
-| **Controls** | Feature flags gate premium features server-side, per-tier limits, pagination caps (100), upload limits |
+| **Controls** | Feature flags gate premium features server-side, per-tier limits, pagination caps (100), validated upload MIME/size limits, MIME-derived object extensions |
 | **Residual** | Heavy usage near boundaries (mitigate: usage dashboard, upgrade prompts)                               |
 
 ### Webhook Replay

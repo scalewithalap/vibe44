@@ -77,7 +77,7 @@ interface PaymentProvider {
 
 **Cancellation default:** All 5 providers use graceful cancellation (cancel at period end). Users retain access until billing period ends. Immediate cancellation (`{ immediate: true }`) only triggers during account deletion.
 
-**Deletion safety:** Account deletion is fail-closed for paid users. If an active subscription cannot be canceled immediately at the provider, `performAccountDeletion()` returns a failed result before profile, storage, or Supabase Auth deletion. Local user data is deleted only after provider cancellation succeeds or when no active provider subscription exists.
+**Deletion safety:** Account deletion is fail-closed for paid users. `performAccountDeletion()` selects every active-like subscription for the user (`active`, `trialing`, `past_due`, `unpaid`, `paused`), resolves the stored provider with `getPaymentProviderByType()`, and cancels each provider subscription immediately. If any active subscription cannot be matched or canceled, the function returns failure before storage, waitlist, profile, or Supabase Auth deletion.
 
 Full types in `lib/payments/types.ts`.
 
@@ -255,7 +255,7 @@ the current browser session.
 
 ### Guest Checkout
 
-Unauthenticated purchases use the guest checkout route. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()`. The webhook links or creates the profile on completion.
+Unauthenticated purchases use the guest checkout route. Public checkout routes do not create confirmed Supabase users before payment completion. Subscription webhooks resolve the buyer by metadata/customer/email after the provider event is verified, link an existing profile when one exists, or create the local user and send the account setup email. Digital product guest checkout is additionally gated by `isDigitalProductsEnabled()` and records guest purchases for email/token fulfillment without creating an account.
 
 #### Scalable Guest Lookups
 

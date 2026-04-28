@@ -39,7 +39,7 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 2. **Project Identity** - project slug, display name, and support email.
 3. **Infrastructure** - payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
 4. **API Keys** - only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
-5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent.
+5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent. Impersonation cookie signing can use those secrets unless `IMPERSONATION_COOKIE_SECRET` is configured separately.
 6. **Write Plan** - preview or write `.env.local`, `.env.local.example`, and the optional organization feature patch.
 
 The wizard generates two files:

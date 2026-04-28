@@ -42,6 +42,28 @@ export const dynamic = "force-dynamic";
 
 type AllowedBucket = (typeof config.storage.allowedBuckets)[number];
 
+const SAFE_EXTENSION_BY_CONTENT_TYPE: Readonly<Record<string, string>> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "application/pdf": "pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+    "docx",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": "xlsx",
+  "application/vnd.ms-excel": "xls",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+    "pptx",
+  "application/vnd.ms-powerpoint": "ppt",
+  "text/plain": "txt",
+  "application/zip": "zip",
+};
+
+function getSafeFileExtension(contentType: string): string | null {
+  return SAFE_EXTENSION_BY_CONTENT_TYPE[contentType] ?? null;
+}
+
 /**
  * Handles POST requests for upload.
  * @param request - Next.js request object
@@ -91,7 +113,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { bucket, filename, contentType, fileSize } = body as {
+    const { bucket, contentType, fileSize } = body as {
       bucket: string;
       filename: string;
       contentType: string;
@@ -186,6 +208,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const safeFileExt = getSafeFileExtension(contentType);
+    if (!safeFileExt) {
+      log.error(
+        "[upload] Allowed content type has no safe extension mapping:",
+        contentType,
+      );
+      return NextResponse.json(
+        { error: t("invalidFile", { types: allowedTypes.join(", ") }) },
+        { status: 400 },
+      );
+    }
+
     // Validate file size
     // SECURITY: fileSize is client-reported and CANNOT be trusted for enforcement.
     // The actual file travels directly from the browser to Supabase Storage via the
@@ -219,8 +253,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Generate Presigned URL ───────────────────────────────────────────
-    const fileExt = filename.split(".").pop() || "bin";
-    const path = `${user.id}/${Date.now()}-${secureRandomString(7)}.${fileExt}`;
+    const path = `${user.id}/${Date.now()}-${secureRandomString(7)}.${safeFileExt}`;
 
     const { data, error } = await supabase.storage
       .from(bucket)

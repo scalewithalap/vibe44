@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 835+ unit tests + E2E coverage      |
+| Testing         | Vitest + Playwright                     | 850+ test definitions across 75+ unit test files + E2E coverage |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -46,7 +46,7 @@ proxy.ts (Edge Middleware)
     ├── MFA enforcement (AAL2 check via getAuthenticatorAssuranceLevel(), fail-closed)
     ├── Feature flag redirects (disabled modules → /dashboard)
     ├── Header injection (x-pathname, x-org-id, x-nonce, x-impersonating-*)
-    ├── Impersonation context propagation (1hr auto-expiry tracking)
+    ├── Signed impersonation context propagation (1hr auto-expiry + read-time profile revalidation)
     ├── Waitlist Gating: unapproved users deleted via admin client
     ├── Waitlist Metadata Sync: fullName → profile (first login)
     └── CSRF cookie seeding (immediate Server Component access)
@@ -86,7 +86,7 @@ app/
 │   └── super-admin/      # 16 admin module routes
 └── api/
     ├── auth/callback/    # OAuth, magic link, password-reset code exchange
-    ├── health/           # Service health endpoint
+    ├── health/           # Minimal public liveness endpoint
     ├── rpc/[...path]/    # oRPC handler (type-safe API)
     └── webhooks/         # Payment webhooks (stripe, polar, lemon-squeezy, dodo, creem)
 

@@ -9,7 +9,7 @@ argument-hint: "[template-name]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 835+ test definitions.
+- Current unit test baseline: 850+ test definitions across 75+ unit test files.
 
 ## Agent Execution Contract
 

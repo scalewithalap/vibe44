@@ -173,7 +173,7 @@ export const messages = {
       },
       placeholders: {},
       disclaimer:
-        "Nous allons créer un compte sécurisé pour vous. Vous recevrez un email pour définir votre mot de passe après le paiement.",
+        "Les comptes d'abonnement sont créés après confirmation du paiement. L'accès aux achats uniques est envoyé par email.",
       submit: "Procéder au Paiement",
       processing: "Traitement...",
       loginLink: "Vous avez déjà un compte ? Se connecter",
@@ -192,7 +192,7 @@ export const messages = {
       guest: {
         title: "Vérifiez votre email",
         description:
-          "Nous avons envoyé un lien de réinitialisation de mot de passe à votre email. Veuillez définir votre mot de passe pour accéder à votre tableau de bord en toute sécurité.",
+          "Si vous avez acheté un abonnement, utilisez l'email de configuration de compte envoyé après confirmation du paiement. Les reçus et téléchargements d'achats uniques sont envoyés séparément.",
       },
       invalid: {
         title: "Aucun paiement actif",

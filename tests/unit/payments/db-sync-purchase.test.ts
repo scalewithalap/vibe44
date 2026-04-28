@@ -35,6 +35,9 @@ const mockPurchasesFindFirst = vi.fn();
 const mockDbInsert = vi.fn();
 const mockDbUpdate = vi.fn();
 const mockDbSelect = vi.fn();
+const mockCreateUser = vi.fn();
+const mockGenerateLink = vi.fn();
+const mockSendPasswordResetEmail = vi.fn();
 
 vi.mock("@/lib/db", () => ({
   db: {
@@ -62,10 +65,14 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/db/schema", () => ({
   profiles: {
     id: "id",
+    email: "email",
+    fullName: "fullName",
     customerId: "customerId",
     subscriptionTier: "subscriptionTier",
     subscriptionStatus: "subscriptionStatus",
     subscriptionId: "subscriptionId",
+    role: "role",
+    updatedAt: "updatedAt",
   },
   subscriptions: {
     id: "id",
@@ -127,6 +134,22 @@ vi.mock("drizzle-orm", () => ({
   })),
 }));
 
+vi.mock("@/lib/supabase/admin", () => ({
+  getSupabaseAdmin: vi.fn(() => ({
+    auth: {
+      admin: {
+        createUser: (...args: unknown[]) => mockCreateUser(...args),
+        generateLink: (...args: unknown[]) => mockGenerateLink(...args),
+      },
+    },
+  })),
+}));
+
+vi.mock("@/lib/email", () => ({
+  sendPasswordResetEmail: (...args: unknown[]) =>
+    mockSendPasswordResetEmail(...args),
+}));
+
 // Mock config
 vi.mock("@/lib/config", () => ({
   IMPERSONATION_MAX_AGE_SECONDS: 3600,
@@ -183,6 +206,14 @@ function setupEntitlementSelectMocks() {
   });
 }
 
+function setupSelectLimitResult(result: unknown[]) {
+  const limit = vi.fn().mockResolvedValue(result);
+  const where = vi.fn().mockReturnValue({ limit });
+  const from = vi.fn().mockReturnValue({ where });
+  mockDbSelect.mockReturnValue({ from });
+  return { from, where, limit };
+}
+
 // =============================================================================
 // TESTS
 // =============================================================================
@@ -191,7 +222,29 @@ describe("DB Sync Utilities", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
+    mockFindFirst.mockReset();
+    mockProfilesFindFirst.mockReset();
+    mockPurchasesFindFirst.mockReset();
+    mockDbInsert.mockReset();
+    mockDbUpdate.mockReset();
+    mockDbSelect.mockReset();
     setupEntitlementSelectMocks();
+    mockFindFirst.mockResolvedValue(null);
+    mockProfilesFindFirst.mockResolvedValue(null);
+    mockPurchasesFindFirst.mockResolvedValue(null);
+    mockCreateUser.mockResolvedValue({
+      data: { user: { id: "created_user" } },
+      error: null,
+    });
+    mockGenerateLink.mockResolvedValue({
+      data: {
+        properties: {
+          action_link: "https://test.com/auth/callback?token=guest",
+        },
+      },
+      error: null,
+    });
+    mockSendPasswordResetEmail.mockResolvedValue(undefined);
   });
 
   // ---------------------------------------------------------------------------
@@ -535,6 +588,106 @@ describe("DB Sync Utilities", () => {
       const result = await getCustomerIdByUserId("user_unknown");
 
       expect(result).toBeNull();
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // resolveCheckoutUserId
+  // ---------------------------------------------------------------------------
+
+  describe("resolveCheckoutUserId", () => {
+    it("returns authenticated checkout metadata without provisioning", async () => {
+      const { resolveCheckoutUserId } =
+        await import("@/lib/payments/db-sync");
+
+      const result = await resolveCheckoutUserId({
+        userId: "user_123",
+        metadata: { guestCheckout: "subscription", guestEmail: "guest@test.com" },
+      });
+
+      expect(result).toBe("user_123");
+      expect(mockCreateUser).not.toHaveBeenCalled();
+    });
+
+    it("links a verified guest subscription webhook to an existing profile", async () => {
+      setupSelectLimitResult([{ id: "existing_user", email: "guest@test.com" }]);
+      setupUpdateMock();
+
+      const { resolveCheckoutUserId } =
+        await import("@/lib/payments/db-sync");
+
+      const result = await resolveCheckoutUserId({
+        customerId: "cus_guest",
+        metadata: {
+          guestCheckout: "subscription",
+          guestEmail: "Guest@Test.com",
+        },
+        allowGuestProvisioning: true,
+      });
+
+      expect(result).toBe("existing_user");
+      expect(mockCreateUser).not.toHaveBeenCalled();
+      expect(mockDbUpdate).toHaveBeenCalled();
+    });
+
+    it("creates a local user only from verified guest subscription webhooks", async () => {
+      setupSelectLimitResult([]);
+      setupUpdateMock();
+      const values = vi.fn().mockResolvedValue([]);
+      mockDbInsert.mockReturnValue({ values });
+
+      const { resolveCheckoutUserId } =
+        await import("@/lib/payments/db-sync");
+
+      const result = await resolveCheckoutUserId({
+        customerId: "cus_new",
+        metadata: {
+          guestCheckout: "subscription",
+          guestEmail: "new@test.com",
+          guestName: "New Guest",
+        },
+        allowGuestProvisioning: true,
+      });
+
+      expect(result).toBe("created_user");
+      expect(mockCreateUser).toHaveBeenCalledWith(
+        expect.objectContaining({
+          email: "new@test.com",
+          email_confirm: true,
+        }),
+      );
+      expect(values).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: "created_user",
+          email: "new@test.com",
+          fullName: "New Guest",
+          role: "user",
+        }),
+      );
+      expect(mockSendPasswordResetEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: "new@test.com",
+          resetUrl: "https://test.com/auth/callback?token=guest",
+        }),
+      );
+    });
+
+    it("does not provision local users for guest product checkout metadata", async () => {
+      const { resolveCheckoutUserId } =
+        await import("@/lib/payments/db-sync");
+
+      const result = await resolveCheckoutUserId({
+        customerId: "cus_product",
+        metadata: {
+          guestCheckout: "product",
+          guestEmail: "buyer@test.com",
+        },
+        allowGuestProvisioning: true,
+      });
+
+      expect(result).toBeUndefined();
+      expect(mockCreateUser).not.toHaveBeenCalled();
+      expect(mockSendPasswordResetEmail).not.toHaveBeenCalled();
     });
   });
 });

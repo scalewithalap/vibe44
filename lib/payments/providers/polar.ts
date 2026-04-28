@@ -54,6 +54,7 @@ import {
   savePurchase,
   convertAffiliateReferral,
   mapPriceIdToTier,
+  resolveCheckoutUserId,
 } from "../db-sync";
 import { mapProductNameToTier } from "../utils";
 import { isValidTierId } from "@/lib/config/pricing";
@@ -130,10 +131,10 @@ export class PolarProvider implements PaymentProvider {
       const polar = getPolarClient();
 
       // Build metadata with userId and optional referralId
-      const metadata: Record<string, string> = {
-        userId: params.userId,
-        ...params.metadata,
-      };
+      const metadata: Record<string, string> = { ...params.metadata };
+      if (params.userId) {
+        metadata.userId = params.userId;
+      }
       if (params.referralId) {
         metadata.referralId = params.referralId;
       }
@@ -385,7 +386,6 @@ export class PolarProvider implements PaymentProvider {
 
     const customerId = data.customerId as string | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
-    const userId = metadata?.userId;
     const referralId = metadata?.referralId;
 
     // Amount may be at top-level (checkout) or absent (order).
@@ -408,12 +408,23 @@ export class PolarProvider implements PaymentProvider {
 
     // Determine if this is a one-time (non-subscription) purchase
     const isOneTime = metadata?.mode === "payment" || !data.subscriptionId;
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      email:
+        (data.customerEmail as string | undefined) ??
+        metadata?.guestEmail ??
+        metadata?.email,
+      fullName: metadata?.guestName,
+      allowGuestProvisioning: !isOneTime,
+    });
 
-    // If we have a userId and customerId, grant tier access
-    if (userId && customerId) {
+    if ((userId || (isOneTime && metadata?.productId)) && customerId) {
       try {
-        // Save customer ID mapping
-        await saveCustomerId(userId, customerId);
+        if (userId) {
+          await saveCustomerId(userId, customerId);
+        }
 
         // Determine tier using a reliability cascade:
         // 1. Checkout metadata tierId (set by createCheckout action — most reliable)
@@ -452,7 +463,7 @@ export class PolarProvider implements PaymentProvider {
         // Only update profile tier for TIER-GRANTING purchases (lifetime plans).
         // Digital product purchases (with metadata.productId) are NOT tier-granting
         // — they only create purchase records with download tokens.
-        if (!metadata?.productId) {
+        if (userId && !metadata?.productId) {
           await updateProfileSubscription({
             userId,
             subscriptionTier: tierToGrant,
@@ -463,7 +474,7 @@ export class PolarProvider implements PaymentProvider {
         }
 
         log.debug(
-          `[PolarProvider] Granted "${tierToGrant}" tier to user ${userId} ` +
+          `[PolarProvider] Granted "${tierToGrant}" tier to ${userId ?? "guest"} ` +
             `for checkout (product: ${productId}, source: ${metadataTierId ? "metadata" : productId ? "productId" : "productName"})`,
         );
 
@@ -537,8 +548,16 @@ export class PolarProvider implements PaymentProvider {
     const cancelAtPeriodEnd = data.cancelAtPeriodEnd as boolean | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
 
-    const userId =
-      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      email:
+        (data.customerEmail as string | undefined) ??
+        metadata?.guestEmail ??
+        metadata?.email,
+      fullName: metadata?.guestName,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -583,8 +602,16 @@ export class PolarProvider implements PaymentProvider {
     const cancelAtPeriodEnd = data.cancelAtPeriodEnd as boolean | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
 
-    const userId =
-      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      email:
+        (data.customerEmail as string | undefined) ??
+        metadata?.guestEmail ??
+        metadata?.email,
+      fullName: metadata?.guestName,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({
@@ -625,8 +652,12 @@ export class PolarProvider implements PaymentProvider {
     const currentPeriodEnd = data.currentPeriodEnd as string | undefined;
     const metadata = data.metadata as Record<string, string> | undefined;
 
-    const userId =
-      metadata?.userId ?? (await getUserIdByCustomerId(customerId));
+    const userId = await resolveCheckoutUserId({
+      userId: metadata?.userId,
+      customerId,
+      metadata,
+      allowGuestProvisioning: false,
+    });
 
     if (userId) {
       await syncSubscriptionToDb({

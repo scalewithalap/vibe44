@@ -127,3 +127,11 @@ export function useCSRF(): CSRFContextValue {
   }
   return ctx;
 }
+
+/**
+ * Returns CSRF context without warning when a surface supports both public guest
+ * requests and authenticated mutations.
+ */
+export function useOptionalCSRF(): CSRFContextValue {
+  return useContext(CSRFContext);
+}
