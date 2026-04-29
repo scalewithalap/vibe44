@@ -26,7 +26,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  ResponsiveContainer,
 } from "recharts";
 import {
   Activity,
@@ -76,11 +75,6 @@ export default function AnalyticsDashboardPage() {
   const [stats, setStats] = useState<ApiUsageStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   // Chart config moved inside component to access translations if needed (though labels here are usually static or managed via t)
   // modifying chartConfig to use t if we want localized tooltips labels
@@ -220,31 +214,27 @@ export default function AnalyticsDashboardPage() {
           <CardContent>
             {stats.requestsByDay.length > 0 ? (
               <ChartContainer config={chartConfig} className="h-[300px]">
-                {mounted && (
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                    <LineChart data={stats.requestsByDay}>
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={(value) =>
-                          new Date(value).toLocaleDateString(undefined, {
-                            month: "short",
-                            day: "numeric",
-                          })
-                        }
-                      />
-                      <YAxis />
-                      <ChartTooltip content={<ChartTooltipContent />} />
-                      <Line
-                        type="monotone"
-                        dataKey="count"
-                        stroke="var(--color-requests)"
-                        strokeWidth={2}
-                        dot={false}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                )}
+                  <LineChart data={stats.requestsByDay}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis
+                      dataKey="date"
+                      tickFormatter={(value) =>
+                        new Date(value).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                        })
+                      }
+                    />
+                    <YAxis />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Line
+                      type="monotone"
+                      dataKey="count"
+                      stroke="var(--color-requests)"
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  </LineChart>
               </ChartContainer>
             ) : (
               <div className="flex h-[300px] items-center justify-center text-muted-foreground">
@@ -262,31 +252,27 @@ export default function AnalyticsDashboardPage() {
           <CardContent>
             {stats.requestsByEndpoint.length > 0 ? (
               <ChartContainer config={chartConfig} className="h-[300px]">
-                {mounted && (
-                  <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                    <BarChart
-                      data={stats.requestsByEndpoint.slice(0, 5)}
-                      layout="vertical"
-                    >
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis type="number" />
-                      <YAxis
-                        type="category"
-                        dataKey="endpoint"
-                        width={150}
-                        tickFormatter={(value) =>
-                          value.length > 20 ? `${value.slice(0, 20)}...` : value
-                        }
-                      />
-                      <ChartTooltip content={<ChartTooltipContent />} />
-                      <Bar
-                        dataKey="count"
-                        fill="var(--color-count)"
-                        radius={[0, 4, 4, 0]}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
+                  <BarChart
+                    data={stats.requestsByEndpoint.slice(0, 5)}
+                    layout="vertical"
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis type="number" />
+                    <YAxis
+                      type="category"
+                      dataKey="endpoint"
+                      width={150}
+                      tickFormatter={(value) =>
+                        value.length > 20 ? `${value.slice(0, 20)}...` : value
+                      }
+                    />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar
+                      dataKey="count"
+                      fill="var(--color-count)"
+                      radius={[0, 4, 4, 0]}
+                    />
+                  </BarChart>
               </ChartContainer>
             ) : (
               <div className="flex h-[300px] items-center justify-center text-muted-foreground">

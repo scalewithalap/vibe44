@@ -65,7 +65,7 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 > 7. **Using inconsistent container padding** — marketing/landing sections MUST use `container mx-auto px-4 md:px-8 max-w-7xl` on the inner wrapper `<div>`, NOT on the `<section>`. The `<section>` stays full-width for backgrounds.
 > 8. **Using bare `group` classes in the sidebar** — use scoped `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside `dashboard-sidebar.tsx`. Bare `group` causes cascading hover conflicts.
 > 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
-> 10. **Recharts Hydration Errors** — All charts MUST use `ResponsiveContainer` with `minWidth={0}` and `minHeight={0}` plus a `mounted` state guard to prevent SSR dimension mismatch (`-1`) warnings.
+> 10. **Recharts Hydration Errors** — All charts MUST leverage the centralized `ChartContainer` component instead of manually wrapping charts in `ResponsiveContainer` and `mounted` guards, which causes hydration instability and bundle bloat.
 >
 > 11. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
 > 12. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
@@ -190,26 +190,23 @@ Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hyd
 
 **Required Implementation:**
 
-1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
-2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
-3. Keep shared chart wrappers and dashboard chart components aligned with this invariant; static regressions should fail if audited `ResponsiveContainer` usage omits either minimum dimension.
+1. Use the centralized `ChartContainer` component for all chart visualizations.
+2. Do not manually wrap charts in `ResponsiveContainer` or add unnecessary `mounted` state guards when using `ChartContainer`, as this causes redundant renders and hydration instability.
+3. Keep shared chart wrappers and dashboard chart components aligned with this centralized invariant; static regressions should fail if raw `ResponsiveContainer` usage is detected outside of core primitive wrappers.
 
 ```tsx
 "use client";
-import { useState, useEffect } from "react";
-import { ResponsiveContainer, AreaChart } from "recharts";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AreaChart, Area } from "recharts";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
-export function StableChart({ data }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) return <Skeleton className="h-[300px] w-full" />;
-
+export function StableChart({ data, chartConfig }) {
   return (
-    <ResponsiveContainer width="100%" height={300} minWidth={0} minHeight={0}>
-      <AreaChart data={data}>{/* Chart internals */}</AreaChart>
-    </ResponsiveContainer>
+    <ChartContainer config={chartConfig} className="h-[300px] w-full">
+      <AreaChart data={data}>
+        <ChartTooltip content={<ChartTooltipContent />} />
+        <Area dataKey="value" />
+      </AreaChart>
+    </ChartContainer>
   );
 }
 ```
@@ -547,7 +544,7 @@ without the nonce can be blocked in production.
 - [ ] Theme & UI Assets: If rendering the logo, does it conditionally render `<Image src="/logo.png" className="dark:hidden" />` AND `<Image src="/logo-light.png" className="hidden dark:block" />`?
 - [ ] Theme-Aware Mockups: Do complex visuals (like dashboard mockups) use `resolvedTheme` from `next-themes` with a hydration guard to switch between light/dark assets?
 - [ ] Image Compliance: Do logos/assets use `style={{ width: "auto", height: "auto" }}` to prevent aspect ratio warnings?
-- [ ] Chart Stability: Do Recharts instances use `minWidth={0}` + `minHeight={0}` + `mounted` guard?
+- [ ] Chart Stability: Do Recharts instances leverage the centralized `ChartContainer` component instead of manual `ResponsiveContainer` and `mounted` wrappers?
 - [ ] Dark Mode Assets: Non-logo visuals (illustrations, decorative graphics) have dark variants or CSS `filter`/`invert`?
 - [ ] Floating Surfaces: Do floating pills/navs over dark backgrounds use `dark:bg-white/5` with `dark:border-white/10` for high contrast?
 

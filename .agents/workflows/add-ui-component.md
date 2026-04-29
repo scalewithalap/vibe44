@@ -151,13 +151,13 @@ import { CHART_COLORS } from "@/lib/chart-colors";
 
 ### Recharts Stability
 
-Every `ResponsiveContainer` sets `minWidth={0}` and `minHeight={0}` and remains behind a mounted guard to avoid SSR/client dimension mismatches. Shared chart wrappers and dashboard chart components must stay aligned with this invariant.
+Mandate the use of the centralized `ChartContainer` for all visualizations to inherently manage responsive scaling and hydration stability. Remove any deprecated `ResponsiveContainer` usages with manual `mounted` guards.
 
-```tsx
-<ResponsiveContainer width="100%" height={320} minWidth={0} minHeight={0}>
+``tsx
+<ChartContainer config={chartConfig} className="min-h-[320px] w-full">
   <AreaChart data={data}>{/* ... */}</AreaChart>
-</ResponsiveContainer>
-```
+</ChartContainer>
+``
 
 ## 5. Export from Index (if `components/ui/`)
 
@@ -191,7 +191,7 @@ npm run lint
 - [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
 - [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) â€” each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
 - [ ] Interactive controls meet the 44px minimum target (`min-h-11`; icon-only `size-11`)
-- [ ] Recharts `ResponsiveContainer` uses `minWidth={0}`, `minHeight={0}`, and a mounted guard
+- [ ] Recharts `ChartContainer` is used for all visualizations instead of `ResponsiveContainer` with manual guards
 - [ ] Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}`
 - [ ] Heavy below-the-fold components use `next/dynamic` or provider-level lazy loading
 - [ ] Independent client reads use `Promise.all()` and commit one derived state update when they represent one UI context

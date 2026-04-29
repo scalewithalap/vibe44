@@ -17,6 +17,8 @@ This codebase eliminates this asymmetry by design.
 Every AI IDE that supports project-level instructions reads from `.agents/`. This codebase ships two subsystems: **Skills** (standards) and **Workflows** (playbooks). The active skill set is backend, frontend, graphify, and i18n.
 
 ```
+AGENTS.md                      ? Root agent instruction contract
+CLAUDE.md                      ? Persistent instruction manual for Claude Code
 .agents/
 ├── rules/
 │   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate

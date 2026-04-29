@@ -635,56 +635,57 @@ export async function getBillingData() {
       subscription = sub || null;
     }
 
-    // Fetch ALL user subscriptions for the Active Subscriptions section
-    const allSubscriptions = await db
-      .select({
-        id: subscriptions.id,
-        provider: subscriptions.provider,
-        status: subscriptions.status,
-        priceId: subscriptions.priceId,
-        currentPeriodStart: subscriptions.currentPeriodStart,
-        currentPeriodEnd: subscriptions.currentPeriodEnd,
-        cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
-        trialEnd: subscriptions.trialEnd,
-        createdAt: subscriptions.createdAt,
-      })
-      .from(subscriptions)
-      .where(eq(subscriptions.userId, effectiveUserId))
-      .orderBy(desc(subscriptions.createdAt));
-
-    // Fetch ALL user purchases for the Purchased Products section
-    const allPurchases = await db
-      .select({
-        id: purchases.id,
-        productName: purchases.productName,
-        amount: purchases.amount,
-        currency: purchases.currency,
-        status: purchases.status,
-        purchasedAt: purchases.purchasedAt,
-        provider: purchases.provider,
-        tierGranted: purchases.tierGranted,
-        productId: purchases.productId,
-        downloadToken: purchases.downloadToken,
-        downloadExpiresAt: purchases.downloadExpiresAt,
-      })
-      .from(purchases)
-      .where(eq(purchases.userId, effectiveUserId))
-      .orderBy(desc(purchases.purchasedAt));
-
-    // Fetch recent invoices (last 10) — sorted descending by date
-    const recentInvoices = await db
-      .select({
-        id: invoices.id,
-        invoiceNumber: invoices.invoiceNumber,
-        amount: invoices.amount,
-        status: invoices.status,
-        invoiceDate: invoices.invoiceDate,
-        description: invoices.description,
-      })
-      .from(invoices)
-      .where(eq(invoices.userId, effectiveUserId))
-      .orderBy(desc(invoices.invoiceDate))
-      .limit(10);
+    // Fetch subscriptions, purchases, and invoices in parallel (no data dependency)
+    const [allSubscriptions, allPurchases, recentInvoices] = await Promise.all([
+      // Fetch ALL user subscriptions for the Active Subscriptions section
+      db
+        .select({
+          id: subscriptions.id,
+          provider: subscriptions.provider,
+          status: subscriptions.status,
+          priceId: subscriptions.priceId,
+          currentPeriodStart: subscriptions.currentPeriodStart,
+          currentPeriodEnd: subscriptions.currentPeriodEnd,
+          cancelAtPeriodEnd: subscriptions.cancelAtPeriodEnd,
+          trialEnd: subscriptions.trialEnd,
+          createdAt: subscriptions.createdAt,
+        })
+        .from(subscriptions)
+        .where(eq(subscriptions.userId, effectiveUserId))
+        .orderBy(desc(subscriptions.createdAt)),
+      // Fetch ALL user purchases for the Purchased Products section
+      db
+        .select({
+          id: purchases.id,
+          productName: purchases.productName,
+          amount: purchases.amount,
+          currency: purchases.currency,
+          status: purchases.status,
+          purchasedAt: purchases.purchasedAt,
+          provider: purchases.provider,
+          tierGranted: purchases.tierGranted,
+          productId: purchases.productId,
+          downloadToken: purchases.downloadToken,
+          downloadExpiresAt: purchases.downloadExpiresAt,
+        })
+        .from(purchases)
+        .where(eq(purchases.userId, effectiveUserId))
+        .orderBy(desc(purchases.purchasedAt)),
+      // Fetch recent invoices (last 10) — sorted descending by date
+      db
+        .select({
+          id: invoices.id,
+          invoiceNumber: invoices.invoiceNumber,
+          amount: invoices.amount,
+          status: invoices.status,
+          invoiceDate: invoices.invoiceDate,
+          description: invoices.description,
+        })
+        .from(invoices)
+        .where(eq(invoices.userId, effectiveUserId))
+        .orderBy(desc(invoices.invoiceDate))
+        .limit(10),
+    ]);
 
     // Fetch all payment methods from active provider (non-blocking)
     let paymentMethodsData: Array<{

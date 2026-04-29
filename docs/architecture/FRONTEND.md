@@ -236,32 +236,27 @@ All administrative deletion operations (e.g., in `ContactsTable`, `UserManagemen
 
 ### Recharts Hydration Stability
 
-Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hydration mismatch warnings (`-1` dimensions) if measured before the DOM is fully painted. 
+Raw `ResponsiveContainer` evaluations of parent dimensions cause hydration mismatch warnings (`-1` dimensions) and require redundant state tracking.
 
 **Required Implementation:**
-1. Hard-code `minWidth={0}` and `minHeight={0}` on `ResponsiveContainer`.
-2. Wrap the chart in a `mounted` state guard to delay rendering until the component is mounted on the client.
-3. Keep shared chart wrappers and dashboard chart components in sync with this invariant; audited `ResponsiveContainer` usage should fail static review if either minimum dimension is missing.
+1. Mandate the use of the centralized `ChartContainer` for all visualizations.
+2. Remove any deprecated `ResponsiveContainer` usages with manual `mounted` guards.
+3. `ChartContainer` inherently manages responsive scaling and hydration stability without bundle bloat.
 
-```tsx
+``tsx
 "use client";
-import { useState, useEffect } from "react";
-import { ResponsiveContainer, AreaChart } from "recharts";
-import { Skeleton } from "@/components/ui/skeleton";
+import { AreaChart } from "recharts";
+import { ChartContainer } from "@/components/ui/chart";
 
 export function StableChart({ data }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) return <Skeleton className="h-[300px] w-full" />;
-
+  // ? NO MORE manual mounted states or ResponsiveContainer
   return (
-    <ResponsiveContainer width="100%" height={300} minWidth={0} minHeight={0}>
+    <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
       <AreaChart data={data}>{/* Chart internals */}</AreaChart>
-    </ResponsiveContainer>
+    </ChartContainer>
   );
 }
-```
+``
 ---
 
 ## 🎬 Motion & Animation

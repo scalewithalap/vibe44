@@ -168,7 +168,7 @@ export async function createInvitation(
       .returning();
 
     const [inviter] = await db
-      .select()
+      .select({ fullName: profiles.fullName, email: profiles.email })
       .from(profiles)
       .where(eq(profiles.id, effectiveUserId));
 

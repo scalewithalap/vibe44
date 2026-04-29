@@ -39,7 +39,21 @@ const CreateTicketSchema = z.object({
  */
 export const listTickets = protectedProcedure.handler(async ({ context }) => {
   const tickets = await db
-    .select()
+    .select({
+      id: supportTickets.id,
+      userId: supportTickets.userId,
+      aiConversationId: supportTickets.aiConversationId,
+      subject: supportTickets.subject,
+      description: supportTickets.description,
+      priority: supportTickets.priority,
+      status: supportTickets.status,
+      category: supportTickets.category,
+      assignedTo: supportTickets.assignedTo,
+      attachments: supportTickets.attachments,
+      resolvedAt: supportTickets.resolvedAt,
+      createdAt: supportTickets.createdAt,
+      updatedAt: supportTickets.updatedAt,
+    })
     .from(supportTickets)
     .where(eq(supportTickets.userId, context.user.effectiveUserId))
     .orderBy(desc(supportTickets.createdAt));

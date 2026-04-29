@@ -129,7 +129,7 @@ export async function addToWaitlist(
 
     // Check for existing entry
     const existing = await db
-      .select()
+      .select({ id: waitlistSubscribers.id })
       .from(waitlistSubscribers)
       .where(eq(waitlistSubscribers.email, normalizedEmail))
       .limit(1);
@@ -208,7 +208,16 @@ export async function getWaitlist(
     const whereClause = conditions.length > 0 ? conditions[0] : undefined;
 
     const entries = await db
-      .select()
+      .select({
+        id: waitlistSubscribers.id,
+        email: waitlistSubscribers.email,
+        fullName: waitlistSubscribers.fullName,
+        source: waitlistSubscribers.source,
+        status: waitlistSubscribers.status,
+        locale: waitlistSubscribers.locale,
+        approvedAt: waitlistSubscribers.approvedAt,
+        createdAt: waitlistSubscribers.createdAt,
+      })
       .from(waitlistSubscribers)
       .where(whereClause)
       .orderBy(desc(waitlistSubscribers.createdAt), waitlistSubscribers.id)
@@ -292,7 +301,13 @@ export async function approveWaitlistEntry(id: string): Promise<ActionResult> {
 
     // Get entry before updating (for email)
     const [entry] = await db
-      .select()
+      .select({
+        id: waitlistSubscribers.id,
+        email: waitlistSubscribers.email,
+        fullName: waitlistSubscribers.fullName,
+        status: waitlistSubscribers.status,
+        locale: waitlistSubscribers.locale,
+      })
       .from(waitlistSubscribers)
       .where(eq(waitlistSubscribers.id, parsed.data.id))
       .limit(1);

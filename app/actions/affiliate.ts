@@ -221,7 +221,22 @@ export async function getAffiliateStatus(): Promise<
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [affiliate] = await db
-      .select()
+      .select({
+        id: affiliates.id,
+        userId: affiliates.userId,
+        code: affiliates.code,
+        status: affiliates.status,
+        commissionRate: affiliates.commissionRate,
+        totalClicks: affiliates.totalClicks,
+        totalConversions: affiliates.totalConversions,
+        totalEarnings: affiliates.totalEarnings,
+        pendingEarnings: affiliates.pendingEarnings,
+        applicationNote: affiliates.applicationNote,
+        rejectionReason: affiliates.rejectionReason,
+        approvedAt: affiliates.approvedAt,
+        createdAt: affiliates.createdAt,
+        updatedAt: affiliates.updatedAt,
+      })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
 
@@ -272,7 +287,14 @@ export async function getAffiliateStats(): Promise<
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [affiliate] = await db
-      .select()
+      .select({
+        id: affiliates.id,
+        status: affiliates.status,
+        totalClicks: affiliates.totalClicks,
+        totalConversions: affiliates.totalConversions,
+        totalEarnings: affiliates.totalEarnings,
+        pendingEarnings: affiliates.pendingEarnings,
+      })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
 
@@ -283,7 +305,20 @@ export async function getAffiliateStats(): Promise<
 
     // Get recent referrals
     const recentReferrals = await db
-      .select()
+      .select({
+        id: referrals.id,
+        affiliateId: referrals.affiliateId,
+        referredUserId: referrals.referredUserId,
+        ipAddress: referrals.ipAddress,
+        userAgent: referrals.userAgent,
+        landingPage: referrals.landingPage,
+        status: referrals.status,
+        commissionAmount: referrals.commissionAmount,
+        clickedAt: referrals.clickedAt,
+        signedUpAt: referrals.signedUpAt,
+        convertedAt: referrals.convertedAt,
+        expiresAt: referrals.expiresAt,
+      })
       .from(referrals)
       .where(eq(referrals.affiliateId, affiliate.id))
       .orderBy(desc(referrals.clickedAt))
@@ -337,7 +372,7 @@ export async function getAffiliatePayouts(): Promise<
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [affiliate] = await db
-      .select()
+      .select({ id: affiliates.id, status: affiliates.status })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
 
@@ -346,7 +381,20 @@ export async function getAffiliatePayouts(): Promise<
     }
 
     const payouts = await db
-      .select()
+      .select({
+        id: affiliatePayouts.id,
+        affiliateId: affiliatePayouts.affiliateId,
+        amount: affiliatePayouts.amount,
+        status: affiliatePayouts.status,
+        paymentMethod: affiliatePayouts.paymentMethod,
+        paymentDetails: affiliatePayouts.paymentDetails,
+        processedBy: affiliatePayouts.processedBy,
+        transactionId: affiliatePayouts.transactionId,
+        notes: affiliatePayouts.notes,
+        requestedAt: affiliatePayouts.requestedAt,
+        processedAt: affiliatePayouts.processedAt,
+        completedAt: affiliatePayouts.completedAt,
+      })
       .from(affiliatePayouts)
       .where(eq(affiliatePayouts.affiliateId, affiliate.id))
       .orderBy(desc(affiliatePayouts.requestedAt));
@@ -394,7 +442,11 @@ export async function requestPayout(
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [affiliate] = await db
-      .select()
+      .select({
+        id: affiliates.id,
+        status: affiliates.status,
+        pendingEarnings: affiliates.pendingEarnings,
+      })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
 
@@ -529,7 +581,7 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
     const effectiveUserId = await getEffectiveUserId(user.id);
 
     const [affiliate] = await db
-      .select()
+      .select({ code: affiliates.code, status: affiliates.status })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
 

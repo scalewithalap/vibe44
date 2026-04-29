@@ -44,7 +44,24 @@ const UpdateProfileSchema = z.object({
 export const getProfile = protectedProcedure.handler(async ({ context }) => {
   const t = await getTranslations("Common.serverErrors");
   const [profile] = await db
-    .select()
+    .select({
+      id: profiles.id,
+      email: profiles.email,
+      fullName: profiles.fullName,
+      avatarUrl: profiles.avatarUrl,
+      tagline: profiles.tagline,
+      subscriptionTier: profiles.subscriptionTier,
+      subscriptionStatus: profiles.subscriptionStatus,
+      onboardingCompleted: profiles.onboardingCompleted,
+      onboardingStep: profiles.onboardingStep,
+      experienceLevel: profiles.experienceLevel,
+      goals: profiles.goals,
+      productUsage: profiles.productUsage,
+      role: profiles.role,
+      activeOrgId: profiles.activeOrgId,
+      createdAt: profiles.createdAt,
+      updatedAt: profiles.updatedAt,
+    })
     .from(profiles)
     .where(eq(profiles.id, context.user.effectiveUserId));
 

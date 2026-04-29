@@ -111,6 +111,7 @@
 ### 🧠 AI & Intelligence
 
 - **Graphify Knowledge Graph** — Integrate AST-level codebase mapping via Graphify to eliminate AI agent hallucination and reduce token usage up to 71.5x
+- **Agent-Native Architecture** — Ship with `AGENTS.md` and `CLAUDE.md` (for Claude Code) along with the `.agents/` folder containing standardized skills and workflows for zero-hallucination AI development
 - **Universal AI Provider Adapter** — `getAIProvider()` factory supports 4 providers: Gemini, OpenAI, Anthropic, and DeepSeek
 - **Core Capabilities** — Deliver `streamChat()` (SSE), `classifyIntent()` (multilingual), and `generateStructuredOutput()` (typed JSON) across 4 providers
 - **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with an admin-managed knowledge base
@@ -135,7 +136,7 @@
 
 - **Overview Dashboard** — Display KPI metric cards, revenue area charts, and activity bar charts via Recharts
 - **Dynamic Chart Loading** — Use `next/dynamic` for Recharts to save ~100-150KB
-- **Recharts Hydration Safety** — `ResponsiveContainer` uses `minWidth={0}`, `minHeight={0}`, and `mounted` state guards
+- **Recharts Hydration Safety** — Mandate `ChartContainer` for all visualizations to eliminate hydration mismatches and remove deprecated manual `ResponsiveContainer` / `mounted` state guards
 - **Pricing Render Parallelization** — Resolve authenticated pricing profile, lifetime purchase, and subscription reads with `Promise.all()` and commit one derived billing context state update
 - **Stable Next.js Configuration** — Strip unstable Next.js config keys after plugin composition so production builds do not depend on `experimental` flags
 - **Performance Regression Tests** — Add static contract tests for pricing parallelization, explicit projections, bounded webhook log limits, fixed image sizing, and stable Next.js config
@@ -347,7 +348,7 @@
 - **LazyMotion** — Reduce bundle size by ~85KB via `domAnimation`
 - **Dynamic Imports** — Load Recharts, PDF generation, and Scalar API docs on-demand
 - **Server-Only** — Keep `@react-pdf/renderer` server-side for ~200KB savings
-- **Parallel Queries** — Use `Promise.all` for independent operations
+- **Parallel Queries & Projections** — Use `Promise.all` for independent DB reads and explicit column projections to collapse TTFB
 - **O(1) Pricing Lookups** — Use lazily-initialized `Map` for price-ID-to-tier resolution
 - **Request-Level Caching** — Use React `cache()` to deduplicate DB queries
 - **3-Tier Indexing** — Deploy partial, composite, and single-column indexes for performance
@@ -368,6 +369,7 @@
 ### 🧪 Testing
 
 - **Unit Tests (Vitest)** — Cover 865+ test definitions across 75+ unit test files; mock boundaries and test real code
+- **Timeout Headroom** — Set 15,000ms global Vitest timeout to eliminate intermittent OS-level module resolution flakiness on dynamic imports
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Regression Coverage** — Assert API/action surfaces do not return Zod `flatten()` details or raw checkout/passkey/provider error messages

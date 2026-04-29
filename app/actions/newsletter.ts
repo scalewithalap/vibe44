@@ -107,7 +107,7 @@ export async function subscribeToNewsletter(
 
     // 4. Check for existing entry (idempotent — no error on duplicate)
     const existing = await db
-      .select()
+      .select({ id: newsletterSubscribers.id })
       .from(newsletterSubscribers)
       .where(eq(newsletterSubscribers.email, normalizedEmail))
       .limit(1);
@@ -151,7 +151,14 @@ export async function getNewsletterSubscribers(): Promise<
 
     const [subscribers, countResult] = await Promise.all([
       db
-        .select()
+        .select({
+          id: newsletterSubscribers.id,
+          email: newsletterSubscribers.email,
+          source: newsletterSubscribers.source,
+          status: newsletterSubscribers.status,
+          unsubscribedAt: newsletterSubscribers.unsubscribedAt,
+          createdAt: newsletterSubscribers.createdAt,
+        })
         .from(newsletterSubscribers)
         .orderBy(desc(newsletterSubscribers.createdAt))
         .limit(500),

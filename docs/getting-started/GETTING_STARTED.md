@@ -185,7 +185,7 @@ Demo data populates the dashboard out of the box. When ready:
 
 | Goal               | Read                                               |
 | :----------------- | :------------------------------------------------- |
-| AI Agent Setup     | [GRAPHIFY.md](../ai/GRAPHIFY.md)                   |
+| AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md) |
 | Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) |
 | Branding & theming | [CUSTOMIZATION.md](CUSTOMIZATION.md)               |
 | Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)         |

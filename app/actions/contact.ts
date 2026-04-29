@@ -192,7 +192,19 @@ export async function getContactSubmissions(): Promise<
 
     const [submissions, countResult] = await Promise.all([
       db
-        .select()
+        .select({
+          id: contactSubmissions.id,
+          name: contactSubmissions.name,
+          email: contactSubmissions.email,
+          phone: contactSubmissions.phone,
+          subject: contactSubmissions.subject,
+          message: contactSubmissions.message,
+          status: contactSubmissions.status,
+          adminNotes: contactSubmissions.adminNotes,
+          browser: contactSubmissions.browser,
+          os: contactSubmissions.os,
+          createdAt: contactSubmissions.createdAt,
+        })
         .from(contactSubmissions)
         .orderBy(desc(contactSubmissions.createdAt))
         .limit(200),
@@ -233,7 +245,19 @@ export async function getContactSubmissionById(
     }
 
     const [submission] = await db
-      .select()
+      .select({
+        id: contactSubmissions.id,
+        name: contactSubmissions.name,
+        email: contactSubmissions.email,
+        phone: contactSubmissions.phone,
+        subject: contactSubmissions.subject,
+        message: contactSubmissions.message,
+        status: contactSubmissions.status,
+        adminNotes: contactSubmissions.adminNotes,
+        browser: contactSubmissions.browser,
+        os: contactSubmissions.os,
+        createdAt: contactSubmissions.createdAt,
+      })
       .from(contactSubmissions)
       .where(eq(contactSubmissions.id, id))
       .limit(1);

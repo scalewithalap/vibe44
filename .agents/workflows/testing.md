@@ -94,26 +94,26 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 
 865+ test definitions across 75+ unit test files.
 
-| Category | Coverage |
-| :-- | :-- |
-| Actions | auth, billing, MFA, passkeys, project deletion |
-| API Routes | route contracts, OpenAPI, upload, billing portal |
-| Auth | CSRF, middleware, expiry, MFA/session behavior |
-| Payments | DB sync, checkout, product mapping, provider factory, 5 webhooks |
-| Security | SSRF, crypto, headers, URL validation, audit regressions |
-| Services | account deletion, billing usage, downloads, AI, email, qstash, ratelimit, analytics, provider health |
-| Validations | project, admin, shared validation schemas |
-| Utilities | config, formatting, client IP, SEO, onboarding constants |
+| Category    | Coverage                                                                                             |
+| :---------- | :--------------------------------------------------------------------------------------------------- |
+| Actions     | auth, billing, MFA, passkeys, project deletion                                                       |
+| API Routes  | route contracts, OpenAPI, upload, billing portal                                                     |
+| Auth        | CSRF, middleware, expiry, MFA/session behavior                                                       |
+| Payments    | DB sync, checkout, product mapping, provider factory, 5 webhooks                                     |
+| Security    | SSRF, crypto, headers, URL validation, audit regressions                                             |
+| Services    | account deletion, billing usage, downloads, AI, email, qstash, ratelimit, analytics, provider health |
+| Validations | project, admin, shared validation schemas                                                            |
+| Utilities   | config, formatting, client IP, SEO, onboarding constants                                             |
 
 ### E2E Tests (`tests/e2e/`)
 
 9 spec files plus 2 infrastructure files.
 
-| Area | Files |
-| :-- | :-- |
-| Public/auth | `auth.spec.ts`, `checkout.spec.ts`, `example.spec.ts` |
-| Authenticated | `admin.spec.ts`, `billing.spec.ts`, `org-invite.spec.ts`, `account-deletion.spec.ts`, `mfa.spec.ts`, `passkeys.spec.ts` |
-| Infrastructure | `auth.setup.ts`, `fixtures.ts` |
+| Area           | Files                                                                                                                   |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| Public/auth    | `auth.spec.ts`, `checkout.spec.ts`, `example.spec.ts`                                                                   |
+| Authenticated  | `admin.spec.ts`, `billing.spec.ts`, `org-invite.spec.ts`, `account-deletion.spec.ts`, `mfa.spec.ts`, `passkeys.spec.ts` |
+| Infrastructure | `auth.setup.ts`, `fixtures.ts`                                                                                          |
 
 Playwright projects:
 
@@ -122,6 +122,7 @@ Playwright projects:
 
 ## Unit-Test Rules
 
+- **Timeout Headroom:** Set testTimeout to `15000` (15s) in Vitest config to prevent intermittent OS-level timeouts during dynamic module resolution (`vi.resetModules()`).
 - Mock boundaries, test real code.
 - Define `vi.mock()` calls before importing the module under test.
 - Use aliased paths matching `vitest.config.ts`.

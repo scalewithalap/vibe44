@@ -82,7 +82,7 @@ Follow `.agents/skills/frontend/SKILL.md`. Essentials:
 - Forms: `FloatingLabelInput`.
 - Sidebar: scoped `group/name` namespaces.
 - Images: `style={{ width: "auto", height: "auto" }}` for `next/image` logos.
-- Charts: `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}`, and mounted guard.
+- Charts: `ChartContainer` to ensure hydration stability and proper responsive scaling without manual mounted guards.
 - Buttons: minimum 44px hit target.
 
 ## Backend Patterns

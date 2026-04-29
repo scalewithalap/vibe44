@@ -39,7 +39,7 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 | ⚖️**Expensive legal**        | $2,000–5,000+ for Privacy Policy + Terms                          | **AI Legal Generator** — Gemini-powered, versioned, consent-tracked.                                                                                                      |
 | 🧠**No AI infra**            | Chat + RAG + voice = 2–4 weeks from scratch                       | **Gemini Chat + RAG + ElevenLabs/Murf Voice** — multi-turn, pgvector embeddings, 29+ language voice. Day 1.                                                               |
 | 🔒**Security afterthought**  | ~47% of cyberattacks target small businesses (Verizon DBIR)       | **Enterprise security from Day 1** — RLS on 32 SQL tables, edge + 56+ route-level rate-limited API route files, circuit breaker, OWASP Top 10 (2025) compliant.           |
-| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `.agents/skills/` + `.agents/workflows/` = zero hallucination.                                                                            |
+| 🤖**AI tools hallucinate**   | No architectural context = broken code                            | **Agent-Native Architecture** — `AGENTS.md`, `CLAUDE.md` (for Claude Code), along with the `.agents/` folder (skills, workflows) = zero hallucination.                    |
 
 ## 💎 Stack Value Breakdown
 
@@ -118,7 +118,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
 
-**Performance posture:** production config avoids unstable Next.js flags; billing/pricing reads parallelize independent work; Drizzle reads use explicit projections; webhook admin lists clamp to 100 rows; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
+**Performance posture:** production config avoids unstable Next.js flags; independent reads parallelize via Promise.all(); Drizzle reads use explicit projections; webhook admin lists clamp to 100 rows; hydration-stable ChartContainer; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
 
 ---
 
@@ -260,33 +260,33 @@ Full-featured admin panel at `/super-admin` — no third-party tools:
 
 Security isn't a feature you add later. It's in every layer:
 
-| Layer                    | Implementation                                                                             | Protects Against                                         |
-| :----------------------- | :----------------------------------------------------------------------------------------- | :------------------------------------------------------- |
-| **RLS**                  | Policies on all 32 tables                                                                  | Data isolation between users/tenants                     |
-| **API Key Hashing**      | SHA-256 with salt + prefix-only storage                                                    | Zero plaintext exposure of developer keys                |
-| **Edge Rate Limiting**   | Upstash Redis at middleware; fail-closed in production                                     | DDoS, brute force, credential stuffing                   |
-| **Circuit Breaker**      | Auto IP ban after 5 violations                                                             | Persistent attackers                                     |
-| **CSP Headers**          | Nonce-based via `proxy.ts` + `'strict-dynamic'`                                            | XSS, code injection, clickjacking                        |
-| **Webhook Verification** | HMAC-SHA256 signature validation                                                           | Forged webhook attacks                                   |
-| **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings                             | SQLi, XSS, malformed data                                |
-| **Error Containment**    | Generic translated API/action failures; no Zod `flatten()` payloads or raw provider errors | Schema disclosure, noisy UX, support escalations         |
-| **Session Management**   | Supabase Auth with auto-refresh                                                            | Session hijacking, token expiry                          |
-| **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                | Unauthorized background job execution                    |
-| **Step-Up Auth**         | Password re-verification for high-risk actions                                             | Account takeover, unauthorized downgrades                |
-| **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                                             | MFA bypass                                               |
+| Layer                    | Implementation                                                                                                                                                                                                                   | Protects Against                                         |
+| :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------- |
+| **RLS**                  | Policies on all 32 tables                                                                                                                                                                                                        | Data isolation between users/tenants                     |
+| **API Key Hashing**      | SHA-256 with salt + prefix-only storage                                                                                                                                                                                          | Zero plaintext exposure of developer keys                |
+| **Edge Rate Limiting**   | Upstash Redis at middleware; fail-closed in production                                                                                                                                                                           | DDoS, brute force, credential stuffing                   |
+| **Circuit Breaker**      | Auto IP ban after 5 violations                                                                                                                                                                                                   | Persistent attackers                                     |
+| **CSP Headers**          | Nonce-based via `proxy.ts` + `'strict-dynamic'`                                                                                                                                                                                  | XSS, code injection, clickjacking                        |
+| **Webhook Verification** | HMAC-SHA256 signature validation                                                                                                                                                                                                 | Forged webhook attacks                                   |
+| **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings                                                                                                                                                                   | SQLi, XSS, malformed data                                |
+| **Error Containment**    | Generic translated API/action failures; no Zod `flatten()` payloads or raw provider errors                                                                                                                                       | Schema disclosure, noisy UX, support escalations         |
+| **Session Management**   | Supabase Auth with auto-refresh                                                                                                                                                                                                  | Session hijacking, token expiry                          |
+| **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                                                                                                                                                      | Unauthorized background job execution                    |
+| **Step-Up Auth**         | Password re-verification for high-risk actions                                                                                                                                                                                   | Account takeover, unauthorized downgrades                |
+| **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done                                                                                                                                                                                   | MFA bypass                                               |
 | **CSRF Protection**      | HMAC-bound double-submit cookie with root-level client context, authenticated page-route token seeding, `csrfFetch()` for browser mutations, and same-origin oRPC CSRF headers; guest chat remains public only without a session | Cross-site request forgery                               |
-| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time admin/target revalidation        | Local cookie tampering and stale target privilege drift   |
-| **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs | Server-Side Request Forgery                              |
-| **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                      | Cross-site scripting (XSS)                               |
-| **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code                             | Predictable token generation                             |
-| **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                                                 | Credit inflation via negatives                           |
-| **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                                              | Privilege escalation                                     |
-| **Cursor Pagination**    | All admin queries cursor-based                                                             | Memory exhaustion                                        |
-| **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK                                   | User-fabricated or negative invoices                     |
-| **Storage Scoping**      | `post-images` INSERT scoped to user folder; upload object extensions derive from validated MIME type | Cross-user file uploads and active-content confusion      |
-| **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                        | Deploying broken code                                    |
-| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards + fail-closed paid account deletion            | Prevents accidental data loss and paid entitlement drift |
-| **Resource Gating**      | Tier-based limits enforced in UI + server-side                                             | Prevents resource exhaustion                             |
+| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time admin/target revalidation                                                                                                                                              | Local cookie tampering and stale target privilege drift  |
+| **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs                                                                                                                                       | Server-Side Request Forgery                              |
+| **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                                                                                                                                                            | Cross-site scripting (XSS)                               |
+| **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code                                                                                                                                                                   | Predictable token generation                             |
+| **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                                                                                                                                                                                       | Credit inflation via negatives                           |
+| **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                                                                                                                                                                                    | Privilege escalation                                     |
+| **Cursor Pagination**    | All admin queries cursor-based                                                                                                                                                                                                   | Memory exhaustion                                        |
+| **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK                                                                                                                                                                         | User-fabricated or negative invoices                     |
+| **Storage Scoping**      | `post-images` INSERT scoped to user folder; upload object extensions derive from validated MIME type                                                                                                                             | Cross-user file uploads and active-content confusion     |
+| **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                                                                                                                                                              | Deploying broken code                                    |
+| **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards + fail-closed paid account deletion                                                                                                                                                  | Prevents accidental data loss and paid entitlement drift |
+| **Resource Gating**      | Tier-based limits enforced in UI + server-side                                                                                                                                                                                   | Prevents resource exhaustion                             |
 
 > 🔒 **Zero critical vulnerabilities.** Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)
 
@@ -296,7 +296,7 @@ Security isn't a feature you add later. It's in every layer:
 | :-------------------------------- | :------------------------------------------------------------------------------------------------------------- |
 | **A01** Broken Access Control     | SSRF validator (`lib/security/ssrf.ts`) — blocks private IPs, cloud metadata, non-HTTP schemes; 25+ unit tests |
 | **A02** Security Misconfiguration | Build-time env validation (`scripts/validate-config.ts`); 9 HTTP header tests                                  |
-| **A03** Supply Chain              | `npm run security:audit` in CI; CycloneDX SBOM via `npm run sbom`; Dependabot; `.npmrc` audit config            |
+| **A03** Supply Chain              | `npm run security:audit` in CI; CycloneDX SBOM via `npm run sbom`; Dependabot; `.npmrc` audit config           |
 | **A04** Cryptographic Failures    | `lib/security/crypto.ts` replaces all `Math.random()` in server code; 12-secret key rotation                   |
 | **A05** SSRF                      | LLM prompt injection audit; SSRF defense-in-depth via `ssrf.ts`                                                |
 | **A06** Insecure Design           | STRIDE threat model with 6 abuse case scenarios                                                                |
@@ -316,6 +316,8 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 Designed from the ground up for AI-assisted development. Your AI coding assistant (Cursor, Trae, Copilot, Windsurf, Gemini CLI, Claude Code, Antigravity, Codex, Jules) reads `.agents/` and immediately understands your entire architecture:
 
 ```
+AGENTS.md                               # Root agent instruction contract
+CLAUDE.md                               # Persistent instruction manual for Claude Code
 .agents/
 ├── rules/
 │   └── system-prompt.md                # Always-on system prompt (role, anti-hallucination, verification)
@@ -389,23 +391,23 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer          | Technology                                              | Why                                                                                                                     |
-| :------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------- |
-| **Framework**  | Next.js 16 (App Router)                                 | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.            |
-| **Styling**    | Tailwind v4 + shadcn/ui                                 | Native CSS approach. Component ownership (no npm dependency).                                                           |
-| **Language**   | TypeScript 6 (Strict) + Zod                             | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                         |
-| **Database**   | Supabase (PostgreSQL 15)                                | RLS. Realtime. pgvector. Auth. One provider.                                                                            |
-| **ORM**        | Drizzle ORM                                             | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                      |
-| **Payments**   | Universal Adapter                                       | Strategy Pattern — 5 providers. Swap via env var.                                                                       |
-| **Email**      | Universal Adapter (SendGrid, Resend, Postmark, Brevo)   | Deliverability + DX. Swap via env var. 13 i18n-ready React Email templates. Canonical provider imports keep tests isolated from live network providers. |
-| **AI**         | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek) | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.                         |
-| **Embeddings** | `gemini-embedding-2-preview`                            | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                               |
-| **Voice**      | ElevenLabs + Murf AI + Web Audio API                    | High-quality TTS via both providers; STT requires ElevenLabs.                                                           |
-| **Queue**      | Upstash QStash                                          | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                             |
-| **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.              |
-| **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                       |
-| **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection. |
-| **Performance**| RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel billing reads, bounded list queries, LazyMotion, dynamic charts, fixed image ratios. |
+| Layer           | Technology                                                  | Why                                                                                                                                                     |
+| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Framework**   | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                            |
+| **Styling**     | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                                           |
+| **Language**    | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                                         |
+| **Database**    | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                            |
+| **ORM**         | Drizzle ORM                                                 | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                                                      |
+| **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                       |
+| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Deliverability + DX. Swap via env var. 13 i18n-ready React Email templates. Canonical provider imports keep tests isolated from live network providers. |
+| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.                                                         |
+| **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                               |
+| **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                           |
+| **Queue**       | Upstash QStash                                              | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                                                             |
+| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.                                              |
+| **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                       |
+| **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                                 |
+| **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.             |
 
 ---
 
@@ -640,24 +642,24 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ## ⚖️ How Vibe44 Compares
 
-| Feature                     |          Vibe44          |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
-| :-------------------------- | :----------------------: | :------------: | :------------: | :------------: | :-------: |
-| **Multi-Payment Provider**  |     ✅ 5, swappable      | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
-| **Knowledge Graph (AI)**    | ✅ Graphify (71.5x save) |       ❌       |       ❌       |       ❌       | ⏳ Months |
-| **AI Chat + RAG**           |   ✅ Gemini + pgvector   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
-| **Voice Chat (TTS/STT)**    |  ✅ ElevenLabs/Murf AI   |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Glassmorphism Design**    |       ✅ Complete        |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
-| **AI Agent Architecture**   |   ✅ SKILL + Workflows   |       ❌       |       ⚠️       |       ❌       |    ❌     |
-| **RLS**                     |     ✅ All 32 tables     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
-| **Multi-Tenancy / Orgs**    |       ✅ Full RBAC       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
-| **Affiliate System**        |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Dashboard Analytics**     |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
-| **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 865+ test definitions across 75+ unit test files + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
-| **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
-| **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
+| Feature                     |                          Vibe44                          |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
+| :-------------------------- | :------------------------------------------------------: | :------------: | :------------: | :------------: | :-------: |
+| **Multi-Payment Provider**  |                     ✅ 5, swappable                      | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
+| **Knowledge Graph (AI)**    |                 ✅ Graphify (71.5x save)                 |       ❌       |       ❌       |       ❌       | ⏳ Months |
+| **AI Chat + RAG**           |                   ✅ Gemini + pgvector                   |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
+| **Voice Chat (TTS/STT)**    |                  ✅ ElevenLabs/Murf AI                   |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Glassmorphism Design**    |                       ✅ Complete                        |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
+| **AI Agent Architecture**   |                 ✅ AGENTS.md + Workflows                 |       ❌       |       ⚠️       |       ❌       |    ❌     |
+| **RLS**                     |                     ✅ All 32 tables                     |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
+| **Multi-Tenancy / Orgs**    |                       ✅ Full RBAC                       |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
+| **Affiliate System**        |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **Dashboard Analytics**     |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **oRPC Type-Safe API**      |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
+| **AI Legal Generator**      |                            ✅                            |       ❌       |       ❌       |       ❌       |    ❌     |
+| **Admin Dashboard**         |                 ✅ Full + Impersonation                  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
+| **E2E + Unit Tests + CI**   | ✅ 865+ test definitions across 75+ unit test files + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **Rate Limiting + Breaker** |                     ✅ Edge + Redis                      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
+| **Seat-Based Billing**      |                  ✅ Stripe-native + DB                   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 
 > 💡 We respect Supastarter — solid kit. The difference is depth: AI infrastructure (RAG, voice, legal gen), premium design system, affiliate engine, 9-provider analytics, and 15+ features they don't ship. Compare: [supastarter.dev](https://supastarter.dev)
 

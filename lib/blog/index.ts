@@ -128,7 +128,12 @@ function mapRowToBlogPost(
  */
 export async function getAllCategories(): Promise<BlogCategory[]> {
   const rows = await db
-    .select()
+    .select({
+      id: blogCategories.id,
+      name: blogCategories.name,
+      slug: blogCategories.slug,
+      icon: blogCategories.icon,
+    })
     .from(blogCategories)
     .orderBy(asc(blogCategories.name));
 
