@@ -6,11 +6,6 @@ argument-hint: "[route-path]"
 
 # Add API Route
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,7 +15,7 @@ argument-hint: "[route-path]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · `.agents/skills/backend/SKILL.md`
+> ðŸ“– **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) Â· `.agents/skills/backend/SKILL.md`
 
 ## Decision: Server Action vs API Route
 
@@ -71,6 +66,9 @@ const querySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+// Route reads must project explicit columns and clamp caller-controlled
+// pagination before Drizzle executes. Cursor pages cap at 100 rows; offset
+// pages cap at 200 rows unless the domain requires a lower limit.
 export async function POST(request: NextRequest) {
   try {
     // 1. Enforce Rate Limiting (MANDATORY)
@@ -188,7 +186,7 @@ export async function POST(request: NextRequest) {
 ```typescript
 import { logApiUsage } from "@/lib/analytics/api-usage";
 
-// Fire-and-forget — never throws, never blocks response
+// Fire-and-forget â€” never throws, never blocks response
 logApiUsage({
   userId: user?.id,
   endpoint: "/api/your-route",

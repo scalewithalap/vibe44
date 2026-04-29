@@ -118,6 +118,8 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
 
+**Performance posture:** production config avoids unstable Next.js flags; billing/pricing reads parallelize independent work; Drizzle reads use explicit projections; webhook admin lists clamp to 100 rows; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
+
 ---
 
 ## ✨ Features
@@ -403,6 +405,7 @@ Every technology choice is strategic:
 | **Analytics**  | Universal Adapter (9 providers)                         | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.              |
 | **Rate Limit** | Upstash Redis                                           | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                       |
 | **i18n**       | next-intl (EN/ES/FR)                                    | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection. |
+| **Performance**| RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel billing reads, bounded list queries, LazyMotion, dynamic charts, fixed image ratios. |
 
 ---
 
@@ -652,7 +655,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**      |       ✅ Built-in        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |            ✅            |       ❌       |       ❌       |       ❌       |    ❌     |
 | **Admin Dashboard**         | ✅ Full + Impersonation  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 850+ test definitions across 75+ unit test files + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **E2E + Unit Tests + CI**   | ✅ 865+ test definitions across 75+ unit test files + CI  |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |     ✅ Edge + Redis      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |  ✅ Stripe-native + DB   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

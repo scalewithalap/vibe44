@@ -158,6 +158,17 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 
 ---
 
+### Pricing Render Contract
+
+`components/marketing/common/pricing-section.tsx` remains a Client Component only because it owns billing interval state, authenticated checkout controls, and browser Supabase reads. When editing it:
+
+1. Keep independent profile, lifetime purchase, and subscription reads inside one `Promise.all()` block.
+2. Keep Supabase projections limited to fields the pricing UI renders or derives.
+3. Commit the derived billing context with one state update.
+4. Preserve the signed-out/failed-read empty context so checkout copy and disabled states remain deterministic.
+
+---
+
 ## Component Inventory & Routing
 
 > 📖 **Full component listing:** See [references/component-inventory.md](references/component-inventory.md) for all 57 UI primitives, dashboard, marketing, auth, provider, and global components.

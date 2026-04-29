@@ -7,11 +7,6 @@ argument-hint: "[table-name]"
 
 # Database Migration
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -21,7 +16,7 @@ argument-hint: "[table-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md) · [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md) (RLS patterns)
+> ðŸ“– **Reference:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md) Â· [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md) (RLS patterns)
 
 ## 1. Update Schema
 
@@ -66,7 +61,7 @@ WITH CHECK ((select auth.uid()) = user_id);
 
 ## 4. Apply RLS
 
-Execute policies in Supabase Dashboard → SQL Editor.
+Execute policies in Supabase Dashboard â†’ SQL Editor.
 
 ## 5. Add Indexes
 
@@ -109,7 +104,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS purchases_provider_payment_id_unique
 
 **Single-column** only when NOT the leading column of an existing composite.
 
-> ⚠️ NEVER add a single-column index if the column already leads a composite. ALWAYS sync between Drizzle schema and `supabase/schema.sql`.
+> âš ï¸ NEVER add a single-column index if the column already leads a composite. ALWAYS sync between Drizzle schema and `supabase/schema.sql`.
 
 ## 6. Generate Types
 

@@ -6,11 +6,6 @@ argument-hint: "[ticket-scope]"
 
 # Manage Support Tickets
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.

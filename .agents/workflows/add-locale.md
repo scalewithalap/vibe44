@@ -6,11 +6,6 @@ argument-hint: "[locale-code]"
 
 # Add Locale
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,7 +15,7 @@ argument-hint: "[locale-code]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** `.agents/skills/i18n/SKILL.md` (full architecture) · `lib/config/app.ts` (i18n section) · `lib/i18n/routing.ts`
+> ðŸ“– **Reference:** `.agents/skills/i18n/SKILL.md` (full architecture) Â· `lib/config/app.ts` (i18n section) Â· `lib/i18n/routing.ts`
 
 ## Prerequisites
 
@@ -40,8 +35,8 @@ i18n: {
   defaultLocale: "en" as const,
   localeNames: {
     en: "English",
-    es: "Español",
-    fr: "Français",
+    es: "EspaÃ±ol",
+    fr: "FranÃ§ais",
     NEW_LOCALE: "Native Name", // e.g. "Deutsch" for de
   } as Record<string, string>,
 },
@@ -57,7 +52,7 @@ Create `NEW_LOCALE.ts` in ALL 14 sub-module directories plus root aggregator.
 cp locales/frontend/en.ts locales/frontend/NEW_LOCALE.ts
 ```
 
-Copy `en.ts` → `NEW_LOCALE.ts` in each sub-module:
+Copy `en.ts` â†’ `NEW_LOCALE.ts` in each sub-module:
 
 `admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, `support/`
 
@@ -75,7 +70,7 @@ Translate every value inside the new file.
 
 ### 4. Verify Routing
 
-Open `i18n/routing.ts` — confirm it reads from `config.i18n.locales` dynamically. No manual change needed.
+Open `i18n/routing.ts` â€” confirm it reads from `config.i18n.locales` dynamically. No manual change needed.
 
 ### 5. Build & Type Check
 

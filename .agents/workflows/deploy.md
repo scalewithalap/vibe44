@@ -6,11 +6,6 @@ disable-model-invocation: true
 
 # Deploy
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,7 +15,7 @@ disable-model-invocation: true
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** [docs/operations/DEPLOYMENT.md](../../docs/operations/DEPLOYMENT.md) · [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
+> ðŸ“– **Reference:** [docs/operations/DEPLOYMENT.md](../../docs/operations/DEPLOYMENT.md) Â· [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
 
 ## Prerequisites
 
@@ -89,6 +84,6 @@ railway run npm run db:push
 - [ ] AI chat responds correctly
 - [ ] Voice features work (if ElevenLabs configured)
 - [ ] Murf voice fetches reject private/metadata `audioFile` URLs if Murf is configured
-- [ ] Security headers present (Network → Response Headers)
+- [ ] Security headers present (Network â†’ Response Headers)
 - [ ] CSP policy not blocking resources
 - [ ] Setup wizard dry-run succeeds without writing env files if the wizard package changed

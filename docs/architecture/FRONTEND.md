@@ -145,6 +145,17 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 ```
 
 > **Rule:** If you use CSS (like Flexbox or grid) that might constrain the image layout, you must use `style={{ width: "auto", height: "auto" }}`. Ensure the `width` and `height` props precisely match the intrinsic ratio of the source asset (e.g., `1364x256` scales to `135x25`).
+
+### Pricing Render Contract
+
+`components/marketing/common/pricing-section.tsx` is intentionally a Client Component because it owns billing interval controls, authenticated checkout state, and provider-backed plan actions. Its authenticated billing reads are parallelized with `Promise.all()` and committed through one `PricingBillingContext` state update. This avoids a profile -> purchase -> subscription waterfall and prevents three independent render commits during pricing-page hydration.
+
+Required invariants:
+
+1. Keep profile, lifetime purchase, and active subscription reads independent unless a future data dependency is proven in code.
+2. Keep Supabase reads projected to the exact fields consumed by the pricing UI.
+3. Commit derived billing state once per auth refresh.
+4. Preserve the empty billing context fallback for signed-out and failed-read states.
 |
 | ### Layout Synchronization (CSS Variables)
 |
@@ -438,8 +449,9 @@ export function MyForm() {
 | No barrel re-exports | Import from specific component files              |
 | Dynamic imports      | `next/dynamic` for heavy below-fold components    |
 | Tree-shaking         | `import { Search } from "lucide-react"` (not `*`) |
-| Image optimization   | `next/image` with explicit dimensions             |
+| Image optimization   | `next/image` with explicit dimensions and `style={{ width: "auto", height: "auto" }}` on fixed-aspect assets |
 | Font optimization    | `next/font/google` with `display: "swap"`         |
+| Stable config        | Production config strips unstable Next.js keys after plugin composition |
 
 ---
 

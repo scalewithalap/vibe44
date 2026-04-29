@@ -6,11 +6,6 @@ argument-hint: "[component-name]"
 
 # Add UI Component
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,7 +15,7 @@ argument-hint: "[component-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** `.agents/skills/frontend/SKILL.md` (design system) · `.agents/skills/i18n/SKILL.md` (translation keys)
+> ðŸ“– **Reference:** `.agents/skills/frontend/SKILL.md` (design system) Â· `.agents/skills/i18n/SKILL.md` (translation keys)
 
 ## 1. Check Existing Components
 
@@ -54,7 +49,7 @@ argument-hint: "[component-name]"
  * [COMPONENT NAME]
  * =============================================================================
  *
- * DESIGN: Glassmorphism 2.0 — [brief visual description]
+ * DESIGN: Glassmorphism 2.0 â€” [brief visual description]
  *
  * @example
  * <ComponentName prop="value" />
@@ -136,7 +131,7 @@ import { CornerDownLeft } from "lucide-react";
 ### Loading States
 
 ```tsx
-<span className="ml-0.5 animate-spin">⏳</span>
+<span className="ml-0.5 animate-spin">â³</span>
 ```
 
 ### Mobile & Responsiveness (320px Safe)
@@ -194,16 +189,19 @@ npm run lint
 - [ ] Mobile-First Bounds: No strict `w-[Xpx]`, utilizes `w-full max-w-[X]`
 - [ ] Input Ergonomics: Uses `text-base` on mobile to prevent iOS Zoom
 - [ ] Grid Stacking: Grids default to `grid-cols-1` or `flex-col` natively
-- [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) — each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
+- [ ] Dark Mode Audit: Scanned for hardcoded light-mode classes (`bg-white`, `bg-slate-50`, `border-slate-200`, `bg-white/50`) â€” each has a corresponding `dark:` override (`dark:bg-slate-950`, `dark:border-white/5`, `dark:bg-white/5`)
 - [ ] Interactive controls meet the 44px minimum target (`min-h-11`; icon-only `size-11`)
 - [ ] Recharts `ResponsiveContainer` uses `minWidth={0}`, `minHeight={0}`, and a mounted guard
+- [ ] Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}`
+- [ ] Heavy below-the-fold components use `next/dynamic` or provider-level lazy loading
+- [ ] Independent client reads use `Promise.all()` and commit one derived state update when they represent one UI context
 - [ ] Dark Mode Assets: Non-logo images/illustrations have dark variants or CSS `filter`/`invert`
 - [ ] Sidebar-Aware: If component enters `AppSidebar`, supports `group-data-[collapsible=icon]:hidden` for compact rendering
 - [ ] JSDoc with `DESIGN:` line
 - [ ] ALL user-facing strings use translation keys
 - [ ] Enter key support on dialogs/modals
 - [ ] `CornerDownLeft` indicator on action buttons
-- [ ] Loading states use spinning `⏳` emoji
+- [ ] Loading states use spinning `â³` emoji
 - [ ] Overlay Scrollability: Mobile overlays (hamburger menu, modals) use `max-h-[calc(100vh-*)]` + `overflow-y-auto` to prevent viewport cutoff
 - [ ] Footer Brand Centering: Brand columns in footer center on mobile (`items-center text-center lg:items-start lg:text-left`)
 - [ ] Newsletter / Marketing Form i18n: Placeholders and submit buttons use translation keys, not hardcoded strings

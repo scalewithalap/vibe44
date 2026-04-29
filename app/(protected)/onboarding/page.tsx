@@ -251,6 +251,7 @@ export default function OnboardingPage() {
           width={200}
           height={200}
           className="w-32 object-contain"
+          style={{ width: "auto", height: "auto" }}
         />
       </header>
 

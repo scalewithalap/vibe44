@@ -43,6 +43,7 @@ residual_risk: skipped files, ambiguous edges, stale graph, or missing MCP avail
 - Prefer `graphify update .` after code changes instead of a full rebuild.
 - Read `GRAPH_REPORT.md` or `wiki/index.md` before making architecture claims from a graph.
 - Always distinguish EXTRACTED, INFERRED, and AMBIGUOUS edges in audit output.
+- Before modifying execution logic for performance, trace downstream dependencies with `query_graph`, `get_node`, `get_neighbors`, or `shortest_path`, then confirm the touched files directly from source.
 
 ## Usage
 

@@ -6,11 +6,6 @@ argument-hint: "[issue-description]"
 
 # Debugging
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,18 +15,18 @@ argument-hint: "[issue-description]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** [docs/getting-started/TROUBLESHOOTING_GUIDE.md](../../docs/getting-started/TROUBLESHOOTING_GUIDE.md)
+> ðŸ“– **Reference:** [docs/getting-started/TROUBLESHOOTING_GUIDE.md](../../docs/getting-started/TROUBLESHOOTING_GUIDE.md)
 
 ## Decision Tree
 
 ```
 Error Type?
-├── Build Error → Step 1
-├── Runtime Error → Step 2
-├── Database Error → Step 3
-├── Auth Error → Step 4
-├── Payment Error → Step 5
-└── i18n Error → Step 6
+â”œâ”€â”€ Build Error â†’ Step 1
+â”œâ”€â”€ Runtime Error â†’ Step 2
+â”œâ”€â”€ Database Error â†’ Step 3
+â”œâ”€â”€ Auth Error â†’ Step 4
+â”œâ”€â”€ Payment Error â†’ Step 5
+â””â”€â”€ i18n Error â†’ Step 6
 ```
 
 ## 1. Build Errors
@@ -48,13 +43,13 @@ npm run type-check
 | `Type 'X' is not assignable`     | Fix type mismatch (check schema types)                    |
 | `Property 'X' does not exist`    | Check column name in `lib/db/schema/` domain file         |
 | `'X' is declared but never used` | Remove unused imports or prefix with `_`                  |
-| `Module '"motion/react"' has no` | Use `m` not `motion` — `import { m } from "motion/react"` |
+| `Module '"motion/react"' has no` | Use `m` not `motion` â€” `import { m } from "motion/react"` |
 
 ## 2. Runtime Errors
 
 ### Environment Logger
 
-Use `lib/system/logger.ts` — auto-detects environment:
+Use `lib/system/logger.ts` â€” auto-detects environment:
 
 | Environment   | Behavior                         |
 | :------------ | :------------------------------- |
@@ -69,7 +64,7 @@ log.warn("Warning", { context: "module" });
 log.error("Error occurred", { error, context: "module" });
 ```
 
-> ❌ NEVER use raw `console.log` / `console.warn` / `console.error` in production code.
+> âŒ NEVER use raw `console.log` / `console.warn` / `console.error` in production code.
 
 ### Common Runtime Issues
 
@@ -85,10 +80,10 @@ log.error("Error occurred", { error, context: "module" });
 
 | Error Pattern                  | Fix                                                    |
 | :----------------------------- | :----------------------------------------------------- |
-| `relation "X" does not exist`  | Table not created — run `npm run db:push`              |
-| `permission denied for table`  | RLS blocking — check policies in `supabase/schema.sql` |
-| `duplicate key value violates` | Unique constraint hit — check insert logic             |
-| `column "X" does not exist`    | Schema drift — update migration, push again            |
+| `relation "X" does not exist`  | Table not created â€” run `npm run db:push`              |
+| `permission denied for table`  | RLS blocking â€” check policies in `supabase/schema.sql` |
+| `duplicate key value violates` | Unique constraint hit â€” check insert logic             |
+| `column "X" does not exist`    | Schema drift â€” update migration, push again            |
 
 // turbo
 Check database connectivity:
@@ -101,13 +96,13 @@ npx drizzle-kit studio
 
 | Issue                      | Check                                                           |
 | :------------------------- | :-------------------------------------------------------------- |
-| `requireUser()` throws     | User not authenticated — check middleware, Supabase session     |
+| `requireUser()` throws     | User not authenticated â€” check middleware, Supabase session     |
 | MFA loop                   | AAL check in middleware; `mfa.getAuthenticatorAssuranceLevel()` |
 | Passkey registration fails | WebAuthn API route returns proper challenge                     |
 | OAuth redirect fails       | `NEXT_PUBLIC_SITE_URL` matches domain; callback URL in provider |
 | Magic link not arriving    | Check email provider config; Supabase SMTP settings             |
 
-> 📖 **Deep Dive:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) · [docs/getting-started/TROUBLESHOOTING_GUIDE.md](../../docs/getting-started/TROUBLESHOOTING_GUIDE.md)
+> ðŸ“– **Deep Dive:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) Â· [docs/getting-started/TROUBLESHOOTING_GUIDE.md](../../docs/getting-started/TROUBLESHOOTING_GUIDE.md)
 
 ## 5. Payment Errors
 
@@ -122,14 +117,14 @@ npx drizzle-kit studio
 | Creem retries duplicate      | Confirm payload contains durable `event.id`; missing IDs must be rejected                 |
 | Checkout redirect fails      | Price IDs match provider; return URLs correct                                             |
 
-> 📖 **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md)
+> ðŸ“– **Deep Dive:** [docs/architecture/PAYMENTS.md](../../docs/architecture/PAYMENTS.md)
 
 ## 6. i18n Errors
 
 | Issue                          | Check                                                      |
 | :----------------------------- | :--------------------------------------------------------- |
 | Missing translation key        | Key exists in ALL 3 locale files; correct namespace used   |
-| `MISSING_MESSAGE`              | Namespace mismatch — check routing table in i18n SKILL.md  |
+| `MISSING_MESSAGE`              | Namespace mismatch â€” check routing table in i18n SKILL.md  |
 | Build fails on getTranslations | API route missing `export const dynamic = "force-dynamic"` |
 
 // turbo

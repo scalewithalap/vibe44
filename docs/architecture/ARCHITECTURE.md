@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                            |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                     |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
-| Testing         | Vitest + Playwright                     | 850+ test definitions across 75+ unit test files + E2E coverage |
+| Testing         | Vitest + Playwright                     | 865+ test definitions across 75+ unit test files + E2E coverage |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
 | Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
 
@@ -67,6 +67,19 @@ PostgreSQL (Supabase)
     ├── Drizzle ORM parameterizes all queries (SQL injection prevention)
     └── Indexes optimized for RLS admin checks + common patterns
 ```
+
+---
+
+## Performance Contracts
+
+The current performance hardening uses stable production primitives, not experimental framework flags:
+
+- Next.js config strips unstable keys after plugin composition; production builds must not depend on `experimental`.
+- Pricing auth/billing reads execute in parallel and commit one derived billing-context state update.
+- Drizzle reads use explicit projections to reduce payload size and avoid accidental over-fetching.
+- Admin webhook log reads clamp requested limits to 100 rows and project only fields needed by retry/list/detail views.
+- Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}` to prevent ratio warnings and layout shifts.
+- Heavy client libraries remain behind dynamic import or provider-level lazy loading: Recharts via chart wrappers, support chat widget via `next/dynamic`, and motion via `LazyMotion` + `domAnimation`.
 
 ---
 

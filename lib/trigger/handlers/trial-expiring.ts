@@ -48,7 +48,11 @@ export const trialExpiringTask = task({
     const parsed = TrialExpiringPayload.parse(payload);
 
     const [user] = await db
-      .select()
+      .select({
+        email: profiles.email,
+        fullName: profiles.fullName,
+        subscriptionTier: profiles.subscriptionTier,
+      })
       .from(profiles)
       .where(eq(profiles.id, parsed.userId))
       .limit(1);

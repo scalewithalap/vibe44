@@ -48,7 +48,11 @@ export async function handleTrialExpiring(
   try {
     // Get user profile
     const [user] = await db
-      .select()
+      .select({
+        email: profiles.email,
+        fullName: profiles.fullName,
+        subscriptionTier: profiles.subscriptionTier,
+      })
       .from(profiles)
       .where(eq(profiles.id, userId))
       .limit(1);

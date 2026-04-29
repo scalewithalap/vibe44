@@ -50,6 +50,33 @@ export interface WebhookLogStats {
   byEventType: { eventType: string; count: number }[];
 }
 
+const WEBHOOK_LOG_LIST_PROJECTION = {
+  id: webhookLogs.id,
+  provider: webhookLogs.provider,
+  eventType: webhookLogs.eventType,
+  eventId: webhookLogs.eventId,
+  status: webhookLogs.status,
+  httpStatus: webhookLogs.httpStatus,
+  errorMessage: webhookLogs.errorMessage,
+  attempts: webhookLogs.attempts,
+  maxAttempts: webhookLogs.maxAttempts,
+  processingTimeMs: webhookLogs.processingTimeMs,
+  createdAt: webhookLogs.createdAt,
+  lastAttemptAt: webhookLogs.lastAttemptAt,
+  nextRetryAt: webhookLogs.nextRetryAt,
+};
+
+const WEBHOOK_LOG_RETRY_PROJECTION = {
+  ...WEBHOOK_LOG_LIST_PROJECTION,
+  payload: webhookLogs.payload,
+  headers: webhookLogs.headers,
+  metadata: webhookLogs.metadata,
+};
+
+function clampWebhookLogLimit(limit: number): number {
+  return Math.max(1, Math.min(limit, 100));
+}
+
 // =============================================================================
 // LOG WEBHOOK DELIVERY
 // =============================================================================
@@ -141,7 +168,7 @@ export async function markWebhookFailed(
  */
 export async function getWebhooksToRetry(limit = 10) {
   return db
-    .select()
+    .select(WEBHOOK_LOG_RETRY_PROJECTION)
     .from(webhookLogs)
     .where(
       and(
@@ -151,7 +178,7 @@ export async function getWebhooksToRetry(limit = 10) {
       ),
     )
     .orderBy(webhookLogs.nextRetryAt)
-    .limit(limit);
+    .limit(clampWebhookLogLimit(limit));
 }
 
 /**
@@ -187,11 +214,11 @@ export async function getWebhookLogs(options?: {
   if (status) conditions.push(eq(webhookLogs.status, status));
 
   return db
-    .select()
+    .select(WEBHOOK_LOG_LIST_PROJECTION)
     .from(webhookLogs)
     .where(conditions.length > 0 ? and(...conditions) : undefined)
     .orderBy(desc(webhookLogs.createdAt))
-    .limit(limit);
+    .limit(clampWebhookLogLimit(limit));
 }
 
 /**
@@ -199,7 +226,7 @@ export async function getWebhookLogs(options?: {
  */
 export async function getWebhookLogById(logId: string) {
   const [result] = await db
-    .select()
+    .select(WEBHOOK_LOG_RETRY_PROJECTION)
     .from(webhookLogs)
     .where(eq(webhookLogs.id, logId));
   return result;

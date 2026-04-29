@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 850+ test definitions across 75+ unit test files |
+| Unit Tests          | 865+ test definitions across 75+ unit test files |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -328,7 +328,11 @@ ingress layer that strips untrusted forwarding headers.
 
 ### Pagination & Memory
 
-All list queries cursor-based, max 100 per page. Admin queries enforce this limit.
+List queries are bounded before execution. Cursor-based reads cap at 100 rows per page. Offset-based reads cap at 200 rows. Webhook administration list reads clamp requested limits to 100 and project only the fields required by retry, list, and detail views.
+
+### Data Minimization
+
+Backend reads use explicit Drizzle projections instead of bare `.select()`. Dashboard sales profile reads, webhook log queries, and background subscription/trial reminder profile reads return only the columns consumed by the caller.
 
 ### Atomic Operations
 
@@ -403,7 +407,7 @@ All list queries cursor-based, max 100 per page. Admin queries enforce this limi
 
 | Suite         | Tool       | Files | Tests | Coverage                                                       |
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |  75+ |  850+ | Actions, utilities, config, payments, auth, security, services |
+| Unit          | Vitest     |  75+ |  865+ | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |

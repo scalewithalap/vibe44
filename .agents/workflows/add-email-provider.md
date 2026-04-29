@@ -6,11 +6,6 @@ argument-hint: "[provider-name]"
 
 # Add Email Provider Workflow
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -155,8 +150,8 @@ When mapping `SendEmailOptions` fields to the provider's API, verify each field 
 | `replyTo`                | Reply-to address     | Some APIs accept string, others accept `{email}` objects                        |
 | `cc` / `bcc`             | Carbon copy          | Check if provider accepts arrays or comma-separated strings                     |
 | `headers`                | Custom headers       | Format varies: `Record<string, string>` vs `[{Name, Value}]`                    |
-| `tags`                   | Analytics tags       | `[{name, value}]` — map to provider equivalent (categories, tags, etc.)         |
-| `scheduledAt`            | Schedule send        | ISO string — check if provider needs Unix timestamp or ISO format               |
+| `tags`                   | Analytics tags       | `[{name, value}]` â€” map to provider equivalent (categories, tags, etc.)         |
+| `scheduledAt`            | Schedule send        | ISO string â€” check if provider needs Unix timestamp or ISO format               |
 
 ### 4. Batch Limit Reference
 
@@ -214,14 +209,14 @@ Edit `lib/email/index.ts`:
 
 ### 6. Add Environment Variables
 
-Edit `.env.example` — add under the **EMAIL SERVICES** section:
+Edit `.env.example` â€” add under the **EMAIL SERVICES** section:
 
 ```env
 # <Provider> (https://<provider-docs-url>)
 <PROVIDER>_API_KEY=
 ```
 
-Edit `.env.local` — add the same key with your development API key.
+Edit `.env.local` â€” add the same key with your development API key.
 
 ### 7. Error Handling
 
@@ -253,7 +248,7 @@ Create `tests/unit/services/email-<provider>-provider.test.ts`:
 
 ### 9. Update Documentation
 
-- Update `.agents/skills/backend/SKILL.md` — Email Adapter section
+- Update `.agents/skills/backend/SKILL.md` â€” Email Adapter section
 - Add provider to the supported providers list
 
 ### 10. Verify
@@ -274,13 +269,13 @@ npm test
 > [!CAUTION]
 > **Never do these:**
 
-1. **Never hardcode API keys** — always use `process.env.<PROVIDER>_API_KEY`
-2. **Never skip batch chunking** — every provider has a per-call message limit
-3. **Never invent SDK APIs** — always verify method names, parameter shapes, and response types against official docs or installed `.d.ts` files
-4. **Never use `any` type** — TypeScript strict mode is enforced
-5. **Never add provider-specific logic to `lib/email/index.ts`** — all provider logic stays in its own file under `lib/email/providers/`
+1. **Never hardcode API keys** â€” always use `process.env.<PROVIDER>_API_KEY`
+2. **Never skip batch chunking** â€” every provider has a per-call message limit
+3. **Never invent SDK APIs** â€” always verify method names, parameter shapes, and response types against official docs or installed `.d.ts` files
+4. **Never use `any` type** â€” TypeScript strict mode is enforced
+5. **Never add provider-specific logic to `lib/email/index.ts`** â€” all provider logic stays in its own file under `lib/email/providers/`
 6. **Never pass `attachments` or `scheduledAt` in batch** if the provider doesn't support it (check docs)
-7. **Never use raw `console.error` / `console.log`** — use `log` from `@/lib/system/logger`
+7. **Never use raw `console.error` / `console.log`** â€” use `log` from `@/lib/system/logger`
 
 ## Quick Validation Checklist
 

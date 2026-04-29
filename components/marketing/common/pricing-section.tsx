@@ -56,6 +56,45 @@ interface PricingSectionProps {
 
 type BillingMode = "monthly" | "yearly" | "lifetime";
 
+interface PricingBillingContext {
+  userTier: string | null;
+  userInterval: BillingMode | null;
+  hasLifetimePurchase: boolean;
+}
+
+const EMPTY_BILLING_CONTEXT: PricingBillingContext = {
+  userTier: null,
+  userInterval: null,
+  hasLifetimePurchase: false,
+};
+
+function readStringProperty(value: unknown, key: string): string | null {
+  if (value === null || typeof value !== "object") {
+    return null;
+  }
+
+  const property = (value as Record<string, unknown>)[key];
+  return typeof property === "string" ? property : null;
+}
+
+function resolveSubscriptionInterval(subscription: unknown): BillingMode | null {
+  const currentPeriodStart = readStringProperty(
+    subscription,
+    "current_period_start",
+  );
+  const currentPeriodEnd = readStringProperty(subscription, "current_period_end");
+
+  if (!currentPeriodStart || !currentPeriodEnd) {
+    return null;
+  }
+
+  const start = new Date(currentPeriodStart).getTime();
+  const end = new Date(currentPeriodEnd).getTime();
+  const daysInPeriod = (end - start) / (1000 * 60 * 60 * 24);
+
+  return daysInPeriod > 180 ? "yearly" : "monthly";
+}
+
 /**
  * Animated capsule toggle for billing intervals.
  */
@@ -151,74 +190,94 @@ export function PricingSection({
 
   // Auth & Guest Checkout State
   const [user, setUser] = useState<User | null>(null);
-  const [userTier, setUserTier] = useState<string | null>(null);
-  const [userInterval, setUserInterval] = useState<string | null>(null);
-  const [hasLifetimePurchase, setHasLifetimePurchase] = useState(false);
+  const [billingContext, setBillingContext] = useState<PricingBillingContext>(
+    EMPTY_BILLING_CONTEXT,
+  );
   const [guestModalOpen, setGuestModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState<{
     id: string;
     interval: BillingInterval;
   } | null>(null);
+  const { userTier, userInterval, hasLifetimePurchase } = billingContext;
 
   React.useEffect(() => {
+    let isActive = true;
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-      if (data.user) {
-        // Fetch the user's current subscription tier
-        supabase
-          .from("profiles")
-          .select("subscription_tier")
-          .eq("id", data.user.id)
-          .single()
-          .then(({ data: profile }) => {
-            if (profile?.subscription_tier) {
-              setUserTier(profile.subscription_tier);
-            }
-          });
 
-        // Fetch lifetime purchases (tier-granting, no product_id)
-        supabase
-          .from("purchases")
-          .select("tier_granted")
-          .eq("user_id", data.user.id)
-          .eq("status", "completed")
-          .is("product_id", null)
-          .limit(1)
-          .then(({ data: purchases }) => {
-            if (purchases && purchases.length > 0 && purchases[0].tier_granted) {
-              setHasLifetimePurchase(true);
-              // Lifetime purchase is authoritative — override the tier and interval
-              setUserTier(purchases[0].tier_granted);
-              setUserInterval("lifetime");
-            }
-          });
+    async function loadBillingContext() {
+      try {
+        const { data } = await supabase.auth.getUser();
+        const authUser = data.user;
 
-        // Fetch the user's active subscription to determine billing interval
-        // (only relevant if no lifetime purchase exists — will be overridden above)
-        supabase
-          .from("subscriptions")
-          .select("current_period_start, current_period_end")
-          .eq("user_id", data.user.id)
-          .eq("status", "active")
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .single()
-          .then(({ data: sub }) => {
-            if (sub?.current_period_start && sub?.current_period_end) {
-              const start = new Date(sub.current_period_start).getTime();
-              const end = new Date(sub.current_period_end).getTime();
-              const daysInPeriod = (end - start) / (1000 * 60 * 60 * 24);
-              // Monthly ≈ 28-31 days, Yearly ≈ 360-366 days
-              // Only set if lifetime purchase hasn't already set interval
-              setUserInterval((prev) => {
-                if (prev === "lifetime") return prev;
-                return daysInPeriod > 180 ? "yearly" : "monthly";
-              });
-            }
-          });
+        if (!isActive) return;
+
+        setUser(authUser);
+
+        if (!authUser) {
+          setBillingContext(EMPTY_BILLING_CONTEXT);
+          return;
+        }
+
+        const [
+          profileResult,
+          lifetimePurchaseResult,
+          subscriptionResult,
+        ] = await Promise.all([
+          supabase
+            .from("profiles")
+            .select("subscription_tier")
+            .eq("id", authUser.id)
+            .single(),
+          supabase
+            .from("purchases")
+            .select("tier_granted")
+            .eq("user_id", authUser.id)
+            .eq("status", "completed")
+            .is("product_id", null)
+            .limit(1),
+          supabase
+            .from("subscriptions")
+            .select("current_period_start, current_period_end")
+            .eq("user_id", authUser.id)
+            .eq("status", "active")
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .single(),
+        ]);
+
+        if (!isActive) return;
+
+        const profileTier = readStringProperty(
+          profileResult.data,
+          "subscription_tier",
+        );
+        const lifetimePurchase = Array.isArray(lifetimePurchaseResult.data)
+          ? lifetimePurchaseResult.data[0]
+          : null;
+        const lifetimeTier = readStringProperty(
+          lifetimePurchase,
+          "tier_granted",
+        );
+        const subscriptionInterval = resolveSubscriptionInterval(
+          subscriptionResult.data,
+        );
+
+        setBillingContext({
+          userTier: lifetimeTier ?? profileTier,
+          userInterval: lifetimeTier ? "lifetime" : subscriptionInterval,
+          hasLifetimePurchase: Boolean(lifetimeTier),
+        });
+      } catch (error) {
+        log.error("[PricingSection] Billing context error:", error);
+        captureError(error, "pricing_billing_context_failed");
       }
-    });
+    }
+
+    void loadBillingContext();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const savingsPercent = 17;

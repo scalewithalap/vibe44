@@ -102,6 +102,8 @@
 - **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
 - **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 56+ public and authenticated API route files, including all Admin endpoints
 - **Data Minimization & Sanitization** — Strip raw Zod validation errors across user, support, developer, admin, and API-key action responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
+- **Webhook Log Query Projection** — Project webhook retry, list, and detail reads through explicit column maps and clamp admin-controlled list limits to 100 rows
+- **Background Job Payload Minimization** — Project subscription and trial reminder profile reads to `email`, `fullName`, and `subscriptionTier` only
 - **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
 - **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect platform infrastructure costs
 - **Webhook Documentation Audit** — Synchronize `WEBHOOKS_SETUP.md` and `PAYMENTS.md` with the latest official API specifications; update event triggers and signature verification protocols
@@ -134,6 +136,9 @@
 - **Overview Dashboard** — Display KPI metric cards, revenue area charts, and activity bar charts via Recharts
 - **Dynamic Chart Loading** — Use `next/dynamic` for Recharts to save ~100-150KB
 - **Recharts Hydration Safety** — `ResponsiveContainer` uses `minWidth={0}`, `minHeight={0}`, and `mounted` state guards
+- **Pricing Render Parallelization** — Resolve authenticated pricing profile, lifetime purchase, and subscription reads with `Promise.all()` and commit one derived billing context state update
+- **Stable Next.js Configuration** — Strip unstable Next.js config keys after plugin composition so production builds do not depend on `experimental` flags
+- **Performance Regression Tests** — Add static contract tests for pricing parallelization, explicit projections, bounded webhook log limits, fixed image sizing, and stable Next.js config
 - **Real-Time Sync** — Support Supabase Realtime subscriptions for live data updates
 
 ### 📊 Universal Analytics Adapter
@@ -362,7 +367,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 850+ test definitions across 75+ unit test files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 865+ test definitions across 75+ unit test files; mock boundaries and test real code
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
 - **Security Regression Coverage** — Assert API/action surfaces do not return Zod `flatten()` details or raw checkout/passkey/provider error messages

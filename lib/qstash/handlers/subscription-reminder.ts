@@ -64,7 +64,11 @@ export async function handleSubscriptionReminder(
   try {
     // Get user profile and subscription
     const [user] = await db
-      .select()
+      .select({
+        email: profiles.email,
+        fullName: profiles.fullName,
+        subscriptionTier: profiles.subscriptionTier,
+      })
       .from(profiles)
       .where(eq(profiles.id, userId))
       .limit(1);

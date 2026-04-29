@@ -44,6 +44,16 @@ export async function createResource(input: z.infer<typeof schema>) {
 
 `requireUser()` / `verifyAdmin()` always runs before validation. Validation runs before any Drizzle call. Mutations end with route and tag revalidation; `revalidateTag()` uses the `"max"` profile for stale-while-revalidate behavior.
 
+### Data Access Efficiency
+
+Backend reads minimize payload size before optimizing transport:
+
+1. Drizzle reads project explicit columns. Bare `.select()` is prohibited in actions, API routes, background handlers, and webhook administration.
+2. List endpoints clamp caller-controlled limits. Cursor-based reads cap at 100 rows; offset-based reads cap at 200 rows unless a narrower domain cap exists.
+3. Webhook administration reads use `WEBHOOK_LOG_LIST_PROJECTION` and `WEBHOOK_LOG_RETRY_PROJECTION`; retry and list paths never hydrate unused webhook columns.
+4. Background subscription/trial reminder jobs load only `email`, `fullName`, and `subscriptionTier` from `profiles`.
+5. Independent async reads use `Promise.all()` unless one result is required to construct another query.
+
 ### Action Inventory
 
 | File                          | Actions                                                                                                                               |

@@ -364,6 +364,7 @@ export function MfaSettings() {
                   width={250}
                   height={250}
                   className="block"
+                  style={{ width: "auto", height: "auto" }}
                 />
               </div>
 

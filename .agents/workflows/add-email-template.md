@@ -6,11 +6,6 @@ argument-hint: "[template-name]"
 
 # Add Email Template
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
-
 ## Agent Execution Contract
 
 - **Input:** a scoped task that matches this workflow and names the target feature, route, provider, locale, or operational surface.
@@ -20,7 +15,7 @@ argument-hint: "[template-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> 📖 **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) · `.agents/skills/i18n/SKILL.md`
+> ðŸ“– **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) Â· `.agents/skills/i18n/SKILL.md`
 
 ## 1. Create Template Component
 

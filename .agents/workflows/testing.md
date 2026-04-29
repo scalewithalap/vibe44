@@ -9,7 +9,7 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
+- Current unit test baseline: 865+ test definitions across 75+ unit test files.
 - Current workflow baseline: 18 workflow playbooks.
 
 ## Agent Execution Contract
@@ -92,7 +92,7 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 
 ### Unit Tests (`tests/unit/`)
 
-850+ test definitions across 75+ unit test files.
+865+ test definitions across 75+ unit test files.
 
 | Category | Coverage |
 | :-- | :-- |
@@ -138,14 +138,15 @@ Playwright projects:
 
 - [ ] TypeScript passes.
 - [ ] Lint passes.
-- [ ] Unit tests pass: 850+ test definitions across 75+ unit test files.
+- [ ] Unit tests pass: 865+ test definitions across 75+ unit test files.
 - [ ] E2E tests pass when UI/auth/browser behavior changed.
 - [ ] Setup wizard bundle and dry-run smoke pass when wizard behavior changes.
 - [ ] No browser console errors for UI work.
 - [ ] `--topbar-height` impersonation layout reflows without jitter when touched.
 - [ ] `requiresAuth()` checks `TEST_USER_EMAIL`.
 - [ ] No E2E specs hit external domains.
-- [ ] Static scans document or eliminate `as any`, bare `.select()`, direct `config.features.*`, and Recharts missing `minWidth` / `minHeight`.
+- [ ] Static scans document or eliminate `as any`, bare `.select()`, direct `config.features.*`, `experimental:` Next config keys, missing fixed-image auto sizing, and Recharts missing `minWidth` / `minHeight`.
+- [ ] Performance regression tests cover parallel async reads, explicit projections, bounded list limits, and stable production config when those surfaces change.
 - [ ] Billing idempotency tests cover duplicate provider subscription/payment IDs.
 - [ ] Public voice/STT API tests verify invalid payload responses do not expose Zod details.
 - [ ] Security audit regressions cover root CSRF provider coverage, authenticated support/invite CSRF, browser oRPC CSRF headers, upload MIME-derived extension, public health minimalism, and signed impersonation cookies when those surfaces change.

@@ -6,10 +6,6 @@ argument-hint: "[scope]"
 
 # Security Audit
 
-## Repository Baseline
-
-- Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
 - Current workflow baseline: 18 workflow playbooks.
 
 ## Agent Execution Contract
@@ -48,6 +44,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - Never return `parsed.error.flatten()` or raw schema/provider details from API routes or Server Actions.
 - Return generic/translated errors only.
 - Never use bare `.select()`; project explicit fields.
+- Confirm list limits before execution: cursor max 100, offset max 200, and domain-specific lower caps such as webhook-log reads.
 - Never build SQL with string interpolation.
 
 ### RLS

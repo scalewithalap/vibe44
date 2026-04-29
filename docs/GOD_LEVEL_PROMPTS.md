@@ -176,7 +176,7 @@ Adapters:
 ## Verification
 
 - Run `npm run type-check`, relevant tests, and build before marking implementation complete unless blocked or forbidden.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
+- Current unit test baseline: 865+ test definitions across 75+ unit test files.
 
 ## Agent File Maintenance
 
@@ -635,6 +635,7 @@ Each webhook in app/api/webhooks/:
 1. npm run build → analyze .next
 2. Flag client chunks > 50KB gzipped
 3. Fix: dynamic import, named exports, eliminate barrels
+4. Reject production reliance on `experimental` Next.js config keys
 
 ## Phase 2: Client/Server Boundary
 
@@ -658,16 +659,17 @@ Correct:
 
 ## Phase 4: Images & Fonts
 
-1. next/image with width/height
+1. next/image with width/height and `style={{ width: "auto", height: "auto" }}` for fixed-aspect assets
 2. next/font/google with display: "swap"
 3. lucide-react named imports
 
 ## Phase 5: Database
 
 1. N+1 → Promise.all()
-2. .limit() on all lists
-3. Index coverage
-4. Cursor pagination (max 100)
+2. Explicit projections on every Drizzle read
+3. .limit() on all lists
+4. Index coverage
+5. Cursor pagination (max 100), offset pagination (max 200)
 
 ## Report
 

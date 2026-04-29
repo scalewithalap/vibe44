@@ -250,6 +250,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 **Validation hygiene:** API routes and Server Actions, including user, support, developer, admin, checkout, upload, and voice surfaces, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
 
+**Performance/data contract:** Every backend read must declare the columns it consumes. Clamp list limits before the query executes: cursor pages max at 100, offset pages max at 200, and narrower domain caps such as webhook-log admin reads remain authoritative. Use `Promise.all()` only for independent async work; do not parallelize reads when the second query depends on the first result.
+
 ---
 
 ## Centralized Server Action Utilities
@@ -613,7 +615,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **850+ test definitions across 75+ unit test files.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **865+ test definitions across 75+ unit test files.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

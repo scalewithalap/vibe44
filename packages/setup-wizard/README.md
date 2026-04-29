@@ -79,6 +79,15 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
     - run `supabase db push` only if the dry-run succeeds.
 15. Convert every operational step to a `StepResult`. Failed post-setup results keep the checkpoint, set exit code `1`, and print remediation. A fully clean run clears the checkpoint.
 
+## Execution Invariants
+
+- The optional positional `project-name` is a default slug only. The wizard writes into the current repository and does not create a child project directory.
+- Checkpoints persist only groups 1 and 2. API keys are intentionally excluded from checkpoint state.
+- Imported `.env` values override collected API key answers only. They do not replace project identity or provider choices.
+- `--dry-run` builds the same write plan as a real run, redacts secrets by default, clears the checkpoint, and exits before file writes or installs.
+- Database mutation is gated by a successful `supabase db push --dry-run`.
+- Post-setup failures are retryable `StepResult` records; the checkpoint remains so the run can resume after manual remediation.
+
 ## CLI Flags
 
 | Flag | Description |

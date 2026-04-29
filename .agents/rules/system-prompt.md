@@ -136,10 +136,18 @@ Adapters:
 - Use `getEmailProvider()`; never import email SDKs directly. Email provider dynamic imports use canonical `@/lib/email/providers/*` module IDs.
 - Use `getVoiceProvider()`; never import voice SDKs directly.
 
+## Performance Constraints
+
+- Use stable Next.js/React APIs only; strip or reject `experimental` config keys unless the user explicitly asks for research-only work.
+- Convert independent async reads to `Promise.all()` and commit derived React state once when the values describe one UI context.
+- Keep database reads explicitly projected. Bounded list queries use cursor max 100 or offset max 200.
+- Heavy client libraries stay behind `next/dynamic`, provider-level lazy loading, or `LazyMotion` with `domAnimation`.
+- Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}`.
+
 ## Verification
 
 - Run `npm run type-check`, relevant tests, and build before marking implementation complete unless blocked or forbidden.
-- Current unit test baseline: 850+ test definitions across 75+ unit test files.
+- Current unit test baseline: 865+ test definitions across 75+ unit test files.
 
 ## Agent File Maintenance
 

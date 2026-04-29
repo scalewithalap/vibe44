@@ -312,7 +312,9 @@ export async function getRecentSales(): Promise<SaleData[]> {
       const userId = await getEffectiveUserId(realUserId);
 
       const profile = await db
-        .select()
+        .select({
+          role: profiles.role,
+        })
         .from(profiles)
         .where(eq(profiles.id, userId))
         .limit(1);
