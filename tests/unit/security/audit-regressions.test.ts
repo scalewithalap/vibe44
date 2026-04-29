@@ -335,7 +335,7 @@ describe("security audit regressions", () => {
       "npm audit --omit=dev --audit-level=high",
     );
     expect(packageJson.scripts["sbom"]).toBe(
-      "cyclonedx-npm --output-file sbom.json --output-reproducible",
+      "cyclonedx-npm --output-file sbom.json --output-reproducible --ignore-npm-errors",
     );
     expect(ci).toContain("npm run security:audit");
     expect(ci).toContain("npm run sbom");

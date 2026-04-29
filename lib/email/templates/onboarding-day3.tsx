@@ -7,7 +7,7 @@
  * @module lib/email/templates/onboarding-day3
  */
 
-import { Button, Heading, Hr, Text } from "@react-email/components";
+import { Button, Heading, Hr, Text } from "react-email";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { OnboardingDay3EmailProps } from "../types";

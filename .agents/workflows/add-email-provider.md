@@ -48,7 +48,7 @@ Skip if using raw `fetch` calls against a REST API (see Postmark as a reference)
 Create `lib/email/providers/<provider-name>.ts`:
 
 ```typescript
-import { render } from "@react-email/components";
+import { render } from "react-email";
 import { log } from "@/lib/system/logger";
 // import SDK client if applicable
 import type {
@@ -145,7 +145,7 @@ When mapping `SendEmailOptions` fields to the provider's API, verify each field 
 | `to`                     | `string \| string[]` | Some APIs take comma-separated strings, others take arrays of `{email}` objects |
 | `from`                   | Sender override      | Fall back to `config.fromEmail` / `config.fromName`                             |
 | `subject`                | Email subject        | Always a plain string                                                           |
-| `html` / `react`         | HTML body            | Render `react` via `render()` from `@react-email/components`                    |
+| `html` / `react`         | HTML body            | Render `react` via `render()` from `react-email`                    |
 | `text`                   | Plain text body      | Optional fallback                                                               |
 | `replyTo`                | Reply-to address     | Some APIs accept string, others accept `{email}` objects                        |
 | `cc` / `bcc`             | Carbon copy          | Check if provider accepts arrays or comma-separated strings                     |
@@ -280,7 +280,7 @@ npm test
 ## Quick Validation Checklist
 
 - [ ] Provider implements `EmailProvider` interface (`send` + `sendBatch`)
-- [ ] React templates rendered via `render()` from `@react-email/components`
+- [ ] React templates rendered via `render()` from `react-email`
 - [ ] All `SendEmailOptions` fields mapped correctly per official docs
 - [ ] Batch respects provider's per-call limit with auto-chunking
 - [ ] Factory updated: `EmailProviderType`, `isProviderAvailable()`, both switch blocks in `getEmailProvider()` with canonical `@/lib/email/providers/*` imports

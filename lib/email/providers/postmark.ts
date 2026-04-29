@@ -8,7 +8,7 @@
  * @module lib/email/providers/postmark
  */
 
-import { render } from "@react-email/components";
+import { render } from "react-email";
 import { mapConcurrent } from "@/lib/utils";
 import type {
   EmailProvider,

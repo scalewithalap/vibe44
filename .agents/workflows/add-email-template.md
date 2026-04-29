@@ -31,7 +31,7 @@ import {
   Preview,
   Section,
   Text,
-} from "@react-email/components";
+} from "react-email";
 import { BaseLayout, Button, Footer } from "./components";
 
 interface TemplateNameEmailProps {

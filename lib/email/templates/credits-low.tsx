@@ -7,7 +7,7 @@
  * @module lib/email/templates/credits-low
  */
 
-import { Button, Heading, Hr, Section, Text } from "@react-email/components";
+import { Button, Heading, Hr, Section, Text } from "react-email";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { CreditsLowEmailProps } from "../types";

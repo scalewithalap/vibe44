@@ -8,7 +8,7 @@
  * @module lib/email/templates/password-reset
  */
 
-import { Button, Heading, Hr, Section, Text } from "@react-email/components";
+import { Button, Heading, Hr, Section, Text } from "react-email";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { PasswordResetEmailProps } from "../types";
 import { interpolate } from "@/lib/email/content";

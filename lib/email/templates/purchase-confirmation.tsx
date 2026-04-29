@@ -10,7 +10,7 @@
  * @module lib/email/templates/purchase-confirmation
  */
 
-import { Button, Heading, Hr, Section, Text } from "@react-email/components";
+import { Button, Heading, Hr, Section, Text } from "react-email";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { PurchaseConfirmationEmailProps } from "../types";

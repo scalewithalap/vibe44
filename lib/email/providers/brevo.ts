@@ -8,7 +8,7 @@
  * @module lib/email/providers/brevo
  */
 
-import { render } from "@react-email/components";
+import { render } from "react-email";
 import { BrevoClient } from "@getbrevo/brevo";
 import { log } from "@/lib/system/logger";
 import type {

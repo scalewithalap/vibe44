@@ -9,7 +9,7 @@
  * @module lib/email/templates/contact-notification
  */
 
-import { Heading, Hr, Text, Section } from "@react-email/components";
+import { Heading, Hr, Text, Section } from "react-email";
 import * as React from "react";
 import { BaseLayout, emailStyles } from "./components/base-layout";
 import type { ContactNotificationEmailProps } from "../types";

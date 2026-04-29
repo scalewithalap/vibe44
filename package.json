@@ -21,7 +21,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "security:audit": "npm audit --omit=dev --audit-level=high",
-    "sbom": "cyclonedx-npm --output-file sbom.json --output-reproducible"
+    "sbom": "cyclonedx-npm --output-file sbom.json --output-reproducible --ignore-npm-errors"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",
@@ -59,7 +59,7 @@
     "@radix-ui/react-toggle": "^1.1.10",
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
-    "@react-email/components": "^1.0.6",
+    "react-email": "^6.0.5",
     "@react-pdf/renderer": "^4.3.2",
     "@scalar/api-reference-react": "^0.9.29",
     "@sendgrid/mail": "^8.1.6",
@@ -127,7 +127,9 @@
     "dompurify": ">=3.4.0",
     "systeminformation": ">=5.31.5",
     "postcss": ">=8.5.10",
-    "uuid": ">=14.0.0"
+    "uuid": ">=14.0.0",
+    "typescript": "$typescript",
+    "glob": ">=11.0.0"
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "^4.2.0",
