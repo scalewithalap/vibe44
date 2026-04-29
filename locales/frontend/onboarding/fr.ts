@@ -86,6 +86,7 @@ const messages = {
       next: "Étape Suivante",
       continue: "Continuer",
       complete: "Terminer la Configuration",
+      skip: "Passer l'intégration",
     },
   },
 } as const;

@@ -37,8 +37,7 @@ import {
   enrollMfa,
   verifyMfaEnrollment,
   getMfaStatus,
-  listMfaFactors,
-  unenrollMfa,
+  disableMfaWithPassword,
 } from "@/app/actions/mfa";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
@@ -60,7 +59,6 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { AlertCircle } from "lucide-react";
-import { createBrowserClient } from "@/lib/auth/client";
 
 // =============================================================================
 // COMPONENT
@@ -180,57 +178,23 @@ export function MfaSettings() {
     setError(null);
 
     try {
-      const supabase = createBrowserClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const formData = new FormData();
+      formData.append("password", password);
+      const result = await disableMfaWithPassword(formData);
 
-      if (!user?.email) {
-        throw new Error("User not found");
-      }
-
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password,
-      });
-
-      if (signInError) {
-        if (signInError.message.includes("rate_limit")) {
-          setError(tVerify("errors.tooManyAttempts"));
-        } else {
-          setError(tVerify("errors.incorrectPassword"));
-        }
+      if (!result.success) {
+        setError(result.error || t("toasts.disableFailed"));
         setDisabling(false);
         return;
       }
 
-      // Get the currently enrolled factors to unenroll concurrently
-      const factors = await listMfaFactors();
-      const results = await Promise.allSettled(
-        factors.map((factor) => unenrollMfa(factor.id)),
-      );
-
-      const failed = results.find(
-        (r) =>
-          r.status === "rejected" ||
-          (r.status === "fulfilled" && !r.value.success),
-      );
-
-      if (failed) {
-        const errorMsg =
-          failed.status === "fulfilled"
-            ? failed.value.error
-            : t("toasts.disableFailed");
-        toast.error(errorMsg || t("toasts.disableFailed"));
-      } else {
-        toast.success(t("toasts.disabled"));
-        setMfaEnabled(false);
-        setFactorId(null);
-        setPassword("");
-        setShowDisableDialog(false);
-      }
+      toast.success(t("toasts.disabled"));
+      setMfaEnabled(false);
+      setFactorId(null);
+      setPassword("");
+      setShowDisableDialog(false);
     } catch (error) {
-      toast.error(tActions("mfaListError"));
+      toast.error(t("toasts.disableFailed"));
       log.error("MFA disable error:", error);
       captureError(error, "mfa_disable_failed");
     } finally {

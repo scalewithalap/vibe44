@@ -84,6 +84,7 @@ const messages = {
       next: "Next Step",
       continue: "Continue",
       complete: "Complete Setup",
+      skip: "Skip Onboarding",
     },
   },
 } as const;

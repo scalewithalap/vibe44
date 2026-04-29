@@ -18,7 +18,8 @@ import { logActivity } from "@/lib/activity";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
-
+
+
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 
@@ -130,6 +131,11 @@ export async function PATCH(request: NextRequest) {
 
     // Log if completed
     if (completed) {
+      await logActivity({
+        userId: user.id,
+        action: "onboarding_preferences_saved",
+        description: "User's onboarding preferences have been saved",
+      });
       await logActivity({
         userId: user.id,
         action: "onboarding_completed",

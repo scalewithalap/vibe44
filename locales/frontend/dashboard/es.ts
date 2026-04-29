@@ -366,8 +366,8 @@ const messages = {
           "Esta acción no se puede deshacer. Esto eliminará permanentemente tu cuenta y borrará tus datos de nuestros servidores.",
         button: "Eliminar Cuenta",
         confirmPlaceholder: 'Escribe "{email}" para confirmar',
-        dangerZoneTitle: "Zona de Peligro",
-        dangerZoneDesc: "Acciones Permanentes",
+        dangerZoneTitle: "Zona de Peligro: Eliminación de Cuenta",
+        dangerZoneDesc: "Acciones de Cuenta Irreversibles",
       },
       profile: {
         title: "Perfil",

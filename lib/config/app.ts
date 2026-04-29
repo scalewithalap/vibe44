@@ -78,6 +78,8 @@ export const config = {
 
   /** Feature flags */
   features: {
+    /** Enable new-user onboarding flow (profile, role, goals, usage steps) */
+    onboarding: true,
     /** Enable blog */
     blog: true,
     /** Enable AI support chat */
@@ -419,6 +421,19 @@ export function isTrialEnabled(): boolean {
 // =============================================================================
 // FEATURE FLAG HELPERS
 // =============================================================================
+
+/**
+ * Check if the onboarding flow is enabled.
+ *
+ * When this returns false, new users skip the multi-step onboarding
+ * entirely and are taken straight to the dashboard. The `profiles`
+ * row is still created (onboarding_completed set to true by default),
+ * but no onboarding steps are shown. Existing onboarding server
+ * actions and API routes return early with a "feature disabled" state.
+ */
+export function isOnboardingEnabled(): boolean {
+  return config.features.onboarding;
+}
 
 /**
  * Check if the project management system is enabled.

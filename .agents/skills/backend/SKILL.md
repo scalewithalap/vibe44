@@ -417,6 +417,10 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Universal MFA Enforcement:** Edge middleware queries AAL for every authenticated user. If `nextLevel === 'aal2'` but `currentLevel !== 'aal2'`, redirects to `/login?mfa=pending` regardless of auth method.
 
+**WebAuthn Persistence:** Challenges are persisted in `webauthn_challenges` with a completion `status` (`registration_completed` or `authentication_completed`) instead of deleted, creating an immutable audit trail.
+
+**Step-Up Auth & Logging Prevention:** High-risk actions (like disabling MFA) require password re-verification via a server-side action using the `service_role` client to bypass client-side AAL2 constraints. Sensitive fields (like passwords) MUST be wrapped in `FormData` when passed to server actions to prevent plain-text leakage in Next.js development server logs.
+
 > [!CAUTION]
 > MFA status checks and TOTP verification MUST execute on the browser Supabase client — NEVER via server actions — to avoid stale cookie sync issues.
 
@@ -589,7 +593,7 @@ const keys = await client.developer.listKeys();
 | Task                  | Type      | Schedule           | Purpose                              |
 | :-------------------- | :-------- | :----------------- | :----------------------------------- |
 | cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys |
-| cleanup-webauthn      | Cron      | Hourly             | Delete expired WebAuthn challenges   |
+| cleanup-webauthn      | Cron      | Hourly             | Delete uncompleted expired WebAuthn challenges |
 | reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
 | email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
 | trial-expiring        | On-demand | —                  | Trial expiration notification        |

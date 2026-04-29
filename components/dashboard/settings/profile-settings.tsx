@@ -363,7 +363,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
 
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between relative z-10">
             <div className="space-y-1">
-              <h3 className="text-xl font-bold text-rose-500 font-heading tracking-tight flex items-center gap-2">
+              <h3 className="text-xl font-bold text-rose-600 font-heading tracking-tight flex items-center gap-2">
                 <AlertTriangle className="size-5" />
                 {t("deleteAccount.dangerZoneTitle")}
               </h3>
@@ -375,7 +375,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               <DialogTrigger asChild>
                 <Button
                   variant="destructive"
-                  className="bg-red-700 hover:bg-red-600 text-white hover:text-slate-900 shadow-lg shadow-red-600/20 border-0 font-heading font-semibold"
+                  className="text-md shadow-lg shadow-destructive/20 font-heading font-semibold"
                 >
                   {t("deleteAccount.button")}
                 </Button>
@@ -420,7 +420,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
                       deletingAccount ||
                       deleteConfirmEmail !== initialData?.email
                     }
-                    className="w-full bg-red-700 hover:bg-red-600 text-white hover:text-slate-900 text-md"
+                    className="w-full text-md"
                   >
                     {t("deleteAccount.button")}
                     {!deletingAccount && <CornerDownLeft strokeWidth={3} />}

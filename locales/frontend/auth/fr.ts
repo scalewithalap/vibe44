@@ -209,6 +209,8 @@ const messages = {
       fetchAuthUserError:
         "Échec de la récupération de l'utilisateur authentifié",
       fetchProfileError: "Échec de la récupération du profil",
+      tooManyAttempts: "Trop de tentatives. Veuillez réessayer plus tard.",
+      incorrectPassword: "Mot de passe incorrect",
     },
 
     /** Callback error messages (shown as banner on /login after redirect) */

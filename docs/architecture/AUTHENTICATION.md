@@ -84,15 +84,16 @@ Settings → Security:
 - 6-digit input with auto-submit
 - `supabase.auth.mfa.challengeAndVerify()` validation
 - Success → `window.location.href = "/dashboard"` (hard nav for layout refresh)
+
 - Brute force protection via Supabase Auth rate limits
 
 ### Disablement (Step-Up Authentication)
 
 To prevent unauthorized MFA disablement on an active session, users must pass **identity re-verification** (Step-Up Authentication) by providing their current password.
 
-- Verification UI uses `supabase.auth.signInWithPassword()` client-side
-- Protects against session hijacking and unauthorized security downgrades
-- Concurrent unenrollment of all factors upon successful verification
+- Verification is executed securely via the server action `disableMfaWithPassword` using `FormData` to prevent plain-text password leakage in development logs.
+- The action uses the `service_role` client to verify the password and concurrently unenroll all factors server-side, bypassing client-side AAL2 constraints.
+- Protects against session hijacking and unauthorized security downgrades.
 
 ---
 
@@ -108,6 +109,8 @@ To prevent unauthorized MFA disablement on an active session, users must pass **
 Browser prompts biometric/security key
     ↓
 /api/auth/passkey/register POST `{ "phase": "verify", "response": ..., "friendlyName": ... }`
+    ↓
+Challenge status updated to `registration_completed` for audit trail
     ↓
 credential_id + public_key → passkeys table
 ```

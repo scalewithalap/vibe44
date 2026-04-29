@@ -167,6 +167,20 @@ export async function PATCH(request: NextRequest) {
       .where(eq(profiles.id, effectiveUserId))
       .returning();
 
+    // Log activity for profile updates
+    const { logActivity } = await import("@/lib/activity");
+    const changedFields = Object.keys(updates);
+    await logActivity({
+      userId: user.id,
+      action: "profile_update",
+      description: `Updated profile fields: ${changedFields.join(", ")}${user.id !== effectiveUserId ? ` (impersonating ${effectiveUserId})` : ""}`,
+      metadata: {
+        targetUserId: effectiveUserId,
+        changedFields,
+        isImpersonating: user.id !== effectiveUserId,
+      },
+    });
+
     return NextResponse.json(updated);
   } catch (error) {
     log.error("Profile PATCH error:", error);
@@ -174,4 +188,3 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
 }
-

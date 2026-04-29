@@ -369,8 +369,8 @@ const messages = {
           "Cette action est irréversible. Cela supprimera définitivement votre compte et effacera vos données de nos serveurs.",
         button: "Supprimer le Compte",
         confirmPlaceholder: 'Tapez "{email}" pour confirmer',
-        dangerZoneTitle: "Zone de Danger",
-        dangerZoneDesc: "Actions Permanentes",
+        dangerZoneTitle: "Zone de Danger : Suppression de Compte",
+        dangerZoneDesc: "Actions de Compte Irréversibles",
       },
       profile: {
         title: "Profil",

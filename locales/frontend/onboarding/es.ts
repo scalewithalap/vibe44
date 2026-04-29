@@ -85,6 +85,7 @@ const messages = {
       next: "Siguiente Paso",
       continue: "Continuar",
       complete: "Completar Configuración",
+      skip: "Omitir Incorporación",
     },
   },
 } as const;

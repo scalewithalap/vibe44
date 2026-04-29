@@ -224,6 +224,8 @@ const messages = {
       noActiveSession: "No active session",
       fetchAuthUserError: "Failed to fetch authenticated user",
       fetchProfileError: "Failed to fetch profile",
+      tooManyAttempts: "Too many attempts. Please try again later.",
+      incorrectPassword: "Incorrect password",
     },
 
     /** Callback error messages (shown as banner on /login after redirect) */

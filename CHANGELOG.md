@@ -60,6 +60,9 @@
 - **Avatar Cache-Busting** — Implement mandatory path and tag revalidation for avatar updates to ensure sidebar synchronization without page refresh
 - **Onboarding Metadata Sync** — Synchronize waitlist metadata (fullName) directly to user profiles during the authentication callback to ensure immediate onboarding parity
 - **Waitlist Auth Gating** — Enforce waitlist approval checks during the auth callback; automatically delete unapproved auth users and redirect to signup with localized error states when the waitlist is enabled
+- **WebAuthn Persistence** — Persist WebAuthn challenges as `registration_completed` or `authentication_completed` instead of deleting them to provide a tamper-evident audit trail
+- **MFA Disable Flow Hardening** — Migrate MFA disablement to a server-side action using the Service Role client to bypass client-side AAL2 constraints
+- **Password Logging Prevention** — Wrap passwords in `FormData` before passing them to server actions to prevent plain-text leakage in Next.js development server logs
 
 ### 💳 Universal Payment Adapter
 

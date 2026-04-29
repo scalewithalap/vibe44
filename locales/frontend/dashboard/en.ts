@@ -360,8 +360,8 @@ const messages = {
           "This action cannot be undone. This will permanently delete your account and remove your data from our servers.",
         button: "Delete Account",
         confirmPlaceholder: 'Type "{email}" to confirm',
-        dangerZoneTitle: "Danger Zone",
-        dangerZoneDesc: "Permanent Actions",
+        dangerZoneTitle: "Danger Zone: Account Deletion",
+        dangerZoneDesc: "Irreversible Account Actions",
       },
       profile: {
         title: "Profile",

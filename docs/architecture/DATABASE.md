@@ -64,7 +64,7 @@
 | Table                 | Purpose                    | Key Columns                                                        |
 | :-------------------- | :------------------------- | :----------------------------------------------------------------- |
 | `passkeys`            | WebAuthn credentials       | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
-| `webauthn_challenges` | Temporary challenges (60s) | `challenge`, `user_id`, `expires_at`                               |
+| `webauthn_challenges` | Persisted challenges for audit (60s expiry) | `challenge`, `user_id`, `expires_at`, `status`                     |
 | `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`              |
 | `auth_events`         | Retained security event log | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
 

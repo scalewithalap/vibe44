@@ -223,6 +223,8 @@ const messages = {
       noActiveSession: "No hay sesión activa",
       fetchAuthUserError: "Fallo al obtener el usuario autenticado",
       fetchProfileError: "Fallo al obtener el perfil",
+      tooManyAttempts: "Demasiados intentos. Por favor, inténtelo más tarde.",
+      incorrectPassword: "Contraseña incorrecta",
     },
 
     /** Callback error messages (shown as banner on /login after redirect) */

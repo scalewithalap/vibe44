@@ -140,7 +140,7 @@ export function AvatarUpload({
       const res = await csrfFetch("/api/user/avatar", { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to remove avatar");
 
-      setPreview("");
+      setPreview(null);
       onUpdate?.("");
       toast.success(t("toasts.removed"));
     } catch (error) {

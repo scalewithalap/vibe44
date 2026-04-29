@@ -25,6 +25,7 @@ import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { isPaidTier } from "@/lib/config/pricing";
+import { isOnboardingEnabled } from "@/lib/config/app";
 
 // =============================================================================
 // LAYOUT COMPONENT
@@ -38,7 +39,8 @@ import { isPaidTier } from "@/lib/config/pricing";
  * Features:
  * - **Sidebar**: Persistent navigation via `AppSidebar`.
  * - **Auth Check**: Server-side validation of session.
- * - **Onboarding**: Redirects incomplete profiles to `/onboarding`.
+ * - **Onboarding**: Redirects incomplete profiles to `/onboarding`
+ *   (skipped when `isOnboardingEnabled()` returns false).
  * - **Theme**: Uses `DashboardBackground` for global visual consistency.
  *
  * @note This layout corresponds to the logical `app/(dashboard)` group.
@@ -79,6 +81,8 @@ export default async function DashboardLayout({
   // Redirect to onboarding if not completed (unless already on onboarding page)
   // For new OAuth users with no profile row, create a minimal one first to
   // prevent an infinite redirect loop (no profile → redirect → no profile).
+  const onboardingEnabled = isOnboardingEnabled();
+
   if (!pathname.includes("/onboarding")) {
     if (!profile) {
       // New user (e.g., OAuth signup) — bootstrap a profile row
@@ -95,11 +99,14 @@ export default async function DashboardLayout({
             (user.user_metadata?.avatar_url as string) ??
             (user.user_metadata?.picture as string) ??
             "",
-          onboardingCompleted: false,
+          // When onboarding is disabled, auto-complete it
+          onboardingCompleted: !onboardingEnabled,
         })
         .onConflictDoNothing();
-      redirect("/onboarding");
-    } else if (!profile.onboardingCompleted) {
+      if (onboardingEnabled) {
+        redirect("/onboarding");
+      }
+    } else if (!profile.onboardingCompleted && onboardingEnabled) {
       redirect("/onboarding");
     }
   }

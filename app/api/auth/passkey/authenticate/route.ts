@@ -31,7 +31,7 @@ import { config } from "@/lib/config";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { z } from "zod";
-
+
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 
@@ -208,9 +208,10 @@ async function handleVerify(
     );
   }
 
-  // Delete consumed challenge
+  // Mark challenge as consumed (preserves audit trail, prevents replay)
   await db
-    .delete(webauthnChallenges)
+    .update(webauthnChallenges)
+    .set({ type: "authentication_completed", expiresAt: new Date() })
     .where(eq(webauthnChallenges.id, storedChallenge.id));
 
   // Decode the stored public key from base64url

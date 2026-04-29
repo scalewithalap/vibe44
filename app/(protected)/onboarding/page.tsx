@@ -28,6 +28,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "next-intl";
 import { config } from "@/lib/config";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { skipOnboarding } from "@/app/actions/onboarding";
 import {
   GOALS,
   ROLES,
@@ -69,6 +70,24 @@ export default function OnboardingPage() {
   const [experienceLevel, setExperienceLevel] = useState("intermediate");
   const [goals, setGoals] = useState<string[]>([]);
   const [productUsage, setProductUsage] = useState("personal");
+  const [skipping, setSkipping] = useState(false);
+
+  /** Skip onboarding entirely — logs `onboarding_skipped` activity */
+  const handleSkip = useCallback(async () => {
+    setSkipping(true);
+    try {
+      const result = await skipOnboarding("Skipped from step 1");
+      if (result.success) {
+        window.location.href = "/dashboard";
+      } else {
+        toast.error(tCommon("error"));
+        setSkipping(false);
+      }
+    } catch {
+      toast.error(tCommon("error"));
+      setSkipping(false);
+    }
+  }, [tCommon]);
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -342,7 +361,7 @@ export default function OnboardingPage() {
                 <Button
                   size="lg"
                   className="w-full h-12 md:h-14 font-semibold rounded-xl text-lg bg-primary hover:bg-primary/90 shadow-lg shadow-primary/20 transition-all active:scale-[0.98]"
-                  disabled={!fullName.trim() || loading}
+                  disabled={!fullName.trim() || loading || skipping}
                   type="submit"
                 >
                   {loading ? (
@@ -354,6 +373,23 @@ export default function OnboardingPage() {
                       {t("navigation.next")}
                       <CornerDownLeft strokeWidth={3} className="w-4 h-4" />
                     </>
+                  )}
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="lg"
+                  className="w-full h-10 text-sm text-muted-foreground hover:text-foreground transition-colors"
+                  disabled={loading || skipping}
+                  type="button"
+                  onClick={handleSkip}
+                >
+                  {skipping ? (
+                    <span className="animate-spin flex items-center justify-center">
+                      ⏳
+                    </span>
+                  ) : (
+                    t("navigation.skip")
                   )}
                 </Button>
               </m.form>

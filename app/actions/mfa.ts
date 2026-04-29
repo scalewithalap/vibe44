@@ -30,7 +30,9 @@ import { log } from "@/lib/system/logger";
  */
 
 import { createClient } from "@/lib/auth/server";
+import { createServiceRoleClient } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
+import { z } from "zod";
 
 // =============================================================================
 // TYPES
@@ -366,3 +368,108 @@ export async function unenrollMfa(factorId: string): Promise<MfaVerifyResult> {
     return { success: false, error: t("mfaUnenrollError") };
   }
 }
+
+// =============================================================================
+// DISABLE MFA WITH PASSWORD (SERVER-SIDE)
+// =============================================================================
+
+const disableMfaSchema = z.object({
+  password: z.string().min(1),
+});
+
+/**
+ * Disable MFA by verifying the user's password server-side and using the
+ * admin API to unenroll all TOTP factors.
+ *
+ * This avoids the client-side signInWithPassword issue where Supabase
+ * returns an MFA challenge instead of a session when MFA is enabled.
+ *
+ * Accepts FormData to prevent Next.js dev server from logging the
+ * password in plain text in server action traces.
+ */
+export async function disableMfaWithPassword(
+  formData: FormData,
+): Promise<MfaVerifyResult> {
+  const t = await getTranslations("Auth.serverActions");
+  try {
+    // Extract and validate input from FormData
+    const password = formData.get("password");
+    const parsed = disableMfaSchema.safeParse({ password });
+    if (!parsed.success) {
+      return { success: false, error: t("invalidInput") };
+    }
+
+    // Get the authenticated user from the session
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user?.email) {
+      return { success: false, error: t("notAuthenticated") };
+    }
+
+    // Verify password using the admin API
+    // We use signInWithPassword on the service role client which
+    // does not create a browser session but validates credentials
+    const adminClient = createServiceRoleClient();
+    const { error: verifyError } =
+      await adminClient.auth.signInWithPassword({
+        email: user.email,
+        password: parsed.data.password,
+      });
+
+    if (verifyError) {
+      if (verifyError.message?.includes("rate_limit")) {
+        return { success: false, error: t("tooManyAttempts") };
+      }
+      return { success: false, error: t("incorrectPassword") };
+    }
+
+    // List all factors and unenroll each one using admin API
+    const { data: factorsData, error: listError } =
+      await adminClient.auth.admin.mfa.listFactors({
+        userId: user.id,
+      });
+
+    if (listError || !factorsData) {
+      captureError(listError, "disableMfa.listFactors");
+      return { success: false, error: t("mfaUnenrollError") };
+    }
+
+    const totpFactors = (factorsData.factors ?? []).filter(
+      (f: { factor_type: string; status: string }) =>
+        f.factor_type === "totp" && f.status === "verified",
+    );
+
+    // Unenroll all verified TOTP factors using admin API
+    const results = await Promise.allSettled(
+      totpFactors.map((factor: { id: string }) =>
+        adminClient.auth.admin.mfa.deleteFactor({
+          userId: user.id,
+          id: factor.id,
+        }),
+      ),
+    );
+
+    const failed = results.find(
+      (r: PromiseSettledResult<{ data: unknown; error: unknown }>) =>
+        r.status === "rejected" ||
+        (r.status === "fulfilled" && r.value.error),
+    );
+
+    if (failed) {
+      const errorDetail =
+        failed.status === "fulfilled" ? failed.value.error : failed.reason;
+      captureError(errorDetail, "disableMfa.deleteFactor");
+      return { success: false, error: t("mfaUnenrollError") };
+    }
+
+    return { success: true };
+  } catch (error) {
+    captureError(error, "disableMfaWithPassword");
+    log.error("MFA disable with password error:", error);
+    return { success: false, error: t("mfaUnenrollError") };
+  }
+}
+
