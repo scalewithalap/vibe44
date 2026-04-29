@@ -11123,7 +11123,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L28",
-      "id": "brevo_getemailconfig",
+      "id": "providers_brevo_getemailconfig",
       "community": 30,
       "norm_label": "getemailconfig()"
     },
@@ -11132,7 +11132,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L54",
-      "id": "brevo_getbrevoclient",
+      "id": "providers_brevo_getbrevoclient",
       "community": 30,
       "norm_label": "getbrevoclient()"
     },
@@ -11141,7 +11141,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L85",
-      "id": "brevo_brevoprovider",
+      "id": "providers_brevo_brevoprovider",
       "community": 30,
       "norm_label": "brevoprovider"
     },
@@ -11150,7 +11150,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L91",
-      "id": "brevo_brevoprovider_renderreacttohtml",
+      "id": "providers_brevo_brevoprovider_renderreacttohtml",
       "community": 30,
       "norm_label": ".renderreacttohtml()"
     },
@@ -11159,7 +11159,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L101",
-      "id": "brevo_brevoprovider_send",
+      "id": "providers_brevo_brevoprovider_send",
       "community": 30,
       "norm_label": ".send()"
     },
@@ -11168,7 +11168,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L160",
-      "id": "brevo_brevoprovider_sendbatch",
+      "id": "providers_brevo_brevoprovider_sendbatch",
       "community": 30,
       "norm_label": ".sendbatch()"
     },
@@ -11177,7 +11177,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L216",
-      "id": "brevo_extractbrevoerror",
+      "id": "providers_brevo_extractbrevoerror",
       "community": 30,
       "norm_label": "extractbrevoerror()"
     },
@@ -11195,7 +11195,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L29",
-      "id": "postmark_getemailconfig",
+      "id": "providers_postmark_getemailconfig",
       "community": 7,
       "norm_label": "getemailconfig()"
     },
@@ -11204,7 +11204,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L69",
-      "id": "postmark_postmarkprovider",
+      "id": "providers_postmark_postmarkprovider",
       "community": 7,
       "norm_label": "postmarkprovider"
     },
@@ -11213,7 +11213,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L78",
-      "id": "postmark_postmarkprovider_renderreacttohtml",
+      "id": "providers_postmark_postmarkprovider_renderreacttohtml",
       "community": 7,
       "norm_label": ".renderreacttohtml()"
     },
@@ -11222,7 +11222,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L88",
-      "id": "postmark_postmarkprovider_send",
+      "id": "providers_postmark_postmarkprovider_send",
       "community": 7,
       "norm_label": ".send()"
     },
@@ -11231,7 +11231,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L178",
-      "id": "postmark_postmarkprovider_sendbatch",
+      "id": "providers_postmark_postmarkprovider_sendbatch",
       "community": 7,
       "norm_label": ".sendbatch()"
     },
@@ -11303,7 +11303,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L30",
-      "id": "sendgrid_getemailconfig",
+      "id": "providers_sendgrid_getemailconfig",
       "community": 7,
       "norm_label": "getemailconfig()"
     },
@@ -11312,7 +11312,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L70",
-      "id": "sendgrid_sendgridprovider",
+      "id": "providers_sendgrid_sendgridprovider",
       "community": 7,
       "norm_label": "sendgridprovider"
     },
@@ -11321,7 +11321,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L78",
-      "id": "sendgrid_sendgridprovider_init",
+      "id": "providers_sendgrid_sendgridprovider_init",
       "community": 7,
       "norm_label": ".init()"
     },
@@ -11330,7 +11330,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L90",
-      "id": "sendgrid_sendgridprovider_renderreacttohtml",
+      "id": "providers_sendgrid_sendgridprovider_renderreacttohtml",
       "community": 7,
       "norm_label": ".renderreacttohtml()"
     },
@@ -11339,7 +11339,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L103",
-      "id": "sendgrid_sendgridprovider_buildmessage",
+      "id": "providers_sendgrid_sendgridprovider_buildmessage",
       "community": 7,
       "norm_label": ".buildmessage()"
     },
@@ -11348,7 +11348,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L141",
-      "id": "sendgrid_sendgridprovider_send",
+      "id": "providers_sendgrid_sendgridprovider_send",
       "community": 7,
       "norm_label": ".send()"
     },
@@ -11357,7 +11357,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L165",
-      "id": "sendgrid_sendgridprovider_sendbatch",
+      "id": "providers_sendgrid_sendgridprovider_sendbatch",
       "community": 7,
       "norm_label": ".sendbatch()"
     },
@@ -11366,7 +11366,7 @@
       "file_type": "code",
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L220",
-      "id": "sendgrid_extractsendgriderror",
+      "id": "providers_sendgrid_extractsendgriderror",
       "community": 7,
       "norm_label": "extractsendgriderror()"
     },
@@ -20616,8 +20616,8 @@
       "source_file": "lib\\payments\\providers\\lemon-squeezy.ts",
       "source_location": "L202",
       "weight": 1.0,
-      "_src": "providers_lemon_squeezy_lemonsqueezyprovider_createcheckoutsession",
-      "_tgt": "actions_billing_createcheckout",
+      "_src": "actions_billing_createcheckout",
+      "_tgt": "providers_lemon_squeezy_lemonsqueezyprovider_createcheckoutsession",
       "source": "actions_billing_createcheckout",
       "target": "providers_lemon_squeezy_lemonsqueezyprovider_createcheckoutsession"
     },
@@ -40428,10 +40428,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L191",
       "weight": 1.0,
-      "_src": "lib_utils_mapconcurrent",
-      "_tgt": "postmark_postmarkprovider_sendbatch",
+      "_src": "providers_postmark_postmarkprovider_sendbatch",
+      "_tgt": "lib_utils_mapconcurrent",
       "source": "lib_utils_mapconcurrent",
-      "target": "postmark_postmarkprovider_sendbatch"
+      "target": "providers_postmark_postmarkprovider_sendbatch"
     },
     {
       "relation": "calls",
@@ -40440,10 +40440,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L178",
       "weight": 1.0,
-      "_src": "lib_utils_mapconcurrent",
-      "_tgt": "sendgrid_sendgridprovider_sendbatch",
+      "_src": "providers_sendgrid_sendgridprovider_sendbatch",
+      "_tgt": "lib_utils_mapconcurrent",
       "source": "lib_utils_mapconcurrent",
-      "target": "sendgrid_sendgridprovider_sendbatch"
+      "target": "providers_sendgrid_sendgridprovider_sendbatch"
     },
     {
       "relation": "contains",
@@ -42889,9 +42889,9 @@
       "source_location": "L79",
       "weight": 1.0,
       "_src": "mixpanel_mixpaneladapter_ensureinit",
-      "_tgt": "sendgrid_sendgridprovider_init",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
       "source": "mixpanel_mixpaneladapter_ensureinit",
-      "target": "sendgrid_sendgridprovider_init"
+      "target": "providers_sendgrid_sendgridprovider_init"
     },
     {
       "relation": "contains",
@@ -43261,9 +43261,9 @@
       "source_location": "L95",
       "weight": 1.0,
       "_src": "posthog_posthogadapter_ensureinit",
-      "_tgt": "sendgrid_sendgridprovider_init",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
       "source": "posthog_posthogadapter_ensureinit",
-      "target": "sendgrid_sendgridprovider_init"
+      "target": "providers_sendgrid_sendgridprovider_init"
     },
     {
       "relation": "contains",
@@ -43537,9 +43537,9 @@
       "source_location": "L53",
       "weight": 1.0,
       "_src": "vemetric_vemetricadapter_ensureinit",
-      "_tgt": "sendgrid_sendgridprovider_init",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
       "source": "vemetric_vemetricadapter_ensureinit",
-      "target": "sendgrid_sendgridprovider_init"
+      "target": "providers_sendgrid_sendgridprovider_init"
     },
     {
       "relation": "contains",
@@ -46405,9 +46405,9 @@
       "source_location": "L232",
       "weight": 1.0,
       "_src": "email_index_sendemail",
-      "_tgt": "sendgrid_sendgridprovider_send",
+      "_tgt": "providers_sendgrid_sendgridprovider_send",
       "source": "email_index_sendemail",
-      "target": "sendgrid_sendgridprovider_send"
+      "target": "providers_sendgrid_sendgridprovider_send"
     },
     {
       "relation": "calls",
@@ -46453,9 +46453,9 @@
       "source_location": "L268",
       "weight": 1.0,
       "_src": "email_index_sendbatchemails",
-      "_tgt": "sendgrid_sendgridprovider_sendbatch",
+      "_tgt": "providers_sendgrid_sendgridprovider_sendbatch",
       "source": "email_index_sendbatchemails",
-      "target": "sendgrid_sendgridprovider_sendbatch"
+      "target": "providers_sendgrid_sendgridprovider_sendbatch"
     },
     {
       "relation": "calls",
@@ -46524,9 +46524,9 @@
       "source_location": "L28",
       "weight": 1.0,
       "_src": "lib_email_providers_brevo_ts",
-      "_tgt": "brevo_getemailconfig",
+      "_tgt": "providers_brevo_getemailconfig",
       "source": "lib_email_providers_brevo_ts",
-      "target": "brevo_getemailconfig",
+      "target": "providers_brevo_getemailconfig",
       "confidence_score": 1.0
     },
     {
@@ -46536,9 +46536,9 @@
       "source_location": "L54",
       "weight": 1.0,
       "_src": "lib_email_providers_brevo_ts",
-      "_tgt": "brevo_getbrevoclient",
+      "_tgt": "providers_brevo_getbrevoclient",
       "source": "lib_email_providers_brevo_ts",
-      "target": "brevo_getbrevoclient",
+      "target": "providers_brevo_getbrevoclient",
       "confidence_score": 1.0
     },
     {
@@ -46548,9 +46548,9 @@
       "source_location": "L85",
       "weight": 1.0,
       "_src": "lib_email_providers_brevo_ts",
-      "_tgt": "brevo_brevoprovider",
+      "_tgt": "providers_brevo_brevoprovider",
       "source": "lib_email_providers_brevo_ts",
-      "target": "brevo_brevoprovider",
+      "target": "providers_brevo_brevoprovider",
       "confidence_score": 1.0
     },
     {
@@ -46560,9 +46560,9 @@
       "source_location": "L216",
       "weight": 1.0,
       "_src": "lib_email_providers_brevo_ts",
-      "_tgt": "brevo_extractbrevoerror",
+      "_tgt": "providers_brevo_extractbrevoerror",
       "source": "lib_email_providers_brevo_ts",
-      "target": "brevo_extractbrevoerror",
+      "target": "providers_brevo_extractbrevoerror",
       "confidence_score": 1.0
     },
     {
@@ -46571,10 +46571,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L56",
       "weight": 1.0,
-      "_src": "brevo_getbrevoclient",
-      "_tgt": "brevo_getemailconfig",
-      "source": "brevo_getemailconfig",
-      "target": "brevo_getbrevoclient",
+      "_src": "providers_brevo_getbrevoclient",
+      "_tgt": "providers_brevo_getemailconfig",
+      "source": "providers_brevo_getemailconfig",
+      "target": "providers_brevo_getbrevoclient",
       "confidence_score": 1.0
     },
     {
@@ -46583,10 +46583,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L103",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider_send",
-      "_tgt": "brevo_getemailconfig",
-      "source": "brevo_getemailconfig",
-      "target": "brevo_brevoprovider_send",
+      "_src": "providers_brevo_brevoprovider_send",
+      "_tgt": "providers_brevo_getemailconfig",
+      "source": "providers_brevo_getemailconfig",
+      "target": "providers_brevo_brevoprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46595,10 +46595,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L104",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider_send",
-      "_tgt": "brevo_getbrevoclient",
-      "source": "brevo_getbrevoclient",
-      "target": "brevo_brevoprovider_send",
+      "_src": "providers_brevo_brevoprovider_send",
+      "_tgt": "providers_brevo_getbrevoclient",
+      "source": "providers_brevo_getbrevoclient",
+      "target": "providers_brevo_brevoprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46607,10 +46607,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L91",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider",
-      "_tgt": "brevo_brevoprovider_renderreacttohtml",
-      "source": "brevo_brevoprovider",
-      "target": "brevo_brevoprovider_renderreacttohtml",
+      "_src": "providers_brevo_brevoprovider",
+      "_tgt": "providers_brevo_brevoprovider_renderreacttohtml",
+      "source": "providers_brevo_brevoprovider",
+      "target": "providers_brevo_brevoprovider_renderreacttohtml",
       "confidence_score": 1.0
     },
     {
@@ -46619,10 +46619,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L101",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider",
-      "_tgt": "brevo_brevoprovider_send",
-      "source": "brevo_brevoprovider",
-      "target": "brevo_brevoprovider_send",
+      "_src": "providers_brevo_brevoprovider",
+      "_tgt": "providers_brevo_brevoprovider_send",
+      "source": "providers_brevo_brevoprovider",
+      "target": "providers_brevo_brevoprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46631,10 +46631,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L160",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider",
-      "_tgt": "brevo_brevoprovider_sendbatch",
-      "source": "brevo_brevoprovider",
-      "target": "brevo_brevoprovider_sendbatch",
+      "_src": "providers_brevo_brevoprovider",
+      "_tgt": "providers_brevo_brevoprovider_sendbatch",
+      "source": "providers_brevo_brevoprovider",
+      "target": "providers_brevo_brevoprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -46643,10 +46643,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L108",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider_send",
-      "_tgt": "brevo_brevoprovider_renderreacttohtml",
-      "source": "brevo_brevoprovider_renderreacttohtml",
-      "target": "brevo_brevoprovider_send",
+      "_src": "providers_brevo_brevoprovider_send",
+      "_tgt": "providers_brevo_brevoprovider_renderreacttohtml",
+      "source": "providers_brevo_brevoprovider_renderreacttohtml",
+      "target": "providers_brevo_brevoprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46655,10 +46655,10 @@
       "source_file": "lib\\email\\providers\\brevo.ts",
       "source_location": "L147",
       "weight": 1.0,
-      "_src": "brevo_brevoprovider_send",
-      "_tgt": "brevo_extractbrevoerror",
-      "source": "brevo_brevoprovider_send",
-      "target": "brevo_extractbrevoerror",
+      "_src": "providers_brevo_brevoprovider_send",
+      "_tgt": "providers_brevo_extractbrevoerror",
+      "source": "providers_brevo_brevoprovider_send",
+      "target": "providers_brevo_extractbrevoerror",
       "confidence_score": 1.0
     },
     {
@@ -46668,9 +46668,9 @@
       "source_location": "L29",
       "weight": 1.0,
       "_src": "lib_email_providers_postmark_ts",
-      "_tgt": "postmark_getemailconfig",
+      "_tgt": "providers_postmark_getemailconfig",
       "source": "lib_email_providers_postmark_ts",
-      "target": "postmark_getemailconfig",
+      "target": "providers_postmark_getemailconfig",
       "confidence_score": 1.0
     },
     {
@@ -46680,9 +46680,9 @@
       "source_location": "L69",
       "weight": 1.0,
       "_src": "lib_email_providers_postmark_ts",
-      "_tgt": "postmark_postmarkprovider",
+      "_tgt": "providers_postmark_postmarkprovider",
       "source": "lib_email_providers_postmark_ts",
-      "target": "postmark_postmarkprovider",
+      "target": "providers_postmark_postmarkprovider",
       "confidence_score": 1.0
     },
     {
@@ -46691,10 +46691,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L90",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_send",
-      "_tgt": "postmark_getemailconfig",
-      "source": "postmark_getemailconfig",
-      "target": "postmark_postmarkprovider_send",
+      "_src": "providers_postmark_postmarkprovider_send",
+      "_tgt": "providers_postmark_getemailconfig",
+      "source": "providers_postmark_getemailconfig",
+      "target": "providers_postmark_postmarkprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46703,10 +46703,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L183",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_sendbatch",
-      "_tgt": "postmark_getemailconfig",
-      "source": "postmark_getemailconfig",
-      "target": "postmark_postmarkprovider_sendbatch",
+      "_src": "providers_postmark_postmarkprovider_sendbatch",
+      "_tgt": "providers_postmark_getemailconfig",
+      "source": "providers_postmark_getemailconfig",
+      "target": "providers_postmark_postmarkprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -46715,10 +46715,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L78",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider",
-      "_tgt": "postmark_postmarkprovider_renderreacttohtml",
-      "source": "postmark_postmarkprovider",
-      "target": "postmark_postmarkprovider_renderreacttohtml",
+      "_src": "providers_postmark_postmarkprovider",
+      "_tgt": "providers_postmark_postmarkprovider_renderreacttohtml",
+      "source": "providers_postmark_postmarkprovider",
+      "target": "providers_postmark_postmarkprovider_renderreacttohtml",
       "confidence_score": 1.0
     },
     {
@@ -46727,10 +46727,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L88",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider",
-      "_tgt": "postmark_postmarkprovider_send",
-      "source": "postmark_postmarkprovider",
-      "target": "postmark_postmarkprovider_send",
+      "_src": "providers_postmark_postmarkprovider",
+      "_tgt": "providers_postmark_postmarkprovider_send",
+      "source": "providers_postmark_postmarkprovider",
+      "target": "providers_postmark_postmarkprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46739,10 +46739,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L178",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider",
-      "_tgt": "postmark_postmarkprovider_sendbatch",
-      "source": "postmark_postmarkprovider",
-      "target": "postmark_postmarkprovider_sendbatch",
+      "_src": "providers_postmark_postmarkprovider",
+      "_tgt": "providers_postmark_postmarkprovider_sendbatch",
+      "source": "providers_postmark_postmarkprovider",
+      "target": "providers_postmark_postmarkprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -46751,10 +46751,10 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L94",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_send",
-      "_tgt": "postmark_postmarkprovider_renderreacttohtml",
-      "source": "postmark_postmarkprovider_renderreacttohtml",
-      "target": "postmark_postmarkprovider_send",
+      "_src": "providers_postmark_postmarkprovider_send",
+      "_tgt": "providers_postmark_postmarkprovider_renderreacttohtml",
+      "source": "providers_postmark_postmarkprovider_renderreacttohtml",
+      "target": "providers_postmark_postmarkprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -46764,9 +46764,9 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L147",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_send",
+      "_src": "providers_postmark_postmarkprovider_send",
       "_tgt": "route_test_json",
-      "source": "postmark_postmarkprovider_send",
+      "source": "providers_postmark_postmarkprovider_send",
       "target": "route_test_json"
     },
     {
@@ -46776,9 +46776,9 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L151",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_send",
+      "_src": "providers_postmark_postmarkprovider_send",
       "_tgt": "sentry_captureerror",
-      "source": "postmark_postmarkprovider_send",
+      "source": "providers_postmark_postmarkprovider_send",
       "target": "sentry_captureerror"
     },
     {
@@ -46788,9 +46788,9 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L225",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_sendbatch",
+      "_src": "providers_postmark_postmarkprovider_sendbatch",
       "_tgt": "route_test_json",
-      "source": "postmark_postmarkprovider_sendbatch",
+      "source": "providers_postmark_postmarkprovider_sendbatch",
       "target": "route_test_json"
     },
     {
@@ -46800,9 +46800,9 @@
       "source_file": "lib\\email\\providers\\postmark.ts",
       "source_location": "L229",
       "weight": 1.0,
-      "_src": "postmark_postmarkprovider_sendbatch",
+      "_src": "providers_postmark_postmarkprovider_sendbatch",
       "_tgt": "sentry_captureerror",
-      "source": "postmark_postmarkprovider_sendbatch",
+      "source": "providers_postmark_postmarkprovider_sendbatch",
       "target": "sentry_captureerror"
     },
     {
@@ -46968,9 +46968,9 @@
       "source_location": "L30",
       "weight": 1.0,
       "_src": "lib_email_providers_sendgrid_ts",
-      "_tgt": "sendgrid_getemailconfig",
+      "_tgt": "providers_sendgrid_getemailconfig",
       "source": "lib_email_providers_sendgrid_ts",
-      "target": "sendgrid_getemailconfig",
+      "target": "providers_sendgrid_getemailconfig",
       "confidence_score": 1.0
     },
     {
@@ -46980,9 +46980,9 @@
       "source_location": "L70",
       "weight": 1.0,
       "_src": "lib_email_providers_sendgrid_ts",
-      "_tgt": "sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider",
       "source": "lib_email_providers_sendgrid_ts",
-      "target": "sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider",
       "confidence_score": 1.0
     },
     {
@@ -46992,9 +46992,9 @@
       "source_location": "L220",
       "weight": 1.0,
       "_src": "lib_email_providers_sendgrid_ts",
-      "_tgt": "sendgrid_extractsendgriderror",
+      "_tgt": "providers_sendgrid_extractsendgriderror",
       "source": "lib_email_providers_sendgrid_ts",
-      "target": "sendgrid_extractsendgriderror",
+      "target": "providers_sendgrid_extractsendgriderror",
       "confidence_score": 1.0
     },
     {
@@ -47003,10 +47003,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L79",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_init",
-      "_tgt": "sendgrid_getemailconfig",
-      "source": "sendgrid_getemailconfig",
-      "target": "sendgrid_sendgridprovider_init",
+      "_src": "providers_sendgrid_sendgridprovider_init",
+      "_tgt": "providers_sendgrid_getemailconfig",
+      "source": "providers_sendgrid_getemailconfig",
+      "target": "providers_sendgrid_sendgridprovider_init",
       "confidence_score": 1.0
     },
     {
@@ -47015,10 +47015,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L78",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider",
-      "_tgt": "sendgrid_sendgridprovider_init",
-      "source": "sendgrid_sendgridprovider",
-      "target": "sendgrid_sendgridprovider_init",
+      "_src": "providers_sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
+      "source": "providers_sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider_init",
       "confidence_score": 1.0
     },
     {
@@ -47027,10 +47027,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L90",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider",
-      "_tgt": "sendgrid_sendgridprovider_renderreacttohtml",
-      "source": "sendgrid_sendgridprovider",
-      "target": "sendgrid_sendgridprovider_renderreacttohtml",
+      "_src": "providers_sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider_renderreacttohtml",
+      "source": "providers_sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider_renderreacttohtml",
       "confidence_score": 1.0
     },
     {
@@ -47039,10 +47039,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L103",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider",
-      "_tgt": "sendgrid_sendgridprovider_buildmessage",
-      "source": "sendgrid_sendgridprovider",
-      "target": "sendgrid_sendgridprovider_buildmessage",
+      "_src": "providers_sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider_buildmessage",
+      "source": "providers_sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider_buildmessage",
       "confidence_score": 1.0
     },
     {
@@ -47051,10 +47051,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L141",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider",
-      "_tgt": "sendgrid_sendgridprovider_send",
-      "source": "sendgrid_sendgridprovider",
-      "target": "sendgrid_sendgridprovider_send",
+      "_src": "providers_sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider_send",
+      "source": "providers_sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -47063,10 +47063,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L165",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider",
-      "_tgt": "sendgrid_sendgridprovider_sendbatch",
-      "source": "sendgrid_sendgridprovider",
-      "target": "sendgrid_sendgridprovider_sendbatch",
+      "_src": "providers_sendgrid_sendgridprovider",
+      "_tgt": "providers_sendgrid_sendgridprovider_sendbatch",
+      "source": "providers_sendgrid_sendgridprovider",
+      "target": "providers_sendgrid_sendgridprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -47075,10 +47075,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L143",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_send",
-      "_tgt": "sendgrid_sendgridprovider_init",
-      "source": "sendgrid_sendgridprovider_init",
-      "target": "sendgrid_sendgridprovider_send",
+      "_src": "providers_sendgrid_sendgridprovider_send",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
+      "source": "providers_sendgrid_sendgridprovider_init",
+      "target": "providers_sendgrid_sendgridprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -47087,10 +47087,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L170",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_sendbatch",
-      "_tgt": "sendgrid_sendgridprovider_init",
-      "source": "sendgrid_sendgridprovider_init",
-      "target": "sendgrid_sendgridprovider_sendbatch",
+      "_src": "providers_sendgrid_sendgridprovider_sendbatch",
+      "_tgt": "providers_sendgrid_sendgridprovider_init",
+      "source": "providers_sendgrid_sendgridprovider_init",
+      "target": "providers_sendgrid_sendgridprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -47099,10 +47099,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L108",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_buildmessage",
-      "_tgt": "sendgrid_sendgridprovider_renderreacttohtml",
-      "source": "sendgrid_sendgridprovider_renderreacttohtml",
-      "target": "sendgrid_sendgridprovider_buildmessage",
+      "_src": "providers_sendgrid_sendgridprovider_buildmessage",
+      "_tgt": "providers_sendgrid_sendgridprovider_renderreacttohtml",
+      "source": "providers_sendgrid_sendgridprovider_renderreacttohtml",
+      "target": "providers_sendgrid_sendgridprovider_buildmessage",
       "confidence_score": 1.0
     },
     {
@@ -47111,10 +47111,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L144",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_send",
-      "_tgt": "sendgrid_sendgridprovider_buildmessage",
-      "source": "sendgrid_sendgridprovider_buildmessage",
-      "target": "sendgrid_sendgridprovider_send",
+      "_src": "providers_sendgrid_sendgridprovider_send",
+      "_tgt": "providers_sendgrid_sendgridprovider_buildmessage",
+      "source": "providers_sendgrid_sendgridprovider_buildmessage",
+      "target": "providers_sendgrid_sendgridprovider_send",
       "confidence_score": 1.0
     },
     {
@@ -47123,10 +47123,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L152",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_send",
-      "_tgt": "sendgrid_extractsendgriderror",
-      "source": "sendgrid_sendgridprovider_send",
-      "target": "sendgrid_extractsendgriderror",
+      "_src": "providers_sendgrid_sendgridprovider_send",
+      "_tgt": "providers_sendgrid_extractsendgriderror",
+      "source": "providers_sendgrid_sendgridprovider_send",
+      "target": "providers_sendgrid_extractsendgriderror",
       "confidence_score": 1.0
     },
     {
@@ -47135,10 +47135,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L186",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_sendbatch",
-      "_tgt": "sendgrid_sendgridprovider_send",
-      "source": "sendgrid_sendgridprovider_send",
-      "target": "sendgrid_sendgridprovider_sendbatch",
+      "_src": "providers_sendgrid_sendgridprovider_sendbatch",
+      "_tgt": "providers_sendgrid_sendgridprovider_send",
+      "source": "providers_sendgrid_sendgridprovider_send",
+      "target": "providers_sendgrid_sendgridprovider_sendbatch",
       "confidence_score": 1.0
     },
     {
@@ -47148,9 +47148,9 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L154",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_send",
+      "_src": "providers_sendgrid_sendgridprovider_send",
       "_tgt": "sentry_captureerror",
-      "source": "sendgrid_sendgridprovider_send",
+      "source": "providers_sendgrid_sendgridprovider_send",
       "target": "sentry_captureerror"
     },
     {
@@ -47159,10 +47159,10 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L189",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_sendbatch",
-      "_tgt": "sendgrid_extractsendgriderror",
-      "source": "sendgrid_sendgridprovider_sendbatch",
-      "target": "sendgrid_extractsendgriderror",
+      "_src": "providers_sendgrid_sendgridprovider_sendbatch",
+      "_tgt": "providers_sendgrid_extractsendgriderror",
+      "source": "providers_sendgrid_sendgridprovider_sendbatch",
+      "target": "providers_sendgrid_extractsendgriderror",
       "confidence_score": 1.0
     },
     {
@@ -47172,9 +47172,9 @@
       "source_file": "lib\\email\\providers\\sendgrid.ts",
       "source_location": "L191",
       "weight": 1.0,
-      "_src": "sendgrid_sendgridprovider_sendbatch",
+      "_src": "providers_sendgrid_sendgridprovider_sendbatch",
       "_tgt": "sentry_captureerror",
-      "source": "sendgrid_sendgridprovider_sendbatch",
+      "source": "providers_sendgrid_sendgridprovider_sendbatch",
       "target": "sentry_captureerror"
     },
     {
