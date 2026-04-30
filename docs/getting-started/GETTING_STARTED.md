@@ -16,22 +16,10 @@
 ## 1. Clone & Install
 
 ```bash
-git clone <your-repo-url> my-app
-cd my-app
-npm install
+git clone https://github.com/scalewithalap/vibe44.git my-saas-app
+cd my-saas-app
+npm run setup-wizard # Run the interactive CLI wizard.
 ```
-
-## 2. Environment
-
-Run the interactive CLI wizard:
-
-```bash
-npm run setup-wizard
-```
-
-The root command runs the setup wizard through a Node wrapper that executes each
-step sequentially without shell command chaining, so it works in Windows PowerShell and POSIX
-shells.
 
 The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https://github.com/bombshell-dev/clack):
 
@@ -85,15 +73,15 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 
 ### Optional Services
 
-| Service       | Env Var                            | Setup                                                            |
-| :------------ | :--------------------------------- | :--------------------------------------------------------------- |
-| Payments      | `PAYMENT_PROVIDER` + keys          | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
-| AI Chat       | `AI_PROVIDER` + provider key       | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Voice         | `VOICE_PROVIDER` + provider key    | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Email         | `EMAIL_PROVIDER` + provider key    | [EMAIL.md](../architecture/EMAIL.md)                             |
-| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)         |
+| Service       | Env Var                                                          | Setup                                                            |
+| :------------ | :--------------------------------------------------------------- | :--------------------------------------------------------------- |
+| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
+| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
+| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
+| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                             |
+| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)         |
 | Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
-| Errors        | `SENTRY_DSN`                       | [sentry.io](https://sentry.io)                                   |
+| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                   |
 
 ## 3. Database
 
@@ -183,16 +171,16 @@ Demo data populates the dashboard out of the box. When ready:
 
 ## ➡️ What's Next?
 
-| Goal               | Read                                               |
-| :----------------- | :------------------------------------------------- |
+| Goal               | Read                                                       |
+| :----------------- | :--------------------------------------------------------- |
 | AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md) |
-| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md) |
-| Branding & theming | [CUSTOMIZATION.md](CUSTOMIZATION.md)               |
-| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)         |
-| Email              | [EMAIL.md](../architecture/EMAIL.md)               |
-| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)       |
-| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)         |
-| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md) |
+| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md)         |
+| Branding & theming | [CUSTOMIZATION.md](CUSTOMIZATION.md)                       |
+| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)                 |
+| Email              | [EMAIL.md](../architecture/EMAIL.md)                       |
+| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)               |
+| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)                 |
+| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md)         |
 
 ---
 
