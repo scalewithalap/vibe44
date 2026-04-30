@@ -104,6 +104,7 @@ node dist/index.js --dry-run --yes --skip-install --skip-db
 - Payment webhooks must claim `webhook_logs(provider, event_id)` before mutation and respect unique provider subscription/payment IDs.
 - Account deletion must go through `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Provider-returned media URLs must pass SSRF checks before server-side fetches.
+- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/admin/transactions.ts`) guarded by `requireAdmin()`.
 
 ## Frontend Patterns
 
@@ -114,6 +115,7 @@ node dist/index.js --dry-run --yes --skip-install --skip-db
 - Icon buttons must preserve a 44px hit target.
 - Recharts must use `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}`, and a mounted guard.
 - Preserve RSC boundaries. Add `"use client"` only where browser APIs or client state require it.
+- Super-Admin Modules: Use standardized Glassmorphism 2.0 `CardHeader` layouts. Use the centralized `exportToCsv` (`lib/utils`) utility for table exports.
 
 ## Documentation And Agent Files
 

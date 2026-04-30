@@ -56,36 +56,39 @@ Backend reads minimize payload size before optimizing transport:
 
 ### Action Inventory
 
-| File                          | Actions                                                                                                                               |
-| :---------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
-| `user.ts`                     | Profile CRUD, avatar upload, account deletion with cascade                                                                            |
-| `billing.ts`                  | Checkout, portal, credit deduction, subscription sync                                                                                 |
-| `organization.ts`             | Org CRUD, invite/remove/role change (barrel export)                                                                                   |
-| `projects.ts`                 | Project CRUD with org or user ownership                                                                                               |
-| `admin.ts`                    | Super-admin user management, impersonation, system health (barrel export)                                                             |
-| `support-tickets.ts`          | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses                      |
-| `api-keys.ts`                 | Key generation (SHA-256), revocation, usage tracking                                                                                  |
-| `dashboard.ts`                | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                                                       |
-| `admin/legal.ts`              | AI legal doc generation, version control, publish/unpublish                                                                           |
-| `contact.ts`                  | Contact form submission, admin status management, internal notes                                                                      |
-| `affiliate.ts`                | Registration, referral tracking, payouts                                                                                              |
-| `waitlist.ts`                 | Pre-launch signup                                                                                                                     |
-| `newsletter.ts`               | Newsletter subscription, admin CRUD, source tracking                                                                                  |
-| `onboarding.ts`               | Goal selection, profile completion tracking                                                                                           |
-| `mfa.ts`                      | TOTP enrollment, challenge, unenrollment                                                                                              |
-| `passkeys.ts`                 | WebAuthn registration + login                                                                                                         |
-| `impersonation.ts`            | Super-admin user impersonation session management                                                                                      |
-| `admin/_shared.ts`            | Internal `requireAdmin()` wrapper forActionResult pattern                                                                             |
+| File                 | Actions                                                                                           |
+| :------------------- | :------------------------------------------------------------------------------------------------ |
+| `user.ts`            | Profile CRUD, avatar upload, account deletion with cascade                                        |
+| `billing.ts`         | Checkout, portal, credit deduction, subscription sync                                             |
+| `organization.ts`    | Org CRUD, invite/remove/role change (barrel export)                                               |
+| `projects.ts`        | Project CRUD with org or user ownership                                                           |
+| `admin.ts`           | Super-admin user management, impersonation, system health (barrel export)                         |
+| `support-tickets.ts` | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses |
+| `api-keys.ts`        | Key generation (SHA-256), revocation, usage tracking                                              |
+| `dashboard.ts`       | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                  |
+| `admin/legal.ts`     | AI legal doc generation, version control, publish/unpublish                                       |
+| `contact.ts`         | Contact form submission, admin status management, internal notes                                  |
+| `affiliate.ts`       | Registration, referral tracking, payouts                                                          |
+| `waitlist.ts`        | Pre-launch signup                                                                                 |
+| `newsletter.ts`      | Newsletter subscription, admin CRUD, source tracking                                              |
+| `onboarding.ts`      | Goal selection, profile completion tracking                                                       |
+| `mfa.ts`             | TOTP enrollment, challenge, unenrollment                                                          |
+| `passkeys.ts`        | WebAuthn registration + login                                                                     |
+| `impersonation.ts`   | Super-admin user impersonation session management                                                 |
+| `admin/_shared.ts`   | Internal `requireAdmin()` wrapper forActionResult pattern                                         |
 
 ### 🏗️ Administrative Patterns
 
 #### API Key Architecture
+
 The platform provides a secure developer API key management system:
+
 - **Generation & Storage**: Keys are generated securely (e.g., `sk_live_...`). A truncated preview is stored along with an SHA-256 hash of the full key for validation, ensuring zero plaintext storage of active tokens.
 - **Revocation**: Keys can be revoked immediately via the API key management UI.
 - **Usage Tracking**: Each key tracks `lastUsedAt` to help users audit inactive keys.
 
 #### Identity-Aware Resolution
+
 Administrative modules (Contacts, Waitlist, Newsletter) must implement the **Profile Resolution** pattern to link incoming data with registered user accounts.
 
 - **Trigger**: Incoming email address matches a record in the `profiles` table.
@@ -93,6 +96,7 @@ Administrative modules (Contacts, Waitlist, Newsletter) must implement the **Pro
 - **UI Benefit**: Displays official identity markers (avatars) instead of anonymous initials, improving staff oversight.
 
 #### Standardized CSV Data Extraction
+
 Exporting administrative data (Support Tickets, Contacts, Newsletter) is standardized via a frontend-driven streaming pattern:
 
 1.  **Selection**: Filtered data is retrieved based on the current dashboard state (search/sort).
@@ -101,17 +105,18 @@ Exporting administrative data (Support Tickets, Contacts, Newsletter) is standar
 4.  **Delivery**: Blob-based download using the `application/csv` MIME type.
 
 #### Centralized Account Deletion
+
 The system implements a mandatory single-entry-point for permanent account destruction via `performAccountDeletion(userId, email)` in `lib/services/account-deletion.ts`.
 
 - **Fail-closed ordering**: The service completes external and storage cleanup before final Auth deletion. Any critical failure returns a failed result and stops local destruction.
 - **Fail-closed billing safety**: If any active-like stored provider subscription cannot be matched to a provider subscription ID or immediately canceled, the service returns a failed deletion result before deleting profile, storage, waitlist, or Supabase Auth records.
 - **Cleanup Chain**:
-    1.  **Billing**: Cancels active subscriptions at the payment provider.
-    2.  **Storage**: Deletes all user-owned files under the user prefix from every configured Supabase Storage bucket.
-    3.  **Logs**: Purges user-scoped activity logs while writing a retained, privacy-minimized `auth_events.account_deleted` audit event.
-    4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
-    5.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
-    6.  **Profile**: Cascades from the `auth.users` deletion and is not treated as an independent best-effort cleanup.
+  1.  **Billing**: Cancels active subscriptions at the payment provider.
+  2.  **Storage**: Deletes all user-owned files under the user prefix from every configured Supabase Storage bucket.
+  3.  **Logs**: Purges user-scoped activity logs while writing a retained, privacy-minimized `auth_events.account_deleted` audit event.
+  4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
+  5.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
+  6.  **Profile**: Cascades from the `auth.users` deletion and is not treated as an independent best-effort cleanup.
 
 ---
 
@@ -147,11 +152,11 @@ lib/rpc/
     └── user.ts          # User profile operations
 ```
 
-| Procedure            | Auth        | Use Case       |
-| :------------------- | :---------- | :------------- |
+| Procedure            | Auth        | Use Case                 |
+| :------------------- | :---------- | :----------------------- |
 | `publicProcedure`    | No          | Public, aggregate health |
-| `protectedProcedure` | Yes         | User data      |
-| `adminProcedure`     | Yes + Admin | Admin ops      |
+| `protectedProcedure` | Yes         | User data                |
+| `adminProcedure`     | Yes + Admin | Admin ops                |
 
 **Error handling:**
 
@@ -212,22 +217,22 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 - **External Requests:** Cross-origin requests are blocked at the browser level, providing a secure "fail-closed" default against unauthorized third-party access.
 - **Exceptions:** Webhook endpoints (`/api/webhooks/*`) are exempt from CSRF but still follow same-origin rules for standard browser access.
 
-| Route                          | Method | Purpose                                                |
-| :----------------------------- | :----- | :----------------------------------------------------- |
-| `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE) |
-| `/api/health`                  | GET    | Minimal public liveness metadata                        |
-| `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached) |
+| Route                          | Method | Purpose                                                                          |
+| :----------------------------- | :----- | :------------------------------------------------------------------------------- |
+| `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE)                       |
+| `/api/health`                  | GET    | Minimal public liveness metadata                                                 |
+| `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached)                           |
 | `/api/rpc/[...path]`           | ALL    | oRPC typed API; public health is aggregate-only, dependency health is admin-only |
-| `/api/webhooks/stripe`         | POST   | Stripe webhooks                                        |
-| `/api/webhooks/polar`          | POST   | Polar webhooks                                         |
-| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                 |
-| `/api/webhooks/dodo`           | POST   | Dodo webhooks                                          |
-| `/api/webhooks/creem`          | POST   | Creem webhooks                                         |
-| `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                  |
-| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                |
-| `/api/chat`                    | POST   | AI chat (SSE streaming)                                                                |
-| `/api/voice/*`                 | POST   | Voice TTS via ElevenLabs/Murf; STT requires ElevenLabs                  |
-| `/api/admin/*`                 | ALL    | Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)         |
+| `/api/webhooks/stripe`         | POST   | Stripe webhooks                                                                  |
+| `/api/webhooks/polar`          | POST   | Polar webhooks                                                                   |
+| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                                           |
+| `/api/webhooks/dodo`           | POST   | Dodo webhooks                                                                    |
+| `/api/webhooks/creem`          | POST   | Creem webhooks                                                                   |
+| `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                                            |
+| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                                          |
+| `/api/chat`                    | POST   | AI chat (SSE streaming)                                                          |
+| `/api/voice/*`                 | POST   | Voice TTS via ElevenLabs/Murf; STT requires ElevenLabs                           |
+| `/api/admin/*`                 | ALL    | Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
 
 ---
 
@@ -328,30 +333,33 @@ instead of replaced with generated timestamp IDs.
 
 ## 📊 Data Export Patterns
 
-### CSV Stream Export
+### Centralized CSV Export
 
-Administrative modules requiring data export (e.g., `ContactsTable`, `NewsletterTable`) must implement the following pattern:
+Administrative modules requiring data export (e.g., `ContactsTable`, `NewsletterTable`, `TransactionsTable`) must use the centralized `exportToCsv` helper from `lib/utils`:
 
-1. **Header Generation**: Define columns with a mapping function.
-2. **Streaming**: Use a Blob-based stream with `data:text/csv;charset=utf-8`.
-3. **Escaping**: Surround all string values with double quotes and escape internal quotes to prevent CSV injection.
-4. **BOM**: Include a Byte Order Mark (`\uFEFF`) for Excel compatibility.
+1. **Header Generation**: Define a dictionary mapping data keys to human-readable headers.
+2. **Streaming**: The utility uses a Blob-based stream with `data:text/csv;charset=utf-8`.
+3. **Escaping**: The utility safely surrounds all string values with double quotes and escapes internal quotes to prevent CSV injection.
+4. **BOM**: Prepend `\uFEFF` (Byte Order Mark) for Excel compatibility.
 
 ```typescript
-const handleExportCSV = (data: T[]) => {
-  const headers = ["Header 1", "Header 2"].join(",");
-  const rows = data.map(item => [
-    `"${item.field1.replace(/"/g, '""')}"`,
-    `"${item.field2}"`
-  ].join(","));
-  const csvContent = "\uFEFF" + [headers, ...rows].join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  // trigger download...
+import { exportToCsv } from "@/lib/utils";
+
+// Inside a component or event handler:
+const handleExport = () => {
+  exportToCsv({
+    filename: "transactions_export.csv",
+    data: transactions,
+    headers: {
+      id: "Transaction ID",
+      amount: "Amount",
+      status: "Status"
+    }
+  });
 };
 ```
 
 ---
-
 
 ## 🏗️ Advanced Database Patterns
 
@@ -367,11 +375,14 @@ capacity check, member insert, profile update, and invitation status update.
 This prevents concurrent invite accepts from exceeding the owner's seat limit.
 
 ```typescript
-await db.transaction(async (tx) => {
-  // 1. Read inside the serializable snapshot
-  // 2. Perform atomic updates
-  // 3. Insert record
-}, { isolationLevel: "serializable" });
+await db.transaction(
+  async (tx) => {
+    // 1. Read inside the serializable snapshot
+    // 2. Perform atomic updates
+    // 3. Insert record
+  },
+  { isolationLevel: "serializable" },
+);
 ```
 
 ### Unique Violation Retries
@@ -390,7 +401,6 @@ while (attempts < 3) {
   }
 }
 ```
-
 
 ## 📋 Background Jobs
 

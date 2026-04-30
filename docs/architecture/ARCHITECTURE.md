@@ -96,7 +96,7 @@ app/
 │   │   ├── organizations/# Multi-tenant teams
 │   │   ├── projects/     # Project CRUD
 │   │   └── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│   └── super-admin/      # 16 admin module routes
+│   └── super-admin/      # 17 admin module routes
 └── api/
     ├── auth/callback/    # OAuth, magic link, password-reset code exchange
     ├── health/           # Minimal public liveness endpoint
@@ -108,7 +108,7 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 16 admin modules (Glassmorphism 2.0 logic)
+├── super-admin/          # 17 admin modules (Glassmorphism 2.0 logic)
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 

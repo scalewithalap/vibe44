@@ -34,15 +34,25 @@ import { MoreHorizontal, Mail, Copy, Trash } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Search, Download } from "lucide-react";
+import { exportToCsv } from "@/lib/utils";
 
 interface NewsletterTableProps {
   subscribers: NewsletterSubscriberEntry[];
 }
 
-export function NewsletterTable({ subscribers }: NewsletterTableProps) {
+export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterTableProps) {
   const t = useTranslations("SuperAdmin.newsletter.table");
   const tCommon = useTranslations("Common");
+  const [subscribers, setSubscribers] = useState(initialSubscribers);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
+  const [searchValue, setSearchValue] = useState("");
+
+  const filteredSubscribers = subscribers.filter((subscriber) =>
+    subscriber.email.toLowerCase().includes(searchValue.toLowerCase())
+  );
 
   const copyToClipboard = (text: string, message: string) => {
     navigator.clipboard.writeText(text);
@@ -50,9 +60,31 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
   };
 
   const copyAllEmails = () => {
-    const emails = subscribers.map((s) => s.email).join(", ");
+    if (filteredSubscribers.length === 0) return;
+    const emails = filteredSubscribers.map((s) => s.email).join(", ");
     navigator.clipboard.writeText(emails);
-    toast.success(t("copiedEmails", { count: subscribers.length }));
+    toast.success(t("copiedEmails", { count: filteredSubscribers.length }));
+  };
+
+  const handleExportCSV = () => {
+    if (filteredSubscribers.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = ["Email", "Source", "Date"];
+
+    const rows = filteredSubscribers.map((subscriber) => [
+      subscriber.email,
+      subscriber.source || "Website",
+      subscriber.createdAt ? new Date(subscriber.createdAt).toISOString() : "Unknown",
+    ]);
+
+    exportToCsv(
+      `newsletter-export-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success("Export successful");
   };
 
   const handleDelete = async (id: string) => {
@@ -60,6 +92,7 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
     try {
       const result = await deleteNewsletterSubscriber(id);
       if (result.success) {
+        setSubscribers((prev) => prev.filter((s) => s.id !== id));
         toast.success(t("deleteSuccess"));
       } else {
         toast.error(result.error || t("deleteError"));
@@ -71,36 +104,54 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
     }
   };
 
-  if (subscribers.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center p-12 text-center border rounded-xl border-border bg-background/50 backdrop-blur-xl shadow-sm">
-        <Mail className="w-12 h-12 text-muted-foreground/30 mb-4" />
-        <h3 className="text-lg font-medium text-foreground mb-1">
-          {t("empty.title")}
-        </h3>
-        <p className="text-sm text-muted-foreground max-w-sm">
-          {t("empty.description")}
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-8"
-          onClick={copyAllEmails}
-        >
-          <Copy className="h-4 w-4 mr-0.5" />
-          {t("copyAll")}
-        </Button>
-      </div>
+    <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+      <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 space-y-0">
+        <div className="relative w-full md:w-[300px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder={t("searchPlaceholder") || "Search by email..."}
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
+          />
+        </div>
 
-      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
-        <Table>
+        <div className="flex gap-2">
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
+            variant="outline"
+            size="sm"
+            onClick={copyAllEmails}
+          >
+            <Copy className="h-4 w-4 mr-2" />
+            {t("copyAll") || "Copy All"}
+          </Button>
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="p-0">
+        {filteredSubscribers.length === 0 ? (
+          <div className="flex flex-col items-center justify-center p-12 text-center">
+            <Mail className="w-12 h-12 text-muted-foreground/30 mb-4" />
+            <h3 className="text-lg font-medium text-foreground mb-1">
+              {t("empty.title")}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-sm">
+              {t("empty.description") || "No subscribers found."}
+            </p>
+          </div>
+        ) : (
+          <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
               <TableHead>Email</TableHead>
@@ -197,7 +248,8 @@ export function NewsletterTable({ subscribers }: NewsletterTableProps) {
             ))}
           </TableBody>
         </Table>
-      </div>
-    </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

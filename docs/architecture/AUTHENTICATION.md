@@ -216,7 +216,7 @@ When changing passwords from `Dashboard → Settings`:
 | Role          | Access                                                     |
 | :------------ | :--------------------------------------------------------- |
 | `user`        | Dashboard, billing, settings, projects, orgs, AI chat      |
-| `super-admin` | Everything + 16-module modular admin panel + impersonation |
+| `super-admin` | Everything + 17-module modular admin panel + impersonation |
 
 > `profiles.role` column. Value is `super-admin` (**hyphenated**) — `admin` and `super_admin` are invalid.
 

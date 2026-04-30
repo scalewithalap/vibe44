@@ -69,7 +69,7 @@ Product idea + limited time. Need production infra on Day 1 to focus on core bus
 
 Skip the "infrastructure sprint." Go straight to feature development. Need a codebase everyone can onboard to fast.
 
-**You get:** AI-readable architecture docs, 16 workflow playbooks, typed everything, admin dashboard your non-technical co-founder uses from Day 1.
+**You get:** AI-readable architecture docs, 18 workflow playbooks, typed everything, admin dashboard your non-technical co-founder uses from Day 1.
 
 ### 🏢 Agencies & Consultancies (5+ Devs)
 
@@ -235,12 +235,13 @@ Built-in referral tracking with full attribution:
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
 - **Real-Time Sync** — Supabase Realtime subscriptions
 
-### 🛡️ Admin Dashboard (16 Modules / Super Admin RBAC)
+### 🛡️ Admin Dashboard (17 Modules / Super Admin RBAC)
 
-Full-featured admin panel at `/super-admin` — no third-party tools:
+Full-featured admin panel at `/super-admin` — no third-party tools. All 17 modules feature standardized Glassmorphism 2.0 `CardHeader` layouts, client-side filtering, and unified CSV export.
 
 - 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion (via centralized `account-deletion` service), super-admin shielding, and automatic waitlist-to-profile metadata synchronization.
 - 🏢 **Organization Management** — List, search, members, deletion
+- 💳 **Transaction Management** — Unified dashboard for all recurring subscriptions and one-time purchases with granular statuses, intelligent product-name resolution, and CSV exports.
 - 📈 **Affiliate System** — Referral code tracking, click metrics, payout status management
 - 📬 **Contact Submissions** — Premium Glassmorphism 2.0 interface with status tracking, identity-aware avatar resolution for registered users, CSV export, defensive deletion dialogs, and interactive 'Reply to Sender' / 'Copy Message' actions
 - 🎫 **Support Tickets** — Human support queue with priority management, advanced lifecycle (Archive/Delete), and granular loading states
@@ -539,6 +540,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /skills                  # 🧠 Authoritative Architecture Standards
     /backend   #    Backend SKILL.md (DB, payments, security)
     /frontend  #    Frontend SKILL.md (design system, motion)
+    /graphify  #    Graphify SKILL.md (knowledge graph generation)
     /i18n      #    i18n SKILL.md (locales, namespaces, routing)
   /workflows               # 📋 18 step-by-step task playbooks
 

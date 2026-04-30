@@ -48,16 +48,25 @@ interface WaitlistTableProps {
 /**
  * Waitlist Table component.
  */
+import { exportToCsv } from "@/lib/utils";
+import { Search, Download, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
+
 export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
   const t = useTranslations("SuperAdmin.waitlist.table");
   const tCommon = useTranslations("Common");
   const [entries, setEntries] = useState(initialEntries);
   const [activeTab, setActiveTab] = useState<string>("all");
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredEntries = entries.filter((entry) => {
-    if (activeTab === "all") return true;
-    return entry.status === activeTab;
+    const matchesTab = activeTab === "all" || entry.status === activeTab;
+    const matchesSearch =
+      (entry.email?.toLowerCase() || "").includes(searchQuery.toLowerCase()) ||
+      (entry.fullName?.toLowerCase() || "").includes(searchQuery.toLowerCase());
+    return matchesTab && matchesSearch;
   });
 
   const formatDate = (date: Date | null) => {
@@ -80,6 +89,28 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
     const emails = filteredEntries.map((e) => e.email).join("\n");
     await navigator.clipboard.writeText(emails);
     toast.success(t("copyAllSuccess", { count: filteredEntries.length }));
+  };
+
+  const handleExportCSV = () => {
+    if (filteredEntries.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = ["Email", "Name", "Status", "Source", "Signed Up"];
+    const rows = filteredEntries.map((entry) => [
+      entry.email,
+      entry.fullName || "",
+      entry.status,
+      entry.source || "",
+      entry.createdAt ? new Date(entry.createdAt).toISOString() : ""
+    ]);
+
+    exportToCsv(
+      `waitlist-export-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "Export successful");
   };
 
   const handleDelete = async (id: string) => {
@@ -190,8 +221,29 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
   };
 
   return (
-      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border-b border-border/50 bg-muted/30 gap-4">
+    <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+      <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 space-y-0 pb-4">
+        <div className="flex flex-col md:flex-row gap-4 items-center flex-1">
+          <div className="relative w-full md:w-[250px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder={t("searchPlaceholder") || "Search emails..."}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
+            />
+          </div>
+          {searchQuery.length > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setSearchQuery("")}
+              className="text-muted-foreground hover:text-foreground h-10 px-3"
+            >
+              <X className="mr-2 h-4 w-4" />
+              Clear
+            </Button>
+          )}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="bg-background/50 border border-border">
               <TabsTrigger value="all">
@@ -208,16 +260,32 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
               </TabsTrigger>
             </TabsList>
           </Tabs>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
           <Button
             variant="outline"
             size="sm"
             onClick={handleCopyAll}
             disabled={filteredEntries.length === 0}
+            className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
           >
             <Copy className="h-4 w-4 mr-2" />
             {t("copyAllEmail", { fallback: "Copy Emails" })}
           </Button>
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+            disabled={filteredEntries.length === 0}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            {tCommon("exportCSV") || "Export CSV"}
+          </Button>
         </div>
+      </CardHeader>
+      <CardContent className="p-0">
 
         {filteredEntries.length === 0 ? (
           <div className="p-12 text-center text-muted-foreground bg-background/20">
@@ -314,6 +382,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
           </Table>
         </div>
       )}
-    </div>
+      </CardContent>
+    </Card>
   );
 }

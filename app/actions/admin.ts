@@ -12,6 +12,7 @@
  * - admin/affiliates.ts   — Affiliate applications & payouts
  * - admin/system.ts       — System health, usage reset, API usage stats
  * - admin/webhooks.ts     — Webhook logs, stats, retry
+ * - admin/transactions.ts — Platform-wide transaction view
  * - admin/_shared.ts      — Internal helpers (requireAdmin)
  *
  * =============================================================================
@@ -49,3 +50,8 @@ export {
   publishLegalDocAction,
   getLegalDocsAction,
 } from "./admin/legal";
+
+export {
+  getAdminTransactionsAction,
+  getAdminTransactionStatsAction,
+} from "./admin/transactions";

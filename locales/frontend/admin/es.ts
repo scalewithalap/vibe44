@@ -44,6 +44,7 @@ const messages = {
       users: "Usuarios",
       apiAnalytics: "Analíticas de API",
       organizations: "Organizaciones",
+      transactions: "Transacciones",
       webhooks: "Webhooks",
       security: "Seguridad",
       system: "Salud del Sistema",
@@ -651,6 +652,46 @@ const messages = {
       errorMessage: "Mensaje de Error",
       eventId: "ID del Evento",
       lastAttempt: "Último Intento",
+    },
+
+    /** Transacciones */
+    transactions: {
+      title: "Transacciones",
+      description: "Monitorea y gestiona transacciones, suscripciones y compras en todo el sistema.",
+      stats: {
+        totalAmount: "Ingresos Totales",
+        totalCount: "Transacciones Totales",
+        subscriptionsCount: "Suscripciones",
+        purchasesCount: "Compras",
+      },
+      filters: {
+        type: "Tipo de Transacción",
+        allTypes: "Todos los Tipos",
+        status: "Estado",
+        allStatuses: "Todos los Estados",
+        searchPlaceholder: "Buscar por nombre o correo de cliente...",
+      },
+      types: {
+        subscription: "Suscripción",
+        purchase: "Compra",
+      },
+      status: {
+        paid: "Pagado",
+        failed: "Fallido",
+        refunded: "Reembolsado",
+        open: "Abierto",
+        canceled: "Cancelado",
+        incomplete: "Incompleto",
+      },
+      table: {
+        empty: "No se encontraron transacciones.",
+        customer: "Cliente",
+        amount: "Monto",
+        status: "Estado",
+        date: "Fecha",
+        type: "Tipo",
+        unknownCustomer: "Cliente Desconocido",
+      },
     },
     Impersonation: {
       banner: "Suplantando a: {email}",

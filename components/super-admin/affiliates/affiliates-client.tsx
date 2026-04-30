@@ -41,8 +41,17 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, X, DollarSign, Users, Ban } from "lucide-react";
+import {
+  Check,
+  X,
+  DollarSign,
+  Users,
+  Ban,
+  Search,
+  Download,
+} from "lucide-react";
 import { toast } from "sonner";
+import { exportToCsv } from "@/lib/utils";
 import {
   approveAffiliate,
   rejectAffiliate,
@@ -105,6 +114,8 @@ export function AdminAffiliateClient({
   const [payoutModalOpen, setPayoutModalOpen] = useState(false);
   const [payoutId, setPayoutId] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState("");
+
+  const [search, setSearch] = useState("");
 
   // Animation variants
   const containerVariants = {
@@ -235,6 +246,94 @@ export function AdminAffiliateClient({
     setPayoutModalOpen(true);
   };
 
+  const exportApplications = (apps: Application[], name: string) => {
+    if (apps.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = [
+      "ID",
+      "User ID",
+      "Full Name",
+      "Email",
+      "Code",
+      "Status",
+      "Note",
+      "Created At",
+    ];
+    const rows = apps.map((app) => [
+      app.id,
+      app.userId,
+      app.fullName || "",
+      app.email || "",
+      app.code,
+      app.status || "",
+      app.applicationNote || "",
+      app.createdAt ? new Date(app.createdAt).toISOString() : "",
+    ]);
+    exportToCsv(
+      `${name}_export_${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "CSV export started");
+  };
+
+  const exportPayouts = (data: Payout[]) => {
+    if (data.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = [
+      "ID",
+      "Affiliate Email",
+      "Amount",
+      "Status",
+      "Method",
+      "Details",
+      "Requested At",
+    ];
+    const rows = data.map((p) => [
+      p.id,
+      p.affiliateEmail || "",
+      p.amount / 100,
+      p.status || "",
+      p.paymentMethod || "",
+      p.paymentDetails || "",
+      p.requestedAt ? new Date(p.requestedAt).toISOString() : "",
+    ]);
+    exportToCsv(
+      `payouts_export_${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "CSV export started");
+  };
+
+  const searchFilterApps = (apps: Application[]) =>
+    apps.filter((a) => {
+      if (!search) return true;
+      const q = search.toLowerCase();
+      return (
+        a.fullName?.toLowerCase().includes(q) ||
+        a.email?.toLowerCase().includes(q) ||
+        a.code.toLowerCase().includes(q)
+      );
+    });
+  const filteredPendingApps = searchFilterApps(pendingApps);
+  const filteredAllApps = searchFilterApps(applications);
+
+  const searchFilterPayouts = (data: Payout[]) =>
+    data.filter((p) => {
+      if (!search) return true;
+      const q = search.toLowerCase();
+      return (
+        p.affiliateEmail?.toLowerCase().includes(q) ||
+        p.paymentMethod?.toLowerCase().includes(q)
+      );
+    });
+  const filteredPayouts = searchFilterPayouts(payouts);
+
   return (
     <m.div
       variants={containerVariants}
@@ -305,7 +404,11 @@ export function AdminAffiliateClient({
 
       {/* Tabs */}
       <m.div variants={itemVariants}>
-        <Tabs defaultValue="applications" className="space-y-4">
+        <Tabs
+          defaultValue="applications"
+          onValueChange={() => setSearch("")}
+          className="space-y-4"
+        >
           <TabsList className="bg-muted/50 border border-border">
             <TabsTrigger
               value="applications"
@@ -333,16 +436,53 @@ export function AdminAffiliateClient({
           <TabsContent value="applications">
             <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
-              <CardHeader className="relative z-10">
-                <CardTitle className="font-heading">
-                  {t("applications.title")}
-                </CardTitle>
-                <CardDescription className="font-body">
-                  {t("applications.description")}
-                </CardDescription>
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between space-y-4 sm:space-y-0 relative z-10">
+                <div>
+                  <CardTitle className="font-heading">
+                    {t("applications.title")}
+                  </CardTitle>
+                  <CardDescription className="font-body">
+                    {t("applications.description")}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative md:w-[250px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={tCommon("search") || "Search..."}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+                    />
+                  </div>
+                  {search !== "" && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSearch("")}
+                      className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {tCommon("clear") || "Clear"}
+                    </Button>
+                  )}
+                  <Button
+                    className="bg-background/80 hover:bg-background h-10 rounded-lg whitespace-nowrap"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      exportApplications(
+                        filteredPendingApps,
+                        "pending_applications",
+                      )
+                    }
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    {tCommon("exportCSV") || "Export CSV"}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="relative z-10">
-                {pendingApps.length === 0 ? (
+                {filteredPendingApps.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8 font-body">
                     {t("applications.empty")}
                   </p>
@@ -368,7 +508,7 @@ export function AdminAffiliateClient({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {pendingApps.map((app) => (
+                      {filteredPendingApps.map((app) => (
                         <TableRow
                           key={app.id}
                           className="hover:bg-muted/50 border-border/50 transition-colors"
@@ -437,16 +577,48 @@ export function AdminAffiliateClient({
           <TabsContent value="payouts">
             <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
-              <CardHeader className="relative z-10">
-                <CardTitle className="font-heading">
-                  {t("payouts.title")}
-                </CardTitle>
-                <CardDescription className="font-body">
-                  {t("payouts.description")}
-                </CardDescription>
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between space-y-4 sm:space-y-0 relative z-10">
+                <div>
+                  <CardTitle className="font-heading">
+                    {t("payouts.title")}
+                  </CardTitle>
+                  <CardDescription className="font-body">
+                    {t("payouts.description")}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative md:w-[250px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={tCommon("search") || "Search..."}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+                    />
+                  </div>
+                  {search !== "" && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSearch("")}
+                      className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {tCommon("clear") || "Clear"}
+                    </Button>
+                  )}
+                  <Button
+                    className="bg-background/80 hover:bg-background h-10 rounded-lg whitespace-nowrap"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => exportPayouts(filteredPayouts)}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    {tCommon("exportCSV") || "Export CSV"}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="relative z-10">
-                {payouts.length === 0 ? (
+                {filteredPayouts.length === 0 ? (
                   <p className="text-center text-muted-foreground py-8 font-body">
                     {t("payouts.empty")}
                   </p>
@@ -475,7 +647,7 @@ export function AdminAffiliateClient({
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {payouts.map((payout) => (
+                      {filteredPayouts.map((payout) => (
                         <TableRow
                           key={payout.id}
                           className="hover:bg-muted/50 border-border/50 transition-colors"
@@ -526,11 +698,47 @@ export function AdminAffiliateClient({
           <TabsContent value="all">
             <Card className="relative overflow-hidden border-border bg-background/50 backdrop-blur-2xl">
               <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-10 pointer-events-none" />
-              <CardHeader className="relative z-10">
-                <CardTitle className="font-heading">{t("all.title")}</CardTitle>
-                <CardDescription className="font-body">
-                  {t("all.description")}
-                </CardDescription>
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between space-y-4 sm:space-y-0 relative z-10">
+                <div>
+                  <CardTitle className="font-heading">
+                    {t("all.title")}
+                  </CardTitle>
+                  <CardDescription className="font-body">
+                    {t("all.description")}
+                  </CardDescription>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative md:w-[250px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder={tCommon("search") || "Search..."}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+                    />
+                  </div>
+                  {search !== "" && (
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSearch("")}
+                      className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      {tCommon("clear") || "Clear"}
+                    </Button>
+                  )}
+                  <Button
+                    className="bg-background/80 hover:bg-background h-10 rounded-lg whitespace-nowrap"
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      exportApplications(filteredAllApps, "all_applications")
+                    }
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    {tCommon("exportCSV") || "Export CSV"}
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent className="relative z-10">
                 <Table>
@@ -551,7 +759,7 @@ export function AdminAffiliateClient({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {applications.map((app) => (
+                    {filteredAllApps.map((app) => (
                       <TableRow
                         key={app.id}
                         className="hover:bg-muted/50 border-border/50 transition-colors"

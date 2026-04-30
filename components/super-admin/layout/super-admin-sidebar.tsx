@@ -28,6 +28,7 @@ import {
   BotMessageSquare,
   Shield,
   Newspaper,
+  Receipt,
 } from "lucide-react";
 
 import {
@@ -72,6 +73,11 @@ export function SuperAdminSidebar() {
       name: t("users"),
       url: "/super-admin/users",
       icon: Users,
+    },
+    {
+      name: t("transactions"),
+      url: "/super-admin/transactions",
+      icon: Receipt,
     },
     {
       name: t("waitlist"),

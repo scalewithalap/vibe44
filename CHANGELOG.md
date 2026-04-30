@@ -32,8 +32,9 @@
 - **Next.js Image Compliance** — Enforce `style={{ width: "auto", height: "auto" }}` for all `next/image` instances to ensure aspect ratio safety
 - **Mobile Overlay Scroll Safety** — Navigation overlays use `max-h-[calc(100vh-6rem)]` + `overflow-y-auto`; CTAs hide when mobile menu is open
 - **Granular Loading States** — Implement per-ticket `pendingTicketId` tracking in `TicketList` to isolate UI feedback during server operations
-- **Modular Admin Architecture** — Organize the administrative system into a modular component-driven architecture in `components/super-admin/` for maximum logic reuse and cleaner routing separation
-- **Documentation Parity Sync** — Synchronize the entire project documentation suite (`README.md`, `ARCHITECTURE.md`, `AUTHENTICATION.md`, `FRONTEND.md`) and AI agent workflows to maintain 100% parity with the latest modular structure
+- **Modular Admin Architecture** — Organize the administrative system into a modular component-driven architecture in `components/super-admin/` for maximum logic reuse and cleaner routing separation. Standardize all 17 Super-Admin modules (including Contacts, Newsletter, Organizations, Security Events, Users, Waitlist, and Transactions) with consistent Glassmorphism 2.0 `CardHeader` layouts, central search, status filtering, and reusable CSV export logic in `lib/utils`.
+- **Transaction Module** — Build a unified Super-Admin `Transactions` dashboard that aggregates subscriptions and one-time purchases via the `AdminTransaction` view, resolving paid amounts from recent invoices and mapping complex `priceId` strings to human-readable product tiers.
+- **Documentation Parity Sync** — Synchronize the entire project documentation suite (`README.md`, `packages/setup-wizard/README.md`, `docs/**/*.md`) and AI agent workflows to maintain 100% parity with the latest V1.0.0 architecture and modular UI structures.
 - **Identity-Aware Contact Sync** — Support direct database status synchronization for contact submissions in `ContactDetailView` with automatic sidebar identity resolution
 
 ### 🔐 Authentication & Authorization
@@ -99,7 +100,7 @@
 - **Payment Readiness Helper** — Validate selected-provider secrets and active paid-tier product IDs through `lib/payments/readiness.ts`, including `DODO_WEBHOOK_SECRET`
 - **Shared Tier Mapping** — `mapProductNameToTier()` resolves paid product names via tier IDs, display names, and provider aliases; unknown paid names fall back to the lowest paid tier
 - **Webhook Idempotency Documentation** — Formalize and document the `isWebhookEventProcessed → logWebhookEventStart → logWebhookEventComplete` idempotency pattern across all payment handlers.
-- **Feature Gates** — Protect revenue models using 16 centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
+- **Feature Gates** — Protect revenue models using centralized `is[Feature]Enabled()` helpers in `lib/config/app.ts`
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
 - **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
@@ -170,7 +171,7 @@
 
 ### 🛡️ Admin Panel (Super Admin)
 
-- **16 Modules** — Manage Users, Organizations, Analytics, Affiliates, Blog, Blog Categories, Contacts, Conversations, Knowledge Base, Legal, Newsletter, Security, System Health, Support Tickets, Waitlist, and Webhooks
+- **17 Modules** — Manage Users, Organizations, Analytics, Affiliates, Blog, Blog Categories, Contacts, Conversations, Knowledge Base, Legal, Newsletter, Security, System Health, Support Tickets, Waitlist, and Webhooks
 - **Dynamic Sidebar** — `filteredAdminItems` respects feature flags and strips disabled modules entirely
 - **User Impersonation** — Support cookie-based impersonation with 1-hour auto-expiry, audit trail, and super-admin shielding
 - **Effective User ID** — Use `getEffectiveUserId()` for read context-switching while writes remain on super-admin ID

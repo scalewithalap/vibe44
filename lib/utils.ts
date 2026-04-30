@@ -235,3 +235,44 @@ export async function mapConcurrent<T, R>(
   return results;
 }
 
+/**
+ * Exports tabular data as a CSV file and triggers a browser download.
+ *
+ * @param filename - The filename to save as (e.g., "export.csv")
+ * @param headers - Array of string headers for the first row
+ * @param rows - Array of arrays containing the data rows
+ */
+export function exportToCsv(
+  filename: string,
+  headers: string[],
+  rows: (string | number | boolean | null | undefined)[][]
+): void {
+  if (rows.length === 0) return;
+
+  const escapeCell = (cell: string | number | boolean | null | undefined) => {
+    if (cell === null || cell === undefined) return "";
+    const str = String(cell);
+    // Escape quotes and wrap in quotes if it contains commas, quotes or newlines
+    if (str.includes(",") || str.includes('"') || str.includes("\n")) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+
+  const csvContent = [
+    headers.map(escapeCell).join(","),
+    ...rows.map((row) => row.map(escapeCell).join(",")),
+  ].join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  
+  // Cleanup object URL
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+}

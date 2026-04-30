@@ -84,6 +84,7 @@ Follow `.agents/skills/frontend/SKILL.md`. Essentials:
 - Images: `style={{ width: "auto", height: "auto" }}` for `next/image` logos.
 - Charts: `ChartContainer` to ensure hydration stability and proper responsive scaling without manual mounted guards.
 - Buttons: minimum 44px hit target.
+- Super-Admin Modules: Use standardized Glassmorphism 2.0 `CardHeader` layouts and the `exportToCsv` (`lib/utils`) utility for data extraction.
 
 ## Backend Patterns
 
@@ -107,6 +108,7 @@ Account deletion:
 - Cancel every active-like stored provider subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`) before storage, waitlist, profile, and Supabase Auth deletion.
 - Missing provider IDs, unsupported providers, cancellation failure, storage failure, or Auth deletion failure must fail closed.
 - Log root causes server-side and return stable account-deletion failure copy to callers.
+- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/admin/transactions.ts`) guarded by `requireAdmin()`.
 
 Waitlist:
 

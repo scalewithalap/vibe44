@@ -107,7 +107,7 @@ residual_risk: unverified provider/dashboard/network behavior
 app/
 ├── actions/              # Server Actions (28 files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
-│   ├── admin/            # Admin-only server actions (16 UI modules backed by core action files)
+│   ├── admin/            # Admin-only server actions (18 UI modules backed by core action files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
 │   │   ├── affiliates.ts # Admin affiliate management
 │   │   ├── legal.ts      # AI legal doc generation, publish, list
@@ -590,14 +590,14 @@ const keys = await client.developer.listKeys();
 
 ## Trigger.dev Background Tasks
 
-| Task                  | Type      | Schedule           | Purpose                              |
-| :-------------------- | :-------- | :----------------- | :----------------------------------- |
-| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys |
+| Task                  | Type      | Schedule           | Purpose                                        |
+| :-------------------- | :-------- | :----------------- | :--------------------------------------------- |
+| cleanup-sessions      | Cron      | Daily midnight     | Delete old logs, revoke expired keys           |
 | cleanup-webauthn      | Cron      | Hourly             | Delete uncompleted expired WebAuthn challenges |
-| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                |
-| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email               |
-| trial-expiring        | On-demand | —                  | Trial expiration notification        |
-| subscription-reminder | On-demand | —                  | Renewal/expiration reminder          |
+| reset-usage           | Cron      | Daily 1 AM         | Reset billing credits                          |
+| email-digest          | Cron      | Weekly Sunday 9 AM | Activity summary email                         |
+| trial-expiring        | On-demand | —                  | Trial expiration notification                  |
+| subscription-reminder | On-demand | —                  | Renewal/expiration reminder                    |
 
 ---
 

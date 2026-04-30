@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -49,6 +50,7 @@ import {
   Users,
   Eye,
   CornerDownLeft,
+  Download,
 } from "lucide-react";
 import { toast } from "sonner";
 import { adminDeleteOrganization } from "@/app/actions/admin";
@@ -73,6 +75,7 @@ interface OrganizationsTableProps {
 
 import { useTranslations } from "next-intl";
 import { getTierBadgeClasses } from "@/lib/config/pricing";
+import { exportToCsv } from "@/lib/utils";
 
 /**
  * Organizations Table component.
@@ -119,23 +122,68 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
     }
   };
 
+  const handleExportCSV = () => {
+    if (filteredOrgs.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = [
+      "ID",
+      "Name",
+      "Slug",
+      "Owner Name",
+      "Owner Email",
+      "Subscription Tier",
+      "Member Count",
+      "Seat Count",
+      "Created At"
+    ];
+
+    const rows = filteredOrgs.map((org) => [
+      org.id,
+      org.name,
+      org.slug,
+      org.ownerName || "",
+      org.ownerEmail || "",
+      org.subscriptionTier || "Free",
+      org.memberCount,
+      org.seatCount || "",
+      org.createdAt ? new Date(org.createdAt).toISOString() : "",
+    ]);
+
+    exportToCsv(
+      `organizations-export-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "Export successful");
+  };
+
   return (
-    <div className="space-y-4">
-      {/* Search Bar */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
+    <>
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 space-y-0">
+        <div className="relative w-full md:w-[300px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={t("searchPlaceholder")}
+            placeholder={t("searchPlaceholder") || "Search organizations..."}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
+            className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
           />
         </div>
-      </div>
 
-      {/* Table */}
-      <div className="rounded-2xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
+        <Button
+          className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
+          variant="outline"
+          size="sm"
+          onClick={handleExportCSV}
+        >
+          <Download className="h-4 w-4 mr-2" />
+          {tCommon("exportCSV") || "Export CSV"}
+        </Button>
+      </CardHeader>
+      <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">
@@ -254,7 +302,8 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
             )}
           </TableBody>
         </Table>
-      </div>
+      </CardContent>
+    </Card>
 
       <AlertDialog
         open={!!orgToDelete}
@@ -304,6 +353,6 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         open={!!selectedOrgId}
         onOpenChange={(open) => !open && setSelectedOrgId(null)}
       />
-    </div>
+    </>
   );
 }

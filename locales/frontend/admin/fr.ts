@@ -45,6 +45,7 @@ const messages = {
       users: "Utilisateurs",
       apiAnalytics: "Analyses API",
       organizations: "Organisations",
+      transactions: "Transactions",
       webhooks: "Webhooks",
       security: "Sécurité",
       system: "Santé du Système",
@@ -103,6 +104,46 @@ const messages = {
       errorMessage: "Message d'Erreur",
       eventId: "ID de l'Événement",
       lastAttempt: "Dernière Tentative",
+    },
+
+    /** Transactions */
+    transactions: {
+      title: "Transactions",
+      description: "Surveillez et gérez les transactions, les abonnements et les achats à l'échelle du système.",
+      stats: {
+        totalAmount: "Revenus Totaux",
+        totalCount: "Transactions Totales",
+        subscriptionsCount: "Abonnements",
+        purchasesCount: "Achats",
+      },
+      filters: {
+        type: "Type de Transaction",
+        allTypes: "Tous les Types",
+        status: "Statut",
+        allStatuses: "Tous les Statuts",
+        searchPlaceholder: "Rechercher par nom de client ou e-mail...",
+      },
+      types: {
+        subscription: "Abonnement",
+        purchase: "Achat",
+      },
+      status: {
+        paid: "Payé",
+        failed: "Échoué",
+        refunded: "Remboursé",
+        open: "Ouvert",
+        canceled: "Annulé",
+        incomplete: "Incomplet",
+      },
+      table: {
+        empty: "Aucune transaction trouvée.",
+        customer: "Client",
+        amount: "Montant",
+        status: "Statut",
+        date: "Date",
+        type: "Type",
+        unknownCustomer: "Client Inconnu",
+      },
     },
 
     /** Blog category management */

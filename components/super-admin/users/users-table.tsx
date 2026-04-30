@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -51,6 +52,8 @@ import {
   Trash2,
   Shield,
   CornerDownLeft,
+  Download,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { startImpersonationAction } from "@/app/actions/impersonation";
@@ -58,6 +61,7 @@ import { deleteUserAction } from "@/app/actions/admin/users";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 import { getTierBadgeClasses } from "@/lib/config/pricing";
+import { exportToCsv } from "@/lib/utils";
 
 import type { AdminUser } from "@/app/actions/admin/users";
 
@@ -129,23 +133,79 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
     });
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Search Bar */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder={t("searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 bg-background/50 border-border focus-visible:bg-muted/50 transition-colors"
-          />
-        </div>
-      </div>
+  const handleExportCSV = () => {
+    if (filteredUsers.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = [
+      "User ID",
+      "Name",
+      "Email",
+      "Role",
+      "Org Role",
+      "Subscription Tier",
+      "Joined Date"
+    ];
 
-      {/* Table */}
-      <div className="rounded-2xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
+    const rows = filteredUsers.map((user) => [
+      user.id,
+      user.fullName || "",
+      user.email,
+      user.role,
+      user.orgRole || "",
+      user.subscriptionTier || "free",
+      user.createdAt ? new Date(user.createdAt).toISOString() : ""
+    ]);
+
+    exportToCsv(
+      `users-export-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "Export successful");
+  };
+
+  return (
+    <>
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 space-y-0 pb-4">
+          <div className="flex flex-col md:flex-row gap-4 items-center flex-1">
+            <div className="relative w-full md:w-[300px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t("searchPlaceholder")}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
+              />
+            </div>
+            {searchQuery.length > 0 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSearchQuery("")}
+                className="text-muted-foreground hover:text-foreground h-10 px-3"
+              >
+                <X className="mr-2 h-4 w-4" />
+                Clear
+              </Button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0">
+            <Button
+              className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
+              variant="outline"
+              size="sm"
+              onClick={handleExportCSV}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              {tCommon("exportCSV") || "Export CSV"}
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50">
@@ -302,7 +362,8 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
             )}
           </TableBody>
         </Table>
-      </div>
+      </CardContent>
+    </Card>
 
       {/* Impersonation Confirmation Dialog */}
       <AlertDialog
@@ -396,6 +457,6 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

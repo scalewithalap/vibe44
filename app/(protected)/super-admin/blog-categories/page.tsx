@@ -21,6 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -31,9 +33,10 @@ import {
 } from "@/components/ui/dialog";
 import { FloatingLabelInput } from "@/components/ui/floating-label-input";
 import { format } from "date-fns";
-import { Edit, Plus, Trash2, Tag, CornerDownLeft } from "lucide-react";
+import { Edit, Plus, Trash2, Tag, CornerDownLeft, Search, Download, X } from "lucide-react";
 import { toast } from "sonner";
 import { useCSRF } from "@/components/providers/csrf-provider";
+import { exportToCsv } from "@/lib/utils";
 
 interface BlogCategory {
   id: string;
@@ -60,6 +63,7 @@ export default function AdminBlogCategoriesPage() {
   const tCommon = useTranslations("Common");
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
 
   // Dialog state
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -191,6 +195,29 @@ export default function AdminBlogCategoriesPage() {
     );
   }
 
+  const handleExportCSV = () => {
+    if (categories.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = ["ID", "Name", "Slug", "Icon", "Created At"];
+    const rows = categories.map((cat) => [
+      cat.id,
+      cat.name,
+      cat.slug,
+      cat.icon || "",
+      new Date(cat.createdAt).toISOString()
+    ]);
+    exportToCsv(`blog_categories_export_${new Date().toISOString().split("T")[0]}.csv`, headers, rows);
+    toast.success(tCommon("exportSuccess") || "CSV export started");
+  };
+
+  const filteredCategories = categories.filter((cat) => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return cat.name.toLowerCase().includes(q) || cat.slug.toLowerCase().includes(q);
+  });
+
   return (
     <div className="space-y-4 p-3 md:space-y-6 md:p-10">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -206,32 +233,68 @@ export default function AdminBlogCategoriesPage() {
         </Button>
       </div>
 
-      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent border-border/50">
-              <TableHead>{t("table.icon")}</TableHead>
-              <TableHead>{tCommon("Labels.name")}</TableHead>
-              <TableHead>{tCommon("Labels.slug")}</TableHead>
-              <TableHead>{t("table.date")}</TableHead>
-              <TableHead className="text-right">
-                {tCommon("Labels.actions")}
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {categories.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="h-24 text-center">
-                  {t("table.empty")}
-                </TableCell>
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div className="flex flex-wrap items-center gap-4 w-full">
+            {/* Search Bar */}
+            <div className="relative md:w-[250px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t("filters?.searchPlaceholder") || "Search categories..."}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+              />
+            </div>
+
+            {search !== "" && (
+              <Button
+                variant="ghost"
+                onClick={() => setSearch("")}
+                className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
+              >
+                <X className="h-4 w-4 mr-2" />
+                {tCommon("clear") || "Clear"}
+              </Button>
+            )}
+          </div>
+
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg whitespace-nowrap ml-4"
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            {tCommon("exportCSV") || "Export CSV"}
+          </Button>
+        </CardHeader>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent border-border/50">
+                <TableHead>{t("table.icon")}</TableHead>
+                <TableHead>{tCommon("Labels.name")}</TableHead>
+                <TableHead>{tCommon("Labels.slug")}</TableHead>
+                <TableHead>{t("table.date")}</TableHead>
+                <TableHead className="text-right">
+                  {tCommon("Labels.actions")}
+                </TableHead>
               </TableRow>
-            ) : (
-              categories.map((category) => (
-                <TableRow
-                  key={category.id}
-                  className="hover:bg-muted/50 border-border/50 transition-colors"
-                >
+            </TableHeader>
+            <TableBody>
+              {filteredCategories.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="h-24 text-center">
+                    {t("table.empty")}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredCategories.map((category) => (
+                  <TableRow
+                    key={category.id}
+                    className="hover:bg-muted/50 border-border/50 transition-colors"
+                  >
                   <TableCell className="text-xl">
                     {category.icon || (
                       <Tag className="h-4 w-4 text-muted-foreground" />
@@ -266,11 +329,12 @@ export default function AdminBlogCategoriesPage() {
                     </div>
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent

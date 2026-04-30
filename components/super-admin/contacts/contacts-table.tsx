@@ -10,7 +10,7 @@
 
 "use client";
 
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import {
   ContactSubmissionEntry,
   deleteContactSubmission,
@@ -50,6 +50,17 @@ interface ContactsTableProps {
 /**
  * Contacts Table component.
  */
+import { exportToCsv } from "@/lib/utils";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { X } from "lucide-react";
+
 export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const t = useTranslations("SuperAdmin.contacts.table");
   const tCommon = useTranslations("Common");
@@ -58,6 +69,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [searchValue, setSearchValue] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const formatDate = (date: Date | null) => {
     if (!date) return "-";
@@ -76,43 +88,27 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
   };
 
   const handleExportCSV = () => {
-    try {
-      // CSV Header
-      const headers = ["Name", "Email", "Subject", "Message", "Status", "Date"];
-
-      // CSV Content
-      const rows = entries.map((entry) => [
-        entry.name,
-        entry.email,
-        entry.subject,
-        entry.message.replace(/"/g, '""'), // Escape quotes for CSV
-        entry.status,
-        entry.createdAt ? new Date(entry.createdAt).toISOString() : "",
-      ]);
-
-      const csvContent = [
-        headers.join(","),
-        ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
-      ].join("\n");
-
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute(
-        "download",
-        `contacts-export-${new Date().toISOString().split("T")[0]}.csv`,
-      );
-      link.style.visibility = "hidden";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      toast.success(t("exportSuccess"));
-    } catch (error) {
-      console.error("Export failed:", error);
-      toast.error("Export failed");
+    if (entries.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
     }
+    const headers = ["Name", "Email", "Subject", "Message", "Status", "Date"];
+
+    const rows = entries.map((entry) => [
+      entry.name,
+      entry.email,
+      entry.subject,
+      entry.message,
+      entry.status,
+      entry.createdAt ? new Date(entry.createdAt).toISOString() : "",
+    ]);
+
+    exportToCsv(
+      `contacts-export-${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(t("exportSuccess"));
   };
 
   const confirmDelete = async () => {
@@ -150,54 +146,84 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   const filteredEntries = entries.filter((entry) => {
     const search = searchValue.toLowerCase();
-    return (
+    const matchesSearch =
       entry.name.toLowerCase().includes(search) ||
       entry.email.toLowerCase().includes(search) ||
       entry.subject.toLowerCase().includes(search) ||
-      entry.message.toLowerCase().includes(search)
-    );
+      entry.message.toLowerCase().includes(search);
+    
+    const matchesStatus =
+      statusFilter === "all" || entry.status === statusFilter;
+      
+    return matchesSearch && matchesStatus;
   });
 
-  if (entries.length === 0) {
-    return (
-      <div className="flex min-h-[400px] flex-col items-center justify-center rounded-xl border border-border bg-background/50 backdrop-blur-xl p-12 text-center animate-in fade-in-50">
-        <Mail className="h-12 w-12 text-muted-foreground/30 mb-4" />
-        <h3 className="text-lg font-semibold">{t("empty.title")}</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground max-w-sm">
-          {t("empty.description")}
-        </p>
-      </div>
-    );
-  }
+  const hasActiveFilters = searchValue.length > 0 || statusFilter !== "all";
+
+  const clearFilters = () => {
+    setSearchValue("");
+    setStatusFilter("all");
+  };
 
   return (
     <>
-      <div className="mb-4 flex flex-col md:flex-row justify-end items-center gap-4">
-        <Suspense fallback={null}>
-          {/* Search Bar */}
-          <div className="relative md:w-[300px]">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder={t("searchPlaceholder")}
-              value={searchValue}
-              onChange={(e) => setSearchValue(e.target.value)}
-              className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
-            />
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-4 space-y-0">
+          <div className="flex flex-col md:flex-row gap-4 items-center flex-1">
+            <div className="relative w-full md:w-[300px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={t("searchPlaceholder") || "Search contacts..."}
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+                className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px] h-10 bg-background/80 border-muted-foreground/20 font-medium">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="new">New</SelectItem>
+                <SelectItem value="read">Read</SelectItem>
+                <SelectItem value="replied">Replied</SelectItem>
+              </SelectContent>
+            </Select>
+            {hasActiveFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={clearFilters}
+                className="text-muted-foreground hover:text-foreground h-10 px-3"
+              >
+                <X className="mr-2 h-4 w-4" />
+                Clear
+              </Button>
+            )}
           </div>
 
           <Button
-            className="bg-background/80 hover:bg-background h-10 rounded-lg"
+            className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
             variant="outline"
             size="sm"
             onClick={handleExportCSV}
           >
-            <Download className="h-4 w-4" />
-            {t("exportCSV")}
+            <Download className="h-4 w-4 mr-2" />
+            {t("exportCSV") || "Export CSV"}
           </Button>
-        </Suspense>
-      </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {filteredEntries.length === 0 ? (
+            <div className="flex min-h-[400px] flex-col items-center justify-center p-12 text-center animate-in fade-in-50">
+              <Mail className="h-12 w-12 text-muted-foreground/30 mb-4" />
+              <h3 className="text-lg font-semibold">{t("empty.title")}</h3>
+              <p className="mb-4 mt-2 text-sm text-muted-foreground max-w-sm">
+                {t("empty.description")}
+              </p>
+            </div>
+          ) : (
 
-      <div className="rounded-xl border border-border bg-background/50 backdrop-blur-xl shadow-sm overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
@@ -278,7 +304,9 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
             ))}
           </TableBody>
         </Table>
-      </div>
+      )}
+      </CardContent>
+    </Card>
 
       <AlertDialog
         open={!!deleteId}

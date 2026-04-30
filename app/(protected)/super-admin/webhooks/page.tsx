@@ -12,9 +12,10 @@
 "use client";
 
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -38,13 +39,16 @@ import {
   RefreshCw,
   ChevronDown,
   ChevronRight,
-  AlertTriangle,
+  Search,
+  Download,
+  X,
 } from "lucide-react";
 import {
   getWebhookLogsAction,
   getWebhookStatsAction,
   retryWebhookAction,
 } from "@/app/actions/admin";
+import { exportToCsv } from "@/lib/utils";
 import { toast } from "sonner";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { AdminStatsCard } from "@/components/super-admin/common/stats-card";
@@ -243,6 +247,7 @@ export default function WebhookLogsPage() {
   // Filters
   const [provider, setProvider] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
+  const [search, setSearch] = useState<string>("");
 
   const fetchData = useCallback(async () => {
     try {
@@ -260,8 +265,17 @@ export default function WebhookLogsPage() {
         getWebhookStatsAction(),
       ]);
 
-      if (logsResult.success) {
-        setLogs(logsResult.data!);
+      if (logsResult.success && logsResult.data) {
+        let resultLogs = logsResult.data;
+        if (search.trim()) {
+          const q = search.trim().toLowerCase();
+          resultLogs = resultLogs.filter(
+            (log) =>
+              log.eventId?.toLowerCase().includes(q) ||
+              log.eventType?.toLowerCase().includes(q),
+          );
+        }
+        setLogs(resultLogs);
       } else {
         setError(t("loadError"));
       }
@@ -274,10 +288,13 @@ export default function WebhookLogsPage() {
     } finally {
       setLoading(false);
     }
-  }, [provider, status, t]);
+  }, [provider, status, search, t]);
 
   useEffect(() => {
-    fetchData();
+    const timeoutId = setTimeout(() => {
+      fetchData();
+    }, 300);
+    return () => clearTimeout(timeoutId);
   }, [fetchData]);
 
   const handleRetry = async (webhookLogId: string) => {
@@ -301,6 +318,39 @@ export default function WebhookLogsPage() {
       </AdminPageShell>
     );
   }
+
+  const handleExportCSV = () => {
+    if (logs.length === 0) {
+      toast.error(tCommon("noDataToExport") || "No data to export");
+      return;
+    }
+    const headers = [
+      "Provider",
+      "Event Type",
+      "Event ID",
+      "Status",
+      "Attempts",
+      "Duration (ms)",
+      "Created At",
+      "Last Attempt",
+    ];
+    const rows = logs.map((log) => [
+      log.provider,
+      log.eventType || "",
+      log.eventId || "",
+      log.status,
+      log.attempts,
+      log.processingTimeMs !== null ? log.processingTimeMs : "",
+      log.createdAt ? new Date(log.createdAt).toISOString() : "",
+      log.lastAttemptAt ? new Date(log.lastAttemptAt).toISOString() : "",
+    ]);
+    exportToCsv(
+      `webhooks_export_${new Date().toISOString().split("T")[0]}.csv`,
+      headers,
+      rows,
+    );
+    toast.success(tCommon("exportSuccess") || "CSV export started");
+  };
 
   return (
     <AdminPageShell
@@ -346,49 +396,100 @@ export default function WebhookLogsPage() {
       )}
 
       {/* Logs Table with Filters */}
-      <Card className="border-white/20 bg-white/50 dark:bg-black/50 backdrop-blur-2xl shadow-sm overflow-hidden">
-        <CardHeader className="flex -mt-3 flex-col sm:flex-row sm:items-center justify-between gap-4 space-y-0">
-          <CardTitle className="flex items-center gap-2">
-            <AlertTriangle className="h-5 w-5" />
-            {t("table.recent")}
-          </CardTitle>
-          <div className="flex items-center gap-2">
-            <Select value={provider} onValueChange={setProvider}>
-              <SelectTrigger className="w-fit gap-2 bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent text-xs font-medium focus:outline-none">
-                <SelectValue placeholder={t("filters.provider")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("filters.allProviders")}</SelectItem>
-                <SelectItem value="stripe">{t("providers.stripe")}</SelectItem>
-                <SelectItem value="polar">{t("providers.polar")}</SelectItem>
-                <SelectItem value="lemonsqueezy">
-                  {t("providers.lemonsqueezy")}
-                </SelectItem>
-                <SelectItem value="creem">{t("providers.creem")}</SelectItem>
-                <SelectItem value="dodo">{t("providers.dodo")}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger className="w-fit gap-2 bg-transparent border-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-transparent text-xs font-medium focus:outline-none">
-                <SelectValue placeholder={tCommon("Labels.status")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t("filters.allStatuses")}</SelectItem>
-                <SelectItem value="success">
-                  {tCommon("Status.success")}
-                </SelectItem>
-                <SelectItem value="failed">
-                  {tCommon("Status.failed")}
-                </SelectItem>
-                <SelectItem value="pending">
-                  {tCommon("Status.pending")}
-                </SelectItem>
-                <SelectItem value="processing">
-                  {tCommon("Status.processing")}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+      <Card className="border-border bg-background/50 backdrop-blur-2xl shadow-sm overflow-hidden">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+          <div className="flex flex-wrap items-center gap-4 w-full">
+            {/* Search Bar */}
+            <div className="relative md:w-[250px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder={
+                  t("searchPlaceholder") || "Search Event ID or Type"
+                }
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-col gap-1.5">
+                <Select value={provider} onValueChange={setProvider}>
+                  <SelectTrigger className="w-[140px] bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background">
+                    <SelectValue placeholder={t("filters.provider")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {t("filters.allProviders")}
+                    </SelectItem>
+                    <SelectItem value="stripe">
+                      {t("providers.stripe")}
+                    </SelectItem>
+                    <SelectItem value="polar">
+                      {t("providers.polar")}
+                    </SelectItem>
+                    <SelectItem value="lemonsqueezy">
+                      {t("providers.lemonsqueezy")}
+                    </SelectItem>
+                    <SelectItem value="creem">
+                      {t("providers.creem")}
+                    </SelectItem>
+                    <SelectItem value="dodo">{t("providers.dodo")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <Select value={status} onValueChange={setStatus}>
+                  <SelectTrigger className="w-[140px] bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background">
+                    <SelectValue placeholder={tCommon("Labels.status")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      {t("filters.allStatuses")}
+                    </SelectItem>
+                    <SelectItem value="success">
+                      {tCommon("Status.success")}
+                    </SelectItem>
+                    <SelectItem value="failed">
+                      {tCommon("Status.failed")}
+                    </SelectItem>
+                    <SelectItem value="pending">
+                      {tCommon("Status.pending")}
+                    </SelectItem>
+                    <SelectItem value="processing">
+                      {tCommon("Status.processing")}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {(search !== "" || provider !== "all" || status !== "all") && (
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setSearch("");
+                    setProvider("all");
+                    setStatus("all");
+                  }}
+                  className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  {tCommon("clear") || "Clear"}
+                </Button>
+              )}
+            </div>
           </div>
+
+          <Button
+            className="bg-background/80 hover:bg-background h-10 rounded-lg whitespace-nowrap ml-4"
+            variant="outline"
+            size="sm"
+            onClick={handleExportCSV}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            {tCommon("exportCSV") || "Export CSV"}
+          </Button>
         </CardHeader>
         <div className="overflow-x-auto">
           {loading ? (

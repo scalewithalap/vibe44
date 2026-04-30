@@ -200,7 +200,7 @@ The `<ThemeToggle />` features premium micro-interactions:
 | Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
 | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
 | **Dashboard**| `ApiKeysCard`, `MfaSettings`, `PasswordSettings`                                                                                                  |
-| **Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable` (CSV Export + Alert Dialog)                                                                     |
+| **Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable`, `TransactionsTable` (Glass 2.0 + CSV Export + Filters)                                         |
 
 ### XSS Prevention (DOMPurify)
 
@@ -685,7 +685,7 @@ app/
         ├── organizations/
         ├── projects/
         ├── settings/
-        └── super-admin/  # 16 modular admin components (Glassmorphism 2.0)
+        └── super-admin/  # 17 modular admin components (Glassmorphism 2.0)
 ```
 
 ---
