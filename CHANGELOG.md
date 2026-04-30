@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 30th April, 2026
+## [1.0.0] - 7th May, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 

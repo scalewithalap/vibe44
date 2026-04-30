@@ -483,7 +483,7 @@ AS $$
   SELECT COUNT(*)::INTEGER FROM waitlist_subscribers;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.get_waitlist_count() TO anon, authenticated;
+-- Function execution grants are hardened in the final section of this schema.
 
 -- =============================================================================
 -- CONTACT SUBMISSIONS TABLE
@@ -1536,7 +1536,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO authenticated;
+-- Function execution grants are hardened in the final section of this schema.
 
 COMMENT ON FUNCTION public.deduct_credits IS
   'Atomically deducts AI credits with row-level locking. Reads limits from tier_credits table. Returns JSON with success/failure, remaining balance, and tier info.';
@@ -1663,8 +1663,7 @@ BEGIN
 END;
 $$;
 
--- Grant execute to authenticated users
-GRANT EXECUTE ON FUNCTION public.search_knowledge_base TO authenticated;
+-- Function execution grants are hardened in the final section of this schema.
 
 -- Updated_at trigger
 CREATE OR REPLACE FUNCTION public.handle_knowledge_base_updated_at()
@@ -2117,4 +2116,42 @@ WITH CHECK (
   bucket_id = 'digital-products'
   AND EXISTS (SELECT 1 FROM public.profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
 );
+
+-- =============================================================================
+-- FUNCTION EXECUTION HARDENING
+-- =============================================================================
+-- SECURITY DEFINER functions in public are exposed through PostgREST RPC when
+-- anon or authenticated has EXECUTE. Keep these functions private to privileged
+-- server/database roles and prevent future default grants from reopening them.
+
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC, anon, authenticated;
+
+REVOKE EXECUTE ON FUNCTION public.cleanup_expired_webauthn_challenges() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.get_waitlist_count() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.handle_knowledge_base_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.search_knowledge_base(extensions.vector, DOUBLE PRECISION, INTEGER) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_ai_conversations_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_api_keys_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_invoices_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_notification_preferences_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_projects_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_support_tickets_updated_at() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_updated_at_column() FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.cleanup_expired_webauthn_challenges() TO service_role;
+GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION public.get_waitlist_count() TO service_role;
+GRANT EXECUTE ON FUNCTION public.handle_knowledge_base_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.handle_new_user() TO service_role;
+GRANT EXECUTE ON FUNCTION public.search_knowledge_base(extensions.vector, DOUBLE PRECISION, INTEGER) TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_ai_conversations_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_api_keys_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_invoices_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_notification_preferences_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_projects_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_support_tickets_updated_at() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_updated_at_column() TO service_role;
 
