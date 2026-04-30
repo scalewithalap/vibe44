@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -51,7 +51,9 @@ describe("security audit regressions", () => {
   });
 
   it("keeps public authenticated invite acceptance wired through CSRF", () => {
-    const inviteCard = read("components/dashboard/organization/invite-card.tsx");
+    const inviteCard = read(
+      "components/dashboard/organization/invite-card.tsx",
+    );
     const rootLayout = read("app/layout.tsx");
     const acceptRoute = read("app/api/invitations/[token]/accept/route.ts");
 
@@ -90,9 +92,9 @@ describe("security audit regressions", () => {
     expect(proxy).not.toContain("JSON.parse(impersonationCookie");
     expect(impersonation).toContain("signImpersonationPayload");
     expect(impersonation).toContain("verifySignedImpersonationCookieValue");
-    expect(impersonation).toContain("adminProfile.role !== \"super-admin\"");
-    expect(impersonation).toContain("targetProfile.role === \"super-admin\"");
-    expect(cookie).toContain("createHmac(\"sha256\"");
+    expect(impersonation).toContain('adminProfile.role !== "super-admin"');
+    expect(impersonation).toContain('targetProfile.role === "super-admin"');
+    expect(cookie).toContain('createHmac("sha256"');
     expect(cookie).toContain("timingSafeEqual");
   });
 
@@ -173,7 +175,9 @@ describe("security audit regressions", () => {
     const murfProvider = read("lib/voice/providers/murf.ts");
 
     expect(murfProvider).toContain("sanitizeUrl");
-    expect(murfProvider).toContain("const safeAudioUrl = sanitizeUrl(data.audioFile)");
+    expect(murfProvider).toContain(
+      "const safeAudioUrl = sanitizeUrl(data.audioFile)",
+    );
     expect(murfProvider).toContain("fetch(safeAudioUrl)");
     expect(murfProvider).not.toContain("fetch(data.audioFile)");
   });
@@ -255,17 +259,25 @@ describe("security audit regressions", () => {
 
     expect(healthRouter).toContain("PublicHealthResponseSchema");
     expect(healthRouter).toContain("DetailedHealthResponseSchema");
-    expect(healthRouter).toContain("export const details = superAdminProcedure");
+    expect(healthRouter).toContain(
+      "export const details = superAdminProcedure",
+    );
     expect(healthRouter).toContain("export const get = publicProcedure");
     expect(healthRouter).toContain("const { dependencies: _dependencies");
     expect(healthRouter).not.toContain("database: checkDatabaseHealth");
-    expect(healthRouter).not.toContain("publicProcedure\n  .output(DetailedHealthResponseSchema)");
+    expect(healthRouter).not.toContain(
+      "publicProcedure\n  .output(DetailedHealthResponseSchema)",
+    );
   });
 
   it("enforces chart ResponsiveContainer zero-dimension guards", () => {
     const chart = read("components/ui/chart.tsx");
-    const overviewChart = read("components/dashboard/charts/overview-chart.tsx");
-    const activityChart = read("components/dashboard/charts/activity-chart.tsx");
+    const overviewChart = read(
+      "components/dashboard/charts/overview-chart.tsx",
+    );
+    const activityChart = read(
+      "components/dashboard/charts/activity-chart.tsx",
+    );
 
     for (const source of [chart, overviewChart, activityChart]) {
       expect(source).toContain("minWidth={0}");
@@ -294,19 +306,24 @@ describe("security audit regressions", () => {
       eslintConfig.indexOf('files: ["tests/**/*.{ts,tsx}"]'),
     );
 
-    expect(productionRules).not.toContain('"@typescript-eslint/no-explicit-any": "off"');
-    expect(eslintConfig).toContain('"@typescript-eslint/no-explicit-any": "error"');
+    expect(productionRules).not.toContain(
+      '"@typescript-eslint/no-explicit-any": "off"',
+    );
+    expect(eslintConfig).toContain(
+      '"@typescript-eslint/no-explicit-any": "error"',
+    );
   });
 
   it("runs setup-wizard type-checking from the root type-check gate", () => {
     const packageJson = JSON.parse(read("package.json")) as {
       scripts: Record<string, string>;
     };
-    const runner = read("scripts/type-check.mjs");
+    const runnerPath = "tools/type-check.mjs";
+    const runner = read(runnerPath);
 
-    expect(packageJson.scripts["type-check"]).toBe(
-      "node scripts/type-check.mjs",
-    );
+    expect(packageJson.scripts["type-check"]).toBe("node tools/type-check.mjs");
+    expect(existsSync(join(root, runnerPath))).toBe(true);
+    expect(existsSync(join(root, "scripts/type-check.mjs"))).toBe(false);
     expect(packageJson.scripts["type-check"]).not.toContain("&&");
     expect(runner).toContain("type-check:app");
     expect(runner).toContain("type-check:setup-wizard");
@@ -321,8 +338,51 @@ describe("security audit regressions", () => {
       expect(script, name).not.toContain("&&");
     }
     expect(packageJson.scripts["setup-wizard"]).toBe(
-      "node scripts/setup-wizard.mjs",
+      "node packages/setup-wizard/launcher.mjs",
     );
+  });
+
+  it("keeps setup-wizard launcher package-local and safe on Windows Node 24", () => {
+    const launcherPath = "packages/setup-wizard/launcher.mjs";
+    const launcher = read(launcherPath);
+
+    expect(existsSync(join(root, launcherPath))).toBe(true);
+
+    expect(launcher).toContain("process.env.npm_execpath");
+    expect(launcher).toContain("process.execPath");
+    expect(launcher).not.toContain('"npm.cmd"');
+    expect(launcher).toContain("...process.argv.slice(2)");
+  });
+
+  it("keeps local script audits in sync with the locale tree", () => {
+    const missingKeys = read("scripts/find-missing-locale-keys.ts");
+    const missingTranslations = read("scripts/find-missing-translations.ts");
+
+    for (const source of [missingKeys, missingTranslations]) {
+      expect(source).toContain("discoverLocaleModules");
+      expect(source).not.toContain('"admin"');
+      expect(source).not.toContain("SUB_MODULES");
+    }
+
+    expect(missingKeys).toContain("rich|markup|raw");
+    expect(missingKeys).toContain("Promise\\.all");
+  });
+
+  it("keeps local script output ASCII-safe and placeholder checks explicit", () => {
+    const scripts = [
+      read("scripts/find-missing-locale-keys.ts"),
+      read("scripts/find-missing-translations.ts"),
+      read("scripts/security-config-check.ts"),
+    ];
+
+    for (const source of scripts) {
+      expect(source).not.toMatch(/[\u00e2\u00f0\ufffd]/);
+    }
+
+    const securityConfigCheck = scripts[2];
+    expect(securityConfigCheck).toContain("PLACEHOLDER_PATTERNS");
+    expect(securityConfigCheck).toContain("isProductionUrl");
+    expect(securityConfigCheck).toContain("new URL");
   });
 
   it("keeps dependency vulnerability and SBOM gates explicit in CI", () => {
@@ -344,11 +404,13 @@ describe("security audit regressions", () => {
 
   it("accepts organization invitations inside a database transaction", () => {
     const invitations = read("app/actions/organization/invitations.ts");
-    const acceptStart = invitations.indexOf("export async function acceptInvitation");
+    const acceptStart = invitations.indexOf(
+      "export async function acceptInvitation",
+    );
     const acceptSource = invitations.slice(acceptStart);
 
     expect(acceptSource).toContain("db.transaction");
-    expect(acceptSource).toContain("isolationLevel: \"serializable\"");
+    expect(acceptSource).toContain('isolationLevel: "serializable"');
   });
 
   it("uses auth before validation in representative server actions", () => {
@@ -371,14 +433,17 @@ describe("security audit regressions", () => {
       {
         file: "app/actions/onboarding.ts",
         authNeedle: "const user = await requireUser();",
-        validationNeedle: "getOnboardingSchemas().completeStep.safeParse(input)",
+        validationNeedle:
+          "getOnboardingSchemas().completeStep.safeParse(input)",
       },
     ];
 
     for (const item of cases) {
       const source = read(item.file);
       expect(source.indexOf(item.authNeedle), item.file).toBeGreaterThan(-1);
-      expect(source.indexOf(item.validationNeedle), item.file).toBeGreaterThan(-1);
+      expect(source.indexOf(item.validationNeedle), item.file).toBeGreaterThan(
+        -1,
+      );
       expect(source.indexOf(item.authNeedle), item.file).toBeLessThan(
         source.indexOf(item.validationNeedle),
       );
@@ -389,7 +454,9 @@ describe("security audit regressions", () => {
     const mfa = read("components/auth/forms/mfa-challenge-form.tsx");
     const resetPassword = read("components/auth/forms/reset-password-form.tsx");
 
-    expect(mfa.match(/style=\{\{ width: "auto", height: "auto" \}\}/g)).toHaveLength(2);
+    expect(
+      mfa.match(/style=\{\{ width: "auto", height: "auto" \}\}/g),
+    ).toHaveLength(2);
     expect(
       resetPassword.match(/style=\{\{ width: "auto", height: "auto" \}\}/g),
     ).toHaveLength(2);

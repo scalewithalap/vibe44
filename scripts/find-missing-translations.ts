@@ -26,23 +26,6 @@ const LOCALE_DIR = path.join(PROJECT_ROOT, "locales", "frontend");
 const REPORT_DIR = path.join(PROJECT_ROOT, "scripts", "reports");
 const REPORT_FILE = path.join(REPORT_DIR, "missing-translations.md");
 
-const SUB_MODULES = [
-  "admin",
-  "auth",
-  "auth/header",
-  "billing",
-  "common",
-  "dashboard",
-  "form",
-  "legal",
-  "marketing",
-  "navigation",
-  "onboarding",
-  "pages",
-  "projects",
-  "support",
-];
-
 // =============================================================================
 // TYPES
 // =============================================================================
@@ -57,12 +40,37 @@ interface SubModuleReport {
 }
 
 // =============================================================================
-// KEY FLATTENING
+// KEY LOADING
 // =============================================================================
 
-/**
- * Recursively flatten an object to dot-separated key paths.
- */
+function toPosixPath(value: string): string {
+  return value.replace(/\\/g, "/");
+}
+
+function discoverLocaleModules(): string[] {
+  const modules: string[] = [];
+
+  function walk(dir: string, relative = ""): void {
+    if (!fs.existsSync(dir)) return;
+
+    if (relative && fs.existsSync(path.join(dir, "en.ts"))) {
+      modules.push(toPosixPath(relative));
+    }
+
+    const entries = fs
+      .readdirSync(dir, { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      walk(path.join(dir, entry.name), path.join(relative, entry.name));
+    }
+  }
+
+  walk(LOCALE_DIR);
+  return modules.sort();
+}
+
 function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   const keys: string[] = [];
   for (const [key, value] of Object.entries(obj)) {
@@ -76,9 +84,6 @@ function flattenKeys(obj: Record<string, unknown>, prefix = ""): string[] {
   return keys;
 }
 
-/**
- * Load a locale file and return its flattened keys.
- */
 async function loadLocaleKeys(filePath: string): Promise<string[]> {
   if (!fs.existsSync(filePath)) {
     return [];
@@ -86,13 +91,13 @@ async function loadLocaleKeys(filePath: string): Promise<string[]> {
 
   try {
     // eslint-disable-next-line @next/next/no-assign-module-variable
-    const module = await import(`file://${filePath.replace(/\\/g, "/")}`);
+    const module = await import(`file://${toPosixPath(filePath)}`);
     const messages = module.default;
     if (messages && typeof messages === "object") {
       return flattenKeys(messages as Record<string, unknown>);
     }
   } catch (err) {
-    console.warn(`⚠️  Failed to load: ${filePath}`, err);
+    console.warn(`[warn] Failed to load: ${filePath}`, err);
   }
 
   return [];
@@ -111,11 +116,8 @@ async function compareSubModule(subModule: string): Promise<SubModuleReport> {
   const esKeys = new Set(await loadLocaleKeys(esPath));
   const frKeys = new Set(await loadLocaleKeys(frPath));
 
-  // Keys in EN but missing from ES/FR
   const missingInEs = [...enKeys].filter((k) => !esKeys.has(k)).sort();
   const missingInFr = [...enKeys].filter((k) => !frKeys.has(k)).sort();
-
-  // Orphan keys: in ES/FR but NOT in EN
   const orphanInEs = [...esKeys].filter((k) => !enKeys.has(k)).sort();
   const orphanInFr = [...frKeys].filter((k) => !enKeys.has(k)).sort();
 
@@ -135,7 +137,6 @@ async function compareSubModule(subModule: string): Promise<SubModuleReport> {
 
 function generateReport(reports: SubModuleReport[]): string {
   const timestamp = new Date().toISOString();
-
   const totalMissingEs = reports.reduce(
     (sum, r) => sum + r.missingInEs.length,
     0,
@@ -156,8 +157,6 @@ function generateReport(reports: SubModuleReport[]): string {
 
   let md = `# Missing Translations Report\n\n`;
   md += `> Generated: ${timestamp}\n\n`;
-
-  // Summary table
   md += `## Summary\n\n`;
   md += `| Metric | Count |\n`;
   md += `|--------|-------|\n`;
@@ -173,27 +172,25 @@ function generateReport(reports: SubModuleReport[]): string {
     totalOrphanEs === 0 &&
     totalOrphanFr === 0
   ) {
-    md += `✅ Perfect parity! All locales have identical key structures.\n`;
+    md += `[ok] Perfect parity. All locales have identical key structures.\n`;
     return md;
   }
 
-  // Sub-module overview
   md += `## Sub-Module Overview\n\n`;
   md += `| Sub-Module | EN Keys | Missing ES | Missing FR | Orphan ES | Orphan FR |\n`;
   md += `|-----------|---------|------------|------------|-----------|----------|\n`;
+
   for (const r of reports) {
     const hasIssues =
       r.missingInEs.length > 0 ||
       r.missingInFr.length > 0 ||
       r.orphanInEs.length > 0 ||
       r.orphanInFr.length > 0;
-    const indicator = hasIssues ? "⚠️" : "✅";
+    const indicator = hasIssues ? "[warn]" : "[ok]";
     md += `| ${indicator} \`${r.subModule}\` | ${r.enKeyCount} | ${r.missingInEs.length} | ${r.missingInFr.length} | ${r.orphanInEs.length} | ${r.orphanInFr.length} |\n`;
   }
 
   md += `\n---\n\n`;
-
-  // Detailed per-module breakdowns (only for modules with issues)
   md += `## Detailed Breakdown\n\n`;
 
   for (const r of reports) {
@@ -249,13 +246,13 @@ function generateReport(reports: SubModuleReport[]): string {
 // MAIN
 // =============================================================================
 
-async function main() {
-  console.log("🔍 Comparing locale files across sub-modules...\n");
+async function main(): Promise<void> {
+  console.log("[scan] Comparing locale files across sub-modules...\n");
 
   const reports: SubModuleReport[] = [];
 
-  for (const subModule of SUB_MODULES) {
-    process.stdout.write(`   📁 ${subModule.padEnd(16)} `);
+  for (const subModule of discoverLocaleModules()) {
+    process.stdout.write(`   [file] ${subModule.padEnd(16)} `);
     const report = await compareSubModule(subModule);
     reports.push(report);
 
@@ -264,23 +261,22 @@ async function main() {
       report.missingInFr.length +
       report.orphanInEs.length +
       report.orphanInFr.length;
-    if (issues > 0) {
-      console.log(`⚠️  ${issues} issue(s)`);
-    } else {
-      console.log(`✅`);
-    }
+
+    console.log(issues > 0 ? `[warn] ${issues} issue(s)` : "[ok]");
   }
 
-  console.log("\n📝 Generating report...");
+  console.log("\n[report] Generating report...");
   const report = generateReport(reports);
 
-  // Ensure report directory exists
   if (!fs.existsSync(REPORT_DIR)) {
     fs.mkdirSync(REPORT_DIR, { recursive: true });
   }
 
   fs.writeFileSync(REPORT_FILE, report, "utf-8");
-  console.log(`✅ Report saved to: ${REPORT_FILE}\n`);
+  console.log(`[ok] Report saved to: ${REPORT_FILE}\n`);
 }
 
-main().catch(console.error);
+main().catch((err: unknown) => {
+  console.error("[fail] Missing translation scan failed.", err);
+  process.exit(1);
+});

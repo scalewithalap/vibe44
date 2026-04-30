@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "postinstall": "fumadocs-mdx",
-    "setup-wizard": "node scripts/setup-wizard.mjs",
+    "setup-wizard": "node packages/setup-wizard/launcher.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -13,7 +13,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "type-check": "node scripts/type-check.mjs",
+    "type-check": "node tools/type-check.mjs",
     "type-check:app": "tsc --noEmit",
     "type-check:setup-wizard": "npm --prefix packages/setup-wizard run type-check",
     "test": "vitest run",

@@ -1,9 +1,13 @@
 import { spawn } from "node:child_process";
 
-// Use direct executables instead of shell command chaining so this script works
-// consistently in Windows PowerShell, cmd.exe, and POSIX shells.
-const npmCommand = process.platform === "win32" ? "npm.cmd" : "npm";
 const nodeCommand = process.execPath;
+const npmExecPath = process.env.npm_execpath;
+
+if (!npmExecPath) {
+  throw new Error(
+    "Missing npm_execpath. Run the setup wizard through `npm run setup-wizard`.",
+  );
+}
 
 // The wizard must run as a sequence: install package-local dependencies, build
 // the package, then execute the compiled CLI with the user's current stdio.
@@ -28,9 +32,9 @@ function run(command, args) {
 // Keep the wrapper deliberately small. All wizard behavior belongs in
 // packages/setup-wizard/src so root scripts cannot drift from the package CLI.
 const tasks = [
-  [npmCommand, ["--prefix", "packages/setup-wizard", "install"]],
-  [npmCommand, ["--prefix", "packages/setup-wizard", "run", "build"]],
-  [nodeCommand, ["packages/setup-wizard/dist/index.js"]],
+  [nodeCommand, [npmExecPath, "--prefix", "packages/setup-wizard", "install"]],
+  [nodeCommand, [npmExecPath, "--prefix", "packages/setup-wizard", "run", "build"]],
+  [nodeCommand, ["packages/setup-wizard/dist/index.js", ...process.argv.slice(2)]],
 ];
 
 for (const [command, args] of tasks) {

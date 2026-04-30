@@ -60,7 +60,7 @@ npm run test:e2e
 If the local npm shim fails on Windows, use the underlying project command where documented, especially:
 
 ```powershell
-node scripts/type-check.mjs
+node tools/type-check.mjs
 ```
 
 For focused Vitest runs:

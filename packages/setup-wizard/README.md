@@ -14,10 +14,10 @@ From the root of a downloaded Vibe44 repository:
 npm run setup-wizard
 ```
 
-The root command executes `scripts/setup-wizard.mjs`, which runs dependency
-installation, package build, and the compiled CLI as separate child processes.
-It does not use shell command chaining, so the same command works in Windows
-PowerShell, cmd.exe, and POSIX shells.
+The root command executes `packages/setup-wizard/launcher.mjs`, which runs
+dependency installation, package build, and the compiled CLI as separate child
+processes. It does not use shell command chaining, so the same command works in
+Windows PowerShell, cmd.exe, and POSIX shells.
 
 Use a preset and import existing keys:
 
@@ -95,43 +95,43 @@ section whenever `src/index.ts`, `src/prompts.ts`, `src/generator.ts`,
 
 ## CLI Flags
 
-| Flag | Description |
-| --- | --- |
-| `--preset <name>` | Use a preset configuration: `minimal`, `indie`, `starter`, `eu`, `agency`, `enterprise`. |
-| `--from-env <path>` | Import API keys from an existing `.env` file. |
-| `--dry-run` | Preview file actions and generated content without writing to disk. Secrets are redacted by default. |
-| `--show-secrets` | Show real secret values in dry-run output. |
-| `--resume` | Resume the current project checkpoint. |
-| `--reset` | Clear the current project checkpoint before starting. |
-| `--overwrite` | Overwrite existing `.env.local` without prompting. |
-| `--skip-install` | Skip dependency installation. |
-| `--skip-db` | Skip Supabase schema push. |
-| `--skip-validation` | Skip local API key format validation. |
-| `--yes` | Accept defaults and run non-interactively. Existing `.env.local` files are merged unless `--overwrite` is provided. |
-| `--debug` | Enable extra command diagnostics. |
-| `-v, --version` | Print CLI version. |
-| `-h, --help` | Print usage and preset list. |
+| Flag                | Description                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `--preset <name>`   | Use a preset configuration: `minimal`, `indie`, `starter`, `eu`, `agency`, `enterprise`.                            |
+| `--from-env <path>` | Import API keys from an existing `.env` file.                                                                       |
+| `--dry-run`         | Preview file actions and generated content without writing to disk. Secrets are redacted by default.                |
+| `--show-secrets`    | Show real secret values in dry-run output.                                                                          |
+| `--resume`          | Resume the current project checkpoint.                                                                              |
+| `--reset`           | Clear the current project checkpoint before starting.                                                               |
+| `--overwrite`       | Overwrite existing `.env.local` without prompting.                                                                  |
+| `--skip-install`    | Skip dependency installation.                                                                                       |
+| `--skip-db`         | Skip Supabase schema push.                                                                                          |
+| `--skip-validation` | Skip local API key format validation.                                                                               |
+| `--yes`             | Accept defaults and run non-interactively. Existing `.env.local` files are merged unless `--overwrite` is provided. |
+| `--debug`           | Enable extra command diagnostics.                                                                                   |
+| `-v, --version`     | Print CLI version.                                                                                                  |
+| `-h, --help`        | Print usage and preset list.                                                                                        |
 
 ## Interactive Flow
 
 ### Project Identity
 
-| Prompt | Description | Default |
-| --- | --- | --- |
-| Project name | Lowercase slug | `my-saas` |
-| Display name | Used in app name, emails, and metadata | Auto-generated |
-| Support email | Reply-to and alert destination | Required |
+| Prompt        | Description                            | Default        |
+| ------------- | -------------------------------------- | -------------- |
+| Project name  | Lowercase slug                         | `my-saas`      |
+| Display name  | Used in app name, emails, and metadata | Auto-generated |
+| Support email | Reply-to and alert destination         | Required       |
 
 ### Infrastructure
 
-| Prompt | Options | Default |
-| --- | --- | --- |
-| Payment provider | Stripe, Polar, Lemon Squeezy, Dodo, Creem | Stripe |
-| AI provider | Gemini, OpenAI, Anthropic, DeepSeek | Gemini |
-| Email provider | Resend, Postmark, SendGrid, Brevo | Resend |
-| Organizations | Enable team/multi-tenant mode | Enabled |
-| Voice | Enable TTS/STT | Disabled |
-| Voice provider | ElevenLabs, Murf AI | ElevenLabs |
+| Prompt           | Options                                   | Default    |
+| ---------------- | ----------------------------------------- | ---------- |
+| Payment provider | Stripe, Polar, Lemon Squeezy, Dodo, Creem | Stripe     |
+| AI provider      | Gemini, OpenAI, Anthropic, DeepSeek       | Gemini     |
+| Email provider   | Resend, Postmark, SendGrid, Brevo         | Resend     |
+| Organizations    | Enable team/multi-tenant mode             | Enabled    |
+| Voice            | Enable TTS/STT                            | Disabled   |
+| Voice provider   | ElevenLabs, Murf AI                       | ElevenLabs |
 
 ### Secrets And Keys
 
@@ -173,12 +173,12 @@ and the failed step includes a manual remediation command.
 
 When `.env.local` already exists:
 
-| Strategy | Behavior |
-| --- | --- |
-| Merge | Preserve existing non-empty values and append new keys. |
-| Backup & overwrite | Save `.env.local.backup.{timestamp}` then overwrite. |
-| Overwrite | Replace `.env.local`. |
-| Abort | Skip `.env.local`; still write safe generated files where applicable. |
+| Strategy           | Behavior                                                              |
+| ------------------ | --------------------------------------------------------------------- |
+| Merge              | Preserve existing non-empty values and append new keys.               |
+| Backup & overwrite | Save `.env.local.backup.{timestamp}` then overwrite.                  |
+| Overwrite          | Replace `.env.local`.                                                 |
+| Abort              | Skip `.env.local`; still write safe generated files where applicable. |
 
 In `--yes` mode, the default is `merge`, not silent abort.
 
@@ -215,7 +215,7 @@ npm run test:installer
 ```
 
 The root repository gate also runs this package's TypeScript check through
-`scripts/type-check.mjs`, so setup-wizard type drift blocks the same launch gate
+`tools/type-check.mjs`, so setup-wizard type drift blocks the same launch gate
 as the application.
 
 ## Source Map

@@ -18,89 +18,122 @@ interface CheckResult {
   message: string;
 }
 
+const PLACEHOLDER_PATTERNS = [
+  /placeholder/i,
+  /change-?me/i,
+  /replace-?me/i,
+  /your[_-]?[a-z0-9-]*/i,
+  /example\.com/i,
+];
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 const results: CheckResult[] = [];
 
 function check(name: string, passed: boolean, message: string): void {
   results.push({ name, passed, message });
 }
 
+function getEnv(name: string): string {
+  return process.env[name]?.trim() ?? "";
+}
+
+function hasConfiguredValue(name: string): boolean {
+  const value = getEnv(name);
+  return Boolean(
+    value && !PLACEHOLDER_PATTERNS.some((pattern) => pattern.test(value)),
+  );
+}
+
+function isUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isProductionUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const hostname = url.hostname.toLowerCase();
+    return (
+      url.protocol === "https:" &&
+      !LOOPBACK_HOSTS.has(hostname) &&
+      !hostname.endsWith(".localhost")
+    );
+  } catch {
+    return false;
+  }
+}
+
 // =============================================================================
 // CHECKS
 // =============================================================================
 
-// 1. Supabase credentials
+const supabaseUrl = getEnv("NEXT_PUBLIC_SUPABASE_URL");
+const appUrl = getEnv("NEXT_PUBLIC_APP_URL");
+
 check(
   "Supabase URL",
-  !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder"),
-  "NEXT_PUBLIC_SUPABASE_URL must be set and not a placeholder",
+  hasConfiguredValue("NEXT_PUBLIC_SUPABASE_URL") && isUrl(supabaseUrl),
+  "NEXT_PUBLIC_SUPABASE_URL must be set to a real URL and not a placeholder",
 );
 
 check(
   "Supabase Secret Key",
-  !!process.env.SUPABASE_SECRET_KEY &&
-    !process.env.SUPABASE_SECRET_KEY.includes("placeholder"),
+  hasConfiguredValue("SUPABASE_SECRET_KEY"),
   "SUPABASE_SECRET_KEY must be set and not a placeholder",
 );
 
-// Note: SUPABASE_SECRET_KEY is the canonical name for the service role key.
-// All modules now use SUPABASE_SECRET_KEY consistently.
-
-// 2. Database
 check(
   "Database URL",
-  !!process.env.DATABASE_URL &&
-    !process.env.DATABASE_URL.includes("placeholder"),
+  hasConfiguredValue("DATABASE_URL"),
   "DATABASE_URL must be set and not a placeholder",
 );
 
-// 3. CSRF protection
 check(
   "CSRF Secret",
-  !!process.env.CSRF_SECRET,
-  "CSRF_SECRET should be set (not relying on NEXT_AUTH_SECRET fallback)",
+  hasConfiguredValue("CSRF_SECRET"),
+  "CSRF_SECRET should be set and not rely on the NEXT_AUTH_SECRET fallback",
 );
 
-// 4. Rate limiting
 check(
   "Upstash Redis URL",
-  !!process.env.UPSTASH_REDIS_REST_URL,
-  "UPSTASH_REDIS_REST_URL should be set for rate limiting",
+  hasConfiguredValue("UPSTASH_REDIS_REST_URL") &&
+    isUrl(getEnv("UPSTASH_REDIS_REST_URL")),
+  "UPSTASH_REDIS_REST_URL should be set to a real URL for rate limiting",
 );
 
 check(
   "Upstash Redis Token",
-  !!process.env.UPSTASH_REDIS_REST_TOKEN,
-  "UPSTASH_REDIS_REST_TOKEN should be set for rate limiting",
+  hasConfiguredValue("UPSTASH_REDIS_REST_TOKEN"),
+  "UPSTASH_REDIS_REST_TOKEN should be set and not a placeholder",
 );
 
-// 5. Security alerting
 check(
   "Security Alert Email",
-  !!process.env.SECURITY_ALERT_EMAIL,
-  "SECURITY_ALERT_EMAIL should be set for security event notifications",
+  hasConfiguredValue("SECURITY_ALERT_EMAIL") &&
+    getEnv("SECURITY_ALERT_EMAIL").includes("@"),
+  "SECURITY_ALERT_EMAIL should be set to an email address for security event notifications",
 );
 
-// 6. App URL
 check(
   "App URL",
-  !!process.env.NEXT_PUBLIC_APP_URL &&
-    !process.env.NEXT_PUBLIC_APP_URL.includes("localhost"),
-  "NEXT_PUBLIC_APP_URL should be set to production domain (not localhost)",
+  hasConfiguredValue("NEXT_PUBLIC_APP_URL") && isProductionUrl(appUrl),
+  "NEXT_PUBLIC_APP_URL should be an HTTPS production domain, not localhost",
 );
 
-// 7. Error tracking
 check(
   "Sentry DSN",
-  !!process.env.SENTRY_DSN && !process.env.SENTRY_DSN.includes("placeholder"),
-  "SENTRY_DSN should be set for error tracking",
+  hasConfiguredValue("SENTRY_DSN") && isUrl(getEnv("SENTRY_DSN")),
+  "SENTRY_DSN should be set to a real DSN for error tracking",
 );
 
-// 8. Node version
-const nodeVersion = parseInt(process.version.slice(1), 10);
+const nodeMajorVersion = Number(process.versions.node.split(".")[0]);
 check(
   "Node.js version",
-  nodeVersion >= 20,
+  nodeMajorVersion >= 20,
   `Node.js 20+ required (running ${process.version})`,
 );
 
@@ -108,16 +141,16 @@ check(
 // OUTPUT
 // =============================================================================
 
-console.log("\n🔒 Security Configuration Check\n");
+console.log("\nSecurity Configuration Check\n");
 console.log("=".repeat(60));
 
 let failures = 0;
 
 for (const result of results) {
-  const icon = result.passed ? "✅" : "❌";
-  console.log(`${icon} ${result.name}`);
+  const marker = result.passed ? "[ok]" : "[fail]";
+  console.log(`${marker} ${result.name}`);
   if (!result.passed) {
-    console.log(`   └─ ${result.message}`);
+    console.log(`   - ${result.message}`);
     failures++;
   }
 }
@@ -125,9 +158,9 @@ for (const result of results) {
 console.log("=".repeat(60));
 
 if (failures > 0) {
-  console.log(`\n❌ ${failures} check(s) failed.\n`);
+  console.log(`\n[fail] ${failures} check(s) failed.\n`);
   process.exit(1);
 } else {
-  console.log(`\n✅ All ${results.length} checks passed.\n`);
+  console.log(`\n[ok] All ${results.length} checks passed.\n`);
   process.exit(0);
 }
