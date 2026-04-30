@@ -131,6 +131,8 @@ Security-specific routes:
 - Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
 - `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
 - Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.
+- QStash ingress must verify Upstash signatures before task dispatch and validate the verified payload with a loose Zod object that requires `type`; extra fields belong to the individual handler.
+- Legal document storage uses `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`, with uniqueness on `type + locale + version`.
 
 Adapters:
 
@@ -138,6 +140,7 @@ Adapters:
 - Use `getEmailProvider()`; never import email SDKs directly. Email provider dynamic imports use canonical `@/lib/email/providers/*` module IDs and fallback only before send execution.
 - Use `getAnalyticsAdapter()` and `lib/analytics/consent.ts`; never import analytics SDKs or mount analytics scripts outside `components/providers/analytics-provider.tsx`. Scripts must use `next/script`, respect `isAnalyticsEnabled()`, and wait for `hasAnalyticsConsent()`. DataFast requires both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`.
 - Use `getVoiceProvider()`; never import voice SDKs directly.
+- Murf uses `MURFAI_API_KEY`; do not introduce a second Murf key name unless the adapter and setup wizard are changed together.
 
 ## Performance Constraints
 

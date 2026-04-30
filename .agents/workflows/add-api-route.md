@@ -222,6 +222,11 @@ Public health routes must expose aggregate liveness only. Dependency readiness,
 missing-secret details, Redis state, and payment readiness belong behind
 authenticated super-admin/oRPC health surfaces.
 
+QStash routes are a special ingress boundary. Keep `/api/qstash` on the
+signature-first path: verify with `parseVerifiedBody()`, then validate the
+verified payload with a loose Zod object requiring `type`. Handler-specific
+fields remain passthrough data for `lib/qstash/handlers/*`.
+
 ## 7. Payment Webhook Idempotency
 
 Payment webhooks must go through the Universal Payment Adapter. Provider implementations claim the idempotency row before mutations:
@@ -274,6 +279,7 @@ Subscription and purchase sync must also respect provider-resource uniqueness:
 - [ ] Upload-safe: signed upload URLs validate bucket, MIME, size, and MIME-derived extension
 - [ ] Health-safe: public health responses do not expose dependency names, secret names, or provider readiness details
 - [ ] Public, authenticated, developer, and super-admin validation errors do not include `parsed.error.flatten()` or raw provider details
+- [ ] QStash payloads are signature-verified before task-type validation
 - [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
 - [ ] Payment sync remains idempotent at provider resource level
 - [ ] JSDoc documentation

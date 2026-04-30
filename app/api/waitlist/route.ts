@@ -32,6 +32,15 @@ const waitlistSchema = z.object({
   source: z.string().optional(),
 });
 
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "23505"
+  );
+}
+
 /**
  * Handles POST requests for waitlist.
  * @param request - Next.js request object
@@ -68,8 +77,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: t("invalidEmail") }, { status: 400 });
     }
 
-    // Handle unique constraint violation
-    if (error instanceof Error && error.message.includes("unique constraint")) {
+    // Postgres unique-violation code. Avoid parsing provider-localized messages.
+    if (isUniqueConstraintError(error)) {
       return NextResponse.json(
         { error: t("emailRegistered") },
         { status: 409 },

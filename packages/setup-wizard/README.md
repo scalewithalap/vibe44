@@ -80,6 +80,10 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
     - run `supabase db push` only if the dry-run succeeds.
 15. Convert every operational step to a `StepResult`. Failed post-setup results keep the checkpoint, set exit code `1`, and print remediation. A fully clean run clears the checkpoint.
 
+This sequence is the source-code flow, not a marketing summary. Update this
+section whenever `src/index.ts`, `src/prompts.ts`, `src/generator.ts`,
+`src/installer.ts`, `src/preflight.ts`, or `src/state.ts` changes behavior.
+
 ## Execution Invariants
 
 - The optional positional `project-name` is a default slug only. The wizard writes into the current repository and does not create a child project directory.

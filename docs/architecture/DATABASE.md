@@ -40,7 +40,7 @@
 | `knowledge_base`       | RAG document store      | `title`, `content`, `embedding` (vector 3072), `category`, `source_url` |
 | `support_tickets`      | Help desk tickets       | `user_id`, `subject`, `status`, `priority`, `assigned_to`               |
 | `ticket_replies`       | Ticket threads          | `ticket_id`, `user_id`, `content`, `is_admin_reply`                     |
-| `generated_legal_docs` | AI-generated legal docs | `type`, `content`, `generated_by`                                       |
+| `generated_legal_docs` | AI-generated legal docs | `type`, `locale`, `version`, `content`, `is_published`                  |
 
 ### Organization Domain
 
@@ -302,6 +302,12 @@ CREATE UNIQUE INDEX purchases_provider_payment_id_unique
 ```
 
 The payment indexes are intentionally provider-scoped because provider object IDs are only guaranteed unique inside a provider. `webhook_logs(provider, event_id)` deduplicates delivery attempts; the subscription and purchase indexes deduplicate the final billing state after retries, out-of-order events, or concurrent webhook delivery.
+
+`generated_legal_docs` supports only `privacy_policy`, `terms_of_service`,
+`cookie_policy`, and `refund_policy`. The SQL schema and Drizzle schema both
+enforce version-aware uniqueness on `type + locale + version`, so published
+legal documents can be regenerated without violating the historical version
+model.
 
 ### RLS-Optimized
 

@@ -123,6 +123,8 @@
 - **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with a super-admin-managed knowledge base
 - **Universal Voice Adapter** — Support TTS and STT via ElevenLabs (`eleven_multilingual_v2`, 29+ languages) and Murf AI
 - **Murf Audio URL Sanitization** — Validate provider-returned Murf `audioFile` URLs through `sanitizeUrl()` before server-side fetches to keep SSRF protections active on voice delivery
+- **Murf Runtime Key Resolution** — Read `MURFAI_API_KEY` at request time inside the Murf provider so tests, deploy previews, and runtime env injection cannot inherit stale module-load state
+- **Legal Document Schema Parity** — Align `generated_legal_docs` SQL and Drizzle schemas on `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`, with uniqueness on `type + locale + version`
 - **100+ Language Chat** — AI Support Agent detects input language and responds in kind
 - **Lazy Conversations** — Create DB records on first message only; guest voice requires no authentication
 
@@ -218,6 +220,7 @@
 - **Input Validation** — Use Zod factory functions with i18n errors, UUID validation, and bounded query parsing on all routes. Sanitize Zod error details in API responses to prevent internal schema disclosure.
 - **Voice Error Sanitization** — Keep voice TTS/STT validation details in server logs only and return stable generic API errors to public clients.
 - **Voice SSRF Guard** — Sanitize Murf provider audio URLs before fetch, blocking private IPs, metadata endpoints, and non-HTTP(S) schemes in provider-returned media flows.
+- **QStash Payload Validation** — Validate signed QStash payloads with a Zod loose object schema after Upstash signature verification, preserving handler-specific fields while requiring a task `type`
 - **RLS** — Protect 32 tables; `profiles` UPDATE locks billing columns; `invoices` INSERT requires `service_role` + `amount > 0`; `purchases` UPDATE requires `service_role` for refund idempotency
 - **Data Minimization** — Use explicit column selection, generic error messages, and PII redaction. Replace all insecure bare `.select()` queries with explicit column projections across API routes and Server Actions.
 - **Pagination & Optimization** — Support cursor-based (max 100) and offset-based (max 200) pagination. Refactor user lookups to use index-optimized Drizzle queries instead of O(N) Supabase Admin API calls.
@@ -322,6 +325,7 @@
 
 - **Fumadocs** — Serve MDX content from `content/` with OKLCH-themed CSS
 - **OpenAPI 3.0.3** — Deliver interactive API docs via Scalar UI
+- **OpenAPI Role Contract** — Publish only supported platform profile roles (`user`, `super-admin`) and keep the Scalar React API reference package current
 - **4 SKILL.md** — Provide backend, frontend, graphify, and i18n architecture guides for AI agents
 - **Skill Progressive Disclosure** — Keep agent skills valid, concise, and reference-driven with required `name` / `description` frontmatter and focused supporting reference files
 - **18 Workflows** — Support step-by-step playbooks in `.agents/workflows/`
@@ -344,6 +348,7 @@
 - **Wizard Package Manager Awareness** — Detect npm, pnpm, yarn, and bun from package metadata or lockfiles and map install, add-dev, and exec commands without shell interpolation
 - **Wizard Supabase Safety Gate** — Run `supabase db push --dry-run` before `supabase db push` and preserve a checkpoint with remediation when post-setup fails
 - **Wizard Test Coverage** — Cover setup-wizard state-machine, secrets, package-manager, preflight, installer, generator, presets, validation, state, errors, exec, and env-parser contracts
+- **Setup Wizard Source Flow Documentation** — Keep `packages/setup-wizard/README.md` locked to the `src/index.ts` execution order and required source files when behavior changes
 - **Feature Flags** — `isDocsEnabled()` and `isApiReferenceEnabled()` guard documentation routes
 
 ### 📢 Marketing Pages
@@ -405,6 +410,7 @@
 
 - **oRPC Type-Safe API** — Support fully typed RPC routers with i18n messaging
 - **Background Jobs** — Use Trigger.dev and QStash for event scheduling and cleanup
+- **Trigger.dev v4 Config Import** — Use the current `@trigger.dev/sdk` import path for Trigger.dev configuration
 - **Blog Schema** — Support `blog_categories` and `posts` with full RLS
 - **CI Pipeline** — Gate builds with quality jobs and run unit tests in parallel
 - **Workspace Type Check Wrapper** — Run application and setup-wizard TypeScript checks from `npm run type-check` without relying on shell-specific command chaining

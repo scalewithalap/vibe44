@@ -52,9 +52,16 @@ vi.mock("@/lib/db/schema", () => ({
   generatedLegalDocs: {
     id: "id",
     type: "type",
+    locale: "locale",
+    title: "title",
+    content: "content",
     version: "version",
     isPublished: "isPublished",
-    locale: "locale",
+    metadata: "metadata",
+    generatedAt: "generatedAt",
+    publishedAt: "publishedAt",
+    createdAt: "createdAt",
+    updatedAt: "updatedAt",
   },
 }));
 
@@ -116,6 +123,14 @@ describe("getLegalDocumentById", () => {
 
     const result = await getLegalDocumentById("doc-1");
     expect(result).toEqual(mockDoc);
+    expect(mockSelect).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "id",
+        type: "type",
+        title: "title",
+        content: "content",
+      }),
+    );
   });
 
   it("should return null when document is not found", async () => {

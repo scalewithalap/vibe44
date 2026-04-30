@@ -49,6 +49,7 @@ residual_risk: unverified provider/dashboard/network behavior
 - Resolve payment, email, AI, voice, and analytics integrations through their factories only.
 - Resolve client IPs only through `getClientIp()`; never read `x-forwarded-for` or `x-real-ip` directly.
 - Preserve idempotency and cache invalidation when touching mutations, webhooks, or billing sync.
+- Preserve provider-specific ingress contracts: QStash verifies signatures before `type` validation, Trigger.dev config imports from `@trigger.dev/sdk`, and OpenAPI platform profile roles remain `user | super-admin`.
 
 > [!CAUTION]
 > **Top 5 Mistakes That Cause Bugs:**
@@ -251,6 +252,10 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 **Affiliate attribution boundary:** Affiliate links must go through `/api/affiliate/track`; do not generate direct `?ref=` landing links. The tracking route must set cookies on the redirect response, store only sanitized relative landing paths, and hash raw tracking identifiers before persistence. Payment providers must call `convertAffiliateReferral(referralId, amount, buyerUserId)` so self-referrals, expired referrals, and non-positive amounts are rejected before commission credit. Affiliate applications must persist `payout_method` and normalized `payout_email` on `affiliates`; payout requests must use `config.affiliate.minimumPayoutThresholdInCents` instead of hardcoded thresholds. Super-admin payout completion must update only `pending` payouts.
 
 **Validation hygiene:** API routes and Server Actions, including user, support, developer, admin, checkout, upload, and voice surfaces, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
+
+**QStash boundary:** `/api/qstash` must call `parseVerifiedBody()` before task dispatch unless the explicit local-only dev bypass is active. After verification, validate with a loose object schema requiring a non-empty `type` discriminator; individual handlers own their additional payload fields. Never replace Upstash signature verification with plain JSON parsing in production paths.
+
+**Legal document boundary:** `generated_legal_docs.type` supports only `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`. The table is versioned by `type + locale + version`; do not add a unique constraint on only `type + locale`, because that breaks historical legal-document versions.
 
 **Performance/data contract:** Every backend read must declare the columns it consumes. Clamp list limits before the query executes: cursor pages max at 100, offset pages max at 200, and narrower domain caps such as webhook-log admin reads remain authoritative. Use `Promise.all()` to parallelize independent async database reads (e.g., fetching profile, lifetime purchases, and subscriptions simultaneously in billing or dashboard actions) to eliminate redundant round-trip latencies and reduce Time to First Byte (TTFB). Do not parallelize reads when the second query depends on the first result.
 

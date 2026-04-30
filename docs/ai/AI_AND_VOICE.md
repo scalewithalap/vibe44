@@ -134,6 +134,11 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 | 6. Publish           | `publishLegalDocAction(docId)` — auto-unpublishes prior version                                         |
 | 7. Serve             | `GET /api/legal?type=privacy_policy&locale=en` — public, rate-limited, CDN-cached (`s-maxage=3600`)     |
 
+Supported document types are `privacy_policy`, `terms_of_service`,
+`cookie_policy`, and `refund_policy`. The database contract is
+`type + locale + version`; this preserves historical versions while preventing
+duplicate version rows for the same document and locale.
+
 ### Key Design Decisions
 
 - **Structured JSON output** (not freeform text) — ensures deterministic, machine-readable results
@@ -178,23 +183,25 @@ Murf responses return an `audioFile` URL that is fetched server-side. The Murf p
 
 | Parameter          | Type    | Required | Description                                 |
 | :----------------- | :------ | :------- | :------------------------------------------ |
-| `file`             | File    | Yes      | Audio file (mp3, wav, webm, ogg, flac, m4a) |
-| `language_code`    | string  | No       | ISO language code                           |
-| `model_id`         | string  | No       | `scribe_v2` (default) or `scribe_v1`        |
-| `diarize`          | boolean | No       | Enable speaker diarization                  |
-| `tag_audio_events` | boolean | No       | Tag non-speech events                       |
+| `audio`            | File    | Yes      | Audio file (mp3, wav, webm, ogg, flac, m4a) |
+| `languageCode`     | string  | No       | ISO language code                           |
 
-Max file size: 25MB. Rate-limited. No auth required (guest access). Invalid TTS/STT payload details are logged server-side only; public JSON responses return generic validation errors instead of Zod `flatten()` output.
+`POST /api/support/transcribe` remains as the legacy transcription route and
+accepts multipart field `file`. Both transcription routes enforce a 10MB max
+file size, validate the `File` object before reading it, and rate-limit paid STT
+usage. No auth is required for guest support access. Invalid TTS/STT payload
+details are logged server-side only; public JSON responses return generic
+validation errors instead of Zod `flatten()` output.
 
 ### Voice Flow
 
 1. User clicks mic icon in widget
 2. Browser requests mic permission (HTTPS)
 3. Audio recorded (MediaRecorder API)
-4. → `/api/support/voice/stt` (Scribe v2)
+4. → `/api/support/voice/stt` (Scribe v2, multipart field `audio`)
 5. Transcribed text through AI pipeline
 6. `getAIProvider().streamChat()` generates response
-7. → `/api/voice/tts` (eleven_multilingual_v2)
+7. → `/api/support/voice` (ElevenLabs `eleven_multilingual_v2` or Murf TTS)
 8. Audio streamed back via Web Audio API
 
 ---
@@ -228,7 +235,7 @@ EMBEDDING_PROVIDER=gemini       # "gemini" | "openai" — required for Anthropic
 # Voice (optional)
 VOICE_PROVIDER=elevenlabs       # "elevenlabs" | "murf"
 ELEVENLABS_API_KEY=...          # Required if VOICE_PROVIDER=elevenlabs
-MURF_API_KEY=...                # Required if VOICE_PROVIDER=murf
+MURFAI_API_KEY=...              # Required if VOICE_PROVIDER=murf
 ```
 
 No AI provider API key → widget hidden. No API key for any voice providers → text-only mode.

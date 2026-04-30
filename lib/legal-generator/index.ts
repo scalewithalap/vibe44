@@ -18,6 +18,7 @@
  */
 
 import { getAIProvider } from "@/lib/ai";
+import { config } from "@/lib/config";
 import { db } from "@/lib/db";
 import { generatedLegalDocs, type LegalDocType } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
@@ -38,9 +39,23 @@ interface AppContext {
 }
 
 /**
- * Gathers app configuration for generating personalized legal documents.
+ * Shared projection for legal-document reads. Keep this explicit so callers do
+ * not accidentally inherit future internal columns from the table.
  */
-import { config } from "@/lib/config";
+const legalDocumentProjection = {
+  id: generatedLegalDocs.id,
+  type: generatedLegalDocs.type,
+  locale: generatedLegalDocs.locale,
+  title: generatedLegalDocs.title,
+  content: generatedLegalDocs.content,
+  version: generatedLegalDocs.version,
+  isPublished: generatedLegalDocs.isPublished,
+  metadata: generatedLegalDocs.metadata,
+  generatedAt: generatedLegalDocs.generatedAt,
+  publishedAt: generatedLegalDocs.publishedAt,
+  createdAt: generatedLegalDocs.createdAt,
+  updatedAt: generatedLegalDocs.updatedAt,
+};
 
 /**
  * Gathers app configuration for generating personalized legal documents.
@@ -206,7 +221,7 @@ export async function generateLegalDocument(type: LegalDocType) {
 
   // Get current version for this type
   const existing = await db
-    .select()
+    .select({ version: generatedLegalDocs.version })
     .from(generatedLegalDocs)
     .where(eq(generatedLegalDocs.type, type))
     .orderBy(desc(generatedLegalDocs.version))
@@ -235,7 +250,7 @@ export async function generateLegalDocument(type: LegalDocType) {
  */
 export async function getAllLegalDocuments() {
   return db
-    .select()
+    .select(legalDocumentProjection)
     .from(generatedLegalDocs)
     .orderBy(desc(generatedLegalDocs.createdAt));
 }
@@ -245,7 +260,7 @@ export async function getAllLegalDocuments() {
  */
 export async function getLegalDocumentsByType(type: LegalDocType) {
   return db
-    .select()
+    .select(legalDocumentProjection)
     .from(generatedLegalDocs)
     .where(eq(generatedLegalDocs.type, type))
     .orderBy(desc(generatedLegalDocs.version));
@@ -263,7 +278,7 @@ export async function getPublishedLegalDocument(
   locale: string = "en",
 ) {
   const [doc] = await db
-    .select()
+    .select(legalDocumentProjection)
     .from(generatedLegalDocs)
     .where(
       and(
@@ -287,7 +302,7 @@ export async function getPublishedLegalDocument(
  */
 export async function getLegalDocumentById(id: string) {
   const [doc] = await db
-    .select()
+    .select(legalDocumentProjection)
     .from(generatedLegalDocs)
     .where(eq(generatedLegalDocs.id, id))
     .limit(1);

@@ -54,6 +54,10 @@ npm run test -- tests/unit/actions/passkeys.test.ts
 npm run test -- tests/unit/actions/billing.test.ts
 npm run test -- tests/unit/api/user/avatar.test.ts
 npm run test -- tests/unit/api/routes.test.ts
+npm run test -- tests/unit/api/openapi-spec.test.ts
+npm run test -- tests/unit/services/legal-generator.test.ts
+npm run test -- tests/unit/services/qstash.test.ts
+npm run test -- tests/unit/services/qstash-signature.test.ts
 npm run test -- tests/unit/services/account-deletion.test.ts
 npm run test -- tests/unit/security/audit-regressions.test.ts
 npm run test -- tests/unit/api/billing/portal/route.test.ts
@@ -150,4 +154,7 @@ Playwright projects:
 - [ ] Performance regression tests cover parallel async reads, explicit projections, bounded list limits, and stable production config when those surfaces change.
 - [ ] Billing idempotency tests cover duplicate provider subscription/payment IDs.
 - [ ] Public voice/STT API tests verify invalid payload responses do not expose Zod details.
+- [ ] QStash tests verify missing signatures, invalid signatures, valid signed payload parsing, and required task-type validation when the receiver route changes.
+- [ ] OpenAPI tests verify platform role enums stay aligned with `profiles.role`.
+- [ ] Legal generator tests verify explicit Drizzle projections and legal document versioning assumptions when schema/query code changes.
 - [ ] Security audit regressions cover root CSRF provider coverage, authenticated support/invite CSRF, browser oRPC CSRF headers, upload MIME-derived extension, public health minimalism, and signed impersonation cookies when those surfaces change.

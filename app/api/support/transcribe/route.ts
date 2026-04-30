@@ -58,14 +58,16 @@ export async function POST(request: NextRequest) {
     }
 
     const formData = await request.formData();
-    const file = formData.get("file") as File;
+    const fileValue = formData.get("file");
 
-    if (!file) {
+    if (!fileValue || !(fileValue instanceof File)) {
       return NextResponse.json(
         { error: tSupport("serverActions.noAudioFile") },
         { status: 400 },
       );
     }
+
+    const file = fileValue;
 
     // Validate file type
     const validTypes = [
@@ -78,7 +80,7 @@ export async function POST(request: NextRequest) {
       "audio/x-m4a",
     ];
     // Simple extension check fallback
-    const isM4a = file.name.endsWith(".m4a");
+    const isM4a = file.name.toLowerCase().endsWith(".m4a");
 
     const mimeType = file.type.split(";")[0].toLowerCase();
     if (!validTypes.includes(mimeType) && !isM4a) {

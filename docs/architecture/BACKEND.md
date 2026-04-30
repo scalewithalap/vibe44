@@ -168,7 +168,9 @@ throw new ORPCError("NOT_FOUND", {
 
 Codes: `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `INTERNAL_SERVER_ERROR`.
 
-**Client:** Base URL from `config.app.url`, not hardcoded localhost.
+**Client:** Base URL from `config.app.url`, not hardcoded localhost. Browser calls use the same-origin `/api/rpc` transport and send `X-CSRF-Token` when the middleware-seeded CSRF cookie exists.
+
+The public OpenAPI document intentionally exposes only platform roles that exist in `profiles.role`: `user` and `super-admin`. Organization roles are separate membership values and must not be documented as platform profile roles.
 
 ---
 
@@ -231,7 +233,9 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                                            |
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                                          |
 | `/api/chat`                    | POST   | AI chat (SSE streaming)                                                          |
-| `/api/voice/*`                 | POST   | Voice TTS via ElevenLabs/Murf; STT requires ElevenLabs                           |
+| `/api/support/voice`           | GET/POST | Voice catalog and TTS via ElevenLabs/Murf                                      |
+| `/api/support/voice/stt`       | POST   | Speech-to-text via ElevenLabs; accepts multipart `audio` file                   |
+| `/api/support/transcribe`      | POST   | Legacy speech-to-text route; accepts multipart `file`                           |
 | `/api/super-admin/*`                 | ALL    | Super-Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
 
 ---
@@ -307,6 +311,8 @@ temperature: 0.3 (deterministic) + LegalDocContext personalization
 **Supported types:** `privacy_policy`, `terms_of_service`, `cookie_policy`, `refund_policy`
 
 **Context:** `LegalDocContext { companyName, companyUrl, supportEmail, jurisdiction }` sourced from `config.app`.
+
+Schema parity is mandatory: both `lib/db/schema/legal.ts` and `supabase/schema.sql` use the same supported type values. `generated_legal_docs` is unique on `type + locale + version`, allowing multiple versions per locale while preventing duplicate version rows.
 
 ---
 
@@ -440,10 +446,9 @@ trigger/
 ### QStash (Alternative)
 
 ```
-app/api/cron/
-├── trial-expiring/route.ts
-├── subscription-reminder/route.ts
-└── email-digest/route.ts
+app/api/qstash/route.ts       # Signed receiver and task router
+lib/qstash/receiver.ts        # Upstash Receiver signature verification
+lib/qstash/handlers/          # Trial, subscription, cleanup, digest handlers
 ```
 
 ### Safeguards
@@ -451,7 +456,7 @@ app/api/cron/
 - **XSS** — `escapeHtml()` sanitizes names before HTML injection
 - **Validated delivery** — `result.value.success` checked before stats
 - **Dynamic pricing** — plan names from `getPricingTier()`, never hardcoded
-- **QStash Security** — Local development bypass is restricted by `QSTASH_ALLOW_DEV_BYPASS`. In production (`NODE_ENV="production"`), the middleware strictly rejects all bypass attempts and demands cryptographic signature verification, preventing unauthorized background job execution.
+- **QStash Security** — Local development bypass is restricted by `QSTASH_ALLOW_DEV_BYPASS`, `isDevMode()`, and absence of `VERCEL_ENV`. Production requires Upstash signature verification. Verified bodies are then narrowed with Zod; every task must include a non-empty `type` discriminator and may carry handler-owned fields.
 
 ---
 

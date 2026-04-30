@@ -11,9 +11,9 @@
  * - STT: ❌ Not supported
  *
  * API Reference:
- * - Generate: POST https://global.api.murf.ai/v1/speech/generate
- * - Stream:   POST https://global.api.murf.ai/v1/speech/stream
- * - Voices:   GET  https://global.api.murf.ai/v1/speech/voices
+ * - Generate: POST https://api.murf.ai/v1/speech/generate
+ * - Stream:   POST https://api.murf.ai/v1/speech/stream
+ * - Voices:   GET  https://api.murf.ai/v1/speech/voices
  *
  * Auth: `api-key` header
  *
@@ -36,8 +36,6 @@ import { sanitizeUrl } from "@/lib/security/ssrf";
 // =============================================================================
 // CONFIGURATION
 // =============================================================================
-
-const MURF_API_KEY = process.env.MURFAI_API_KEY;
 
 /** Base API endpoint */
 const MURF_BASE_URL = "https://api.murf.ai/v1/speech";
@@ -123,12 +121,15 @@ const MURF_VOICES: VoiceInfo[] = [
  * Get the Murf API key or throw if missing.
  */
 function getApiKey(): string {
-  if (!MURF_API_KEY) {
+  const apiKey = process.env.MURFAI_API_KEY;
+
+  if (!apiKey) {
     throw new Error(
       "[Murf] MURFAI_API_KEY environment variable is required when VOICE_PROVIDER=murf.",
     );
   }
-  return MURF_API_KEY;
+
+  return apiKey;
 }
 
 /**

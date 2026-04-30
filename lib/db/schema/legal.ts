@@ -53,9 +53,10 @@ export const generatedLegalDocs = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
   (table) => ({
-    typeLocaleUnique: uniqueIndex("idx_legal_type_locale").on(
+    typeLocaleVersionUnique: uniqueIndex("idx_legal_type_locale_version").on(
       table.type,
       table.locale,
+      table.version,
     ),
   }),
 );

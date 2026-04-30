@@ -507,7 +507,7 @@ export const openApiSpec = {
             type: "string",
             enum: getTierIds(),
           },
-          role: { type: "string", enum: ["user", "admin", "super-admin"] },
+          role: { type: "string", enum: ["user", "super-admin"] },
           created_at: { type: "string", format: "date-time" },
         },
       },

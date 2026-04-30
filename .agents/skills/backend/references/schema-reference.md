@@ -17,7 +17,7 @@
 | `waitlist_subscribers`     | Pre-launch signups            | `email`, `source`                                                     |
 | `contact_submissions`      | Contact form inbox            | `name`, `email`, `subject`, `message`, `status`                       |
 | `newsletter_subscribers`   | Email newsletter signups      | `email`, `source`, `status`, `unsubscribed_at`                        |
-| `generated_legal_docs`     | AI legal documents            | `type`, `content`, `version`, `is_published`                          |
+| `generated_legal_docs`     | AI legal documents            | `type`, `locale`, `version`, `content`, `is_published`; legal types are versioned by `type + locale + version` |
 | `ai_conversations`         | Chat threads                  | `user_id`, `status`, `message_count`; authenticated routes verify owner |
 | `ai_messages`              | Chat messages                 | `conversation_id`, `role`, `content`                                  |
 | `support_tickets`          | Support tickets               | `subject`, `priority`, `status`, `assigned_to`                        |

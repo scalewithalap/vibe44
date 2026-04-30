@@ -662,7 +662,7 @@ ALTER TABLE ai_messages REPLICA IDENTITY FULL;
 
 CREATE TABLE IF NOT EXISTS generated_legal_docs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  type TEXT NOT NULL CHECK (type IN ('privacy', 'terms', 'cookie', 'refund')),
+  type TEXT NOT NULL CHECK (type IN ('privacy_policy', 'terms_of_service', 'cookie_policy', 'refund_policy')),
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   version INTEGER DEFAULT 1,
@@ -672,7 +672,8 @@ CREATE TABLE IF NOT EXISTS generated_legal_docs (
   generated_at TIMESTAMPTZ DEFAULT now(),
   published_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now(),
-  updated_at TIMESTAMPTZ DEFAULT now()
+  updated_at TIMESTAMPTZ DEFAULT now(),
+  CONSTRAINT generated_legal_docs_type_locale_version_unique UNIQUE (type, locale, version)
 );
 
 ALTER TABLE generated_legal_docs ENABLE ROW LEVEL SECURITY;
@@ -717,6 +718,7 @@ USING (
 
 CREATE INDEX IF NOT EXISTS idx_generated_legal_docs_type ON generated_legal_docs(type);
 CREATE INDEX IF NOT EXISTS idx_generated_legal_docs_is_published ON generated_legal_docs(is_published);
+CREATE INDEX IF NOT EXISTS idx_generated_legal_docs_type_locale_published ON generated_legal_docs(type, locale, is_published);
 
 -- Trigger for updated_at
 CREATE OR REPLACE FUNCTION public.update_generated_legal_docs_updated_at()

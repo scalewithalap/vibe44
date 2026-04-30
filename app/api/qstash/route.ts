@@ -23,6 +23,7 @@ import { handleResetUsage } from "@/lib/qstash/handlers/reset-usage";
 import { handleEmailDigest } from "@/lib/qstash/handlers/email-digest";
 import { handleCleanupWebauthn } from "@/lib/qstash/handlers/cleanup-webauthn";
 import { getTranslations } from "next-intl/server";
+import { z } from "zod";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,12 @@ export interface TaskPayload {
   type: string;
   [key: string]: unknown;
 }
+
+// QStash tasks share a required `type` discriminator but each handler owns its
+// own payload shape, so the route accepts additional handler-specific fields.
+const TaskPayloadSchema = z.looseObject({
+  type: z.string().min(1),
+});
 
 // =============================================================================
 // HANDLER REGISTRY
@@ -77,8 +84,15 @@ export async function POST(request: NextRequest) {
           "Disable by removing QSTASH_ALLOW_DEV_BYPASS from .env",
       );
       try {
-        const body = (await request.json()) as TaskPayload;
-        return processTask(body);
+        const body = await request.json();
+        const parsed = TaskPayloadSchema.safeParse(body);
+        if (!parsed.success) {
+          return NextResponse.json(
+            { error: t("missingTaskType") },
+            { status: 400 },
+          );
+        }
+        return processTask(parsed.data);
       } catch {
         return NextResponse.json({ error: t("invalidJson") }, { status: 400 });
       }
@@ -96,7 +110,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: t("invalidSignature") }, { status: 401 });
   }
 
-  return processTask(result.body);
+  const parsed = TaskPayloadSchema.safeParse(result.body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: t("missingTaskType") }, { status: 400 });
+  }
+
+  return processTask(parsed.data);
 }
 
 // =============================================================================

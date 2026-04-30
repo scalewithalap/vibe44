@@ -197,7 +197,7 @@ Traditional cost: $2,000–5,000+ in legal fees. Vibe44 includes AI-powered gene
 - 📄 **Privacy Policies** — GDPR, CCPA, PIPEDA compliant
 - 📄 **Terms of Service** — Liability, acceptable use, termination clauses
 - 📄 **Refund Policies** — Subscription + one-time purchase coverage
-- 🔄 **Version Control** — Every document versioned in the database
+- 🔄 **Version Control** — Every document versioned per `type + locale`; supported types are `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`
 - ✅ **Consent Tracking** — `user_legal_consents` tracks agreement timestamps
 
 > ⚠️ AI-generated legal docs are a starting point. Have a lawyer review before going live with sensitive data (health, finance, children).
@@ -212,6 +212,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language                  |
 | **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                            |
 | **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT    | Voice conversations with speech output and ElevenLabs transcription |
+| **Voice Boundary**      | Adapter factory + SSRF guard            | Murf `audioFile` URLs are sanitized before server-side fetches       |
 | **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                       |
 | **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records         |
 | **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                          |
@@ -383,7 +384,7 @@ Built-in team/org system with role-based access:
 
 - 🔑 **API Key Management** — Secure developer keys with SHA-256 hashing, scopes, rate limits, and usage tracking
 - 📊 **Usage Analytics** — `api_usage_logs` for tracking API consumption, status codes, and latency
-- 📖 **API Documentation** — OpenAPI 3.0.3 with Scalar interactive docs
+- 📖 **API Documentation** — OpenAPI 3.0.3 with Scalar interactive docs; platform profile roles document only `user` and `super-admin`
 - 🩺 **Health Endpoint** — `/api/health` and public oRPC health expose minimal liveness; super-admin-only health surfaces show dependency readiness
 - 🔄 **Onboarding Flow** — Multi-step wizard with Enter key progression, `useCallback`-stabilized refs, dynamic `config.app.shortName` branding
 - ♻ **Keyboard Accessibility** — Enter key on all dialogs/modals/forms, `CornerDownLeft` indicators, keyboard-only operation across entire app
@@ -407,7 +408,7 @@ Every technology choice is strategic:
 | **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                    |
 | **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                         |
 | **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                     |
-| **Queue**       | Upstash QStash                                              | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                                                       |
+| **Queue**       | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                        |
 | **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after analytics consent and CSP allowlisting. |
 | **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                 |
 | **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                           |

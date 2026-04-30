@@ -60,7 +60,7 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@react-pdf/renderer": "^4.3.2",
-    "@scalar/api-reference-react": "^0.9.29",
+    "@scalar/api-reference-react": "^0.9.31",
     "@sendgrid/mail": "^8.1.6",
     "@sentry/nextjs": "^10.50.0",
     "@simplewebauthn/browser": "^13.2.2",

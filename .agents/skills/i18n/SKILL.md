@@ -53,6 +53,7 @@ residual_risk: untranslated product/legal wording requiring human review
 - Put analytics consent banners, privacy-preference copy, and provider opt-in/out labels in `en`, `es`, and `fr`; keep consent storage keys and env variable names out of user-facing catalogs.
 - Describe guest checkout in user terms: subscription buyers receive account setup after payment confirmation; one-time product buyers receive receipt/download access by email.
 - Describe account deletion in user terms: deletion pauses when an active paid subscription cannot be canceled first.
+- Keep legal document labels mapped to the supported backend types: `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`. Translate labels, never enum values.
 
 > [!CAUTION]
 > **Top 5 i18n Mistakes That Cause Runtime Errors:**

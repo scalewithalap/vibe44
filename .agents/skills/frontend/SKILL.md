@@ -54,6 +54,7 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 - For analytics consent UI, use locale keys for every visible string and call `setAnalyticsConsent()` from `lib/analytics/consent.ts`; do not write storage keys, cookies, or third-party script tags directly in components.
 - Keep analytics scripts inside `components/providers/analytics-provider.tsx` with `next/script`; never add raw `<script>` tags or provider SDK imports to route/page components.
 - Keep end-user MDX instructional and UI-facing; do not expose backend storage, ORM, webhook, or middleware terminology unless the UI itself shows it.
+- Keep API reference UI routed through the existing Scalar page and `lib/api/openapi.ts`; do not hardcode role enums or duplicate OpenAPI schemas in components.
 
 > [!CAUTION]
 > **Top 15 Frontend Mistakes:**

@@ -146,6 +146,18 @@ describe("openApiSpec", () => {
         expect(schemas[schema].type).toBe("object");
       });
     }
+
+    it("should document only supported profile roles", () => {
+      const schemas = openApiSpec.components.schemas as Record<
+        string,
+        { properties?: Record<string, { enum?: string[] }> }
+      >;
+
+      expect(schemas.Profile.properties?.role?.enum).toEqual([
+        "user",
+        "super-admin",
+      ]);
+    });
   });
 
   // ===========================================================================
