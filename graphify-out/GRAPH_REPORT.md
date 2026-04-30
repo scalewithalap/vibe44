@@ -1,12 +1,12 @@
 # Graph Report - agentnative-dev  (2026-05-01)
 
 ## Corpus Check
-- 671 files · ~475,644 words
+- 673 files · ~511,861 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 2081 nodes · 3790 edges · 48 communities detected
-- Extraction: 52% EXTRACTED · 48% INFERRED · 0% AMBIGUOUS · INFERRED: 1819 edges (avg confidence: 0.8)
+- 2085 nodes · 3795 edges · 48 communities detected
+- Extraction: 52% EXTRACTED · 48% INFERRED · 0% AMBIGUOUS · INFERRED: 1820 edges (avg confidence: 0.8)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -57,7 +57,7 @@
 - [[_COMMUNITY_Community 65|Community 65]]
 - [[_COMMUNITY_Community 66|Community 66]]
 - [[_COMMUNITY_Community 71|Community 71]]
-- [[_COMMUNITY_Community 89|Community 89]]
+- [[_COMMUNITY_Community 88|Community 88]]
 
 ## God Nodes (most connected - your core abstractions)
 1. `captureError()` - 211 edges
@@ -76,122 +76,122 @@
   app\(protected)\onboarding\page.tsx → tests\unit\api\billing\portal\route.test.ts
 - `NewsletterContent()` --calls--> `getNewsletterSubscribers()`  [INFERRED]
   app\(protected)\super-admin\newsletter\page.tsx → app\actions\newsletter.ts
-- `handleExportCSV()` --calls--> `exportToCsv()`  [INFERRED]
-  app\(protected)\super-admin\webhooks\page.tsx → lib\utils.ts
 - `validateApiKey()` --calls--> `captureError()`  [INFERRED]
   app\actions\api-keys.ts → lib\system\sentry.ts
 - `updateSeats()` --calls--> `isSeatsEnabled()`  [INFERRED]
   app\actions\billing.ts → lib\config\app.ts
+- `getAttachmentSignedUrl()` --calls--> `handleDownload()`  [INFERRED]
+  app\actions\support-tickets.ts → components\support\dashboard\ticket-detail.tsx
 
 ## Communities
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
-Nodes (147): challengeAndVerifyMfa(), disableMfaWithPassword(), enrollMfa(), unenrollMfa(), verifyMfaEnrollment(), copyToClipboard(), exportApplications(), exportPayouts() (+139 more)
+Nodes (145): deleteNewsletterSubscriber(), copyToClipboard(), exportApplications(), exportPayouts(), handleApprove(), handleProcessPayout(), handleReject(), AdminAffiliatePage() (+137 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.02
-Nodes (140): POST(), deleteContactSubmission(), getContactSubmissionById(), getContactSubmissions(), getNewContactCount(), submitContactForm(), updateContactSubmission(), getImpersonatedAuthUser() (+132 more)
+Nodes (128): POST(), deleteContactSubmission(), getContactSubmissionById(), getContactSubmissions(), getNewContactCount(), updateContactSubmission(), getImpersonatedAuthUser(), getNewsletterSubscribers() (+120 more)
 
 ### Community 2 - "Community 2"
 Cohesion: 0.04
-Nodes (123): withAuth(), applyForAffiliate(), formatCurrencyFromCents(), getAffiliateLink(), getAffiliatePayouts(), getAffiliateStats(), getAffiliateStatus(), normalizeAffiliateApplicationInput() (+115 more)
+Nodes (126): withAuth(), applyForAffiliate(), formatCurrencyFromCents(), getAffiliateLink(), getAffiliatePayouts(), getAffiliateStats(), getAffiliateStatus(), normalizeAffiliateApplicationInput() (+118 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.04
-Nodes (52): resetUsage(), isValidTierId(), POST(), POST(), createInvoice(), POST(), convertAffiliateReferral(), getCustomerIdByUserId() (+44 more)
+Nodes (50): resetUsage(), isValidTierId(), buildInvoiceData(), createInvoice(), generateInvoiceNumber(), getInvoiceWithUser(), getUserInvoices(), convertAffiliateReferral() (+42 more)
 
 ### Community 4 - "Community 4"
 Cohesion: 0.03
 Nodes (74): escapeRegex(), mergeEnvContent(), parseEnvFile(), parseEnvString(), CancelError, FileSystemError, SetupWizardError, TimeoutError (+66 more)
 
 ### Community 5 - "Community 5"
-Cohesion: 0.05
-Nodes (52): checkWaitlistApproval(), anonymizeTrackingValue(), convertReferral(), trackReferralClick(), getAnalyticsConnectSources(), getHttpsOrigin(), negotiateLocale(), proxy() (+44 more)
+Cohesion: 0.04
+Nodes (70): submitContactForm(), getImpersonatedUserProfile(), getImpersonationStatusAction(), startImpersonationAction(), stopImpersonationAction(), subscribeToNewsletter(), addToWaitlist(), checkWaitlistApproval() (+62 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.07
-Nodes (43): isEmailEnabled(), getEmailContent(), interpolate(), getEmailProvider(), isProviderAvailable(), loadEmailProvider(), normalizeEmailProvider(), sendBatchEmails() (+35 more)
+Cohesion: 0.05
+Nodes (39): formatContextForAI(), getFormattedUserContext(), getUserContext(), addMessage(), closeConversation(), createConversation(), getAllConversations(), getConversationForAdmin() (+31 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.06
-Nodes (42): getImpersonatedUserProfile(), getAnalyticsConsent(), hasAnalyticsConsent(), isAnalyticsConsent(), readConsentCookie(), getAnalyticsAdapter(), getAnalyticsProviderType(), identifyUser() (+34 more)
+Cohesion: 0.08
+Nodes (39): isEmailEnabled(), getEmailContent(), interpolate(), getEmailProvider(), isProviderAvailable(), loadEmailProvider(), normalizeEmailProvider(), sendBatchEmails() (+31 more)
 
 ### Community 8 - "Community 8"
 Cohesion: 0.05
-Nodes (36): formatContextForAI(), getFormattedUserContext(), getUserContext(), addMessage(), closeConversation(), createConversation(), getAllConversations(), getConversationForAdmin() (+28 more)
+Nodes (37): anonymizeTrackingValue(), convertReferral(), trackReferralClick(), AffiliatePage(), checkUsageLimit(), deductCredits(), getCreditsForTier(), getSupabaseClient() (+29 more)
 
 ### Community 9 - "Community 9"
-Cohesion: 0.06
-Nodes (31): AffiliatePage(), checkUsageLimit(), deductCredits(), getCreditsForTier(), getSupabaseClient(), getUsageStats(), isUsageBasedBillingEnabled(), isAffiliatesEnabled() (+23 more)
+Cohesion: 0.07
+Nodes (31): getAnalyticsConsent(), hasAnalyticsConsent(), isAnalyticsConsent(), readConsentCookie(), getAnalyticsAdapter(), getAnalyticsProviderType(), identifyUser(), isAnalyticsProviderActive() (+23 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.15
-Nodes (15): extractSignature(), getWebhookLogsAction(), getWebhookStatsAction(), normalizeProviderType(), retryWebhookAction(), clampWebhookLogLimit(), getWebhookLogById(), getWebhookLogs() (+7 more)
+Cohesion: 0.12
+Nodes (12): calculateReadingTime(), getAllCategories(), getAllPosts(), getPostBySlug(), mapRowToBlogPost(), BlogPage(), generateMetadata(), generateArticleMetadata() (+4 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.13
-Nodes (12): calculateReadingTime(), getAllCategories(), getAllPosts(), getPostBySlug(), mapRowToBlogPost(), BlogPage(), generateMetadata(), generateArticleMetadata() (+4 more)
+Cohesion: 0.21
+Nodes (13): extractSignature(), getWebhookLogsAction(), getWebhookStatsAction(), normalizeProviderType(), retryWebhookAction(), clampWebhookLogLimit(), getWebhookLogById(), getWebhookLogs() (+5 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.15
 Nodes (5): AdminPostsPage(), TicketReplyForm(), useChat(), useCSRF(), useOptionalCSRF()
 
 ### Community 13 - "Community 13"
+Cohesion: 0.17
+Nodes (6): POST(), POST(), POST(), handleProviderWebhook(), POST(), POST()
+
+### Community 14 - "Community 14"
 Cohesion: 0.23
 Nodes (5): collectStreamToBuffer(), ElevenLabsVoiceProvider, getClient(), read(), read()
 
-### Community 14 - "Community 14"
+### Community 15 - "Community 15"
 Cohesion: 0.29
 Nodes (3): getPostHog(), isValidHttpsUrl(), PostHogAdapter
 
-### Community 15 - "Community 15"
+### Community 16 - "Community 16"
 Cohesion: 0.36
 Nodes (10): collectFiles(), discoverLocaleModules(), extractUsagesFromFile(), flattenKeys(), generateReport(), loadAllEnglishKeys(), main(), mapDirectTranslationVariables() (+2 more)
 
-### Community 16 - "Community 16"
+### Community 17 - "Community 17"
 Cohesion: 0.24
 Nodes (1): AnthropicProvider
 
-### Community 17 - "Community 17"
+### Community 18 - "Community 18"
 Cohesion: 0.24
 Nodes (1): DeepSeekProvider
 
-### Community 18 - "Community 18"
+### Community 19 - "Community 19"
 Cohesion: 0.24
 Nodes (1): GeminiProvider
 
-### Community 19 - "Community 19"
+### Community 20 - "Community 20"
 Cohesion: 0.31
 Nodes (2): getMixpanel(), MixpanelAdapter
 
-### Community 20 - "Community 20"
+### Community 21 - "Community 21"
 Cohesion: 0.31
 Nodes (2): getVemetric(), VemetricAdapter
 
-### Community 21 - "Community 21"
-Cohesion: 0.25
-Nodes (2): SidebarMenuButton(), useSidebar()
-
 ### Community 22 - "Community 22"
-Cohesion: 0.25
-Nodes (2): isValidHttpsUrl(), UmamiAdapter
-
-### Community 23 - "Community 23"
-Cohesion: 0.44
-Nodes (7): createSchedule(), deleteSchedule(), getEndpointUrl(), getQStashClient(), listSchedules(), publishMessage(), scheduleTask()
-
-### Community 24 - "Community 24"
 Cohesion: 0.33
 Nodes (6): handleImageDrop(), handleImageFile(), requestSignedUploadUrl(), uploadFile(), uploadToSignedUrl(), validateFile()
 
-### Community 25 - "Community 25"
+### Community 23 - "Community 23"
 Cohesion: 0.25
-Nodes (1): handleDownload()
+Nodes (2): SidebarMenuButton(), useSidebar()
+
+### Community 24 - "Community 24"
+Cohesion: 0.25
+Nodes (2): isValidHttpsUrl(), UmamiAdapter
+
+### Community 25 - "Community 25"
+Cohesion: 0.44
+Nodes (7): createSchedule(), deleteSchedule(), getEndpointUrl(), getQStashClient(), listSchedules(), publishMessage(), scheduleTask()
 
 ### Community 26 - "Community 26"
 Cohesion: 0.25
-Nodes (1): handleExportCSV()
+Nodes (1): handleDownload()
 
 ### Community 27 - "Community 27"
 Cohesion: 0.25
@@ -273,30 +273,28 @@ Nodes (1): expectResponse()
 Cohesion: 1.0
 Nodes (2): JsonLd(), safeJsonLdStringify()
 
-### Community 89 - "Community 89"
+### Community 88 - "Community 88"
 Cohesion: 1.0
 Nodes (2): isAllowedUrl(), sanitizeUrl()
 
 ## Knowledge Gaps
 - **13 isolated node(s):** `MockStripeProvider`, `MockPolarProvider`, `MockLemonSqueezyProvider`, `MockDodoProvider`, `MockCreemProvider` (+8 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **Thin community `Community 16`** (10 nodes): `anthropic.ts`, `AnthropicProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
+- **Thin community `Community 17`** (10 nodes): `anthropic.ts`, `AnthropicProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 17`** (10 nodes): `deepseek.ts`, `DeepSeekProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
+- **Thin community `Community 18`** (10 nodes): `deepseek.ts`, `DeepSeekProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 18`** (10 nodes): `gemini.ts`, `GeminiProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
+- **Thin community `Community 19`** (10 nodes): `gemini.ts`, `GeminiProvider`, `.chat()`, `.classifyIntent()`, `.constructor()`, `.convertMessages()`, `.generateEmbedding()`, `.generateStructuredOutput()`, `.isAvailable()`, `.streamChat()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 19`** (10 nodes): `mixpanel.ts`, `getMixpanel()`, `MixpanelAdapter`, `.constructor()`, `.ensureInit()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
+- **Thin community `Community 20`** (10 nodes): `mixpanel.ts`, `getMixpanel()`, `MixpanelAdapter`, `.constructor()`, `.ensureInit()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 20`** (10 nodes): `vemetric.ts`, `getVemetric()`, `VemetricAdapter`, `.constructor()`, `.ensureInit()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
+- **Thin community `Community 21`** (10 nodes): `vemetric.ts`, `getVemetric()`, `VemetricAdapter`, `.constructor()`, `.ensureInit()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 21`** (9 nodes): `sidebar.tsx`, `cn()`, `handleKeyDown()`, `SidebarFooter()`, `SidebarHeader()`, `SidebarMenu()`, `SidebarMenuButton()`, `SidebarMenuItem()`, `useSidebar()`
+- **Thin community `Community 23`** (9 nodes): `sidebar.tsx`, `cn()`, `handleKeyDown()`, `SidebarFooter()`, `SidebarHeader()`, `SidebarMenu()`, `SidebarMenuButton()`, `SidebarMenuItem()`, `useSidebar()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 22`** (9 nodes): `umami.ts`, `isValidHttpsUrl()`, `UmamiAdapter`, `.constructor()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
+- **Thin community `Community 24`** (9 nodes): `umami.ts`, `isValidHttpsUrl()`, `UmamiAdapter`, `.constructor()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 25`** (8 nodes): `ticket-detail.tsx`, `handleArchive()`, `handleClose()`, `handleDelete()`, `handleDownload()`, `handlePriorityChange()`, `handleStatusChange()`, `handleUnarchive()`
-  Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 26`** (8 nodes): `ticket-list.tsx`, `handleArchive()`, `handleClose()`, `handleDelete()`, `handleExportCSV()`, `handlePriorityChange()`, `handleStatusChange()`, `handleUnarchive()`
+- **Thin community `Community 26`** (8 nodes): `ticket-detail.tsx`, `handleArchive()`, `handleClose()`, `handleDelete()`, `handleDownload()`, `handlePriorityChange()`, `handleStatusChange()`, `handleUnarchive()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 27`** (8 nodes): `datafast.ts`, `DataFastAdapter`, `.constructor()`, `.getScriptProps()`, `.identify()`, `.reset()`, `.trackEvent()`, `.trackPageView()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
@@ -318,17 +316,17 @@ Nodes (2): isAllowedUrl(), sanitizeUrl()
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 71`** (3 nodes): `json-ld.tsx`, `JsonLd()`, `safeJsonLdStringify()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 89`** (3 nodes): `ssrf.ts`, `isAllowedUrl()`, `sanitizeUrl()`
+- **Thin community `Community 88`** (3 nodes): `ssrf.ts`, `isAllowedUrl()`, `sanitizeUrl()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `captureError()` connect `Community 1` to `Community 0`, `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 7`, `Community 40`, `Community 9`, `Community 8`, `Community 45`, `Community 13`, `Community 24`?**
-  _High betweenness centrality (0.147) - this node is a cross-community bridge._
-- **Why does `t()` connect `Community 0` to `Community 1`, `Community 2`, `Community 33`, `Community 5`, `Community 7`, `Community 9`, `Community 10`, `Community 11`, `Community 24`, `Community 26`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
-- **Why does `json()` connect `Community 1` to `Community 0`, `Community 2`, `Community 3`, `Community 66`, `Community 5`, `Community 6`, `Community 8`, `Community 9`, `Community 51`, `Community 24`?**
+- **Why does `t()` connect `Community 0` to `Community 1`, `Community 2`, `Community 33`, `Community 5`, `Community 6`, `Community 8`, `Community 9`, `Community 10`, `Community 11`, `Community 22`?**
+  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Why does `captureError()` connect `Community 1` to `Community 0`, `Community 2`, `Community 3`, `Community 5`, `Community 6`, `Community 7`, `Community 8`, `Community 40`, `Community 45`, `Community 13`, `Community 14`, `Community 22`?**
+  _High betweenness centrality (0.124) - this node is a cross-community bridge._
+- **Why does `DELETE()` connect `Community 2` to `Community 0`, `Community 1`, `Community 4`, `Community 5`, `Community 25`?**
   _High betweenness centrality (0.072) - this node is a cross-community bridge._
 - **Are the 210 inferred relationships involving `captureError()` (e.g. with `sitemap()` and `requestPayout()`) actually correct?**
   _`captureError()` has 210 INFERRED edges - model-reasoned connections that need verification._
