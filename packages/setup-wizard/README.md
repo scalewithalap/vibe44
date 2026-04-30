@@ -72,6 +72,7 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
     - `.env.local`;
     - `.env.local.example`;
     - optional `lib/config/app.ts.patch` when organizations are disabled.
+    - generated analytics comments include both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` for the DataFast adapter contract.
 14. Run post-setup steps unless skipped:
     - install project dependencies with the detected package manager;
     - install `supabase@latest` as a dev dependency;

@@ -12,11 +12,11 @@
 | ORM             | Drizzle ORM                             | Type-safe SQL, schema-driven                        |
 | Auth            | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                          |
 | Payments        | Universal Adapter (5 providers)         | Strategy pattern, env var swap                      |
-| AI              | Universal Adapter (4 providers)         | Gemini, OpenAI, Anthropic, DeepSeek                 |
+| AI              | Universal Adapter (4 providers)         | Validated Gemini, OpenAI, Anthropic, DeepSeek factories |
 | Embeddings      | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                     |
 | Voice           | Universal Adapter (2 providers)         | ElevenLabs/Murf TTS; STT requires ElevenLabs        |
-| Email           | Universal Adapter (4 providers)         | SendGrid, Resend, Postmark, Brevo                   |
-| Analytics       | Universal Adapter (9 providers)         | Swap via env var                                    |
+| Email           | Universal Adapter (4 providers)         | Validated SendGrid, Resend, Postmark, Brevo adapters |
+| Analytics       | Universal Adapter (9 providers)         | Consent-gated scripts/events with CSP allowlisting  |
 | Rate Limiting   | Upstash Redis                           | Edge middleware, circuit breaker                    |
 | Background      | Trigger.dev / QStash                    | Scheduled tasks, email jobs                         |
 | Knowledge Graph | Graphify                                | AST parsed, 71.5x token reduction for AI Assistants |
@@ -25,7 +25,7 @@
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                         |
 | Testing         | Vitest + Playwright                     | 865+ test definitions across 75+ unit test files + E2E coverage |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                     |
-| Error Tracking  | Sentry                                  | PII opt-in, GDPR-safe default                       |
+| Error Tracking  | Sentry                                  | PII and replay opt-in, GDPR-safe default            |
 
 ---
 
@@ -215,17 +215,18 @@ Response → chat widget (Web Audio API)
 - Lazy conversation creation — DB record on first message, not widget open
 - Guest access — no auth required
 - Message dedup — client-side + event IDs
+- Provider gates — invalid `AI_PROVIDER` / `EMBEDDING_PROVIDER` values fail closed before SDK construction
 
 ### 📧 Email Adapter
 
 ```
 lib/email/
-├── index.ts              # sendEmail() — reads EMAIL_PROVIDER env var
+├── index.ts              # sendEmail() — validates EMAIL_PROVIDER and configured-key fallback
 ├── types.ts              # EmailTemplateType (13 template names)
 ├── providers/
 │   ├── sendgrid.ts       # Native batch up to 1000
 │   ├── resend.ts         # Auto-chunks at 100
-│   ├── postmark.ts       # Auto-chunks at 500
+│   ├── postmark.ts       # Official postmark SDK, auto-chunks at 500
 │   └── brevo.ts          # Sequential Promise.allSettled
 └── templates/            # 13 i18n-ready templates
 ```
@@ -234,12 +235,13 @@ lib/email/
 
 ```
 lib/analytics/
-├── index.ts              # getAnalyticsProvider() — NEXT_EXTERNAL_ANALYTICS_PROVIDER
+├── consent.ts            # localStorage/cookie consent contract + app-local change event
+├── index.ts              # getAnalyticsAdapter() — SSR/feature/consent guard
 ├── types.ts              # AnalyticsProvider (10 event helpers)
 └── providers/            # 9 implementations
 ```
 
-PII protection: `trackSignup()` excludes email. NPM SDKs (not CDN scripts). SSR safety guard.
+PII protection: `trackSignup()` excludes email. Client scripts mount through `components/providers/analytics-provider.tsx` only after explicit analytics consent. `proxy.ts` allowlists analytics `connect-src` endpoints for the configured providers; DataFast requires both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`.
 
 ---
 

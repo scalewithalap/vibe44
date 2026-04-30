@@ -49,6 +49,42 @@ import {
 } from "@/lib/super-admin/impersonation-cookie";
 
 // =============================================================================
+// CSP HELPERS
+// =============================================================================
+
+function getHttpsOrigin(value: string | undefined): string | null {
+  if (!value) return null;
+
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" ? parsed.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+function getAnalyticsConnectSources(): string[] {
+  return [
+    "https://datafa.st",
+    "https://www.google-analytics.com",
+    "https://region1.google-analytics.com",
+    "https://stats.g.doubleclick.net",
+    "https://api.mixpanel.com",
+    "https://api-eu.mixpanel.com",
+    "https://api-in.mixpanel.com",
+    "https://*.posthog.com",
+    "https://plausible.io",
+    "https://api.pirsch.io",
+    "https://cloud.umami.is",
+    "https://cdn.vemetric.com",
+    "https://hub.vemetric.com",
+    "https://vitals.vercel-insights.com",
+    getHttpsOrigin(process.env.NEXT_PUBLIC_POSTHOG_HOST),
+    getHttpsOrigin(process.env.NEXT_PUBLIC_UMAMI_HOST),
+  ].filter((source): source is string => Boolean(source));
+}
+
+// =============================================================================
 // LOCALE NEGOTIATION (i18n)
 // =============================================================================
 
@@ -581,7 +617,15 @@ export async function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.upstash.io https://*.sentry.io https://*.ingest.sentry.io",
+    [
+      "connect-src 'self'",
+      "https://*.supabase.co",
+      "wss://*.supabase.co",
+      "https://*.upstash.io",
+      "https://*.sentry.io",
+      "https://*.ingest.sentry.io",
+      ...getAnalyticsConnectSources(),
+    ].join(" "),
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -367,6 +367,11 @@ describe("AI Services", () => {
 
         expect(result.text).toBe("Claude response");
         expect(result.finishReason).toBe("end_turn");
+        expect(mockAnthropicMessagesCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "claude-sonnet-4-6",
+          }),
+        );
       });
 
       it("should pass system instruction as separate system param", async () => {
@@ -476,6 +481,15 @@ describe("AI Services", () => {
 
         expect(result.text).toBe("DeepSeek response");
         expect(result.finishReason).toBe("stop");
+        expect(mockOpenAIChatCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "deepseek-v4-pro",
+            max_tokens: 4096,
+          }),
+        );
+        expect(mockOpenAIChatCreate.mock.calls[0][0]).not.toHaveProperty(
+          "max_completion_tokens",
+        );
       });
 
       it("should prepend systemInstruction as system message", async () => {

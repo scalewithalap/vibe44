@@ -117,6 +117,8 @@
 - **Graphify Knowledge Graph** — Integrate AST-level codebase mapping via Graphify to eliminate AI agent hallucination and reduce token usage up to 71.5x
 - **Agent-Native Architecture** — Ship with `AGENTS.md` and `CLAUDE.md` (for Claude Code) along with the `.agents/` folder containing standardized skills and workflows for zero-hallucination AI development
 - **Universal AI Provider Adapter** — `getAIProvider()` factory supports 4 providers: Gemini, OpenAI, Anthropic, and DeepSeek
+- **AI Provider Validation** — Validate `AI_PROVIDER` and `EMBEDDING_PROVIDER` before factory resolution and disable AI cleanly for unknown provider names
+- **Current AI SDK Defaults** — Use `@google/genai` 1.51.0, `@anthropic-ai/sdk` 0.91.1, `claude-sonnet-4-6`, and `deepseek-v4-pro` with DeepSeek `max_tokens`
 - **Core Capabilities** — Deliver `streamChat()` (SSE), `classifyIntent()` (multilingual), and `generateStructuredOutput()` (typed JSON) across 4 providers
 - **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with a super-admin-managed knowledge base
 - **Universal Voice Adapter** — Support TTS and STT via ElevenLabs (`eleven_multilingual_v2`, 29+ languages) and Murf AI
@@ -149,9 +151,12 @@
 ### 📊 Universal Analytics Adapter
 
 - **9 Providers** — Support DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, and Vemetric
-- **Zero-Code Switching** — Use `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var with factory pattern and async `import()` for tree-shaking
+- **Zero-Code Switching** — Use `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var with a factory pattern and provider-scoped runtime guards
+- **Consent-Gated Runtime** — Gate third-party analytics scripts and event helpers behind explicit analytics consent stored in localStorage/cookie state
+- **Analytics CSP Allowlist** — Add provider-specific analytics endpoints to `connect-src` so consented clients can report events under strict CSP
+- **DataFast Domain Contract** — Require `NEXT_PUBLIC_DATAFAST_DOMAIN` with `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` before loading DataFast
 - **10 Event Helpers** — Provide `trackSignup()`, `trackPurchase()`, `trackPageView()`, and more
-- **Security** — Use NPM SDKs (not CDN scripts) with regex token validation, `https:` host validation, and PII exclusion
+- **Security** — Validate public tokens/hosts, exclude PII from event payloads, and avoid mounting third-party scripts before consent
 - **SSR Safety** — `SSR_NOOP_ADAPTER` prevents client analytics from running on the server
 
 ### 🏢 Organizations (Multi-Tenancy)
@@ -219,6 +224,7 @@
 - **Caching** — Use `cachedQuery()` with `CACHE_TAGS` and tiered `CACHE_TTL` for tag-based invalidation
 - **Centralized Auth** — Use `verifyAdmin()` and `requireUser()` / `getUser()` from `lib/auth/server`
 - **GDPR** — Anonymize IP via SHA-256 hashing and gate Sentry `sendDefaultPii` behind env vars
+- **Sentry Replay Opt-In** — Keep Session Replay disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`
 - **API Key Management UI** — Provide a dedicated interface in the developer settings for generating, revoking, and managing scoped API keys with SHA-256 hashing.
 - **Resilient Drizzle** — Use `Proxy` for lazy connection to prevent module-level crashes
 - **Mock Data Gate** — Keep dashboard mock data disabled by default and require `NEXT_PUBLIC_USE_MOCK_DATA=true` for demo-only fallback data
@@ -281,11 +287,14 @@
 ### 📧 Universal Email Adapter
 
 - **4 Providers** — Support SendGrid, Resend, Postmark, and Brevo with automatic fallback
+- **Email Provider Validation** — Validate `EMAIL_PROVIDER` before adapter resolution and use configured-key fallback order: SendGrid, Resend, Postmark, Brevo
+- **Current Email SDKs** — Use SendGrid 8.1.6, Resend 6.12.2, Postmark 4.0.7, and Brevo 5.0.4 through provider adapters
 - **13 Templates** — Provide Welcome, Password Reset, Receipt, Trial Expiring, and other transactional templates
 - **i18n Content** — Use `getEmailContent(locale)` with per-locale catalogs
 - **Batch Optimization** — Chunk email sends automatically for SendGrid, Resend, and Postmark
 - **XSS-Safe** — Sanitize user names in HTML templates via `escapeHtml()`
 - **Provider Import Identity** — Load provider adapters through canonical `@/lib/email/providers/*` imports so runtime code, tests, and mocks resolve the same module identity
+- **Postmark SDK Adapter** — Send single and batch email through the official Postmark `ServerClient` and preserve cc, bcc, headers, tags, and message streams
 - **Localized Transactional Emails** — Deliver waitlist approval and other transactional emails in the user's preferred language by persisting locale metadata during signup
 
 ### 📡 Real-Time
@@ -318,6 +327,7 @@
 - **Wizard Conflict Resolution** — Detect existing `.env.local` and prompt for 4-strategy resolution: Merge (preserve values, add new keys), Backup & Overwrite (timestamped backup), Overwrite, or Abort
 - **Wizard CI/CD Support** — Combine `--yes --overwrite` for fully non-interactive pipelines; merge existing env files by default in `--yes` mode and skip post-setup steps with `--skip-install` and `--skip-db`
 - **Wizard API Key Validation** — Validate 20+ API key formats (prefix, length, pattern) in real time without network calls via a provider-keyed validator registry
+- **Wizard Analytics Env Contract** — Generate DataFast env comments with both website ID and domain so setup output matches the runtime adapter requirements
 - **Wizard Typed Error Hierarchy** — Implement `SetupWizardError` base class with `CancelError`, `FileSystemError`, `ValidationError`, and `TimeoutError` subclasses with remediation hints
 - **Wizard Env Parser + Merge Engine** — Parse `.env` files with comment/quote handling and merge new content preserving non-empty existing values
 - **Wizard Branded CLI** — Display Vibe44 ASCII art logo, color-coded provider status badges, and elapsed-time tracking in the summary output

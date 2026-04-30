@@ -82,16 +82,18 @@ export class NewProvider implements AIProvider {
 
 Edit `lib/ai/index.ts`:
 
-1. Add provider type to `createProvider()` switch statement
-2. Add API key validation
-3. Use `require()` for lazy loading (same pattern as existing providers)
+1. Add the provider key to `AI_PROVIDER_TYPES`.
+2. Add the provider constructor to `createProvider()`.
+3. Add API key validation to `hasApiKeyForProvider()`.
+4. Add the provider to `EMBEDDING_PROVIDER_TYPES` only when it supports embeddings.
+5. Keep provider SDK imports inside `lib/ai/providers/*`; application code must still call `getAIProvider()` / `getEmbeddingProvider()`.
 
 ### 3. Update Types
 
 Edit `lib/ai/types.ts`:
 
-1. Add provider name to `AIProviderType` union
-2. If provider supports embeddings, add to `EmbeddingProviderType`
+1. Extend the public provider unions only if they are still maintained in `types.ts`.
+2. If unions are inferred from `AI_PROVIDER_TYPES` / `EMBEDDING_PROVIDER_TYPES`, update the constants in `lib/ai/index.ts` and let TypeScript infer the union.
 
 ### 4. Add Environment Variables
 
@@ -113,6 +115,7 @@ Create `tests/unit/services/ai-<provider>-provider.test.ts`:
 
 - Test factory instantiation with correct env var
 - Test factory throws when API key is missing
+- Test invalid `AI_PROVIDER` and invalid `EMBEDDING_PROVIDER` fail closed with deterministic errors or disabled state
 - Mock the provider SDK
 
 ### 7. Update Documentation
@@ -134,3 +137,4 @@ npm test
 1. Never call a provider SDK directly from `app/`, `components/`, or generic `lib/` services.
 2. Never expose provider API keys to the client bundle.
 3. Never use `any`; parse provider responses with concrete types or runtime narrowing.
+4. Never silently fall back from an unknown provider name to another model vendor.

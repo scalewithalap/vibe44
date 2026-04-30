@@ -94,8 +94,12 @@ export class PostHogAdapter implements AnalyticsAdapter {
     if (!initialized) {
       ph.init(this.apiKey, {
         api_host: this.apiHost,
+        defaults: "2026-01-30",
+        autocapture: false,
         capture_pageview: false,
-        capture_pageleave: true,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        respect_dnt: true,
       });
       initialized = true;
     }

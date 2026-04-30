@@ -44,6 +44,9 @@ import { OpenAIProvider } from "./providers/openai";
 import { AnthropicProvider } from "./providers/anthropic";
 import { DeepSeekProvider } from "./providers/deepseek";
 
+const AI_PROVIDER_TYPES = ["gemini", "openai", "anthropic", "deepseek"] as const;
+const EMBEDDING_PROVIDER_TYPES = ["gemini", "openai"] as const;
+
 // Re-export types for convenience
 export type {
   AIProvider,
@@ -76,6 +79,64 @@ const embeddingProviderCache: Partial<
 // =============================================================================
 // PROVIDER FACTORY
 // =============================================================================
+
+function isAIProviderType(value: string): value is AIProviderType {
+  return AI_PROVIDER_TYPES.includes(value as AIProviderType);
+}
+
+function isEmbeddingProviderType(
+  value: string,
+): value is EmbeddingProviderType {
+  return EMBEDDING_PROVIDER_TYPES.includes(value as EmbeddingProviderType);
+}
+
+function normalizeEnvValue(value: string | undefined): string | undefined {
+  const normalized = value?.trim().toLowerCase();
+  return normalized ? normalized : undefined;
+}
+
+function getConfiguredAIProviderType(): AIProviderType {
+  const normalized = normalizeEnvValue(process.env.AI_PROVIDER);
+  if (!normalized) {
+    return DEFAULT_AI_PROVIDER;
+  }
+  if (isAIProviderType(normalized)) {
+    return normalized;
+  }
+  throw new Error(
+    `[AI] Unknown AI_PROVIDER: "${process.env.AI_PROVIDER}". Supported values: ${AI_PROVIDER_TYPES.join(", ")}.`,
+  );
+}
+
+function getConfiguredEmbeddingProviderType():
+  | EmbeddingProviderType
+  | undefined {
+  const normalized = normalizeEnvValue(process.env.EMBEDDING_PROVIDER);
+  if (!normalized) {
+    return undefined;
+  }
+  if (isEmbeddingProviderType(normalized)) {
+    return normalized;
+  }
+  throw new Error(
+    `[AI] Unknown EMBEDDING_PROVIDER: "${process.env.EMBEDDING_PROVIDER}". Supported values: ${EMBEDDING_PROVIDER_TYPES.join(", ")}.`,
+  );
+}
+
+function hasApiKeyForProvider(type: AIProviderType): boolean {
+  switch (type) {
+    case "gemini":
+      return !!process.env.GEMINI_API_KEY;
+    case "openai":
+      return !!process.env.OPENAI_API_KEY;
+    case "anthropic":
+      return !!process.env.ANTHROPIC_API_KEY;
+    case "deepseek":
+      return !!process.env.DEEPSEEK_API_KEY;
+    default:
+      return false;
+  }
+}
 
 /**
  * Instantiate a provider by type. Validates API key availability.
@@ -135,8 +196,7 @@ function createProvider(type: AIProviderType): AIProvider {
  * @throws Error if the required API key for the chosen provider is missing
  */
 export function getAIProvider(): AIProvider {
-  const providerType =
-    (process.env.AI_PROVIDER as AIProviderType) || DEFAULT_AI_PROVIDER;
+  const providerType = getConfiguredAIProviderType();
 
   if (providerCache[providerType]) {
     return providerCache[providerType];
@@ -159,11 +219,8 @@ export function getAIProvider(): AIProvider {
  * @throws Error if the provider cannot generate embeddings
  */
 export function getEmbeddingProvider(): AIProvider {
-  const aiProvider =
-    (process.env.AI_PROVIDER as AIProviderType) || DEFAULT_AI_PROVIDER;
-  const embeddingProvider = process.env.EMBEDDING_PROVIDER as
-    | EmbeddingProviderType
-    | undefined;
+  const aiProvider = getConfiguredAIProviderType();
+  const embeddingProvider = getConfiguredEmbeddingProviderType();
 
   // If EMBEDDING_PROVIDER is explicitly set, use that
   if (embeddingProvider) {
@@ -195,17 +252,16 @@ export function getEmbeddingProvider(): AIProvider {
 }
 
 /**
- * Check if any supported AI provider is configured.
+ * Check if the selected AI provider is configured.
  *
- * @returns True if at least one AI API key is available
+ * @returns True if the selected provider has the required API key
  */
 export function isAIEnabled(): boolean {
-  return !!(
-    process.env.GEMINI_API_KEY ||
-    process.env.OPENAI_API_KEY ||
-    process.env.ANTHROPIC_API_KEY ||
-    process.env.DEEPSEEK_API_KEY
-  );
+  try {
+    return hasApiKeyForProvider(getConfiguredAIProviderType());
+  } catch {
+    return false;
+  }
 }
 
 // =============================================================================

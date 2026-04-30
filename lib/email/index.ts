@@ -75,6 +75,13 @@ import { WeeklyDigestEmail } from "@/lib/email/templates/weekly-digest";
  * Supported email providers.
  */
 type EmailProviderType = "postmark" | "resend" | "sendgrid" | "brevo";
+const EMAIL_PROVIDER_TYPES = ["sendgrid", "resend", "postmark", "brevo"] as const;
+const EMAIL_PROVIDER_FALLBACK_ORDER: EmailProviderType[] = [
+  "sendgrid",
+  "resend",
+  "postmark",
+  "brevo",
+];
 
 let emailProvider: EmailProvider | null = null;
 
@@ -96,61 +103,63 @@ function isProviderAvailable(provider: EmailProviderType): boolean {
   }
 }
 
+function normalizeEmailProvider(
+  value: string | undefined,
+): EmailProviderType {
+  const provider = value?.trim().toLowerCase();
+  if (!provider) {
+    return "sendgrid";
+  }
+  if (EMAIL_PROVIDER_TYPES.includes(provider as EmailProviderType)) {
+    return provider as EmailProviderType;
+  }
+  throw new Error(
+    `[Email] Unknown EMAIL_PROVIDER: "${value}". Supported values: ${EMAIL_PROVIDER_TYPES.join(", ")}.`,
+  );
+}
+
+async function loadEmailProvider(
+  provider: EmailProviderType,
+): Promise<EmailProvider> {
+  switch (provider) {
+    case "postmark": {
+      const { postmarkProvider } = await import("@/lib/email/providers/postmark");
+      return postmarkProvider;
+    }
+    case "resend": {
+      const { resendProvider } = await import("@/lib/email/providers/resend");
+      return resendProvider;
+    }
+    case "sendgrid": {
+      const { sendgridProvider } = await import("@/lib/email/providers/sendgrid");
+      return sendgridProvider;
+    }
+    case "brevo": {
+      const { brevoProvider } = await import("@/lib/email/providers/brevo");
+      return brevoProvider;
+    }
+  }
+}
+
 /**
  * Get the email provider (lazy-loaded).
  *
  * Provider selection order:
- * 1. Use EMAIL_PROVIDER env var if set ("sendgrid" | "postmark" | "resend" | "brevo")
+ * 1. Use EMAIL_PROVIDER env var if set ("sendgrid" | "resend" | "postmark" | "brevo")
  * 2. Default to SendGrid if SENDGRID_API_KEY is available
  * 3. Fall back to other providers in priority order
  */
 async function getEmailProvider(): Promise<EmailProvider> {
   if (!emailProvider) {
-    const requestedProvider = (process.env.EMAIL_PROVIDER?.toLowerCase() ||
-      "sendgrid") as EmailProviderType;
+    const requestedProvider = normalizeEmailProvider(process.env.EMAIL_PROVIDER);
 
     // Check if requested provider is available
     if (isProviderAvailable(requestedProvider)) {
-      switch (requestedProvider) {
-        case "postmark": {
-          const { postmarkProvider } = await import(
-            "@/lib/email/providers/postmark"
-          );
-          emailProvider = postmarkProvider;
-          break;
-        }
-        case "resend": {
-          const { resendProvider } = await import(
-            "@/lib/email/providers/resend"
-          );
-          emailProvider = resendProvider;
-          break;
-        }
-        case "sendgrid": {
-          const { sendgridProvider } = await import(
-            "@/lib/email/providers/sendgrid"
-          );
-          emailProvider = sendgridProvider;
-          break;
-        }
-        case "brevo": {
-          const { brevoProvider } = await import(
-            "@/lib/email/providers/brevo"
-          );
-          emailProvider = brevoProvider;
-          break;
-        }
-      }
+      emailProvider = await loadEmailProvider(requestedProvider);
     }
     // Fallback: try other providers in priority order
     else {
-      const fallbackOrder: EmailProviderType[] = [
-        "sendgrid",
-        "postmark",
-        "resend",
-        "brevo",
-      ];
-      const fallback = fallbackOrder.find(
+      const fallback = EMAIL_PROVIDER_FALLBACK_ORDER.find(
         (p) => p !== requestedProvider && isProviderAvailable(p),
       );
 
@@ -158,36 +167,7 @@ async function getEmailProvider(): Promise<EmailProvider> {
         log.warn(
           `[Email] ${requestedProvider} not configured, falling back to ${fallback}`,
         );
-        switch (fallback) {
-          case "postmark": {
-            const { postmarkProvider } = await import(
-              "@/lib/email/providers/postmark"
-            );
-            emailProvider = postmarkProvider;
-            break;
-          }
-          case "resend": {
-            const { resendProvider } = await import(
-              "@/lib/email/providers/resend"
-            );
-            emailProvider = resendProvider;
-            break;
-          }
-          case "sendgrid": {
-            const { sendgridProvider } = await import(
-              "@/lib/email/providers/sendgrid"
-            );
-            emailProvider = sendgridProvider;
-            break;
-          }
-          case "brevo": {
-            const { brevoProvider } = await import(
-              "@/lib/email/providers/brevo"
-            );
-            emailProvider = brevoProvider;
-            break;
-          }
-        }
+        emailProvider = await loadEmailProvider(fallback);
       } else {
         throw new Error(
           "[Email] No email provider available. Set POSTMARK_API_KEY, RESEND_API_KEY, SENDGRID_API_KEY, or BREVO_API_KEY.",

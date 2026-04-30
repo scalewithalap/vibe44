@@ -50,7 +50,13 @@ export class VemetricAdapter implements AnalyticsAdapter {
 
     const vm = await getVemetric();
     if (!initialized) {
-      vm.init({ token: this.token });
+      vm.init({
+        token: this.token,
+        trackPageViews: false,
+        trackOutboundLinks: false,
+        trackDataAttributes: false,
+        allowCookies: false,
+      });
       initialized = true;
     }
     return vm;
@@ -73,8 +79,12 @@ export class VemetricAdapter implements AnalyticsAdapter {
   }
 
   trackPageView(): void {
-    // Vemetric auto-tracks page views when trackPageViews is enabled (default).
-    // No manual call needed.
+    void this.ensureInit()
+      .then((vm) => {
+        if (!vm) return;
+        void vm.trackPageView();
+      })
+      .catch(() => {});
   }
 
   identify(

@@ -361,6 +361,7 @@ function buildEnvLines(
   });
   lines.push({ comment: " NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast" });
   lines.push({ comment: " NEXT_PUBLIC_DATAFAST_WEBSITE_ID=dfid_..." });
+  lines.push({ comment: " NEXT_PUBLIC_DATAFAST_DOMAIN=yourdomain.com" });
   lines.push({ blank: true });
 
   // ─── UPSTASH ──────────────────────────────────────────────────────────

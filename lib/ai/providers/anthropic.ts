@@ -6,7 +6,7 @@
  * Anthropic Claude implementation of the AIProvider interface.
  *
  * Models:
- * - Chat: claude-sonnet-4-5 (default), overridable via ANTHROPIC_MODEL env var
+ * - Chat: claude-sonnet-4-6 (default), overridable via ANTHROPIC_MODEL env var
  * - Embeddings: NOT SUPPORTED — throws descriptive error
  *
  * NOTE: Anthropic does not provide embedding models. Set EMBEDDING_PROVIDER
@@ -31,7 +31,7 @@ import { log } from "@/lib/system/logger";
 // CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const DEFAULT_CHAT_MODEL = "claude-sonnet-4-5";
+const DEFAULT_CHAT_MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS_DEFAULT = 4096;
 
 // -----------------------------------------------------------------------------

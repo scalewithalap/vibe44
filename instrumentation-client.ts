@@ -5,6 +5,9 @@
 import * as Sentry from "@sentry/nextjs";
 import { isDevMode, getEnvironment } from "@/lib/config";
 
+const isReplayEnabled =
+  process.env.NEXT_PUBLIC_SENTRY_REPLAY_ENABLED === "true";
+
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
 
@@ -17,9 +20,19 @@ Sentry.init({
   // Enable logs to be sent to Sentry
   enableLogs: true,
 
-  // Session Replay — capture 10% of sessions, 100% on error
-  replaysSessionSampleRate: 0.1,
-  replaysOnErrorSampleRate: 1.0,
+  // Session Replay integration is opt-in and privacy masked when enabled.
+  integrations: isReplayEnabled
+    ? [
+        Sentry.replayIntegration({
+          maskAllText: true,
+          maskAllInputs: true,
+          blockAllMedia: true,
+        }),
+      ]
+    : [],
+
+  replaysSessionSampleRate: isReplayEnabled ? 0.1 : 0,
+  replaysOnErrorSampleRate: isReplayEnabled ? 1.0 : 0,
 
   // GDPR: Only send PII if explicitly opted in (M6 audit fix)
   // Set SENTRY_SEND_PII=true in .env to enable

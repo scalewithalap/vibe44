@@ -79,7 +79,9 @@ export class MixpanelAdapter implements AnalyticsAdapter {
       mp.init(this.token, {
         track_pageview: false,
         persistence: "localStorage",
+        opt_out_tracking_by_default: true,
       });
+      mp.opt_in_tracking();
       initialized = true;
     }
     return mp;

@@ -39,59 +39,39 @@
 
 import type { AnalyticsAdapter, AnalyticsProvider, EventParams } from "./types";
 import { DEFAULT_ANALYTICS_PROVIDER } from "./types";
+import { hasAnalyticsConsent } from "./consent";
 import { isDevMode } from "@/lib/config";
 import { isAnalyticsEnabled } from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
+import { DataFastAdapter } from "./providers/datafast";
+import { GoogleAnalyticsAdapter } from "./providers/google";
+import { MixpanelAdapter } from "./providers/mixpanel";
+import { PirschAdapter } from "./providers/pirsch";
+import { PlausibleAdapter } from "./providers/plausible";
+import { PostHogAdapter } from "./providers/posthog";
+import { UmamiAdapter } from "./providers/umami";
+import { VemetricAdapter } from "./providers/vemetric";
+import { VercelAnalyticsAdapter } from "./providers/vercel";
 
 // =============================================================================
 // PROVIDER IMPORT MAP
 // =============================================================================
 
 /**
- * Static import map for all analytics providers.
- * Uses dynamic import() for ESM compatibility and tree-shaking.
- * Each provider is lazy-loaded only when selected.
+ * Synchronous provider map.
+ * Provider SDKs that carry real client weight remain lazy-loaded inside their
+ * adapter methods; script injection must be synchronous for first render.
  */
-const PROVIDER_FACTORIES: Record<
-  AnalyticsProvider,
-  () => Promise<AnalyticsAdapter>
-> = {
-  datafast: async () => {
-    const { DataFastAdapter } = await import("./providers/datafast");
-    return new DataFastAdapter();
-  },
-  google: async () => {
-    const { GoogleAnalyticsAdapter } = await import("./providers/google");
-    return new GoogleAnalyticsAdapter();
-  },
-  mixpanel: async () => {
-    const { MixpanelAdapter } = await import("./providers/mixpanel");
-    return new MixpanelAdapter();
-  },
-  posthog: async () => {
-    const { PostHogAdapter } = await import("./providers/posthog");
-    return new PostHogAdapter();
-  },
-  plausible: async () => {
-    const { PlausibleAdapter } = await import("./providers/plausible");
-    return new PlausibleAdapter();
-  },
-  pirsch: async () => {
-    const { PirschAdapter } = await import("./providers/pirsch");
-    return new PirschAdapter();
-  },
-  umami: async () => {
-    const { UmamiAdapter } = await import("./providers/umami");
-    return new UmamiAdapter();
-  },
-  vercel: async () => {
-    const { VercelAnalyticsAdapter } = await import("./providers/vercel");
-    return new VercelAnalyticsAdapter();
-  },
-  vemetric: async () => {
-    const { VemetricAdapter } = await import("./providers/vemetric");
-    return new VemetricAdapter();
-  },
+const PROVIDER_FACTORIES: Record<AnalyticsProvider, () => AnalyticsAdapter> = {
+  datafast: () => new DataFastAdapter(),
+  google: () => new GoogleAnalyticsAdapter(),
+  mixpanel: () => new MixpanelAdapter(),
+  posthog: () => new PostHogAdapter(),
+  plausible: () => new PlausibleAdapter(),
+  pirsch: () => new PirschAdapter(),
+  umami: () => new UmamiAdapter(),
+  vercel: () => new VercelAnalyticsAdapter(),
+  vemetric: () => new VemetricAdapter(),
 };
 
 // =============================================================================
@@ -114,9 +94,6 @@ const SSR_NOOP_ADAPTER: AnalyticsAdapter = {
 /** Cached adapter instance — instantiated once per provider type. */
 let adapterCache: AnalyticsAdapter | null = null;
 let cachedProviderType: AnalyticsProvider | null = null;
-
-/** Pending init promise to avoid race conditions during lazy loading. */
-let initPromise: Promise<AnalyticsAdapter> | null = null;
 
 // =============================================================================
 // PUBLIC API
@@ -159,6 +136,10 @@ export function getAnalyticsAdapter(): AnalyticsAdapter {
     return SSR_NOOP_ADAPTER;
   }
 
+  if (!isAnalyticsEnabled() || !hasAnalyticsConsent()) {
+    return SSR_NOOP_ADAPTER;
+  }
+
   const providerType = getAnalyticsProviderType();
 
   // Return cached instance if same provider
@@ -166,32 +147,17 @@ export function getAnalyticsAdapter(): AnalyticsAdapter {
     return adapterCache;
   }
 
-  // Start async initialization (fire-and-forget)
-  if (!initPromise || cachedProviderType !== providerType) {
-    const factory = PROVIDER_FACTORIES[providerType];
-    if (!factory) {
-      if (isDevMode()) {
-        log.error(`[Analytics] Unknown provider: ${providerType}`);
-      }
-      return SSR_NOOP_ADAPTER;
+  const factory = PROVIDER_FACTORIES[providerType];
+  if (!factory) {
+    if (isDevMode()) {
+      log.error(`[Analytics] Unknown provider: ${providerType}`);
     }
-
-    initPromise = factory()
-      .then((adapter) => {
-        adapterCache = adapter;
-        cachedProviderType = providerType;
-        return adapter;
-      })
-      .catch((error) => {
-        if (isDevMode()) {
-          log.error("[Analytics] Failed to load adapter:", error);
-        }
-        return SSR_NOOP_ADAPTER;
-      });
+    return SSR_NOOP_ADAPTER;
   }
 
-  // Return cached adapter if available, otherwise no-op until async init completes
-  return adapterCache ?? SSR_NOOP_ADAPTER;
+  adapterCache = factory();
+  cachedProviderType = providerType;
+  return adapterCache;
 }
 
 /**
@@ -234,7 +200,11 @@ type AuthMethod =
  * @param params - Optional event parameters (max 10 params)
  */
 export function trackEvent(eventName: string, params?: EventParams): void {
-  if (!isAnalyticsEnabled()) return;
+  if (
+    !isAnalyticsEnabled() ||
+    (typeof window !== "undefined" && !hasAnalyticsConsent())
+  )
+    return;
   try {
     getAnalyticsAdapter().trackEvent(eventName, params);
   } catch (error) {
@@ -357,7 +327,11 @@ export function identifyUser(
   userId: string,
   traits?: Record<string, string | number | boolean>,
 ): void {
-  if (!isAnalyticsEnabled()) return;
+  if (
+    !isAnalyticsEnabled() ||
+    (typeof window !== "undefined" && !hasAnalyticsConsent())
+  )
+    return;
   try {
     getAnalyticsAdapter().identify(userId, traits);
   } catch (error) {
@@ -372,7 +346,11 @@ export function identifyUser(
  * Delegates to the active adapter's reset method.
  */
 export function resetAnalytics(): void {
-  if (!isAnalyticsEnabled()) return;
+  if (
+    !isAnalyticsEnabled() ||
+    (typeof window !== "undefined" && !hasAnalyticsConsent())
+  )
+    return;
   try {
     getAnalyticsAdapter().reset();
   } catch (error) {

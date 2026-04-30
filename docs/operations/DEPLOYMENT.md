@@ -27,7 +27,7 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `CSRF_SECRET`                          | `openssl rand -base64 32` (Required for Production)     |
 | `PAYMENT_PROVIDER`                     | `stripe` / `polar` / `lemon-squeezy` / `dodo` / `creem` |
 | Payment provider keys                  | Provider dashboard                                      |
-| `EMAIL_PROVIDER`                       | `postmark` / `resend`                                   |
+| `EMAIL_PROVIDER`                       | `sendgrid` / `resend` / `postmark` / `brevo`            |
 | Email API key                          | Provider dashboard                                      |
 | `GEMINI_API_KEY`                       | [aistudio.google.com](https://aistudio.google.com)      |
 | `UPSTASH_REDIS_REST_URL` + `TOKEN`     | Upstash Redis for fail-closed edge rate limiting        |
@@ -39,6 +39,8 @@ Add **all** from `.env.example` to Vercel → Settings → Environment Variables
 | `ELEVENLABS_API_KEY`               | Voice (TTS/STT)    |
 | `SENTRY_DSN` + `SENTRY_AUTH_TOKEN` | Error monitoring   |
 | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | Analytics          |
+| `NEXT_PUBLIC_DATAFAST_DOMAIN`      | DataFast analytics |
+| `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED` | Sentry Session Replay opt-in |
 | `NEXT_PUBLIC_USE_MOCK_DATA`        | Demo dashboard data; keep `false` for production |
 | `TRUST_PROXY_HEADERS`              | Optional. Set `true` only when your ingress strips untrusted forwarding headers before requests reach Next.js. Vercel deployments do not need it. |
 

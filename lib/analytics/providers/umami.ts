@@ -67,6 +67,7 @@ export class UmamiAdapter implements AnalyticsAdapter {
       strategy: "afterInteractive",
       dataAttributes: {
         "data-website-id": this.websiteId,
+        "data-auto-track": "false",
       },
     };
   }

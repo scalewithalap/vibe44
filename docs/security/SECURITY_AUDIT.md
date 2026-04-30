@@ -323,7 +323,7 @@ ingress layer that strips untrusted forwarding headers.
 | API keys         | SHA-256 hashed (`key_hash`), original shown once        |
 | Webhook secrets  | Env vars only — never in DB or client                   |
 | IP addresses     | SHA-256 hashing before affiliate storage (GDPR)         |
-| PII in analytics | Email excluded from `trackSignup()`. Sentry PII opt-in. |
+| PII in analytics | Email excluded from `trackSignup()`. Third-party analytics scripts/events require explicit analytics consent. Sentry PII and Session Replay are opt-in. |
 | Passkey keys     | Public key only — private key never leaves device       |
 
 ### Pagination & Memory
@@ -365,6 +365,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 - API errors return user-friendly messages — never stack traces or internal paths
 - oRPC uses `ORPCError` with typed codes and i18n messages
 - Sentry captures full details server-side; clients see safe messages only
+- Session Replay remains disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`
 - Error boundaries on route segments prevent full-page crashes
 
 ### Environment Variables

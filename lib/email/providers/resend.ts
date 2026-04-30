@@ -175,6 +175,17 @@ export class ResendProvider implements EmailProvider {
           html: options.html,
           text: options.text,
           replyTo: options.replyTo || config.replyToEmail,
+          cc: options.cc
+            ? Array.isArray(options.cc)
+              ? options.cc
+              : [options.cc]
+            : undefined,
+          bcc: options.bcc
+            ? Array.isArray(options.bcc)
+              ? options.bcc
+              : [options.bcc]
+            : undefined,
+          headers: options.headers,
           tags: options.tags,
         }));
 

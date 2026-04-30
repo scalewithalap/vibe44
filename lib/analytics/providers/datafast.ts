@@ -5,7 +5,7 @@
  *
  * Privacy-first analytics provider.
  * Script: https://datafa.st/js/script.js
- * Env: NEXT_PUBLIC_DATAFAST_WEBSITE_ID
+ * Env: NEXT_PUBLIC_DATAFAST_WEBSITE_ID, NEXT_PUBLIC_DATAFAST_DOMAIN
  *
  * @see https://datafa.st/docs
  * @module lib/analytics/providers/datafast
@@ -24,13 +24,15 @@ export class DataFastAdapter implements AnalyticsAdapter {
   readonly name = "datafast" as const;
 
   private readonly websiteId: string;
+  private readonly domain: string;
 
   constructor() {
     this.websiteId = process.env.NEXT_PUBLIC_DATAFAST_WEBSITE_ID ?? "";
+    this.domain = process.env.NEXT_PUBLIC_DATAFAST_DOMAIN ?? "";
   }
 
   getScriptProps(): AnalyticsScriptConfig | null {
-    if (!this.websiteId) return null;
+    if (!this.websiteId || !this.domain) return null;
 
     return {
       src: "https://datafa.st/js/script.js",
@@ -38,6 +40,7 @@ export class DataFastAdapter implements AnalyticsAdapter {
       crossOrigin: "anonymous",
       dataAttributes: {
         "data-website-id": this.websiteId,
+        "data-domain": this.domain,
       },
     };
   }

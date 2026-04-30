@@ -92,7 +92,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 | Voice         | `VOICE_PROVIDER` + provider key    | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
 | Email         | `EMAIL_PROVIDER` + provider key    | [EMAIL.md](../architecture/EMAIL.md)                             |
 | Rate Limiting | `UPSTASH_REDIS_REST_URL` + token   | [console.upstash.com](https://console.upstash.com/redis)         |
-| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
+| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
 | Errors        | `SENTRY_DSN`                       | [sentry.io](https://sentry.io)                                   |
 
 ## 3. Database

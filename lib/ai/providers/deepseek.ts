@@ -7,8 +7,7 @@
  * Uses the OpenAI SDK with a custom baseURL (DeepSeek API is OpenAI-compatible).
  *
  * Models:
- * - Chat: deepseek-chat (DeepSeek-V3.2 non-thinking mode, default)
- * - Reasoning: deepseek-reasoner (DeepSeek-V3.2 thinking mode)
+ * - Chat: deepseek-v4-pro (default), overridable via DEEPSEEK_MODEL env var
  * - Embeddings: NOT SUPPORTED — throws descriptive error
  *
  * NOTE: DeepSeek does not provide embedding models. Set EMBEDDING_PROVIDER
@@ -34,7 +33,7 @@ import { log } from "@/lib/system/logger";
 // -----------------------------------------------------------------------------
 
 const DEEPSEEK_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_CHAT_MODEL = "deepseek-chat";
+const DEFAULT_CHAT_MODEL = "deepseek-v4-pro";
 const MAX_TOKENS_DEFAULT = 4096;
 
 // -----------------------------------------------------------------------------
@@ -92,8 +91,7 @@ export class DeepSeekProvider implements AIProvider {
       model: this.chatModel,
       messages: deepseekMessages,
       temperature: options?.temperature,
-      max_completion_tokens:
-        options?.maxOutputTokens || MAX_TOKENS_DEFAULT,
+      max_tokens: options?.maxOutputTokens || MAX_TOKENS_DEFAULT,
     });
 
     const choice = response.choices[0];
@@ -118,8 +116,7 @@ export class DeepSeekProvider implements AIProvider {
       model: this.chatModel,
       messages: deepseekMessages,
       temperature: options?.temperature,
-      max_completion_tokens:
-        options?.maxOutputTokens || MAX_TOKENS_DEFAULT,
+      max_tokens: options?.maxOutputTokens || MAX_TOKENS_DEFAULT,
       stream: true,
     });
 
@@ -245,7 +242,7 @@ export class DeepSeekProvider implements AIProvider {
     // Use function calling for reliable structured extraction.
     const response = await this.client.chat.completions.create({
       model: this.chatModel,
-      max_completion_tokens: MAX_TOKENS_DEFAULT,
+      max_tokens: MAX_TOKENS_DEFAULT,
       temperature: 0.3,
       tools: [
         {

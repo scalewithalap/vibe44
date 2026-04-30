@@ -1,13 +1,14 @@
 /**
  * Postmark Email Provider
  *
- * Production-ready email provider using Postmark's REST API.
+ * Production-ready email provider using Postmark's official Node SDK.
  * Supports HTML content rendering for transactional emails.
  *
- * @see https://postmarkapp.com/developer/api/email-api
+ * @see https://postmarkapp.com/developer/integration/official-libraries
  * @module lib/email/providers/postmark
  */
 
+import { ServerClient, type Header, type Message } from "postmark";
 import { render } from "react-email";
 import { mapConcurrent } from "@/lib/utils";
 import type {
@@ -43,6 +44,37 @@ function getEmailConfig(): EmailConfig {
   };
 }
 
+let postmarkClient: ServerClient | null = null;
+
+function getPostmarkClient(): ServerClient {
+  if (!postmarkClient) {
+    const config = getEmailConfig();
+    postmarkClient = new ServerClient(config.apiKey);
+  }
+  return postmarkClient;
+}
+
+function formatAddresses(addresses: string | string[] | undefined): string | undefined {
+  if (!addresses) {
+    return undefined;
+  }
+  return Array.isArray(addresses) ? addresses.join(",") : addresses;
+}
+
+function buildHeaders(headers: Record<string, string> | undefined): Header[] | undefined {
+  if (!headers) {
+    return undefined;
+  }
+  return Object.entries(headers).map(([Name, Value]) => ({ Name, Value }));
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return fallback;
+}
+
 // ---------------------------------------------------------------------------
 // POSTMARK PROVIDER
 // ---------------------------------------------------------------------------
@@ -69,9 +101,6 @@ function getEmailConfig(): EmailConfig {
 export class PostmarkProvider implements EmailProvider {
   readonly name = "Postmark";
 
-  private readonly apiUrl = "https://api.postmarkapp.com/email";
-  private readonly batchApiUrl = "https://api.postmarkapp.com/email/batch";
-
   /**
    * Render React component to HTML if provided.
    */
@@ -80,6 +109,38 @@ export class PostmarkProvider implements EmailProvider {
   ): Promise<string | undefined> {
     if (!react) return undefined;
     return await render(react);
+  }
+
+  private getPostmarkTag(tags: SendEmailOptions["tags"]): string | undefined {
+    if (!tags?.length) {
+      return undefined;
+    }
+    if (tags.length > 1) {
+      log.warn(
+        `[PostmarkProvider] Only 1 tag supported per message, but ${tags.length} provided. Using first tag: "${tags[0]?.value}"`,
+      );
+    }
+    return tags[0]?.value;
+  }
+
+  private buildMessage(
+    options: SendEmailOptions,
+    config: EmailConfig,
+    htmlContent: string | undefined,
+  ): Message {
+    return {
+      From: options.from || `${config.fromName} <${config.fromEmail}>`,
+      To: formatAddresses(options.to),
+      Subject: options.subject,
+      HtmlBody: htmlContent,
+      TextBody: options.text,
+      ReplyTo: options.replyTo || config.replyToEmail,
+      Cc: formatAddresses(options.cc),
+      Bcc: formatAddresses(options.bcc),
+      Headers: buildHeaders(options.headers),
+      Tag: this.getPostmarkTag(options.tags),
+      MessageStream: "outbound",
+    };
   }
 
   /**
@@ -93,65 +154,16 @@ export class PostmarkProvider implements EmailProvider {
       const htmlContent =
         options.html || (await this.renderReactToHtml(options.react));
 
-      // Build the from address
-      const from = options.from || `${config.fromName} <${config.fromEmail}>`;
+      const data = await getPostmarkClient().sendEmail(
+        this.buildMessage(options, config, htmlContent),
+      );
 
-      // Build request body
-      const body = {
-        From: from,
-        To: Array.isArray(options.to) ? options.to.join(",") : options.to,
-        Subject: options.subject,
-        HtmlBody: htmlContent,
-        TextBody: options.text,
-        ReplyTo: options.replyTo || config.replyToEmail,
-        Cc: options.cc
-          ? Array.isArray(options.cc)
-            ? options.cc.join(",")
-            : options.cc
-          : undefined,
-        Bcc: options.bcc
-          ? Array.isArray(options.bcc)
-            ? options.bcc.join(",")
-            : options.bcc
-          : undefined,
-        Headers: options.headers
-          ? Object.entries(options.headers).map(([Name, Value]) => ({
-              Name,
-              Value,
-            }))
-          : undefined,
-        Tag: options.tags?.[0]?.value,
-        // Postmark only supports a single tag per message.
-        // Log a warning if multiple tags were provided so callers know data is lost.
-        ...(options.tags && options.tags.length > 1
-          ? (() => {
-              log.warn(
-                `[PostmarkProvider] Only 1 tag supported per message, but ${options.tags.length} provided. Using first tag: "${options.tags[0]?.value}"`,
-              );
-              return {};
-            })()
-          : {}),
-        MessageStream: "outbound",
-      };
-
-      const response = await fetch(this.apiUrl, {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          "X-Postmark-Server-Token": config.apiKey,
-        },
-        body: JSON.stringify(body),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
+      if (data.ErrorCode !== 0) {
         log.error("[PostmarkProvider] Send error:", data);
         captureError(data, "postmark_send_error");
         return {
           success: false,
-          error: data.Message || "Failed to send email",
+          error: data.Message,
         };
       }
 
@@ -164,7 +176,7 @@ export class PostmarkProvider implements EmailProvider {
       captureError(error, "postmark_unexpected_error");
       return {
         success: false,
-        error: error instanceof Error ? error.message : "Failed to send email",
+        error: getErrorMessage(error, "Failed to send email"),
       };
     }
   }
@@ -194,62 +206,22 @@ export class PostmarkProvider implements EmailProvider {
           async (options) => {
             const htmlContent =
               options.html ||
-              (await this.renderReactToHtml(options.react)) ||
-              "";
-            const from =
-              options.from || `${config.fromName} <${config.fromEmail}>`;
+              (await this.renderReactToHtml(options.react));
 
-            return {
-              From: from,
-              To: Array.isArray(options.to) ? options.to.join(",") : options.to,
-              Subject: options.subject,
-              HtmlBody: htmlContent,
-              TextBody: options.text,
-              ReplyTo: options.replyTo || config.replyToEmail,
-              Tag: options.tags?.[0]?.value,
-              MessageStream: "outbound",
-            };
+            return this.buildMessage(options, config, htmlContent);
           },
         );
 
-        const response = await fetch(this.batchApiUrl, {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            "X-Postmark-Server-Token": config.apiKey,
-          },
-          body: JSON.stringify(batchEmails),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          log.error("[PostmarkProvider] Batch send error:", data);
-          captureError(data, "postmark_batch_send_error");
-          allResults.push(
-            ...chunk.map(() => ({
-              success: false as const,
-              error: data.Message || "Batch send failed",
-            })),
-          );
-          continue;
-        }
+        const data = await getPostmarkClient().sendEmailBatch(batchEmails);
 
         // Map results
         allResults.push(
-          ...data.map(
-            (result: {
-              ErrorCode: number;
-              MessageID: string;
-              Message: string;
-            }) => {
-              if (result.ErrorCode === 0) {
-                return { success: true as const, id: result.MessageID };
-              }
-              return { success: false as const, error: result.Message };
-            },
-          ),
+          ...data.map((result) => {
+            if (result.ErrorCode === 0) {
+              return { success: true as const, id: result.MessageID };
+            }
+            return { success: false as const, error: result.Message };
+          }),
         );
       }
 
@@ -259,7 +231,7 @@ export class PostmarkProvider implements EmailProvider {
       captureError(error, "postmark_batch_unexpected_error");
       return emails.map(() => ({
         success: false as const,
-        error: error instanceof Error ? error.message : "Batch send failed",
+        error: getErrorMessage(error, "Batch send failed"),
       }));
     }
   }

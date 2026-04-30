@@ -12,12 +12,17 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import Script from "next/script";
-import { useEffect, useRef, Suspense } from "react";
+import { useEffect, useRef, Suspense, useState } from "react";
 import {
   getAnalyticsAdapter,
   isAnalyticsProviderActive,
   type AnalyticsScriptConfig,
 } from "@/lib/analytics";
+import {
+  ANALYTICS_CONSENT_CHANGED_EVENT,
+  hasAnalyticsConsent,
+} from "@/lib/analytics/consent";
+import { isAnalyticsEnabled } from "@/lib/config/app";
 import { isValidInlineScript } from "@/lib/security/xss";
 import { Analytics as VercelAnalyticsComponent } from "@vercel/analytics/next";
 
@@ -30,6 +35,8 @@ import { Analytics as VercelAnalyticsComponent } from "@vercel/analytics/next";
  * Reads config from the adapter's getScriptProps() method.
  */
 function AnalyticsScript({ nonce }: { nonce?: string }) {
+  if (!isAnalyticsEnabled() || !hasAnalyticsConsent()) return null;
+
   const adapter = getAnalyticsAdapter();
   const scriptConfig: AnalyticsScriptConfig | null = adapter.getScriptProps();
 
@@ -82,8 +89,7 @@ function AnalyticsPageTracker() {
       ? `${pathname}?${searchParams.toString()}`
       : pathname;
 
-    // Skip initial mount to avoid double-tracking
-    if (prevPathRef.current && prevPathRef.current !== url) {
+    if (!prevPathRef.current || prevPathRef.current !== url) {
       const adapter = getAnalyticsAdapter();
       adapter.trackPageView(url, prevPathRef.current);
     }
@@ -92,6 +98,25 @@ function AnalyticsPageTracker() {
   }, [pathname, searchParams]);
 
   return null;
+}
+
+function useAnalyticsConsent() {
+  const [hasConsent, setHasConsent] = useState(false);
+
+  useEffect(() => {
+    const syncConsent = () => setHasConsent(hasAnalyticsConsent());
+
+    syncConsent();
+    window.addEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, syncConsent);
+    window.addEventListener("storage", syncConsent);
+
+    return () => {
+      window.removeEventListener(ANALYTICS_CONSENT_CHANGED_EVENT, syncConsent);
+      window.removeEventListener("storage", syncConsent);
+    };
+  }, []);
+
+  return hasConsent;
 }
 
 // =============================================================================
@@ -103,15 +128,15 @@ function AnalyticsPageTracker() {
  * @description Client-side wrapper for analytics tracking.
  * Injects the active provider's SDK script and tracks page views on route changes.
  *
- * Placed in the root layout's <head> for script injection,
- * with a Suspense boundary for the search params tracker.
+ * Placed in the root layout body with a Suspense boundary for the search params
+ * tracker. Third-party scripts render only after explicit analytics consent.
  *
  * @example
  * ```tsx
  * // app/layout.tsx
- * <head>
+ * <body>
  *   <AnalyticsProvider />
- * </head>
+ * </body>
  * ```
  */
 export function AnalyticsProvider({
@@ -121,14 +146,24 @@ export function AnalyticsProvider({
   children?: React.ReactNode;
   nonce?: string;
 }) {
+  const hasConsent = useAnalyticsConsent();
+
   return (
     <>
-      <AnalyticsScript nonce={nonce} />
-      <Suspense fallback={null}>
-        <AnalyticsPageTracker />
-      </Suspense>
+      {hasConsent && isAnalyticsEnabled() && (
+        <>
+          <AnalyticsScript nonce={nonce} />
+          <Suspense fallback={null}>
+            <AnalyticsPageTracker />
+          </Suspense>
+        </>
+      )}
       {/* Vercel Analytics requires its own React component for auto page views */}
-      {isAnalyticsProviderActive("vercel") && <VercelAnalyticsComponent />}
+      {hasConsent &&
+        isAnalyticsEnabled() &&
+        isAnalyticsProviderActive("vercel") && (
+          <VercelAnalyticsComponent />
+        )}
       {children}
     </>
   );

@@ -96,6 +96,14 @@ describe("getEmbeddingProvider", () => {
     expect(provider.name).toBe("OpenAI");
   });
 
+  it("should throw when EMBEDDING_PROVIDER is unknown", async () => {
+    vi.stubEnv("AI_PROVIDER", "gemini");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    vi.stubEnv("EMBEDDING_PROVIDER", "deepseek");
+    const { getEmbeddingProvider } = await importFactory();
+    expect(() => getEmbeddingProvider()).toThrow("Unknown EMBEDDING_PROVIDER");
+  });
+
   // ---------------------------------------------------------------------------
   // Anthropic fallback
   // ---------------------------------------------------------------------------

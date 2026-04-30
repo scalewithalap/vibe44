@@ -50,6 +50,7 @@ residual_risk: untranslated product/legal wording requiring human review
 - Treat missing locale parity as a blocking defect.
 - Keep end-user docs instructional and avoid internal architecture terms unless the UI exposes them.
 - Do not translate secrets, env variable names, provider tokens, or operator-only diagnostics into user-facing copy.
+- Put analytics consent banners, privacy-preference copy, and provider opt-in/out labels in `en`, `es`, and `fr`; keep consent storage keys and env variable names out of user-facing catalogs.
 - Describe guest checkout in user terms: subscription buyers receive account setup after payment confirmation; one-time product buyers receive receipt/download access by email.
 - Describe account deletion in user terms: deletion pauses when an active paid subscription cannot be canceled first.
 

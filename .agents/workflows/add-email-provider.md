@@ -26,9 +26,9 @@ argument-hint: "[provider-name]"
 | File                              | Purpose                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------- |
 | `lib/email/types.ts`              | `EmailProvider` interface, `SendEmailOptions`, `EmailResult`, `EmailConfig` |
-| `lib/email/index.ts`              | Provider factory (`getEmailProvider`), `EmailProviderType`, fallback logic  |
+| `lib/email/index.ts`              | Provider factory (`getEmailProvider`), `EMAIL_PROVIDER_TYPES`, fallback logic |
 | `lib/email/providers/sendgrid.ts` | Reference implementation (SDK-based, batch chunking)                        |
-| `lib/email/providers/postmark.ts` | Reference implementation (raw `fetch`, REST API)                            |
+| `lib/email/providers/postmark.ts` | Reference implementation (official `postmark` SDK, batch chunking)          |
 | `lib/email/providers/resend.ts`   | Reference implementation (SDK-based, batch chunking)                        |
 | `lib/email/providers/brevo.ts`    | Reference implementation (Fern SDK client)                                  |
 | `.env.example`                    | Environment variable declarations                                           |
@@ -41,7 +41,7 @@ argument-hint: "[provider-name]"
 npm install <provider-sdk-package>
 ```
 
-Skip if using raw `fetch` calls against a REST API (see Postmark as a reference).
+Prefer the provider's official SDK when it is current, typed, and maintained. Use raw `fetch` only when no official SDK exists or when the SDK cannot satisfy the required API surface.
 
 ### 2. Create Provider File
 
@@ -159,7 +159,7 @@ Always enforce the provider's batch limit with auto-chunking:
 
 | Provider | Batch Limit    | Method                                |
 | -------- | -------------- | ------------------------------------- |
-| Postmark | 500            | Native `/email/batch` endpoint        |
+| Postmark | 500            | `ServerClient.sendEmailBatch()`       |
 | Resend   | 100            | Native `batch.send()` SDK method      |
 | SendGrid | 1000           | `sgMail.send(array)` parallel send    |
 | Brevo    | N/A            | Sequential via `Promise.allSettled()` |
@@ -169,15 +169,16 @@ Always enforce the provider's batch limit with auto-chunking:
 
 Edit `lib/email/index.ts`:
 
-1. Add to `EmailProviderType` union:
+1. Add to `EMAIL_PROVIDER_TYPES`:
 
    ```typescript
-   type EmailProviderType =
-     | "postmark"
-     | "resend"
-     | "sendgrid"
-     | "brevo"
-     | "<provider>";
+   const EMAIL_PROVIDER_TYPES = [
+     "sendgrid",
+     "resend",
+     "postmark",
+     "brevo",
+     "<provider>",
+   ] as const;
    ```
 
 2. Add env check to `isProviderAvailable()`:
@@ -187,15 +188,14 @@ Edit `lib/email/index.ts`:
      return !!process.env.<PROVIDER>_API_KEY;
    ```
 
-3. Add dynamic import case to **both** the primary switch and fallback switch inside `getEmailProvider()` using the canonical alias module ID:
+3. Add the provider loader to `loadEmailProvider()` using the canonical alias module ID:
 
    ```typescript
    case "<provider>": {
      const { <provider>Provider } = await import(
        "@/lib/email/providers/<provider>"
      );
-     emailProvider = <provider>Provider;
-     break;
+     return <provider>Provider;
    }
    ```
 
@@ -203,13 +203,13 @@ Edit `lib/email/index.ts`:
    mocks must resolve the same module identity so unit tests never fall through
    to live provider network calls.
 
-4. Add to `fallbackOrder` array (choose position based on reliability/speed preference)
+4. Add to `EMAIL_PROVIDER_FALLBACK_ORDER` (choose position based on reliability/speed preference)
 
 5. Update the error message listing available providers
 
 ### 6. Add Environment Variables
 
-Edit `.env.example` â€” add under the **EMAIL SERVICES** section:
+Edit `.env.example` and add under the **EMAIL PROVIDERS** section:
 
 ```env
 # <Provider> (https://<provider-docs-url>)
@@ -244,6 +244,7 @@ Create `tests/unit/services/email-<provider>-provider.test.ts`:
 - Test factory throws when API key is missing
 - Test `send()` calls the correct SDK method with mapped fields
 - Test `sendBatch()` respects the batch limit (chunking)
+- Test invalid `EMAIL_PROVIDER` returns the deterministic factory error
 - Mock the provider SDK or `fetch` calls
 
 ### 9. Update Documentation
@@ -277,14 +278,16 @@ npm test
 6. **Never pass `attachments` or `scheduledAt` in batch** if the provider doesn't support it (check docs)
 7. **Never use raw `console.error` / `console.log`** â€” use `log` from `@/lib/system/logger`
 
+8. **Never silently fall back after a provider send failure** — fallback is only for selecting a configured provider before send execution
+
 ## Quick Validation Checklist
 
 - [ ] Provider implements `EmailProvider` interface (`send` + `sendBatch`)
 - [ ] React templates rendered via `render()` from `react-email`
 - [ ] All `SendEmailOptions` fields mapped correctly per official docs
 - [ ] Batch respects provider's per-call limit with auto-chunking
-- [ ] Factory updated: `EmailProviderType`, `isProviderAvailable()`, both switch blocks in `getEmailProvider()` with canonical `@/lib/email/providers/*` imports
-- [ ] Fallback order includes new provider
+- [ ] Factory updated: `EMAIL_PROVIDER_TYPES`, `isProviderAvailable()`, `loadEmailProvider()` with canonical `@/lib/email/providers/*` imports
+- [ ] `EMAIL_PROVIDER_FALLBACK_ORDER` includes new provider
 - [ ] Environment variables added to `.env.example` and `.env.local`
 - [ ] Error handling extracts provider-specific error messages
 - [ ] `npm run type-check` passes with zero errors

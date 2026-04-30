@@ -159,12 +159,13 @@ ngrok http 3000  # All others
 
 | Problem              | Fix                                       |
 | :------------------- | :---------------------------------------- |
-| Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER` |
+| Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER`, provider env vars, and stored analytics consent |
 | PostHog not tracking | Host URL must start with `https:`         |
 | GA4 ID rejected      | Only `G-` prefix (not `UA-`)              |
-| Duplicate pageviews  | Plausible/Pirsch/DataFast auto-track      |
+| DataFast not loading | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` |
+| Duplicate pageviews  | Verify manual page tracking is not duplicated outside `AnalyticsProvider` |
 | SSR hydration        | `"use client"` on analytics components    |
-| PII leak             | `trackSignup()` excludes email by design  |
+| PII leak             | `trackSignup()` excludes email; scripts stay disabled until explicit analytics consent |
 
 ---
 

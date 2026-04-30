@@ -401,12 +401,12 @@ Every technology choice is strategic:
 | **Database**    | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                            |
 | **ORM**         | Drizzle ORM                                                 | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                                                      |
 | **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                       |
-| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Deliverability + DX. Swap via env var. 13 i18n-ready React Email templates. Canonical provider imports keep tests isolated from live network providers. |
-| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | `getAIProvider()` factory. 4 providers. Streaming, intent, structured output. Swap via env var.                                                         |
+| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                                          |
+| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                           |
 | **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                               |
 | **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                           |
 | **Queue**       | Upstash QStash                                              | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                                                             |
-| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, Vemetric — swap via env var.                                              |
+| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after analytics consent and CSP allowlisting.        |
 | **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                       |
 | **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                                 |
 | **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.             |
@@ -433,7 +433,7 @@ Service accounts needed:
 | **Upstash**          | ⚡ For rate limits | `UPSTASH_REDIS_REST_URL` + token                                                | ✅ Free (10K/day)      |
 | **Email**            | ⚡ For emails      | `SENDGRID_API_KEY` or `RESEND_API_KEY` or `POSTMARK_API_KEY` or `BREVO_API_KEY` | ✅ Dev mode            |
 | **ElevenLabs**       | ⚡ For voice       | `ELEVENLABS_API_KEY`                                                            | ✅ Free (10K chars/mo) |
-| **DataFast**         | ⚡ For analytics   | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`                                               | ✅ Free tier           |
+| **DataFast**         | ⚡ For analytics   | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` + `NEXT_PUBLIC_DATAFAST_DOMAIN`               | ✅ Free tier           |
 
 > 💡 Only Supabase is required to start. Everything else degrades gracefully — features simply disable without credentials.
 

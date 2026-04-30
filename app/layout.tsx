@@ -116,9 +116,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${dmSans.variable} ${fragmentMono.variable}`}
     >
-      <head>
-        <AnalyticsProvider nonce={nonce} />
-      </head>
+      <head />
       <body className="font-body antialiased" suppressHydrationWarning>
         {/*
           ========================================================================
@@ -138,6 +136,7 @@ export default async function RootLayout({
         >
           <NextIntlClientProvider locale={locale} messages={messages}>
             <CSRFProvider token={csrfToken}>
+              <AnalyticsProvider nonce={nonce} />
               <MotionProvider>
                 <RootProvider search={{ options: { api: "/api/docs-search" } }}>
                   {children}

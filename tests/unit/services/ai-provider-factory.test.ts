@@ -118,6 +118,13 @@ describe("getAIProvider", () => {
     expect(provider.name).toBe("DeepSeek");
   });
 
+  it("should throw when AI_PROVIDER is unknown", async () => {
+    vi.stubEnv("AI_PROVIDER", "typo-provider");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    const { getAIProvider } = await importFactory();
+    expect(() => getAIProvider()).toThrow("Unknown AI_PROVIDER");
+  });
+
   // ---------------------------------------------------------------------------
   // Missing API key errors
   // ---------------------------------------------------------------------------
@@ -183,7 +190,8 @@ describe("isAIEnabled", () => {
     expect(isAIEnabled()).toBe(true);
   });
 
-  it("should return true when OPENAI_API_KEY is set", async () => {
+  it("should return true when selected OPENAI_API_KEY is set", async () => {
+    vi.stubEnv("AI_PROVIDER", "openai");
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "test_key");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
@@ -192,7 +200,8 @@ describe("isAIEnabled", () => {
     expect(isAIEnabled()).toBe(true);
   });
 
-  it("should return true when ANTHROPIC_API_KEY is set", async () => {
+  it("should return true when selected ANTHROPIC_API_KEY is set", async () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "test_key");
@@ -201,7 +210,8 @@ describe("isAIEnabled", () => {
     expect(isAIEnabled()).toBe(true);
   });
 
-  it("should return true when DEEPSEEK_API_KEY is set", async () => {
+  it("should return true when selected DEEPSEEK_API_KEY is set", async () => {
+    vi.stubEnv("AI_PROVIDER", "deepseek");
     vi.stubEnv("GEMINI_API_KEY", "");
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
@@ -215,6 +225,23 @@ describe("isAIEnabled", () => {
     vi.stubEnv("OPENAI_API_KEY", "");
     vi.stubEnv("ANTHROPIC_API_KEY", "");
     vi.stubEnv("DEEPSEEK_API_KEY", "");
+    const { isAIEnabled } = await import("@/lib/ai/index");
+    expect(isAIEnabled()).toBe(false);
+  });
+
+  it("should return false when a non-selected provider key is set", async () => {
+    vi.stubEnv("AI_PROVIDER", "openai");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    vi.stubEnv("DEEPSEEK_API_KEY", "");
+    const { isAIEnabled } = await import("@/lib/ai/index");
+    expect(isAIEnabled()).toBe(false);
+  });
+
+  it("should return false when AI_PROVIDER is unknown", async () => {
+    vi.stubEnv("AI_PROVIDER", "typo-provider");
+    vi.stubEnv("GEMINI_API_KEY", "test_key");
     const { isAIEnabled } = await import("@/lib/ai/index");
     expect(isAIEnabled()).toBe(false);
   });

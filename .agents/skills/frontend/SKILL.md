@@ -51,10 +51,12 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 - Document only UI affordances that are present in `app/` or `components/`.
 - Include viewport evidence for responsive changes instead of relying on visual assumptions.
 - Use root-provided `csrfFetch()` / `useOptionalCSRF()` for authenticated mutating `fetch()` calls, including public-page support chat, organization invite acceptance, and upload flows.
+- For analytics consent UI, use locale keys for every visible string and call `setAnalyticsConsent()` from `lib/analytics/consent.ts`; do not write storage keys, cookies, or third-party script tags directly in components.
+- Keep analytics scripts inside `components/providers/analytics-provider.tsx` with `next/script`; never add raw `<script>` tags or provider SDK imports to route/page components.
 - Keep end-user MDX instructional and UI-facing; do not expose backend storage, ORM, webhook, or middleware terminology unless the UI itself shows it.
 
 > [!CAUTION]
-> **Top 7 Frontend Mistakes:**
+> **Top 15 Frontend Mistakes:**
 >
 > 1. Using `import { motion } from "framer-motion"` — use `import { m } from "motion/react"`
 > 2. Using raw colors (`bg-white`, `text-black`) — use semantic tokens (`bg-background`, `text-foreground`)
@@ -66,11 +68,12 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 > 8. **Using bare `group` classes in the sidebar** — use scoped `group/name` namespaces (e.g., `group/text`, `group/theme`) for hover-dependent animations inside `dashboard-sidebar.tsx`. Bare `group` causes cascading hover conflicts.
 > 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
 > 10. **Recharts Hydration Errors** — All charts MUST leverage the centralized `ChartContainer` component instead of manually wrapping charts in `ResponsiveContainer` and `mounted` guards, which causes hydration instability and bundle bloat.
+> 11. **Analytics Script Bypass** — Never mount analytics providers from feature components. Use `AnalyticsProvider`, the consent helper, and existing feature flags so third-party scripts remain opt-in and CSP-compatible.
 >
-> 11. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
-> 12. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
-> 13. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
-> 14. **Button Hit Targets** — Shared `Button` variants MUST keep a 44px minimum hit target (`min-h-11`; icon variants `size-11`). Use padding/gap/text adjustments for density, never a smaller target.
+> 12. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
+> 13. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
+> 14. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
+> 15. **Button Hit Targets** — Shared `Button` variants MUST keep a 44px minimum hit target (`min-h-11`; icon variants `size-11`). Use padding/gap/text adjustments for density, never a smaller target.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 

@@ -261,6 +261,7 @@ export const config = {
     /** DataFast config */
     datafast: {
       websiteId: process.env.NEXT_PUBLIC_DATAFAST_WEBSITE_ID,
+      domain: process.env.NEXT_PUBLIC_DATAFAST_DOMAIN,
     },
     /** Google Analytics (GA4) config */
     google: {

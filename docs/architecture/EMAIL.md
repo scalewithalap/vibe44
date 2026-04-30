@@ -16,7 +16,7 @@ All 4 implement the same EmailProvider interface
 Automatic fallback: SendGrid → Resend → Postmark → Brevo
 ```
 
-Switch providers with one env var. Zero code changes. If the primary provider fails, the adapter falls back through the chain sequentially.
+Switch providers with one env var. Zero code changes. `EMAIL_PROVIDER` is validated before factory resolution. If the selected provider is not configured, the adapter falls back through the configured-key chain in this order: SendGrid, Resend, Postmark, Brevo. Provider send failures are returned to the caller instead of silently retrying through another service.
 
 ---
 
@@ -25,9 +25,9 @@ Switch providers with one env var. Zero code changes. If the primary provider fa
 | Provider | SDK                      | Env Value  | Batch Limit  | Key Feature                                        |
 | :------- | :----------------------- | :--------- | :----------- | :------------------------------------------------- |
 | SendGrid | `@sendgrid/mail` v8.1.6  | `sendgrid` | 1000/request | Default. High deliverability, native parallel send |
-| Resend   | `resend` v6.8.0          | `resend`   | 100/request  | Developer-friendly, auto-chunked batches           |
-| Postmark | Native `fetch`           | `postmark` | 500/request  | Deliverability-focused, auto-chunking              |
-| Brevo    | `@getbrevo/brevo` v4.0.1 | `brevo`    | Sequential   | `Promise.allSettled` metrics                       |
+| Resend   | `resend` v6.12.2         | `resend`   | 100/request  | Developer-friendly, auto-chunked batches           |
+| Postmark | `postmark` v4.0.7        | `postmark` | 500/request  | Deliverability-focused, auto-chunking              |
+| Brevo    | `@getbrevo/brevo` v5.0.4 | `brevo`    | Sequential   | `Promise.allSettled` metrics                       |
 
 > **Accepted values for `EMAIL_PROVIDER`:** `"sendgrid"` | `"resend"` | `"postmark"` | `"brevo"`
 >

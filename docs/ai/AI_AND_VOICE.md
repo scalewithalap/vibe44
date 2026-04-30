@@ -34,10 +34,10 @@ The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PRO
 
 | Provider  | SDK                         | Models                                                       | Embeddings           |
 | :-------- | :-------------------------- | :----------------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai` v1.43.0     | `gemini-3.1-flash-lite-preview` (default)                    | ✅ Built-in          |
-| OpenAI    | `openai` v6.27.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens`       | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.78.0 | `claude-sonnet-4-20250514` (default)                         | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2), `deepseek-reasoner` (V3.2 reasoning) | ❌ Requires fallback |
+| Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` (default)              | ✅ Built-in          |
+| OpenAI    | `openai` v6.35.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens` | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6` (default)                          | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-pro` (default), uses `max_tokens`         | ❌ Requires fallback |
 
 > DeepSeek reuses the OpenAI SDK with `baseURL: "https://api.deepseek.com"` — zero additional dependencies.
 
@@ -51,7 +51,7 @@ const ai = getAIProvider(); // Gemini | OpenAI | Anthropic | DeepSeek
 const embedder = getEmbeddingProvider(); // Gemini | OpenAI (fallback for Anthropic/DeepSeek)
 ```
 
-Singleton per provider — created once, reused. `isAIEnabled()` gates on all provider API keys.
+Singleton per provider — created once, reused. `isAIEnabled()` gates on the configured `AI_PROVIDER` key and returns false for unknown provider names.
 
 ### Embedding Config
 
@@ -218,7 +218,7 @@ Max file size: 25MB. Rate-limited. No auth required (guest access). Invalid TTS/
 # AI Provider (required — set one)
 AI_PROVIDER=gemini              # "gemini" | "openai" | "anthropic" | "deepseek"
 GEMINI_API_KEY=...              # Required if AI_PROVIDER=gemini
-OPENAI_API_KEY=...              # Required if AI_PROVIDER=openai or deepseek
+OPENAI_API_KEY=...              # Required if AI_PROVIDER=openai
 ANTHROPIC_API_KEY=...           # Required if AI_PROVIDER=anthropic
 DEEPSEEK_API_KEY=...            # Required if AI_PROVIDER=deepseek
 

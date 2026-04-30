@@ -462,12 +462,12 @@ const TIER_LIMITS = {
 
 | Provider  | SDK                         | Default Model                   | Embeddings           |
 | :-------- | :-------------------------- | :------------------------------ | :------------------- |
-| Gemini    | `@google/genai` v1.38.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
-| OpenAI    | `openai` v6.27.0            | `gpt-5-nano-2025-08-07`         | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.90.0 | `claude-sonnet-4-5`             | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.27.0            | `deepseek-chat` (V3.2)          | ❌ Requires fallback |
+| Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
+| OpenAI    | `openai` v6.35.0            | `gpt-4.1-nano`                  | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6`             | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-pro`               | ❌ Requires fallback |
 
-**Factory:** `getAIProvider()` reads `AI_PROVIDER` env var. `getEmbeddingProvider()` reads `EMBEDDING_PROVIDER` (defaults to `AI_PROVIDER` if supported). `isAIEnabled()` checks all provider API keys.
+**Factory:** `getAIProvider()` validates `AI_PROVIDER` before SDK construction. `getEmbeddingProvider()` validates `EMBEDDING_PROVIDER` and defaults to `AI_PROVIDER` only when that provider supports embeddings. `isAIEnabled()` checks the selected provider key and returns `false` for unknown provider names.
 
 **RAG Pipeline:** `getEmbeddingProvider().generateEmbedding()` → `searchKnowledgeBase()` via Supabase RPC → pgvector IVFFlat index
 
@@ -493,11 +493,11 @@ const TIER_LIMITS = {
 
 ## Email Architecture
 
-**Factory pattern** — `getEmailProvider()` reads `EMAIL_PROVIDER` env var (`sendgrid` | `resend` | `postmark` | `brevo`). Automatic fallback: SendGrid → Resend → Postmark → Brevo.
+**Factory pattern** — `getEmailProvider()` validates `EMAIL_PROVIDER` (`sendgrid` | `resend` | `postmark` | `brevo`). If the selected provider is not configured, fallback checks configured keys in this order: SendGrid → Resend → Postmark → Brevo. Provider send failures return to the caller; they do not silently hop to another service.
 
-**4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.8.0), Postmark (native `fetch`), Brevo (`@getbrevo/brevo` v5.0.4)
+**4 Providers:** SendGrid (`@sendgrid/mail` v8.1.6), Resend (`resend` v6.12.2), Postmark (`postmark` v4.0.7 `ServerClient`), Brevo (`@getbrevo/brevo` v5.0.4)
 
-**Provider imports:** `getEmailProvider()` lazy-loads adapters with canonical `@/lib/email/providers/*` imports. Do not use relative dynamic imports for provider adapters; Vitest mocks and runtime provider selection depend on matching module identity.
+**Provider imports:** `getEmailProvider()` lazy-loads adapters through `loadEmailProvider()` with canonical `@/lib/email/providers/*` imports. Do not use relative dynamic imports for provider adapters; Vitest mocks and runtime provider selection depend on matching module identity.
 
 **13 Templates:** welcome, passwordReset, subscriptionConfirmed, paymentReceipt, trialExpiring, contactNotification, purchaseConfirmation, waitlistApproved, onboardingDay3, orgMemberJoined, creditsLow, paymentFailed, weeklyDigest
 
@@ -513,9 +513,11 @@ const TIER_LIMITS = {
 
 **9 Providers:** DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
 
-**Switch:** `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var. Async `import()` factory — only active provider loaded.
+**Switch:** `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var. `getAnalyticsAdapter()` stays SSR-safe and consent-aware; client SDKs/scripts run only after `isAnalyticsEnabled()` and `hasAnalyticsConsent()` both pass.
 
 **Pre-built events:** `trackSignup()`, `trackCheckout()`, `trackPageView()`, `identifyUser()`, `resetAnalytics()`
+
+**Consent/CSP contract:** Use `lib/analytics/consent.ts` to set or read analytics consent. Mount third-party scripts only through `components/providers/analytics-provider.tsx` and `next/script`. DataFast requires both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`. Sentry Session Replay remains disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`.
 
 > 📖 **Deep Dive:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) — provider-specific security, token validation
 
@@ -685,6 +687,9 @@ NEXT_PUBLIC_APP_URL
 # Rate Limiting: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
 # Background Jobs: QSTASH_TOKEN + signing keys
 # Monitoring: SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
+# Analytics: NEXT_EXTERNAL_ANALYTICS_PROVIDER, provider-specific public keys
+#            DataFast requires NEXT_PUBLIC_DATAFAST_WEBSITE_ID + NEXT_PUBLIC_DATAFAST_DOMAIN
+#            Sentry Replay requires NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true
 ```
 
 > 📖 **Full list:** [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)

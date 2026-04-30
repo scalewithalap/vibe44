@@ -161,7 +161,7 @@ NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast
 
 | Provider  | Env Var(s)                              | Integration |
 | :-------- | :-------------------------------------- | :---------- |
-| DataFast  | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID`       | CDN         |
+| DataFast  | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` + `NEXT_PUBLIC_DATAFAST_DOMAIN` | CDN         |
 | GA4       | `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | CDN         |
 | Mixpanel  | `NEXT_PUBLIC_MIXPANEL_TOKEN`            | NPM         |
 | PostHog   | `NEXT_PUBLIC_POSTHOG_KEY` + `HOST`      | NPM         |
@@ -171,7 +171,7 @@ NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast
 | Vercel    | — (auto)                                | NPM         |
 | Vemetric  | `NEXT_PUBLIC_VEMETRIC_TOKEN`            | NPM         |
 
-`<AnalyticsProvider />` in `app/layout.tsx` handles injection.
+`<AnalyticsProvider />` in `app/layout.tsx` handles injection. It does not mount third-party scripts or emit page events until `lib/analytics/consent.ts` records explicit analytics consent. DataFast also requires `NEXT_PUBLIC_DATAFAST_DOMAIN`; Sentry Session Replay remains disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`.
 
 ---
 
