@@ -9,6 +9,7 @@ node_modules/
 
 # dependencies
 packages/setup-wizard/node_modules/
+packages/setup-wizard/dist/
 /.pnp
 .pnp.*
 .yarn/*

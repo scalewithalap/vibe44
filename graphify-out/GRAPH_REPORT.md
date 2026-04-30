@@ -1,7 +1,7 @@
 # Graph Report - agentnative-dev  (2026-05-01)
 
 ## Corpus Check
-- 673 files · ~511,873 words
+- 673 files · ~511,881 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

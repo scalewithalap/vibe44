@@ -19,9 +19,12 @@ export const BRAND = "setup-wizard";
 export const VERSION = "1.0.0";
 
 const LOGO = [
-  pc.cyan("  ╦  ╦ ╦ ╔╗  ╔═╗ ╦ ╦ ╦ ╦"),
-  pc.cyan("  ╚╗╔╝ ║ ╠╩╗ ║╣  ╚═╣ ╚═╣"),
-  pc.cyan("   ╚╝  ╩ ╚═╝ ╚═╝   ╩   ╩"),
+  pc.cyan("  ██╗   ██╗██╗██████╗ ███████╗██╗  ██╗██╗  ██╗"),
+  pc.cyan("  ██║   ██║██║██╔══██╗██╔════╝██║  ██║██║  ██║"),
+  pc.cyan("  ██║   ██║██║██████╔╝█████╗  ███████║███████║"),
+  pc.cyan("  ╚██╗ ██╔╝██║██╔══██╗██╔══╝  ╚════██║╚════██║"),
+  pc.cyan("   ╚████╔╝ ██║██████╔╝███████╗     ██║     ██║"),
+  pc.cyan("    ╚═══╝  ╚═╝╚═════╝ ╚══════╝     ╚═╝     ╚═╝"),
 ].join("\n");
 
 export const INTRO_BANNER = `\n${LOGO}\n${pc.dim(`  setup-wizard v${VERSION}`)}\n`;

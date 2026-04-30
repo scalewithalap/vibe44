@@ -4,6 +4,7 @@
 /node_modules
 node_modules/
 packages/setup-wizard/node_modules/
+packages/setup-wizard/dist/
 /.pnp
 .pnp.*
 .yarn/*

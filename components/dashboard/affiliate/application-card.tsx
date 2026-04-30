@@ -100,12 +100,12 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
             }
           }}
         >
-          <SelectTrigger className="h-12 w-full rounded-xl bg-white/50 dark:bg-white/5">
+          <SelectTrigger className="h-12! w-full rounded-lg bg-white/50 dark:bg-white/5">
             <SelectValue placeholder={t("payout.methodLabel")} />
           </SelectTrigger>
           <SelectContent>
             {payoutMethods.map((method) => (
-              <SelectItem key={method} value={method}>
+              <SelectItem key={method} value={method} className="cursor-pointer">
                 {(t as DynamicT)(`payout.methods.${method}`)}
               </SelectItem>
             ))}
@@ -121,7 +121,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
           required
         />
       </div>
-      <p className="text-xs text-muted-foreground font-body">
+      <p className="text-sm text-muted-foreground font-body">
         {t("payout.help")}
       </p>
     </div>
@@ -174,7 +174,7 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               <Button
                 type="submit"
                 size="lg"
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 px-8 shadow-xl transition-transform active:scale-95"
+                className="mt-4 rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 px-8 shadow-xl transition-transform active:scale-95"
                 disabled={isPending}
               >
                 {t("buttons.reapply")}
@@ -216,12 +216,12 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               </p>
             </div>
 
-            <form className="space-y-4 pt-2" onSubmit={onSubmit}>
+            <form className="space-y-4" onSubmit={onSubmit}>
               {renderPayoutFields()}
               <Button
                 type="submit"
                 size="lg"
-                className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 min-w-xs text-lg shadow-xl shadow-foreground/10 transition-transform active:scale-95"
+                className="mt-4 rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 min-w-xs text-lg shadow-xl shadow-foreground/10 transition-transform active:scale-95"
                 disabled={isPending}
               >
                 {!isPending && <Rocket className="h-5 w-5 fill-background" />}
