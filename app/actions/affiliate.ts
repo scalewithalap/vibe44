@@ -20,7 +20,7 @@
  */
 
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import {
@@ -36,6 +36,7 @@ import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
 import { config } from "@/lib/config";
+import { CACHE_TAGS } from "@/lib/config/cache";
 import { isAffiliatesEnabled } from "@/lib/config/app";
 import { secureRandomString } from "@/lib/security/crypto";
 
@@ -43,14 +44,59 @@ import { secureRandomString } from "@/lib/security/crypto";
 // VALIDATION SCHEMAS
 // -----------------------------------------------------------------------------
 
+const affiliatePayoutMethods = config.affiliate.payoutMethods;
+
+export type AffiliatePayoutMethod = (typeof affiliatePayoutMethods)[number];
+
+export type ApplyForAffiliateInput = {
+  applicationNote?: string;
+  payoutMethod: AffiliatePayoutMethod;
+  payoutEmail: string;
+};
+
 const applyForAffiliateSchema = z.object({
   applicationNote: z.string().max(1000).trim().optional(),
+  payoutMethod: z.enum(affiliatePayoutMethods),
+  payoutEmail: z.email().max(255).trim().toLowerCase(),
 });
 
 const requestPayoutSchema = z.object({
-  paymentMethod: z.string().min(1).max(50),
-  paymentDetails: z.string().min(1).max(500),
+  paymentMethod: z.enum(affiliatePayoutMethods).optional(),
+  paymentDetails: z.email().max(255).trim().toLowerCase().optional(),
 });
+
+type AffiliateReferralSummary = {
+  id: string;
+  affiliateId: string;
+  referredUserId: string | null;
+  landingPage: string | null;
+  status: string | null;
+  commissionAmount: number | null;
+  clickedAt: Date | null;
+  signedUpAt: Date | null;
+  convertedAt: Date | null;
+  expiresAt: Date | null;
+};
+
+function revalidateAffiliateViews(): void {
+  revalidatePath("/dashboard/affiliate");
+  revalidatePath("/super-admin/affiliates");
+  revalidateTag(CACHE_TAGS.affiliates, "max");
+}
+
+function normalizeAffiliateApplicationInput(
+  input?: ApplyForAffiliateInput | string,
+) {
+  if (typeof input === "string") {
+    return { applicationNote: input };
+  }
+
+  return input ?? {};
+}
+
+function formatCurrencyFromCents(amountInCents: number): string {
+  return `$${(amountInCents / 100).toFixed(0)}`;
+}
 
 // -----------------------------------------------------------------------------
 // APPLY FOR AFFILIATE
@@ -60,14 +106,16 @@ const requestPayoutSchema = z.object({
  * Submit an affiliate application.
  */
 export async function applyForAffiliate(
-  applicationNote?: string,
+  input?: ApplyForAffiliateInput | string,
 ): Promise<ActionResult<{ affiliateId: string }>> {
   if (!isAffiliatesEnabled()) {
     return { success: false, error: "Feature disabled" };
   }
 
   const t = await getTranslations("Common.serverErrors");
-  const parsed = applyForAffiliateSchema.safeParse({ applicationNote });
+  const parsed = applyForAffiliateSchema.safeParse(
+    normalizeAffiliateApplicationInput(input),
+  );
   if (!parsed.success) {
     return {
       success: false,
@@ -112,11 +160,14 @@ export async function applyForAffiliate(
           .set({
             status: "pending",
             applicationNote: parsed.data.applicationNote,
+            payoutMethod: parsed.data.payoutMethod,
+            payoutEmail: parsed.data.payoutEmail,
             rejectionReason: null,
             updatedAt: new Date(),
           })
           .where(eq(affiliates.id, existing.id));
 
+        revalidateAffiliateViews();
         return { success: true, data: { affiliateId: existing.id } };
       }
     }
@@ -140,6 +191,8 @@ export async function applyForAffiliate(
             code,
             status: "pending",
             applicationNote: parsed.data.applicationNote,
+            payoutMethod: parsed.data.payoutMethod,
+            payoutEmail: parsed.data.payoutEmail,
           })
           .returning();
         affiliate = result;
@@ -183,7 +236,7 @@ export async function applyForAffiliate(
       });
     }
 
-    revalidatePath("/dashboard/affiliate");
+    revalidateAffiliateViews();
     return { success: true, data: { affiliateId: affiliate.id } };
   } catch (error) {
     console.error("[applyForAffiliate] Error:", error);
@@ -233,6 +286,8 @@ export async function getAffiliateStatus(): Promise<
         pendingEarnings: affiliates.pendingEarnings,
         applicationNote: affiliates.applicationNote,
         rejectionReason: affiliates.rejectionReason,
+        payoutMethod: affiliates.payoutMethod,
+        payoutEmail: affiliates.payoutEmail,
         approvedAt: affiliates.approvedAt,
         createdAt: affiliates.createdAt,
         updatedAt: affiliates.updatedAt,
@@ -268,7 +323,7 @@ export async function getAffiliateStats(): Promise<
     totalEarnings: number;
     pendingEarnings: number;
     conversionRate: number;
-    recentReferrals: (typeof referrals.$inferSelect)[];
+    recentReferrals: AffiliateReferralSummary[];
   }>
 > {
   const supabase = await createClient();
@@ -309,8 +364,6 @@ export async function getAffiliateStats(): Promise<
         id: referrals.id,
         affiliateId: referrals.affiliateId,
         referredUserId: referrals.referredUserId,
-        ipAddress: referrals.ipAddress,
-        userAgent: referrals.userAgent,
         landingPage: referrals.landingPage,
         status: referrals.status,
         commissionAmount: referrals.commissionAmount,
@@ -414,8 +467,8 @@ export async function getAffiliatePayouts(): Promise<
  * Request a payout for pending earnings.
  */
 export async function requestPayout(
-  paymentMethod: string,
-  paymentDetails: string,
+  paymentMethod?: AffiliatePayoutMethod,
+  paymentDetails?: string,
 ): Promise<ActionResult<{ payoutId: string }>> {
   const t = await getTranslations("Common.serverErrors");
   const parsed = requestPayoutSchema.safeParse({
@@ -446,6 +499,8 @@ export async function requestPayout(
         id: affiliates.id,
         status: affiliates.status,
         pendingEarnings: affiliates.pendingEarnings,
+        payoutMethod: affiliates.payoutMethod,
+        payoutEmail: affiliates.payoutEmail,
       })
       .from(affiliates)
       .where(eq(affiliates.userId, effectiveUserId));
@@ -457,9 +512,25 @@ export async function requestPayout(
 
     // Quick pre-check (non-transactional — avoids opening a transaction for
     // requests that are clearly below the threshold)
-    if ((affiliate.pendingEarnings ?? 0) < 5000) {
+    const minimumPayoutThreshold =
+      config.affiliate.minimumPayoutThresholdInCents;
+
+    if ((affiliate.pendingEarnings ?? 0) < minimumPayoutThreshold) {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");
-      return { success: false, error: tDash("minPayout") };
+      return {
+        success: false,
+        error: tDash("minPayout", {
+          amount: formatCurrencyFromCents(minimumPayoutThreshold),
+        }),
+      };
+    }
+
+    const payoutMethod = parsed.data.paymentMethod ?? affiliate.payoutMethod;
+    const payoutEmail = parsed.data.paymentDetails ?? affiliate.payoutEmail;
+
+    if (!payoutMethod || !payoutEmail) {
+      const tDash = await getTranslations("Dashboard.Affiliate.errors");
+      return { success: false, error: tDash("payoutDetailsRequired") };
     }
 
     // Serializable transaction: atomically read the current balance,
@@ -478,7 +549,7 @@ export async function requestPayout(
           .where(
             and(
               eq(affiliates.id, affiliate.id),
-              gte(affiliates.pendingEarnings, 5000),
+              gte(affiliates.pendingEarnings, minimumPayoutThreshold),
             ),
           );
 
@@ -505,8 +576,8 @@ export async function requestPayout(
             affiliateId: affiliate.id,
             amount: deductedAmount,
             status: "pending",
-            paymentMethod: parsed.data.paymentMethod,
-            paymentDetails: parsed.data.paymentDetails,
+            paymentMethod: payoutMethod,
+            paymentDetails: payoutEmail,
           })
           .returning();
 
@@ -524,7 +595,12 @@ export async function requestPayout(
 
     if (!txResult.success) {
       const tDash = await getTranslations("Dashboard.Affiliate.errors");
-      return { success: false, error: tDash("minPayout") };
+      return {
+        success: false,
+        error: tDash("minPayout", {
+          amount: formatCurrencyFromCents(minimumPayoutThreshold),
+        }),
+      };
     }
 
     const { payout, deductedAmount: pendingAmount } = txResult;
@@ -548,7 +624,7 @@ export async function requestPayout(
       });
     }
 
-    revalidatePath("/dashboard/affiliate");
+    revalidateAffiliateViews();
     return { success: true, data: { payoutId: payout.id } };
   } catch (error) {
     captureError(error, "requestPayout");
@@ -591,9 +667,11 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
     }
 
     const baseUrl = config.app.url;
-    const link = `${baseUrl}?ref=${affiliate.code}`;
+    const link = new URL("/api/affiliate/track", baseUrl);
+    link.searchParams.set("ref", affiliate.code);
+    link.searchParams.set("redirect", "/");
 
-    return { success: true, data: link };
+    return { success: true, data: link.toString() };
   } catch (error) {
     console.error("[getAffiliateLink] Error:", error);
     return { success: false, error: t("generic") };

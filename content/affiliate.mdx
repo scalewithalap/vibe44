@@ -1,67 +1,65 @@
 ---
 title: Affiliate Program
-description: Earn commissions by referring others. Track clicks, signups, conversions, and payouts.
+description: Earn commissions by referring users through tracked, privacy-minimized referral links.
 ---
 
 # Affiliate Program
 
-Join our affiliate program and earn commissions for every person you refer who signs up and subscribes to a paid plan.
+Join the affiliate program to earn commissions when referred users create an account and subscribe to a paid plan.
 
 ## How It Works
 
-1. **Get your referral link** — A unique link tied to your account.
-2. **Share it** — Send it to friends, colleagues, or your audience.
-3. **Earn commissions** — When someone clicks your link, signs up, and subscribes to a paid plan, you earn a commission. The system tracks the full **click → signup → purchase** attribution chain.
+1. **Apply from the dashboard** - Go to **Dashboard -> Affiliate** and submit the affiliate application with a Wise, PayPal, or Payoneer payout email.
+2. **Use the tracked referral link** - Approved affiliates receive a link that routes through `/api/affiliate/track?ref=<code>&redirect=/`.
+3. **Share the link** - Send it through your own channels, content, or direct recommendations.
+4. **Earn commissions** - A commission is credited only after the tracked referral signs up and completes a paid checkout.
+
+The system tracks the full **click -> signup -> purchase** attribution chain. Referral cookies last 30 days.
 
 ## Getting Started
 
-1. Go to **Dashboard → Affiliate**.
-2. Your unique referral link is displayed at the top.
-3. Click **Copy Link** to copy it to your clipboard.
-
-## Sharing Your Link
-
-Share your referral link anywhere:
-
-- Social media posts
-- Blog articles
-- Email newsletters
-- Direct messages
-
-> **Tip:** Adding context about why you recommend the platform increases conversion rates.
+1. Go to **Dashboard -> Affiliate**.
+2. Submit the affiliate application with a payout provider and payout email.
+3. Wait for super-admin approval.
+4. Copy the generated tracking link after approval.
 
 ## Tracking Referrals
 
 Your affiliate dashboard shows:
 
-| Metric            | Description                                          |
-| ----------------- | ---------------------------------------------------- |
-| **Total Clicks**  | How many people clicked your referral link           |
-| **Sign Ups**      | How many clicked and created an account              |
-| **Conversions**   | How many signed up and subscribed to a paid plan     |
-| **Earnings**      | Your total commission earned                         |
-| **Payout Status** | Current status of your payouts (pending, processing) |
+| Metric | Description |
+| :----- | :---------- |
+| **Total Clicks** | Count of accepted tracking endpoint visits |
+| **Sign Ups** | Count of tracked visitors that create an account |
+| **Conversions** | Count of tracked users that subscribe to a paid plan |
+| **Earnings** | Total commission earned |
+| **Payout Status** | Status of requested payouts |
+
+## Fraud And Attribution Controls
+
+- Self-referrals are not commissionable.
+- Expired referrals are marked expired before commission crediting.
+- Non-positive payment amounts are rejected before commission calculation.
+- Affiliate conversion receives the buyer user ID from payment webhook handlers.
+- Raw IP addresses and browser user agents are hashed before storage.
+- Affiliate-facing stats do not expose raw tracking identifiers.
 
 ## Payouts
 
-- Commissions are tracked in real time on your affiliate dashboard.
-- Payout details and schedule are outlined in the affiliate terms.
-- Minimum payout thresholds may apply.
-- Payout status tracking is available directly on your dashboard.
+- Minimum payout threshold: configured by `config.affiliate.minimumPayoutThresholdInCents` in `lib/config/app.ts` (currently 10,000 cents / $100.00).
+- Payout profile: affiliates provide a Wise, PayPal, or Payoneer email during registration; the selected method and email are stored on the `affiliates` row and copied into each payout request.
+- Payout requests atomically deduct pending earnings and create a payout record in a serializable transaction.
+- Super-admin payout processing can complete only payouts that are still `pending`.
+- Payout status is visible in the affiliate dashboard.
 
-## Privacy & GDPR
+## Guidelines
 
-Your referral link tracks clicks, but all **IP addresses are anonymized** using SHA-256 hashing before storage. No personally identifiable information is stored about the people who click your link — just the click event for attribution.
+- Share the link only through your own channels and content.
+- Write honest recommendations.
+- Do not spam, mislead users, create fake accounts, or self-refer.
 
-## Affiliate Guidelines
-
-- ✅ Share your link on your own channels and content.
-- ✅ Write honest reviews and recommendations.
-- ❌ Do not use spam or misleading tactics.
-- ❌ Do not create fake accounts or self-refer.
-
-Violation of these guidelines may result in removal from the affiliate program.
+Violation of these guidelines can result in suspension or removal from the affiliate program.
 
 ## Availability
 
-The affiliate program is available to all users with an active account when the feature is enabled. You do not need a paid plan to participate — you just need to be logged in.
+The affiliate program is available to authenticated users when `isAffiliatesEnabled()` returns true. A paid plan is not required to apply.

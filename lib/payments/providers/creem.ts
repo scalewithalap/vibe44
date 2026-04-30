@@ -552,7 +552,7 @@ export class CreemProvider implements PaymentProvider {
         }
 
         if (referralId && amount > 0) {
-          await convertAffiliateReferral(referralId, amount);
+          await convertAffiliateReferral(referralId, amount, userId || undefined);
         }
 
         // Create invoice record

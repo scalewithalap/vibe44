@@ -45,15 +45,15 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 
 Built this yourself? Here's what you'd pay for each module separately:
 
-| Component                     | Market Value | Why                                                           |     |
-| :---------------------------- | :----------- | :------------------------------------------------------------ | --- |
-| **Enterprise Auth (RBAC)**    | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |
-| **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |     |
-| **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |
-| **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |     |
-| **super-admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |
-| **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |     |
-| **Total Value**               | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |
+| Component                       | Market Value | Why                                                           |     |
+| :------------------------------ | :----------- | :------------------------------------------------------------ | --- |
+| **Enterprise Auth (RBAC)**      | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |
+| **Universal Payment Adapter**   | $2,000+      | Unified interface for 5 providers. Months saved.              |     |
+| **AI Chat + RAG Pipeline**      | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |
+| **ElevenLabs Voice**            | $800+        | Real-time TTS/STT with audio wave visualization               |     |
+| **super-admin Dashboard & CMS** | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |
+| **OWASP Security Audit**        | $3,000+      | Published PDF for enterprise sales closings                   |     |
+| **Total Value**                 | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |
 
 ---
 
@@ -212,7 +212,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language                  |
 | **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                            |
 | **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT    | Voice conversations with speech output and ElevenLabs transcription |
-| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                             |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                       |
 | **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records         |
 | **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                          |
 | **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards             |
@@ -224,10 +224,12 @@ Complete AI support infrastructure — chat to knowledge base:
 
 Built-in referral tracking with full attribution:
 
-- 📊 **Click Tracking** — `affiliates` table with unique referral codes
-- 💰 **Conversion Attribution** — `referrals` links to signups and purchases
-- 💳 **Payout Management** — `affiliate_payouts` with status tracking
-- 📈 **Dashboard** — Affiliates view their performance metrics
+- **Tracked Links** - approved affiliates use `/api/affiliate/track` links that set 30-day attribution cookies before redirect.
+- **Conversion Attribution** - payment providers pass referral ID and buyer user ID so self-referrals and expired referrals are rejected before commission credit.
+- **Privacy-Minimized Clicks** - IP addresses and browser user agents are hashed before referral persistence.
+- **Payout Profile** - affiliates select Wise, PayPal, or Payoneer during registration; payout method and email are stored on `affiliates`.
+- **Payout Management** - `affiliate_payouts` uses the stored payout profile, `config.affiliate.minimumPayoutThresholdInCents`, serializable deduction, and pending-only completion.
+- **Dashboard** - affiliates view performance metrics without raw tracking identifiers.
 
 ### 📊 Dashboard Analytics
 
@@ -277,13 +279,13 @@ Security isn't a feature you add later. It's in every layer:
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done; administrative bypassing restricted to secure server actions                                                                                                                     | MFA bypass                                               |
 | **WebAuthn Auditing**    | Challenge lifecycle persistence (`status`) creates immutable audit trails for passkey events                                                                                                                                     | Repudiation of authentication events                     |
 | **CSRF Protection**      | HMAC-bound double-submit cookie with root-level client context, authenticated page-route token seeding, `csrfFetch()` for browser mutations, and same-origin oRPC CSRF headers; guest chat remains public only without a session | Cross-site request forgery                               |
-| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time super-admin/target revalidation                                                                                                                                              | Local cookie tampering and stale target privilege drift  |
+| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time super-admin/target revalidation                                                                                                                                        | Local cookie tampering and stale target privilege drift  |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs                                                                                                                                       | Server-Side Request Forgery                              |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                                                                                                                                                            | Cross-site scripting (XSS)                               |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code                                                                                                                                                                   | Predictable token generation                             |
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                                                                                                                                                                                       | Credit inflation via negatives                           |
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                                                                                                                                                                                    | Privilege escalation                                     |
-| **Cursor Pagination**    | All super-admin queries cursor-based                                                                                                                                                                                                   | Memory exhaustion                                        |
+| **Cursor Pagination**    | All super-admin queries cursor-based                                                                                                                                                                                             | Memory exhaustion                                        |
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK                                                                                                                                                                         | User-fabricated or negative invoices                     |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder; upload object extensions derive from validated MIME type                                                                                                                             | Cross-user file uploads and active-content confusion     |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                                                                                                                                                              | Deploying broken code                                    |
@@ -393,23 +395,23 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer           | Technology                                                  | Why                                                                                                                                                     |
-| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Framework**   | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                            |
-| **Styling**     | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                                           |
-| **Language**    | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                                         |
-| **Database**    | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                            |
-| **ORM**         | Drizzle ORM                                                 | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                                                      |
-| **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                       |
-| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                                          |
-| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                           |
-| **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                               |
-| **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                           |
-| **Queue**       | Upstash QStash                                              | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                                                             |
-| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after analytics consent and CSP allowlisting.        |
-| **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                       |
-| **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                                 |
-| **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.             |
+| Layer           | Technology                                                  | Why                                                                                                                                               |
+| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Framework**   | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                      |
+| **Styling**     | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                                     |
+| **Language**    | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                                   |
+| **Database**    | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                      |
+| **ORM**         | Drizzle ORM                                                 | ~7.4KB gzipped. Type-safe. SQL-like syntax.`drizzle-kit push` for instant updates.                                                                |
+| **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                 |
+| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                                   |
+| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                    |
+| **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                         |
+| **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                     |
+| **Queue**       | Upstash QStash                                              | Serverless background jobs. At-least-once delivery. Vercel Edge compatible.                                                                       |
+| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after analytics consent and CSP allowlisting. |
+| **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                 |
+| **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                           |
+| **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.       |
 
 ---
 
@@ -659,8 +661,8 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **Dashboard Analytics**     |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **oRPC Type-Safe API**      |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |                            ✅                            |       ❌       |       ❌       |       ❌       |    ❌     |
-| **super-admin Dashboard**         |                 ✅ Full + Impersonation                  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 865+ test definitions across 75+ unit test files + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
+| **super-admin Dashboard**   |                 ✅ Full + Impersonation                  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
+| **E2E + Unit Tests + CI**   | ✅ 885+ test definitions across 80+ unit test files + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |                     ✅ Edge + Redis                      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |                  ✅ Stripe-native + DB                   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 

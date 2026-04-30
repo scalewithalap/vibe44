@@ -461,7 +461,7 @@ export class StripeProvider implements PaymentProvider {
       // Convert affiliate referral for subscription first payment
       if (referralId) {
         const amount = session.amount_total || 0;
-        await convertAffiliateReferral(referralId, amount);
+        await convertAffiliateReferral(referralId, amount, userId);
       }
     } else if (session.mode === "payment") {
       // One-time payment mode - grant tier access + save purchase
@@ -571,7 +571,7 @@ export class StripeProvider implements PaymentProvider {
 
     // Convert affiliate referral if present
     if (referralId && amount > 0) {
-      await convertAffiliateReferral(referralId, amount);
+      await convertAffiliateReferral(referralId, amount, userId);
     }
 
     // Create invoice record

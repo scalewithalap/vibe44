@@ -12,10 +12,19 @@
 
 "use client";
 
-import { useTransition } from "react";
+import { type SyntheticEvent, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { FloatingLabelInput } from "@/components/ui/floating-label-input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Clock,
   Rocket,
@@ -25,9 +34,23 @@ import {
   LineChart,
 } from "lucide-react";
 import { m } from "motion/react";
+import {
+  applyForAffiliate,
+  type AffiliatePayoutMethod,
+} from "@/app/actions/affiliate";
 
 interface ApplicationCardProps {
   initialStatus: string | null;
+}
+
+type DynamicT = (key: string) => string;
+
+const payoutMethods: AffiliatePayoutMethod[] = ["wise", "paypal", "payoneer"];
+
+function isAffiliatePayoutMethod(
+  value: string,
+): value is AffiliatePayoutMethod {
+  return payoutMethods.some((method) => method === value);
 }
 
 /**
@@ -36,15 +59,73 @@ interface ApplicationCardProps {
 export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
   const status = initialStatus ?? "none";
   const [isPending, startTransition] = useTransition();
+  const [payoutMethod, setPayoutMethod] =
+    useState<AffiliatePayoutMethod>("wise");
+  const [payoutEmail, setPayoutEmail] = useState("");
+  const router = useRouter();
   const t = useTranslations("Dashboard.Affiliate.application");
+  const tCommon = useTranslations("Common");
 
-  const onSubmit = () => {
+  const submitApplication = () => {
     startTransition(async () => {
-      // simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const result = await applyForAffiliate({
+        payoutMethod,
+        payoutEmail,
+      });
+      if (!result.success) {
+        toast.error(result.error || tCommon("errorGeneric"));
+        return;
+      }
+
       toast.success(t("toasts.submitted"));
+      router.refresh();
     });
   };
+
+  const onSubmit = (
+    event: SyntheticEvent<HTMLFormElement, SubmitEvent>,
+  ) => {
+    event.preventDefault();
+    submitApplication();
+  };
+
+  const renderPayoutFields = () => (
+    <div className="space-y-3">
+      <div className="grid gap-3 sm:grid-cols-[180px_1fr]">
+        <Select
+          value={payoutMethod}
+          onValueChange={(value) => {
+            if (isAffiliatePayoutMethod(value)) {
+              setPayoutMethod(value);
+            }
+          }}
+        >
+          <SelectTrigger className="h-12 w-full rounded-xl bg-white/50 dark:bg-white/5">
+            <SelectValue placeholder={t("payout.methodLabel")} />
+          </SelectTrigger>
+          <SelectContent>
+            {payoutMethods.map((method) => (
+              <SelectItem key={method} value={method}>
+                {(t as DynamicT)(`payout.methods.${method}`)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <FloatingLabelInput
+          id={`affiliate-payout-email-${status}`}
+          type="email"
+          label={t("payout.emailLabel")}
+          value={payoutEmail}
+          onChange={(event) => setPayoutEmail(event.target.value)}
+          autoComplete="email"
+          required
+        />
+      </div>
+      <p className="text-xs text-muted-foreground font-body">
+        {t("payout.help")}
+      </p>
+    </div>
+  );
 
   if (status === "pending") {
     return (
@@ -88,15 +169,18 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
             <p className="text-lg text-muted-foreground font-body max-w-md mx-auto leading-relaxed mb-8">
               {t("rejectedDesc")}
             </p>
-            <Button
-              size="lg"
-              className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 px-8 shadow-xl transition-transform active:scale-95"
-              onClick={onSubmit}
-              disabled={isPending}
-            >
-              {t("buttons.reapply")}
+            <form className="space-y-4" onSubmit={onSubmit}>
+              {renderPayoutFields()}
+              <Button
+                type="submit"
+                size="lg"
+                className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 px-8 shadow-xl transition-transform active:scale-95"
+                disabled={isPending}
+              >
+                {t("buttons.reapply")}
               {isPending && <span className="ml-0.5 animate-spin">⏳</span>}
-            </Button>
+              </Button>
+            </form>
           </div>
         </m.div>
       </div>
@@ -132,18 +216,19 @@ export function ApplicationCard({ initialStatus }: ApplicationCardProps) {
               </p>
             </div>
 
-            <div className="pt-4">
+            <form className="space-y-4 pt-2" onSubmit={onSubmit}>
+              {renderPayoutFields()}
               <Button
+                type="submit"
                 size="lg"
                 className="rounded-full bg-foreground text-background hover:bg-foreground/90 font-semibold h-12 min-w-xs text-lg shadow-xl shadow-foreground/10 transition-transform active:scale-95"
-                onClick={onSubmit}
                 disabled={isPending}
               >
                 {!isPending && <Rocket className="h-5 w-5 fill-background" />}
                 {t("buttons.join")}
                 {isPending && <span className="ml-0.5 animate-spin">⏳</span>}
               </Button>
-            </div>
+            </form>
           </div>
         </m.div>
 

@@ -25,9 +25,9 @@
 | `organizations`            | Multi-tenant teams            | `name`, `slug`, `owner_id`, `max_members`, `seat_count`               |
 | `org_members`              | Organization membership       | `org_id`, `user_id`, `role` (owner/admin/member)                      |
 | `org_invitations`          | Pending invites               | `email`, `token`, `status`, `expires_at`                              |
-| `affiliates`               | Affiliate partners            | `code`, `commission_rate`, `total_earnings`                           |
-| `referrals`                | Click/conversion tracking     | `affiliate_id`, `status`, `commission_amount`                         |
-| `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`                                  |
+| `affiliates`               | Affiliate partners            | `code`, `commission_rate`, `total_earnings`, `payout_method`, `payout_email` |
+| `referrals`                | Click/conversion tracking     | `affiliate_id`, `referred_user_id`, `status`, `commission_amount`, hashed `ip_address` / `user_agent` |
+| `affiliate_payouts`        | Payout records                | `amount`, `status`, `payment_method`; admin completion updates `pending` rows only |
 | `api_usage_logs`           | API request analytics         | `endpoint`, `method`, `status_code`, `response_time_ms`               |
 | `webhook_logs`             | Webhook idempotency           | `event_id`, `provider`, `status`, `attempts`                          |
 | `tier_credits`             | Credit limit mirror           | `tier_id`, `credits_limit`                                            |

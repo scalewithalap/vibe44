@@ -480,7 +480,7 @@ export class PolarProvider implements PaymentProvider {
 
         // Convert affiliate referral if present
         if (referralId && amount && amount > 0) {
-          await convertAffiliateReferral(referralId, amount);
+          await convertAffiliateReferral(referralId, amount, userId);
         }
       } catch (error) {
         log.error("[PolarProvider] Failed to grant tier access:", error);

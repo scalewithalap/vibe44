@@ -56,6 +56,8 @@ export async function getAffiliateApplications(
       code: string;
       status: string | null;
       applicationNote: string | null;
+      payoutMethod: string | null;
+      payoutEmail: string | null;
       createdAt: string | null;
     }>;
     nextCursor: string | null;
@@ -103,6 +105,8 @@ export async function getAffiliateApplications(
         code: affiliates.code,
         status: affiliates.status,
         applicationNote: affiliates.applicationNote,
+        payoutMethod: affiliates.payoutMethod,
+        payoutEmail: affiliates.payoutEmail,
         createdAt: affiliates.createdAt,
       })
       .from(affiliates)
@@ -315,7 +319,7 @@ export async function processAffiliatePayout(
       return { success: false, error: t("invalidRequest") };
     }
 
-    await db
+    const [payout] = await db
       .update(affiliatePayouts)
       .set({
         status: "completed",
@@ -324,9 +328,23 @@ export async function processAffiliatePayout(
         processedAt: new Date(),
         completedAt: new Date(),
       })
-      .where(eq(affiliatePayouts.id, parsed.data.payoutId));
+      .where(
+        and(
+          eq(affiliatePayouts.id, parsed.data.payoutId),
+          eq(affiliatePayouts.status, "pending"),
+        ),
+      )
+      .returning({
+        id: affiliatePayouts.id,
+        affiliateId: affiliatePayouts.affiliateId,
+      });
+
+    if (!payout) {
+      return { success: false, error: t("payoutNotProcessable") };
+    }
 
     revalidateAffiliateAdminViews();
+    revalidatePath("/dashboard/affiliate");
 
     return { success: true, data: undefined };
   } catch (error) {

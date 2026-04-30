@@ -9,7 +9,6 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { trackReferralClick } from "@/lib/affiliate/internal";
 import { isDevMode } from "@/lib/config";
 import { getClientIp } from "@/lib/utils";
@@ -26,19 +25,27 @@ function sanitizeRedirectUrl(url: string): string {
   // Default to home page
   if (!url) return "/";
 
+  const decodedUrl = (() => {
+    try {
+      return decodeURIComponent(url);
+    } catch {
+      return url;
+    }
+  })();
+
   // Block any URL that doesn't start with /
-  if (!url.startsWith("/")) return "/";
+  if (!decodedUrl.startsWith("/")) return "/";
 
   // Block protocol-relative URLs (//evil.com)
-  if (url.startsWith("//")) return "/";
+  if (decodedUrl.startsWith("//")) return "/";
 
   // Block URLs with encoded characters that could bypass checks
-  if (url.includes("%2F%2F") || url.includes("%5C")) return "/";
+  if (decodedUrl.includes("//") || decodedUrl.includes("\\")) return "/";
 
-  // Block backslash (some browsers normalize to forward slash)
-  if (url.includes("\\")) return "/";
+  // Block control characters and whitespace that can confuse redirect parsing.
+  if (/[\u0000-\u001F\u007F\s]/.test(decodedUrl)) return "/";
 
-  return url;
+  return decodedUrl;
 }
 
 /**
@@ -74,7 +81,7 @@ export async function GET(request: NextRequest) {
 
   // Get tracking info
   const userAgent = request.headers.get("user-agent") || undefined;
-  const landingPage = request.nextUrl.pathname;
+  const landingPage = redirectTo;
 
   // Track the click
   const result = await trackReferralClick(
@@ -89,10 +96,8 @@ export async function GET(request: NextRequest) {
 
   // Set affiliate cookie if tracking succeeded
   if (result.success && result.data?.referralId) {
-    const cookieStore = await cookies();
-
     // Set cookie for 30 days
-    cookieStore.set("affiliate_ref", code, {
+    response.cookies.set("affiliate_ref", code, {
       httpOnly: true,
       secure: !isDevMode(),
       sameSite: "lax",
@@ -100,7 +105,7 @@ export async function GET(request: NextRequest) {
       path: "/",
     });
 
-    cookieStore.set("referral_id", result.data.referralId, {
+    response.cookies.set("referral_id", result.data.referralId, {
       httpOnly: true,
       secure: !isDevMode(),
       sameSite: "lax",

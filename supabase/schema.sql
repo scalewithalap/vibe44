@@ -882,6 +882,8 @@ CREATE TABLE IF NOT EXISTS affiliates (
   pending_earnings INTEGER DEFAULT 0,
   application_note TEXT,
   rejection_reason TEXT,
+  payout_method TEXT CHECK (payout_method IN ('wise', 'paypal', 'payoneer')),
+  payout_email TEXT,
   approved_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()

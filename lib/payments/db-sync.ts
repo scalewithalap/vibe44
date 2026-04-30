@@ -92,13 +92,15 @@ export interface UpdateProfileData {
 /**
  * Invalidates billing-adjacent cache tags after provider-originated changes.
  *
- * Webhooks and portal reconciliation both flow through this module, so keeping
- * invalidation here prevents provider-specific handlers from drifting.
+ * Webhooks, portal reconciliation, and affiliate conversion all flow through
+ * this module, so keeping invalidation here prevents provider handlers from
+ * drifting.
  */
 function revalidateBillingCaches(): void {
   revalidateTag(CACHE_TAGS.billing, "max");
   revalidateTag(CACHE_TAGS.dashboard, "max");
   revalidateTag(CACHE_TAGS.user, "max");
+  revalidateTag(CACHE_TAGS.affiliates, "max");
 }
 
 // =============================================================================
@@ -1035,14 +1037,20 @@ export async function savePurchase(data: PurchaseRecord): Promise<string> {
  *
  * @param referralId - The referral ID from checkout metadata
  * @param paymentAmount - Payment amount in cents for commission calculation
+ * @param referredUserId - Buyer profile ID, when available, for self-referral protection
  */
 export async function convertAffiliateReferral(
   referralId: string,
   paymentAmount: number,
+  referredUserId?: string,
 ): Promise<void> {
   try {
     const { convertReferral } = await import("@/lib/affiliate/internal");
-    const result = await convertReferral(referralId, paymentAmount);
+    const result = await convertReferral(
+      referralId,
+      paymentAmount,
+      referredUserId,
+    );
 
     if (result.success) {
       log.debug(

@@ -4,21 +4,21 @@
 
 ## Audit Summary
 
-| Property            | Value                                    |
-| :------------------ | :--------------------------------------- |
-| Scope               | Full-stack: frontend, backend, database  |
-| Standard            | OWASP Top 10 (2025)                      |
-| Critical Issues     | 0                                        |
-| High Issues         | 0                                        |
-| Medium Issues       | 0                                        |
-| Low / Informational | 0 actionable                             |
-| Tables Audited      | 32                                       |
-| Server Actions      | 28                                       |
-| API Routes          | 21 (groups)                              |
-| Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 865+ test definitions across 75+ unit test files |
-| E2E Tests           | 9 suites (Playwright)                    |
-| Result              | **PASS — Zero Critical Vulnerabilities** |
+| Property            | Value                                            |
+| :------------------ | :----------------------------------------------- |
+| Scope               | Full-stack: frontend, backend, database          |
+| Standard            | OWASP Top 10 (2025)                              |
+| Critical Issues     | 0                                                |
+| High Issues         | 0                                                |
+| Medium Issues       | 0                                                |
+| Low / Informational | 0 actionable                                     |
+| Tables Audited      | 32                                               |
+| Server Actions      | 28                                               |
+| API Routes          | 21 (groups)                                      |
+| Webhook Endpoints   | 5 (one per payment provider)                     |
+| Unit Tests          | 885+ test definitions across 80+ unit test files |
+| E2E Tests           | 9 suites (Playwright)                            |
+| Result              | **PASS — Zero Critical Vulnerabilities**         |
 
 ---
 
@@ -69,7 +69,7 @@ All 32 tables have RLS enabled with data isolation policies.
 | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | User reads own data  | `USING ((select auth.uid()) = user_id)`                                                                                                                        |
 | User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                                                                                   |
-| Super-Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
+| Super-Admin override | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
 | Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))`                                                           |
 | Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
@@ -317,14 +317,14 @@ ingress layer that strips untrusted forwarding headers.
 
 ### Sensitive Data
 
-| Data             | Protection                                              |
-| :--------------- | :------------------------------------------------------ |
-| Passwords        | Argon2id (Supabase Auth) — never in app                 |
-| API keys         | SHA-256 hashed (`key_hash`), original shown once        |
-| Webhook secrets  | Env vars only — never in DB or client                   |
-| IP addresses     | SHA-256 hashing before affiliate storage (GDPR)         |
+| Data             | Protection                                                                                                                                              |
+| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Passwords        | Argon2id (Supabase Auth) — never in app                                                                                                                 |
+| API keys         | SHA-256 hashed (`key_hash`), original shown once                                                                                                        |
+| Webhook secrets  | Env vars only — never in DB or client                                                                                                                   |
+| IP addresses     | SHA-256 hashing before affiliate storage (GDPR)                                                                                                         |
 | PII in analytics | Email excluded from `trackSignup()`. Third-party analytics scripts/events require explicit analytics consent. Sentry PII and Session Replay are opt-in. |
-| Passkey keys     | Public key only — private key never leaves device       |
+| Passkey keys     | Public key only — private key never leaves device                                                                                                       |
 
 ### Pagination & Memory
 
@@ -378,8 +378,8 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 > OWASP A04:2025 — Cryptographic Failures
 
-| Secret                | Rotation                | Owner          | Notes                                |
-| :-------------------- | :---------------------- | :------------- | :----------------------------------- |
+| Secret                | Rotation                | Owner                | Notes                                |
+| :-------------------- | :---------------------- | :------------------- | :----------------------------------- |
 | `SUPABASE_SECRET_KEY` | On compromise           | Platform super-admin | Dashboard → Settings → API Keys      |
 | Stripe API key        | Quarterly / compromise  | Billing super-admin  | Dashboard → Developers → Roll        |
 | Creem API key         | Quarterly / compromise  | Billing super-admin  | Dashboard → API Settings             |
@@ -387,11 +387,11 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 | Dodo API key          | Quarterly / compromise  | Billing super-admin  | Dashboard → API Keys                 |
 | LemonSqueezy API key  | Quarterly / compromise  | Billing super-admin  | Dashboard → Settings → API           |
 | Webhook secrets (×5)  | On compromise           | Billing super-admin  | Update provider + env simultaneously |
-| `NEXT_AUTH_SECRET`    | On compromise           | DevOps         | Requires user re-authentication      |
-| `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
+| `NEXT_AUTH_SECRET`    | On compromise           | DevOps               | Requires user re-authentication      |
+| `CSRF_SECRET`         | On deploy (recommended) | DevOps               | No user impact — sessions valid      |
 | `GEMINI_API_KEY`      | On compromise           | AI super-admin       | Cloud Console → Credentials          |
 | Upstash Redis creds   | On compromise           | Platform super-admin | Upstash Console → Database           |
-| JWT signing key       | Managed by Supabase     | N/A            | Auto-rotated internally              |
+| JWT signing key       | Managed by Supabase     | N/A                  | Auto-rotated internally              |
 
 **Rotation Procedure:**
 
@@ -406,18 +406,18 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 ## 🧪 Testing Coverage
 
-| Suite         | Tool       | Files | Tests | Coverage                                                       |
-| :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit          | Vitest     |  75+ |  865+ | Actions, utilities, config, payments, auth, security, services |
-| E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
-| E2E: Super-Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
-| E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
-| E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection                                 |
-| E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members                                 |
-| E2E: Account  | Playwright |     1 |     — | Deletion, cleanup, session termination                         |
-| E2E: MFA      | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                            |
-| E2E: Passkeys | Playwright |     1 |     — | WebAuthn registration, security tab UI                         |
-| E2E: Example  | Playwright |     1 |     — | Template for new E2E tests                                     |
+| Suite            | Tool       | Files | Tests | Coverage                                                       |
+| :--------------- | :--------- | ----: | ----: | :------------------------------------------------------------- |
+| Unit             | Vitest     |   80+ |  885+ | Actions, utilities, config, payments, auth, security, services |
+| E2E: Auth        | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
+| E2E: Super-Admin | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
+| E2E: Billing     | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
+| E2E: Checkout    | Playwright |     1 |     — | Guest checkout, tier selection                                 |
+| E2E: Orgs        | Playwright |     1 |     — | Org CRUD, invitations, members                                 |
+| E2E: Account     | Playwright |     1 |     — | Deletion, cleanup, session termination                         |
+| E2E: MFA         | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                            |
+| E2E: Passkeys    | Playwright |     1 |     — | WebAuthn registration, security tab UI                         |
+| E2E: Example     | Playwright |     1 |     — | Template for new E2E tests                                     |
 
 ### CI Pipeline
 

@@ -93,7 +93,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
 
   const handleExportCSV = () => {
     if (filteredEntries.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = ["Email", "Name", "Status", "Source", "Signed Up"];
@@ -110,7 +110,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "Export successful");
+    toast.success(tCommon("exportSuccess"));
   };
 
   const handleDelete = async (id: string) => {
@@ -120,7 +120,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
       if (result.success) {
         setEntries(entries.filter((e) => e.id !== id));
         toast.success(
-          t("removedSuccess", { fallback: "Removed from waitlist" }),
+          t("removedSuccess"),
         );
       } else {
         toast.error(result.error || t("removeError"));
@@ -144,14 +144,14 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
               : e,
           ),
         );
-        toast.success(t("approveSuccess", { fallback: "Entry approved!" }));
+        toast.success(t("approveSuccess"));
       } else {
         toast.error(
-          result.error || t("genericError", { fallback: "Failed to approve" }),
+          result.error || t("genericError"),
         );
       }
     } catch {
-      toast.error(t("genericError", { fallback: "Failed to approve" }));
+      toast.error(t("genericError"));
     } finally {
       setLoadingId(null);
     }
@@ -165,14 +165,14 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
         setEntries(
           entries.map((e) => (e.id === id ? { ...e, status: "rejected" } : e)),
         );
-        toast.success(t("rejectSuccess", { fallback: "Entry rejected" }));
+        toast.success(t("rejectSuccess"));
       } else {
         toast.error(
-          result.error || t("genericError", { fallback: "Failed to reject" }),
+          result.error || t("genericError"),
         );
       }
     } catch {
-      toast.error(t("genericError", { fallback: "Failed to reject" }));
+      toast.error(t("genericError"));
     } finally {
       setLoadingId(null);
     }
@@ -186,7 +186,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
             variant="default"
             className="bg-green-500/10 text-green-500 hover:bg-green-500/20 shadow-none border-transparent"
           >
-            {t("statusApproved", { fallback: "Approved" })}
+            {t("statusApproved")}
           </Badge>
         );
       case "rejected":
@@ -195,13 +195,13 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
             variant="destructive"
             className="bg-destructive/10 text-destructive hover:bg-destructive/20 shadow-none border-transparent"
           >
-            {t("statusRejected", { fallback: "Rejected" })}
+            {t("statusRejected")}
           </Badge>
         );
       default:
         return (
           <Badge variant="secondary" className="shadow-none">
-            {t("statusPending", { fallback: "Pending" })}
+            {t("statusPending")}
           </Badge>
         );
     }
@@ -227,7 +227,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
           <div className="relative w-full md:w-[250px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={t("searchPlaceholder") || "Search emails..."}
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
@@ -281,7 +281,7 @@ export function WaitlistTable({ initialEntries }: WaitlistTableProps) {
             disabled={filteredEntries.length === 0}
           >
             <Download className="h-4 w-4 mr-2" />
-            {tCommon("exportCSV") || "Export CSV"}
+            {tCommon("exportCSV")}
           </Button>
         </div>
       </CardHeader>

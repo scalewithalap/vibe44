@@ -74,6 +74,7 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 > 13. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
 > 14. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
 > 15. **Button Hit Targets** — Shared `Button` variants MUST keep a 44px minimum hit target (`min-h-11`; icon variants `size-11`). Use padding/gap/text adjustments for density, never a smaller target.
+> 16. **Affiliate Registration Forms** — Affiliate application UI must submit through `applyForAffiliate()`, collect the configured payout method/email fields, and rely on dashboard translations for all labels and errors.
 >
 > **i18n is Non-Negotiable.** Every new component, page, or section MUST use translation keys. Missing locale updates = blocking bug. See `.agents/skills/i18n/SKILL.md`.
 
@@ -489,7 +490,7 @@ import { config } from "@/lib/config";
 | `isAnalyticsEnabled()`         | Analytics tracking                                  |
 | `isStorageEnabled()`           | Upload UI                                           |
 | `isEmailEnabled()`             | Email-dependent UI                                  |
-| `isAffiliatesEnabled()`        | Affiliate program UI + admin module                 |
+| `isAffiliatesEnabled()`        | Affiliate program UI + admin module, including payout registration fields |
 | `isSupportTicketsEnabled()`    | Support ticket UI + admin module                    |
 | `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links        |
 | `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)  |

@@ -11,6 +11,7 @@
 import { DollarSign, MousePointer, Users, TrendingUp } from "lucide-react";
 import { GlowCard } from "@/components/ui/glow-card";
 import { useTranslations } from "next-intl";
+import { config } from "@/lib/config";
 
 interface StatsGridProps {
   stats: {
@@ -27,6 +28,10 @@ interface StatsGridProps {
  */
 export function StatsGrid({ stats }: StatsGridProps) {
   const t = useTranslations("Dashboard.Affiliate");
+  const minimumPayoutThreshold =
+    config.affiliate.minimumPayoutThresholdInCents;
+  const minimumPayoutAmount = minimumPayoutThreshold / 100;
+
   return (
     <div className="grid gap-6 md:grid-cols-4">
       {/* TOTAL CLICKS (Blue) */}
@@ -112,9 +117,9 @@ export function StatsGrid({ stats }: StatsGridProps) {
             </div>
           </div>
           <div className="text-xs font-medium text-slate-500">
-            {(stats?.pendingEarnings ?? 0) >= 5000
+            {(stats?.pendingEarnings ?? 0) >= minimumPayoutThreshold
               ? t("stats.readyForPayout")
-              : t("stats.minPayout", { amount: 50 })}
+              : t("stats.minPayout", { amount: minimumPayoutAmount })}
           </div>
         </div>
       </GlowCard>

@@ -77,9 +77,9 @@ in `auth_events`.
 
 | Table               | Purpose             | Key Columns                                                |
 | :------------------ | :------------------ | :--------------------------------------------------------- |
-| `affiliates`        | Affiliate accounts  | `user_id`, `code`, `commission_rate`, `status`             |
-| `referrals`         | Tracked visits      | `affiliate_id`, `referred_user_id`, `ip_hash`, `converted` |
-| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount_in_cents`, `status`                |
+| `affiliates`        | Affiliate accounts  | `user_id`, `code`, `commission_rate`, `status`, `payout_method`, `payout_email` |
+| `referrals`         | Tracked visits      | `affiliate_id`, `referred_user_id`, hashed `ip_address` / `user_agent`, `status`, `commission_amount` |
+| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount`, `status`; completion is pending-only |
 
 ---
 

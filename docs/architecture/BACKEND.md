@@ -256,6 +256,29 @@ effective user ID before loading message history, appending user/assistant
 messages, broadcasting updates, changing conversation status, or creating
 escalation tickets.
 
+### Affiliate Tracking And Conversion
+
+Affiliate links must point to `/api/affiliate/track?ref=<code>&redirect=<path>`.
+The tracking route validates relative redirects, records the sanitized landing
+path, rate-limits click inflation, and sets `affiliate_ref` / `referral_id`
+cookies on the redirect response. Payment providers pass the buyer user ID into
+`convertAffiliateReferral(referralId, amount, userId)` so `convertReferral()`
+can block self-referrals before commission crediting. Expired referrals are
+marked `expired`, non-positive payment amounts are rejected, and payment-originated
+cache invalidation includes the affiliate tag.
+
+Affiliate click privacy is write-time. Raw IP addresses and browser user agents
+are hashed before referral persistence. Affiliate-facing stats return attribution
+and commission fields only; they must not expose raw or hashed tracking
+identifiers to affiliate users.
+
+Affiliate payout profile storage lives on the `affiliates` row. New and
+re-submitted applications must capture `payout_method` (`wise`, `paypal`, or
+`payoneer`) and normalized `payout_email`; `requestPayout()` uses that stored
+profile unless an explicit method/email override is provided. The minimum
+payout threshold is not hardcoded in actions or UI; change
+`config.affiliate.minimumPayoutThresholdInCents` in `lib/config/app.ts`.
+
 ## ⚖️ AI Legal Document Generation
 
 AI-powered legal doc generation via `lib/legal-generator/index.ts` + super-admin Server Actions in `app/actions/super-admin/legal.ts`.
@@ -368,6 +391,7 @@ const handleExport = () => {
 For high-integrity operations where a TOCTOU (Time-of-Check-Time-of-Use) race condition would cause data loss or corruption, use **serializable isolation**.
 
 **Example (Affiliate Payout):**
+The action validates `config.affiliate.minimumPayoutThresholdInCents` and writes the stored payout method/email into the payout record.
 In `requestPayout()`, the sequence of reading `pendingEarnings` → updating earnings to zero → inserting a payout record is wrapped in a serializable transaction. This ensures that concurrent credits from webhooks do not get lost in the read/write window.
 
 Organization invitation acceptance uses the same isolation level for the

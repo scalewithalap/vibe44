@@ -248,6 +248,8 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 
 **Billing REST route identity:** Checkout, portal, cancel, and subscription REST routes must resolve `getEffectiveUserId(user.id)` so impersonation behavior matches Server Actions.
 
+**Affiliate attribution boundary:** Affiliate links must go through `/api/affiliate/track`; do not generate direct `?ref=` landing links. The tracking route must set cookies on the redirect response, store only sanitized relative landing paths, and hash raw tracking identifiers before persistence. Payment providers must call `convertAffiliateReferral(referralId, amount, buyerUserId)` so self-referrals, expired referrals, and non-positive amounts are rejected before commission credit. Affiliate applications must persist `payout_method` and normalized `payout_email` on `affiliates`; payout requests must use `config.affiliate.minimumPayoutThresholdInCents` instead of hardcoded thresholds. Super-admin payout completion must update only `pending` payouts.
+
 **Validation hygiene:** API routes and Server Actions, including user, support, developer, admin, checkout, upload, and voice surfaces, log Zod details server-side only and return generic/translated errors instead of `parsed.error.flatten()`.
 
 **Performance/data contract:** Every backend read must declare the columns it consumes. Clamp list limits before the query executes: cursor pages max at 100, offset pages max at 200, and narrower domain caps such as webhook-log admin reads remain authoritative. Use `Promise.all()` to parallelize independent async database reads (e.g., fetching profile, lifetime purchases, and subscriptions simultaneously in billing or dashboard actions) to eliminate redundant round-trip latencies and reduce Time to First Byte (TTFB). Do not parallelize reads when the second query depends on the first result.
@@ -263,7 +265,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                                                                                                          |
 | `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                                                                                                  |
 | `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                                                                                                          |
-| `verifyAdmin()`        | `@/lib/super-admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                |
+| `verifyAdmin()`        | `@/lib/super-admin`                                                                                                                               | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                |
 | `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`                                                                                           |
 | `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                                                                                                  |
 | `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation                                                                                        |
@@ -621,7 +623,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **865+ test definitions across 75+ unit test files.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **885+ test definitions across 80+ unit test files.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

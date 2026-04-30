@@ -70,6 +70,8 @@ type Application = {
   code: string;
   status: string | null;
   applicationNote: string | null;
+  payoutMethod: string | null;
+  payoutEmail: string | null;
   createdAt: string | null;
 };
 
@@ -248,7 +250,7 @@ export function AdminAffiliateClient({
 
   const exportApplications = (apps: Application[], name: string) => {
     if (apps.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = [
@@ -258,6 +260,8 @@ export function AdminAffiliateClient({
       "Email",
       "Code",
       "Status",
+      "Payout Method",
+      "Payout Email",
       "Note",
       "Created At",
     ];
@@ -268,6 +272,8 @@ export function AdminAffiliateClient({
       app.email || "",
       app.code,
       app.status || "",
+      app.payoutMethod || "",
+      app.payoutEmail || "",
       app.applicationNote || "",
       app.createdAt ? new Date(app.createdAt).toISOString() : "",
     ]);
@@ -276,12 +282,12 @@ export function AdminAffiliateClient({
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "CSV export started");
+    toast.success(tCommon("exportSuccess"));
   };
 
   const exportPayouts = (data: Payout[]) => {
     if (data.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = [
@@ -307,7 +313,7 @@ export function AdminAffiliateClient({
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "CSV export started");
+    toast.success(tCommon("exportSuccess"));
   };
 
   const searchFilterApps = (apps: Application[]) =>
@@ -317,7 +323,9 @@ export function AdminAffiliateClient({
       return (
         a.fullName?.toLowerCase().includes(q) ||
         a.email?.toLowerCase().includes(q) ||
-        a.code.toLowerCase().includes(q)
+        a.code.toLowerCase().includes(q) ||
+        a.payoutEmail?.toLowerCase().includes(q) ||
+        a.payoutMethod?.toLowerCase().includes(q)
       );
     });
   const filteredPendingApps = searchFilterApps(pendingApps);
@@ -449,7 +457,7 @@ export function AdminAffiliateClient({
                   <div className="relative md:w-[250px]">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={tCommon("search") || "Search..."}
+                      placeholder={tCommon("search")}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
@@ -462,7 +470,7 @@ export function AdminAffiliateClient({
                       className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
                     >
                       <X className="h-4 w-4 mr-2" />
-                      {tCommon("clear") || "Clear"}
+                      {tCommon("clear")}
                     </Button>
                   )}
                   <Button
@@ -477,7 +485,7 @@ export function AdminAffiliateClient({
                     }
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    {tCommon("exportCSV") || "Export CSV"}
+                    {tCommon("exportCSV")}
                   </Button>
                 </div>
               </CardHeader>
@@ -495,6 +503,9 @@ export function AdminAffiliateClient({
                         </TableHead>
                         <TableHead className="font-heading">
                           {t("applications.table.code")}
+                        </TableHead>
+                        <TableHead className="font-heading">
+                          {t("applications.table.payout")}
                         </TableHead>
                         <TableHead className="font-heading">
                           {t("applications.table.note")}
@@ -525,6 +536,16 @@ export function AdminAffiliateClient({
                           </TableCell>
                           <TableCell className="font-mono text-xs">
                             {app.code}
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <div className="text-sm font-medium capitalize">
+                                {app.payoutMethod || "—"}
+                              </div>
+                              <div className="text-xs text-muted-foreground font-mono">
+                                {app.payoutEmail || "—"}
+                              </div>
+                            </div>
                           </TableCell>
                           <TableCell className="max-w-[120px] sm:max-w-[200px] truncate font-body">
                             {app.applicationNote || "—"}
@@ -590,7 +611,7 @@ export function AdminAffiliateClient({
                   <div className="relative md:w-[250px]">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={tCommon("search") || "Search..."}
+                      placeholder={tCommon("search")}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
@@ -603,7 +624,7 @@ export function AdminAffiliateClient({
                       className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
                     >
                       <X className="h-4 w-4 mr-2" />
-                      {tCommon("clear") || "Clear"}
+                      {tCommon("clear")}
                     </Button>
                   )}
                   <Button
@@ -613,7 +634,7 @@ export function AdminAffiliateClient({
                     onClick={() => exportPayouts(filteredPayouts)}
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    {tCommon("exportCSV") || "Export CSV"}
+                    {tCommon("exportCSV")}
                   </Button>
                 </div>
               </CardHeader>
@@ -711,7 +732,7 @@ export function AdminAffiliateClient({
                   <div className="relative md:w-[250px]">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
-                      placeholder={tCommon("search") || "Search..."}
+                      placeholder={tCommon("search")}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background"
@@ -724,7 +745,7 @@ export function AdminAffiliateClient({
                       className="h-9 px-3 text-muted-foreground hover:text-foreground cursor-pointer transition-all hover:bg-white/5 font-medium"
                     >
                       <X className="h-4 w-4 mr-2" />
-                      {tCommon("clear") || "Clear"}
+                      {tCommon("clear")}
                     </Button>
                   )}
                   <Button
@@ -736,7 +757,7 @@ export function AdminAffiliateClient({
                     }
                   >
                     <Download className="h-4 w-4 mr-2" />
-                    {tCommon("exportCSV") || "Export CSV"}
+                    {tCommon("exportCSV")}
                   </Button>
                 </div>
               </CardHeader>
@@ -749,6 +770,9 @@ export function AdminAffiliateClient({
                       </TableHead>
                       <TableHead className="font-heading">
                         {t("all.table.code")}
+                      </TableHead>
+                      <TableHead className="font-heading">
+                        {t("applications.table.payout")}
                       </TableHead>
                       <TableHead className="font-heading">
                         {tCommon("Labels.status")}
@@ -776,6 +800,16 @@ export function AdminAffiliateClient({
                         </TableCell>
                         <TableCell className="font-mono text-xs">
                           {app.code}
+                        </TableCell>
+                        <TableCell>
+                          <div className="space-y-1">
+                            <div className="text-sm font-medium capitalize">
+                              {app.payoutMethod || "—"}
+                            </div>
+                            <div className="text-xs text-muted-foreground font-mono">
+                              {app.payoutEmail || "—"}
+                            </div>
+                          </div>
                         </TableCell>
                         <TableCell>
                           <Badge

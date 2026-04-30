@@ -124,7 +124,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
 
   const handleExportCSV = () => {
     if (filteredOrgs.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = [
@@ -145,7 +145,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
       org.slug,
       org.ownerName || "",
       org.ownerEmail || "",
-      org.subscriptionTier || "Free",
+      org.subscriptionTier,
       org.memberCount,
       org.seatCount || "",
       org.createdAt ? new Date(org.createdAt).toISOString() : "",
@@ -156,7 +156,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "Export successful");
+    toast.success(tCommon("exportSuccess"));
   };
 
   return (
@@ -166,7 +166,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
         <div className="relative w-full md:w-[300px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={t("searchPlaceholder") || "Search organizations..."}
+            placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
@@ -180,7 +180,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
           onClick={handleExportCSV}
         >
           <Download className="h-4 w-4 mr-2" />
-          {tCommon("exportCSV") || "Export CSV"}
+          {tCommon("exportCSV")}
         </Button>
       </CardHeader>
       <CardContent className="p-0">
@@ -238,7 +238,7 @@ export function OrganizationsTable({ initialOrgs }: OrganizationsTableProps) {
                       variant="outline"
                       className={`capitalize ${getTierBadgeClasses(org.subscriptionTier || "")}`}
                     >
-                      {org.subscriptionTier || "Free"}
+                      {org.subscriptionTier}
                     </Badge>
                   </TableCell>
                   <TableCell>

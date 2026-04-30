@@ -33,6 +33,8 @@ export const affiliates = pgTable("affiliates", {
   // Application details
   applicationNote: text("application_note"),
   rejectionReason: text("rejection_reason"),
+  payoutMethod: text("payout_method"), // 'wise', 'paypal', 'payoneer'
+  payoutEmail: text("payout_email"), // Email address used by the selected payout provider
 
   // Timestamps
   approvedAt: timestamp("approved_at", { withTimezone: true }),

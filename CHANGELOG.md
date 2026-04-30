@@ -305,9 +305,16 @@
 ### 🤝 Affiliate & Referral
 
 - **Affiliate Application** — Deliver Bento Grid UI for onboarding and metrics oversight
+- **Server-Action Application Submission** — Submit affiliate applications through `applyForAffiliate()` and refresh the dashboard after successful submission
 - **Click Tracking** — Attribute conversions via `affiliates` table and unique codes
+- **Tracked Referral Links** — Generate affiliate links through `/api/affiliate/track` so cookies and referral rows are created before redirect
+- **Attribution Privacy** — Hash IP addresses and browser user agents before referral persistence and omit raw tracking identifiers from affiliate-facing stats
+- **Self-Referral Guard** — Reject self-referral, expired referral, and non-positive payment conversions before commission credit
+- **Affiliate Payout Profile** — Capture Wise, PayPal, and Payoneer payout email details during affiliate registration
 - **Payout Management** — Track `affiliate_payouts` with status management
+- **Config-Driven Payout Threshold** — Read the minimum payout threshold from `config.affiliate.minimumPayoutThresholdInCents`
 - **Atomic Payouts** — Wrap payout deduction in serializable transactions to eliminate race conditions
+- **Payout Completion Guard** — Complete only payouts that are still `pending` and return a stable error for stale payout actions
 - **Resilient Code Generation** — Use 3-attempt retry loop for unique referral code generation
 - **Feature Flag** — `isAffiliatesEnabled()` guards sidebar, routes, actions, and API
 
@@ -382,7 +389,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 865+ test definitions across 75+ unit test files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 885+ test definitions across 80+ unit test files; mock boundaries and test real code
 - **Timeout Headroom** — Set 15,000ms global Vitest timeout to eliminate intermittent OS-level module resolution flakiness on dynamic imports
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
@@ -439,7 +446,7 @@
 | Role          | Scope        | DB Value        | Description                            |
 | :------------ | :----------- | :-------------- | :------------------------------------- |
 | `super-admin` | Platform     | `'super-admin'` | Global owner — distinct from org roles |
-| `super-admin`       | Organization | Org membership  | Org-level super-admin                        |
+| `super-admin` | Organization | Org membership  | Org-level super-admin                  |
 | `member`      | Organization | Org membership  | Standard org member                    |
 | `owner`       | Organization | Org membership  | Org creator, full ownership            |
 | `user`        | Platform     | Default         | Standard authenticated user            |

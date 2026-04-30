@@ -94,6 +94,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - Provider media URLs, including Murf `audioFile`, pass `sanitizeUrl()` before fetch.
 - Security code uses `secureRandomString()` / `secureRandomHex()`, never `Math.random()`.
 - Referral codes, upload paths, webhook event IDs, and download tokens use crypto-safe generation.
+- Affiliate referrals hash IP and user-agent values before persistence, use `/api/affiliate/track` response cookies for attribution, reject self-referrals at conversion, and complete only pending payouts.
 
 ### XSS, CSP, And Analytics
 
@@ -168,7 +169,9 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 ### Privacy, Logging, And Supply Chain
 
 - [ ] Analytics exclude PII.
-- [ ] Affiliate click tracking anonymizes IPs.
+- [ ] Affiliate click tracking hashes IP addresses and browser user agents before storage.
+- [ ] Affiliate conversion receives the buyer user ID and blocks self-referrals before commission credit.
+- [ ] Affiliate payout completion updates only payouts still in `pending` status.
 - [ ] Sentry PII is gated behind `SENTRY_SEND_PII`.
 - [ ] No production `console.log`.
 - [ ] `npm run security:audit`, SBOM, Dependabot, and `npm ci` are present in CI.

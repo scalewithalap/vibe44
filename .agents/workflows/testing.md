@@ -9,7 +9,7 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 865+ test definitions across 75+ unit test files.
+- Current unit test baseline: 885+ test definitions across 80+ unit test files.
 - Current workflow baseline: 18 workflow playbooks.
 
 ## Agent Execution Contract
@@ -92,7 +92,7 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 
 ### Unit Tests (`tests/unit/`)
 
-865+ test definitions across 75+ unit test files.
+885+ test definitions across 80+ unit test files.
 
 | Category    | Coverage                                                                                             |
 | :---------- | :--------------------------------------------------------------------------------------------------- |
@@ -102,18 +102,18 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 | Payments    | DB sync, checkout, product mapping, provider factory, 5 webhooks                                     |
 | Security    | SSRF, crypto, headers, URL validation, audit regressions                                             |
 | Services    | account deletion, billing usage, downloads, AI, email, qstash, ratelimit, analytics, provider health |
-| Validations | project, super-admin, shared validation schemas                                                            |
+| Validations | project, super-admin, shared validation schemas                                                      |
 | Utilities   | config, formatting, client IP, SEO, onboarding constants                                             |
 
 ### E2E Tests (`tests/e2e/`)
 
 9 spec files plus 2 infrastructure files.
 
-| Area           | Files                                                                                                                   |
-| :------------- | :---------------------------------------------------------------------------------------------------------------------- |
-| Public/auth    | `auth.spec.ts`, `checkout.spec.ts`, `example.spec.ts`                                                                   |
+| Area           | Files                                                                                                                         |
+| :------------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| Public/auth    | `auth.spec.ts`, `checkout.spec.ts`, `example.spec.ts`                                                                         |
 | Authenticated  | `super-admin.spec.ts`, `billing.spec.ts`, `org-invite.spec.ts`, `account-deletion.spec.ts`, `mfa.spec.ts`, `passkeys.spec.ts` |
-| Infrastructure | `auth.setup.ts`, `fixtures.ts`                                                                                          |
+| Infrastructure | `auth.setup.ts`, `fixtures.ts`                                                                                                |
 
 Playwright projects:
 
@@ -139,7 +139,7 @@ Playwright projects:
 
 - [ ] TypeScript passes.
 - [ ] Lint passes.
-- [ ] Unit tests pass: 865+ test definitions across 75+ unit test files.
+- [ ] Unit tests pass: 885+ test definitions across 80+ unit test files.
 - [ ] E2E tests pass when UI/auth/browser behavior changed.
 - [ ] Setup wizard bundle and dry-run smoke pass when wizard behavior changes.
 - [ ] No browser console errors for UI work.

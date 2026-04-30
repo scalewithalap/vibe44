@@ -115,6 +115,14 @@ export const config = {
     apiReference: true,
   },
 
+  /** Affiliate/referral program configuration. */
+  affiliate: {
+    /** Minimum pending commission balance required before a payout request. */
+    minimumPayoutThresholdInCents: 10000, // 10000 = $100.00
+    /** Supported affiliate payout account providers. */
+    payoutMethods: ["wise", "paypal", "payoneer"] as const,
+  },
+
   /**
    * Internationalization (i18n) configuration.
    *

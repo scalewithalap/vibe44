@@ -176,7 +176,7 @@ Adapters:
 ## Verification
 
 - Run `npm run type-check`, relevant tests, and build before marking implementation complete unless blocked or forbidden.
-- Current unit test baseline: 865+ test definitions across 75+ unit test files.
+- Current unit test baseline: 885+ test definitions across 80+ unit test files.
 
 ## Agent File Maintenance
 
@@ -1117,7 +1117,7 @@ Force analysis before code. Reduces hallucination 60-80%:
 | Auth Components    | `components/auth/`                            |
 | Dashboard          | `components/dashboard/`                       |
 | Marketing          | `components/marketing/`                       |
-| Super-Admin              | `components/super-admin/`                     |
+| Super-Admin        | `components/super-admin/`                     |
 | UI (57)            | `components/ui/`                              |
 | Locales (Frontend) | `locales/frontend/`                           |
 | Locales (Email)    | `locales/emails/`                             |

@@ -20,11 +20,11 @@ import { eq, and, sql } from "drizzle-orm";
 import { createHash } from "crypto";
 
 /**
- * Anonymize an IP address by hashing it (GDPR compliance).
- * Preserves uniqueness for analytics while making the IP non-reversible.
+ * Hash raw tracking identifiers before storage.
+ * This keeps deduplication useful without storing browser-fingerprint inputs.
  */
-function anonymizeIp(ip: string): string {
-  return createHash("sha256").update(ip).digest("hex").substring(0, 16);
+function anonymizeTrackingValue(value: string): string {
+  return createHash("sha256").update(value).digest("hex").substring(0, 16);
 }
 
 // -----------------------------------------------------------------------------
@@ -74,8 +74,8 @@ export async function trackReferralClick(
       .insert(referrals)
       .values({
         affiliateId: affiliate.id,
-        ipAddress: ipAddress ? anonymizeIp(ipAddress) : undefined,
-        userAgent,
+        ipAddress: ipAddress ? anonymizeTrackingValue(ipAddress) : undefined,
+        userAgent: userAgent ? anonymizeTrackingValue(userAgent) : undefined,
         landingPage,
         status: "clicked",
         expiresAt,
@@ -110,6 +110,7 @@ export async function trackReferralClick(
 export async function convertReferral(
   referralId: string,
   paymentAmount: number,
+  referredUserId?: string,
 ): Promise<ActionResult> {
   try {
     return await db.transaction(async (tx) => {
@@ -117,7 +118,9 @@ export async function convertReferral(
         .select({
           id: referrals.id,
           affiliateId: referrals.affiliateId,
+          referredUserId: referrals.referredUserId,
           status: referrals.status,
+          expiresAt: referrals.expiresAt,
         })
         .from(referrals)
         .where(eq(referrals.id, referralId));
@@ -130,10 +133,26 @@ export async function convertReferral(
         return { success: false, error: "Already converted" };
       }
 
+      if (referral.status === "expired") {
+        return { success: false, error: "Referral expired" };
+      }
+
+      if (referral.expiresAt && referral.expiresAt < new Date()) {
+        await tx
+          .update(referrals)
+          .set({
+            status: "expired",
+          })
+          .where(eq(referrals.id, referralId));
+
+        return { success: false, error: "Referral expired" };
+      }
+
       // Get affiliate for commission rate
       const [affiliate] = await tx
         .select({
           id: affiliates.id,
+          userId: affiliates.userId,
           commissionRate: affiliates.commissionRate,
         })
         .from(affiliates)
@@ -141,6 +160,22 @@ export async function convertReferral(
 
       if (!affiliate) {
         return { success: false, error: "Affiliate not found" };
+      }
+
+      if (referredUserId && affiliate.userId === referredUserId) {
+        log.warn("[convertReferral] Blocked self-referral conversion", {
+          referralId,
+          affiliateId: affiliate.id,
+          userId: referredUserId,
+        });
+        return {
+          success: false,
+          error: "Self-referrals are not commissionable",
+        };
+      }
+
+      if (paymentAmount <= 0) {
+        return { success: false, error: "Payment amount must be positive" };
       }
 
       // Calculate commission
@@ -154,6 +189,7 @@ export async function convertReferral(
         .update(referrals)
         .set({
           status: "converted",
+          referredUserId: referredUserId ?? referral.referredUserId,
           commissionAmount,
           convertedAt: new Date(),
         })

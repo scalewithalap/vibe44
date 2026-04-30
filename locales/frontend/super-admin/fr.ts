@@ -367,6 +367,7 @@ const messages = {
         empty: "Aucune candidature en attente trouvée.",
         table: {
           code: "Code",
+          payout: "Paiement",
           note: "Note",
         },
         toast: {
@@ -757,6 +758,8 @@ const messages = {
       approveAffiliateError: "Échec de l'approbation de l'affilié",
       rejectAffiliateError: "Échec du rejet de l'affilié",
       fetchPayoutsError: "Échec de la récupération des paiements",
+      payoutNotProcessable:
+        "Le paiement n'est plus en attente ou ne peut pas être traité",
       processPayoutError: "Échec du traitement du paiement",
       fetchHealthError: "Échec de la récupération de l'état du système",
       qstashNotConfigured: "QStash non configuré",

@@ -68,7 +68,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
 
   const handleExportCSV = () => {
     if (filteredSubscribers.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = ["Email", "Source", "Date"];
@@ -84,7 +84,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
       headers,
       rows,
     );
-    toast.success("Export successful");
+    toast.success(tCommon("exportSuccess"));
   };
 
   const handleDelete = async (id: string) => {
@@ -110,7 +110,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
         <div className="relative w-full md:w-[300px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder={t("searchPlaceholder") || "Search by email..."}
+            placeholder={t("searchPlaceholder")}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
@@ -125,7 +125,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
             onClick={copyAllEmails}
           >
             <Copy className="h-4 w-4 mr-2" />
-            {t("copyAll") || "Copy All"}
+            {t("copyAll")}
           </Button>
           <Button
             className="bg-background/80 hover:bg-background h-10 rounded-lg shrink-0"
@@ -134,7 +134,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
             onClick={handleExportCSV}
           >
             <Download className="h-4 w-4 mr-2" />
-            Export CSV
+            {tCommon("exportCSV")}
           </Button>
         </div>
       </CardHeader>
@@ -147,16 +147,16 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
               {t("empty.title")}
             </h3>
             <p className="text-sm text-muted-foreground max-w-sm">
-              {t("empty.description") || "No subscribers found."}
+              {t("empty.description")}
             </p>
           </div>
         ) : (
           <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-border/50 bg-muted/30">
-              <TableHead>Email</TableHead>
+              <TableHead>{t("email")}</TableHead>
               <TableHead>{t("source")}</TableHead>
-              <TableHead>Date</TableHead>
+              <TableHead>{t("date")}</TableHead>
               <TableHead className="w-[80px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -176,7 +176,7 @@ export function NewsletterTable({ subscribers: initialSubscribers }: NewsletterT
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline" className="capitalize text-xs">
-                    {subscriber.source || "Website"}
+                    {subscriber.source}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-slate-500 text-sm">

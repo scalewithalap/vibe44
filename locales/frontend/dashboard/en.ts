@@ -498,26 +498,37 @@ const messages = {
         rejectedDesc: "Your application was not approved.",
         programDesc:
           "Organizations are better with friends. Refer details and earn 20% commission.",
-        benefits: {
-          commission: "20% Recurring Commission",
-          payouts: "Reliable Monthly Payouts",
-          analytics: "Real-time Analytics",
-        },
-        buttons: {
-          reapply: "Re-apply",
-          join: "Join Affiliate Program",
+          benefits: {
+            commission: "20% Recurring Commission",
+            payouts: "Reliable Monthly Payouts",
+            analytics: "Real-time Analytics",
+          },
+          payout: {
+            methodLabel: "Payout method",
+            emailLabel: "Payout email",
+            help: "Use the email address connected to your Wise, PayPal, or Payoneer account.",
+            methods: {
+              wise: "Wise",
+              paypal: "PayPal",
+              payoneer: "Payoneer",
+            },
+          },
+          buttons: {
+            reapply: "Re-apply",
+            join: "Join Affiliate Program",
         },
         toasts: {
           submitted: "Application submitted successfully!",
         },
       },
       errors: {
-        pending: "Application already pending",
-        alreadyApproved: "Already an approved affiliate",
-        notApproved: "Not an approved affiliate",
-        minPayout: "Minimum payout is $50",
+          pending: "Application already pending",
+          alreadyApproved: "Already an approved affiliate",
+          notApproved: "Not an approved affiliate",
+          minPayout: "Minimum payout is {amount}",
+          payoutDetailsRequired: "Add a payout method and payout email first",
+        },
       },
-    },
     Components: {
       datePicker: {
         pickDate: "Pick a date",

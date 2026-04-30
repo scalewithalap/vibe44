@@ -23,7 +23,7 @@ This is the heavy reference for `.agents/skills/i18n/SKILL.md`. Keep it synchron
 | `Checkout`       | `dashboard/{lang}.ts`   | Checkout success page                                                          |
 | `Settings`       | `dashboard/{lang}.ts`   | User settings, security, preferences                                           |
 | `ApiKeys`        | `dashboard/{lang}.ts`   | Developer API key management                                                   |
-| `Affiliate`      | `dashboard/{lang}.ts`   | Affiliate program                                                              |
+| `Affiliate`      | `dashboard/{lang}.ts`   | Affiliate program, payout registration labels, payout threshold errors         |
 | `Components`     | `dashboard/{lang}.ts`   | Shared dashboard component strings                                             |
 | `RecentSales`    | `dashboard/{lang}.ts`   | Sales table headers                                                            |
 | `Hero`           | `marketing/{lang}.ts`   | Landing page hero section                                                      |

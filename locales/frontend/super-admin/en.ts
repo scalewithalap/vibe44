@@ -361,6 +361,7 @@ const messages = {
         empty: "No pending applications found.",
         table: {
           code: "Code",
+          payout: "Payout",
           note: "Note",
         },
         toast: {
@@ -739,6 +740,8 @@ const messages = {
       approveAffiliateError: "Failed to approve affiliate",
       rejectAffiliateError: "Failed to reject affiliate",
       fetchPayoutsError: "Failed to fetch payouts",
+      payoutNotProcessable:
+        "Payout is no longer pending or cannot be processed",
       processPayoutError: "Failed to process payout",
       fetchHealthError: "Failed to fetch system health",
       qstashNotConfigured: "QStash not configured",

@@ -97,7 +97,7 @@ export function SecurityEventsTable({ events, total }: Props) {
 
   const handleExportCSV = () => {
     if (filteredEvents.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = [
@@ -123,7 +123,7 @@ export function SecurityEventsTable({ events, total }: Props) {
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "Export successful");
+    toast.success(tCommon("exportSuccess"));
   };
 
   // Example client-side pagination loading simulator
@@ -148,7 +148,7 @@ export function SecurityEventsTable({ events, total }: Props) {
           <div className="relative w-full md:w-[300px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={t("events.searchPlaceholder") || "Search events..."}
+              placeholder={t("events.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
@@ -189,7 +189,7 @@ export function SecurityEventsTable({ events, total }: Props) {
             onClick={handleExportCSV}
           >
             <Download className="h-4 w-4 mr-2" />
-            {tCommon("exportCSV") || "Export CSV"}
+            {tCommon("exportCSV")}
           </Button>
         </div>
       </CardHeader>

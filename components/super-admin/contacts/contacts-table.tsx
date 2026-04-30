@@ -89,7 +89,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
 
   const handleExportCSV = () => {
     if (entries.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = ["Name", "Email", "Subject", "Message", "Status", "Date"];
@@ -173,7 +173,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
             <div className="relative w-full md:w-[300px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder={t("searchPlaceholder") || "Search contacts..."}
+                placeholder={t("searchPlaceholder")}
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
                 className="pl-9 bg-background/80 border border-muted-foreground/20 h-10 focus:ring-1 focus:ring-muted-foreground/50 transition-all font-medium hover:bg-background w-full"
@@ -210,7 +210,7 @@ export function ContactsTable({ entries: initialEntries }: ContactsTableProps) {
             onClick={handleExportCSV}
           >
             <Download className="h-4 w-4 mr-2" />
-            {t("exportCSV") || "Export CSV"}
+            {t("exportCSV")}
           </Button>
         </CardHeader>
         <CardContent className="p-0">

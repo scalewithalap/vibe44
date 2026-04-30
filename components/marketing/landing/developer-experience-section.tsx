@@ -452,21 +452,15 @@ export async function middleware(request: NextRequest) {
                     +$99.00
                   </m.div>
                   <CodeBlock
-                    code={`// Cross-reference checkout session with affiliate tracking
-const referralCookie = req.cookies.get("cookies_ref")?.value;
+                    code={`// Referral IDs are captured by /api/affiliate/track
+const referralId = metadata.referral_id;
 
-if (referralCookie && paymentData.status === "paid") {
-  // Line item attribution
-  await db.insert(referrals).values({
-    affiliateId: referralCookie,
-    referredUserId: user.id,
-    checkoutSessionId: paymentData.id,
-    amountCents: paymentData.amountTotal,
-    status: "converted"
-  });
-  
-  // Calculate commission & log payout
-  await processCommissionQueue(referralCookie);
+if (referralId && paymentData.status === "paid") {
+  await convertAffiliateReferral(
+    referralId,
+    paymentData.amountTotal,
+    user.id,
+  );
 }`}
                   />
                 </div>

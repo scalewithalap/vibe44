@@ -519,6 +519,16 @@ const messages = {
           reapply: "Ré-appliquer",
           join: "Rejoindre le Programme",
         },
+        payout: {
+          methodLabel: "Méthode de paiement",
+          emailLabel: "Email de paiement",
+          help: "Utilisez l'email connecté à votre compte Wise, PayPal ou Payoneer.",
+          methods: {
+            wise: "Wise",
+            paypal: "PayPal",
+            payoneer: "Payoneer",
+          },
+        },
         toasts: {
           submitted: "Candidature soumise avec succès !",
         },
@@ -527,7 +537,9 @@ const messages = {
         pending: "Candidature déjà en attente",
         alreadyApproved: "Déjà un affilié approuvé",
         notApproved: "Pas un affilié approuvé",
-        minPayout: "Le paiement minimum est de 50 $",
+        minPayout: "Le paiement minimum est de {amount}",
+        payoutDetailsRequired:
+          "Ajoutez d'abord une méthode de paiement et un email de paiement",
       },
     },
     Components: {

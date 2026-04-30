@@ -268,6 +268,7 @@ const messages = {
         empty: "No se encontraron solicitudes pendientes.",
         table: {
           code: "Código",
+          payout: "Pago",
           note: "Nota",
         },
         toast: {
@@ -728,6 +729,8 @@ const messages = {
       approveAffiliateError: "Error al aprobar afiliado",
       rejectAffiliateError: "Error al rechazar afiliado",
       fetchPayoutsError: "Error al obtener pagos",
+      payoutNotProcessable:
+        "El pago ya no está pendiente o no se puede procesar",
       processPayoutError: "Error al procesar pago",
       fetchHealthError: "Error al obtener estado del sistema",
       qstashNotConfigured: "QStash no configurado",

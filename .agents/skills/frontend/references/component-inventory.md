@@ -40,7 +40,7 @@ Keep this file as the heavy UI reference for the frontend skill. Update it when 
 | `settings/api-keys-card.tsx`              | API key management              |
 | `settings/activity-logs-card.tsx`         | User activity history           |
 | `settings/notifications-settings.tsx`     | Notification preferences        |
-| `affiliate/application-card.tsx`          | Affiliate application form      |
+| `affiliate/application-card.tsx`          | Affiliate application form with payout method/email capture |
 | `affiliate/payout-history.tsx`            | Affiliate payout records        |
 | `affiliate/referral-link.tsx`             | Referral link copy widget       |
 | `affiliate/stats-grid.tsx`                | Affiliate performance metrics   |

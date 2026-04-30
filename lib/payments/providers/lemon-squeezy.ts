@@ -858,7 +858,7 @@ export class LemonSqueezyProvider implements PaymentProvider {
 
       // 5. Convert affiliate referral if present
       if (referralId && amount > 0) {
-        await convertAffiliateReferral(referralId, amount);
+        await convertAffiliateReferral(referralId, amount, userId);
       }
 
       // 6. Create invoice record for the purchase

@@ -688,7 +688,7 @@ export class DodoProvider implements PaymentProvider {
 
         // Convert affiliate referral if present
         if (referralId && amount > 0) {
-          await convertAffiliateReferral(referralId, amount);
+          await convertAffiliateReferral(referralId, amount, userId);
         }
 
         // Create invoice record

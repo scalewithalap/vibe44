@@ -135,7 +135,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
 
   const handleExportCSV = () => {
     if (filteredUsers.length === 0) {
-      toast.error(tCommon("noDataToExport") || "No data to export");
+      toast.error(tCommon("noDataToExport"));
       return;
     }
     const headers = [
@@ -154,7 +154,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
       user.email,
       user.role,
       user.orgRole || "",
-      user.subscriptionTier || "free",
+      user.subscriptionTier || tCommon("Roles.free"),
       user.createdAt ? new Date(user.createdAt).toISOString() : ""
     ]);
 
@@ -163,7 +163,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
       headers,
       rows,
     );
-    toast.success(tCommon("exportSuccess") || "Export successful");
+    toast.success(tCommon("exportSuccess"));
   };
 
   return (
@@ -201,7 +201,7 @@ export function UsersTable({ initialUsers }: UsersTableProps) {
               onClick={handleExportCSV}
             >
               <Download className="h-4 w-4 mr-2" />
-              {tCommon("exportCSV") || "Export CSV"}
+              {tCommon("exportCSV")}
             </Button>
           </div>
         </CardHeader>

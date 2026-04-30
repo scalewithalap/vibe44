@@ -167,11 +167,11 @@ graph TB
 
 ### Affiliate Fraud
 
-| Attribute    | Detail                                                                                          |
-| :----------- | :---------------------------------------------------------------------------------------------- |
-| **Scenario** | Fake referral clicks or self-referrals                                                          |
-| **Controls** | SHA-256 IP anonymization, duplicate detection in `referrals`, server-side conversion validation |
-| **Residual** | VPN-distributed fraud (mitigate: manual review, payout thresholds)                              |
+| Attribute    | Detail                                                                                                                                          |
+| :----------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scenario** | Fake referral clicks, self-referrals, expired referral reuse, stale payout completion, or browser-fingerprint exposure                           |
+| **Controls** | SHA-256 hashing for IP and user-agent values, tracking endpoint cookies, buyer-ID self-referral rejection, expiry checks, pending-only payouts |
+| **Residual** | VPN-distributed fraud and collusive accounts (mitigate with manual review, payout thresholds, and provider-side payout holds)                  |
 
 ### Mass Enumeration
 
